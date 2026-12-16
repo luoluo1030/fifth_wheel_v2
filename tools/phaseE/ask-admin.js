@@ -1,21 +1,26 @@
 /* 後台「💌 提問箱」分頁（GitHub 版後台）
    資料在 fw-live Worker（不是私人 repo）：箱子設定、收件匣、回覆、上直播、DeepL 翻譯。
-   密碼和場控 HUD、網站場控遙控器共用 localStorage「fw-live-token」。
+   權限：用 GitHub 登入後台就自動有權限；備用的小工具密碼和場控 HUD、網站場控遙控器共用 localStorage「fw-live-token」。
    管理員密碼：全部都能做；Mod 密碼：看收件匣、標星號／已讀、上直播。 */
 (()=>{
   const FW=window.FW;if(!FW||!document.getElementById('p-ask'))return;
   const $=id=>document.getElementById(id);
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const T=m=>(window.toast||alert)(m);
-  const TK='fw-live-token';const tok=()=>{try{return localStorage.getItem(TK)||''}catch(e){return''}};
+  const TK='fw-live-token';const own=()=>{try{return localStorage.getItem(TK)||''}catch(e){return''}};
+  // 沒輸入小工具密碼時，改用後台的 GitHub 登入（Worker 會向 GitHub 確認對資料 repo 有寫入權限）
+  let ghBad=false;const ghT=()=>{if(ghBad)return'';try{const a=JSON.parse(localStorage.getItem('fw-gh-auth')||'null');if(a&&a.t)return!a.exp||a.exp>Date.now()+60e3?a.t:'';return localStorage.getItem('fw-gh-token')||''}catch(e){return''}};
+  const tok=()=>own()||ghT();
+  async function atok(){if(own())return own();if(ghBad)return'';try{const G=(window.FW&&FW.gh&&FW.gh.token)?FW.gh:(window.opener&&opener.FW&&opener.FW.gh&&opener.FW.gh.token)?opener.FW.gh:null;if(G){const t=await G.token();if(t)return t}}catch(e){}return ghT()}
+  const bad401=()=>{if(own()){try{localStorage.removeItem(TK)}catch(e){}return'小工具密碼不對'}ghBad=true;return'GitHub 登入沒有提問箱權限（或 Worker 還沒更新），請先輸入小工具密碼'};
   const base=()=>{const u=FW.live?.url?.()||'';return u&&u!=='mock'?u.replace(/\/api\/live$/,''):''};
   const SITE='https://luoluo1030.github.io/fifth_wheel_v2/';
   async function call(body){
     if(!base())throw new Error('還沒設定直播小工具 Worker');
-    if(!tok())throw new Error('請先輸入小工具密碼');
-    const r=await fetch(base()+'/api/ask/admin',{method:'POST',headers:{Authorization:'Bearer '+tok(),'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const tk=await atok();if(!tk){draw();throw new Error('請先用 GitHub 登入，或輸入小工具密碼')}
+    const r=await fetch(base()+'/api/ask/admin',{method:'POST',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify(body)});
     const d=await r.json().catch(()=>({}));
-    if(r.status===401){try{localStorage.removeItem(TK)}catch(e){}draw();throw new Error('小工具密碼不對')}
+    if(r.status===401){const m=bad401();draw();throw new Error(m)}
     if(r.status===404&&!d.error)throw new Error('Worker 還沒更新成有提問箱的版本');
     if(!r.ok)throw new Error(d.error||('失敗（'+r.status+'）'));return d}
   FW.askAdm={call,base,tok};
@@ -30,7 +35,7 @@
     sel.innerHTML=L.map(b=>`<option value="${esc(b.id)}"${b.id===cur?' selected':''}>${esc(b.title)}（${st(b)}）</option>`).join('');
     $('askFl').innerHTML=Object.entries(FL).map(([k,v])=>`<option value="${k}"${k===flt?' selected':''}>${v}</option>`).join('');
     const box=$('askList');
-    if(!tok()){box.innerHTML='<p class="note">輸入小工具密碼後就能看收件匣。</p>';return}
+    if(!tok()){box.innerHTML='<p class="note">用 GitHub 登入後台就能看收件匣；不行的話再輸入小工具密碼。</p>';return}
     if(!CFG){box.innerHTML='<p class="note">載入中…</p>';return}
     const l=items.filter(pass);const unread=items.filter(m=>!m.read&&!m.hide).length;
     $('askCnt').textContent=`共 ${items.length} 則，未讀 ${unread} 則`;
@@ -92,7 +97,7 @@
     }catch(x){T(x.message||'失敗')}finally{busy=false}});
   $('askSel').addEventListener('change',e=>{cur=e.target.value;items=[];draw();load()});
   $('askFl').addEventListener('change',e=>{flt=e.target.value;draw()});
-  $('askTok').addEventListener('submit',e=>{e.preventDefault();try{localStorage.setItem(TK,e.target.t.value.trim())}catch(x){}e.target.t.value='';load()});
+  $('askTok').addEventListener('submit',e=>{e.preventDefault();try{localStorage.setItem(TK,e.target.t.value.trim())}catch(x){}e.target.t.value='';ghBad=false;load()});
   // 打開分頁時才載入；之後每 60 秒看有沒有新訊息
   const vis=()=>!$('p-ask').hidden&&getComputedStyle($('p-ask')).display!=='none';
   document.addEventListener('click',e=>{if(e.target.closest('[data-p="ask"]'))setTimeout(load,50)});

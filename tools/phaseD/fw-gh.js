@@ -205,6 +205,7 @@
     ME={id:'gh_'+u.login,login:u.login,name:u.name||u.login,avatarUrl:u.avatar_url||`https://github.com/${u.login}.png`};
     PERM=r.permissions||{};if(!PERM.push)throw new GhErr(403,'這個 token 只能讀不能寫');
     FW.gh.me=ME;sw(TOKEN)}
+  FW.gh.token=async()=>{try{await fresh()}catch(e){}return TOKEN||''}; // 給直播小工具 Worker 驗證身分用
   FW.gh.logout=()=>{ls.del(TK);ls.del(AK);ls.del(CK);sw('');location.reload()};
 
   /* 圖片：把 token 交給 admin/gh-sw.js，讓 ./_blob/<id> 可以讀私人 repo 的 assets/<id> */
