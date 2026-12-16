@@ -94,6 +94,13 @@ exec(open(os.path.join(p4,'admin_p4.py'),encoding='utf-8').read())
 p5=os.path.join(os.path.dirname(here),'phase5')
 fx+=open(os.path.join(p5,'fw-biz-admin.js'),encoding='utf-8').read()
 exec(open(os.path.join(p5,'admin_p5.py'),encoding='utf-8').read())
+# ===== Phase 6 =====
+p6=os.path.join(os.path.dirname(here),'phase6')
+import json as _json
+_tm=os.path.join(os.path.dirname(os.path.dirname(here)),'tags_master.json')
+_tags=[t['t'] for t in _json.load(open(_tm,encoding='utf-8'))['tags']][:300] if os.path.exists(_tm) else []
+fx+='FW._TAGS='+_json.dumps(_tags,ensure_ascii=False).replace('<','\\u003c')+';\n'+open(os.path.join(p6,'fw-admin6.js'),encoding='utf-8').read()
+exec(open(os.path.join(p6,'admin_p6.py'),encoding='utf-8').read())
 anchor='<script>\n/* tw3.js（內嵌） */'
 assert s.count(anchor)==1
 s=s.replace(anchor,'<script id="fw-core">\n'+core+adm+live+hud+fx+'</script>\n'+anchor)

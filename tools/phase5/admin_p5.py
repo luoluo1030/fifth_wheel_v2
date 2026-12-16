@@ -1,6 +1,6 @@
 # Phase 5 後台改動：由 tools/phase0/build_admin.py 以 exec 載入（共用 s 與 rep）
 # 讓 Phase 5 元件讀得到主程式的評論、黑膠與圖卡工具
-rep("/* ===== 追蹤數：手動補登 ===== */","FW._A5={get RVS(){return RVS},get VIN(){return VIN},GN,get fmt(){return SC_FMT[scFmt]},base:scCanvasBase,foot:scFooter,fit:scFit,rr:scRR,wrap:scWrap,blob,wn:whoName};\n/* ===== 追蹤數：手動補登 ===== */")
+rep("/* ===== 追蹤數：手動補登 ===== */","FW.gdb=()=>db;FW._A5={get RVS(){return RVS},get VIN(){return VIN},GN,get fmt(){return SC_FMT[scFmt]},base:scCanvasBase,foot:scFooter,fit:scFit,rr:scRR,wrap:scWrap,blob,wn:whoName};\n/* ===== 追蹤數：手動補登 ===== */")
 # 社群圖卡：多「遊戲評論」「黑膠」兩種
 rep('data-kind="song" aria-pressed="false">歌回歌單</button>','data-kind="song" aria-pressed="false">歌回歌單</button><button type="button" class="btn" data-kind="rv" aria-pressed="false">遊戲評論</button><button type="button" class="btn" data-kind="vin" aria-pressed="false">黑膠</button>')
 rep("function scRedraw(){scRenderCtl();","function scRedraw(){if(FW.sc5?.own(scKind)){FW.sc5.redraw(scKind);return}scRenderCtl();")

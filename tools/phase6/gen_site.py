@@ -1,0 +1,57 @@
+"""每次資料更新後執行：產生 sitemap.xml、robots.txt、分享預覽頁（share/）、tags_master.json、public_stats.json
+用法：python3 tools/phase6/gen_site.py"""
+import json,os,re,html as H
+from sitedata import ROOT,html,const,site
+s=html();SITE=site(s);base=re.sub(r'^https?://[^/]+','',SITE)
+arr=lambda x:x if isinstance(x,list) else []
+G=arr(const(s,'G'))+arr(const(s,'G2'));VN=arr(const(s,'VN'));PETS=arr(const(s,'PETS'));RV=arr(const(s,'RV'));CS=arr(const(s,'CS'))
+AU=const(s,'AU') or {};MK=const(s,'MK') or {};MK2=const(s,'MK2') or {}
+W=lambda p,t:open(os.path.join(ROOT,p),'w',encoding='utf-8').write(t)
+
+# 標籤庫：圖鑑裡出現過的遊戲標籤，依次數排序
+cnt={}
+for g in G:
+    for t in arr(g.get('t')):
+        if isinstance(t,str) and t.strip():cnt[t.strip()]=cnt.get(t.strip(),0)+1
+W('tags_master.json',json.dumps({'tags':[{'t':t,'n':n} for t,n in sorted(cnt.items(),key=lambda x:(-x[1],x[0]))]},ensure_ascii=False,indent=1)+'\n')
+
+# 公開統計（脫敏：只有公開追蹤數、平均觀看、已公開的合作案例標題）
+num=lambda d:sum(v for k,v in d.items() if isinstance(v,(int,float)) and k!='date')
+W('public_stats.json',json.dumps({'date':MK.get('date') or MK2.get('date'),'followers':{'luoluo':num(MK),'noreen':num(MK2),'total':num(MK)+num(MK2)},
+  'ccv':AU.get('ccv'),'peak':AU.get('peak'),'cases':[{k:c.get(k) for k in ('title','brand','type','date') if c.get(k)} for c in CS if isinstance(c,dict) and c.get('title')]},ensure_ascii=False,indent=1)+'\n')
+
+# 分享預覽頁：社群爬蟲看得到各自的標題和封面，真人會被導回網站
+def page(path,title,desc,img,to):
+    img=img if str(img).startswith('http') else SITE+str(img).lstrip('/')
+    e=H.escape
+    W(path,f'''<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>{e(title)}｜FIFTH WHEEL 伍輪</title>
+<meta name="description" content="{e(desc)}"><meta property="og:type" content="website"><meta property="og:site_name" content="FIFTH WHEEL 伍輪">
+<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{e(img)}"><meta property="og:url" content="{e(SITE+path)}">
+<meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="{e(SITE+to)}"><meta http-equiv="refresh" content="0;url=../../{e(to)}">
+</head><body><p><a href="../../{e(to)}">前往 {e(title)}</a></p><script>location.replace('../../{e(to)}')</script></body></html>
+''')
+os.makedirs(os.path.join(ROOT,'share','v'),exist_ok=True);os.makedirs(os.path.join(ROOT,'share','g'),exist_ok=True);os.makedirs(os.path.join(ROOT,'share','p'),exist_ok=True)
+for d in ('v','g','p'):
+    for f in os.listdir(os.path.join(ROOT,'share',d)):os.remove(os.path.join(ROOT,'share',d,f))
+urls=[]
+safe=lambda x:re.sub(r'[^\w-]','',str(x))[:60]
+for v in VN:
+    if not isinstance(v,dict) or not v.get('t') or not safe(v.get('id')):continue
+    p=f"share/v/{safe(v['id'])}.html";page(p,f"{v['t']} — {v.get('a','')}",(v.get('story') or v.get('intro') or '伍輪黑膠收藏室')[:150],v.get('f') or 'og.png',f"index.html?v={safe(v['id'])}#vinyl");urls.append(p)
+CV=set()
+m=re.search(r'^const CV=new Set\(\[(.*?)\]\)',s,re.M)
+if m:CV={int(x) for x in re.findall(r'\d+',m.group(1))}
+gm={g.get('id'):g for g in G if isinstance(g,dict)}
+for rid in sorted({r.get('id') for r in RV if isinstance(r,dict) and isinstance(r.get('id'),int)}):
+    g=gm.get(rid,{});n=g.get('n') or next((r.get('n') for r in RV if r.get('id')==rid and r.get('n')),'') or f'Steam {rid}'
+    q=next((r.get('s') for r in RV if r.get('id')==rid and r.get('s')),'')
+    p=f'share/g/{rid}.html';page(p,f'{n}｜伍輪鑑定',(q or '伍輪糞作鑑定所')[:150],f'covers/{rid}.jpg' if rid in CV else 'og.png',f'index.html?g={rid}#games');urls.append(p)
+for a in PETS:
+    if not isinstance(a,dict) or not safe(a.get('id')):continue
+    p=f"share/p/{safe(a['id'])}.html";page(p,f"{a.get('name','')}｜{a.get('title','動物夥伴')}",'伍輪動物夥伴圖鑑',a.get('cover') or 'og.png','index.html#pet/'+safe(a['id']));urls.append(p)
+
+# sitemap、robots
+pages=['', 'en/', 'museum/']+[f'index.html#{h}' for h in ()]
+W('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{H.escape(SITE+p)}</loc><changefreq>{"daily" if not p else "weekly"}</changefreq><priority>{"1.0" if not p else "0.7"}</priority></url>\n' for p in pages if os.path.exists(os.path.join(ROOT,p,'index.html')) or not p)+'</urlset>\n')
+W('robots.txt',f'User-agent: *\nAllow: {base}\nDisallow: {base}admin/\nDisallow: {base}obs/\nSitemap: {SITE}sitemap.xml\n')
+print('ok',SITE,'share pages',len(urls),'tags',len(cnt))

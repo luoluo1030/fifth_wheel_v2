@@ -3,7 +3,7 @@
   "short_name": "伍輪",
   "start_url": "./",
   "scope": "./",
-  "display": "browser",
+  "display": "standalone",
   "background_color": "#fffaf0",
   "theme_color": "#ffd23f",
   "icons": [

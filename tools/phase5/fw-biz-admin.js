@@ -7,7 +7,7 @@
   const rows=(t,n)=>String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).slice(0,n).map(l=>l.split(/[｜|]/).map(x=>x.trim()));
   const tpe=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());
   const addM=(ym,n)=>{const[y,m]=ym.split('-').map(Number);return new Date(Date.UTC(y,m-1+n,1)).toISOString().slice(0,7)};
-  const db=()=>window.db;let BIZ={};
+  const db=()=>FW.gdb();let BIZ={};
 
   /* ---------- 商務頁設定：檔期燈號、FAQ、設備 ---------- */
   const capNow=()=>{const c={};Object.values(D().deals||{}).forEach(r=>{if(!r||r.st==='婉拒或取消'||!/^\d{4}-\d{2}/.test(r.due||''))return;const k=r.due.slice(0,7);c[k]=(c[k]||0)+1});
