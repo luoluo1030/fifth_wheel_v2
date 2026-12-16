@@ -77,7 +77,7 @@ const ASSETS={"chr_cc_walk":{"src":"data:image/webp;base64,UklGRtDhAABXRUJQVlA4W
 const EMB=new URLSearchParams(location.search).has('embed')&&window.parent!==window;
 if(EMB){document.body.classList.add('emb');const post=()=>parent.postMessage({fw:'museum-h',h:document.documentElement.scrollHeight},'*');new ResizeObserver(post).observe(document.body);addEventListener('load',post);post()}
 const goSite=r=>{if(EMB){parent.postMessage({fw:'museum-go',hash:r},'*');return true}return false};
-const T=16,W=20,H=12,SITE='https://luoluo1030.github.io/fifth_wheel/';
+const T=16,W=20,H=12,SITE='https://luoluo1030.github.io/fifth_wheel_v2/';
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d');const SC=4;cx.setTransform(SC,0,0,SC,0,0);cx.imageSmoothingEnabled=false;
