@@ -154,7 +154,7 @@
         <li>Permissions → Repository permissions → <b>Contents</b> 改成 <b>Read and write</b>（其他都不用開）。</li>
         <li>按 Generate token，把 github_pat_ 開頭的那串複製貼到上面。</li></ol>
         <p class="note">token 只存在這台瀏覽器，只會送給 GitHub。換電腦要再貼一次；在公用電腦用完請按右上角「登出」。</p></details>
-      <p class="note">還沒有 GitHub 帳號？先用 <a href="https://claude.ai/artifact/U2LDNKbCuNGkammfNkLyM1" target="_blank" rel="noopener">Claude 版後台</a>。</p></form>`;
+      <p class="note">還沒有 GitHub 帳號？先到 <a href="https://github.com/signup" target="_blank" rel="noopener">github.com</a> 註冊，再請珞珞把你加成 ${REPO} 的協作者（Settings → Collaborators）。舊的 Claude 版後台已停用。</p></form>`;
     d.hidden=false;const f=d.querySelector('form');f.t.focus();
     f.addEventListener('submit',async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;b.textContent='確認中…';TOKEN=f.t.value.trim();
       try{await whoami();ls.set(TK,TOKEN);d.hidden=true;d.innerHTML='';loginRes()}catch(x){TOKEN='';b.disabled=false;b.textContent='登入';showLogin(x.status===401?'這個 token 不對，請重新複製一次（github_pat_ 開頭）。':x.status===404?`這個 token 看不到 ${REPO}。請確認 Repository access 有勾它，而且你已經被加成協作者。`:x.status===403?'這個 token 權限不夠，Contents 要開 Read and write。':x.message)}})}
@@ -205,9 +205,10 @@
   const downloadsNS={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:'application/octet-stream'});const u=URL.createObjectURL(b);const a=Object.assign(document.createElement('a'),{href:u,download:filename||'download'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
 
   /* ---------- AI：這裡沒有內建 Claude，改成「複製提示詞 → 貼回結果」（D4 會換成專用小頁面） ---------- */
+  const AI_PAGE='https://claude.ai/artifact/Er8vmnKYUEDUCvK4ZqU4wK'; // 伍輪 AI 小編（Claude 小頁面，用自己的額度；原始檔 tools/phaseD/ai-page.html）
   FW.ghAi=prompt=>new Promise(res=>{
     const d=document.createElement('dialog');d.className='gh-ai';
-    d.innerHTML=`<form method="dialog" class="card"><h3>✨ AI 潤飾</h3><ol><li><button class="btn p" type="button" data-cp>複製提示詞</button>，貼到 <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a> 送出。</li><li>把 Claude 回的整段 JSON 貼到下面。</li></ol>
+    d.innerHTML=`<form method="dialog" class="card"><h3>✨ AI 潤飾</h3><ol><li><button class="btn p" type="button" data-cp>複製提示詞</button></li><li>打開 <a class="btn" href="${AI_PAGE}" target="_blank" rel="noopener">✨ AI 小編 ↗</a>，貼上後按「產生」，再按「複製結果」。<span class="note">（AI 小編打不開時，也可以貼到 <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude 對話</a>）</span></li><li>把結果貼到下面。</li></ol>
       <textarea rows="6" placeholder='{"t":"…","s":"…","tags":["…"]}'></textarea><p class="gh-err" hidden></p>
       <p style="display:flex;gap:8px"><button class="btn p" value="ok">用這個結果</button><button class="btn" value="no">取消</button></p></form>`;
     document.body.append(d);d.showModal();
