@@ -3,6 +3,7 @@
 - 移除主題切換按鈕（🎡）；程式與配色已從 Phase 4 原始檔拿掉
 - 導覽列「🔒 後台」改指向 GitHub 版後台 admin/
 - 新增 #ask 匿名提問箱頁（fw-ask.js，資料在 fw-live Worker）
+- 首頁合作區的四個工具收成可展開的標題（fw-fold.js）
 用法：python3 tools/phaseE/build_index_e.py index.html"""
 import os, sys
 p = sys.argv[1]; here = os.path.dirname(os.path.abspath(__file__))
@@ -36,10 +37,18 @@ rep('<style id="fw-p4">', '''<style id="fw-ask">
 .fw-askt{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.fw-askt .chip{cursor:pointer;font:inherit;font-weight:700}.fw-askt .chip[aria-selected=true]{background:var(--ban);color:var(--banI);box-shadow:inset 0 0 0 2px var(--line)}
 .fw-askc h3{margin-top:0}.fw-askn{text-align:right;margin:-6px 0 0}
 .fw-askh{margin:22px 0 10px}.fw-askw{display:grid;gap:10px}
-.fw-aska{border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}.fw-aska p{margin:0;overflow-wrap:anywhere;white-space:pre-line}.fw-aska .q{font-weight:700}.fw-aska .a{margin-top:8px;padding-top:8px;border-top:2px dashed var(--line)}
+.fw-aska{border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}.fwfolds{grid-column:1/-1;display:grid;gap:10px}
+.fwfold{border:2px solid var(--line);border-radius:16px;background:var(--card);box-shadow:4px 4px 0 var(--line)}
+.fwfold>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:14px 18px}
+.fwfold>summary::-webkit-details-marker{display:none}
+.fwfold>summary::after{content:'＋';margin-left:auto;font-weight:800}.fwfold[open]>summary::after{content:'－'}
+.fwfold>summary b{font-size:18px}.fwfold>summary span{font-size:14px;opacity:.75}
+.fwfold>:not(summary){margin:0 14px 14px!important;border:0!important;box-shadow:none!important}
+.fw-aska p{margin:0;overflow-wrap:anywhere;white-space:pre-line}.fw-aska .q{font-weight:700}.fw-aska .a{margin-top:8px;padding-top:8px;border-top:2px dashed var(--line)}
 </style>
 <style id="fw-p4">''')
 js = open(os.path.join(here, 'fw-ask.js'), encoding='utf-8').read()
 i = s.index('<script id="fw-p5js">'); j = s.index('</script>', i) + 9
 s = s[:j] + '\n<script id="fw-askjs">\n' + js + '</script>' + s[j:]
+rep('</body>', '<script id="fw-foldjs">\n' + open(os.path.join(here, 'fw-fold.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
