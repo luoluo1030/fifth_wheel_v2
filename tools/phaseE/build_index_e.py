@@ -48,8 +48,89 @@ rep('<style id="fw-p4">', '''<style id="fw-ask">
 .fw-aska p{margin:0;overflow-wrap:anywhere;white-space:pre-line}.fw-aska .q{font-weight:700}.fw-aska .a{margin-top:8px;padding-top:8px;border-top:2px dashed var(--line)}
 </style>
 <style id="fw-p4">''')
+
+# 導覽列單行版（2026-12-16，照使用者參考圖）：Logo 左、分頁中、🔍 🔊 EN▾ 後台 右；1180px 以下收成「☰ 選單」
+TOOLS_OLD = """  <button class="fw-snd" type="button" data-fwk title="全站搜尋（Ctrl+K）" aria-label="全站搜尋">🔍</button>
+  <button class="fw-snd fw-lang" type="button" data-fwlang title="Switch to English" aria-label="Switch to English">EN</button>
+  <button class="fw-snd" type="button" data-sfx aria-pressed="false" title="開啟介面音效">🔇</button>
+  <button class="navt" type="button" id="navt" aria-expanded="false" aria-controls="mainnav">☰ 選單</button>
+"""
+rep(TOOLS_OLD, '')
+rep('<div class="fw-mtools"><button class="fw-snd fw-lang" type="button" data-fwlang>EN</button></div>', '<div class="fw-mtools"><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml2" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml2"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div></div>')
+rep('<a class="adm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></nav>\n',
+    '<a class="adm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></nav>\n'
+    '  <div class="fw-tools"><button class="fw-snd" type="button" data-fwk title="全站搜尋（Ctrl+K）" aria-label="全站搜尋">🔍</button>'
+    '<button class="fw-snd" type="button" data-sfx aria-pressed="false" title="開啟介面音效">🔇</button>'
+    '<div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml" aria-label="切換語言 Language">EN ▾</button>'
+    '<div class="sub" id="ddml"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div>'
+    '<a class="adm2" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></div>\n'
+    '  <button class="navt" type="button" id="navt" aria-expanded="false" aria-controls="mainnav">☰ 選單</button>\n')
+rep('<style id="fw-p4">', """<style id="fw-nav1">
+.fw-tools{display:flex;align-items:center;gap:8px}.fw-tools .fw-snd{margin:0}
+.nav .fw-langdd>button.fw-snd{font-size:15px;font-weight:900;padding:0 10px;margin:0;min-height:40px;border:2px solid var(--banI);border-radius:10px;background:transparent}
+.nav .fw-langdd>button.fw-snd[aria-expanded=true]{background:color-mix(in srgb,var(--banI) 12%,transparent)}
+.fw-langdd .sub{left:auto;right:0;min-width:120px}
+.fw-langdd .sub button{font:inherit;font-weight:700;text-align:left;padding:10px 12px;border:0;border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+.fw-langdd .sub button[aria-current=true]{background:var(--ban);color:var(--banI)}
+.fw-langdd .sub button:hover{background:color-mix(in srgb,var(--ban) 40%,transparent)}
+.nav .adm2{display:inline-flex;align-items:center;gap:4px;padding:8px 16px;border:2px solid var(--banI);border-radius:999px;font-weight:800;font-size:15px;text-decoration:none;color:var(--banI);box-shadow:0 3px 0 var(--banI);white-space:nowrap}
+.nav .adm2:hover{background:color-mix(in srgb,var(--banI) 10%,transparent)}
+@media (min-width:761px){.nav nav a.adm{display:none}}
+@media (min-width:1181px){
+  .nav>.wrap{max-width:none;flex-wrap:nowrap;padding:12px 32px;gap:20px}
+  .nav nav{flex:1;justify-content:center;flex-wrap:nowrap;width:auto;margin:0;gap:6px}
+  .nav nav>a,.nav nav .dd{border-radius:10px}
+  .nav nav>a{padding:8px 12px;font-size:15px}
+  .nav nav .dd>a{padding:8px 0 8px 12px;font-size:15px;border-radius:10px 0 0 10px}
+  .nav nav .dd>a:hover{background:transparent}
+  .nav nav .dd>#navlive{padding-right:0}
+  .nav nav .dd>button{min-width:26px;padding:0 10px 0 4px;margin:0;font-size:12px;border-radius:0 10px 10px 0}
+  .nav nav .dd:hover{background:color-mix(in srgb,var(--banI) 12%,transparent)}
+  .nav nav .dd>button:hover,.nav nav .dd>button[aria-expanded=true]{background:transparent}
+  .nav nav .dd:has(>a[aria-current]){background:var(--banI);box-shadow:0 3px 0 color-mix(in srgb,var(--banI) 40%,transparent)}
+  .nav nav .dd:has(>a[aria-current])>a,.nav nav .dd:has(>a[aria-current])>button{background:transparent;color:var(--ban)}
+  .nav nav>a[aria-current=page]{box-shadow:0 3px 0 color-mix(in srgb,var(--banI) 40%,transparent)}
+  .nav .navt{display:none}
+}
+@media (min-width:761px) and (max-width:1180px){
+  .nav>.wrap{flex-wrap:wrap}
+  .fw-tools{margin-left:auto}
+  .nav .navt{display:inline-flex;align-items:center;margin-left:0;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--banI);background:transparent;color:var(--banI);font:inherit;font-weight:800;cursor:pointer}
+  .nav nav{display:none;order:9;width:100%;margin:0;flex-wrap:wrap}
+  .nav.open nav{display:flex}
+}
+@media (max-width:760px){
+  .fw-tools{margin-left:auto}.fw-tools [data-fwk],.fw-tools .fw-langdd,.fw-tools .adm2{display:none}
+  .nav .navt{margin-left:0}
+  .nav nav{order:9}
+}
+@media (max-width:1180px){
+  .nav.open{max-height:100dvh;overflow-y:auto;overscroll-behavior:contain}
+  .nav.open nav{display:grid;grid-template-columns:1fr auto;gap:0;padding:4px 0 14px;border-top:2px solid color-mix(in srgb,var(--banI) 15%,transparent)}
+  .nav nav>a:not(.adm),.nav nav>.dd{grid-column:1/-1;border-bottom:2px solid color-mix(in srgb,var(--banI) 15%,transparent);border-radius:0;margin:0}
+  .nav nav>a:not(.adm){padding:16px 12px;font-size:17px}
+  .nav nav>.dd{display:flex;flex-wrap:wrap;align-items:center}
+  .nav nav>.dd>a{padding:16px 2px 16px 12px;font-size:17px;border-radius:0}
+  .nav nav>.dd>#navlive{padding-right:2px}
+  .nav nav>.dd>button{min-height:44px;margin:0;font-size:13px}
+  .nav nav>.dd>button:hover,.nav nav>.dd>button[aria-expanded=true]{background:transparent}
+  .nav nav>.dd>.sub{position:static;flex-basis:100%;min-width:0;border:0;box-shadow:none;background:transparent;padding:0 0 10px 22px}
+  .nav nav>.dd>.sub a{color:var(--banI);padding:10px 12px;font-size:15px}
+  .nav nav>a[aria-current=page],.nav nav>.dd:has(>a[aria-current]){background:var(--banI);border-radius:14px;border-bottom-color:transparent;margin:6px 0}
+  .nav nav>.dd:has(>a[aria-current])>a,.nav nav>.dd:has(>a[aria-current])>button,.nav nav>.dd:has(>a[aria-current])>.sub a{background:transparent;color:var(--ban)}
+  .nav nav>.dd:has(>a[aria-current])>.sub a[aria-current]{background:var(--ban);color:var(--banI)}
+}
+@media (max-width:760px){
+  .nav.open{max-height:calc(100dvh - 64px - env(safe-area-inset-bottom))}
+  .nav nav .fw-mtools{order:99;grid-column:1;display:flex;align-items:center;padding:14px 0 0;gap:8px}
+  .nav nav .fw-mtools .fw-langdd>button.fw-snd{min-height:44px;padding:0 14px}
+  .nav nav .fw-mtools .fw-langdd .sub{left:0;right:auto;bottom:calc(100% + 6px);top:auto}
+  .nav nav a.adm{order:100;grid-column:2;justify-self:end;align-self:end;display:inline-flex;align-items:center;gap:4px;margin:14px 0 0;padding:10px 18px;border:2px solid var(--banI);border-radius:999px;box-shadow:0 3px 0 var(--banI);font-size:16px}
+}
+</style>
+<style id="fw-p4">""")
 js = open(os.path.join(here, 'fw-ask.js'), encoding='utf-8').read()
 i = s.index('<script id="fw-p5js">'); j = s.index('</script>', i) + 9
 s = s[:j] + '\n<script id="fw-askjs">\n' + js + '</script>' + s[j:]
-rep('</body>', '<script id="fw-foldjs">\n' + open(os.path.join(here, 'fw-fold.js'), encoding='utf-8').read() + '</script>\n</body>')
+rep('</body>', '<script id="fw-foldjs">\n' + open(os.path.join(here, 'fw-fold.js'), encoding='utf-8').read() + '</script>\n<script id="fw-navjs">\n' + open(os.path.join(here, 'fw-nav.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

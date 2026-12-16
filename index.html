@@ -156,6 +156,69 @@ img.cv:not(.ld){background:linear-gradient(90deg,var(--accent-luoluo),var(--acce
 .fwfold>:not(summary){margin:0 14px 14px!important;border:0!important;box-shadow:none!important}
 .fw-aska p{margin:0;overflow-wrap:anywhere;white-space:pre-line}.fw-aska .q{font-weight:700}.fw-aska .a{margin-top:8px;padding-top:8px;border-top:2px dashed var(--line)}
 </style>
+<style id="fw-nav1">
+.fw-tools{display:flex;align-items:center;gap:8px}.fw-tools .fw-snd{margin:0}
+.nav .fw-langdd>button.fw-snd{font-size:15px;font-weight:900;padding:0 10px;margin:0;min-height:40px;border:2px solid var(--banI);border-radius:10px;background:transparent}
+.nav .fw-langdd>button.fw-snd[aria-expanded=true]{background:color-mix(in srgb,var(--banI) 12%,transparent)}
+.fw-langdd .sub{left:auto;right:0;min-width:120px}
+.fw-langdd .sub button{font:inherit;font-weight:700;text-align:left;padding:10px 12px;border:0;border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+.fw-langdd .sub button[aria-current=true]{background:var(--ban);color:var(--banI)}
+.fw-langdd .sub button:hover{background:color-mix(in srgb,var(--ban) 40%,transparent)}
+.nav .adm2{display:inline-flex;align-items:center;gap:4px;padding:8px 16px;border:2px solid var(--banI);border-radius:999px;font-weight:800;font-size:15px;text-decoration:none;color:var(--banI);box-shadow:0 3px 0 var(--banI);white-space:nowrap}
+.nav .adm2:hover{background:color-mix(in srgb,var(--banI) 10%,transparent)}
+@media (min-width:761px){.nav nav a.adm{display:none}}
+@media (min-width:1181px){
+  .nav>.wrap{max-width:none;flex-wrap:nowrap;padding:12px 32px;gap:20px}
+  .nav nav{flex:1;justify-content:center;flex-wrap:nowrap;width:auto;margin:0;gap:6px}
+  .nav nav>a,.nav nav .dd{border-radius:10px}
+  .nav nav>a{padding:8px 12px;font-size:15px}
+  .nav nav .dd>a{padding:8px 0 8px 12px;font-size:15px;border-radius:10px 0 0 10px}
+  .nav nav .dd>a:hover{background:transparent}
+  .nav nav .dd>#navlive{padding-right:0}
+  .nav nav .dd>button{min-width:26px;padding:0 10px 0 4px;margin:0;font-size:12px;border-radius:0 10px 10px 0}
+  .nav nav .dd:hover{background:color-mix(in srgb,var(--banI) 12%,transparent)}
+  .nav nav .dd>button:hover,.nav nav .dd>button[aria-expanded=true]{background:transparent}
+  .nav nav .dd:has(>a[aria-current]){background:var(--banI);box-shadow:0 3px 0 color-mix(in srgb,var(--banI) 40%,transparent)}
+  .nav nav .dd:has(>a[aria-current])>a,.nav nav .dd:has(>a[aria-current])>button{background:transparent;color:var(--ban)}
+  .nav nav>a[aria-current=page]{box-shadow:0 3px 0 color-mix(in srgb,var(--banI) 40%,transparent)}
+  .nav .navt{display:none}
+}
+@media (min-width:761px) and (max-width:1180px){
+  .nav>.wrap{flex-wrap:wrap}
+  .fw-tools{margin-left:auto}
+  .nav .navt{display:inline-flex;align-items:center;margin-left:0;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--banI);background:transparent;color:var(--banI);font:inherit;font-weight:800;cursor:pointer}
+  .nav nav{display:none;order:9;width:100%;margin:0;flex-wrap:wrap}
+  .nav.open nav{display:flex}
+}
+@media (max-width:760px){
+  .fw-tools{margin-left:auto}.fw-tools [data-fwk],.fw-tools .fw-langdd,.fw-tools .adm2{display:none}
+  .nav .navt{margin-left:0}
+  .nav nav{order:9}
+}
+@media (max-width:1180px){
+  .nav.open{max-height:100dvh;overflow-y:auto;overscroll-behavior:contain}
+  .nav.open nav{display:grid;grid-template-columns:1fr auto;gap:0;padding:4px 0 14px;border-top:2px solid color-mix(in srgb,var(--banI) 15%,transparent)}
+  .nav nav>a:not(.adm),.nav nav>.dd{grid-column:1/-1;border-bottom:2px solid color-mix(in srgb,var(--banI) 15%,transparent);border-radius:0;margin:0}
+  .nav nav>a:not(.adm){padding:16px 12px;font-size:17px}
+  .nav nav>.dd{display:flex;flex-wrap:wrap;align-items:center}
+  .nav nav>.dd>a{padding:16px 2px 16px 12px;font-size:17px;border-radius:0}
+  .nav nav>.dd>#navlive{padding-right:2px}
+  .nav nav>.dd>button{min-height:44px;margin:0;font-size:13px}
+  .nav nav>.dd>button:hover,.nav nav>.dd>button[aria-expanded=true]{background:transparent}
+  .nav nav>.dd>.sub{position:static;flex-basis:100%;min-width:0;border:0;box-shadow:none;background:transparent;padding:0 0 10px 22px}
+  .nav nav>.dd>.sub a{color:var(--banI);padding:10px 12px;font-size:15px}
+  .nav nav>a[aria-current=page],.nav nav>.dd:has(>a[aria-current]){background:var(--banI);border-radius:14px;border-bottom-color:transparent;margin:6px 0}
+  .nav nav>.dd:has(>a[aria-current])>a,.nav nav>.dd:has(>a[aria-current])>button,.nav nav>.dd:has(>a[aria-current])>.sub a{background:transparent;color:var(--ban)}
+  .nav nav>.dd:has(>a[aria-current])>.sub a[aria-current]{background:var(--ban);color:var(--banI)}
+}
+@media (max-width:760px){
+  .nav.open{max-height:calc(100dvh - 64px - env(safe-area-inset-bottom))}
+  .nav nav .fw-mtools{order:99;grid-column:1;display:flex;align-items:center;padding:14px 0 0;gap:8px}
+  .nav nav .fw-mtools .fw-langdd>button.fw-snd{min-height:44px;padding:0 14px}
+  .nav nav .fw-mtools .fw-langdd .sub{left:0;right:auto;bottom:calc(100% + 6px);top:auto}
+  .nav nav a.adm{order:100;grid-column:2;justify-self:end;align-self:end;display:inline-flex;align-items:center;gap:4px;margin:14px 0 0;padding:10px 18px;border:2px solid var(--banI);border-radius:999px;box-shadow:0 3px 0 var(--banI);font-size:16px}
+}
+</style>
 <style id="fw-p4">
 .fw-ptc{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
 .fw-ptc i{position:absolute;left:var(--x);bottom:-20px;width:var(--s);height:var(--s);border-radius:50%;background:#ffd23f;opacity:.45;animation:fwup var(--d) linear var(--o) infinite}
@@ -304,11 +367,9 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 </style>
 <header class="nav"><div class="wrap">
   <a class="logo lat" href="#home">FIFTH WHEEL <span style="font-family:'Noto Sans TC',sans-serif;font-weight:900">伍輪</span></a>
-  <button class="fw-snd" type="button" data-fwk title="全站搜尋（Ctrl+K）" aria-label="全站搜尋">🔍</button>
-  <button class="fw-snd fw-lang" type="button" data-fwlang title="Switch to English" aria-label="Switch to English">EN</button>
-  <button class="fw-snd" type="button" data-sfx aria-pressed="false" title="開啟介面音效">🔇</button>
+  <nav id="mainnav" aria-label="主選單"><div class="fw-mtools"><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml2" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml2"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div></div><a href="#home">首頁</a><div class="dd"><a href="#schedule" id="navlive">實況中心</a><button type="button" aria-expanded="false" aria-controls="ddm2" aria-label="實況中心子選單">▾</button><div class="sub" id="ddm2"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></div></div><div class="dd"><a href="#museum">雙人圖鑑庫</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="雙人圖鑑庫子選單">▾</button><div class="sub" id="ddm3"><a href="#games">🎮 遊戲圖鑑（含糞作）</a><a href="#songs">🎤 歌回圖鑑</a><a href="#vinyl">💿 黑膠收藏室</a><a href="#pets">🐾 動物夥伴圖鑑</a><a href="#museum">🏛 像素博物館</a></div></div><a href="#spotify">音樂動態</a><div class="dd"><a href="#fans">粉絲互動</a><button type="button" aria-expanded="false" aria-controls="ddm5" aria-label="粉絲互動子選單">▾</button><div class="sub" id="ddm5"><a href="#fans">🎟 粉絲專區</a><a href="#ask">💌 匿名提問箱</a><a href="#wishform">🎮 推薦糞作</a><a href="#songform">🎤 我想聽這首</a><a href="#wrapped">🎞 年度回顧</a></div></div><div class="dd"><a href="#crew">關於與專案</a><button type="button" aria-expanded="false" aria-controls="ddm4" aria-label="關於與專案子選單">▾</button><div class="sub" id="ddm4"><a href="#crew">🦍🐺 關於伍輪</a><a href="#projects">🛠 專案與伺服器</a></div></div><div class="dd"><a href="#biz">商務與連結</a><button type="button" id="ddb" aria-expanded="false" aria-controls="ddm" aria-label="商務與連結子選單">▾</button><div class="sub" id="ddm"><a href="#biz">🤝 合作</a><a href="#links">🔗 連結</a></div></div><a class="adm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></nav>
+  <div class="fw-tools"><button class="fw-snd" type="button" data-fwk title="全站搜尋（Ctrl+K）" aria-label="全站搜尋">🔍</button><button class="fw-snd" type="button" data-sfx aria-pressed="false" title="開啟介面音效">🔇</button><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div><a class="adm2" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></div>
   <button class="navt" type="button" id="navt" aria-expanded="false" aria-controls="mainnav">☰ 選單</button>
-  <nav id="mainnav" aria-label="主選單"><div class="fw-mtools"><button class="fw-snd fw-lang" type="button" data-fwlang>EN</button></div><a href="#home">首頁</a><div class="dd"><a href="#schedule" id="navlive">實況中心</a><button type="button" aria-expanded="false" aria-controls="ddm2" aria-label="實況中心子選單">▾</button><div class="sub" id="ddm2"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></div></div><div class="dd"><a href="#museum">雙人圖鑑庫</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="雙人圖鑑庫子選單">▾</button><div class="sub" id="ddm3"><a href="#games">🎮 遊戲圖鑑（含糞作）</a><a href="#songs">🎤 歌回圖鑑</a><a href="#vinyl">💿 黑膠收藏室</a><a href="#pets">🐾 動物夥伴圖鑑</a><a href="#museum">🏛 像素博物館</a></div></div><a href="#spotify">音樂動態</a><div class="dd"><a href="#fans">粉絲互動</a><button type="button" aria-expanded="false" aria-controls="ddm5" aria-label="粉絲互動子選單">▾</button><div class="sub" id="ddm5"><a href="#fans">🎟 粉絲專區</a><a href="#ask">💌 匿名提問箱</a><a href="#wishform">🎮 推薦糞作</a><a href="#songform">🎤 我想聽這首</a><a href="#wrapped">🎞 年度回顧</a></div></div><div class="dd"><a href="#crew">關於與專案</a><button type="button" aria-expanded="false" aria-controls="ddm4" aria-label="關於與專案子選單">▾</button><div class="sub" id="ddm4"><a href="#crew">🦍🐺 關於伍輪</a><a href="#projects">🛠 專案與伺服器</a></div></div><div class="dd"><a href="#biz">商務與連結</a><button type="button" id="ddb" aria-expanded="false" aria-controls="ddm" aria-label="商務與連結子選單">▾</button><div class="sub" id="ddm"><a href="#biz">🤝 合作</a><a href="#links">🔗 連結</a></div></div><a class="adm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></nav>
 </div></header>
 <nav class="fw-tabbar" id="fwtab" aria-label="快速選單">
   <a href="#home" data-tab="home"><span aria-hidden="true">🏠</span>首頁</a>
@@ -2887,6 +2948,15 @@ FW.picks.bar();
   const open=()=>{const id=location.hash.slice(1);if(!id)return;let e=null;try{e=document.getElementById(decodeURIComponent(id))}catch(x){}
     const d=e&&e.closest('.fwfold');if(d&&!d.open){d.open=true;e.scrollIntoView()}};
   addEventListener('hashchange',open);open();
+})();
+</script>
+<script id="fw-navjs">
+/* 導覽列語言下拉（EN ▾）：和原本的 EN 鈕一樣顯示可切換的語言，選單切換中文／English（2026-12-16） */
+(()=>{document.querySelectorAll('.fw-langdd').forEach(d=>{const b=d.querySelector(':scope>button');
+  const cur=()=>/^en/.test(document.documentElement.lang)?'en':'zh';
+  const draw=()=>{const c=cur();b.textContent=(c==='en'?'中':'EN')+' ▾';d.querySelectorAll('[data-setlang]').forEach(x=>x.setAttribute('aria-current',String(x.dataset.setlang===c)))};
+  d.querySelector('.sub').addEventListener('click',e=>{const x=e.target.closest('[data-setlang]');if(x&&window.FW&&FW.i18n)FW.i18n.set(x.dataset.setlang);setTimeout(draw,0)});
+  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});draw()});
 })();
 </script>
 </body>
