@@ -4,6 +4,7 @@
 - 導覽列「🔒 後台」改指向 GitHub 版後台 admin/
 - 新增 #ask 匿名提問箱頁（fw-ask.js，資料在 fw-live Worker）
 - 首頁合作區的四個工具收成可展開的標題（fw-fold.js）
+- 黑膠：Spotify 播放時自動配底噪，開關移到 Spotify 下方（fw-vcrk.js）
 用法：python3 tools/phaseE/build_index_e.py index.html"""
 import os, sys
 p = sys.argv[1]; here = os.path.dirname(os.path.abspath(__file__))
@@ -132,5 +133,8 @@ rep('<style id="fw-p4">', """<style id="fw-nav1">
 js = open(os.path.join(here, 'fw-ask.js'), encoding='utf-8').read()
 i = s.index('<script id="fw-p5js">'); j = s.index('</script>', i) + 9
 s = s[:j] + '\n<script id="fw-askjs">\n' + js + '</script>' + s[j:]
-rep('</body>', '<script id="fw-foldjs">\n' + open(os.path.join(here, 'fw-fold.js'), encoding='utf-8').read() + '</script>\n<script id="fw-navjs">\n' + open(os.path.join(here, 'fw-nav.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 黑膠底噪：拿掉翻面按鈕旁的舊開關，改由 fw-vcrk.js 放在 Spotify 下方
+rep("      // 黑膠底噪開關放在翻面按鈕旁\n      const tab=det.querySelector('.vdtab');if(tab&&!tab.querySelector('.fw-crk'))tab.insertAdjacentHTML('beforeend',`<button class=\"btn fw-crk\" type=\"button\" aria-pressed=\"${FW.crackle.on()}\">🎧 黑膠底噪</button>`);\n", '')
+rep('<style id="fw-p4">', '<style id="fw-vcrk">.fw-crkrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 0}.fw-crka[aria-pressed=true]{background:var(--ban);color:var(--banI)}</style>\n<style id="fw-p4">')
+rep('</body>', '<script id="fw-foldjs">\n' + open(os.path.join(here, 'fw-fold.js'), encoding='utf-8').read() + '</script>\n<script id="fw-navjs">\n' + open(os.path.join(here, 'fw-nav.js'), encoding='utf-8').read() + '</script>\n<script id="fw-vcrkjs">\n' + open(os.path.join(here, 'fw-vcrk.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
