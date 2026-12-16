@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#111317">
+<title>伍輪場控 HUD</title>
+<link rel="icon" type="image/png" href="../icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<!-- 場控 HUD（PRD 3.3 /admin/hud）：開台時放手機或第二螢幕單手操作。
+     這個檔案不含任何資料：工商、序號、點歌都是登入後才從私人 repo 讀進記憶體；計數器與賓果直接寫到 fw-live Worker。 -->
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:#111317;color:#f3f3f3;font:16px/1.5 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
+a{color:#ffd54a}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid #3a3f4b;background:#262a33;color:#f3f3f3;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.p{background:#ffd54a;border-color:#ffd54a;color:#1b1410}
+.btn:disabled{opacity:.5;cursor:default}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px max(12px,env(safe-area-inset-left));background:#111317ee;border-bottom:1px solid #2a2e38;backdrop-filter:blur(6px)}
+header h1{font-size:18px;margin:0}
+#clock{font:900 26px ui-monospace,SFMono-Regular,Menlo,monospace;margin-left:auto}
+#sync{font-size:13px;color:#b9bcc6}#sync.bad{color:#ff8a8a}
+#me{display:none}
+main{padding:12px;padding-bottom:calc(24px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;max-width:1400px;margin:0 auto}
+.card{background:#1d2027;border:2px solid #3a3f4b;border-radius:16px;padding:14px}
+.card h2{font-size:18px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.card h2 small{font-size:13px;font-weight:400;color:#b9bcc6;margin-left:auto}
+.m{color:#b9bcc6;margin:6px 0}.err{color:#ff8a8a;font-weight:700}.ok{color:#8fe388}
+select,input,textarea{font:inherit;width:100%;padding:10px;border-radius:10px;border:2px solid #3a3f4b;background:#262a33;color:#f3f3f3}
+label{display:block;margin:6px 0}
+#gate{padding:16px;text-align:center}
+/* 工商 */
+.ck{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
+.ck label{display:flex;gap:12px;align-items:flex-start;font-size:19px;font-weight:700;margin:0;padding:8px;border-radius:10px;background:#262a33;cursor:pointer}
+.ck input{width:28px;height:28px;flex:none;margin:2px 0 0;accent-color:#ffd54a}
+.ck input:checked+span{text-decoration:line-through;opacity:.45}
+.prog{height:8px;border-radius:8px;background:#262a33;overflow:hidden}.prog i{display:block;height:100%;background:#ffd54a}
+/* 序號 */
+.gs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.gs .btn{min-height:36px;padding:4px 12px}.gs [aria-pressed=true]{background:#ffd54a;color:#1b1410;border-color:#ffd54a}
+.keys{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.keys button{width:100%;min-height:56px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;padding:10px 12px;border-radius:12px;border:2px solid #3a3f4b;background:#262a33;color:#f3f3f3;font:inherit;cursor:pointer}
+.keys b{font-size:17px}.keys span{font-family:ui-monospace,monospace}.keys small{grid-column:1/-1;color:#b9bcc6}
+.keys .gone button{text-decoration:line-through;opacity:.45;cursor:default}
+.keys .warn button{border-color:#ff8a8a;opacity:1;text-decoration:none}.keys .warn small{color:#ff8a8a;font-weight:700}
+/* 點歌 */
+.req{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.req li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:#262a33}
+.req li>span:not(.n){display:grid;flex:1;min-width:0}.req b{font-size:18px}.req small{color:#b9bcc6}.req i{font-style:normal;font-size:13px;color:#ffd54a}
+.req .n{font:900 20px ui-monospace,monospace;color:#b9bcc6;min-width:1.4em;flex:none;text-align:center}
+/* 計數器與賓果（FW.live.counterHTML / bingoHTML 產生的結構） */
+.fw-ctrs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.fw-ctr{flex:1 1 140px;display:grid;gap:4px;border:2px solid #3a3f4b;border-radius:12px;padding:8px 12px;background:#262a33}
+.fw-ctr b{font:900 38px ui-monospace,monospace}
+.fw-ctrb{display:flex;gap:6px}.fw-ctrb button{flex:1;min-height:56px;font:900 26px sans-serif;border:2px solid #3a3f4b;border-radius:12px;background:#323744;color:#fff;cursor:pointer;touch-action:manipulation}
+.fw-ctrb button:last-child{background:#ffd54a;color:#1b1410;border-color:#ffd54a}
+.fw-bgo p{display:flex;justify-content:space-between;margin:0 0 6px}.fw-bgok{font-weight:900;color:#ffd54a}
+.fw-bgg{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px}
+.fw-bgg>*{aspect-ratio:1;display:flex;align-items:center;justify-content:center;text-align:center;font:700 14px/1.2 sans-serif;padding:3px;border:2px solid #3a3f4b;border-radius:10px;background:#262a33;color:#f3f3f3;cursor:pointer;touch-action:manipulation}
+.fw-bgg [aria-pressed=true]{background:#ffd54a;color:#1b1410;text-decoration:line-through 2px}
+details{margin-top:10px}summary{cursor:pointer;color:#b9bcc6}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#f3f3f3;color:#111317;padding:10px 16px;border-radius:12px;font-weight:700;max-width:calc(100% - 24px);z-index:20;box-shadow:0 6px 24px #0008}
+#toast[hidden]{display:none}
+/* 登入卡（fw-gh.js 產生） */
+.gh-login[hidden]{display:none!important}
+.gh-login{position:fixed;inset:0;z-index:9999;background:rgba(10,10,14,.85);display:grid;place-items:center;padding:16px;overflow:auto}
+.gh-login form{max-width:520px;width:100%}.gh-login h2{margin:0 0 8px}.gh-login label{display:grid;gap:4px;margin:10px 0}
+.gh-login ol{padding-left:1.2em;line-height:1.7}.gh-err{color:#ff8a8a;font-weight:600}.note{color:#b9bcc6;font-size:14px}
+:fullscreen{background:#111317}
+</style></head><body>
+<header>
+  <h1>🎛 伍輪場控 HUD</h1><span id="sync">載入中…</span><span id="me"></span>
+  <span id="clock"></span>
+  <button class="btn" type="button" id="fs">⛶ 全螢幕</button>
+  <a class="btn" href="../">← 後台</a>
+</header>
+<div id="gate" hidden></div>
+<main id="hud" hidden>
+  <section class="card"><h2>📣 本場工商必念</h2><div id="deal"></div></section>
+  <section class="card"><h2>🎯 計數器與賓果<small id="livest"></small></h2>
+    <form id="tok" hidden><label>直播小工具密碼（Worker 的 ADMIN_TOKEN 或 MOD_TOKEN；和「場控遙控器」共用，只存在這台裝置）<input name="t" type="password" autocomplete="off" required></label><button class="btn p">存在這台裝置</button></form>
+    <div id="live"><p class="m">讀取中…</p></div>
+    <details><summary>編輯計數器與賓果盤（需要管理員密碼）</summary><form id="cfg">
+      <label>計數器（一行一個，最多 8 個）<textarea name="ctr" rows="3"></textarea></label>
+      <label>賓果標題<input name="bt" maxlength="40"></label>
+      <label>賓果大小<select name="bs"><option value="3">3 x 3</option><option value="5">5 x 5</option></select></label>
+      <label>賓果格子（一行一格，3x3 填 9 行、5x5 填 25 行）<textarea name="bc" rows="6"></textarea></label>
+      <div class="row"><button class="btn p">更新到前台與 OBS</button><button class="btn" type="button" id="clear">賓果全部取消劃記</button><button class="btn" type="button" id="tokout">換小工具密碼</button></div></form></details>
+  </section>
+  <section class="card"><h2>🎁 抽獎序號池</h2><div id="keys"></div></section>
+  <section class="card"><h2>🎤 點歌排隊</h2><div id="req"></div></section>
+</main>
+<div id="toast" role="status" hidden></div>
+<script>window.FW={mock:false,noSw:true,ghBack:true};</script>
+<script id="fw-gh-js">
+/*FWGH*/
+</script>
+<script id="fw-live-js">
+/*FWLIVE*/
+</script>
+<script id="fw-hud-page">
+/*HUDJS*/
+</script>
+</body></html>
