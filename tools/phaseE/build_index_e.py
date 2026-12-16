@@ -56,6 +56,7 @@ TOOLS_OLD = """  <button class="fw-snd" type="button" data-fwk title="全站搜�
   <button class="navt" type="button" id="navt" aria-expanded="false" aria-controls="mainnav">☰ 選單</button>
 """
 rep(TOOLS_OLD, '')
+rep('<div class="fw-mtools"><button class="fw-snd fw-lang" type="button" data-fwlang>EN</button></div>', '<div class="fw-mtools"><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml2" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml2"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div></div>')
 rep('<a class="adm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></nav>\n',
     '<a class="adm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></nav>\n'
     '  <div class="fw-tools"><button class="fw-snd" type="button" data-fwk title="全站搜尋（Ctrl+K）" aria-label="全站搜尋">🔍</button>'
@@ -102,6 +103,29 @@ rep('<style id="fw-p4">', """<style id="fw-nav1">
   .fw-tools{margin-left:auto}.fw-tools [data-fwk],.fw-tools .fw-langdd,.fw-tools .adm2{display:none}
   .nav .navt{margin-left:0}
   .nav nav{order:9}
+}
+@media (max-width:1180px){
+  .nav.open{max-height:100dvh;overflow-y:auto;overscroll-behavior:contain}
+  .nav.open nav{display:grid;grid-template-columns:1fr auto;gap:0;padding:4px 0 14px;border-top:2px solid color-mix(in srgb,var(--banI) 15%,transparent)}
+  .nav nav>a:not(.adm),.nav nav>.dd{grid-column:1/-1;border-bottom:2px solid color-mix(in srgb,var(--banI) 15%,transparent);border-radius:0;margin:0}
+  .nav nav>a:not(.adm){padding:16px 12px;font-size:17px}
+  .nav nav>.dd{display:flex;flex-wrap:wrap;align-items:center}
+  .nav nav>.dd>a{padding:16px 2px 16px 12px;font-size:17px;border-radius:0}
+  .nav nav>.dd>#navlive{padding-right:2px}
+  .nav nav>.dd>button{min-height:44px;margin:0;font-size:13px}
+  .nav nav>.dd>button:hover,.nav nav>.dd>button[aria-expanded=true]{background:transparent}
+  .nav nav>.dd>.sub{position:static;flex-basis:100%;min-width:0;border:0;box-shadow:none;background:transparent;padding:0 0 10px 22px}
+  .nav nav>.dd>.sub a{color:var(--banI);padding:10px 12px;font-size:15px}
+  .nav nav>a[aria-current=page],.nav nav>.dd:has(>a[aria-current]){background:var(--banI);border-radius:14px;border-bottom-color:transparent;margin:6px 0}
+  .nav nav>.dd:has(>a[aria-current])>a,.nav nav>.dd:has(>a[aria-current])>button,.nav nav>.dd:has(>a[aria-current])>.sub a{background:transparent;color:var(--ban)}
+  .nav nav>.dd:has(>a[aria-current])>.sub a[aria-current]{background:var(--ban);color:var(--banI)}
+}
+@media (max-width:760px){
+  .nav.open{max-height:calc(100dvh - 64px - env(safe-area-inset-bottom))}
+  .nav nav .fw-mtools{order:99;grid-column:1;display:flex;align-items:center;padding:14px 0 0;gap:8px}
+  .nav nav .fw-mtools .fw-langdd>button.fw-snd{min-height:44px;padding:0 14px}
+  .nav nav .fw-mtools .fw-langdd .sub{left:0;right:auto;bottom:calc(100% + 6px);top:auto}
+  .nav nav a.adm{order:100;grid-column:2;justify-self:end;align-self:end;display:inline-flex;align-items:center;gap:4px;margin:14px 0 0;padding:10px 18px;border:2px solid var(--banI);border-radius:999px;box-shadow:0 3px 0 var(--banI);font-size:16px}
 }
 </style>
 <style id="fw-p4">""")
