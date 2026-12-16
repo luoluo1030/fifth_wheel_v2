@@ -3,7 +3,7 @@
 (()=>{
   const FW=window.FW;
   // 部署 live-worker 之後把網址填在這裡，例如 https://fw-live.<你的帳號>.workers.dev/api/live
-  const URL0='';
+  const URL0='https://fw-live.cheryl-hsieh-1030.workers.dev/api/live';
   const MK='fw-mock-live-v1';
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const str=(v,m)=>String(v??'').slice(0,m);
