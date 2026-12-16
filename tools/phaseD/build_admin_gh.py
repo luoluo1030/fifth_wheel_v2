@@ -29,6 +29,9 @@ rep('（每天凌晨 00:00 自動同步）', '（存檔後約 1～2 分鐘自動
 rep('公開網站還沒同步過，存檔後按「立即更新」或等每天凌晨 00:00 的自動同步。', '公開網站還沒同步過，存檔後約 1～2 分鐘會自動更新。')
 s = s.replace('下次同步就會', '約 1～2 分鐘後就會')
 os.makedirs(out, exist_ok=True)
+# 前台連結、預覽與分享圖上的網址都指向新網站（舊的 /fifth_wheel/ 已不再更新）
+s, k = re.subn(r'github\.io/fifth_wheel(?![\w])', 'github.io/fifth_wheel_v2', s)
+assert k >= 5, k
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(s)
 shutil.copy(os.path.join(here, 'gh-sw.js'), os.path.join(out, 'gh-sw.js'))
 # 7. 保險：輸出檔不能有 token 或私人資料的樣子

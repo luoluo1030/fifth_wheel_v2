@@ -324,7 +324,7 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
       <button role="tab" aria-selected="false" data-p="log">操作紀錄<small>誰在什麼時候改了什麼</small></button>
     </div></div>
   </nav>
-  <a class="front" href="https://luoluo1030.github.io/fifth_wheel/" target="_blank" rel="noopener">🌐 前台</a>
+  <a class="front" href="https://luoluo1030.github.io/fifth_wheel_v2/" target="_blank" rel="noopener">🌐 前台</a>
   <div class="me" id="me"></div>
 </div></header>
 <main>
@@ -2746,7 +2746,7 @@ function lkPanelInit(){
     if(b.id==='lkUndo'){LK=lkFull(LKD?LKD.t:(LKL?LKL.t:null));LKdirty=false;lkRender();return}
     if(b.id==='lkSave'){b.disabled=true;await lkSaveDraft('draft');b.disabled=false;return}
     if(b.id==='lkSend'){b.disabled=true;await lkSaveDraft('review');b.disabled=false;return}
-    if(b.id==='lkPrev'){const a=document.createElement('a');a.href='https://luoluo1030.github.io/fifth_wheel/?tp='+lkB64(lkMin(LK));a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();return}
+    if(b.id==='lkPrev'){const a=document.createElement('a');a.href='https://luoluo1030.github.io/fifth_wheel_v2/?tp='+lkB64(lkMin(LK));a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();return}
     if(b.id==='lkDl'){await lkDownload(LK,'草稿');return}
     if(b.id==='lkImp'){$('lkFile').click();return}
     if(b.id==='lkBack'){const note=($('lkNote').value||'').trim().slice(0,200);try{await db.doc('theme/draft').set({t:lkMin(LKD.t),state:'draft',note,by:LKD.by,at:Date.now()});$('lkNote').value='';toast('已退回，對方會在草稿看到你的意見')}catch(e2){console.warn(e2);toast('退回失敗')}return}
@@ -2839,8 +2839,8 @@ async function scDraw(){const [W,H]=SC_FMT[scFmt];const cv=$('scCv');cv.width=W;
     if(x.sl.length>2){cx.font=`700 ${Math.round(rowH*.13)}px ${F}`;cx.fillStyle=SOFT;cx.textAlign='right';cx.fillText(`+${x.sl.length-2} 場`,X+colW-16,Y+rowH-12);cx.textAlign='left'}
   });
   cx.fillStyle=SOFT;cx.font=`700 ${wide?24:28}px ${F}`;
-  if(wide){cx.fillText('twitch.tv/luoluo1030 ・ twitch.tv/noreen_cani',pad,H-28);cx.textAlign='right';cx.fillText('luoluo1030.github.io/fifth_wheel',W-pad,H-28);cx.textAlign='left'}
-  else{cx.fillText('twitch.tv/luoluo1030 ・ twitch.tv/noreen_cani',pad,H-foot+44);cx.fillText('luoluo1030.github.io/fifth_wheel',pad,H-foot+82)}
+  if(wide){cx.fillText('twitch.tv/luoluo1030 ・ twitch.tv/noreen_cani',pad,H-28);cx.textAlign='right';cx.fillText('luoluo1030.github.io/fifth_wheel_v2',W-pad,H-28);cx.textAlign='left'}
+  else{cx.fillText('twitch.tv/luoluo1030 ・ twitch.tv/noreen_cani',pad,H-foot+44);cx.fillText('luoluo1030.github.io/fifth_wheel_v2',pad,H-foot+82)}
   $('scInfo').textContent=`${SC_FMT[scFmt][2]}・${W}×${H}px・每天最多顯示 2 場，多的會標「+N 場」`;
 }
 function scInit(){
@@ -2884,8 +2884,8 @@ function scCanvasBase(W,H,title,sub){const cv=$('scCv');cv.width=W;cv.height=H;c
   if(sub){cx.font=`700 ${wide?32:40}px ${F}`;cx.textAlign='right';cx.fillText(sub,W-pad,wide?128:(H>1500?190:170));cx.textAlign='left'}
   return{cx,INK,BAN,F,wide,pad,hh}}
 function scFooter(cx,W,H,wide,pad,foot){cx.fillStyle='#5e5246';cx.font=`700 ${wide?24:28}px "Noto Sans TC",sans-serif`;
-  if(wide){cx.fillText('twitch.tv/luoluo1030 ・ twitch.tv/noreen_cani',pad,H-28);cx.textAlign='right';cx.fillText('luoluo1030.github.io/fifth_wheel',W-pad,H-28);cx.textAlign='left'}
-  else{cx.fillText('twitch.tv/luoluo1030 ・ twitch.tv/noreen_cani',pad,H-foot+44);cx.fillText('luoluo1030.github.io/fifth_wheel',pad,H-foot+82)}}
+  if(wide){cx.fillText('twitch.tv/luoluo1030 ・ twitch.tv/noreen_cani',pad,H-28);cx.textAlign='right';cx.fillText('luoluo1030.github.io/fifth_wheel_v2',W-pad,H-28);cx.textAlign='left'}
+  else{cx.fillText('twitch.tv/luoluo1030 ・ twitch.tv/noreen_cani',pad,H-foot+44);cx.fillText('luoluo1030.github.io/fifth_wheel_v2',pad,H-foot+82)}}
 function scWrap(cx,t,max,lines){const out=[];let cur='';for(const ch of String(t||'')){if(cx.measureText(cur+ch).width>max){out.push(cur);cur=ch;if(out.length===lines)break}else cur+=ch}if(out.length<lines&&cur)out.push(cur);if(out.length===lines&&out.join('').length<String(t).length)out[lines-1]=scFit(cx,out[lines-1]+'…',max);return out}
 async function scDrawOne(){const [W,H]=SC_FMT[scFmt];try{await Promise.all(['900 60px "Noto Sans TC"','400 30px Bungee'].map(f=>document.fonts.load(f)))}catch(e){}
   const opts=scSlots();const o=opts[scPick.idx]||opts[0];
