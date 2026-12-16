@@ -12,8 +12,8 @@
    - `ADMIN_TOKEN`：管理員密碼（全部都能改，包含休假模式）
    - `MOD_TOKEN`（選填）：給 Mod 用，只能按計數器和賓果
 5. 打開 `https://fw-live.<你的帳號>.workers.dev/api/live`，看到 JSON 就成功了。
-6. 把這個網址填進 `tools/phase3/fw-live.js` 的 `URL0`，重新跑 `sh tools/build_all.sh`。
-7. 後台第一次打開「🎛 場控 HUD」時，輸入密碼（只存在那台裝置）。
+6. 把這個網址填進 `tools/phase3/fw-live.js` 的 `URL0`，重新跑 `sh tools/build_all.sh`（已填好）。
+7. 開台時打開網站的 `/obs/control/`（場控遙控器），第一次輸入密碼（只存在那台裝置）。Claude 後台頁面不能連外部網址，所以計數器、賓果和休假切換都在遙控器上按。
 
 ## OBS 瀏覽器來源
 

@@ -4,6 +4,10 @@
   const FW=window.FW;
   const $=id=>document.getElementById(id);
   const TK='fw-live-token';
+  // 後台是 Claude 頁面，瀏覽器會擋掉連到 Worker 的請求；只有 mock 測試時在後台裡直接操作，正式使用改開網站上的場控遙控器
+  const DIRECT=()=>FW.mock&&FW.live.on();
+  const CTL='https://luoluo1030.github.io/fifth_wheel_v2/obs/control/';
+  const ctlLink=t=>`<a class="btn p" href="${CTL}" target="_blank" rel="noopener">${t}</a>`;
   const D=()=>FW._DATA||{}; // 主程式的 DATA 在區塊內，由 admin_p3 掛到 FW._DATA
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const token=()=>{try{return localStorage.getItem(TK)||''}catch(e){return''}};
@@ -14,7 +18,7 @@
   let LIVE=null,dealSel=null,keyGame='';const gone=new Set();
 
   // 小工具密碼：只存在這台裝置；mock 模式不需要
-  const needTok=()=>!FW.mock&&FW.live.on()&&!token();
+  const needTok=()=>false; // 正式使用時密碼改在場控遙控器輸入
   const post=async body=>{try{LIVE=await FW.live.post(body,token());drawLive();return LIVE}catch(e){toast(e.message||'更新失敗');if(/密碼/.test(e.message))drawTok(true);return null}};
   function drawTok(force){const b=$('fwHudTok');if(!b)return;const show=force||needTok();b.hidden=!show}
 
@@ -57,7 +61,7 @@
 
   /* ---------- 計數器與賓果 ---------- */
   function drawLive(){const box=$('fwHudLive');if(!box)return;
-    if(!FW.live.on()){box.innerHTML='<p class="fw-hm">還沒設定直播小工具的 Worker 網址（tools/phase3/fw-live.js 的 URL0）。</p>';return}
+    if(!DIRECT()){box.innerHTML=`<p class="fw-hm">計數器、賓果和休假模式在網站上的「場控遙控器」按（Claude 後台頁面連不到 Worker）。可以用手機打開，前台和 OBS 幾秒內會跟著變。</p>${ctlLink('🎛 打開場控遙控器')}`;return}
     if(!LIVE){box.innerHTML='<p class="fw-hm">讀取中…</p>';return}
     box.innerHTML=`<div class="fw-ctrs">${FW.live.counterHTML(LIVE,true)}</div>${FW.live.bingoHTML(LIVE,true)||'<p class="fw-hm">還沒設定賓果盤，到下面「編輯」填格子。</p>'}`;
     const f=$('fwHudCfg');if(f&&!f.contains(document.activeElement)){f.elements.ctr.value=LIVE.counters.map(c=>c.label).join('\n');f.elements.bt.value=LIVE.bingo.title;f.elements.bs.value=String(LIVE.bingo.size);f.elements.bc.value=LIVE.bingo.cells.map(c=>c.t).join('\n')}}
@@ -73,12 +77,13 @@
     if(!m){try{const s=await db.doc('cfg/recharge').get();m=s.exists?s.data():null}catch(e){}}
     m=FW.live.norm({recharge_mode:m||{}}).recharge_mode;if(f.contains(document.activeElement))return;
     f.elements.on.checked=m.active;f.elements.title.value=m.title;f.elements.msg.value=m.message;f.elements.ret.value=(m.return_date||'').slice(0,10);f.elements.img.value=m.postcard_image||'';rcNote(m)}
-  function rcNote(m){const n=$('fwRcSt');if(n)n.textContent=m.active?`🧳 休假模式開啟中${m.return_date?`，預計 ${m.return_date.slice(0,10)} 回來`:''}。前台首頁和週表會顯示旅行明信片。`:'目前是正常開台模式。'}
+  function rcNote(m){const n=$('fwRcSt');if(!n)return;n.textContent=m.active?`🧳 休假模式開啟中${m.return_date?`，預計 ${m.return_date.slice(0,10)} 回來`:''}。前台首頁和週表會顯示旅行明信片。`:'目前是正常開台模式。';
+    if(!DIRECT()){n.append(' 這裡存的是紀錄；要讓前台馬上切換，請到 ');const a=document.createElement('a');a.href=CTL;a.target='_blank';a.rel='noopener';a.textContent='場控遙控器';n.append(a,' 按一次。')}}
   async function saveRc(f){const img=f.elements.img.value.trim();if(img&&!/^https:\/\//.test(img)){toast('明信片圖片要是 https:// 開頭的網址');return}
     const m={active:f.elements.on.checked,title:f.elements.title.value.trim().slice(0,60),message:f.elements.msg.value.trim().slice(0,400),return_date:f.elements.ret.value||null,postcard_image:img||null};
     try{await db.doc('cfg/recharge').set({...m,at:Date.now(),by:myId})}catch(e){toast('存檔失敗：'+(e.message||''));return}
-    if(FW.live.on()){if(!(await post({op:'set',patch:{recharge_mode:m}})))return;toast(m.active?'休假模式已開啟，前台馬上會換成明信片':'已切回正常開台模式')}
-    else toast('已存檔；設定好直播小工具 Worker 後前台才會即時切換');
+    if(DIRECT()){if(!(await post({op:'set',patch:{recharge_mode:m}})))return;toast(m.active?'休假模式已開啟，前台馬上會換成明信片':'已切回正常開台模式')}
+    else toast('已存檔。要讓前台馬上切換，請到場控遙控器按一次「存檔並切換」');
     rcNote(m)}
 
   /* ---------- 事件 ---------- */
@@ -101,10 +106,10 @@
   const vis=()=>$('p-hud')?.classList.contains('on');
   let started=false;
   const hud={
-    render(){if(!vis())return;if(!LIVE&&FW.live.on())hud.pull();drawTok();drawDeal();drawKeys();drawReq();drawLive();const c=$('fwHudClock');if(c)c.textContent=new Date().toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false})},
+    render(){if(!vis())return;if(!LIVE&&DIRECT())hud.pull();drawTok();drawDeal();drawKeys();drawReq();drawLive();const c=$('fwHudClock');if(c)c.textContent=new Date().toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false})},
     async pull(){LIVE=await FW.live.get();drawLive();loadRc()},
     start(){if(started)return;started=true;
-      if(FW.live.on())FW.live.subscribe(d=>{LIVE=d;drawLive();loadRc()},4000,()=>vis()||$('p-sch')?.classList.contains('on'));else loadRc();
+      if(DIRECT())FW.live.subscribe(d=>{LIVE=d;drawLive();loadRc()},4000,()=>vis()||$('p-sch')?.classList.contains('on'));else loadRc();
       setInterval(()=>{if(vis())hud.render()},30000);
       if(location.hash==='#hud')setTimeout(()=>document.querySelector('nav [data-p="hud"]')?.click(),300)}};
   FW.hud=hud;
