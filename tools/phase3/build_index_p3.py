@@ -17,6 +17,7 @@ rep('</script>\n<script>\n{\nconst esc=','</script>\n<script id="fw-live">\n'+li
 rep('<style id="fw-p2">','''<style id="fw-p3">
 /* 3.1 開台接管 */
 #fwto{padding-top:18px;padding-bottom:18px}
+#fwto[hidden],#fwrc[hidden],#fwrc2[hidden]{display:none!important}
 .fw-toh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 16px;box-shadow:4px 4px 0 var(--line)}
 .fw-toh b{font-size:18px}.fw-toh span{display:flex;gap:8px;flex-wrap:wrap}
 #fwtoc iframe{width:100%;height:min(520px,70vh);border:2px solid var(--line);border-radius:16px;margin-top:12px;background:#18181b}
