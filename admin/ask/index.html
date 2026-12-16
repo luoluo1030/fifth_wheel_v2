@@ -27,7 +27,7 @@ footer .n{min-width:90px;text-align:center;font-weight:900}
   <select id="fl" aria-label="顯示"><option value="new">未讀</option><option value="star">⭐ 星號</option><option value="all">全部</option></select>
   <button type="button" id="re">↻</button><button type="button" id="fs" title="全螢幕（F）">⛶ 全螢幕</button>
 </header>
-<form id="tok" hidden style="padding:16px;text-align:center"><label>小工具密碼（和場控 HUD 同一組）<input name="t" type="password" autocomplete="off" required></label> <button class="p">存在這台裝置</button></form>
+<form id="tok" hidden style="padding:16px;text-align:center"><label>GitHub 登入沒有權限時才需要：小工具密碼（和場控 HUD 同一組）<input name="t" type="password" autocomplete="off" required></label> <button class="p">存在這台裝置</button></form>
 <main><div id="view" class="empty">載入中…</div></main>
 <footer>
   <button type="button" id="prev" title="上一則（←）">← 上一則</button><span class="n" id="n">0 / 0</span><button type="button" id="next" title="下一則（→）">下一則 →</button>
@@ -39,11 +39,16 @@ footer .n{min-width:90px;text-align:center;font-weight:900}
 (()=>{
   const W='https://fw-live.cheryl-hsieh-1030.workers.dev';const TK='fw-live-token';const $=id=>document.getElementById(id);
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const tok=()=>{try{return localStorage.getItem(TK)||''}catch(e){return''}};
+  const own=()=>{try{return localStorage.getItem(TK)||''}catch(e){return''}};
+  // 沒輸入小工具密碼時，改用後台的 GitHub 登入（Worker 會向 GitHub 確認對資料 repo 有寫入權限）
+  let ghBad=false;const ghT=()=>{if(ghBad)return'';try{const a=JSON.parse(localStorage.getItem('fw-gh-auth')||'null');if(a&&a.t)return!a.exp||a.exp>Date.now()+60e3?a.t:'';return localStorage.getItem('fw-gh-token')||''}catch(e){return''}};
+  const tok=()=>own()||ghT();
+  async function atok(){if(own())return own();if(ghBad)return'';try{const G=(window.FW&&FW.gh&&FW.gh.token)?FW.gh:(window.opener&&opener.FW&&opener.FW.gh&&opener.FW.gh.token)?opener.FW.gh:null;if(G){const t=await G.token();if(t)return t}}catch(e){}return ghT()}
+  const bad401=()=>{if(own()){try{localStorage.removeItem(TK)}catch(e){}return'小工具密碼不對'}ghBad=true;return'GitHub 登入沒有提問箱權限（或 Worker 還沒更新），請先輸入小工具密碼'};
   let tt;const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2500)};
-  async function call(body){if(!tok()){$('tok').hidden=false;throw new Error('請先輸入小工具密碼')}
-    const r=await fetch(W+'/api/ask/admin',{method:'POST',headers:{Authorization:'Bearer '+tok(),'Content-Type':'application/json'},body:JSON.stringify(body)});
-    const d=await r.json().catch(()=>({}));if(r.status===401){try{localStorage.removeItem(TK)}catch(e){}$('tok').hidden=false;throw new Error('小工具密碼不對')}
+  async function call(body){const tk=await atok();if(!tk){$('tok').hidden=false;throw new Error('請先在後台用 GitHub 登入，或輸入小工具密碼')}
+    const r=await fetch(W+'/api/ask/admin',{method:'POST',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json().catch(()=>({}));if(r.status===401){const m=bad401();$('tok').hidden=false;throw new Error(m)}
     if(!r.ok)throw new Error(d.error||('失敗（'+r.status+'）'));return d}
   const q=new URLSearchParams(location.search);
   let boxes=[],cur=q.get('box')||'',all=[],list=[],i=0,airId='',trs={};
@@ -52,7 +57,7 @@ footer .n{min-width:90px;text-align:center;font-weight:900}
     list=all.filter(pass);if(i>=list.length)i=Math.max(0,list.length-1);
     const m=list[i];$('n').textContent=list.length?`${i+1} / ${list.length}`:'0 / 0';
     ['prev','next','star','tr','air'].forEach(k=>$(k).disabled=!m);
-    if(!m){$('view').className='empty';$('view').textContent=tok()?'這裡沒有訊息了 🎉':'輸入密碼後開始';$('air').textContent='📺 上直播';$('air').classList.remove('on');return}
+    if(!m){$('view').className='empty';$('view').textContent=tok()?'這裡沒有訊息了 🎉':'先在後台用 GitHub 登入，或輸入小工具密碼';$('air').textContent='📺 上直播';$('air').classList.remove('on');return}
     const on=m.id===airId;
     $('view').className='card'+(on?' air':'');
     $('view').innerHTML=`<p class="who">💌 ${esc(m.n||'匿名')}</p><p class="txt">${esc(m.t)}</p>${trs[m.id]?`<p class="tr">🌐 ${esc(trs[m.id])}</p>`:''}${m.r?`<p class="rep"><b>伍輪回覆：</b>${esc(m.r)}</p>`:''}<p class="meta">${new Date(m.at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})}${m.flag==='url'?'・🔗 含網址':''}</p>`;
@@ -79,7 +84,7 @@ footer .n{min-width:90px;text-align:center;font-weight:900}
     else{await call({op:'air',id:m.id,withReply:!!m.pub});airId=m.id;m.read=true;toast('已上直播')}draw()}catch(e){toast(e.message)}};
   addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;
     if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);else if(e.key===' '){e.preventDefault();$('air').click()}else if(e.key==='f'||e.key==='F')$('fs').click();else if(e.key==='s'||e.key==='S')$('star').click()});
-  $('tok').onsubmit=e=>{e.preventDefault();try{localStorage.setItem(TK,e.target.t.value.trim())}catch(x){}e.target.t.value='';$('tok').hidden=true;load()};
+  $('tok').onsubmit=e=>{e.preventDefault();try{localStorage.setItem(TK,e.target.t.value.trim())}catch(x){}e.target.t.value='';$('tok').hidden=true;ghBad=false;load()};
   $('tok').hidden=!!tok();
   setInterval(()=>{if(!document.hidden)load(true)},30000);
   load();

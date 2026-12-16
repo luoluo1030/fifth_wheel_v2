@@ -1,6 +1,7 @@
 // 伍輪直播小工具：Cloudflare Worker（直接貼到 Cloudflare 後台）
 // 綁定：KV 命名空間，變數名稱 LIVE
 // 秘密變數：ADMIN_TOKEN（管理員，全部都能改）、MOD_TOKEN（選填，Mod 只能按計數器和賓果）
+// 後台用 GitHub 登入的人（對 DATA_REPO，預設 luoluo1030/fifth_wheel_data 有寫入權限）也算管理員，不用另外輸入密碼
 // 公開讀：GET /api/live　　寫入：POST /api/live，標頭 Authorization: Bearer <密碼>
 // Phase 6：GET /api/steam?id=<AppID 或商店網址>（公開，有快取）；GET /go/<代號>?s=<來源>（短網址）；GET/POST /api/go（管理員：短網址設定與統計）
 // 後台「用 GitHub 登入」：GET /gh/cfg、GET /gh/cb（GitHub 登入後回來）、POST /gh/refresh（續期）
@@ -156,9 +157,28 @@ async function ghAuth(req, env, u) {
   return null;
 }
 
-const roleOf = (req, env) => {
-  const tok = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
-  return env.ADMIN_TOKEN && tok === env.ADMIN_TOKEN ? 'admin' : env.MOD_TOKEN && tok === env.MOD_TOKEN ? 'mod' : '';
+// 身分：ADMIN_TOKEN／MOD_TOKEN，或後台的 GitHub 登入憑證（對資料 repo 有寫入權限 → 管理員；結果快取 10 分鐘）
+const ghRole = async (tok, env) => {
+  if (!/^(ghu_|github_pat_|ghp_|gho_)\w{10,}$/.test(tok)) return '';
+  const repo = env.DATA_REPO || 'luoluo1030/fifth_wheel_data';
+  const key = new Request('https://fw-cache.internal/ghrole/' + (await sha(tok + '|' + repo)));
+  const c = caches.default; const hit = await c.match(key);
+  if (hit) return await hit.text();
+  let role = '';
+  try {
+    const r = await fetch('https://api.github.com/repos/' + repo, { headers: { Authorization: 'Bearer ' + tok, 'User-Agent': 'fw-live', Accept: 'application/vnd.github+json' } });
+    if (r.ok) { const j = await r.json(); if (j.permissions && j.permissions.push) role = 'admin'; }
+    else if (r.status >= 500) return '';
+  } catch (e) { return ''; }
+  await c.put(key, new Response(role, { headers: { 'Cache-Control': 'max-age=' + (role ? 600 : 60) } }));
+  return role;
+};
+const roleOf = async (req, env) => {
+  const tok = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
+  if (!tok) return '';
+  if (env.ADMIN_TOKEN && tok === env.ADMIN_TOKEN) return 'admin';
+  if (env.MOD_TOKEN && tok === env.MOD_TOKEN) return 'mod';
+  return ghRole(tok, env);
 };
 
 /* ---------- 匿名提問箱 ---------- */
@@ -242,7 +262,7 @@ async function ask(req, env, u) {
     return json({ ok: true });
   }
   if (u.pathname !== '/api/ask/admin' || req.method !== 'POST') return json({ error: 'not found' }, 404);
-  const role = roleOf(req, env);
+  const role = await roleOf(req, env);
   if (!role) return json({ error: 'unauthorized' }, 401);
   let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
   const adminOnly = () => role === 'admin' ? null : json({ error: 'Mod 密碼只能看收件匣和上直播' }, 403);
@@ -316,7 +336,7 @@ export default {
     }
     if (u.pathname.startsWith('/api/ask')) return ask(req, env, u);
     if (u.pathname === '/api/go') {
-      if (roleOf(req, env) !== 'admin') return json({ error: 'unauthorized' }, 401);
+      if ((await roleOf(req, env)) !== 'admin') return json({ error: 'unauthorized' }, 401);
       const links = (await env.LIVE.get('go', 'json')) || {};
       if (req.method === 'POST') {
         let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
@@ -337,7 +357,7 @@ export default {
     if (req.method === 'GET') return json(await load(env), 200, { 'Cache-Control': 'max-age=5' });
     if (req.method !== 'POST') return json({ error: 'method' }, 405);
 
-    const role = roleOf(req, env);
+    const role = await roleOf(req, env);
     if (!role) return json({ error: 'unauthorized' }, 401);
 
     let b;

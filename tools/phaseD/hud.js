@@ -17,8 +17,11 @@
   let wake=null;const keepAwake=async()=>{try{if(document.visibilityState==='visible'&&navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}};
   document.addEventListener('visibilitychange',keepAwake);
 
-  /* ---------- 計數器與賓果（Worker，不需要 GitHub 登入） ---------- */
-  const TK='fw-live-token';const tok=()=>ls.get(TK)||'';
+  /* ---------- 計數器與賓果（Worker；用 GitHub 登入就有權限，小工具密碼當備用） ---------- */
+  const TK='fw-live-token';const own=()=>ls.get(TK)||'';
+  let ghBad=false;const ghT=()=>{if(ghBad)return'';try{const a=JSON.parse(ls.get('fw-gh-auth')||'null');if(a&&a.t)return!a.exp||a.exp>Date.now()+60e3?a.t:'';return ls.get('fw-gh-token')||''}catch(e){return''}};
+  const tok=()=>own()||ghT();
+  async function atok(){if(own())return own();if(ghBad)return'';try{if(FW.gh&&FW.gh.token){const t=await FW.gh.token();if(t)return t}}catch(e){}return ghT()}
   let LIVE=null,busy=false;
   const st=(t,cls)=>{const e=$('livest');e.textContent=t;e.className=cls||''};
   function drawLive(){const box=$('live');$('tok').hidden=!!tok();
@@ -28,14 +31,14 @@
     $('rcst').textContent=m.active?`開啟中${m.return_date?`・${m.return_date.slice(0,10)} 回來`:''}`:'正常開台';
     const f=$('cfg');if(!f.contains(document.activeElement)){f.ctr.value=LIVE.counters.map(c=>c.label).join('\n');f.bt.value=LIVE.bingo.title;f.bs.value=String(LIVE.bingo.size);f.bc.value=LIVE.bingo.cells.map(c=>c.t).join('\n')}}
   async function post(body){
-    if(!tok()){$('tok').hidden=false;$('tok').t.focus();st('請先輸入小工具密碼','err');return null}
     if(busy)return null;busy=true;
-    try{LIVE=await FW.live.post(body,tok());drawLive();st('已更新 ✓','ok');return LIVE}
-    catch(e){st(e.message||'更新失敗','err');if(/密碼不對/.test(e.message||'')){ls.del(TK);drawLive()}return null}
+    try{const tk=await atok();if(!tk){$('tok').hidden=false;$('tok').t.focus();st('請先用 GitHub 登入，或輸入小工具密碼','err');return null}
+      LIVE=await FW.live.post(body,tk);drawLive();st('已更新 ✓','ok');return LIVE}
+    catch(e){if(/密碼不對/.test(e.message||'')){if(own())ls.del(TK);else{ghBad=true;e.message='GitHub 登入沒有權限（或 Worker 還沒更新），請先輸入小工具密碼'}drawLive()}st(e.message||'更新失敗','err');return null}
     finally{busy=false}}
   $('live').addEventListener('click',e=>{const c=e.target.closest('[data-ctr]');if(c){post({op:'inc',id:c.dataset.ctr,d:+c.dataset.d});return}
     const g=e.target.closest('[data-cell]');if(g)post({op:'cell',i:+g.dataset.cell})});
-  $('tok').addEventListener('submit',e=>{e.preventDefault();const ok=ls.set(TK,e.target.t.value.trim());e.target.t.value='';drawLive();st(ok?'密碼已存在這台裝置':'沒有存到密碼（瀏覽器可能封鎖了儲存）',ok?'ok':'err')});
+  $('tok').addEventListener('submit',e=>{e.preventDefault();const ok=ls.set(TK,e.target.t.value.trim());ghBad=false;e.target.t.value='';drawLive();st(ok?'密碼已存在這台裝置':'沒有存到密碼（瀏覽器可能封鎖了儲存）',ok?'ok':'err')});
   $('tokout').onclick=()=>{ls.del(TK);drawLive();$('tok').t.focus();st('請輸入新的小工具密碼','')};
   $('clear').onclick=()=>{if(LIVE)post({op:'set',patch:{bingo:{...LIVE.bingo,cells:LIVE.bingo.cells.map(x=>({...x,on:false}))}}})};
   $('cfg').addEventListener('submit',e=>{e.preventDefault();const f=e.target;

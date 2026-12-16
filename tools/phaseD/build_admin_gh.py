@@ -47,7 +47,7 @@ rep('<section class="panel" id="p-gp" role="tabpanel">', '''<section class="pane
 rep('<button role="tab" aria-selected="false" data-p="wish">', '<button role="tab" aria-selected="false" data-p="ask">💌 提問箱<small>匿名投稿、回覆、上直播</small></button><button role="tab" aria-selected="false" data-p="wish">')
 rep('<section class="panel" id="p-wish" role="tabpanel">', '''<section class="panel" id="p-ask" role="tabpanel">
     <div class="bar"><h2>💌 提問箱</h2><span class="note" style="margin:0" id="askCnt"></span></div>
-    <form class="card" id="askTok" hidden style="margin-bottom:12px"><label>小工具密碼（和場控 HUD 同一組）<input name="t" type="password" autocomplete="off" required></label> <button class="btn p">存在這台裝置</button></form>
+    <form class="card" id="askTok" hidden style="margin-bottom:12px"><label>GitHub 登入沒有權限時才需要：小工具密碼（和場控 HUD 同一組）<input name="t" type="password" autocomplete="off" required></label> <button class="btn p">存在這台裝置</button></form>
     <div class="card fwakb" style="margin-bottom:12px"><label>箱子<select id="askSel"></select></label><label>顯示<select id="askFl"></select></label>
       <button class="btn" type="button" id="askRe">↻ 重新整理</button><button class="btn p" type="button" id="askLive">📺 開直播視窗</button><button class="btn" type="button" id="askOff">撤下直播畫面</button><button class="btn" type="button" id="askObs">複製 OBS 網址</button></div>
     <div id="askList"></div>
