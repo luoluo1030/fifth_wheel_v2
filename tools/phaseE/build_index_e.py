@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""2026-12-16 前台改動（build_all.sh 在 phaseD 之後執行）
+- 移除主題切換按鈕（🎡）；程式與配色已從 Phase 4 原始檔拿掉
+- 導覽列「🔒 後台」改指向 GitHub 版後台 admin/
+- 新增 #ask 匿名提問箱頁（fw-ask.js，資料在 fw-live Worker）
+用法：python3 tools/phaseE/build_index_e.py index.html"""
+import os, sys
+p = sys.argv[1]; here = os.path.dirname(os.path.abspath(__file__))
+s = open(p, encoding='utf-8').read()
+assert 'id="ask"' not in s, '已經套用過'
+def rep(a, b, n=1):
+    global s
+    assert s.count(a) == n, (s.count(a), a[:80]); s = s.replace(a, b)
+# 主題切換按鈕（桌面版、手機選單）
+rep('\n  <button class="fw-snd" type="button" data-fwtheme title="切換主題" aria-label="切換主題">🎡</button>', '')
+rep('<button class="fw-snd" type="button" data-fwtheme>🎡</button>', '')
+rep('header.nav>.wrap>button[data-fwtheme],', '')
+assert 'data-fwtheme' not in s.replace("'button[data-fwtheme]'", '')
+# 後台連結
+rep('<a class="adm" href="https://claude.ai/artifact/XvnhVxWpsKq2MRPkmqbsoB" target="_blank" rel="noopener" title="伍輪成員專用，需要登入 Claude 並經過開通">',
+    '<a class="adm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">')
+# 入口：導覽列、粉絲專區
+rep('<a href="#fans">粉絲互動</a>', '<a href="#fans">粉絲互動</a><a href="#ask">💌 提問箱</a>')
+rep('<p class="fw-act"><a class="btn p" href="#wrapped">🎞 看伍輪年度回顧</a></p>',
+    '<p class="fw-act"><a class="btn p" href="#wrapped">🎞 看伍輪年度回顧</a><a class="btn" href="#ask">💌 匿名提問箱</a></p>')
+# 頁面
+rep('<section class="band page" id="schedule">', '''<section class="band page" id="ask"><div class="wrap fw">
+  <p class="fbk"><a href="#fans">← 回粉絲專區</a></p>
+  <h2>💌 匿名提問箱</h2>
+  <p class="lede">不用登入，也不會記錄你是誰。想問的、想說的、生日祝福都可以丟進來，開台時可能會被唸出來。</p>
+  <div class="fw-askt" id="askt" role="tablist" aria-label="提問箱"></div>
+  <div id="askb"></div>
+</div></section>
+<section class="band page" id="schedule">''')
+rep('<style id="fw-p4">', '''<style id="fw-ask">
+.fw-askt{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.fw-askt .chip{cursor:pointer;font:inherit;font-weight:700}.fw-askt .chip[aria-selected=true]{background:var(--ban);color:var(--banI);box-shadow:inset 0 0 0 2px var(--line)}
+.fw-askc h3{margin-top:0}.fw-askn{text-align:right;margin:-6px 0 0}
+.fw-askh{margin:22px 0 10px}.fw-askw{display:grid;gap:10px}
+.fw-aska{border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}.fw-aska p{margin:0;overflow-wrap:anywhere;white-space:pre-line}.fw-aska .q{font-weight:700}.fw-aska .a{margin-top:8px;padding-top:8px;border-top:2px dashed var(--line)}
+</style>
+<style id="fw-p4">''')
+js = open(os.path.join(here, 'fw-ask.js'), encoding='utf-8').read()
+i = s.index('<script id="fw-p5js">'); j = s.index('</script>', i) + 9
+s = s[:j] + '\n<script id="fw-askjs">\n' + js + '</script>' + s[j:]
+open(p, 'w', encoding='utf-8').write(s); print('ok', p)

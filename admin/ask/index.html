@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>💌 提問箱直播視窗｜伍輪</title><meta name="theme-color" content="#1b1410">
+<style>
+:root{color-scheme:dark;--bg:#141318;--card:#1f1d26;--ink:#f6f2ea;--soft:#b9b2a6;--y:#ffd23f;--line:#3b3746}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-bottom:2px solid var(--line)}
+header h1{font-size:18px;margin:0 auto 0 0}
+select,button,input{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;min-height:40px;padding:4px 12px}
+button{cursor:pointer;font-weight:700}button.p{background:var(--y);color:#1b1410;border-color:var(--y)}button.on{background:#ff5a5a;border-color:#ff5a5a;color:#fff}
+main{flex:1;display:grid;place-items:center;padding:24px}
+.card{width:min(1100px,100%);background:var(--card);border:3px solid var(--line);border-radius:28px;padding:clamp(24px,5vw,56px);box-shadow:0 20px 60px rgb(0 0 0/.4)}
+.card.air{border-color:#ff5a5a}
+.who{color:var(--y);font-weight:900;font-size:clamp(18px,2.4vw,28px);margin:0 0 12px}
+.txt{font-size:clamp(26px,4.2vw,56px);line-height:1.45;font-weight:700;margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.tr{color:var(--soft);font-size:clamp(18px,2.4vw,30px);margin:18px 0 0;white-space:pre-line}
+.rep{margin:24px 0 0;padding-top:18px;border-top:2px dashed var(--line);font-size:clamp(18px,2.4vw,30px);white-space:pre-line}
+.meta{color:var(--soft);font-size:14px;margin-top:20px}
+footer{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;padding:12px 16px 18px}
+footer .n{min-width:90px;text-align:center;font-weight:900}
+.empty{color:var(--soft);font-size:22px;text-align:center}
+[hidden]{display:none!important}
+#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--y);color:#1b1410;font-weight:900;padding:8px 16px;border-radius:99px}
+</style></head><body>
+<header><h1>💌 提問箱直播視窗</h1>
+  <select id="box" aria-label="箱子"></select>
+  <select id="fl" aria-label="顯示"><option value="new">未讀</option><option value="star">⭐ 星號</option><option value="all">全部</option></select>
+  <button type="button" id="re">↻</button><button type="button" id="fs" title="全螢幕（F）">⛶ 全螢幕</button>
+</header>
+<form id="tok" hidden style="padding:16px;text-align:center"><label>小工具密碼（和場控 HUD 同一組）<input name="t" type="password" autocomplete="off" required></label> <button class="p">存在這台裝置</button></form>
+<main><div id="view" class="empty">載入中…</div></main>
+<footer>
+  <button type="button" id="prev" title="上一則（←）">← 上一則</button><span class="n" id="n">0 / 0</span><button type="button" id="next" title="下一則（→）">下一則 →</button>
+  <button type="button" id="star" title="標星（S）">☆ 標星</button><button type="button" id="tr">🌐 翻成中文</button>
+  <button type="button" class="p" id="air" title="上直播／撤下（空白鍵）">📺 上直播</button>
+</footer>
+<div id="toast" hidden></div>
+<script>
+(()=>{
+  const W='https://fw-live.cheryl-hsieh-1030.workers.dev';const TK='fw-live-token';const $=id=>document.getElementById(id);
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const tok=()=>{try{return localStorage.getItem(TK)||''}catch(e){return''}};
+  let tt;const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2500)};
+  async function call(body){if(!tok()){$('tok').hidden=false;throw new Error('請先輸入小工具密碼')}
+    const r=await fetch(W+'/api/ask/admin',{method:'POST',headers:{Authorization:'Bearer '+tok(),'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json().catch(()=>({}));if(r.status===401){try{localStorage.removeItem(TK)}catch(e){}$('tok').hidden=false;throw new Error('小工具密碼不對')}
+    if(!r.ok)throw new Error(d.error||('失敗（'+r.status+'）'));return d}
+  const q=new URLSearchParams(location.search);
+  let boxes=[],cur=q.get('box')||'',all=[],list=[],i=0,airId='',trs={};
+  const pass=m=>!m.hide&&($('fl').value==='all'||($('fl').value==='new'&&(!m.read||m.id===airId))||($('fl').value==='star'&&m.star));
+  function draw(){
+    list=all.filter(pass);if(i>=list.length)i=Math.max(0,list.length-1);
+    const m=list[i];$('n').textContent=list.length?`${i+1} / ${list.length}`:'0 / 0';
+    ['prev','next','star','tr','air'].forEach(k=>$(k).disabled=!m);
+    if(!m){$('view').className='empty';$('view').textContent=tok()?'這裡沒有訊息了 🎉':'輸入密碼後開始';$('air').textContent='📺 上直播';$('air').classList.remove('on');return}
+    const on=m.id===airId;
+    $('view').className='card'+(on?' air':'');
+    $('view').innerHTML=`<p class="who">💌 ${esc(m.n||'匿名')}</p><p class="txt">${esc(m.t)}</p>${trs[m.id]?`<p class="tr">🌐 ${esc(trs[m.id])}</p>`:''}${m.r?`<p class="rep"><b>伍輪回覆：</b>${esc(m.r)}</p>`:''}<p class="meta">${new Date(m.at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})}${m.flag==='url'?'・🔗 含網址':''}</p>`;
+    $('star').textContent=m.star?'⭐ 已標星':'☆ 標星';
+    $('air').textContent=on?'⏹ 撤下直播':'📺 上直播';$('air').classList.toggle('on',on)}
+  async function load(keep){
+    try{const c=await call({op:'cfg'});boxes=c.boxes;if(!boxes.some(b=>b.id===cur))cur=boxes[0]?.id||'';
+      $('box').innerHTML=boxes.map(b=>`<option value="${esc(b.id)}"${b.id===cur?' selected':''}>${esc(b.title)}</option>`).join('');
+      const keepId=keep&&list[i]?.id;
+      all=cur?(await call({op:'list',box:cur})).items:[];
+      try{const a=await (await fetch(W+'/api/ask/air',{cache:'no-store'})).json();airId=a.on?a.id:''}catch(e){}
+      draw();if(keepId){const j=list.findIndex(m=>m.id===keepId);if(j>=0){i=j;draw()}}}
+    catch(e){toast(e.message);draw()}}
+  const step=d=>{if(!list.length)return;i=(i+d+list.length)%list.length;draw()};
+  $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+  $('re').onclick=()=>load(true);
+  $('box').onchange=e=>{cur=e.target.value;i=0;history.replaceState(null,'','?box='+encodeURIComponent(cur));load()};
+  $('fl').onchange=()=>{i=0;draw()};
+  $('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})};
+  $('star').onclick=async()=>{const m=list[i];if(!m)return;try{Object.assign(m,await call({op:'upd',id:m.id,patch:{star:!m.star}}));draw()}catch(e){toast(e.message)}};
+  $('tr').onclick=async()=>{const m=list[i];if(!m)return;try{const r=await call({op:'tr',text:[m.t],to:'ZH-HANT'});trs[m.id]=r.out[0]?.t||'';draw()}catch(e){toast(e.message)}};
+  $('air').onclick=async()=>{const m=list[i];if(!m)return;try{
+    if(m.id===airId){await call({op:'air'});airId='';toast('已撤下')}
+    else{await call({op:'air',id:m.id,withReply:!!m.pub});airId=m.id;m.read=true;toast('已上直播')}draw()}catch(e){toast(e.message)}};
+  addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;
+    if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);else if(e.key===' '){e.preventDefault();$('air').click()}else if(e.key==='f'||e.key==='F')$('fs').click();else if(e.key==='s'||e.key==='S')$('star').click()});
+  $('tok').onsubmit=e=>{e.preventDefault();try{localStorage.setItem(TK,e.target.t.value.trim())}catch(x){}e.target.t.value='';$('tok').hidden=true;load()};
+  $('tok').hidden=!!tok();
+  setInterval(()=>{if(!document.hidden)load(true)},30000);
+  load();
+})();
+</script></body></html>

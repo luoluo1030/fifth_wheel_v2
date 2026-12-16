@@ -1,4 +1,4 @@
-/* fw-fun：Phase 4 前台共用元件（主題切換、微粒、彩帶、Konami、粉絲護照、圖卡下載）
+/* fw-fun：Phase 4 前台共用元件（微粒、彩帶、Konami、粉絲護照、圖卡下載）
    不讀主程式資料；需要資料的部分在 build_index_p4.py 的接線裡 */
 (()=>{
   const FW=window.FW;
@@ -7,15 +7,9 @@
   const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tpe=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());
 
-  /* ---------- 4.1 主題切換：伍輪合體／珞珞冷調青藍／諾琳暖調粉紫 ---------- */
-  const TH=[['duo','🎡','伍輪合體'],['luo','🦍','珞珞模式'],['nor','🐺','諾琳模式']];const TK='fw-theme-v1';
-  const theme={
-    get:()=>{const v=ls.get(TK,'duo');return TH.some(t=>t[0]===v)?v:'duo'},
-    set(k){if(!TH.some(t=>t[0]===k))k='duo';ls.set(TK,k);document.documentElement.dataset.fwtheme=k;
-      document.querySelectorAll('button[data-fwtheme]').forEach(b=>{const t=TH.find(x=>x[0]===k);b.textContent=t[1];b.title='切換主題（目前：'+t[2]+'）';b.setAttribute('aria-label',b.title)})},
-    next(){const i=TH.findIndex(t=>t[0]===theme.get());theme.set(TH[(i+1)%TH.length][0]);FW.sfx?.('tick');FW.pass?.badge('theme')}};
-  FW.theme=theme;
-  document.documentElement.dataset.fwtheme=theme.get();
+  /* 主題切換已移除（2026-12-16）：清掉舊的設定，保留空殼避免舊程式呼叫出錯 */
+  try{localStorage.removeItem('fw-theme-v1')}catch(e){}
+  FW.theme={get:()=>'duo',set(){},next(){}};
 
   /* ---------- 背景微粒（純 CSS，減少動態時靜止） ---------- */
   FW.particles=()=>{if(document.querySelector('.fw-ptc'))return;const d=document.createElement('div');d.className='fw-ptc';d.setAttribute('aria-hidden','true');
@@ -45,7 +39,7 @@
     ['quiz6','🧠','默契及格','測驗 6 分以上',p=>p.quiz>=6],['quiz10','💯','靈魂伴侶','測驗滿分',p=>p.quiz>=10],
     ['vin3','💿','唱片迷','看過 3 張唱片',p=>p.vinyl.length>=3],['vin10','🎧','黑膠收藏家','看過 10 張唱片',p=>p.vinyl.length>=10],
     ['wish1','📮','推坑新手','送出 1 次許願',p=>p.wish>=1],['wish5','🔥','推坑大師','送出 5 次許願',p=>p.wish>=5],
-    ['theme','🎨','換裝達人','試過主題切換',p=>p.b.includes('theme')],['egg','🥚','彩蛋獵人','找到隱藏彩蛋',p=>p.b.includes('egg')],['grid','🧩','推坑設計師','做過九宮格',p=>p.b.includes('grid')]];
+    ['egg','🥚','彩蛋獵人','找到隱藏彩蛋',p=>p.b.includes('egg')],['grid','🧩','推坑設計師','做過九宮格',p=>p.b.includes('grid')]];
   const pass={
     get:load,
     save(p){ls.set(PK,p)},

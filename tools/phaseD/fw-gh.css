@@ -11,3 +11,14 @@
 .fwhq{display:flex;flex-wrap:wrap;gap:8px}.fwhh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 8px}.fwhh h3{margin:0;margin-right:auto;font-size:22px}
 .fwht{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.fwht [aria-selected=true]{background:var(--ink,#1b1410);color:var(--card,#fff)}
 .fwhl{list-style:none;padding:0;margin:0;display:grid;gap:8px}.fwhr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;margin:0}.fwhr div{display:grid;min-width:0}.fwhr small{opacity:.75;overflow-wrap:anywhere}
+/* 💌 提問箱分頁 */
+.fwakb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fwak{margin-bottom:10px}.fwak.new{border-color:#ffd23f}
+.fwakh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.fwakt{white-space:pre-line;overflow-wrap:anywhere;font-size:16px;margin:8px 0}
+.fwaktr{white-space:pre-line;color:var(--soft);border-left:3px solid #ffd23f;padding-left:8px;margin:0 0 8px}
+.fwakr textarea{width:100%;margin:6px 0}
+.fwakc{margin:10px 0}.fwakc label{display:block;margin:4px 0}.fwakc .fwakb label{display:inline-flex;gap:4px;align-items:center}
+.fwakb label{display:inline-flex!important;flex-direction:row;align-items:center;gap:6px;white-space:nowrap;margin:0}
+.fwakb label input[type=checkbox]{width:auto;min-height:0;margin:0}
+.fwakb label input[type=date],.fwakb label select{width:auto}

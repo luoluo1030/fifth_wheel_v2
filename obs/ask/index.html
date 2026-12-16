@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>伍輪 OBS：提問箱</title>
+<!-- OBS 瀏覽器來源用（透明背景）：後台按「📺 上直播」的那則會出現在這裡。建議尺寸 1920×1080。
+     參數：?pos=bottom|center（預設 bottom）、?mock=true（範例內容）、?scale=1.2 -->
+<style>
+html,body{background:transparent;margin:0;height:100vh;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-serif}
+.wrap{position:absolute;left:0;right:0;bottom:60px;display:flex;justify-content:center;padding:0 60px}
+body.center .wrap{top:0;bottom:0;align-items:center}
+.card{max-width:1400px;background:#fffaf0;color:#1b1410;border:6px solid #1b1410;border-radius:32px;box-shadow:10px 10px 0 #1b1410;padding:28px 40px;transform-origin:center bottom;transform:scale(var(--s,1));animation:in .5s cubic-bezier(.2,1.4,.4,1)}
+.card.out{animation:out .35s ease-in forwards}
+.top{display:flex;gap:12px;align-items:center;margin:0 0 10px;font-weight:900;font-size:26px}
+.top .tag{background:#ffd23f;border:3px solid #1b1410;border-radius:99px;padding:2px 14px}
+.txt{font-size:44px;line-height:1.4;font-weight:800;margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.rep{margin:14px 0 0;padding-top:12px;border-top:4px dashed #1b1410;font-size:30px;white-space:pre-line}
+@keyframes in{from{opacity:0;transform:translateY(40px) scale(calc(var(--s,1)*.9))}}
+@keyframes out{to{opacity:0;transform:translateY(30px) scale(calc(var(--s,1)*.95))}}
+@media(prefers-reduced-motion:reduce){.card,.card.out{animation:none}}
+</style></head><body>
+<div class="wrap" id="w"></div>
+<script>
+(()=>{
+  const W='https://fw-live.cheryl-hsieh-1030.workers.dev';const q=new URLSearchParams(location.search);
+  if(q.get('pos')==='center')document.body.classList.add('center');
+  const sc=parseFloat(q.get('scale'));if(sc>0.3&&sc<3)document.documentElement.style.setProperty('--s',sc);
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const w=document.getElementById('w');let last='';
+  const show=a=>{const k=a&&a.on?a.id+'|'+a.r:'';if(k===last)return;last=k;
+    const old=w.querySelector('.card');const put=()=>{w.innerHTML=a&&a.on?`<div class="card"><p class="top"><span class="tag">${esc(a.box||'💌 提問箱')}</span><span>${esc(a.n||'匿名')}</span></p><p class="txt">${esc(a.t)}</p>${a.r?`<p class="rep"><b>伍輪：</b>${esc(a.r)}</p>`:''}</div>`:''};
+    if(old){old.classList.add('out');setTimeout(put,350)}else put()};
+  if(q.get('mock')==='true'){show({on:true,id:'m',box:'💌 匿名提問箱',n:'路過的猩猩',t:'請問兩位最近最想玩的糞作是什麼？',r:''});return}
+  const tick=async()=>{try{const r=await fetch(W+'/api/ask/air',{cache:'no-store'});if(r.ok)show(await r.json())}catch(e){}};
+  tick();setInterval(tick,3000);
+})();
+</script></body></html>

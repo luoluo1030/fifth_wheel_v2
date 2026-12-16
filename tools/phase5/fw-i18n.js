@@ -1,5 +1,7 @@
-/* fw-i18n：Phase 5 輕量中英切換（導覽列、按鈕、商務合作頁、成員頁）
-   做法：在指定範圍內把中文文字節點換成英文，原文記在節點上，切回中文就還原；字典沒有的字保持中文 */
+/* fw-i18n：中英切換（整頁）
+   做法：把中文文字節點換成英文，原文記在節點上，切回中文就還原。
+   先查下面的手寫字典 D，再查 i18n/en.json（GitHub Action 用 DeepL 預先翻好的快取），都沒有就保持中文。
+   粉絲投稿這類使用者內容加 data-noi18n，不會被換掉 */
 (()=>{
   const FW=window.FW;const LK='fw-lang-v1';
   const D={
@@ -31,18 +33,21 @@
     '我們接受遊戲業配、產品業配與聯動，不接活動出席。We accept sponsored streams and collabs; no event appearances.':'We accept sponsored streams and collabs; no event appearances.','🌐 中文':'🌐 中文','合作與委託常見問題':'FAQ'};
   const RX=[[/^約 ([\d.]+) 萬$/,(m,a)=>'≈ '+Math.round(+a*10)+'K'],[/^(.+)・(\d+) 個平台合計$/,(m,a,b)=>`${D[a]||a} · ${b} platforms`],[/^數據截至 (\d{4}\/\d{1,2}\/\d{1,2})，每週更新一次。.*$/,(m,a)=>`Data as of ${a}, updated weekly.`],
     [/^([\d.]+)萬$/,(m,a)=>Math.round(+a*10)+'K'],[/^(\d{4})年(\d{1,2})月$/,(m,y,mo)=>`${y}-${mo.padStart(2,'0')}`],[/^(\d{4})年(\d{1,2})月・(.+)$/,(m,y,mo,t)=>`${y}-${mo.padStart(2,'0')} · ${D[t]||t}`]];
-  const tr=t=>{const k=t.trim();if(!k||!/[㐀-鿿]/.test(k))return null;if(D[k])return t.replace(k,D[k]);for(const[r,f]of RX){if(r.test(k))return t.replace(k,k.replace(r,f))}return null};
-  const ROOTS='header.nav,#fwtab,#biz,#crew,[data-i18n]';const ATTR=['placeholder','aria-label','title'];
+  let C=null,cLoad=null;
+  const tr=t=>{const k=t.trim();if(!k||!/[㐀-鿿]/.test(k))return null;if(D[k])return t.replace(k,D[k]);if(C){if(typeof C[k]==='string')return t.replace(k,C[k]);const ns=[];let i=0;const tk=k.replace(/#/g,'＃').replace(/\d+(?:[.,:\/]\d+)*/g,m=>{ns.push(m);return'#'+i++});const e=ns.length&&C[tk];if(typeof e==='string')return t.replace(k,e.replace(/#(\d+)/g,(m,j)=>ns[+j]??m))}for(const[r,f]of RX){if(r.test(k))return t.replace(k,k.replace(r,f))}return null};
+  const ROOTS='body';const ATTR=['placeholder','aria-label','title'];
   let lang='zh',busy=false,mo=null;
-  const walk=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement?.closest('script,style,.intro,[data-noi18n]')?2:1});let n;
+  const walk=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement?.closest('script,style,textarea,[data-noi18n]')?2:1});let n;
     while(n=w.nextNode()){if(lang==='en'){if(n.__zh!=null&&n.nodeValue===n.__en)continue;const v=tr(n.nodeValue);if(v!=null){n.__zh=n.nodeValue;n.__en=v;n.nodeValue=v}}else if(n.__zh!=null){if(n.nodeValue===n.__en)n.nodeValue=n.__zh;delete n.__zh}}
-    root.querySelectorAll('['+ATTR.join('],[')+']').forEach(el=>ATTR.forEach(a=>{const v=el.getAttribute(a);if(v==null)return;const k='__zh_'+a;
+    root.querySelectorAll('['+ATTR.join('],[')+']').forEach(el=>!el.closest('[data-noi18n]')&&ATTR.forEach(a=>{const v=el.getAttribute(a);if(v==null)return;const k='__zh_'+a;
       if(lang==='en'){const t=tr(v);if(t!=null){el[k]=v;el.setAttribute(a,t)}}else if(el[k]!=null){el.setAttribute(a,el[k]);delete el[k]}}))};
   const run=()=>{if(busy)return;busy=true;mo?.disconnect();document.querySelectorAll(ROOTS).forEach(walk);busy=false;if(lang==='en'&&mo)document.querySelectorAll(ROOTS).forEach(r=>mo.observe(r,{subtree:true,childList:true,characterData:true}))};
   const btns=()=>document.querySelectorAll('button[data-fwlang]').forEach(b=>{b.textContent=lang==='en'?'中':'EN';b.title=lang==='en'?'切換成中文':'Switch to English';b.setAttribute('aria-label',b.title)});
   FW.i18n={dict:D,tr,get:()=>lang,
     set(l){lang=l==='en'?'en':'zh';try{localStorage.setItem(LK,lang)}catch(e){}document.documentElement.lang=lang==='en'?'en':'zh-Hant-TW';
-      if(lang==='en'&&!mo)mo=new MutationObserver(()=>{clearTimeout(FW.i18n._t);FW.i18n._t=setTimeout(run,60)});run();btns()}};
+      if(lang==='en'&&!mo)mo=new MutationObserver(()=>{clearTimeout(FW.i18n._t);FW.i18n._t=setTimeout(run,60)});
+      if(lang==='en'&&!cLoad)cLoad=fetch(new URL('i18n/en.json',document.baseURI),{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{C=j&&typeof j==='object'?j:{};if(lang==='en')run()}).catch(()=>{C={}});
+      run();btns()}};
   document.addEventListener('click',e=>{if(e.target.closest('button[data-fwlang]'))FW.i18n.set(lang==='en'?'zh':'en')});
   let init='zh';try{init=localStorage.getItem(LK)||(/[?&]lang=en\b/.test(location.search)?'en':'zh')}catch(e){}
   FW.i18n._init=init;

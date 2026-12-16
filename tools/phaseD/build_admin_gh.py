@@ -43,6 +43,19 @@ rep('<section class="panel" id="p-gp" role="tabpanel">', '''<section class="pane
     <div id="fwHub"></div>
   </section>
   <section class="panel" id="p-gp" role="tabpanel">''')
+# 11. 💌 提問箱分頁（2026-12-16，tools/phaseE/ask-admin.js；資料在 fw-live Worker）
+rep('<button role="tab" aria-selected="false" data-p="wish">', '<button role="tab" aria-selected="false" data-p="ask">💌 提問箱<small>匿名投稿、回覆、上直播</small></button><button role="tab" aria-selected="false" data-p="wish">')
+rep('<section class="panel" id="p-wish" role="tabpanel">', '''<section class="panel" id="p-ask" role="tabpanel">
+    <div class="bar"><h2>💌 提問箱</h2><span class="note" style="margin:0" id="askCnt"></span></div>
+    <form class="card" id="askTok" hidden style="margin-bottom:12px"><label>小工具密碼（和場控 HUD 同一組）<input name="t" type="password" autocomplete="off" required></label> <button class="btn p">存在這台裝置</button></form>
+    <div class="card fwakb" style="margin-bottom:12px"><label>箱子<select id="askSel"></select></label><label>顯示<select id="askFl"></select></label>
+      <button class="btn" type="button" id="askRe">↻ 重新整理</button><button class="btn p" type="button" id="askLive">📺 開直播視窗</button><button class="btn" type="button" id="askOff">撤下直播畫面</button><button class="btn" type="button" id="askObs">複製 OBS 網址</button></div>
+    <div id="askList"></div>
+    <details class="card" style="margin-top:16px"><summary><b>⚙️ 箱子設定（常態箱、活動箱）</b></summary><div id="askCfg"></div></details>
+  </section>
+  <section class="panel" id="p-wish" role="tabpanel">''')
+ask = open(os.path.join(here, '..', 'phaseE', 'ask-admin.js'), encoding='utf-8').read()
+i = s.rindex('</body>'); s = s[:i] + '<script id="fw-askadm">\n' + ask + '</script>\n' + s[i:]
 extra = open(os.path.join(here, 'fw-extra.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-extra">\n' + extra + '</script>\n' + s[i:]
 # 8. 場控 HUD 改成獨立頁 admin/hud/（PRD 3.3）：後台分頁只留一個「打開」按鈕
@@ -68,6 +81,12 @@ for k, v in (('/*FWGH*/', js), ('/*FWLIVE*/', live), ('/*HUDJS*/', hj)):
 assert not re.findall(r'github_pat_[A-Za-z0-9_]{20,}|ghp_[A-Za-z0-9]{20,}|discord(app)?\.com/api/webhooks', h)
 os.makedirs(os.path.join(out, 'hud'), exist_ok=True)
 open(os.path.join(out, 'hud', 'index.html'), 'w', encoding='utf-8').write(h)
+# 12. 提問箱直播視窗 admin/ask/、OBS 頁 obs/ask/（Worker 網址從 fw-live.js 讀）
+W = re.search(r"const URL0='(https://[^']+)/api/live'", live).group(1)
+for src, dst in (('ask-live.html', os.path.join(out, 'ask', 'index.html')), ('obs-ask.html', os.path.join(here, '..', '..', 'obs', 'ask', 'index.html'))):
+    t = open(os.path.join(here, '..', 'phaseE', src), encoding='utf-8').read()
+    assert t.count('/*WORKER*/') == 1; t = t.replace('/*WORKER*/', W)
+    os.makedirs(os.path.dirname(dst), exist_ok=True); open(dst, 'w', encoding='utf-8').write(t)
 # 7. 保險：輸出檔不能有 token 或私人資料的樣子
 bad = re.findall(r'github_pat_[A-Za-z0-9_]{20,}|ghp_[A-Za-z0-9]{20,}', s)
 assert not bad, bad
