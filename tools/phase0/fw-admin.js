@@ -120,3 +120,60 @@
   FW.draft={offer,restore,clear:draftClear,read};
   addEventListener('load',()=>setTimeout(offer,1500));
 })();
+/* ===== Phase 1.3：常用工作區置頂捷徑、圖片裁切＋WebP ===== */
+(()=>{
+  const FW=window.FW;
+  /* 依登入成員顯示常用捷徑：先用自己最常點的分頁，不足 4 個用預設補 */
+  const DEF={l:['gp','rv','vin','sch'],n:['song','sch','pet','wish'],'':['ov','sch','gp','song']};
+  const KEY='fw-admin-pins-v1';let who='';
+  const cnt=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')?.[who]??{}}catch(e){return{}}};
+  const bump=p=>{try{const all=JSON.parse(localStorage.getItem(KEY)||'{}');all[who]??={};all[who][p]=(all[who][p]??0)+1;localStorage.setItem(KEY,JSON.stringify(all))}catch(e){}};
+  const tab=p=>document.querySelector(`nav button[role=tab][data-p="${p}"]`);
+  const usable=p=>{const b=tab(p);return !!b&&!b.hidden};
+  const label=p=>{const b=tab(p);return b?(b.childNodes[0]?.textContent??b.textContent).trim():p};
+  function render(){
+    const bar=document.getElementById('fw-pins');if(!bar)return;
+    const c=cnt();const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+    const list=[...new Set([...top,...(DEF[who]??DEF[''])])].filter(usable).slice(0,4);
+    bar.hidden=!list.length;
+    bar.innerHTML=`<span class="fw-pins-t">⭐ ${who==='l'?'珞珞':who==='n'?'諾琳':''}常用</span>`+list.map(p=>`<button type="button" class="btn" data-pin="${p}">${label(p)}</button>`).join('')}
+  document.addEventListener('click',e=>{
+    const pin=e.target.closest('[data-pin]');if(pin){tab(pin.dataset.pin)?.click();return}
+    const t=e.target.closest('nav button[role=tab][data-p]');if(t&&e.isTrusted){bump(t.dataset.p);render()}});
+  FW.pins={show(k){who=k==='l'||k==='n'?k:'';
+    if(!document.getElementById('fw-pins')){const m=document.querySelector('main');if(!m)return;const d=document.createElement('div');d.id='fw-pins';d.className='fw-pins';d.hidden=true;m.prepend(d)}
+    render()}};
+
+  /* 上傳前處理：ratio 有值時先開裁切框（例如黑膠封面 1:1），再轉成 WebP（瀏覽器不支援就用 JPEG） */
+  const toBlob=(c,type,q)=>new Promise(res=>c.toBlob(res,type,q));
+  async function encode(c){const w=await toBlob(c,'image/webp',.85);return w&&w.type==='image/webp'?w:await toBlob(c,'image/jpeg',.85)}
+  function cropUI(bmp,ratio,title){return new Promise(res=>{
+    const d=document.createElement('dialog');d.className='fw-ask fw-crop';
+    d.innerHTML=`<b></b><p class="note" style="margin:4px 0 8px">拖曳框框移動位置，用滑桿調整大小。</p><canvas></canvas><label>框框大小<input type="range" min="20" max="100" value="100"></label><div><button type="button" class="btn" value="0">取消</button> <button type="button" class="btn p" value="1">裁切並上傳</button></div>`;
+    d.querySelector('b').textContent=title||`裁切圖片（${ratio===1?'1:1':ratio.toFixed(2)}）`;
+    const cv=d.querySelector('canvas'),rg=d.querySelector('input'),ctx=cv.getContext('2d');
+    const S=Math.min(1,560/Math.max(bmp.width,bmp.height));cv.width=Math.round(bmp.width*S);cv.height=Math.round(bmp.height*S);
+    const maxW=Math.min(bmp.width,bmp.height*ratio);let box={w:maxW,h:maxW/ratio,x:(bmp.width-maxW)/2,y:(bmp.height-maxW/ratio)/2};
+    const clamp=()=>{box.x=Math.max(0,Math.min(bmp.width-box.w,box.x));box.y=Math.max(0,Math.min(bmp.height-box.h,box.y))};
+    const draw=()=>{ctx.drawImage(bmp,0,0,cv.width,cv.height);ctx.fillStyle='rgb(0 0 0 / .5)';
+      const [x,y,w,h]=[box.x*S,box.y*S,box.w*S,box.h*S];ctx.fillRect(0,0,cv.width,y);ctx.fillRect(0,y+h,cv.width,cv.height-y-h);ctx.fillRect(0,y,x,h);ctx.fillRect(x+w,y,cv.width-x-w,h);
+      ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h)};
+    rg.oninput=()=>{const cx=box.x+box.w/2,cy=box.y+box.h/2;box.w=maxW*rg.value/100;box.h=box.w/ratio;box.x=cx-box.w/2;box.y=cy-box.h/2;clamp();draw()};
+    let drag=null;cv.style.touchAction='none';
+    cv.onpointerdown=e=>{drag={x:e.offsetX,y:e.offsetY,bx:box.x,by:box.y};cv.setPointerCapture(e.pointerId)};
+    cv.onpointermove=e=>{if(!drag)return;box.x=drag.bx+(e.offsetX-drag.x)/S*(cv.width/cv.clientWidth);box.y=drag.by+(e.offsetY-drag.y)/S*(cv.height/cv.clientHeight);clamp();draw()};
+    cv.onpointerup=()=>{drag=null};
+    const end=v=>{d.close();d.remove();res(v)};
+    d.querySelector('[value="0"]').onclick=()=>end(null);d.querySelector('[value="1"]').onclick=()=>end({...box});
+    d.addEventListener('cancel',e=>{e.preventDefault();end(null)});
+    document.body.append(d);d.showModal();draw()})}
+  FW.cropShrink=async(file,o={})=>{
+    const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
+    let box={x:0,y:0,w:bmp.width,h:bmp.height};
+    if(o.ratio){const b=await cropUI(bmp,o.ratio,o.title);if(!b){const e=new Error('已取消裁切');e.fwCancel=true;throw e}box=b}
+    const M=o.max??1600;const r=Math.min(1,M/Math.max(box.w,box.h));
+    const c=document.createElement('canvas');c.width=Math.round(box.w*r);c.height=Math.round(box.h*r);
+    c.getContext('2d').drawImage(bmp,box.x,box.y,box.w,box.h,0,0,c.width,c.height);
+    return encode(c)};
+  FW.fileOf=(blob,base)=>new File([blob],base+(blob.type==='image/webp'?'.webp':'.jpg'),{type:blob.type||'image/jpeg'});
+})();

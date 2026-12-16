@@ -24,6 +24,42 @@ s=s.replace(old,old[:-1]+css)
 old="const toast=t=>{const e=$('toast');"
 assert s.count(old)==1
 s=s.replace(old,"const toast=t=>{t=FW.toastText?.(t)??t;const e=$('toast');")
+
+# ===== Phase 1.3：側邊 21 模組 → 6 大工作區 =====
+i=s.index('<nav role="tablist" aria-label="後台分頁">');j=s.index('</nav>',i)+len('</nav>')
+def grp(g,name,items,cur=False):
+    b=''.join(f'\n      <button role="tab" aria-selected="{"true" if p=="ov" else "false"}" data-p="{p}"{" data-adm hidden" if adm else ""}>{t}<small>{d}</small></button>' for p,t,d,adm in items)
+    return f'\n    <div class="grp{" cur" if cur else ""}" data-g="{g}"><button type="button" class="gt" aria-expanded="false" aria-haspopup="true">{name} <i>▾</i></button><div class="menu" role="group" aria-label="{name}">{b}\n    </div></div>'
+NAV='<nav role="tablist" aria-label="後台工作區">'+''.join([
+  grp('dash','📊 儀表板與數據',[('ov','總覽','本週摘要與待辦',0),('tw','實況數據報告','Twitch 每場與每月數據（管理員）',1),('mk','追蹤數成長','各平台每週追蹤數趨勢',0)],True),
+  grp('live','📅 直播與社群',[('sch','週表','每週直播時間',0),('hl','精華與公告','精華牆、首頁公告列',0),('days','生日與紀念日','當天首頁會出現橫幅',0)]),
+  grp('game','🎮 遊戲中控台',[('gp','遊戲進度','誰在玩什麼、玩到哪',0),('rv','遊戲評論','推薦度、糞作鑑定分數',0),('mail','遊戲相關信件','每天早上自動整理',0),('key','序號','試玩序號管理（管理員）',1)]),
+  grp('life','🎵 生活與收藏',[('song','歌回圖鑑','唱過的歌與演唱紀錄',0),('vin','黑膠收藏','博物館的黑膠收藏室',0),('pet','動物夥伴','圖鑑、相片牆、日記',0)]),
+  grp('crm','🤝 粉絲與商務',[('fan','粉絲專區','公約、梗詞典、應援方式',0),('wish','許願池','遊戲許願與點歌',0),('biz','合作頁','公開的實績與受眾數據',0),('deal','合作案件','洽談中的案子（管理員）',1),('pj','專案','專案頁的項目',0)]),
+  grp('sys','⚙️ 系統設定',[('look','前台排版','區塊順序、配色、字型、間距',0),('ppl','身分管理','成員與開通申請',0),('log','操作紀錄','誰在什麼時候改了什麼',0)]),
+])+'\n  </nav>'
+old_tabs=set(__import__('re').findall(r'data-p="(\w+)"',s[i:j]));new_tabs=set(__import__('re').findall(r'data-p="(\w+)"',NAV))
+assert old_tabs==new_tabs,(old_tabs^new_tabs)
+s=s[:i]+NAV+s[j:]
+old="function showMe(){if(!ME)return;"
+assert s.count(old)==1
+s=s.replace(old,"function showMe(){if(!ME)return;try{FW.pins?.show(PEOPLE[myId]?.k)}catch(e){}")
+old="async function shrink(file){"
+assert s.count(old)==1
+s=s.replace(old,"async function shrink(file,o){if(window.FW?.cropShrink)return FW.cropShrink(file,o);")
+old="const b=await shrink(e.target.files[0]);const up=await A.upload(new File([b],'vinyl.jpg',{type:'image/jpeg'}));"
+assert s.count(old)==1
+s=s.replace(old,"const b=await shrink(e.target.files[0],{ratio:1,max:1200,title:'裁切黑膠圖片（1:1）'});const up=await A.upload(FW.fileOf(b,'vinyl'));")
+old="const up=await A.upload(new File([b],'pet.jpg',{type:'image/jpeg'}));"
+assert s.count(old)==1
+s=s.replace(old,"const up=await A.upload(FW.fileOf(b,'pet'));")
+old=".fw-ask div{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}"
+s=s.replace(old,old+"""
+.fw-pins{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.fw-pins[hidden]{display:none}
+.fw-pins-t{font-weight:900;color:var(--soft)}
+.fw-crop canvas{display:block;max-width:100%;height:auto;margin:0 auto 10px;border:2px solid var(--line);border-radius:8px;cursor:move}
+.fw-crop label{margin-bottom:10px}""")
 anchor='<script>\n/* tw3.js（內嵌） */'
 assert s.count(anchor)==1
 s=s.replace(anchor,'<script id="fw-core">\n'+core+adm+'</script>\n'+anchor)
