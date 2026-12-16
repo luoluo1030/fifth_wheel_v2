@@ -132,7 +132,7 @@
           HEAD=cm.sha;pull.etag='';
           // 自己算出檔案的 git sha，下次讀取不用重抓
           for(const[col,txt]of Object.entries(files)){const h=await gitSha(txt);TREE[col]=h;cache[h]=txt}ls.set(CK,JSON.stringify(cache));
-          setSync('已存檔 ✓');ws.forEach(w=>w.res());return
+          setSync('已存檔 ✓');ws.forEach(w=>w.res());try{dispatchEvent(new CustomEvent('fw-saved',{detail:ops.filter(o=>!o.del).map(o=>o.path)}))}catch(e){}return
         }catch(e){
           if(e.status===422||e.status===409){await new Promise(r=>setTimeout(r,400*(tryN+1)));continue} // 別人剛好也推了：重讀後再試
           pending=ops.concat(pending);ws.forEach(w=>w.rej(e));setSync('存檔失敗：'+e.message,true);await pull(true).catch(()=>{});pending=pending.slice(ops.length);notify();return}
@@ -161,7 +161,7 @@
     set:async(d,o)=>{if(!okPath(path))throw new Error('路徑格式不對：'+path);return queue({path,data:o?.merge?{...(store.get(path)||{}),...clone(d)}:clone(d)})},
     update:async d=>{if(!store.has(path))throw new Error('文件不存在 '+path);return queue({path,data:{...store.get(path),...clone(d)}})},
     delete:async()=>{if(!store.has(path))return;return queue({path,del:true})}});
-  const DB={doc,collection:col=>query(col),_store:store,pull,flush};
+  const DB={doc,collection:col=>query(col),_store:store,pull,flush};FW.gh.store=store;FW.gh.db=DB;
 
   /* 每 45 秒看一下有沒有別人改過（GitHub 回 304 不算用量），切回分頁時也檢查 */
   const poll=()=>{if(document.visibilityState==='visible'&&!pending.some(o=>!o.path.startsWith('log/'))&&!busy)pull().catch(e=>console.warn('同步失敗',e))};

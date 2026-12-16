@@ -87,7 +87,7 @@ ${clips.length?`<h2>精華與 VOD</h2><ul>${clips.map(c=>`<li><a href="${esc(c.u
       const meta=[r.gn,r.fmt].filter(Boolean).join('・');if(meta){cx.font=`700 ${wide?26:32}px ${F}`;cx.fillText(a.fit(cx,meta,tw),tx,ty);ty+=wide?44:52}
       if(r.story&&(Hh-foot-ty>120)){cx.font=`400 ${wide?26:32}px ${F}`;cx.fillStyle=INK;a.wrap(cx,r.story,tw,wide?4:3).forEach(l=>{cx.fillText(l,tx,ty+10);ty+=wide?38:46})}}
     a.foot(cx,W,Hh,wide,pad,foot);$('scInfo').textContent=`${lab}・${W}×${Hh}px`};
-  FW.sc5={own,redraw:k=>{ctl(k);draw(k)},name:()=>{const k=document.querySelector('#scKinds [aria-pressed=true]')?.dataset.kind;const it=list(k).find(x=>x.id===pick[k]);return(k==='rv'?'評論-':'黑膠-')+String(it?.label||'').split('・')[0].replace(/[\\/:*?"<>|\s]+/g,'-').slice(0,40)}};
+  FW.sc5={own,sel:(k,id)=>{if(own(k))pick[k]=String(id)},redraw:k=>{ctl(k);draw(k)},name:()=>{const k=document.querySelector('#scKinds [aria-pressed=true]')?.dataset.kind;const it=list(k).find(x=>x.id===pick[k]);return(k==='rv'?'評論-':'黑膠-')+String(it?.label||'').split('・')[0].replace(/[\\/:*?"<>|\s]+/g,'-').slice(0,40)}};
 
   FW.biz5={
     start(){const f=$('fw5Biz');if(!f||!db())return;f.addEventListener('submit',saveBiz);$('fw5Rep')?.addEventListener('submit',makeRep);$('fw5RepDl')?.addEventListener('click',dlRep);

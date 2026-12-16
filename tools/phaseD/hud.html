@@ -84,6 +84,13 @@ details{margin-top:10px}summary{cursor:pointer;color:#b9bcc6}
       <label>賓果格子（一行一格，3x3 填 9 行、5x5 填 25 行）<textarea name="bc" rows="6"></textarea></label>
       <div class="row"><button class="btn p">更新到前台與 OBS</button><button class="btn" type="button" id="clear">賓果全部取消劃記</button><button class="btn" type="button" id="tokout">換小工具密碼</button></div></form></details>
   </section>
+  <section class="card"><h2>🧳 休假模式<small id="rcst"></small></h2>
+    <form id="rc"><label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" name="on" style="width:26px;height:26px;flex:none"> 開啟休假模式（前台首頁與週表換成旅行明信片）</label>
+      <label>標題<input name="title" maxlength="60" placeholder="例如：伍輪充電旅行中"></label>
+      <label>給觀眾的話<textarea name="msg" maxlength="400" rows="2"></textarea></label>
+      <label>預計回歸日期<input name="ret" type="date"></label>
+      <label>明信片圖片網址（選填，https://）<input name="img" type="url"></label>
+      <button class="btn p">存檔並切換（需要管理員密碼）</button></form></section>
   <section class="card"><h2>🎁 抽獎序號池</h2><div id="keys"></div></section>
   <section class="card"><h2>🎤 點歌排隊</h2><div id="req"></div></section>
 </main>
