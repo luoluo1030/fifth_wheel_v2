@@ -141,10 +141,10 @@ rep('<style id="fw-p4">', '<style id="fw-vcrk">.fw-crkrow{display:flex;flex-wrap
 rep('<a href="#museum">雙人圖鑑庫</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="雙人圖鑑庫子選單">',
     '<a href="#museum">博物館</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="博物館子選單">')
 rep('<div class="sub" id="ddm3"><a href="#games">🎮 遊戲圖鑑（含糞作）</a><a href="#songs">🎤 歌回圖鑑</a><a href="#vinyl">💿 黑膠收藏室</a><a href="#pets">🐾 動物夥伴圖鑑</a><a href="#museum">🏛 像素博物館</a></div>',
-    '<div class="sub" id="ddm3"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲圖鑑（含糞作）</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#pets">🐾 小夥伴起居室</a></div>')
+    '<div class="sub" id="ddm3"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#pets">🐾 小夥伴起居室</a></div>')
 rep('<nav class="ptabs" aria-label="圖鑑庫分頁"><a href="#games">🎮 遊戲</a><a href="#songs">🎤 歌回</a><a href="#vinyl">💿 黑膠</a><a href="#pets">🐾 動物夥伴</a><a href="#museum">🏛 像素博物館</a></nav>',
-    '<nav class="ptabs" aria-label="博物館分頁"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#pets">🐾 小夥伴起居室</a></nav>')
-for a,b in [('margin:8px 0 6px">歌回圖鑑</h3>','margin:8px 0 6px">歌回典藏廳</h3>'),('margin:8px 0 6px">黑膠收藏室</h3>','margin:8px 0 6px">黑膠收藏間</h3>'),('margin:8px 0 6px">動物夥伴圖鑑</h3>','margin:8px 0 6px">小夥伴起居室</h3>')]:
+    '<nav class="ptabs" aria-label="博物館分頁"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#pets">🐾 小夥伴起居室</a></nav>')
+for a,b in [('margin:8px 0 10px">遊戲圖鑑</h3>','margin:8px 0 10px">遊戲收藏館</h3>'),('margin:8px 0 6px">歌回圖鑑</h3>','margin:8px 0 6px">歌回典藏廳</h3>'),('margin:8px 0 6px">黑膠收藏室</h3>','margin:8px 0 6px">黑膠收藏間</h3>'),('margin:8px 0 6px">動物夥伴圖鑑</h3>','margin:8px 0 6px">小夥伴起居室</h3>')]:
     rep(a,b)
 assert s.count('<h2>雙人圖鑑庫</h2>')>=1 and s.count('← 動物夥伴圖鑑</a>')==2
 s=s.replace('<h2>雙人圖鑑庫</h2>','<h2>博物館</h2>').replace('← 動物夥伴圖鑑</a>','← 小夥伴起居室</a>')
