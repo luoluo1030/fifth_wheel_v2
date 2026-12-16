@@ -54,3 +54,17 @@ Cloudflare 免費方案每天 10 萬次請求、KV 每天 1000 次寫入（每�
 
 其他成員要用：先把他加成 `fifth_wheel_data` 的協作者，他第一次按「用 GitHub 登入」時在 GitHub 按 Authorize 就好。
 Worker 沒設定或連不上時，後台會自動改成「貼 token」登入，不會進不去。
+
+## 匿名提問箱、DeepL 翻譯（2026-12-16）
+
+Worker 多了 `/api/ask`（前台投稿、回覆牆）、`/api/ask/air`（OBS 頁讀目前上直播的那則）、`/api/ask/admin`（後台收件匣，要小工具密碼）。
+資料都在同一個 KV（`askcfg` 箱子設定、`askm:<箱子>:<編號>` 每則訊息、`askpub:<箱子>` 回覆牆、`askair` 直播中那則），不用新增綁定。
+
+1. Cloudflare 後台 → Workers & Pages → `fw-live` → 設定 → **變數和秘密** → 新增 `DEEPL_API_KEY`（類型選「秘密」），值是 DeepL 免費版金鑰（結尾 `:fx`）。不設也能用，只是翻譯按鈕會說還沒設定。
+2. 把 `worker.js` 整份重新貼上 → 部署。
+3. 打開 `https://fw-live.cheryl-hsieh-1030.workers.dev/api/ask`，看到 `{"boxes":[{"id":"ask",…` 就完成了。
+
+- 投稿限流：同一台裝置 10 分鐘 3 則（用 Cloudflare 快取計數，不存 IP、不佔 KV 寫入額度）。
+- KV 免費額度一天 1000 次寫入：每則投稿 1 次，後台每個動作 1～2 次，正常用量夠用。
+- Mod 密碼可以看收件匣、標星號／已讀、上直播；回覆、公開、刪除、箱子設定要管理員密碼。
+- 網站英文版另外由 GitHub Action（`.github/workflows/translate.yml`）用 fifth_wheel_v2 的 Secret `DEEPL_API_KEY` 預先翻好，和 Worker 這把是同一把金鑰的兩個副本。

@@ -7,9 +7,7 @@
   const $=id=>document.getElementById(id);
   const copy=async(t,b,ok)=>{try{await navigator.clipboard.writeText(t);if(b){const o=b.textContent;b.textContent=ok||'✅ 已複製';setTimeout(()=>b.textContent=o,2200)}return true}catch(e){prompt('請手動複製',t);return false}};
 
-  /* 4.1 主題切換、背景微粒 */
-  FW.theme.set(FW.theme.get());
-  document.addEventListener('click',e=>{if(e.target.closest('button[data-fwtheme]'))FW.theme.next()});
+  /* 4.1 背景微粒 */
   FW.particles();FW.pass.visit();
 
   /* 4.1 生日／紀念日彩帶（台北時間，一天放一次） */

@@ -114,7 +114,7 @@ img.cv:not(.ld){background:linear-gradient(90deg,var(--accent-luoluo),var(--acce
 .fwk li[aria-selected=true],.fwk li:hover{background:var(--ban);color:var(--banI)}.fwk li[aria-selected=true] small{color:inherit}
 .fwk .fwk0{display:block;color:var(--soft);cursor:default}
 .fw-mtools{display:none}
-@media(max-width:767px){header.nav>.wrap>button[data-fwk],header.nav>.wrap>button[data-fwtheme],header.nav>.wrap>button[data-fwlang]{display:none}.fw-mtools{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0 4px}.fw-mtools .fw-snd{margin:0;min-width:auto;padding:0 12px;font-size:15px;font-weight:900}}
+@media(max-width:767px){header.nav>.wrap>button[data-fwk],header.nav>.wrap>button[data-fwlang]{display:none}.fw-mtools{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0 4px}.fw-mtools .fw-snd{margin:0;min-width:auto;padding:0 12px;font-size:15px;font-weight:900}}
 #fwctl .fw6gi{display:grid;gap:2px;border-top:1px dashed var(--line);padding:8px 0;font-size:14px;overflow-wrap:anywhere}
 .fw6dead{position:absolute;z-index:2;margin:8px;background:#ffb0b0;color:#1b1410;border:2px solid #1b1410;border-radius:99px;padding:0 10px;font-weight:900;font-size:13px}
 .fw-off{position:fixed;top:0;left:0;right:0;z-index:300;background:#1b1410;color:#ffd23f;text-align:center;font-weight:900;padding:6px}
@@ -143,13 +143,15 @@ img.cv:not(.ld){background:linear-gradient(90deg,var(--accent-luoluo),var(--acce
 .fw5wr canvas{width:100%;height:auto;border-radius:16px;box-shadow:4px 4px 0 var(--line)}
 .fw-lang{font-size:14px!important;font-weight:900}
 </style>
+<style id="fw-ask">
+.fw-askt{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.fw-askt .chip{cursor:pointer;font:inherit;font-weight:700}.fw-askt .chip[aria-selected=true]{background:var(--ban);color:var(--banI);box-shadow:inset 0 0 0 2px var(--line)}
+.fw-askc h3{margin-top:0}.fw-askn{text-align:right;margin:-6px 0 0}
+.fw-askh{margin:22px 0 10px}.fw-askw{display:grid;gap:10px}
+.fw-aska{border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}.fw-aska p{margin:0;overflow-wrap:anywhere;white-space:pre-line}.fw-aska .q{font-weight:700}.fw-aska .a{margin-top:8px;padding-top:8px;border-top:2px dashed var(--line)}
+</style>
 <style id="fw-p4">
-/* 4.1 主題：伍輪合體（預設）／珞珞冷調青藍／諾琳暖調粉紫 */
-html[data-fwtheme=luo]{--ban:light-dark(#bfe3ff,#0f2a3b);--banI:light-dark(#0b2236,#9fd8ff);--bg:light-dark(#f4f9ff,#0c1218);--accent-duo:#9fd8ff}
-html[data-fwtheme=nor]{--ban:light-dark(#ffc6e0,#3a1431);--banI:light-dark(#2d0f24,#ffb6dc);--bg:light-dark(#fff6fa,#160c13);--accent-duo:#e0b3ff}
 .fw-ptc{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
 .fw-ptc i{position:absolute;left:var(--x);bottom:-20px;width:var(--s);height:var(--s);border-radius:50%;background:#ffd23f;opacity:.45;animation:fwup var(--d) linear var(--o) infinite}
-html[data-fwtheme=luo] .fw-ptc i{background:#7cc4ff}html[data-fwtheme=nor] .fw-ptc i{background:#ff9ccf}
 @keyframes fwup{to{transform:translate(30px,-110vh)}}
 @media(prefers-reduced-motion:reduce){.fw-ptc{display:none}}
 .fw-cft{position:fixed;inset:0;pointer-events:none;z-index:200}
@@ -296,10 +298,9 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
   <a class="logo lat" href="#home">FIFTH WHEEL <span style="font-family:'Noto Sans TC',sans-serif;font-weight:900">伍輪</span></a>
   <button class="fw-snd" type="button" data-fwk title="全站搜尋（Ctrl+K）" aria-label="全站搜尋">🔍</button>
   <button class="fw-snd fw-lang" type="button" data-fwlang title="Switch to English" aria-label="Switch to English">EN</button>
-  <button class="fw-snd" type="button" data-fwtheme title="切換主題" aria-label="切換主題">🎡</button>
   <button class="fw-snd" type="button" data-sfx aria-pressed="false" title="開啟介面音效">🔇</button>
   <button class="navt" type="button" id="navt" aria-expanded="false" aria-controls="mainnav">☰ 選單</button>
-  <nav id="mainnav" aria-label="主選單"><div class="fw-mtools"><button class="fw-snd" type="button" data-fwtheme>🎡</button><button class="fw-snd fw-lang" type="button" data-fwlang>EN</button></div><a href="#home">首頁</a><div class="dd"><a href="#schedule" id="navlive">實況中心</a><button type="button" aria-expanded="false" aria-controls="ddm2" aria-label="實況中心子選單">▾</button><div class="sub" id="ddm2"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></div></div><div class="dd"><a href="#museum">雙人圖鑑庫</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="雙人圖鑑庫子選單">▾</button><div class="sub" id="ddm3"><a href="#games">🎮 遊戲圖鑑（含糞作）</a><a href="#songs">🎤 歌回圖鑑</a><a href="#vinyl">💿 黑膠收藏室</a><a href="#pets">🐾 動物夥伴圖鑑</a><a href="#museum">🏛 像素博物館</a></div></div><a href="#spotify">音樂動態</a><a href="#fans">粉絲互動</a><div class="dd"><a href="#crew">關於與專案</a><button type="button" aria-expanded="false" aria-controls="ddm4" aria-label="關於與專案子選單">▾</button><div class="sub" id="ddm4"><a href="#crew">🦍🐺 關於伍輪</a><a href="#projects">🛠 專案與伺服器</a></div></div><div class="dd"><a href="#biz">商務與連結</a><button type="button" id="ddb" aria-expanded="false" aria-controls="ddm" aria-label="商務與連結子選單">▾</button><div class="sub" id="ddm"><a href="#biz">🤝 合作</a><a href="#links">🔗 連結</a></div></div><a class="adm" href="https://claude.ai/artifact/XvnhVxWpsKq2MRPkmqbsoB" target="_blank" rel="noopener" title="伍輪成員專用，需要登入 Claude 並經過開通">🔒 後台</a></nav>
+  <nav id="mainnav" aria-label="主選單"><div class="fw-mtools"><button class="fw-snd fw-lang" type="button" data-fwlang>EN</button></div><a href="#home">首頁</a><div class="dd"><a href="#schedule" id="navlive">實況中心</a><button type="button" aria-expanded="false" aria-controls="ddm2" aria-label="實況中心子選單">▾</button><div class="sub" id="ddm2"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></div></div><div class="dd"><a href="#museum">雙人圖鑑庫</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="雙人圖鑑庫子選單">▾</button><div class="sub" id="ddm3"><a href="#games">🎮 遊戲圖鑑（含糞作）</a><a href="#songs">🎤 歌回圖鑑</a><a href="#vinyl">💿 黑膠收藏室</a><a href="#pets">🐾 動物夥伴圖鑑</a><a href="#museum">🏛 像素博物館</a></div></div><a href="#spotify">音樂動態</a><a href="#fans">粉絲互動</a><a href="#ask">💌 提問箱</a><div class="dd"><a href="#crew">關於與專案</a><button type="button" aria-expanded="false" aria-controls="ddm4" aria-label="關於與專案子選單">▾</button><div class="sub" id="ddm4"><a href="#crew">🦍🐺 關於伍輪</a><a href="#projects">🛠 專案與伺服器</a></div></div><div class="dd"><a href="#biz">商務與連結</a><button type="button" id="ddb" aria-expanded="false" aria-controls="ddm" aria-label="商務與連結子選單">▾</button><div class="sub" id="ddm"><a href="#biz">🤝 合作</a><a href="#links">🔗 連結</a></div></div><a class="adm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></nav>
 </div></header>
 <nav class="fw-tabbar" id="fwtab" aria-label="快速選單">
   <a href="#home" data-tab="home"><span aria-hidden="true">🏠</span>首頁</a>
@@ -594,7 +595,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
   <h2>粉絲專區</h2>
   <p class="lede">第一次來看台？先看這裡。伍輪的理念只有兩條：好玩最重要，拒絕任何情緒勒索。</p>
   <div class="fg" id="fg"></div>
-  <p class="fw-act"><a class="btn p" href="#wrapped">🎞 看伍輪年度回顧</a></p>
+  <p class="fw-act"><a class="btn p" href="#wrapped">🎞 看伍輪年度回顧</a><a class="btn" href="#ask">💌 匿名提問箱</a></p>
   <div class="fg fw4" id="fw4">
     <div class="fbox" id="fw4quiz"><h3>🧠 伍輪默契大考驗</h3><div id="fw4qz"></div></div>
     <div class="fbox" id="fw4pass"><h3>🎫 粉絲護照</h3><div id="fw4ps"></div></div>
@@ -639,6 +640,13 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
     <div class="fact"><button class="btn p" type="submit" style="background:#ffb0b0;color:#1b1410">送出點歌</button><span class="fmsg" role="status"></span></div>
     <p class="small" id="sgrules" hidden></p>
   </form>
+</div></section>
+<section class="band page" id="ask"><div class="wrap fw">
+  <p class="fbk"><a href="#fans">← 回粉絲專區</a></p>
+  <h2>💌 匿名提問箱</h2>
+  <p class="lede">不用登入，也不會記錄你是誰。想問的、想說的、生日祝福都可以丟進來，開台時可能會被唸出來。</p>
+  <div class="fw-askt" id="askt" role="tablist" aria-label="提問箱"></div>
+  <div id="askb"></div>
 </div></section>
 <section class="band page" id="schedule"><div class="wrap" style="margin-bottom:22px">
   <h2>直播中心</h2>
@@ -1615,7 +1623,7 @@ if(FW.mock){const real=window.fetch.bind(window);const SPW_RE=/fw-spotify\.[^/]+
     async open(blob,pw){try{const a=unb64(blob);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(16,28)},await key(pw,a.slice(0,16)),a.slice(28));return td.decode(pt)}catch(e){return null}}
   };
 })();
-/* fw-fun：Phase 4 前台共用元件（主題切換、微粒、彩帶、Konami、粉絲護照、圖卡下載）
+/* fw-fun：Phase 4 前台共用元件（微粒、彩帶、Konami、粉絲護照、圖卡下載）
    不讀主程式資料；需要資料的部分在 build_index_p4.py 的接線裡 */
 (()=>{
   const FW=window.FW;
@@ -1624,15 +1632,9 @@ if(FW.mock){const real=window.fetch.bind(window);const SPW_RE=/fw-spotify\.[^/]+
   const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tpe=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());
 
-  /* ---------- 4.1 主題切換：伍輪合體／珞珞冷調青藍／諾琳暖調粉紫 ---------- */
-  const TH=[['duo','🎡','伍輪合體'],['luo','🦍','珞珞模式'],['nor','🐺','諾琳模式']];const TK='fw-theme-v1';
-  const theme={
-    get:()=>{const v=ls.get(TK,'duo');return TH.some(t=>t[0]===v)?v:'duo'},
-    set(k){if(!TH.some(t=>t[0]===k))k='duo';ls.set(TK,k);document.documentElement.dataset.fwtheme=k;
-      document.querySelectorAll('button[data-fwtheme]').forEach(b=>{const t=TH.find(x=>x[0]===k);b.textContent=t[1];b.title='切換主題（目前：'+t[2]+'）';b.setAttribute('aria-label',b.title)})},
-    next(){const i=TH.findIndex(t=>t[0]===theme.get());theme.set(TH[(i+1)%TH.length][0]);FW.sfx?.('tick');FW.pass?.badge('theme')}};
-  FW.theme=theme;
-  document.documentElement.dataset.fwtheme=theme.get();
+  /* 主題切換已移除（2026-12-16）：清掉舊的設定，保留空殼避免舊程式呼叫出錯 */
+  try{localStorage.removeItem('fw-theme-v1')}catch(e){}
+  FW.theme={get:()=>'duo',set(){},next(){}};
 
   /* ---------- 背景微粒（純 CSS，減少動態時靜止） ---------- */
   FW.particles=()=>{if(document.querySelector('.fw-ptc'))return;const d=document.createElement('div');d.className='fw-ptc';d.setAttribute('aria-hidden','true');
@@ -1662,7 +1664,7 @@ if(FW.mock){const real=window.fetch.bind(window);const SPW_RE=/fw-spotify\.[^/]+
     ['quiz6','🧠','默契及格','測驗 6 分以上',p=>p.quiz>=6],['quiz10','💯','靈魂伴侶','測驗滿分',p=>p.quiz>=10],
     ['vin3','💿','唱片迷','看過 3 張唱片',p=>p.vinyl.length>=3],['vin10','🎧','黑膠收藏家','看過 10 張唱片',p=>p.vinyl.length>=10],
     ['wish1','📮','推坑新手','送出 1 次許願',p=>p.wish>=1],['wish5','🔥','推坑大師','送出 5 次許願',p=>p.wish>=5],
-    ['theme','🎨','換裝達人','試過主題切換',p=>p.b.includes('theme')],['egg','🥚','彩蛋獵人','找到隱藏彩蛋',p=>p.b.includes('egg')],['grid','🧩','推坑設計師','做過九宮格',p=>p.b.includes('grid')]];
+    ['egg','🥚','彩蛋獵人','找到隱藏彩蛋',p=>p.b.includes('egg')],['grid','🧩','推坑設計師','做過九宮格',p=>p.b.includes('grid')]];
   const pass={
     get:load,
     save(p){ls.set(PK,p)},
@@ -1712,8 +1714,10 @@ if(FW.mock){const real=window.fetch.bind(window);const SPW_RE=/fw-spotify\.[^/]+
 })();
 </script>
 <script id="fw-p5js">
-/* fw-i18n：Phase 5 輕量中英切換（導覽列、按鈕、商務合作頁、成員頁）
-   做法：在指定範圍內把中文文字節點換成英文，原文記在節點上，切回中文就還原；字典沒有的字保持中文 */
+/* fw-i18n：中英切換（整頁）
+   做法：把中文文字節點換成英文，原文記在節點上，切回中文就還原。
+   先查下面的手寫字典 D，再查 i18n/en.json（GitHub Action 用 DeepL 預先翻好的快取），都沒有就保持中文。
+   粉絲投稿這類使用者內容加 data-noi18n，不會被換掉 */
 (()=>{
   const FW=window.FW;const LK='fw-lang-v1';
   const D={
@@ -1745,21 +1749,87 @@ if(FW.mock){const real=window.fetch.bind(window);const SPW_RE=/fw-spotify\.[^/]+
     '我們接受遊戲業配、產品業配與聯動，不接活動出席。We accept sponsored streams and collabs; no event appearances.':'We accept sponsored streams and collabs; no event appearances.','🌐 中文':'🌐 中文','合作與委託常見問題':'FAQ'};
   const RX=[[/^約 ([\d.]+) 萬$/,(m,a)=>'≈ '+Math.round(+a*10)+'K'],[/^(.+)・(\d+) 個平台合計$/,(m,a,b)=>`${D[a]||a} · ${b} platforms`],[/^數據截至 (\d{4}\/\d{1,2}\/\d{1,2})，每週更新一次。.*$/,(m,a)=>`Data as of ${a}, updated weekly.`],
     [/^([\d.]+)萬$/,(m,a)=>Math.round(+a*10)+'K'],[/^(\d{4})年(\d{1,2})月$/,(m,y,mo)=>`${y}-${mo.padStart(2,'0')}`],[/^(\d{4})年(\d{1,2})月・(.+)$/,(m,y,mo,t)=>`${y}-${mo.padStart(2,'0')} · ${D[t]||t}`]];
-  const tr=t=>{const k=t.trim();if(!k||!/[㐀-鿿]/.test(k))return null;if(D[k])return t.replace(k,D[k]);for(const[r,f]of RX){if(r.test(k))return t.replace(k,k.replace(r,f))}return null};
-  const ROOTS='header.nav,#fwtab,#biz,#crew,[data-i18n]';const ATTR=['placeholder','aria-label','title'];
+  let C=null,cLoad=null;
+  const tr=t=>{const k=t.trim();if(!k||!/[㐀-鿿]/.test(k))return null;if(D[k])return t.replace(k,D[k]);if(C){if(typeof C[k]==='string')return t.replace(k,C[k]);const ns=[];let i=0;const tk=k.replace(/#/g,'＃').replace(/\d+(?:[.,:\/]\d+)*/g,m=>{ns.push(m);return'#'+i++});const e=ns.length&&C[tk];if(typeof e==='string')return t.replace(k,e.replace(/#(\d+)/g,(m,j)=>ns[+j]??m))}for(const[r,f]of RX){if(r.test(k))return t.replace(k,k.replace(r,f))}return null};
+  const ROOTS='body';const ATTR=['placeholder','aria-label','title'];
   let lang='zh',busy=false,mo=null;
-  const walk=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement?.closest('script,style,.intro,[data-noi18n]')?2:1});let n;
+  const walk=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement?.closest('script,style,textarea,[data-noi18n]')?2:1});let n;
     while(n=w.nextNode()){if(lang==='en'){if(n.__zh!=null&&n.nodeValue===n.__en)continue;const v=tr(n.nodeValue);if(v!=null){n.__zh=n.nodeValue;n.__en=v;n.nodeValue=v}}else if(n.__zh!=null){if(n.nodeValue===n.__en)n.nodeValue=n.__zh;delete n.__zh}}
-    root.querySelectorAll('['+ATTR.join('],[')+']').forEach(el=>ATTR.forEach(a=>{const v=el.getAttribute(a);if(v==null)return;const k='__zh_'+a;
+    root.querySelectorAll('['+ATTR.join('],[')+']').forEach(el=>!el.closest('[data-noi18n]')&&ATTR.forEach(a=>{const v=el.getAttribute(a);if(v==null)return;const k='__zh_'+a;
       if(lang==='en'){const t=tr(v);if(t!=null){el[k]=v;el.setAttribute(a,t)}}else if(el[k]!=null){el.setAttribute(a,el[k]);delete el[k]}}))};
   const run=()=>{if(busy)return;busy=true;mo?.disconnect();document.querySelectorAll(ROOTS).forEach(walk);busy=false;if(lang==='en'&&mo)document.querySelectorAll(ROOTS).forEach(r=>mo.observe(r,{subtree:true,childList:true,characterData:true}))};
   const btns=()=>document.querySelectorAll('button[data-fwlang]').forEach(b=>{b.textContent=lang==='en'?'中':'EN';b.title=lang==='en'?'切換成中文':'Switch to English';b.setAttribute('aria-label',b.title)});
   FW.i18n={dict:D,tr,get:()=>lang,
     set(l){lang=l==='en'?'en':'zh';try{localStorage.setItem(LK,lang)}catch(e){}document.documentElement.lang=lang==='en'?'en':'zh-Hant-TW';
-      if(lang==='en'&&!mo)mo=new MutationObserver(()=>{clearTimeout(FW.i18n._t);FW.i18n._t=setTimeout(run,60)});run();btns()}};
+      if(lang==='en'&&!mo)mo=new MutationObserver(()=>{clearTimeout(FW.i18n._t);FW.i18n._t=setTimeout(run,60)});
+      if(lang==='en'&&!cLoad)cLoad=fetch(new URL('i18n/en.json',document.baseURI),{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{C=j&&typeof j==='object'?j:{};if(lang==='en')run()}).catch(()=>{C={}});
+      run();btns()}};
   document.addEventListener('click',e=>{if(e.target.closest('button[data-fwlang]'))FW.i18n.set(lang==='en'?'zh':'en')});
   let init='zh';try{init=localStorage.getItem(LK)||(/[?&]lang=en\b/.test(location.search)?'en':'zh')}catch(e){}
   FW.i18n._init=init;
+})();
+</script>
+<script id="fw-askjs">
+/* fw-ask：前台匿名提問箱（#ask）
+   資料在 fw-live Worker：GET /api/ask 拿開放中的箱子和已公開的回覆，POST /api/ask 投稿。
+   投稿只存內容和選填暱稱，不存 IP；?mock=true 時改存這台瀏覽器。 */
+(()=>{
+  const FW=window.FW,$=id=>document.getElementById(id);
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const base=()=>{const u=FW.live?.url?.()||'';return u&&u!=='mock'?u.replace(/\/api\/live$/,''):''};
+  const MK='fw-mock-ask-v1';
+  const mock={get(){try{const v=JSON.parse(localStorage.getItem(MK));if(v&&v.boxes)return v}catch(e){}
+      return{boxes:[{id:'ask',title:'💌 匿名提問箱',desc:'想問伍輪什麼都可以，匿名送出，開台時可能會唸出來。',ph:'',open:true,from:'',to:''},
+        {id:'bday',title:'🎂 珞珞生日祝福',desc:'生日當天開台會一則一則唸出來！',ph:'祝珞珞……',open:true,from:'',to:''},
+        {id:'old',title:'🎄 聖誕願望（已結束）',desc:'謝謝大家的願望！',ph:'',open:false,from:'2025-12-01',to:'2025-12-25'}],
+        wall:{ask:[{id:'ask:1',t:'請問兩位最近最想玩的糞作是什麼？',n:'路過的猩猩',r:'正在物色洗衣店模擬器！',at:Date.now()-864e5,ra:Date.now()-3600e3}]},sent:[]}},
+    set(v){try{localStorage.setItem(MK,JSON.stringify(v))}catch(e){}}};
+  async function load(){
+    if(FW.mock)return mock.get();
+    const b=base();if(!b)throw new Error('no worker');
+    const r=await fetch(b+'/api/ask',{cache:'no-cache'});if(!r.ok)throw new Error('http '+r.status);return r.json()}
+  async function send(body){
+    if(FW.mock){const m=mock.get();m.sent.push({...body,at:Date.now()});mock.set(m);return}
+    const r=await fetch(base()+'/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('送出失敗（'+r.status+'）'))}
+  const dt=t=>t?new Date(t).toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric'}):'';
+  const range=b=>b.from||b.to?`${b.from?b.from.replace(/-/g,'/'):''} ～ ${b.to?b.to.replace(/-/g,'/'):''}`:'';
+  let D=null,cur='',loading=false;
+  const want=new URLSearchParams(location.search).get('ask')||'';
+  function draw(){
+    const t=$('askt'),box=$('askb');if(!t||!box)return;
+    if(!D){box.innerHTML=`<p class="lvo">${loading?'載入中…':'提問箱暫時連不上，請稍後再來。'}</p>`;t.innerHTML='';return}
+    const L=D.boxes||[];
+    if(!L.length){t.innerHTML='';box.innerHTML='<p class="lvo">目前沒有開放的提問箱。</p>';return}
+    if(!L.some(b=>b.id===cur))cur=(L.find(b=>b.id===want)||L.find(b=>b.open)||L[0]).id;
+    t.innerHTML=L.length>1?L.map(b=>`<button class="chip" type="button" role="tab" aria-selected="${b.id===cur}" data-askb="${esc(b.id)}">${esc(b.title)}${b.open?'':' <small>（已結束）</small>'}</button>`).join(''):'';
+    const b=L.find(x=>x.id===cur);const W=(D.wall||{})[b.id]||[];const draft=$('askf')?.t?.value||'';
+    box.innerHTML=`<div class="fbox fw-askc"><h3>${esc(b.title)}</h3>${b.desc?`<p>${esc(b.desc)}</p>`:''}${range(b)?`<p class="small">開放期間：${esc(range(b))}</p>`:''}
+      ${b.open?`<form class="ff" id="askf" novalidate>
+        <label>想說的話 <em>必填</em><textarea name="t" maxlength="500" rows="5" required placeholder="${esc(b.ph||'匿名送出，不會記錄你是誰')}"></textarea></label>
+        <p class="small fw-askn" aria-live="polite"><span id="askc">0</span> / 500</p>
+        <label>暱稱 <span>選填，唸出來時會用到</span><input name="n" maxlength="30" autocomplete="nickname"></label>
+        <label class="hpot" aria-hidden="true">網站<input name="website" tabindex="-1" autocomplete="off"></label>
+        <div class="fact"><button class="btn p" type="submit">💌 匿名送出</button><span class="fmsg" role="status"></span></div>
+        <p class="small">一台裝置 10 分鐘內最多 3 則。含網址的訊息會先由我們看過。請不要留下電話、地址等個資。</p>
+      </form>`:'<p class="lvo">這個提問箱已經收件結束，謝謝大家！</p>'}</div>
+      ${W.length?`<h3 class="fw-askh">已回覆（${W.length}）</h3><div class="fw-askw">${W.map(m=>`<article class="fw-aska"><p class="q" data-noi18n>${esc(m.t)}</p><p class="small">— ${esc(m.n||'匿名')}・${dt(m.at)}</p><p class="a"><b>伍輪：</b><span data-noi18n>${esc(m.r)}</span></p></article>`).join('')}</div>`:''}`;
+    const f=$('askf');if(f&&draft){f.t.value=draft;$('askc').textContent=[...draft].length}}
+  async function refresh(){if(loading)return;loading=true;if(!D)draw();try{D=await load()}catch(e){if(!D)D=null}loading=false;draw()}
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-askb]');if(b){cur=b.dataset.askb;draw()}});
+  document.addEventListener('input',e=>{if(e.target.closest('#askf')&&e.target.name==='t')$('askc').textContent=[...e.target.value].length});
+  document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='askf')return;e.preventDefault();
+    const msg=f.querySelector('.fmsg'),btn=f.querySelector('button[type=submit]');const t=f.t.value.trim();
+    if(!t){msg.textContent='請寫點內容再送出';f.t.focus();return}
+    if([...t].length>500){msg.textContent='最多 500 字';return}
+    btn.disabled=true;msg.textContent='送出中…';
+    try{await send({box:cur,t,n:f.n.value.trim(),website:f.website.value});f.t.value='';$('askc').textContent='0';msg.textContent='✅ 收到了！謝謝你';FW.sfx?.('tick')}
+    catch(err){msg.textContent='❌ '+(err.message||'送出失敗')+'，內容還留著，等一下再按一次'}
+    finally{btn.disabled=false}});
+  const on=()=>location.hash==='#ask';
+  addEventListener('hashchange',()=>{if(on())refresh()});
+  if(on())refresh();
+  FW.ask={refresh,get:()=>D};
 })();
 </script>
 <script>
@@ -2479,9 +2549,7 @@ FW.picks.bar();
   const $=id=>document.getElementById(id);
   const copy=async(t,b,ok)=>{try{await navigator.clipboard.writeText(t);if(b){const o=b.textContent;b.textContent=ok||'✅ 已複製';setTimeout(()=>b.textContent=o,2200)}return true}catch(e){prompt('請手動複製',t);return false}};
 
-  /* 4.1 主題切換、背景微粒 */
-  FW.theme.set(FW.theme.get());
-  document.addEventListener('click',e=>{if(e.target.closest('button[data-fwtheme]'))FW.theme.next()});
+  /* 4.1 背景微粒 */
   FW.particles();FW.pass.visit();
 
   /* 4.1 生日／紀念日彩帶（台北時間，一天放一次） */

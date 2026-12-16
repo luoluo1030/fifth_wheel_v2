@@ -15,12 +15,8 @@ rep('</script>\n<script>\n{\nconst esc=','</script>\n<script id="fw-p4js">\n'+rd
 
 # ---------- 樣式 ----------
 rep('<style id="fw-p3">','''<style id="fw-p4">
-/* 4.1 主題：伍輪合體（預設）／珞珞冷調青藍／諾琳暖調粉紫 */
-html[data-fwtheme=luo]{--ban:light-dark(#bfe3ff,#0f2a3b);--banI:light-dark(#0b2236,#9fd8ff);--bg:light-dark(#f4f9ff,#0c1218);--accent-duo:#9fd8ff}
-html[data-fwtheme=nor]{--ban:light-dark(#ffc6e0,#3a1431);--banI:light-dark(#2d0f24,#ffb6dc);--bg:light-dark(#fff6fa,#160c13);--accent-duo:#e0b3ff}
 .fw-ptc{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
 .fw-ptc i{position:absolute;left:var(--x);bottom:-20px;width:var(--s);height:var(--s);border-radius:50%;background:#ffd23f;opacity:.45;animation:fwup var(--d) linear var(--o) infinite}
-html[data-fwtheme=luo] .fw-ptc i{background:#7cc4ff}html[data-fwtheme=nor] .fw-ptc i{background:#ff9ccf}
 @keyframes fwup{to{transform:translate(30px,-110vh)}}
 @media(prefers-reduced-motion:reduce){.fw-ptc{display:none}}
 .fw-cft{position:fixed;inset:0;pointer-events:none;z-index:200}

@@ -5,6 +5,10 @@
 // Phase 6：GET /api/steam?id=<AppID 或商店網址>（公開，有快取）；GET /go/<代號>?s=<來源>（短網址）；GET/POST /api/go（管理員：短網址設定與統計）
 // 後台「用 GitHub 登入」：GET /gh/cfg、GET /gh/cb（GitHub 登入後回來）、POST /gh/refresh（續期）
 //   需要變數 GH_CLIENT_ID 和秘密 GH_CLIENT_SECRET（GitHub App 的 Client ID／Client secret）；沒設就不會出現登入按鈕
+// 匿名提問箱：GET/POST /api/ask（公開：看開放中的箱子、投稿）、GET /api/ask/air（OBS 用：目前上直播的那則）
+//   POST /api/ask/admin（要密碼：收件匣、回覆、上直播、箱子設定；DeepL 翻譯也在這裡）
+//   選填秘密 DEEPL_API_KEY（DeepL 免費版金鑰，結尾是 :fx）；沒設的話翻譯按鈕會說還沒設定
+//   投稿不存 IP：只用雜湊後的值在 Cloudflare 快取裡計數（10 分鐘 3 則），沒有寫進 KV
 // 這裡只放公開資訊（休假模式、計數器、賓果盤）；序號、報價、工商內容一律不要放進來
 
 const cors = {
@@ -157,6 +161,147 @@ const roleOf = (req, env) => {
   return env.ADMIN_TOKEN && tok === env.ADMIN_TOKEN ? 'admin' : env.MOD_TOKEN && tok === env.MOD_TOKEN ? 'mod' : '';
 };
 
+/* ---------- 匿名提問箱 ---------- */
+const TPE = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+const day = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '';
+const boxId = v => /^[a-z0-9][a-z0-9-]{0,29}$/.test(v || '') ? v : '';
+const DEF_BOXES = () => [{ id: 'ask', title: '💌 匿名提問箱', desc: '想問伍輪什麼都可以，匿名送出，開台時可能會唸出來。', ph: '', open: true, show: true, wall: true, from: '', to: '' }];
+const cleanBox = b => ({
+  id: boxId(String(b?.id || '').toLowerCase()), title: str(b?.title, 40), desc: str(b?.desc, 400), ph: str(b?.ph, 80),
+  open: !!b?.open, show: !!b?.show, wall: b?.wall !== false, from: day(b?.from), to: day(b?.to),
+});
+async function askCfg(env) {
+  const c = await env.LIVE.get('askcfg', 'json');
+  const l = Array.isArray(c?.boxes) ? c.boxes.map(cleanBox).filter(b => b.id && b.title) : DEF_BOXES();
+  return l.slice(0, 20);
+}
+// 現在收不收稿：開關打開，而且在日期範圍內（台北時間）
+const isOpen = b => { const t = TPE(); return b.open && (!b.from || t >= b.from) && (!b.to || t <= b.to); };
+const msgKey = id => /^[a-z0-9][a-z0-9-]{0,29}:\d{13}[a-z0-9]{4}$/.test(id || '') ? 'askm:' + id : '';
+const pubItem = m => ({ id: m.id, t: m.t, n: m.n, r: m.r, at: m.at, ra: m.ra || 0 });
+async function wallSet(env, box, m, on) {
+  const k = 'askpub:' + box;
+  let l = (await env.LIVE.get(k, 'json')) || [];
+  l = l.filter(x => x.id !== m.id);
+  if (on) l.unshift(pubItem(m));
+  l.sort((a, b) => (b.ra || b.at) - (a.ra || a.at));
+  await env.LIVE.put(k, JSON.stringify(l.slice(0, 100)));
+}
+async function sha(s) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join('');
+}
+// 限流：用 Cloudflare 快取計數（不佔 KV 寫入額度，也不存 IP）
+async function limited(req, env) {
+  const ip = req.headers.get('CF-Connecting-IP') || req.headers.get('X-Forwarded-For') || 'x';
+  const slot = Math.floor(Date.now() / 600e3);
+  const key = new Request('https://fw-cache.internal/askrl/' + (await sha(ip + '|' + slot + '|' + (env.ADMIN_TOKEN || 'fw'))));
+  const cache = caches.default;
+  const hit = await cache.match(key);
+  const n = hit ? parseInt(await hit.text()) || 0 : 0;
+  if (n >= 3) return true;
+  await cache.put(key, new Response(String(n + 1), { headers: { 'Cache-Control': 'max-age=600' } }));
+  return false;
+}
+async function deepl(env, text, to) {
+  if (!env.DEEPL_API_KEY) throw new Error('Worker 還沒設定 DEEPL_API_KEY');
+  const host = /:fx$/.test(env.DEEPL_API_KEY) ? 'api-free.deepl.com' : 'api.deepl.com';
+  const r = await fetch(`https://${host}/v2/translate`, {
+    method: 'POST',
+    headers: { Authorization: 'DeepL-Auth-Key ' + env.DEEPL_API_KEY, 'Content-Type': 'application/json', 'User-Agent': 'fw-live' },
+    body: JSON.stringify({ text, target_lang: to }),
+  });
+  if (r.status === 456) throw new Error('DeepL 本月免費額度用完了');
+  if (r.status === 403) throw new Error('DeepL 金鑰不對');
+  if (!r.ok) throw new Error('DeepL 翻譯失敗（' + r.status + '）');
+  const d = await r.json();
+  return (d.translations || []).map(x => ({ t: String(x.text || ''), from: String(x.detected_source_language || '') }));
+}
+async function ask(req, env, u) {
+  if (u.pathname === '/api/ask/air' && req.method === 'GET')
+    return json((await env.LIVE.get('askair', 'json')) || { on: false }, 200, { 'Cache-Control': 'no-store' });
+  if (u.pathname === '/api/ask' && req.method === 'GET') {
+    const boxes = (await askCfg(env)).filter(b => b.show);
+    const wall = {};
+    for (const b of boxes) if (b.wall) wall[b.id] = ((await env.LIVE.get('askpub:' + b.id, 'json')) || []).slice(0, 60);
+    return json({ boxes: boxes.map(b => ({ id: b.id, title: b.title, desc: b.desc, ph: b.ph, from: b.from, to: b.to, open: isOpen(b) })), wall }, 200, { 'Cache-Control': 'max-age=30' });
+  }
+  if (u.pathname === '/api/ask' && req.method === 'POST') {
+    let b; try { b = await req.json(); } catch (e) { return json({ error: '格式不對' }, 400); }
+    if (String(b.website || '').trim()) return json({ ok: true });  // 機器人填了隱藏欄位：假裝成功
+    const box = (await askCfg(env)).find(x => x.id === b.box);
+    if (!box || !isOpen(box)) return json({ error: '這個提問箱目前沒有開放' }, 403);
+    const t = String(b.t || '').replace(/\r\n?/g, '\n').replace(/\n{4,}/g, '\n\n\n').trim();
+    if (!t) return json({ error: '請寫點內容' }, 400);
+    if ([...t].length > 500) return json({ error: '最多 500 字' }, 400);
+    if (await limited(req, env)) return json({ error: '送太快了，10 分鐘後再試' }, 429);
+    const at = Date.now();
+    const id = box.id + ':' + String(9999999999999 - at).padStart(13, '0') + Math.random().toString(36).slice(2, 6).padEnd(4, '0');
+    const m = { id, box: box.id, t, n: str(String(b.n || '').trim(), 30), at, flag: /https?:\/\/|www\./i.test(t) ? 'url' : '', read: false, star: false, hide: false, r: '', pub: false, ra: 0 };
+    await env.LIVE.put('askm:' + id, JSON.stringify(m));
+    return json({ ok: true });
+  }
+  if (u.pathname !== '/api/ask/admin' || req.method !== 'POST') return json({ error: 'not found' }, 404);
+  const role = roleOf(req, env);
+  if (!role) return json({ error: 'unauthorized' }, 401);
+  let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
+  const adminOnly = () => role === 'admin' ? null : json({ error: 'Mod 密碼只能看收件匣和上直播' }, 403);
+  if (b.op === 'cfg') {
+    if (Array.isArray(b.boxes)) {
+      const f = adminOnly(); if (f) return f;
+      const l = b.boxes.map(cleanBox).filter(x => x.id && x.title);
+      if (new Set(l.map(x => x.id)).size !== l.length) return json({ error: '箱子代號不能重複' }, 400);
+      if (l.length > 20) return json({ error: '最多 20 個箱子' }, 400);
+      await env.LIVE.put('askcfg', JSON.stringify({ boxes: l }));
+    }
+    return json({ boxes: await askCfg(env), role });
+  }
+  if (b.op === 'list') {
+    const bx = boxId(b.box); if (!bx) return json({ error: '沒有這個箱子' }, 400);
+    const l = await env.LIVE.list({ prefix: 'askm:' + bx + ':', limit: 200, cursor: b.cursor || undefined });
+    const items = (await Promise.all(l.keys.map(k => env.LIVE.get(k.name, 'json')))).filter(Boolean);
+    return json({ items, cursor: l.list_complete ? '' : l.cursor });
+  }
+  if (b.op === 'upd' || b.op === 'del') {
+    const k = msgKey(b.id); if (!k) return json({ error: '找不到這則' }, 400);
+    const m = await env.LIVE.get(k, 'json'); if (!m) return json({ error: '找不到這則（可能已刪除）' }, 404);
+    if (b.op === 'del') {
+      const f = adminOnly(); if (f) return f;
+      await env.LIVE.delete(k); if (m.pub) await wallSet(env, m.box, m, false);
+      return json({ ok: true });
+    }
+    const p = b.patch || {};
+    const wasPub = m.pub, oldR = m.r;
+    for (const x of ['read', 'star', 'hide']) if (x in p) m[x] = !!p[x];
+    if (('r' in p || 'pub' in p) && role !== 'admin') return json({ error: 'Mod 密碼不能回覆或公開' }, 403);
+    if ('r' in p) m.r = str(String(p.r || '').trim(), 1000);
+    if ('pub' in p) m.pub = !!p.pub && !!m.r;
+    if (m.r !== oldR && m.r) m.ra = Date.now();
+    if (m.hide) m.pub = false;
+    await env.LIVE.put(k, JSON.stringify(m));
+    if (wasPub !== m.pub || (m.pub && m.r !== oldR)) await wallSet(env, m.box, m, m.pub);
+    return json(m);
+  }
+  if (b.op === 'air') {
+    if (!b.id) { await env.LIVE.put('askair', JSON.stringify({ on: false, at: Date.now() })); return json({ on: false }); }
+    const k = msgKey(b.id); const m = k && await env.LIVE.get(k, 'json');
+    if (!m) return json({ error: '找不到這則' }, 404);
+    const box = (await askCfg(env)).find(x => x.id === m.box);
+    const air = { on: true, id: m.id, t: m.t, n: m.n, r: b.withReply ? m.r : '', box: box?.title || '', at: Date.now() };
+    await env.LIVE.put('askair', JSON.stringify(air));
+    if (!m.read) { m.read = true; await env.LIVE.put(k, JSON.stringify(m)); }
+    return json(air);
+  }
+  if (b.op === 'tr') {
+    const text = (Array.isArray(b.text) ? b.text : [b.text]).map(x => str(x, 2000)).filter(Boolean).slice(0, 20);
+    if (!text.length) return json({ error: '沒有要翻譯的字' }, 400);
+    const to = ['ZH-HANT', 'EN-US', 'JA', 'KO'].includes(b.to) ? b.to : 'ZH-HANT';
+    try { return json({ out: await deepl(env, text, to) }); }
+    catch (e) { return json({ error: e.message }, 502); }
+  }
+  return json({ error: 'unknown op' }, 400);
+}
+
 export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
@@ -169,6 +314,7 @@ export default {
       try { return json(await steam(m[1], ctx), 200, { 'Cache-Control': 'max-age=3600' }); }
       catch (e) { return json({ error: 'Steam 暫時連不上，請稍後再試' }, 502); }
     }
+    if (u.pathname.startsWith('/api/ask')) return ask(req, env, u);
     if (u.pathname === '/api/go') {
       if (roleOf(req, env) !== 'admin') return json({ error: 'unauthorized' }, 401);
       const links = (await env.LIVE.get('go', 'json')) || {};

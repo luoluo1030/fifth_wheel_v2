@@ -1,0 +1,43 @@
+name: 英文版翻譯（DeepL）
+
+# 網站內容有變（後台存檔後資料 repo 匯出 index.html）就跑：
+# 用無頭瀏覽器打開每一頁，把還沒翻過的中文送 DeepL 免費版，結果存在 i18n/en.json。
+# 翻過的字不會重翻；免費版一個月 50 萬字，一次最多送 MAX_CHARS 字。
+# 需要 Secret：DEEPL_API_KEY（沒設就只統計、不翻譯）
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'tools/phaseE/translate_site.mjs', '.github/workflows/translate.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: translate
+  cancel-in-progress: true
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright-core@1
+      - name: 翻譯
+        env:
+          DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
+          CHROME: /usr/bin/google-chrome
+          MAX_CHARS: '150000'
+        run: node tools/phaseE/translate_site.mjs
+      - name: 有變動就 commit 回 repo
+        run: |
+          git add i18n/en.json
+          if git diff --cached --quiet; then echo "沒有新的翻譯"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "英文版翻譯快取更新 [skip ci]"
+          for i in 1 2 3 4; do git pull --rebase && git push && exit 0; sleep $((i*5)); done; exit 1
