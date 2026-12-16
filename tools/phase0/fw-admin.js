@@ -47,6 +47,7 @@
     M.requests.forEach(w=>s['req/'+w.id]={...w,by:ME.id,at:t});
     // Phase 3：場控 HUD 用的假合作案與假序號（全部是假資料）
     const td=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());
+    s['deals/mock_deal_2']={title:'模擬結案（mock）',brand:'假周邊品牌',contact:'mock@example.com',st:'已完成',due:td,deliver:'直播 1 場＋短影音 1 支',budget:'MOCK-NT$99999',pay:'已入帳',at:Date.now()};
     s['deals/mock_deal_1']={title:'模擬業配（mock）',brand:'假遊戲工作室',st:'確認合作',due:td,hud:'提及 Steam 冬季特賣 8 折\n念出活動網址\n不可提及競品遊戲名稱',by:ME.id,at:t};
     ['MOCK1-AAAAA-0001','MOCK1-AAAAA-0002','MOCK2-BBBBB-0003'].forEach((c,i)=>s['keys/mock_key_'+i]={game:i<2?'模擬遊戲 A':'模擬遊戲 B',plat:'Steam',code:c,st:'待分配',exp:'2027-01-31',by:ME.id,at:t});
     s['req/req_mock_02']={t:'勇者',a:'YOASOBI',st:'下次歌回',v:3,by:ME.id,at:t};

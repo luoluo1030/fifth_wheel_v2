@@ -1,0 +1,66 @@
+name: 排程（健康檢查、Twitch 同步）
+
+on:
+  schedule:
+    - cron: '0 1 * * *'      # 每天台北 09:00 健康檢查
+    - cron: '*/30 * * * *'   # 每 30 分鐘 Twitch 同步（沒設定金鑰就自動略過）
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: schedules
+  cancel-in-progress: false
+
+jobs:
+  health:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 1 * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - id: chk
+        run: python tools/phase6/check_health.py
+      - name: 更新 health.json
+        run: |
+          git add health.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "自動健康檢查 [skip ci]"
+          git pull --rebase && git push
+      # 取代 Discord 通知：有問題或快到紀念日／里程碑時，開或更新一則 Issue（GitHub 會寄信通知）
+      - name: 開 Issue 提醒
+        if: steps.chk.outputs.problems != '0' || steps.chk.outputs.notice != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          body=$(python -c "import json;d=json.load(open('health.json'));L=['## 網站健康檢查 '+d['at']];L+=['- 圖片 404：'+x['path']+'（'+x['where']+'）' for x in d['images']];L+=['- 連結失效（待補檔）：'+str(x['t'])+' '+x['url'] for x in d['dead']];L+=['- 🎂 '+str(x['t'])+('就是今天！' if x['in']==0 else '還有 %d 天'%x['in']) for x in d['days']];L+=['- 🎉 %s %s 追蹤 %d，快到 %d'%(x['who'],x['platform'],x['now'],x['goal']) for x in d['milestones']];print('\n'.join(L))")
+          n=$(gh issue list --label health --state open --json number --jq '.[0].number')
+          gh label create health --color FFD23F --description "網站健康檢查" 2>/dev/null || true
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "網站健康檢查提醒" --label health --body "$body"; fi
+
+  twitch:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/30 * * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python tools/phase6/sync_twitch_data.py
+        env:
+          TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+      - name: 有變動才 commit
+        run: |
+          for f in live_status.json clips.json stream_summary.json; do [ -f "$f" ] && git add "$f"; done
+          if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Twitch 狀態同步 [skip ci]"
+          git pull --rebase && git push

@@ -86,8 +86,23 @@ s=s.replace(".fw-crop label{margin-bottom:10px}",""".fw-crop label{margin-bottom
 .fw-vpt th small{display:block;font-weight:400;color:var(--soft)}.fw-vpt input,.fw-vpt select{min-width:90px}""")
 # ===== Phase 3 =====
 exec(open(os.path.join(p3,'admin_p3.py'),encoding='utf-8').read())
+# ===== Phase 4 =====
+p4=os.path.join(os.path.dirname(here),'phase4')
+fx=open(os.path.join(p4,'fw-crypt.js'),encoding='utf-8').read()+open(os.path.join(p4,'fw-fanx.js'),encoding='utf-8').read()
+exec(open(os.path.join(p4,'admin_p4.py'),encoding='utf-8').read())
+# ===== Phase 5 =====
+p5=os.path.join(os.path.dirname(here),'phase5')
+fx+=open(os.path.join(p5,'fw-biz-admin.js'),encoding='utf-8').read()
+exec(open(os.path.join(p5,'admin_p5.py'),encoding='utf-8').read())
+# ===== Phase 6 =====
+p6=os.path.join(os.path.dirname(here),'phase6')
+import json as _json
+_tm=os.path.join(os.path.dirname(os.path.dirname(here)),'tags_master.json')
+_tags=[t['t'] for t in _json.load(open(_tm,encoding='utf-8'))['tags']][:300] if os.path.exists(_tm) else []
+fx+='FW._TAGS='+_json.dumps(_tags,ensure_ascii=False).replace('<','\\u003c')+';\n'+open(os.path.join(p6,'fw-admin6.js'),encoding='utf-8').read()
+exec(open(os.path.join(p6,'admin_p6.py'),encoding='utf-8').read())
 anchor='<script>\n/* tw3.js（內嵌） */'
 assert s.count(anchor)==1
-s=s.replace(anchor,'<script id="fw-core">\n'+core+adm+live+hud+'</script>\n'+anchor)
+s=s.replace(anchor,'<script id="fw-core">\n'+core+adm+live+hud+fx+'</script>\n'+anchor)
 open(dst,'w',encoding='utf-8').write(s)
 print('ok',dst)

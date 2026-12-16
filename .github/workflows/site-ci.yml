@@ -1,0 +1,49 @@
+name: 資料驗證與網站產生（Phase 6）
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ['index.html', '**/*.json', 'manifest.webmanifest', 'tools/phase6/**', '.github/workflows/site-ci.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-ci-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: 資料格式驗證閘門
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      # 資料格式錯誤或出現機密就失敗；在 Settings → Branches 把這個檢查設成必要，壞資料就合併不進 main
+      - run: python tools/phase6/validate_schemas.py
+
+  generate:
+    name: 產生 sitemap、分享預覽頁、標籤庫、公開統計
+    needs: validate
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python tools/phase6/gen_site.py
+        env:
+          SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+      - name: 有變動就 commit 回 repo
+        run: |
+          git add -A sitemap.xml robots.txt share tags_master.json public_stats.json
+          if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "自動更新 sitemap、分享預覽頁與公開統計 [skip ci]"
+          git push

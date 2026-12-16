@@ -1,0 +1,139 @@
+{/* Phase 4：雙人世界觀、社群共創與粉絲留存（需要主程式資料的部分） */
+  const F4=FAN&&typeof FAN==='object'?FAN:{};const arr=a=>Array.isArray(a)?a:[];
+  const okU=u=>/^https:\/\/\S+$/.test(u||'');const okImg=u=>okU(u)||/^[\w/.-]+\.(png|jpe?g|webp|gif)$/i.test(u||'');
+  const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const tpeD=()=>new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Taipei'}));
+  const ymd=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());const md=ymd.slice(5);
+  const $=id=>document.getElementById(id);
+  const copy=async(t,b,ok)=>{try{await navigator.clipboard.writeText(t);if(b){const o=b.textContent;b.textContent=ok||'✅ 已複製';setTimeout(()=>b.textContent=o,2200)}return true}catch(e){prompt('請手動複製',t);return false}};
+
+  /* 4.1 主題切換、背景微粒 */
+  FW.theme.set(FW.theme.get());
+  document.addEventListener('click',e=>{if(e.target.closest('button[data-fwtheme]'))FW.theme.next()});
+  FW.particles();FW.pass.visit();
+
+  /* 4.1 生日／紀念日彩帶（台北時間，一天放一次） */
+  const party=[...arr(DAYS).filter(x=>x&&x.md===md).map(x=>x.t),...arr(PETS).filter(p=>p&&String(p.bday||'').slice(5)===md).map(p=>p.name+' 生日')];
+  if(party.length){let done='';try{done=sessionStorage.getItem('fw-cft')||''}catch(e){}if(done!==ymd){setTimeout(()=>FW.confetti(7000),600);try{sessionStorage.setItem('fw-cft',ymd)}catch(e){}}}
+
+  /* 4.1 隱藏彩蛋：Konami 或在搜尋框打通關密語 */
+  const eg=F4.egg&&typeof F4.egg==='object'?F4.egg:{};FW.egg.cfg=eg;
+  const word=String(eg.word||'').trim().toLowerCase();
+  if(word)document.addEventListener('input',e=>{if(e.target.matches?.('input[type=search]')&&e.target.value.trim().toLowerCase()===word){e.target.value='';e.target.dispatchEvent(new Event('input',{bubbles:true}));FW.egg.show()}});
+
+  /* ---------- 4.2 默契大考驗 ---------- */
+  const qBank=()=>{const Q=[];const add=(q,a,o)=>{o=[...new Set(o.map(String).filter(x=>x&&x!==String(a)))];if(o.length)Q.push({q,a:String(a),o:shuf([String(a),...shuf(o).slice(0,3)])})};
+    const vn=arr(VN).filter(v=>v&&v.t&&v.a);const arts=[...new Set(vn.map(v=>v.a))];
+    if(arts.length>=3)shuf(vn).slice(0,6).forEach(v=>add(`黑膠《${v.t}》是誰的作品？`,v.a,arts));
+    const sg=arr(SG).filter(x=>x&&x.t&&x.a);const sa=[...new Set(sg.map(x=>x.a))];
+    if(sa.length>=3)shuf(sg).slice(0,5).forEach(x=>add(`歌回唱過的〈${x.t}〉原唱是誰？`,x.a,sa));
+    const pets=arr(PETS).filter(p=>p&&p.name);
+    pets.forEach(p=>{if(p.owner)add(`「${p.name}」是誰家的主子？`,p.owner,['珞珞','諾琳','伍輪全員'].filter(x=>x!==p.owner));
+      if(p.food)add(`「${p.name}」最愛吃什麼？`,p.food,[...pets.map(x=>x.food),'罐罐','肉泥','雞胸肉','乾乾']);
+      if(p.skill&&pets.length>1)add(`哪位主子的特技是「${p.skill}」？`,p.name,pets.map(x=>x.name));
+      if(p.hate)add(`「${p.name}」最討厭什麼？`,p.hate,[...pets.map(x=>x.hate),'洗澡','吸塵器','剪指甲','看醫生'])});
+    const gs=arr(G).filter(g=>g&&g.n&&Array.isArray(g.t)&&g.t.length);const tags=[...new Set(gs.flatMap(g=>g.t))].filter(t=>gs.filter(g=>g.t.includes(t)).length>=1);
+    shuf(tags).slice(0,8).forEach(t=>{const yes=shuf(gs.filter(g=>g.t.includes(t)))[0];const no=gs.filter(g=>!g.t.includes(t)).map(g=>g.n);if(yes&&no.length>=3)add(`哪款遊戲在伍輪圖鑑被標成「${t}」？`,yes.n,shuf(no).slice(0,6))});
+    const hs=arr(G).filter(g=>g&&g.n&&+g.h>0);
+    for(let i=0;i<3&&hs.length>=4;i++){const four=shuf(hs).slice(0,4);const top=four.reduce((a,b)=>+b.h>+a.h?b:a);if(four.filter(g=>+g.h===+top.h).length===1)add('這四款裡，我們玩最久的是哪一款？',top.n,four.map(g=>g.n))}
+    return shuf(Q).slice(0,10)};
+  const RANK=[[10,'伍輪靈魂伴侶'],[8,'資深車手'],[6,'默契及格'],[3,'見習乘客'],[0,'剛上車的新朋友']];
+  const rankOf=n=>RANK.find(r=>n>=r[0])[1];
+  const quiz=()=>{const box=$('fw4qz');if(!box)return;let Q=[],i=0,sc=0;
+    const start=()=>{Q=qBank();i=0;sc=0;if(Q.length<5){box.innerHTML='<p class="lvo">題庫還在準備中，等圖鑑資料多一點再來挑戰！</p>';return}show()};
+    const show=()=>{const q=Q[i];box.innerHTML=`<p class="fw-qn">第 ${i+1} / ${Q.length} 題・目前 ${sc} 分</p><p class="fw-qq">${esc(q.q)}</p><div class="fw-qo">${q.o.map((o,k)=>`<button class="btn" type="button" data-qo="${k}">${esc(o)}</button>`).join('')}</div>`};
+    const end=()=>{const n=Math.round(sc/Q.length*10);FW.pass.quiz(n);if(n>=10)FW.confetti(4000);
+      box.innerHTML=`<p class="fw-qs"><b>${n}</b> / 10 分</p><p style="text-align:center;font-weight:900;font-size:20px;margin:0 0 12px">稱號：${esc(rankOf(n))}</p><p class="fw-act"><button class="btn p" type="button" data-q="card">📸 下載成績卡</button><button class="btn" type="button" data-q="again">再玩一次</button></p>`;box.dataset.score=n;pass()};
+    box.addEventListener('click',async e=>{const o=e.target.closest('[data-qo]');
+      if(o){if(box.dataset.lock)return;box.dataset.lock=1;const q=Q[i];const ok=q.o[+o.dataset.qo]===q.a;if(ok)sc++;FW.sfx?.(ok?'pop':'tick');
+        box.querySelectorAll('[data-qo]').forEach(b=>{b.disabled=true;if(q.o[+b.dataset.qo]===q.a)b.classList.add('fw-ok');else if(b===o)b.classList.add('fw-ng')});
+        setTimeout(()=>{delete box.dataset.lock;i++;i<Q.length?show():end()},700);return}
+      const b=e.target.closest('[data-q]');if(!b)return;
+      if(b.dataset.q==='again'||b.dataset.q==='start')start();
+      if(b.dataset.q==='card'){const n=+box.dataset.score||0;const[c,x]=FW.cardBase(1080,1080,'伍輪默契大考驗');
+        x.textAlign='center';x.fillStyle='#1b1410';x.font='900 260px "Noto Sans TC",sans-serif';x.fillText(String(n),540,430);x.font='900 60px "Noto Sans TC",sans-serif';x.fillText('/ 10 分',540,600);
+        x.fillStyle='#ffd23f';x.fillRect(190,680,700,110);x.strokeStyle='#1b1410';x.lineWidth=6;x.strokeRect(190,680,700,110);x.fillStyle='#1b1410';x.font='900 54px "Noto Sans TC",sans-serif';x.fillText(rankOf(n),540,737);
+        x.font='700 32px "Noto Sans TC",sans-serif';x.fillText('護照 '+FW.pass.get().id+'・'+ymd.replace(/-/g,'/'),540,880);x.fillText('來挑戰 → luoluo1030.github.io/fifth_wheel_v2',540,950);
+        await FW.shareCanvas(c,'fifthwheel-quiz.png')}});
+    box.innerHTML='<p>10 題隨機出題，題目來自黑膠、遊戲圖鑑、歌回和動物夥伴。考完可以下載成績卡曬給朋友看。</p><p class="fw-act"><button class="btn p" type="button" data-q="start">開始測驗</button></p>'};
+
+  /* ---------- 4.2 粉絲護照 ---------- */
+  const pass=()=>{const box=$('fw4ps');if(!box)return;const p=FW.pass.get();const bs=FW.pass.badges(p);const got=bs.filter(b=>b.on).length;
+    box.innerHTML=`<div class="fw-pp"><div><small>護照號碼</small><b>${esc(p.id)}</b></div><div><small>來訪</small><b>${p.days.length} 天</b></div><div><small>測驗最高</small><b>${p.quiz} 分</b></div><div><small>看過唱片</small><b>${p.vinyl.length} 張</b></div><div><small>推坑</small><b>${p.wish} 次</b></div></div>
+      <p class="fw-qn">徽章 ${got} / ${bs.length}</p><div class="fw-bdg">${bs.map(b=>`<span class="${b.on?'on':''}" title="${esc(b.d)}"><i>${b.on?b.i:'🔒'}</i>${esc(b.t)}<small>${esc(b.d)}</small></span>`).join('')}</div>
+      <p class="fw-act"><button class="btn p" type="button" data-ps="card">📸 下載護照卡</button><button class="btn" type="button" data-ps="exp">匯出代碼</button><button class="btn" type="button" data-ps="imp">匯入代碼</button></p>
+      <p class="small" style="color:var(--soft);margin:0">不用註冊，紀錄存在這台裝置的瀏覽器。換手機前先「匯出代碼」，到新手機「匯入代碼」就能接續。</p>`};
+  document.addEventListener('click',async e=>{const b=e.target.closest('[data-ps]');if(!b)return;const k=b.dataset.ps;
+    if(k==='exp')copy(FW.pass.exp(),b,'✅ 代碼已複製');
+    if(k==='imp'){const c=prompt('貼上護照代碼（FW1. 開頭）');if(c!=null){alert(FW.pass.imp(c)?'匯入成功，紀錄已經合併！':'代碼看起來不對，請確認有完整複製');pass()}}
+    if(k==='card'){const p=FW.pass.get();const bs=FW.pass.badges(p).filter(x=>x.on);const[c,x]=FW.cardBase(1080,1350,'伍輪粉絲護照');
+      x.font='900 72px "Noto Sans TC",sans-serif';x.fillText(p.id,60,230);x.font='700 36px "Noto Sans TC",sans-serif';
+      [['來訪',p.days.length+' 天'],['測驗最高',p.quiz+' 分'],['看過唱片',p.vinyl.length+' 張'],['推坑',p.wish+' 次']].forEach(([l,v],i)=>{const X=60+(i%2)*500,Y=330+Math.floor(i/2)*110;x.fillStyle='#5e5246';x.fillText(l,X,Y);x.fillStyle='#1b1410';x.font='900 48px "Noto Sans TC",sans-serif';x.fillText(v,X+200,Y);x.font='700 36px "Noto Sans TC",sans-serif'});
+      x.fillText(`徽章 ${bs.length} 枚`,60,600);bs.slice(0,12).forEach((g,i)=>{const X=60+(i%4)*245,Y=650+Math.floor(i/4)*200;x.strokeStyle='#1b1410';x.lineWidth=4;x.strokeRect(X,Y,225,180);x.font='72px sans-serif';x.textAlign='center';x.fillText(g.i,X+112,Y+70);x.font='700 28px "Noto Sans TC",sans-serif';x.fillText(FW.fitText(x,g.t,210),X+112,Y+145);x.textAlign='left'});
+      await FW.shareCanvas(c,'fifthwheel-passport.png')}});
+
+  /* ---------- 4.2 九宮格推坑圖 ---------- */
+  const grid=()=>{const box=$('fw4gd');if(!box)return;const l=FW.gpick.list();
+    box.innerHTML=`<p>在遊戲卡或黑膠頁按 <b>🧩</b> 收進來，挑 3 到 9 個就能做成一張推坑圖。</p>
+      ${l.length?`<div class="fw-gl">${l.map((it,i)=>`<span>${it.k==='v'?'💿':'🎮'} ${esc(it.n)}<button type="button" data-gr="${i}" aria-label="移除 ${esc(it.n)}">✕</button></span>`).join('')}</div>`:'<p class="lvo">還沒挑任何東西，去 <a href="#games">遊戲圖鑑</a> 或 <a href="#vinyl">黑膠</a> 逛逛吧！</p>'}
+      <p class="fw-act"><button class="btn p" type="button" data-gd="make" ${l.length<3?'disabled':''}>📸 下載九宮格（${l.length}/9）</button>${l.length?'<button class="btn" type="button" data-gd="clear">清空</button>':''}</p>`};
+  const wrap=(x,t,w)=>{const out=[];let line='';for(const ch of String(t)){if(x.measureText(line+ch).width>w&&line){out.push(line);line=ch}else line+=ch}if(line)out.push(line);return out.slice(0,4)};
+  document.addEventListener('fw-grid',grid);
+  document.addEventListener('click',async e=>{const r=e.target.closest('[data-gr]');if(r){FW.gpick.remove(+r.dataset.gr);return}
+    const b=e.target.closest('[data-gd]');if(!b)return;if(b.dataset.gd==='clear'){if(confirm('清空九宮格？'))FW.gpick.clear();return}
+    const l=FW.gpick.list();if(l.length<3)return;b.disabled=true;b.textContent='製作中…';
+    const cols=l.length===4?2:3,rows=Math.ceil(l.length/cols),S=cols===2?480:320,G=12,W=1080,top=140;const H=top+rows*S+(rows-1)*G+120;
+    const ox=(W-(cols*S+(cols-1)*G))/2;
+    const draw=async useImg=>{const[c,x]=FW.cardBase(W,H,'我的伍輪推坑九宮格');const imgs=useImg?await Promise.all(l.map(it=>FW.loadImg(okImg(it.img)?it.img:''))):l.map(()=>null);
+    l.forEach((it,i)=>{const X=ox+(i%cols)*(S+G),Y=top+Math.floor(i/cols)*(S+G),im=imgs[i];
+      x.save();x.beginPath();x.rect(X,Y,S,S);x.clip();
+      if(im){const k=Math.max(S/im.width,S/im.height);x.drawImage(im,X+(S-im.width*k)/2,Y+(S-im.height*k)/2,im.width*k,im.height*k);x.fillStyle='rgba(27,20,16,.72)';x.fillRect(X,Y+S-56,S,56);x.fillStyle='#fff';x.font='700 26px "Noto Sans TC",sans-serif';x.textBaseline='middle';x.fillText(FW.fitText(x,it.n,S-24),X+12,Y+S-28)}
+      else{x.fillStyle=['#ffd23f','#b7b8ff','#ffb0b0','#9fe3b0'][i%4];x.fillRect(X,Y,S,S);x.fillStyle='#1b1410';x.font=`900 ${S>400?48:36}px "Noto Sans TC",sans-serif`;x.textAlign='center';x.textBaseline='middle';const ls=wrap(x,it.n,S-40);ls.forEach((t,j)=>x.fillText(t,X+S/2,Y+S/2+(j-(ls.length-1)/2)*(S>400?58:44)));x.textAlign='left'}
+      x.restore();x.strokeStyle='#1b1410';x.lineWidth=5;x.strokeRect(X,Y,S,S)});
+    x.fillStyle='#1b1410';x.font='700 30px "Noto Sans TC",sans-serif';x.textBaseline='middle';x.fillText('#伍輪推坑九宮格　luoluo1030.github.io/fifth_wheel_v2',ox,H-64);
+    return FW.shareCanvas(c,'fifthwheel-grid.png').catch(()=>false)};
+    // 圖片跨網域無法輸出時改用文字格
+    if(!await draw(true))await draw(false);FW.pass.badge('grid');grid()});
+
+  /* ---------- 4.2 企劃登機證（活動前 48 小時開放領取） ---------- */
+  const evAt=e=>Date.parse(String(e.at||'').replace(' ','T')+':00+08:00');
+  const ticket=()=>{const box=$('fw4tk');if(!box)return;const now=Date.now();
+    const ev=arr(F4.events).filter(e=>e&&e.t&&evAt(e)>now-6*36e5).sort((a,b)=>evAt(a)-evAt(b))[0];
+    if(!ev||evAt(ev)-now>30*864e5){box.hidden=true;return}box.hidden=false;const open=evAt(ev)-now<=48*36e5;
+    $('fw4tkb').innerHTML=`<p><b>${esc(ev.t)}</b>・${esc(ev.at)}（台北時間）</p>${ev.d?`<p>${esc(ev.d)}</p>`:''}
+      ${open?`<form class="fw-tkf"><label>你的暱稱<input name="nick" maxlength="20" required autocomplete="nickname"></label><button class="btn p">🎟 領取登機證</button></form>`:`<p class="lvo">活動前 48 小時開放領取（${new Date(evAt(ev)-48*36e5).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 起）</p>`}`;
+    box.querySelector('form')?.addEventListener('submit',async e=>{e.preventDefault();const nick=e.target.nick.value.trim().slice(0,20);if(!nick)return;
+      let h=0;for(const ch of nick+ev.t)h=(h*31+ch.codePointAt(0))>>>0;const seat=String(h%999+1).padStart(3,'0');
+      const c=document.createElement('canvas');c.width=1200;c.height=560;const x=c.getContext('2d');
+      x.fillStyle='#fffaf0';x.fillRect(0,0,1200,560);x.fillStyle='#ffd23f';x.fillRect(0,0,1200,110);x.fillStyle='#9146ff';x.fillRect(880,110,320,450);
+      x.strokeStyle='#1b1410';x.lineWidth=8;x.strokeRect(4,4,1192,552);x.setLineDash([14,12]);x.lineWidth=4;x.beginPath();x.moveTo(880,110);x.lineTo(880,560);x.stroke();x.setLineDash([]);
+      x.fillStyle='#1b1410';x.textBaseline='middle';x.font='900 46px "Noto Sans TC",sans-serif';x.fillText('BOARDING PASS 伍輪航空',40,58);
+      const f=(l,v,X,Y,sz=44)=>{x.fillStyle='#5e5246';x.font='700 22px "Noto Sans TC",sans-serif';x.fillText(l,X,Y);x.fillStyle='#1b1410';x.font=`900 ${sz}px "Noto Sans TC",sans-serif`;x.fillText(FW.fitText(x,v,800),X,Y+46)};
+      f('PASSENGER 乘客',nick,40,160);f('FLIGHT 企劃',ev.t,40,280,40);f('DEPART 起飛',String(ev.at).replace(/-/g,'/'),40,400,36);f('GATE',"5",560,400,36);
+      x.fillStyle='#fff';x.font='700 26px "Noto Sans TC",sans-serif';x.fillText('SEAT',920,170);x.font='900 120px "Noto Sans TC",sans-serif';x.fillText(seat,920,270);
+      x.font='700 24px "Noto Sans TC",sans-serif';x.fillText('FIFTH WHEEL',920,420);x.fillText('伍輪',920,460);
+      await FW.shareCanvas(c,'fifthwheel-boarding-pass.png')})};
+
+  /* ---------- 4.3 二創藝廊、數位周邊 ---------- */
+  const tags=arr((F4.ugc||{}).tags).filter(x=>typeof x==='string');
+  const art=()=>{const L=arr(F4.art).filter(a=>a&&okU(a.img));const box=$('fw4art');if(!box||!L.length)return;box.hidden=false;
+    $('fw4artg').innerHTML=L.map((a,i)=>`<figure><img src="${esc(a.img)}" alt="${esc(a.t||'粉絲二創')}" loading="lazy"><figcaption>${a.t?`<b>${esc(a.t)}</b>`:''}<span>繪師：${okU(a.u)?`<a href="${esc(a.u)}" target="_blank" rel="noopener">${esc(a.by||'匿名')}</a>`:esc(a.by||'匿名')}</span><button class="chip" type="button" data-art="${i}">複製感謝標籤</button></figcaption></figure>`).join('');
+    $('fw4artg').addEventListener('click',e=>{const b=e.target.closest('[data-art]');if(!b)return;const a=L[+b.dataset.art];copy(`感謝 ${a.by||'繪師'} 的二創「${a.t||''}」！🎨 ${[...tags,'#伍輪二創'].filter((v,i,s)=>s.indexOf(v)===i).join(' ')}`.replace('「」',''),b)})};
+  const loot=()=>{const L=arr(F4.loot).filter(a=>a&&a.t&&(okU(a.u)||a.enc));const box=$('fw4loot');if(!box||!L.length)return;box.hidden=false;
+    $('fw4lootg').innerHTML=L.map((a,i)=>`<div class="fw-lt"><b>${esc(a.t)}</b>${a.d?`<span>${esc(a.d)}</span>`:''}${a.enc?`<form data-lt="${i}"><input name="pw" type="password" placeholder="輸入台上公布的密碼" autocomplete="off" required aria-label="${esc(a.t)} 的密碼"><button class="btn">🔓 解鎖</button><output></output></form>`:`<a class="btn p" href="${esc(a.u)}" target="_blank" rel="noopener">領取</a>`}</div>`).join('');
+    $('fw4lootg').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const a=L[+f.dataset.lt];const o=f.querySelector('output');o.textContent='解鎖中…';
+      const u=await FW.crypt.open(a.enc,f.pw.value.trim());if(u&&okU(u)){o.innerHTML=`<a class="btn p" href="${esc(u)}" target="_blank" rel="noopener">✅ 領取</a>`;FW.sfx?.('pop')}else o.textContent='密碼不對，再試一次'})};
+
+  /* ---------- 4.3 許願池篩選 ---------- */
+  const wf=()=>{const h=[...document.querySelectorAll('#fg .fbox h3')].find(x=>x.textContent==='遊戲許願池');if(!h)return;const bx=h.closest('.fbox');const list=bx.querySelector('.wl');if(!list)return;
+    const F=[['','全部'],['考慮中','審核中'],['排進週表','已排入週表'],['已受苦','已實現']];const row=document.createElement('div');row.className='fw-wf';row.setAttribute('role','group');row.setAttribute('aria-label','篩選許願狀態');
+    row.innerHTML=F.map(([v,l],i)=>`<button class="chip" type="button" data-wf="${v}" aria-pressed="${!i}">${l}</button>`).join('');list.before(row);
+    row.addEventListener('click',e=>{const b=e.target.closest('[data-wf]');if(!b)return;row.querySelectorAll('[data-wf]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+      list.querySelectorAll('.wi').forEach(it=>{const s=it.querySelector('.wst')?.textContent.trim()||'';it.hidden=!!b.dataset.wf&&!s.includes(b.dataset.wf)})})};
+
+  /* 黑膠頁：計入護照、可加入九宮格 */
+  window.FW4={vinyl(v,det){if(!v)return;FW.pass.vinyl(v.id||v.t);if(det&&!det.querySelector('.fw-gpb')){const p=document.createElement('p');p.className='fw-gpv';p.innerHTML=FW.gpick.btn({k:'v',id:v.id||v.t,n:v.t+(v.a?' — '+v.a:''),img:v.f||''})+' 收進我的九宮格';const h=det.querySelector('h2,h3');h?h.after(p):det.prepend(p)}}};
+
+  quiz();pass();grid();ticket();art();loot();wf();
+  addEventListener('hashchange',()=>{if(location.hash==='#fans'){pass();grid()}});
+}
