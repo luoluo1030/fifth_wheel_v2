@@ -3,6 +3,8 @@
 // 秘密變數：ADMIN_TOKEN（管理員，全部都能改）、MOD_TOKEN（選填，Mod 只能按計數器和賓果）
 // 公開讀：GET /api/live　　寫入：POST /api/live，標頭 Authorization: Bearer <密碼>
 // Phase 6：GET /api/steam?id=<AppID 或商店網址>（公開，有快取）；GET /go/<代號>?s=<來源>（短網址）；GET/POST /api/go（管理員：短網址設定與統計）
+// 後台「用 GitHub 登入」：GET /gh/cfg、GET /gh/cb（GitHub 登入後回來）、POST /gh/refresh（續期）
+//   需要變數 GH_CLIENT_ID 和秘密 GH_CLIENT_SECRET（GitHub App 的 Client ID／Client secret）；沒設就不會出現登入按鈕
 // 這裡只放公開資訊（休假模式、計數器、賓果盤）；序號、報價、工商內容一律不要放進來
 
 const cors = {
@@ -102,6 +104,54 @@ async function go(req, env, ctx, c) {
   return Response.redirect(to.toString(), 302);
 }
 
+/* ---------- 後台「用 GitHub 登入」（GitHub App 的使用者登入） ----------
+   Worker 只負責拿 Client secret 換登入憑證，自己不存任何憑證；憑證只交給後台頁面 */
+const ADMIN_ORIGIN = 'https://luoluo1030.github.io';
+const ADMIN_URL = ADMIN_ORIGIN + '/fifth_wheel_v2/admin/';
+const b64url = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function ghToken(env, params) {
+  const r = await fetch('https://github.com/login/oauth/access_token', {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': 'fw-live' },
+    body: JSON.stringify({ client_id: env.GH_CLIENT_ID, client_secret: env.GH_CLIENT_SECRET, ...params }),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!d.access_token) throw new Error(d.error_description || d.error || 'GitHub 沒有給登入憑證');
+  const now = Date.now();
+  return {
+    t: d.access_token,
+    exp: d.expires_in ? now + d.expires_in * 1000 : 0,
+    r: d.refresh_token || '',
+    rexp: d.refresh_token_expires_in ? now + d.refresh_token_expires_in * 1000 : 0,
+  };
+}
+async function ghAuth(req, env, u) {
+  const on = !!(env.GH_CLIENT_ID && env.GH_CLIENT_SECRET);
+  if (u.pathname === '/gh/cfg') return json({ client_id: on ? env.GH_CLIENT_ID : '' }, 200, { 'Cache-Control': 'max-age=300' });
+  if (u.pathname === '/gh/cb' && req.method === 'GET') {
+    const back = h => new Response(null, { status: 302, headers: { Location: ADMIN_URL + '#' + h, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
+    const state = str(u.searchParams.get('state'), 64);
+    const code = u.searchParams.get('code');
+    if (!on) return back('ghauth_err=' + encodeURIComponent('Worker 還沒設定 GitHub 登入'));
+    if (!code) return back('ghauth_err=' + encodeURIComponent(u.searchParams.get('error_description') || '沒有完成 GitHub 登入'));
+    try { return back('ghauth=' + b64url(JSON.stringify({ ...(await ghToken(env, { code: str(code, 100) })), s: state }))); }
+    catch (e) { return back('ghauth_err=' + encodeURIComponent(e.message)); }
+  }
+  if (u.pathname === '/gh/refresh') {
+    const h = { ...cors, 'Access-Control-Allow-Origin': ADMIN_ORIGIN, 'Cache-Control': 'no-store' };
+    const out = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: h });
+    if (req.method === 'OPTIONS') return new Response(null, { headers: h });
+    if (req.method !== 'POST') return out({ error: 'POST only' }, 405);
+    if (req.headers.get('Origin') !== ADMIN_ORIGIN) return out({ error: 'forbidden' }, 403);
+    if (!on) return out({ error: 'Worker 還沒設定 GitHub 登入' }, 503);
+    let b; try { b = await req.json(); } catch (e) { return out({ error: 'bad json' }, 400); }
+    if (!/^ghr_\w{10,}$/.test(String(b.r || ''))) return out({ error: '續期憑證格式不對' }, 400);
+    try { return out(await ghToken(env, { grant_type: 'refresh_token', refresh_token: b.r })); }
+    catch (e) { return out({ error: e.message }, 401); }
+  }
+  return null;
+}
+
 const roleOf = (req, env) => {
   const tok = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   return env.ADMIN_TOKEN && tok === env.ADMIN_TOKEN ? 'admin' : env.MOD_TOKEN && tok === env.MOD_TOKEN ? 'mod' : '';
@@ -110,6 +160,7 @@ const roleOf = (req, env) => {
 export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
+    if (u.pathname.startsWith('/gh/')) { const r = await ghAuth(req, env, u); if (r) return r; }
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     if (u.pathname.startsWith('/go/') && req.method === 'GET') return go(req, env, ctx, slug(u.pathname.slice(4).replace(/\/$/, '').toLowerCase()));
     if (u.pathname === '/api/steam' && req.method === 'GET') {
