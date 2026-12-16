@@ -2044,7 +2044,7 @@ FW.picks.bar();
   if(!p||!hero||pp.querySelector(`.fw-pet[data-pet="${CSS.escape(p.id)}"]`))return;pp.querySelectorAll('.fw-pet').forEach(x=>x.remove());hero.insertAdjacentHTML('afterend',FW.petCard(p))};
   new MutationObserver(add).observe(pp,{childList:true,subtree:true});addEventListener('hashchange',()=>setTimeout(add,0));add()}}
 /* Phase 2：Spotify 雙人歌單（全站常駐播放）＋離線時降級為伍輪精選推薦 */
-{const PL={luoluo:{name:'🦍 珞珞的深夜歌單',url:''},noreen:{name:'🐺 諾琳的活力歌單',url:''}}; // 歌單網址填在這裡（open.spotify.com/playlist/...）
+{const PL={luoluo:{name:'🦍 珞珞的深夜歌單',url:'https://open.spotify.com/playlist/7klLKCiKWiue9x5SHajepf'},noreen:{name:'🐺 諾琳的活力歌單',url:'https://open.spotify.com/playlist/270Tt0YzqKiBvDPmBASJgd'}}; // 歌單網址填在這裡（open.spotify.com/playlist/...）
   const spid=u=>{const m=/\/(album|playlist|track)\/([A-Za-z0-9]{22})/.exec(u||'');return m?m[1]+'/'+m[2]:''};
   const picks=()=>{const L=VN.filter(v=>spid(v.sp));for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L.slice(0,3)};
   const play=(id,title)=>{let b=document.getElementById('fw-bgm');if(!b){b=document.createElement('aside');b.id='fw-bgm';b.className='fw-bgm';b.setAttribute('aria-label','背景音樂');document.body.append(b)}
