@@ -6,7 +6,7 @@
   const FW=window.FW;const LK='fw-lang-v1';
   const D={
     '☰ 選單':'☰ Menu','✕ 收起':'✕ Close','首頁':'Home','實況中心':'Live','📅 週表':'📅 Schedule','📺 直播卡片':'📺 Live cards','🖥 多視角':'🖥 Multi-view','🎬 精華':'🎬 Clips',
-    '雙人圖鑑庫':'Archive','🎮 遊戲圖鑑（含糞作）':'🎮 Games (incl. kusoge)','🎤 歌回圖鑑':'🎤 Karaoke log','💿 黑膠收藏室':'💿 Vinyl room','🐾 動物夥伴圖鑑':'🐾 Pets','🏛 像素博物館':'🏛 Pixel museum',
+    '雙人圖鑑庫':'Archive','博物館':'Museum','博物館子選單':'Museum submenu','🏛 博物館大廳':'🏛 Museum lobby','🎤 歌回典藏廳':'🎤 Karaoke hall','💿 黑膠收藏間':'💿 Vinyl room','🐾 小夥伴起居室':'🐾 Pets\' lounge','歌回典藏廳':'Karaoke hall','黑膠收藏間':'Vinyl room','小夥伴起居室':'Pets\' lounge','← 小夥伴起居室':'← Pets\' lounge','🎮 遊戲圖鑑（含糞作）':'🎮 Games (incl. kusoge)','🎤 歌回圖鑑':'🎤 Karaoke log','💿 黑膠收藏室':'💿 Vinyl room','🐾 動物夥伴圖鑑':'🐾 Pets','🏛 像素博物館':'🏛 Pixel museum',
     '音樂動態':'Music','粉絲互動':'Fans','關於與專案':'About','🦍🐺 關於伍輪':'🦍🐺 About us','🛠 專案與伺服器':'🛠 Projects','商務與連結':'Business','🤝 合作':'🤝 Work with us','🔗 連結':'🔗 Links','🔒 後台':'🔒 Admin',
     '實況／週表':'Live','圖鑑庫':'Archive','快速搜尋':'Search',
     '合作與委託':'Work with us','遊戲業配、產品業配、聯動都歡迎。猩猩什麼都能玩，只要不是太正常的遊戲。':'Sponsored game streams, product placements and collabs are all welcome. We will play anything, as long as it is not too normal.',
