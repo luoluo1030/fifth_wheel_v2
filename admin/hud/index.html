@@ -84,6 +84,13 @@ details{margin-top:10px}summary{cursor:pointer;color:#b9bcc6}
       <label>賓果格子（一行一格，3x3 填 9 行、5x5 填 25 行）<textarea name="bc" rows="6"></textarea></label>
       <div class="row"><button class="btn p">更新到前台與 OBS</button><button class="btn" type="button" id="clear">賓果全部取消劃記</button><button class="btn" type="button" id="tokout">換小工具密碼</button></div></form></details>
   </section>
+  <section class="card"><h2>🧳 休假模式<small id="rcst"></small></h2>
+    <form id="rc"><label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" name="on" style="width:26px;height:26px;flex:none"> 開啟休假模式（前台首頁與週表換成旅行明信片）</label>
+      <label>標題<input name="title" maxlength="60" placeholder="例如：伍輪充電旅行中"></label>
+      <label>給觀眾的話<textarea name="msg" maxlength="400" rows="2"></textarea></label>
+      <label>預計回歸日期<input name="ret" type="date"></label>
+      <label>明信片圖片網址（選填，https://）<input name="img" type="url"></label>
+      <button class="btn p">存檔並切換（需要管理員密碼）</button></form></section>
   <section class="card"><h2>🎁 抽獎序號池</h2><div id="keys"></div></section>
   <section class="card"><h2>🎤 點歌排隊</h2><div id="req"></div></section>
 </main>
@@ -224,7 +231,7 @@ details{margin-top:10px}summary{cursor:pointer;color:#b9bcc6}
           HEAD=cm.sha;pull.etag='';
           // 自己算出檔案的 git sha，下次讀取不用重抓
           for(const[col,txt]of Object.entries(files)){const h=await gitSha(txt);TREE[col]=h;cache[h]=txt}ls.set(CK,JSON.stringify(cache));
-          setSync('已存檔 ✓');ws.forEach(w=>w.res());return
+          setSync('已存檔 ✓');ws.forEach(w=>w.res());try{dispatchEvent(new CustomEvent('fw-saved',{detail:ops.filter(o=>!o.del).map(o=>o.path)}))}catch(e){}return
         }catch(e){
           if(e.status===422||e.status===409){await new Promise(r=>setTimeout(r,400*(tryN+1)));continue} // 別人剛好也推了：重讀後再試
           pending=ops.concat(pending);ws.forEach(w=>w.rej(e));setSync('存檔失敗：'+e.message,true);await pull(true).catch(()=>{});pending=pending.slice(ops.length);notify();return}
@@ -253,7 +260,7 @@ details{margin-top:10px}summary{cursor:pointer;color:#b9bcc6}
     set:async(d,o)=>{if(!okPath(path))throw new Error('路徑格式不對：'+path);return queue({path,data:o?.merge?{...(store.get(path)||{}),...clone(d)}:clone(d)})},
     update:async d=>{if(!store.has(path))throw new Error('文件不存在 '+path);return queue({path,data:{...store.get(path),...clone(d)}})},
     delete:async()=>{if(!store.has(path))return;return queue({path,del:true})}});
-  const DB={doc,collection:col=>query(col),_store:store,pull,flush};
+  const DB={doc,collection:col=>query(col),_store:store,pull,flush};FW.gh.store=store;FW.gh.db=DB;
 
   /* 每 45 秒看一下有沒有別人改過（GitHub 回 304 不算用量），切回分頁時也檢查 */
   const poll=()=>{if(document.visibilityState==='visible'&&!pending.some(o=>!o.path.startsWith('log/'))&&!busy)pull().catch(e=>console.warn('同步失敗',e))};
@@ -485,6 +492,8 @@ details{margin-top:10px}summary{cursor:pointer;color:#b9bcc6}
   function drawLive(){const box=$('live');$('tok').hidden=!!tok();
     if(!LIVE){box.innerHTML=`<p class="m err">連不到直播小工具 Worker，稍後會自動再試。</p>`;return}
     box.innerHTML=`<div class="fw-ctrs">${FW.live.counterHTML(LIVE,true)}</div>${FW.live.bingoHTML(LIVE,true)||'<p class="m">還沒設定賓果盤，到下面「編輯」填格子。</p>'}`;
+    const r=$('rc'),m=LIVE.recharge_mode;if(!r.contains(document.activeElement)){r.on.checked=m.active;r.elements.title.value=m.title;r.msg.value=m.message;r.ret.value=(m.return_date||'').slice(0,10);r.img.value=m.postcard_image||''}
+    $('rcst').textContent=m.active?`開啟中${m.return_date?`・${m.return_date.slice(0,10)} 回來`:''}`:'正常開台';
     const f=$('cfg');if(!f.contains(document.activeElement)){f.ctr.value=LIVE.counters.map(c=>c.label).join('\n');f.bt.value=LIVE.bingo.title;f.bs.value=String(LIVE.bingo.size);f.bc.value=LIVE.bingo.cells.map(c=>c.t).join('\n')}}
   async function post(body){
     if(!tok()){$('tok').hidden=false;$('tok').t.focus();st('請先輸入小工具密碼','err');return null}
@@ -502,12 +511,19 @@ details{margin-top:10px}summary{cursor:pointer;color:#b9bcc6}
     const counters=labels.map((l,i)=>{const o=old.counters.find(c=>c.label===l);return{id:o?.id||'c'+i+Date.now().toString(36).slice(-3),label:l,n:o?.n||0}});
     const cells=f.bc.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,size*size).map(t=>({t,on:!!old.bingo.cells.find(c=>c.t===t)?.on}));
     post({op:'set',patch:{counters,bingo:{title:f.bt.value.trim(),size,cells}}}).then(r=>r&&toast('計數器與賓果已更新'))});
+  let saveRc=null; // 登入後才有：把休假設定也存一份到資料 repo 的 cfg/recharge
+  $('rc').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const img=f.img.value.trim();
+    if(img&&!/^https:\/\//.test(img)){st('明信片圖片要是 https:// 開頭','err');return}
+    const m={active:f.on.checked,title:f.elements.title.value.trim().slice(0,60),message:f.msg.value.trim().slice(0,400),return_date:f.ret.value||null,postcard_image:img||null};
+    if(!(await post({op:'set',patch:{recharge_mode:m}})))return;
+    toast(m.active?'休假模式已開啟，前台馬上會換成明信片':'已切回正常開台模式');saveRc?.(m)});
   FW.live.subscribe(d=>{if(!busy){LIVE=d;drawLive()}},4000);
 
   /* ---------- 登入 GitHub，讀私人資料 ---------- */
   let db,me;
   try{db=await FW.use('db');me=(await (await FW.use('user')).me())}catch(e){return}
   $('hud').hidden=false;keepAwake();
+  saveRc=m=>db.doc('cfg/recharge').set({...m,at:Date.now(),by:me.id}).catch(e=>toast('前台已切換，但紀錄沒存進資料庫：'+(e.message||'')));
   const col=c=>Object.fromEntries([...db._store].filter(([k])=>k.startsWith(c+'/')&&!k.slice(c.length+1).includes('/')).map(([k,v])=>[k.slice(c.length+1),v]));
 
   /* ---------- 工商必念 ---------- */

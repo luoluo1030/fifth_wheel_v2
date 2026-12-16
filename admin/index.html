@@ -283,6 +283,10 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
 .gh-ai textarea{width:100%;box-sizing:border-box;font:inherit;border-radius:10px;padding:8px}
 .gh-out{margin-left:6px}
 #now,#reqBan{display:none!important}
+#fwMkCard{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.25)}#fwMkCard[hidden]{display:none}
+.fwhq{display:flex;flex-wrap:wrap;gap:8px}.fwhh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 8px}.fwhh h3{margin:0;margin-right:auto;font-size:22px}
+.fwht{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.fwht [aria-selected=true]{background:var(--ink,#1b1410);color:var(--card,#fff)}
+.fwhl{list-style:none;padding:0;margin:0;display:grid;gap:8px}.fwhr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;margin:0}.fwhr div{display:grid;min-width:0}.fwhr small{opacity:.75;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -301,6 +305,7 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
       <button role="tab" aria-selected="false" data-p="days">生日與紀念日<small>當天首頁會出現橫幅</small></button>
     </div></div>
     <div class="grp" data-g="game"><button type="button" class="gt" aria-expanded="false" aria-haspopup="true">🎮 遊戲中控台 <i>▾</i></button><div class="menu" role="group" aria-label="🎮 遊戲中控台">
+      <button role="tab" aria-selected="false" data-p="game">🎮 遊戲中控台<small>一款遊戲的所有資料</small></button>
       <button role="tab" aria-selected="false" data-p="gp">遊戲進度<small>誰在玩什麼、玩到哪</small></button>
       <button role="tab" aria-selected="false" data-p="rv">遊戲評論<small>推薦度、糞作鑑定分數</small></button>
       <button role="tab" aria-selected="false" data-p="mail">遊戲相關信件<small>每天早上自動整理</small></button>
@@ -384,6 +389,11 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
     <div id="mailBox"></div>
   </section>
 
+  <section class="panel" id="p-game" role="tabpanel">
+    <div class="bar"><h2>🎮 遊戲中控台</h2><span class="note" style="margin:0">選一款遊戲，進度、評論、信件、序號、許願、合作案都在這裡。</span></div>
+    <div class="card"><label>找遊戲<input id="fwHubQ" list="fwHubL" placeholder="輸入遊戲名稱或 Steam 代碼，按 Enter" autocomplete="off"></label><datalist id="fwHubL"></datalist></div>
+    <div id="fwHub"></div>
+  </section>
   <section class="panel" id="p-gp" role="tabpanel">
     <div class="bar"><h2>遊戲進度</h2><span class="note" style="margin:0">記錄每款遊戲玩到哪；勾「公開」的會在每天同步時出現在網站的遊戲圖鑑卡片上。</span></div>
     <div class="card" style="margin-bottom:16px">
@@ -503,6 +513,11 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
   <section class="panel" id="p-look" role="tabpanel">
     <div class="bar"><h2>前台排版</h2><span class="note" style="margin:0">調整公開網站首頁的區塊順序、配色、字型和間距。存檔只會存成草稿，要珞珞按「核准並上線」才會套用到網站。</span></div>
     <div class="card lkst" id="lkSt"></div>
+    <form class="card" id="fwCfa" style="margin-bottom:16px"><h3>📈 網站流量統計（Cloudflare Web Analytics）</h3>
+      <p class="note">到 Cloudflare 後台 → Web Analytics → Add a site，網域填 luoluo1030.github.io，選「手動安裝 JS」，把它給的整段 &lt;script&gt; 或其中的 token 貼在下面。不用 cookie，也不會記錄個人資料；清空再存檔就關閉。</p>
+      <p class="note" id="fwCfaSt"></p>
+      <label>統計代碼<input name="t" autocomplete="off" spellcheck="false" placeholder="32 個英文數字，或整段 &lt;script …&gt;"></label>
+      <button class="btn p">存檔</button></form>
     <div class="lkgrid">
       <div class="lkctl">
         <div class="card"><h3>首頁區塊順序</h3><p class="note">用滑鼠拖曳（手機按住 ⠿ 拖曳）或按 ↑↓ 調整順序；取消「顯示」就不會出現在首頁。</p><ol class="lko" id="lkO"></ol></div>
@@ -1363,7 +1378,7 @@ ${clips.length?`<h2>精華與 VOD</h2><ul>${clips.map(c=>`<li><a href="${esc(c.u
       const meta=[r.gn,r.fmt].filter(Boolean).join('・');if(meta){cx.font=`700 ${wide?26:32}px ${F}`;cx.fillText(a.fit(cx,meta,tw),tx,ty);ty+=wide?44:52}
       if(r.story&&(Hh-foot-ty>120)){cx.font=`400 ${wide?26:32}px ${F}`;cx.fillStyle=INK;a.wrap(cx,r.story,tw,wide?4:3).forEach(l=>{cx.fillText(l,tx,ty+10);ty+=wide?38:46})}}
     a.foot(cx,W,Hh,wide,pad,foot);$('scInfo').textContent=`${lab}・${W}×${Hh}px`};
-  FW.sc5={own,redraw:k=>{ctl(k);draw(k)},name:()=>{const k=document.querySelector('#scKinds [aria-pressed=true]')?.dataset.kind;const it=list(k).find(x=>x.id===pick[k]);return(k==='rv'?'評論-':'黑膠-')+String(it?.label||'').split('・')[0].replace(/[\\/:*?"<>|\s]+/g,'-').slice(0,40)}};
+  FW.sc5={own,sel:(k,id)=>{if(own(k))pick[k]=String(id)},redraw:k=>{ctl(k);draw(k)},name:()=>{const k=document.querySelector('#scKinds [aria-pressed=true]')?.dataset.kind;const it=list(k).find(x=>x.id===pick[k]);return(k==='rv'?'評論-':'黑膠-')+String(it?.label||'').split('・')[0].replace(/[\\/:*?"<>|\s]+/g,'-').slice(0,40)}};
 
   FW.biz5={
     start(){const f=$('fw5Biz');if(!f||!db())return;f.addEventListener('submit',saveBiz);$('fw5Rep')?.addEventListener('submit',makeRep);$('fw5RepDl')?.addEventListener('click',dlRep);
@@ -1579,7 +1594,7 @@ ${draft}
           HEAD=cm.sha;pull.etag='';
           // 自己算出檔案的 git sha，下次讀取不用重抓
           for(const[col,txt]of Object.entries(files)){const h=await gitSha(txt);TREE[col]=h;cache[h]=txt}ls.set(CK,JSON.stringify(cache));
-          setSync('已存檔 ✓');ws.forEach(w=>w.res());return
+          setSync('已存檔 ✓');ws.forEach(w=>w.res());try{dispatchEvent(new CustomEvent('fw-saved',{detail:ops.filter(o=>!o.del).map(o=>o.path)}))}catch(e){}return
         }catch(e){
           if(e.status===422||e.status===409){await new Promise(r=>setTimeout(r,400*(tryN+1)));continue} // 別人剛好也推了：重讀後再試
           pending=ops.concat(pending);ws.forEach(w=>w.rej(e));setSync('存檔失敗：'+e.message,true);await pull(true).catch(()=>{});pending=pending.slice(ops.length);notify();return}
@@ -1608,7 +1623,7 @@ ${draft}
     set:async(d,o)=>{if(!okPath(path))throw new Error('路徑格式不對：'+path);return queue({path,data:o?.merge?{...(store.get(path)||{}),...clone(d)}:clone(d)})},
     update:async d=>{if(!store.has(path))throw new Error('文件不存在 '+path);return queue({path,data:{...store.get(path),...clone(d)}})},
     delete:async()=>{if(!store.has(path))return;return queue({path,del:true})}});
-  const DB={doc,collection:col=>query(col),_store:store,pull,flush};
+  const DB={doc,collection:col=>query(col),_store:store,pull,flush};FW.gh.store=store;FW.gh.db=DB;
 
   /* 每 45 秒看一下有沒有別人改過（GitHub 回 304 不算用量），切回分頁時也檢查 */
   const poll=()=>{if(document.visibilityState==='visible'&&!pending.some(o=>!o.path.startsWith('log/'))&&!busy)pull().catch(e=>console.warn('同步失敗',e))};
@@ -2957,7 +2972,7 @@ function scInit2(){
   $('scCtl').addEventListener('change',e=>{if(e.target.id==='scOne'){scPick.idx=+e.target.value;scDrawOne()}if(e.target.id==='scSD'){scSongDate=e.target.value;scDrawSongs()}});
 }
 
-FW.gdb=()=>db;FW._A5={get RVS(){return RVS},get VIN(){return VIN},GN,get fmt(){return SC_FMT[scFmt]},base:scCanvasBase,foot:scFooter,fit:scFit,rr:scRR,wrap:scWrap,blob,wn:whoName,openRv};
+FW._open={rv:openRv,gp:openGp,ED};FW.gdb=()=>db;FW._A5={get RVS(){return RVS},get VIN(){return VIN},GN,get fmt(){return SC_FMT[scFmt]},base:scCanvasBase,foot:scFooter,fit:scFit,rr:scRR,wrap:scWrap,blob,wn:whoName,openRv};
 /* ===== 追蹤數：手動補登 ===== */
 let MKC=null;
 const MK_KEYS=[['l','x','珞珞','X'],['l','ig','珞珞','Instagram'],['l','twitch','珞珞','Twitch'],['l','dcard','珞珞','Dcard'],['l','yt','珞珞','YouTube'],['n','twitch','諾琳','Twitch'],['n','yt','諾琳','YouTube'],['n','x','諾琳','X']];
@@ -3402,6 +3417,117 @@ $('mailBox').addEventListener('change',e=>{if(e.target.dataset.f)saveState(e.tar
 $('mailBox').addEventListener('focusout',()=>setTimeout(()=>{if(mailPending)renderMail()},0));
 $('mailBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.f==='note'){e.preventDefault();saveState(e.target)}});
 }
+</script>
+<script id="fw-extra">
+/* fw-extra：GitHub 版後台的補強（規格對齊，2026-12-16）
+   1. 前台排版 → Cloudflare Web Analytics 代碼（cfg/site.cfa，匯出成 THEME.cfa）
+   2. 週表、評論、黑膠、歌回存檔成功 → 右下角「🖼 做圖卡」，直接帶到那一筆的圖卡
+   3. 🎮 遊戲中控台：選一款遊戲，進度、評論、信件、序號、許願、合作案集中在同一頁 */
+(()=>{
+  const FW=window.FW;if(!FW||FW.mock||!FW.gh)return;
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const T=m=>(window.toast||alert)(m);
+  const db=()=>FW.gh.db;
+  const col=c=>{const S=FW.gh.store;if(!S)return{};const o={};for(const[k,v]of S)if(k.startsWith(c+'/')&&!k.slice(c.length+1).includes('/'))o[k.slice(c.length+1)]=v;return o};
+  const go=p=>document.querySelector(`nav [data-p="${p}"]`)?.click();
+  const me=()=>FW.gh.me?.id||'';
+
+  /* ---------- 1. Cloudflare Web Analytics ---------- */
+  function cfa(force){const f=$('fwCfa');if(!f||(!force&&f.contains(document.activeElement)))return;const v=col('cfg').site?.cfa||'';f.t.value=v;
+    $('fwCfaSt').textContent=v?'✅ 已啟用：網站每次更新後都會帶著統計代碼。':'還沒設定，網站目前沒有流量統計。'}
+  document.addEventListener('submit',async e=>{if(e.target.id!=='fwCfa')return;e.preventDefault();const f=e.target;
+    let v=f.t.value.trim();const m=v.match(/"token"\s*:\s*"([0-9a-f]{32})"/i);if(m)v=m[1]; // 整段 <script> 貼進來也行
+    v=v.toLowerCase();if(v&&!/^[0-9a-f]{32}$/.test(v)){T('代碼格式不對：應該是 32 個英文數字（Cloudflare 給的 token），或整段 <script> 貼上');return}
+    try{await db().doc('cfg/site').set({...(col('cfg').site||{}),cfa:v,at:Date.now(),by:me()});f.t.value=v;T(v?'已存檔，約 1～2 分鐘後網站開始統計流量':'已移除流量統計');cfa(true)}catch(x){T('存檔失敗：'+(x.message||''))}});
+
+  /* ---------- 2. 存檔後做圖卡 ---------- */
+  let cardTimer=null;
+  function offerCard(k,id){let b=$('fwMkCard');
+    if(!b){b=Object.assign(document.createElement('button'),{id:'fwMkCard',type:'button',className:'btn p'});document.body.append(b)}
+    b.textContent='🖼 做'+({week:'週表',rv:'評論',vin:'黑膠',song:'歌單'}[k])+'圖卡';b.hidden=false;b.onclick=()=>{b.hidden=true;openCard(k,id)};
+    clearTimeout(cardTimer);cardTimer=setTimeout(()=>{b.hidden=true},20000)}
+  function openCard(k,id){const d=$('scDlg');if(!d||!$('scOpen'))return T('找不到圖卡工具');
+    if(d.parentElement!==document.body)document.body.append(d); // 週表分頁沒打開時對話框也要看得到
+    if(k==='rv'||k==='vin')FW.sc5?.sel(k,id);
+    $('scOpen').click();$('scKinds')?.querySelector(`[data-kind="${k}"]`)?.click();
+    if(k==='song'){const p=(col('songs')[id]?.perf||[]).map(x=>x?.d).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'')).sort().pop();const sd=$('scSD');
+      if(p&&sd&&[...sd.options].some(o=>o.value===p)){sd.value=p;sd.dispatchEvent(new Event('change',{bubbles:true}))}}}
+  addEventListener('fw-saved',e=>{const L=e.detail||[];let hit=null;
+    for(const p of L){const[c,id]=p.split('/');
+      if(c==='sched')hit=['week',id];else if(c==='reviews')hit=['rv',id];else if(c==='vinyl')hit=['vin',id];else if(c==='songs')hit=['song',id]}
+    if(hit)offerCard(...hit)});
+
+  /* ---------- 3. 遊戲中控台 ---------- */
+  const norm=s=>String(s||'').toLowerCase().replace(/[\s\-_:：・.,，。!！?？'’"「」《》【】()（）]+/g,'');
+  const A=()=>FW._A5||{};const O=()=>FW._open||{};
+  let cur=null,tab='gp';
+  function games(){const m=new Map();const add=(id,n)=>{n=String(n||'').trim();const k=/^\d+$/.test(String(id||''))?String(id):'n:'+norm(n);if(k==='n:')return;
+      const g=m.get(k)||{k,id:/^\d+$/.test(String(id||''))?String(id):'',n:''};if(n&&!g.n)g.n=n;m.set(k,g)};
+    Object.entries(A().GN||{}).forEach(([id,n])=>add(id,n));
+    Object.values(col('progress')).forEach(r=>add(r.id,r.n));Object.values(col('reviews')).forEach(r=>add(r.id,r.n));
+    Object.values(col('wish')).forEach(r=>add(r.appid||'',r.n));
+    const named=[...m.values()].map(g=>norm(g.n));
+    Object.values(col('keys')).forEach(r=>{const n=norm(r.game);if(n&&!named.some(x=>x&&(x===n)))add('',r.game)});
+    return[...m.values()].filter(g=>g.n||g.id).map(g=>({...g,n:g.n||'Steam '+g.id}))}
+  const same=(g,name)=>{const a=norm(g.n),b=norm(name);return!!a&&!!b&&(a===b||(a.length>=4&&b.includes(a))||(b.length>=4&&a.includes(b)))};
+  const has=(g,txt)=>{const a=norm(g.n);return a.length>=3&&norm(txt).includes(a)};
+  const wnm=k=>k==='w'?'伍輪全員':k==='l'?'珞珞':k==='n'?'諾琳':(A().wn?.(k)||k||'');
+  function recs(g){const byId=r=>g.id&&String(r.id)===g.id;
+    const gp=Object.entries(col('progress')).filter(([,r])=>byId(r)||(!g.id&&same(g,r.n)));
+    const rv=Object.entries(col('reviews')).filter(([,r])=>byId(r)||(!g.id&&same(g,r.n)));
+    const wish=Object.entries(col('wish')).filter(([,r])=>(g.id&&String(r.appid)===g.id)||same(g,r.n));
+    const keys=Object.entries(col('keys')).filter(([,r])=>same(g,r.game));
+    const deals=Object.entries(col('deals')).filter(([,r])=>has(g,[r.title,r.brand,r.note,r.deliver].join(' ')));
+    const mail=[];Object.entries(col('mail')).forEach(([d,r])=>(r.items||[]).forEach(it=>{if(has(g,[it.subject,it.gist].join(' ')))mail.push({d:r.date||d,...it})}));mail.sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+    return{gp,rv,mail,keys,wish,deals}}
+  const TABS=[['gp','🎮 進度'],['rv','✍️ 評論'],['mail','✉️ 信件'],['keys','🎁 序號'],['wish','🙏 許願'],['deals','🤝 合作案']];
+  function drawHub(){const box=$('fwHub');if(!box)return;const L=games().sort((a,b)=>a.n.localeCompare(b.n,'zh-Hant'));
+    const dl=$('fwHubL');if(dl)dl.innerHTML=L.map(g=>`<option value="${esc(g.n)}">${g.id?'Steam '+esc(g.id):''}</option>`).join('');
+    if(cur&&!L.some(g=>g.k===cur.k))cur=L.find(g=>g.n===cur.n)||cur;
+    if(!cur){box.innerHTML=`<p class="note">在上面輸入遊戲名稱，或從最近有動靜的遊戲挑一款：</p><div class="fwhq">${recent(L).map(g=>`<button type="button" class="btn" data-hubg="${esc(g.k)}">${esc(g.n)}</button>`).join('')||'<span class="note">還沒有任何遊戲資料。</span>'}</div>`;return}
+    const R=recs(cur);const n=k=>R[k].length;
+    const row=(main,sub,btn)=>`<li class="card fwhr"><div><b>${main}</b>${sub?`<small>${sub}</small>`:''}</div>${btn||''}</li>`;
+    const ed=(t,attrs)=>`<button type="button" class="btn" ${attrs}>${t}</button>`;
+    let body='';
+    if(tab==='gp')body=R.gp.map(([id,r])=>row(`${esc(wnm(r.who))}・${esc(r.st||'')}`,esc([r.pc!=null&&r.pc!==''?r.pc+'%':'',r.where,r.note].filter(Boolean).join('・')),ed('編輯',`data-hgp="${esc(r.id)}" data-who="${esc(r.who||'')}"`))).join('');
+    if(tab==='rv')body=R.rv.map(([id,r])=>row(`${esc(wnm(r.who))}・${r.r!=null?'推薦 '+esc(r.r):''}${r.f!=null?'　糞度 '+esc(r.f):''}`,esc(r.s||r.t||''),ed('編輯',`data-hrv="${esc(r.id)}" data-who="${esc(r.who||'')}"`))).join('');
+    if(tab==='mail')body=R.mail.map(it=>row(`${esc(it.d)}・${esc(it.subject||'')}`,esc(it.gist||''),/^https:\/\//.test(it.link||'')?`<a class="btn" href="${esc(it.link)}" target="_blank" rel="noopener">打開信 ↗</a>`:'')).join('');
+    if(tab==='keys')body=R.keys.map(([id,r])=>row(`${esc(r.plat||'')}・${esc(r.st||'')}`,esc([r.src,r.exp?'期限 '+r.exp:'',r.to?'給 '+r.to:''].filter(Boolean).join('・')),ed('編輯',`data-hed="keys" data-id="${esc(id)}" data-p="key"`))).join('');
+    if(tab==='wish')body=R.wish.map(([id,r])=>row(`${esc(r.st||'')}${r.v?'・'+esc(r.v)+' 票':''}`,esc(r.note||''),ed('編輯',`data-hed="wish" data-id="${esc(id)}" data-p="wish"`))).join('');
+    if(tab==='deals')body=R.deals.map(([id,r])=>row(`${esc(r.title||'')}${r.brand?'・'+esc(r.brand):''}`,esc([r.st,r.due].filter(Boolean).join('・')),ed('編輯',`data-hed="deals" data-id="${esc(id)}" data-p="deal"`))).join('');
+    const add={gp:'＋ 新增進度',rv:'＋ 寫評論',keys:'＋ 新增序號',wish:'＋ 加到許願池',deals:'＋ 新增合作案'}[tab];
+    box.innerHTML=`<div class="fwhh"><h3>${esc(cur.n)}</h3>${cur.id?`<a class="btn" href="https://store.steampowered.com/app/${esc(cur.id)}/" target="_blank" rel="noopener">Steam ↗</a>`:''}<button type="button" class="btn" data-hubx>換一款</button></div>
+      <div class="fwht" role="tablist">${TABS.map(([k,l])=>`<button type="button" class="btn" role="tab" data-hubt="${k}" aria-selected="${k===tab}">${l} <b>${n(k)}</b></button>`).join('')}</div>
+      <ul class="fwhl">${body||`<li class="note">這款遊戲還沒有${TABS.find(x=>x[0]===tab)[1].split(' ')[1]}。</li>`}</ul>
+      ${add?`<p><button type="button" class="btn p" data-hadd="${tab}">${add}</button></p>`:'<p class="note">信件由每天早上的信件排程整理；這裡列出主旨或摘要提到這款遊戲的信。</p>'}`}
+  function recent(L){const t={};const bump=(k,at)=>{if(k)t[k]=Math.max(t[k]||0,at||0)};const key=(id,n)=>/^\d+$/.test(String(id||''))?String(id):'n:'+norm(n);
+    Object.values(col('progress')).forEach(r=>bump(key(r.id,r.n),r.at));Object.values(col('reviews')).forEach(r=>bump(key(r.id,r.n),r.at));Object.values(col('wish')).forEach(r=>bump(key(r.appid,r.n),r.at));
+    return L.filter(g=>t[g.k]).sort((a,b)=>t[b.k]-t[a.k]).slice(0,12)}
+  function pick(q){const L=games();const n=norm(q);const g=L.find(g=>g.n===q)||L.find(g=>norm(g.n)===n)||L.find(g=>g.id===q.trim())||null;
+    if(g&&cur&&g.k===cur.k)return; // 同一款（例如離開輸入框時又觸發一次）就不要重畫
+    if(!g&&n)T('找不到這款遊戲；可以先到「遊戲進度」或「遊戲評論」新增');cur=g;tab='gp';drawHub()}
+  document.addEventListener('change',e=>{if(e.target.id==='fwHubQ')pick(e.target.value)});
+  document.addEventListener('keydown',e=>{if(e.target.id==='fwHubQ'&&e.key==='Enter'){e.preventDefault();pick(e.target.value)}});
+  document.addEventListener('click',e=>{const t=e.target;
+    const g=t.closest('[data-hubg]');if(g){cur=games().find(x=>x.k===g.dataset.hubg)||null;tab='gp';drawHub();return}
+    if(t.closest('[data-hubx]')){cur=null;const q=$('fwHubQ');if(q){q.value='';q.focus()}drawHub();return}
+    const tb=t.closest('[data-hubt]');if(tb){tab=tb.dataset.hubt;drawHub();return}
+    const a=t.closest('[data-hgp]');if(a){go('gp');setTimeout(()=>O().gp?.(a.dataset.hgp,a.dataset.who||undefined),60);return}
+    const b=t.closest('[data-hrv]');if(b){go('rv');setTimeout(()=>O().rv?.(b.dataset.hrv,b.dataset.who||undefined),60);return}
+    const c=t.closest('[data-hed]');if(c){const E=O().ED?.[c.dataset.hed];go(c.dataset.p);if(E)setTimeout(()=>E.open(c.dataset.id),60);return}
+    const d=t.closest('[data-hadd]');if(d&&cur){const k=d.dataset.hadd,E=O().ED||{};
+      if(k==='gp'){if(!cur.id)return T('要有 Steam 代碼才能新增進度，請到「遊戲進度」搜尋這款遊戲');go('gp');setTimeout(()=>O().gp?.(cur.id),60)}
+      else if(k==='rv'){if(!cur.id)return T('要有 Steam 代碼才能寫評論，請到「遊戲評論」搜尋這款遊戲');go('rv');setTimeout(()=>O().rv?.(cur.id),60)}
+      else if(k==='keys'){go('key');setTimeout(()=>E.keys?.open(null,{game:cur.n}),60)}
+      else if(k==='wish'){go('wish');setTimeout(()=>E.wish?E.wish.open(null,{n:cur.n,...(cur.id?{appid:+cur.id}:{})}):T('請在許願池新增'),60)}
+      else if(k==='deals'){go('deal');setTimeout(()=>E.deals?.open(null,{title:cur.n}),60)}}});
+  /* 資料一變就重畫（只在分頁開著時） */
+  const vis=id=>$(id)?.classList.contains('on');
+  const tick=()=>{if(vis('p-game'))drawHub();if(vis('p-look'))cfa()};
+  const hook=()=>{const D=db();if(!D)return setTimeout(hook,500);['progress','reviews','wish','keys','deals','mail','cfg'].forEach(c=>D.collection(c).onSnapshot(tick))};hook();
+  document.addEventListener('click',e=>{if(e.target.closest('nav [data-p="game"],nav [data-p="look"]'))setTimeout(tick,30)});
+})();
 </script>
 </body>
 </html>

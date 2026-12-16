@@ -28,6 +28,23 @@ rep("const timer=setTimeout(()=>{if(!db)gate(", "const timer=setTimeout(()=>{if(
 rep('（每天凌晨 00:00 自動同步）', '（存檔後約 1～2 分鐘自動更新）')
 rep('公開網站還沒同步過，存檔後按「立即更新」或等每天凌晨 00:00 的自動同步。', '公開網站還沒同步過，存檔後約 1～2 分鐘會自動更新。')
 s = s.replace('下次同步就會', '約 1～2 分鐘後就會')
+# 10. 規格對齊（2026-12-16）：流量統計欄位、存檔後做圖卡、遊戲中控台（fw-extra.js）
+rep('FW.gdb=()=>db;FW._A5=', 'FW._open={rv:openRv,gp:openGp,ED};FW.gdb=()=>db;FW._A5=')
+rep('<div class="card lkst" id="lkSt"></div>', '''<div class="card lkst" id="lkSt"></div>
+    <form class="card" id="fwCfa" style="margin-bottom:16px"><h3>📈 網站流量統計（Cloudflare Web Analytics）</h3>
+      <p class="note">到 Cloudflare 後台 → Web Analytics → Add a site，網域填 luoluo1030.github.io，選「手動安裝 JS」，把它給的整段 &lt;script&gt; 或其中的 token 貼在下面。不用 cookie，也不會記錄個人資料；清空再存檔就關閉。</p>
+      <p class="note" id="fwCfaSt"></p>
+      <label>統計代碼<input name="t" autocomplete="off" spellcheck="false" placeholder="32 個英文數字，或整段 &lt;script …&gt;"></label>
+      <button class="btn p">存檔</button></form>''')
+rep('<button role="tab" aria-selected="false" data-p="gp">遊戲進度<small>誰在玩什麼、玩到哪</small></button>', '<button role="tab" aria-selected="false" data-p="game">🎮 遊戲中控台<small>一款遊戲的所有資料</small></button>\n      <button role="tab" aria-selected="false" data-p="gp">遊戲進度<small>誰在玩什麼、玩到哪</small></button>')
+rep('<section class="panel" id="p-gp" role="tabpanel">', '''<section class="panel" id="p-game" role="tabpanel">
+    <div class="bar"><h2>🎮 遊戲中控台</h2><span class="note" style="margin:0">選一款遊戲，進度、評論、信件、序號、許願、合作案都在這裡。</span></div>
+    <div class="card"><label>找遊戲<input id="fwHubQ" list="fwHubL" placeholder="輸入遊戲名稱或 Steam 代碼，按 Enter" autocomplete="off"></label><datalist id="fwHubL"></datalist></div>
+    <div id="fwHub"></div>
+  </section>
+  <section class="panel" id="p-gp" role="tabpanel">''')
+extra = open(os.path.join(here, 'fw-extra.js'), encoding='utf-8').read()
+i = s.rindex('</body>'); s = s[:i] + '<script id="fw-extra">\n' + extra + '</script>\n' + s[i:]
 # 8. 場控 HUD 改成獨立頁 admin/hud/（PRD 3.3）：後台分頁只留一個「打開」按鈕
 i = s.index('<section class="panel fw-hud" id="p-hud" role="tabpanel">'); j = s.index('</section>', i) + len('</section>')
 s = s[:i] + '''<section class="panel" id="p-hud" role="tabpanel">

@@ -24,6 +24,8 @@
   function drawLive(){const box=$('live');$('tok').hidden=!!tok();
     if(!LIVE){box.innerHTML=`<p class="m err">連不到直播小工具 Worker，稍後會自動再試。</p>`;return}
     box.innerHTML=`<div class="fw-ctrs">${FW.live.counterHTML(LIVE,true)}</div>${FW.live.bingoHTML(LIVE,true)||'<p class="m">還沒設定賓果盤，到下面「編輯」填格子。</p>'}`;
+    const r=$('rc'),m=LIVE.recharge_mode;if(!r.contains(document.activeElement)){r.on.checked=m.active;r.elements.title.value=m.title;r.msg.value=m.message;r.ret.value=(m.return_date||'').slice(0,10);r.img.value=m.postcard_image||''}
+    $('rcst').textContent=m.active?`開啟中${m.return_date?`・${m.return_date.slice(0,10)} 回來`:''}`:'正常開台';
     const f=$('cfg');if(!f.contains(document.activeElement)){f.ctr.value=LIVE.counters.map(c=>c.label).join('\n');f.bt.value=LIVE.bingo.title;f.bs.value=String(LIVE.bingo.size);f.bc.value=LIVE.bingo.cells.map(c=>c.t).join('\n')}}
   async function post(body){
     if(!tok()){$('tok').hidden=false;$('tok').t.focus();st('請先輸入小工具密碼','err');return null}
@@ -41,12 +43,19 @@
     const counters=labels.map((l,i)=>{const o=old.counters.find(c=>c.label===l);return{id:o?.id||'c'+i+Date.now().toString(36).slice(-3),label:l,n:o?.n||0}});
     const cells=f.bc.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,size*size).map(t=>({t,on:!!old.bingo.cells.find(c=>c.t===t)?.on}));
     post({op:'set',patch:{counters,bingo:{title:f.bt.value.trim(),size,cells}}}).then(r=>r&&toast('計數器與賓果已更新'))});
+  let saveRc=null; // 登入後才有：把休假設定也存一份到資料 repo 的 cfg/recharge
+  $('rc').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const img=f.img.value.trim();
+    if(img&&!/^https:\/\//.test(img)){st('明信片圖片要是 https:// 開頭','err');return}
+    const m={active:f.on.checked,title:f.elements.title.value.trim().slice(0,60),message:f.msg.value.trim().slice(0,400),return_date:f.ret.value||null,postcard_image:img||null};
+    if(!(await post({op:'set',patch:{recharge_mode:m}})))return;
+    toast(m.active?'休假模式已開啟，前台馬上會換成明信片':'已切回正常開台模式');saveRc?.(m)});
   FW.live.subscribe(d=>{if(!busy){LIVE=d;drawLive()}},4000);
 
   /* ---------- 登入 GitHub，讀私人資料 ---------- */
   let db,me;
   try{db=await FW.use('db');me=(await (await FW.use('user')).me())}catch(e){return}
   $('hud').hidden=false;keepAwake();
+  saveRc=m=>db.doc('cfg/recharge').set({...m,at:Date.now(),by:me.id}).catch(e=>toast('前台已切換，但紀錄沒存進資料庫：'+(e.message||'')));
   const col=c=>Object.fromEntries([...db._store].filter(([k])=>k.startsWith(c+'/')&&!k.slice(c.length+1).includes('/')).map(([k,v])=>[k.slice(c.length+1),v]));
 
   /* ---------- 工商必念 ---------- */
