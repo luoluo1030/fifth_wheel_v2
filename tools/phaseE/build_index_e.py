@@ -21,7 +21,8 @@ assert 'data-fwtheme' not in s.replace("'button[data-fwtheme]'", '')
 rep('<a class="adm" href="https://claude.ai/artifact/XvnhVxWpsKq2MRPkmqbsoB" target="_blank" rel="noopener" title="伍輪成員專用，需要登入 Claude 並經過開通">',
     '<a class="adm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">')
 # 入口：導覽列、粉絲專區
-rep('<a href="#fans">粉絲互動</a>', '<a href="#fans">粉絲互動</a><a href="#ask">💌 提問箱</a>')
+# 導覽列「粉絲互動」改成下拉選單，提問箱收在裡面（2026-12-16）
+rep('<a href="#fans">粉絲互動</a>', '<div class="dd"><a href="#fans">粉絲互動</a><button type="button" aria-expanded="false" aria-controls="ddm5" aria-label="粉絲互動子選單">▾</button><div class="sub" id="ddm5"><a href="#fans">🎟 粉絲專區</a><a href="#ask">💌 匿名提問箱</a><a href="#wishform">🎮 推薦糞作</a><a href="#songform">🎤 我想聽這首</a><a href="#wrapped">🎞 年度回顧</a></div></div>')
 rep('<p class="fw-act"><a class="btn p" href="#wrapped">🎞 看伍輪年度回顧</a></p>',
     '<p class="fw-act"><a class="btn p" href="#wrapped">🎞 看伍輪年度回顧</a><a class="btn" href="#ask">💌 匿名提問箱</a></p>')
 # 頁面
