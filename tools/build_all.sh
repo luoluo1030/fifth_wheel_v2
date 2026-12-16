@@ -3,6 +3,7 @@
 # 用法：sh tools/build_all.sh <原始後台 admin.html> <後台輸出路徑>
 set -e
 cd "$(dirname "$0")/.."
+python3 tools/phaseD/keep_data.py save /tmp/fw-keep-data.json
 git show 0770be6:index.html > index.html
 python3 tools/phase0/build_index.py index.html
 python3 tools/phase1/build_index_p1.py index.html
@@ -11,5 +12,6 @@ python3 tools/phase3/build_index_p3.py index.html
 python3 tools/phase4/build_index_p4.py index.html
 python3 tools/phase5/build_index_p5.py index.html
 python3 tools/phase6/build_index_p6.py index.html
+python3 tools/phaseD/keep_data.py restore /tmp/fw-keep-data.json
 if [ -n "$1" ]; then python3 tools/phase0/build_admin.py "$1" "$2"; python3 tools/phaseD/build_admin_gh.py "$2" admin/gh; fi
 node tools/phase0/test-fw-core.js

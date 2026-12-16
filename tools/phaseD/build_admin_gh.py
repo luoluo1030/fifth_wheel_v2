@@ -23,10 +23,15 @@ rep("else{T('這個畫面不能使用 AI，請在 Claude 裡打開後台');retur
 # 5. 文字
 rep('<title>伍輪後台 2.0</title>', '<title>伍輪後台（GitHub 版）</title><meta name="robots" content="noindex">')
 s = s.replace('請確認已登入 Claude，並且這個頁面已分享給你。', '請確認網路正常，再重新整理。')
+# 6. 同步說明：GitHub 版存檔後由私人 repo 的 Action 自動匯出，不用等半夜、也不用按「立即更新」
+rep("const timer=setTimeout(()=>{if(!db)gate(", "const timer=setTimeout(()=>{if(!db&&!FW.gh?.waiting)gate(")
+rep('（每天凌晨 00:00 自動同步）', '（存檔後約 1～2 分鐘自動更新）')
+rep('公開網站還沒同步過，存檔後按「立即更新」或等每天凌晨 00:00 的自動同步。', '公開網站還沒同步過，存檔後約 1～2 分鐘會自動更新。')
+s = s.replace('下次同步就會', '約 1～2 分鐘後就會')
 os.makedirs(out, exist_ok=True)
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(s)
 shutil.copy(os.path.join(here, 'gh-sw.js'), os.path.join(out, 'gh-sw.js'))
-# 6. 保險：輸出檔不能有 token 或私人資料的樣子
+# 7. 保險：輸出檔不能有 token 或私人資料的樣子
 bad = re.findall(r'github_pat_[A-Za-z0-9_]{20,}|ghp_[A-Za-z0-9]{20,}', s)
 assert not bad, bad
 print('ok', out)

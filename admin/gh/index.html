@@ -282,6 +282,7 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
 .gh-ai{max-width:560px;width:calc(100% - 24px);border:0;padding:0;background:transparent}.gh-ai::backdrop{background:rgba(0,0,0,.5)}
 .gh-ai textarea{width:100%;box-sizing:border-box;font:inherit;border-radius:10px;padding:8px}
 .gh-out{margin-left:6px}
+#now,#reqBan{display:none!important}
 </style>
 </head>
 <body>
@@ -1309,7 +1310,7 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
     const faq=rows(v.faq,20).filter(p=>p[0]&&p[1]).map(([q,a])=>({q:q.slice(0,80),a:a.slice(0,300)}));
     const gear=rows(v.gear,24).filter(p=>p[1]).map(([who,t,d,u,img])=>{const o={t:t.slice(0,60)};if(who)o.who=who.slice(0,20);if(d)o.d=d.slice(0,160);if(u){if(H(u))o.u=H(u);else bad.push(`「${t}」的連結要是 https`)}if(img){if(H(img))o.img=H(img);else bad.push(`「${t}」的圖片網址要是 https`)}return o});
     if(bad.length)return T(bad[0]);
-    try{await db().doc('cfg/biz').set({cap:capNow(),full:Math.max(1,Math.min(20,+v.full||3)),faq,gear,by:window.myId||'',at:Date.now()});document.activeElement?.blur();T('商務頁設定已存檔，下次同步就會更新網站')}catch(x){console.warn(x);T('存檔失敗：你可能沒有編輯權限')}};
+    try{await db().doc('cfg/biz').set({cap:capNow(),full:Math.max(1,Math.min(20,+v.full||3)),faq,gear,by:window.myId||'',at:Date.now()});document.activeElement?.blur();T('商務頁設定已存檔，約 1～2 分鐘後就會更新網站')}catch(x){console.warn(x);T('存檔失敗：你可能沒有編輯權限')}};
 
   /* ---------- 結案戰報 ---------- */
   const ED=['待結案','已完成'];
@@ -1456,7 +1457,7 @@ ${draft}
 <script id="fw-gh-js">
 /* fw-gh：後台搬到 GitHub 之後的資料層（D2）
    後台原本呼叫 FW.use('db'|'user'|'assets'|'downloads'|...)，在 Claude 裡由平台提供。
-   這支檔案在「不是 Claude、也不是 mock」的時候接手，改用私人 repo luoluo1030/fifth_wheel_data：
+   這支檔案只放進 GitHub 版後台（不是 mock 時接手），改用私人 repo luoluo1030/fifth_wheel_data：
    - 資料：data/<集合>.json（{文件id: 內容}），讀進記憶體後提供跟原本一樣的 doc()/collection() API
    - 存檔：同一輪的修改合成一個 commit（git trees API），別人先推了就自動重讀、重套、再推一次
    - 登入：每個人貼自己的 fine-grained token（只開 fifth_wheel_data 的 Contents 讀寫），存在這台瀏覽器
@@ -1464,7 +1465,7 @@ ${draft}
    - 圖片：assets/<id>，用 admin/gh-sw.js 帶 token 讀私人 repo，後台照樣用 ./_blob/<id> 顯示
    token 只會送到 api.github.com，不會寫進任何檔案或網址。 */
 (()=>{
-  const FW=window.FW;if(!FW||FW.mock||window.claude)return;
+  const FW=window.FW;if(!FW||FW.mock)return; // 這支只放在 GitHub 版；就算瀏覽器（例如 Claude App 內建瀏覽器）有 window.claude 也照樣接手
   const OWNER='luoluo1030',REPO='fifth_wheel_data',BR='main',API='https://api.github.com';
   const TK='fw-gh-token',CK='fw-gh-cache-v1';
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1588,7 +1589,7 @@ ${draft}
   const DB={doc,collection:col=>query(col),_store:store,pull,flush};
 
   /* 每 45 秒看一下有沒有別人改過（GitHub 回 304 不算用量），切回分頁時也檢查 */
-  const poll=()=>{if(document.visibilityState==='visible'&&!pending.length&&!busy)pull().catch(e=>console.warn('同步失敗',e))};
+  const poll=()=>{if(document.visibilityState==='visible'&&!pending.some(o=>!o.path.startsWith('log/'))&&!busy)pull().catch(e=>console.warn('同步失敗',e))};
   setInterval(poll,45000);document.addEventListener('visibilitychange',poll);
 
   /* ---------- 登入（貼 token） ---------- */
@@ -1626,12 +1627,18 @@ ${draft}
   function sw(t){if(!('serviceWorker' in navigator))return;navigator.serviceWorker.register('gh-sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{(r.active||navigator.serviceWorker.controller)?.postMessage({fwToken:t,owner:OWNER,repo:REPO,br:BR})}).catch(e=>console.warn('圖片功能沒有啟動',e))}
   navigator.serviceWorker?.addEventListener?.('message',e=>{if(e.data==='fw-need-token'&&TOKEN)sw(TOKEN)});
 
+  // 開機失敗時把真正的原因寫在畫面上（不然只會看到「連不上後台資料庫」）
+  function bootFail(t){const g=document.getElementById('gate');if(g){g.hidden=false;g.textContent=t+'。請按重新整理再試一次；一直失敗的話，按下面的按鈕重新貼 token。';const b=Object.assign(document.createElement('button'),{type:'button',className:'btn',textContent:'重新貼 token'});b.style.marginLeft='8px';b.onclick=()=>FW.gh.logout();g.append(b)}else alert(t)}
   async function ready(){
     if(ready.p)return ready.p;
     return ready.p=(async()=>{
+      // 等使用者貼 token、讀資料的這段時間，不要讓後台主程式的 12 秒逾時提示跳出來（FW.gh.waiting）
+      FW.gh.waiting=true;
       if(TOKEN){try{await whoami();loginRes()}catch(e){if(e.status!==401)showLogin(e.message)}}else showLogin();
-      await loginReady;try{clearTimeout(timer)}catch(e){} // 後台主程式的 12 秒逾時提示
-      setSync('讀取資料中…');await pull(true);setSync('已同步 GitHub ✓');
+      await loginReady;
+      setSync('讀取資料中…');
+      try{await pull(true)}catch(e){FW.gh.waiting=false;bootFail('讀取 GitHub 上的資料失敗：'+e.message);throw e}
+      FW.gh.waiting=false;setSync('已同步 GitHub ✓');
       const me=document.getElementById('me');if(me&&!document.getElementById('ghOut')){const b=Object.assign(document.createElement('button'),{id:'ghOut',type:'button',className:'btn gh-out',textContent:'登出'});b.title='清掉這台裝置記住的 token';b.onclick=()=>{if(confirm('要登出並清掉這台裝置記住的 token 嗎？'))FW.gh.logout()};me.after(b)}
       return true})()}
 
@@ -2057,7 +2064,7 @@ const names=async ids=>{ids=[...new Set(ids.filter(Boolean))];if(!user||!ids.len
 
 const gate=t=>{const g=$('gate');g.hidden=false;g.textContent=t;document.querySelectorAll('.panel').forEach(p=>p.style.display='none');$('now').hidden=true;document.querySelector('nav').hidden=true};
 const ungate=()=>{$('gate').hidden=true;document.querySelectorAll('.panel').forEach(p=>p.style.display='');document.querySelector('nav').hidden=false};
-const timer=setTimeout(()=>{if(!db)gate('連不上後台資料庫。請確認網路正常，再重新整理。')},12000);
+const timer=setTimeout(()=>{if(!db&&!FW.gh?.waiting)gate('連不上後台資料庫。請確認網路正常，再重新整理。')},12000);
 
 (async()=>{
   db=await FW.use('db');user=await FW.use('user');
@@ -2155,7 +2162,7 @@ function openRv(id,w){rvGame=String(id);const mine=(PEOPLE[myId]||{}).k||'';
   $('rvEdit').scrollIntoView({behavior:'smooth',block:'start'});}
 $('rvEdit').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const v=Object.fromEntries(new FormData(f));
   const sc={};f.querySelectorAll('.scr input').forEach(x=>{if(x.dataset.set==='1')sc[x.name.slice(3)]=+x.value});const vu=(v.v||'').trim();if(vu&&!/^https:\/\//.test(vu)){toast('連結要是 https:// 開頭');return}
-  const ok=await save(db.doc('reviews/'+rvCur),{id:+rvGame,n:GN[rvGame]||'',r:+v.r,f:+v.f,who:v.who,s:v.s.trim(),t:v.t.trim(),pub:!!v.pub,...(Object.keys(sc).length?{sc}:{}),...(vu?{v:vu}:{}),...(f.dataset.tg?{tg:JSON.parse(f.dataset.tg)}:(RVS[rvCur]?.tg?{tg:RVS[rvCur].tg}:{}))},v.pub?'已存檔，下次同步就會出現在網站':'已存成草稿（不公開）');
+  const ok=await save(db.doc('reviews/'+rvCur),{id:+rvGame,n:GN[rvGame]||'',r:+v.r,f:+v.f,who:v.who,s:v.s.trim(),t:v.t.trim(),pub:!!v.pub,...(Object.keys(sc).length?{sc}:{}),...(vu?{v:vu}:{}),...(f.dataset.tg?{tg:JSON.parse(f.dataset.tg)}:(RVS[rvCur]?.tg?{tg:RVS[rvCur].tg}:{}))},v.pub?'已存檔，約 1～2 分鐘後就會出現在網站':'已存成草稿（不公開）');
   if(ok)$('rvEdit').innerHTML=''});
 $('rvEdit').addEventListener('click',async e=>{if(e.target.closest('[data-cancel]')){$('rvEdit').innerHTML='';return}
   const b=e.target.closest('[data-del]');if(!b)return;if(!twoStep(b,'再按一次確定刪除'))return;
@@ -2211,7 +2218,7 @@ $('sgEdit').addEventListener('submit',async e=>{e.preventDefault();sgSync();cons
   const bad=sgPerf.find(x=>x.u&&!okUrl(x.u));if(bad){toast('連結要是 https:// 開頭');return}
   const perf=sgPerf.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.d)).map(x=>x.u?{d:x.d,u:x.u}:{d:x.d}).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,300);
   const id=sgCur||sgId();
-  const ok=await save(db.doc('songs/'+id),{id,t,a:v.a.trim(),l:v.l,who:v.who,g:v.g.split(/[,，、]/).map(x=>x.trim()).filter(Boolean).slice(0,8),perf,note:v.note.trim(),romaji:String(v.romaji||'').trim().slice(0,120),pub:!!v.pub},v.pub?'已存檔，下次同步就會出現在網站':'已存成草稿（不公開）');
+  const ok=await save(db.doc('songs/'+id),{id,t,a:v.a.trim(),l:v.l,who:v.who,g:v.g.split(/[,，、]/).map(x=>x.trim()).filter(Boolean).slice(0,8),perf,note:v.note.trim(),romaji:String(v.romaji||'').trim().slice(0,120),pub:!!v.pub},v.pub?'已存檔，約 1～2 分鐘後就會出現在網站':'已存成草稿（不公開）');
   if(ok)$('sgEdit').innerHTML=''});
 $('sgnew').addEventListener('click',()=>{const t=$('sgq').value.trim();const hit=t&&sgFind(t);if(hit){openSg(hit)}else openSg(null,t);$('sgq').value=''});
 $('sgq').addEventListener('change',()=>{const hit=sgFind($('sgq').value);if(hit){openSg(hit);$('sgq').value=''}});
@@ -2284,13 +2291,13 @@ const CHS=[{n:'珞珞',l:'luoluo1030'},{n:'諾琳',l:'noreen_cani'},{n:'大梅',
 const chOf=u=>{const m=String(u||'').match(/twitch\.tv\/(\w+)\/(?:clip|v\/)/i);if(!m)return '';const c=CHS.find(c=>c.l===m[1].toLowerCase());return c?c.n:m[1]};
 const partsTxt=r=>{const a=(Array.isArray(r.p)?r.p:[]).map(wnm).filter(Boolean);String(r.guests||'').split(/[、，,]/).map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!a.includes(x))a.push(x)});if(!a.length&&r.who)a.push(wnm(r.who));return a.join('、')};
 const clipInfo=u=>{let m;if((m=String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|live\/|embed\/))([\w-]{11})/)))return 'YouTube';if(/clips\.twitch\.tv\/|twitch\.tv\/\w+\/clip\//.test(u))return 'Twitch 剪輯';if(/twitch\.tv\/videos\/\d+/.test(u))return 'Twitch VOD';return ''};
-mkEditor({coll:'hl',name:'精華',edit:'hlEdit',list:'hlList',okMsg:'已存檔，下次同步就會出現在網站',
+mkEditor({coll:'hl',name:'精華',edit:'hlEdit',list:'hlList',okMsg:'已存檔，約 1～2 分鐘後就會出現在網站',
   fields:[{k:'url',label:'影片連結（YouTube、Twitch 剪輯或 VOD）',full:1,ph:'https://www.youtube.com/watch?v=…'},{k:'title',label:'標題',max:40,ph:'例如：最崩潰的糞作模擬器開箱'},{k:'ch',label:'頻道（哪一台的實況）',type:'ch',ph:'例如：珞珞、大梅；Twitch 剪輯連結留白會自動判斷'},{k:'p',label:'參與者',type:'parts'},{k:'quip',label:'一句吐槽（卡片上顯示）',full:1,max:40,ph:'例如：物理引擎比我人生還穩定'},{k:'order',label:'排序（數字小的在前）',type:'number'},{k:'home',label:'放首頁「入坑必看」',type:'check'},{k:'pub',label:'公開到網站',type:'check',def:true}],
   check:v=>{if(!v.ch)v.ch=chOf(v.url);return !v.url?'請貼影片連結':!/^https:\/\//.test(v.url)?'連結要是 https:// 開頭':!clipInfo(v.url)?'只支援 YouTube、Twitch 剪輯和 Twitch VOD 連結':!v.title?'請填標題':''},keep:o=>{const k={...o};delete k.who;return k}});
-mkEditor({coll:'ann',name:'公告',edit:'annEdit',list:'annList',okMsg:'已存檔，下次同步就會出現在網站',
+mkEditor({coll:'ann',name:'公告',edit:'annEdit',list:'annList',okMsg:'已存檔，約 1～2 分鐘後就會出現在網站',
   fields:[{k:'text',label:'公告內容',full:1,max:80,ph:'例如：週年歌回 12/20 晚上八點！'},{k:'url',label:'連結（選填，https://）',full:1},{k:'until',label:'顯示到（含這天）',type:'date'},{k:'pub',label:'公開到網站',type:'check',def:true}],
   check:v=>!v.text?'請填公告內容':!okHttps(v.url)?'連結要是 https:// 開頭':''});
-mkEditor({coll:'cases',name:'合作實績',edit:'caseEdit',list:'caseList',okMsg:'已存檔，下次同步就會出現在網站',
+mkEditor({coll:'cases',name:'合作實績',edit:'caseEdit',list:'caseList',okMsg:'已存檔，約 1～2 分鐘後就會出現在網站',
   fields:[{k:'title',label:'標題',max:40,ph:'例如：某某遊戲實況試玩'},{k:'brand',label:'品牌／廠商',max:40},{k:'type',label:'類型',type:'select',opts:['遊戲業配','產品業配','聯動','其他']},{k:'date',label:'日期',type:'date'},{k:'stats',label:'成效（實際數字，一行一項）',type:'textarea',full:1,max:300,ph:'同時觀看峰值 120\n聊天訊息 3,400'},{k:'quote',label:'回饋或亮點（選填）',full:1,max:80},{k:'url',label:'VOD 或精華連結（選填）',full:1},{k:'order',label:'排序（數字小的在前）',type:'number'},{k:'pub',label:'公開到網站',type:'check',def:true}],
   check:v=>!v.title?'請填標題':!okHttps(v.url)?'連結要是 https:// 開頭':''});
 const KST=['待申請','已取得','待分配','已分配','已兌換','過期'];
@@ -2344,7 +2351,7 @@ const POOLS={
     parse:l=>{const m=l.split(/\s+[-－–—]\s+|\s*[\/／]\s*/);return {t:(m[0]||'').trim().slice(0,80),a:(m.slice(1).join(' - ')||'').trim().slice(0,80)}},need:'請填歌名和原唱',ok:v=>!!(v.t&&v.a),sub:()=>''}};
 const POOLF={};
 for(const [k,P] of Object.entries(POOLS)){POOLF[k]='';
-  mkEditor({coll:k,name:P.name,edit:k+'Edit',list:k+'List',okMsg:'已存檔，下次同步就會出現在網站',
+  mkEditor({coll:k,name:P.name,edit:k+'Edit',list:k+'List',okMsg:'已存檔，約 1～2 分鐘後就會出現在網站',
     fields:[...P.fields,{k:'v',label:'票數',type:'number'},{k:'st',label:'狀態',type:'select',opts:P.st},{k:'note',label:'公開說明（選填，會顯示在網站）',full:1,max:60,ph:k==='wish'?'例如：12/20 開台':'例如：耶誕歌回會唱'},{k:'pub',label:'公開到網站',type:'check',def:true}],
     check:v=>{if(v.v==null)v.v=1;return P.ok(v)?'':P.need}});
   $(k+'F').addEventListener('click',e=>{const b=e.target.closest('[data-wf]');if(!b)return;POOLF[k]=b.dataset.wf;renderPool(k)});
@@ -2370,7 +2377,7 @@ $('wishCfg').addEventListener('submit',async e=>{e.preventDefault();const v=Obje
 let AUD={},FAN={};
 const AUF=[['period','統計期間','例：2026/09–2026/11'],['ccv','平均同時觀看（CCV）','數字'],['peak','最高同時觀看','數字'],['hours','每月直播時數','數字'],['age','主要年齡層','例：18–34 歲 70%'],['gender','性別比例','例：男 60%／女 40%'],['region','主要地區','例：台灣 85%'],['genres','最常玩的遊戲類型','例：模擬器、恐怖、多人派對']];
 function renderAud(){$('audForm').innerHTML=`<div class="rvf">${AUF.map(([k,l,ph])=>`<label>${l}<input name="${k}" maxlength="80" value="${esc(AUD[k]||'')}" placeholder="${ph}"></label>`).join('')}<label class="full">補充說明（選填）<input name="note" maxlength="120" value="${esc(AUD.note||'')}"></label><div class="full act"><button class="btn p">存檔</button>${AUD.at?`<span class="note">上次修改 ${fmtT(AUD.at)}</span>`:''}</div></div>`}
-$('audForm').addEventListener('submit',async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));Object.keys(v).forEach(k=>v[k]=String(v[k]).trim());await save(db.doc('cfg/audience'),v,'受眾輪廓已存檔，下次同步就會更新網站')});
+$('audForm').addEventListener('submit',async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));Object.keys(v).forEach(k=>v[k]=String(v[k]).trim());await save(db.doc('cfg/audience'),v,'受眾輪廓已存檔，約 1～2 分鐘後就會更新網站')});
 const lines=a=>(a||[]).map(x=>[x.t||x.w||'',x.d||'',x.u||''].filter((y,i)=>i<2||y).join('｜')).join('\n');
 const parse=(txt,keys)=>String(txt||'').split('\n').map(l=>l.trim()).filter(Boolean).slice(0,20).map(l=>{const p=l.split(/[｜|]/).map(x=>x.trim());const o={};keys.forEach((k,i)=>{if(p[i])o[k]=p[i].slice(0,k==='d'?160:60)});return o}).filter(o=>o[keys[0]]);
 function renderFan(){const u=FAN.ugc||{};$('fanForm').innerHTML=`<div class="rvf">
@@ -2384,7 +2391,7 @@ function renderFan(){const u=FAN.ugc||{};$('fanForm').innerHTML=`<div class="rvf
 $('fanForm').addEventListener('submit',async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));
   const support=parse(v.support,['t','d','u']).map(o=>(o.u&&!/^https:\/\//.test(o.u))?(delete o.u,o):o);
   const fx=window.FW?.fanX?await FW.fanX.read(e.target,FAN):{memes:parse(v.memes,['w','d'])};if(!fx)return;
-  await save(db.doc('cfg/fans'),{rules:parse(v.rules,['t','d']),memes:parse(v.memes,['w','d']),support,ugc:{rules:String(v.ugc||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12),tags:String(v.tags||'').split(/\s+/).map(x=>x.trim()).filter(x=>x).map(x=>x.startsWith('#')?x:'#'+x).slice(0,6)},...fx},'粉絲專區已存檔，下次同步就會更新網站')&&setTimeout(()=>{document.activeElement?.blur();renderFan()},200)});
+  await save(db.doc('cfg/fans'),{rules:parse(v.rules,['t','d']),memes:parse(v.memes,['w','d']),support,ugc:{rules:String(v.ugc||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12),tags:String(v.tags||'').split(/\s+/).map(x=>x.trim()).filter(x=>x).map(x=>x.startsWith('#')?x:'#'+x).slice(0,6)},...fx},'粉絲專區已存檔，約 1～2 分鐘後就會更新網站')&&setTimeout(()=>{document.activeElement?.blur();renderFan()},200)});
 
 /* 總覽 */
 function renderOv(){if(!$('kpis'))return;const t=todayTpe();$('ovd').textContent=t.replace(/-/g,'/');
@@ -2466,7 +2473,7 @@ $('petWork').addEventListener('submit',async e=>{e.preventDefault();const f=e.ta
     v.tags=v.tags?v.tags.split(/[,，、]/).map(x=>x.trim()).filter(Boolean).slice(0,8):[];
     if(!v.name){toast('請填名字');return}if(v.bday&&!/^(\d{4}-)?\d{2}-\d{2}$/.test(v.bday)){toast('生日格式要像 2021-05-20 或 05-20');return}
     const old=curPet!=='new'&&PETS[curPet]||{};const id=old.id||newId('pet');
-    if(await save(db.doc('pets/'+id),{...old,...v,id},'已存檔，下次同步就會出現在網站')){curPet=id;document.activeElement&&document.activeElement.blur();setTimeout(renderPets,50)}}
+    if(await save(db.doc('pets/'+id),{...old,...v,id},'已存檔，約 1～2 分鐘後就會出現在網站')){curPet=id;document.activeElement&&document.activeElement.blur();setTimeout(renderPets,50)}}
   if(f.id==='dF'){const fd=new FormData(f);const p=PETS[curPet];if(!p)return;const id=f.dataset.id||newId('pd');const old=PDI[id]||{};
     const v={id,pet:p.id,d:String(fd.get('d')||todayTpe()),t:String(fd.get('t')||'').trim(),x:String(fd.get('x')||'').trim(),who:String(fd.get('who')||''),ph:fd.getAll('ph').slice(0,12),pub:fd.has('pub')};
     if(!v.t&&!v.x&&!v.ph.length){toast('日記至少要有標題、內容或照片');return}
@@ -2928,7 +2935,7 @@ function mkcInit(){db.doc('cfg/mk').onSnapshot(s=>{MKC=s.exists?s.data():null;re
 function renderMkc(){const box=$('mkC');if(!box)return;if(!MKC){box.innerHTML='<p class="note">還沒有追蹤數資料。</p>';return}
   box.innerHTML=`<table class="mktb mke"><thead><tr><th scope="col">平台</th><th scope="col">目前數字</th><th scope="col">更新日期</th><th scope="col">來源</th><th scope="col">手動更新</th></tr></thead><tbody>${MK_KEYS.map(([m,k,who,pl])=>{const f=(MKC[m]||{})[k]||{};const age=mkAge(f.d);
     return `<tr class="${age>8?'old':''}"><th scope="row">${who}・${pl}</th><td>${mkFmt(f.v)}</td><td>${esc(f.d||'—')}${age>8?' <span class="badge lgdel">要更新</span>':''}</td><td>${f.src==='auto'?'自動':f.src==='manual'?'手動':'網站原值'}</td><td><input type="number" min="0" step="1" inputmode="numeric" data-mk="${m}.${k}" aria-label="${who} ${pl} 的新數字" placeholder="輸入數字"></td></tr>`}).join('')}</tbody></table>
-    <div class="mkact"><button class="btn p" type="button" id="mkSave">💾 儲存手動更新的數字</button><span class="note" style="margin:0">X、Instagram 雲端讀不到，需要手動填；YouTube 讀不到時也請手動補。存檔後，下次同步就會更新到網站。</span></div>`}
+    <div class="mkact"><button class="btn p" type="button" id="mkSave">💾 儲存手動更新的數字</button><span class="note" style="margin:0">X、Instagram 雲端讀不到，需要手動填；YouTube 讀不到時也請手動補。存檔後，約 1～2 分鐘後就會更新到網站。</span></div>`}
 async function mkSaveManual(){const ins=[...document.querySelectorAll('#mkC [data-mk]')].filter(i=>i.value!=='');if(!ins.length){toast('沒有輸入新的數字');return}
   const bad=ins.find(i=>!/^\d+$/.test(i.value));if(bad){toast('數字只能填整數');bad.focus();return}
   const snap=await db.doc('cfg/mk').get();const cur=snap.exists?JSON.parse(JSON.stringify(snap.data())):{};const t=mkToday();
@@ -3205,7 +3212,7 @@ Object.defineProperties(window,{db:{get:()=>db,configurable:true},ADMIN:{get:()=
 const TRIG=''; // shortcut: 2.0 測試版不接正式同步排程，避免動到現役網站
 const pending=()=>REQ&&REQ.at&&(!SYNC||!SYNC.at||REQ.at>SYNC.at)&&Date.now()-REQ.at<(REQ.state==='requested'?24*60:20)*60*1000;
 async function renderSync(){
-  $('sync').textContent=SYNC&&SYNC.at?`公開網站上次同步：${fmtT(SYNC.at)}（每天凌晨 00:00 自動同步）`:'公開網站還沒同步過，存檔後按「立即更新」或等每天凌晨 00:00 的自動同步。';
+  $('sync').textContent=SYNC&&SYNC.at?`公開網站上次同步：${fmtT(SYNC.at)}（存檔後約 1～2 分鐘自動更新）`:'公開網站還沒同步過，存檔後約 1～2 分鐘會自動更新。';
   const b=$('now'),ban=$('reqBan'),p=pending();
   if(p&&REQ.state==='running'){b.disabled=true;b.textContent='⏳ 更新中，約 2～3 分鐘…'}
   else if(p&&REQ.state==='requested'&&!OWNER){b.disabled=true;b.textContent='✅ 已通知珞珞更新'}

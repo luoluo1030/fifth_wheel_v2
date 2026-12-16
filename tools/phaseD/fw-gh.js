@@ -1,6 +1,6 @@
 /* fw-gh：後台搬到 GitHub 之後的資料層（D2）
    後台原本呼叫 FW.use('db'|'user'|'assets'|'downloads'|...)，在 Claude 裡由平台提供。
-   這支檔案在「不是 Claude、也不是 mock」的時候接手，改用私人 repo luoluo1030/fifth_wheel_data：
+   這支檔案只放進 GitHub 版後台（不是 mock 時接手），改用私人 repo luoluo1030/fifth_wheel_data：
    - 資料：data/<集合>.json（{文件id: 內容}），讀進記憶體後提供跟原本一樣的 doc()/collection() API
    - 存檔：同一輪的修改合成一個 commit（git trees API），別人先推了就自動重讀、重套、再推一次
    - 登入：每個人貼自己的 fine-grained token（只開 fifth_wheel_data 的 Contents 讀寫），存在這台瀏覽器
@@ -8,7 +8,7 @@
    - 圖片：assets/<id>，用 admin/gh-sw.js 帶 token 讀私人 repo，後台照樣用 ./_blob/<id> 顯示
    token 只會送到 api.github.com，不會寫進任何檔案或網址。 */
 (()=>{
-  const FW=window.FW;if(!FW||FW.mock||window.claude)return;
+  const FW=window.FW;if(!FW||FW.mock)return; // 這支只放在 GitHub 版；就算瀏覽器（例如 Claude App 內建瀏覽器）有 window.claude 也照樣接手
   const OWNER='luoluo1030',REPO='fifth_wheel_data',BR='main',API='https://api.github.com';
   const TK='fw-gh-token',CK='fw-gh-cache-v1';
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -132,7 +132,7 @@
   const DB={doc,collection:col=>query(col),_store:store,pull,flush};
 
   /* 每 45 秒看一下有沒有別人改過（GitHub 回 304 不算用量），切回分頁時也檢查 */
-  const poll=()=>{if(document.visibilityState==='visible'&&!pending.length&&!busy)pull().catch(e=>console.warn('同步失敗',e))};
+  const poll=()=>{if(document.visibilityState==='visible'&&!pending.some(o=>!o.path.startsWith('log/'))&&!busy)pull().catch(e=>console.warn('同步失敗',e))};
   setInterval(poll,45000);document.addEventListener('visibilitychange',poll);
 
   /* ---------- 登入（貼 token） ---------- */
@@ -170,12 +170,18 @@
   function sw(t){if(!('serviceWorker' in navigator))return;navigator.serviceWorker.register('gh-sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{(r.active||navigator.serviceWorker.controller)?.postMessage({fwToken:t,owner:OWNER,repo:REPO,br:BR})}).catch(e=>console.warn('圖片功能沒有啟動',e))}
   navigator.serviceWorker?.addEventListener?.('message',e=>{if(e.data==='fw-need-token'&&TOKEN)sw(TOKEN)});
 
+  // 開機失敗時把真正的原因寫在畫面上（不然只會看到「連不上後台資料庫」）
+  function bootFail(t){const g=document.getElementById('gate');if(g){g.hidden=false;g.textContent=t+'。請按重新整理再試一次；一直失敗的話，按下面的按鈕重新貼 token。';const b=Object.assign(document.createElement('button'),{type:'button',className:'btn',textContent:'重新貼 token'});b.style.marginLeft='8px';b.onclick=()=>FW.gh.logout();g.append(b)}else alert(t)}
   async function ready(){
     if(ready.p)return ready.p;
     return ready.p=(async()=>{
+      // 等使用者貼 token、讀資料的這段時間，不要讓後台主程式的 12 秒逾時提示跳出來（FW.gh.waiting）
+      FW.gh.waiting=true;
       if(TOKEN){try{await whoami();loginRes()}catch(e){if(e.status!==401)showLogin(e.message)}}else showLogin();
-      await loginReady;try{clearTimeout(timer)}catch(e){} // 後台主程式的 12 秒逾時提示
-      setSync('讀取資料中…');await pull(true);setSync('已同步 GitHub ✓');
+      await loginReady;
+      setSync('讀取資料中…');
+      try{await pull(true)}catch(e){FW.gh.waiting=false;bootFail('讀取 GitHub 上的資料失敗：'+e.message);throw e}
+      FW.gh.waiting=false;setSync('已同步 GitHub ✓');
       const me=document.getElementById('me');if(me&&!document.getElementById('ghOut')){const b=Object.assign(document.createElement('button'),{id:'ghOut',type:'button',className:'btn gh-out',textContent:'登出'});b.title='清掉這台裝置記住的 token';b.onclick=()=>{if(confirm('要登出並清掉這台裝置記住的 token 嗎？'))FW.gh.logout()};me.after(b)}
       return true})()}
 
