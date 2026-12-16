@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把 build_all.sh 做好的後台（Claude 版）改成 GitHub 版，輸出到 admin/gh/。
+"""把 build_all.sh 做好的後台（Claude 版）改成 GitHub 版，輸出到 admin/（2026-12-16 正式切換後，admin/ 就是後台；admin/gh/ 只轉址）。
 用法：python3 tools/phaseD/build_admin_gh.py <Claude 版 admin.html> <輸出資料夾>
 GitHub 版沒有內建資料庫，所有資料都在私人 repo，這個檔案本身不含任何資料。"""
 import sys, os, shutil, re
@@ -21,7 +21,7 @@ rep("const blob=a=>a?'/_blob/'+encodeURIComponent(a):'';", "const blob=a=>a?(FW.
 # 4. AI：沒有內建 Claude 時改用「複製提示詞 → 貼回結果」
 rep("else{T('這個畫面不能使用 AI，請在 Claude 裡打開後台');return}", "else if(FW.ghAi){r=await FW.ghAi(prompt);if(!r)return}else{T('這個畫面不能使用 AI，請在 Claude 裡打開後台');return}")
 # 5. 文字
-rep('<title>伍輪後台 2.0</title>', '<title>伍輪後台（GitHub 版）</title><meta name="robots" content="noindex">')
+rep('<title>伍輪後台 2.0</title>', '<title>伍輪後台</title><meta name="robots" content="noindex"><meta name="theme-color" content="#1b1410"><meta name="apple-mobile-web-app-title" content="伍輪後台"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">')
 s = s.replace('請確認已登入 Claude，並且這個頁面已分享給你。', '請確認網路正常，再重新整理。')
 # 6. 同步說明：GitHub 版存檔後由私人 repo 的 Action 自動匯出，不用等半夜、也不用按「立即更新」
 rep("const timer=setTimeout(()=>{if(!db)gate(", "const timer=setTimeout(()=>{if(!db&&!FW.gh?.waiting)gate(")

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>伍輪 AI 小編</title>
+<meta name="claude:search" content="伍輪後台的 AI 潤飾小工具。把後台複製來的提示詞貼上，按產生後由 Claude 寫出建議，再把結果複製回後台。深咖啡底、黃色按鈕的單頁工具。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b1410;--card:#2a211a;--line:#4a3a2c;--ink:#f6eedd;--soft:#cbbda6;--y:#ffd23f;--p:#9146ff;--bad:#ff8a7a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--y);color:var(--bg);padding:22px 16px 18px}
+header div,main{max-width:760px;margin:0 auto}
+h1{margin:0;font-size:clamp(30px,6vw,44px);line-height:1.05;font-weight:900}
+header p{margin:6px 0 0;font-weight:700}
+main{padding:20px 16px 48px;display:grid;gap:18px}
+section{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px}
+h2{margin:0 0 8px;font-size:18px;color:var(--y)}
+textarea{width:100%;min-height:150px;font:15px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px;resize:vertical}
+textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+button{min-height:46px;padding:8px 20px;border-radius:12px;border:2px solid var(--y);background:transparent;color:var(--y);font:700 16px "Noto Sans TC",sans-serif;cursor:pointer}
+button.p{background:var(--y);color:var(--bg)}
+button:disabled{opacity:.5;cursor:wait}
+.note{color:var(--soft);font-size:14px;margin:6px 0 0}
+.bad{color:var(--bad)}
+ol{margin:0;padding-left:22px}
+a{color:var(--y)}
+#out{min-height:120px}
+@media (prefers-reduced-motion:no-preference){button{transition:transform .1s}button:active{transform:scale(.97)}}
+</style>
+</head>
+<body>
+<header><div><h1>伍輪 AI 小編</h1><p>幫後台的評論、公告、介紹潤飾文字</p></div></header>
+<main>
+  <section>
+    <h2>怎麼用</h2>
+    <ol>
+      <li>在後台按「✨ AI 潤飾」，再按「複製提示詞」。</li>
+      <li>貼到下面，按「產生」。</li>
+      <li>按「複製結果」，回後台貼上，按「用這個結果」。</li>
+    </ol>
+    <p class="note">用的是你自己的 Claude 額度。這一頁不會存下任何內容。</p>
+  </section>
+  <section>
+    <h2>① 貼上提示詞</h2>
+    <textarea id="in" placeholder="在後台按「複製提示詞」，再貼到這裡"></textarea>
+    <div class="row"><button class="p" id="go" type="button">產生</button><button id="stop" type="button" hidden>停止</button><span class="note" id="st" role="status"></span></div>
+  </section>
+  <section>
+    <h2>② 結果</h2>
+    <textarea id="out" readonly placeholder="產生的結果會出現在這裡"></textarea>
+    <div class="row"><button class="p" id="cp" type="button" disabled>複製結果</button><span class="note" id="cpst" role="status"></span></div>
+  </section>
+  <p class="note">沒辦法使用時，也可以把提示詞貼到一般的 <a href="https://claude.ai/new">Claude 對話</a>，再把回覆貼回後台。</p>
+</main>
+<script>
+{
+  const $=id=>document.getElementById(id);
+  const inp=$('in'),out=$('out'),go=$('go'),stop=$('stop'),st=$('st'),cp=$('cp'),cpst=$('cpst');
+  let sample=null,ctl=null;
+  const say=(t,bad)=>{st.textContent=t;st.className='note'+(bad?' bad':'')};
+  go.disabled=true;say('準備中…');
+  window.claude?.use('sample').then(s=>{sample=s;go.disabled=!s;say(s?'':'這個畫面不能使用 AI。請在 claude.ai 打開這一頁。',!s)}).catch(()=>say('這個畫面不能使用 AI。',true));
+  // 只留回覆裡的 JSON（後台只看 {…}）
+  const pick=t=>{const m=t.match(/\{[\s\S]*\}/);if(!m)return t.trim();try{return JSON.stringify(JSON.parse(m[0]),null,1)}catch(e){return m[0]}};
+  go.addEventListener('click',async()=>{
+    const p=inp.value.trim();if(!p){say('請先貼上提示詞',true);inp.focus();return}
+    if(!sample)return;
+    ctl=new AbortController();go.disabled=true;stop.hidden=false;cp.disabled=true;out.value='';say('Claude 正在寫…');
+    try{
+      const r=await sample(p+'\n\n只回覆 JSON，不要其他說明。',{signal:ctl.signal,cache:false,onText:({text})=>{out.value=text}});
+      out.value=pick(r.text);cp.disabled=!out.value;say(r.truncated?'回覆被截斷了，請再試一次或縮短內容':'完成 ✓',r.truncated);
+    }catch(e){
+      if(e?.name==='AbortError'||ctl.signal.aborted)say('已停止');
+      else if(e?.code==='not_granted')say('需要同意讓這一頁使用 Claude 才能產生',true);
+      else if(e?.code==='rate_limited')say('額度暫時用完了，請稍後再試',true);
+      else say('產生失敗：'+(e?.message||'請再試一次'),true);
+      if(e?.text){out.value=pick(e.text);cp.disabled=!out.value}
+    }finally{go.disabled=!sample;stop.hidden=true;ctl=null}
+  });
+  stop.addEventListener('click',()=>ctl?.abort());
+  cp.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(out.value);cpst.textContent='已複製，回後台貼上'}catch(e){out.select();cpst.textContent='請手動複製（已幫你選取）'}});
+}
+</script>
+</body>
+</html>
