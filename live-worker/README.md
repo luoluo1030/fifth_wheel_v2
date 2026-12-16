@@ -30,3 +30,27 @@
 
 前台只在「直播頁」每 10 秒、首頁每 2 分鐘讀一次；OBS 計數器每 3 秒讀一次。
 Cloudflare 免費方案每天 10 萬次請求、KV 每天 1000 次寫入（每按一次計數器算一次寫入），一般直播用量足夠。
+
+## 後台「用 GitHub 登入」（約 10 分鐘，只要做一次）
+
+後台的「🐙 用 GitHub 登入」靠這支 Worker 換登入憑證。Worker 只拿 Client secret 跟 GitHub 換憑證，自己不存任何憑證。
+
+1. 打開 https://github.com/settings/apps/new 建立 GitHub App：
+   - **GitHub App name**：`伍輪後台登入`（名稱被用走了就加個字，例如 `伍輪後台登入-luoluo`）
+   - **Homepage URL**：`https://luoluo1030.github.io/fifth_wheel_v2/admin/`
+   - **Callback URL**：`https://fw-live.cheryl-hsieh-1030.workers.dev/gh/cb`
+   - **Expire user authorization tokens**：保持勾選（登入 8 小時過期，後台會自動續期）
+   - **Webhook**：把 Active 取消勾選
+   - **Permissions → Repository permissions → Contents**：`Read and write`（其他都不用開）
+   - **Where can this GitHub App be installed?**：`Only on this account`
+   - 按 **Create GitHub App**
+2. 建好後在 App 頁面：複製 **Client ID**；按 **Generate a new client secret**，複製那串 secret（只會顯示一次）。
+3. 左邊選單 **Install App** → Install → 選 **Only select repositories** → 只勾 `fifth_wheel_data` → Install。
+4. Cloudflare 後台 → Workers & Pages → `fw-live` → 設定 → **變數和秘密**，新增：
+   - `GH_CLIENT_ID`（類型選「純文字」）：第 2 步的 Client ID
+   - `GH_CLIENT_SECRET`（類型選「秘密」）：第 2 步的 client secret
+5. 把 `worker.js` 整份重新貼上 → 部署。
+6. 打開 `https://fw-live.cheryl-hsieh-1030.workers.dev/gh/cfg`，看到 `client_id` 有值就完成了。後台登入畫面會出現「🐙 用 GitHub 登入」。
+
+其他成員要用：先把他加成 `fifth_wheel_data` 的協作者，他第一次按「用 GitHub 登入」時在 GitHub 按 Authorize 就好。
+Worker 沒設定或連不上時，後台會自動改成「貼 token」登入，不會進不去。

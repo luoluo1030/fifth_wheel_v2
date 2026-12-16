@@ -1460,14 +1460,16 @@ ${draft}
    這支檔案只放進 GitHub 版後台（不是 mock 時接手），改用私人 repo luoluo1030/fifth_wheel_data：
    - 資料：data/<集合>.json（{文件id: 內容}），讀進記憶體後提供跟原本一樣的 doc()/collection() API
    - 存檔：同一輪的修改合成一個 commit（git trees API），別人先推了就自動重讀、重套、再推一次
-   - 登入：每個人貼自己的 fine-grained token（只開 fifth_wheel_data 的 Contents 讀寫），存在這台瀏覽器
+   - 登入：「用 GitHub 登入」（GitHub App，經 fw-live Worker 換憑證，8 小時過期自動續期）；
+     備用：貼自己的 fine-grained token（只開 fifth_wheel_data 的 Contents 讀寫）。都只存在這台瀏覽器
    - 時光機：改讀 Git 歷史，還原 = 把那筆文件改回上一個 commit 的內容
    - 圖片：assets/<id>，用 admin/gh-sw.js 帶 token 讀私人 repo，後台照樣用 ./_blob/<id> 顯示
    token 只會送到 api.github.com，不會寫進任何檔案或網址。 */
 (()=>{
   const FW=window.FW;if(!FW||FW.mock)return; // 這支只放在 GitHub 版；就算瀏覽器（例如 Claude App 內建瀏覽器）有 window.claude 也照樣接手
   const OWNER='luoluo1030',REPO='fifth_wheel_data',BR='main',API='https://api.github.com';
-  const TK='fw-gh-token',CK='fw-gh-cache-v1';
+  const TK='fw-gh-token',CK='fw-gh-cache-v1',AK='fw-gh-auth',SK='fw-gh-state';
+  const AUTH='https://fw-live.cheryl-hsieh-1030.workers.dev'; // fw-live Worker：/gh/cfg、/gh/cb、/gh/refresh
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const clone=v=>v==null?v:structuredClone(v);
   const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
@@ -1476,12 +1478,38 @@ ${draft}
   /* ---------- GitHub API ---------- */
   let TOKEN=ls.get(TK)||'';
   class GhErr extends Error{constructor(st,msg){super(msg);this.status=st}}
-  async function gh(path,{method='GET',body,raw,etag}={}){
+  /* 「用 GitHub 登入」的憑證：{t,exp,r,rexp}；有它就優先用它，快過期就先續期 */
+  let SESS=null;try{SESS=JSON.parse(ls.get(AK)||'null')}catch(e){SESS=null}
+  function takeHash(){ // GitHub 登入回來時，Worker 把憑證放在網址 # 後面（不會送到任何伺服器）
+    const h=location.hash;if(!/^#ghauth(_err)?=/.test(h))return '';
+    history.replaceState(null,'',location.pathname+location.search);
+    const want=sessionStorage.getItem(SK);sessionStorage.removeItem(SK);
+    if(h.startsWith('#ghauth_err='))return 'GitHub 登入失敗：'+decodeURIComponent(h.slice(12));
+    try{const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.slice(8).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+      if(!want||j.s!==want)return '登入檢查碼不對，為了安全已取消，請再按一次「用 GitHub 登入」。';
+      if(!/^gh[us]_\w+$/.test(j.t||''))return 'GitHub 給的登入憑證格式不對';
+      SESS={t:j.t,exp:+j.exp||0,r:j.r||'',rexp:+j.rexp||0};ls.set(AK,JSON.stringify(SESS));return ''}catch(e){return 'GitHub 登入回來的資料讀不懂，請再試一次'}}
+  const hashMsg=takeHash();
+  if(SESS?.t)TOKEN=SESS.t;
+  let refreshing=null;
+  async function refresh(){
+    if(!SESS?.r||(SESS.rexp&&SESS.rexp<Date.now()))throw new GhErr(401,'登入已過期');
+    return refreshing||(refreshing=(async()=>{
+      let r;try{r=await fetch(AUTH+'/gh/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({r:SESS.r}),cache:'no-store'})}catch(e){throw new GhErr(0,'連不上登入服務，請稍後再試')}
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok||!d.t){if(r.status===401||r.status===400)throw new GhErr(401,'登入已過期');throw new GhErr(r.status,d.error||'續期失敗')}
+      SESS={t:d.t,exp:+d.exp||0,r:d.r||SESS.r,rexp:+d.rexp||SESS.rexp};ls.set(AK,JSON.stringify(SESS));TOKEN=SESS.t;sw(TOKEN)})().finally(()=>{refreshing=null}))}
+  const fresh=async()=>{if(SESS?.t&&SESS.exp&&SESS.exp-5*60e3<Date.now())await refresh()};
+  async function gh(path,opt={},again){
+    try{await fresh()}catch(e){if(e.status===401){loginNeeded('登入已過期，請再按一次「用 GitHub 登入」');}throw e}
+    const{method='GET',body,raw,etag}=opt;
     const h={Authorization:'Bearer '+TOKEN,'X-GitHub-Api-Version':'2022-11-28',Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'};
     if(body)h['Content-Type']='application/json';if(etag)h['If-None-Match']=etag;
     let r;try{r=await fetch(API+path,{method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'})}catch(e){throw new GhErr(0,'連不上 GitHub，請檢查網路')}
     if(r.status===304)return{notModified:true};
-    if(r.status===401){loginNeeded('token 無效或過期了，請重新貼一次');throw new GhErr(401,'token 無效')}
+    if(r.status===401){
+      if(SESS?.r&&!again){try{await refresh();return gh(path,opt,true)}catch(e){}}
+      loginNeeded(SESS?'登入已過期，請再按一次「用 GitHub 登入」':'token 無效或過期了，請重新貼一次');throw new GhErr(401,'token 無效')}
     if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}throw new GhErr(r.status,m||('GitHub 回應 '+r.status))}
     const out=raw?await r.text():(r.status===204?null:await r.json());
     if(etag!==undefined)return{data:out,etag:r.headers.get('ETag')};return out}
@@ -1596,13 +1624,15 @@ ${draft}
   let ME=null,PERM=null,loginRes=null;
   const loginReady=new Promise(r=>loginRes=r);
   function setSync(t,bad){const s=document.getElementById('sync');if(s&&t){s.textContent=t;s.classList?.toggle('bad',!!bad)}}
-  function loginNeeded(msg){TOKEN='';ls.del(TK);showLogin(msg)}
+  function loginNeeded(msg){TOKEN='';SESS=null;ls.del(TK);ls.del(AK);showLogin(msg)}
   function showLogin(msg){
     let d=document.getElementById('ghLogin');
     if(!d){d=document.createElement('div');d.id='ghLogin';d.className='gh-login';document.body.append(d)}
     d.innerHTML=`<form class="card"><h2>🔑 登入伍輪後台</h2>
-      <p>後台的資料放在私人 repo <b>${OWNER}/${REPO}</b>。第一次使用請貼上你自己的 GitHub token，之後這台裝置就會記住。</p>
+      <p>後台的資料放在私人 repo <b>${OWNER}/${REPO}</b>，用你的 GitHub 帳號登入，這台裝置就會記住。</p>
       ${msg?`<p class="gh-err" role="alert">${esc(msg)}</p>`:''}
+      <p class="gh-oauth" hidden><button class="btn p" type="button" data-oauth>🐙 用 GitHub 登入</button></p>
+      <details class="gh-pat"><summary>改用 token 登入</summary>
       <label>GitHub token<input name="t" type="password" autocomplete="off" required placeholder="github_pat_…" spellcheck="false"></label>
       <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p">登入</button><a class="btn" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">建立 token ↗</a></p>
       <details><summary>怎麼建立 token？</summary><ol>
@@ -1610,36 +1640,43 @@ ${draft}
         <li>Resource owner 選 <b>${OWNER}</b>；Repository access 選「Only select repositories」，只勾 <b>${REPO}</b>。</li>
         <li>Permissions → Repository permissions → <b>Contents</b> 改成 <b>Read and write</b>（其他都不用開）。</li>
         <li>按 Generate token，把 github_pat_ 開頭的那串複製貼到上面。</li></ol>
-        <p class="note">token 只存在這台瀏覽器，只會送給 GitHub。換電腦要再貼一次；在公用電腦用完請按右上角「登出」。</p></details>
+        <p class="note">token 只存在這台瀏覽器，只會送給 GitHub。換電腦要再貼一次；在公用電腦用完請按右上角「登出」。</p></details></details>
       <p class="note">還沒有 GitHub 帳號？先到 <a href="https://github.com/signup" target="_blank" rel="noopener">github.com</a> 註冊，再請珞珞把你加成 ${REPO} 的協作者（Settings → Collaborators）。舊的 Claude 版後台已停用。</p></form>`;
-    d.hidden=false;const f=d.querySelector('form');f.t.focus();
+    d.hidden=false;const f=d.querySelector('form');
+    // 「用 GitHub 登入」：Worker 有設定才顯示；連不上 Worker 就自動展開貼 token
+    oauthCfg().then(id=>{const o=d.querySelector('.gh-oauth');if(!o)return;
+      if(id){o.hidden=false;const b=o.querySelector('button');b.focus();b.onclick=()=>{const st=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');sessionStorage.setItem(SK,st);
+        location.href='https://github.com/login/oauth/authorize?client_id='+encodeURIComponent(id)+'&state='+st}}
+      else{d.querySelector('.gh-pat').open=true;f.t.focus()}});
     f.addEventListener('submit',async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;b.textContent='確認中…';TOKEN=f.t.value.trim();
-      try{await whoami();ls.set(TK,TOKEN);d.hidden=true;d.innerHTML='';loginRes()}catch(x){TOKEN='';b.disabled=false;b.textContent='登入';showLogin(x.status===401?'這個 token 不對，請重新複製一次（github_pat_ 開頭）。':x.status===404?`這個 token 看不到 ${REPO}。請確認 Repository access 有勾它，而且你已經被加成協作者。`:x.status===403?'這個 token 權限不夠，Contents 要開 Read and write。':x.message)}})}
+      try{SESS=null;ls.del(AK);await whoami();ls.set(TK,TOKEN);d.hidden=true;d.innerHTML='';loginRes()}catch(x){TOKEN='';b.disabled=false;b.textContent='登入';showLogin(x.status===401?'這個 token 不對，請重新複製一次（github_pat_ 開頭）。':x.status===404?`這個 token 看不到 ${REPO}。請確認 Repository access 有勾它，而且你已經被加成協作者。`:x.status===403?'這個 token 權限不夠，Contents 要開 Read and write。':x.message)}})}
+  let cfgP=null;
+  const oauthCfg=()=>cfgP||(cfgP=Promise.race([fetch(AUTH+'/gh/cfg').then(r=>r.ok?r.json():{}).then(j=>/^[\w.]+$/.test(j.client_id||'')?j.client_id:'').catch(()=>''),new Promise(r=>setTimeout(()=>r(''),5000))]));
   async function whoami(){
     const u=await gh('/user');const r=await gh(R(''));
     if(!r.private){throw new GhErr(0,`${REPO} 現在是公開的！為了安全，請先到 GitHub 把它改成私人再登入。`)}
     ME={id:'gh_'+u.login,login:u.login,name:u.name||u.login,avatarUrl:u.avatar_url||`https://github.com/${u.login}.png`};
     PERM=r.permissions||{};if(!PERM.push)throw new GhErr(403,'這個 token 只能讀不能寫');
     FW.gh.me=ME;sw(TOKEN)}
-  FW.gh.logout=()=>{ls.del(TK);ls.del(CK);sw('');location.reload()};
+  FW.gh.logout=()=>{ls.del(TK);ls.del(AK);ls.del(CK);sw('');location.reload()};
 
   /* 圖片：把 token 交給 admin/gh-sw.js，讓 ./_blob/<id> 可以讀私人 repo 的 assets/<id> */
   function sw(t){if(!('serviceWorker' in navigator))return;navigator.serviceWorker.register('gh-sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{(r.active||navigator.serviceWorker.controller)?.postMessage({fwToken:t,owner:OWNER,repo:REPO,br:BR})}).catch(e=>console.warn('圖片功能沒有啟動',e))}
   navigator.serviceWorker?.addEventListener?.('message',e=>{if(e.data==='fw-need-token'&&TOKEN)sw(TOKEN)});
 
   // 開機失敗時把真正的原因寫在畫面上（不然只會看到「連不上後台資料庫」）
-  function bootFail(t){const g=document.getElementById('gate');if(g){g.hidden=false;g.textContent=t+'。請按重新整理再試一次；一直失敗的話，按下面的按鈕重新貼 token。';const b=Object.assign(document.createElement('button'),{type:'button',className:'btn',textContent:'重新貼 token'});b.style.marginLeft='8px';b.onclick=()=>FW.gh.logout();g.append(b)}else alert(t)}
+  function bootFail(t){const g=document.getElementById('gate');if(g){g.hidden=false;g.textContent=t+'。請按重新整理再試一次；一直失敗的話，按下面的按鈕重新登入。';const b=Object.assign(document.createElement('button'),{type:'button',className:'btn',textContent:'重新登入'});b.style.marginLeft='8px';b.onclick=()=>FW.gh.logout();g.append(b)}else alert(t)}
   async function ready(){
     if(ready.p)return ready.p;
     return ready.p=(async()=>{
       // 等使用者貼 token、讀資料的這段時間，不要讓後台主程式的 12 秒逾時提示跳出來（FW.gh.waiting）
       FW.gh.waiting=true;
-      if(TOKEN){try{await whoami();loginRes()}catch(e){if(e.status!==401)showLogin(e.message)}}else showLogin();
+      if(TOKEN&&!hashMsg){try{await whoami();loginRes()}catch(e){if(e.status!==401)showLogin(SESS&&e.status===404?`你的 GitHub 帳號看不到 ${REPO}。請確認你已經被加成協作者，而且「伍輪後台登入」這個 GitHub App 有安裝在 ${REPO}。`:e.message)}}else showLogin(hashMsg);
       await loginReady;
       setSync('讀取資料中…');
       try{await pull(true)}catch(e){FW.gh.waiting=false;bootFail('讀取 GitHub 上的資料失敗：'+e.message);throw e}
       FW.gh.waiting=false;setSync('已同步 GitHub ✓');
-      const me=document.getElementById('me');if(me&&!document.getElementById('ghOut')){const b=Object.assign(document.createElement('button'),{id:'ghOut',type:'button',className:'btn gh-out',textContent:'登出'});b.title='清掉這台裝置記住的 token';b.onclick=()=>{if(confirm('要登出並清掉這台裝置記住的 token 嗎？'))FW.gh.logout()};me.after(b)}
+      const me=document.getElementById('me');if(me&&!document.getElementById('ghOut')){const b=Object.assign(document.createElement('button'),{id:'ghOut',type:'button',className:'btn gh-out',textContent:'登出'});b.title='清掉這台裝置記住的登入';b.onclick=()=>{if(confirm('要登出並清掉這台裝置記住的登入嗎？'))FW.gh.logout()};me.after(b)}
       return true})()}
 
   /* ---------- 使用者 ---------- */
