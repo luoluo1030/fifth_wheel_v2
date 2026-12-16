@@ -78,6 +78,7 @@ rep('<style id="fw-p4">', """<style id="fw-nav1">
 .nav .adm2:hover{background:color-mix(in srgb,var(--banI) 10%,transparent)}
 @media (min-width:761px){.nav nav a.adm{display:none}}
 @media (min-width:1181px){
+  .nav nav .dd>.sub{min-width:max-content}.nav nav .dd>.sub a{white-space:nowrap}
   .nav>.wrap{max-width:none;flex-wrap:nowrap;padding:12px 32px;gap:20px}
   .nav nav{flex:1;justify-content:center;flex-wrap:nowrap;width:auto;margin:0;gap:6px}
   .nav nav>a,.nav nav .dd{border-radius:10px}
