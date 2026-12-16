@@ -1,0 +1,237 @@
+/* fw-gh：後台搬到 GitHub 之後的資料層（D2）
+   後台原本呼叫 FW.use('db'|'user'|'assets'|'downloads'|...)，在 Claude 裡由平台提供。
+   這支檔案在「不是 Claude、也不是 mock」的時候接手，改用私人 repo luoluo1030/fifth_wheel_data：
+   - 資料：data/<集合>.json（{文件id: 內容}），讀進記憶體後提供跟原本一樣的 doc()/collection() API
+   - 存檔：同一輪的修改合成一個 commit（git trees API），別人先推了就自動重讀、重套、再推一次
+   - 登入：每個人貼自己的 fine-grained token（只開 fifth_wheel_data 的 Contents 讀寫），存在這台瀏覽器
+   - 時光機：改讀 Git 歷史，還原 = 把那筆文件改回上一個 commit 的內容
+   - 圖片：assets/<id>，用 admin/gh-sw.js 帶 token 讀私人 repo，後台照樣用 ./_blob/<id> 顯示
+   token 只會送到 api.github.com，不會寫進任何檔案或網址。 */
+(()=>{
+  const FW=window.FW;if(!FW||FW.mock||window.claude)return;
+  const OWNER='luoluo1030',REPO='fifth_wheel_data',BR='main',API='https://api.github.com';
+  const TK='fw-gh-token',CK='fw-gh-cache-v1';
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const clone=v=>v==null?v:structuredClone(v);
+  const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+  FW.gh={owner:OWNER,repo:REPO};FW.blobBase='./_blob/';
+
+  /* ---------- GitHub API ---------- */
+  let TOKEN=ls.get(TK)||'';
+  class GhErr extends Error{constructor(st,msg){super(msg);this.status=st}}
+  async function gh(path,{method='GET',body,raw,etag}={}){
+    const h={Authorization:'Bearer '+TOKEN,'X-GitHub-Api-Version':'2022-11-28',Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'};
+    if(body)h['Content-Type']='application/json';if(etag)h['If-None-Match']=etag;
+    let r;try{r=await fetch(API+path,{method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'})}catch(e){throw new GhErr(0,'連不上 GitHub，請檢查網路')}
+    if(r.status===304)return{notModified:true};
+    if(r.status===401){loginNeeded('token 無效或過期了，請重新貼一次');throw new GhErr(401,'token 無效')}
+    if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}throw new GhErr(r.status,m||('GitHub 回應 '+r.status))}
+    const out=raw?await r.text():(r.status===204?null:await r.json());
+    if(etag!==undefined)return{data:out,etag:r.headers.get('ETag')};return out}
+  const R=p=>`/repos/${OWNER}/${REPO}${p}`;
+
+  /* ---------- 和 Python 一樣的 JSON 排版（sort_keys、indent=1），diff 才乾淨 ---------- */
+  const num=n=>Number.isInteger(n)||!isFinite(n)?String(n):String(n);
+  function dump(v,ind=''){
+    if(v===null||v===undefined)return'null';
+    if(typeof v==='number')return isFinite(v)?num(v):'null';
+    if(typeof v==='boolean')return String(v);
+    if(typeof v==='string')return JSON.stringify(v);
+    const n=ind+' ';
+    if(Array.isArray(v))return v.length?'[\n'+v.map(x=>n+dump(x,n)).join(',\n')+'\n'+ind+']':'[]';
+    const ks=Object.keys(v).filter(k=>v[k]!==undefined).sort();
+    return ks.length?'{\n'+ks.map(k=>n+JSON.stringify(k)+': '+dump(v[k],n)).join(',\n')+'\n'+ind+'}':'{}'}
+  FW.gh.dump=dump;
+
+  /* ---------- 記憶體資料庫（API 跟 mock 一樣） ---------- */
+  const store=new Map();const subs=new Set();let HEAD=null,TREE={},EXTRA_FILES={};
+  const split=p=>{const i=p.indexOf('/');return[p.slice(0,i),p.slice(i+1)]};
+  const notify=()=>queueMicrotask(()=>subs.forEach(f=>{try{f()}catch(e){console.warn(e)}}));
+  const docSnap=path=>{const d=store.get(path);return{id:path.split('/').pop(),exists:d!==undefined,data:()=>clone(d)}};
+  const colDocs=col=>[...store.keys()].filter(k=>k.startsWith(col+'/')&&!k.slice(col.length+1).includes('/')).map(docSnap);
+  function loadCol(col,obj){for(const k of [...store.keys()])if(k.startsWith(col+'/'))store.delete(k);for(const[id,d]of Object.entries(obj||{}))store.set(col+'/'+id,d)}
+  const colObj=col=>{let o={};for(const[k,v]of store)if(k.startsWith(col+'/'))o[k.slice(col.length+1)]=v;
+    if(col==='log'){const L=Object.entries(o).sort((a,b)=>(b[1].at||0)-(a[1].at||0));if(L.length>500){L.slice(500).forEach(([k])=>store.delete('log/'+k));o=Object.fromEntries(L.slice(0,500))}}return o};
+  const gitSha=async txt=>{const b=new TextEncoder().encode(txt);const h=new TextEncoder().encode('blob '+b.length+'\0');const all=new Uint8Array(h.length+b.length);all.set(h);all.set(b,h.length);
+    return[...new Uint8Array(await crypto.subtle.digest('SHA-1',all))].map(x=>x.toString(16).padStart(2,'0')).join('')};
+
+  /* 讀取：最新 commit → 檔案清單（含每個檔案的 sha）→ 只下載有變的檔案（快取在 localStorage） */
+  let cache={};try{cache=JSON.parse(ls.get(CK)||'{}')}catch(e){cache={}}
+  async function pull(force){
+    const c=await gh(R('/commits/'+BR),{etag:force?'':pull.etag||''});
+    if(c.notModified)return false;pull.etag=c.etag;const head=c.data.sha;if(head===HEAD&&!force)return false;
+    const t=await gh(R('/git/trees/'+c.data.commit.tree.sha+'?recursive=1'));
+    const files={};(t.tree||[]).forEach(x=>{if(x.type==='blob'&&/^data\/[\w-]+\.json$/.test(x.path))files[x.path.slice(5,-5)]=x.sha});
+    const changed=Object.entries(files).filter(([col,sha])=>TREE[col]!==sha);
+    await Promise.all(changed.map(async([col,sha])=>{let txt=cache[sha];if(!txt){txt=await gh(R('/git/blobs/'+sha),{raw:true});cache[sha]=txt}loadCol(col,JSON.parse(txt))}));
+    for(const col of Object.keys(TREE))if(!files[col])loadCol(col,{});
+    TREE=files;HEAD=head;
+    const keep={};Object.values(files).forEach(s=>{if(cache[s])keep[s]=cache[s]});cache=keep;ls.set(CK,JSON.stringify(cache));
+    pending.forEach(op=>applyOp(op));
+    if(changed.length)notify();return true}
+
+  /* 寫入：先改記憶體，稍等一下把同一輪的修改合成一個 commit */
+  let pending=[],waiters=[],timer=null,busy=null;
+  const applyOp=op=>{if(op.del)store.delete(op.path);else store.set(op.path,clone(op.data))};
+  function queue(op){pending.push(op);applyOp(op);notify();
+    // 操作紀錄（log/）不單獨 commit，跟著下一次存檔一起送；最晚 60 秒或關分頁前送出
+    if(op.path.startsWith('log/')){if(!timer)timer=setTimeout(flush,60000);return Promise.resolve()}
+    return new Promise((res,rej)=>{waiters.push({res,rej});clearTimeout(timer);timer=setTimeout(flush,500)})}
+  addEventListener('pagehide',()=>{if(pending.length)flush()});
+  const label={set:'修改',del:'刪除'};
+  async function flush(){
+    clearTimeout(timer);timer=null;
+    if(busy){await busy.catch(()=>{});}
+    if(!pending.length)return;
+    const ops=pending,ws=waiters;pending=[];waiters=[];
+    busy=(async()=>{
+      for(let tryN=0;tryN<4;tryN++){
+        try{
+          const ref=await gh(R('/git/ref/heads/'+BR));const base=ref.object.sha;
+          if(base!==HEAD){pending=ops.concat(pending);await pull(true);pending=pending.slice(ops.length)}
+          const cols=[...new Set(ops.map(o=>split(o.path)[0]))];const files=Object.fromEntries(cols.map(col=>[col,dump(colObj(col))+'\n']));
+          const baseC=await gh(R('/git/commits/'+base));
+          const tree=await gh(R('/git/trees'),{method:'POST',body:{base_tree:baseC.tree.sha,tree:Object.entries(files).map(([col,content])=>({path:`data/${col}.json`,mode:'100644',type:'blob',content}))}});
+          const main=ops.filter(o=>!o.path.startsWith('log/'));
+          const title=main.length?`後台：${label[main[0].del?'del':'set']} ${main[0].path}${main.length>1?` 等 ${main.length} 筆`:''}`:'後台：操作紀錄';
+          const msg=title+'\n\n'+ops.map(o=>`fw:${o.del?'del':'set'} ${o.path}${o.act?' '+o.act:''}`).join('\n');
+          const cm=await gh(R('/git/commits'),{method:'POST',body:{message:msg,tree:tree.sha,parents:[base]}});
+          await gh(R('/git/refs/heads/'+BR),{method:'PATCH',body:{sha:cm.sha,force:false}});
+          HEAD=cm.sha;pull.etag='';
+          // 自己算出檔案的 git sha，下次讀取不用重抓
+          for(const[col,txt]of Object.entries(files)){const h=await gitSha(txt);TREE[col]=h;cache[h]=txt}ls.set(CK,JSON.stringify(cache));
+          setSync('已存檔 ✓');ws.forEach(w=>w.res());return
+        }catch(e){
+          if(e.status===422||e.status===409){await new Promise(r=>setTimeout(r,400*(tryN+1)));continue} // 別人剛好也推了：重讀後再試
+          pending=ops.concat(pending);ws.forEach(w=>w.rej(e));setSync('存檔失敗：'+e.message,true);await pull(true).catch(()=>{});pending=pending.slice(ops.length);notify();return}
+      }
+      const e=new GhErr(409,'同時有其他人在存檔，請再按一次');ws.forEach(w=>w.rej(e));await pull(true).catch(()=>{});notify()})();
+    try{await busy}finally{busy=null}}
+
+  const query=(col,ops=[])=>{
+    const run=()=>{let docs=colDocs(col);
+      for(const o of ops){
+        if(o[0]==='where'){const[,f,op,v]=o;docs=docs.filter(d=>{const x=d.data()?.[f];return op==='<'?x<v:op==='<='?x<=v:op==='>'?x>v:op==='>='?x>=v:op==='=='?x===v:op==='!='?x!==v:op==='in'?v.includes(x):op==='array-contains'?Array.isArray(x)&&x.includes(v):true})}
+        if(o[0]==='orderBy'){const[,f,dir]=o;docs.sort((a,b)=>{const x=a.data()?.[f],y=b.data()?.[f];return(x>y?1:x<y?-1:0)*(dir==='desc'?-1:1)})}
+        if(o[0]==='limit')docs=docs.slice(0,o[1]);
+        if(o[0]==='limitToLast')docs=docs.slice(-o[1])}
+      return{docs,size:docs.length,empty:!docs.length,forEach:f=>docs.forEach(f)}};
+    const q={get:async()=>run(),
+      onSnapshot:(cb,err)=>{const f=()=>cb(run());subs.add(f);queueMicrotask(f);return()=>subs.delete(f)},
+      doc:id=>doc(col+'/'+(id??Math.random().toString(36).slice(2,12))),
+      add:async d=>{const r=doc(col+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7));await r.set(d);return r}};
+    for(const k of['where','orderBy','limit','limitToLast','startAt','startAfter','endAt','endBefore'])q[k]=(...a)=>query(col,[...ops,[k,...a]]);
+    return q};
+  const okPath=p=>/^[\w-]+\/[^/]+$/.test(p);
+  const doc=path=>({id:path.split('/').pop(),path,
+    get:async()=>docSnap(path),
+    onSnapshot:(cb)=>{const f=()=>cb(docSnap(path));subs.add(f);queueMicrotask(f);return()=>subs.delete(f)},
+    set:async(d,o)=>{if(!okPath(path))throw new Error('路徑格式不對：'+path);return queue({path,data:o?.merge?{...(store.get(path)||{}),...clone(d)}:clone(d)})},
+    update:async d=>{if(!store.has(path))throw new Error('文件不存在 '+path);return queue({path,data:{...store.get(path),...clone(d)}})},
+    delete:async()=>{if(!store.has(path))return;return queue({path,del:true})}});
+  const DB={doc,collection:col=>query(col),_store:store,pull,flush};
+
+  /* 每 45 秒看一下有沒有別人改過（GitHub 回 304 不算用量），切回分頁時也檢查 */
+  const poll=()=>{if(document.visibilityState==='visible'&&!pending.length&&!busy)pull().catch(e=>console.warn('同步失敗',e))};
+  setInterval(poll,45000);document.addEventListener('visibilitychange',poll);
+
+  /* ---------- 登入（貼 token） ---------- */
+  let ME=null,PERM=null,loginRes=null;
+  const loginReady=new Promise(r=>loginRes=r);
+  function setSync(t,bad){const s=document.getElementById('sync');if(s&&t){s.textContent=t;s.classList?.toggle('bad',!!bad)}}
+  function loginNeeded(msg){TOKEN='';ls.del(TK);showLogin(msg)}
+  function showLogin(msg){
+    let d=document.getElementById('ghLogin');
+    if(!d){d=document.createElement('div');d.id='ghLogin';d.className='gh-login';document.body.append(d)}
+    d.innerHTML=`<form class="card"><h2>🔑 登入伍輪後台</h2>
+      <p>後台的資料放在私人 repo <b>${OWNER}/${REPO}</b>。第一次使用請貼上你自己的 GitHub token，之後這台裝置就會記住。</p>
+      ${msg?`<p class="gh-err" role="alert">${esc(msg)}</p>`:''}
+      <label>GitHub token<input name="t" type="password" autocomplete="off" required placeholder="github_pat_…" spellcheck="false"></label>
+      <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p">登入</button><a class="btn" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">建立 token ↗</a></p>
+      <details><summary>怎麼建立 token？</summary><ol>
+        <li>按「建立 token」，名稱填「伍輪後台」，Expiration 選 1 年（到期再重建一次）。</li>
+        <li>Resource owner 選 <b>${OWNER}</b>；Repository access 選「Only select repositories」，只勾 <b>${REPO}</b>。</li>
+        <li>Permissions → Repository permissions → <b>Contents</b> 改成 <b>Read and write</b>（其他都不用開）。</li>
+        <li>按 Generate token，把 github_pat_ 開頭的那串複製貼到上面。</li></ol>
+        <p class="note">token 只存在這台瀏覽器，只會送給 GitHub。換電腦要再貼一次；在公用電腦用完請按右上角「登出」。</p></details>
+      <p class="note">還沒有 GitHub 帳號？先用 <a href="https://claude.ai/artifact/U2LDNKbCuNGkammfNkLyM1" target="_blank" rel="noopener">Claude 版後台</a>。</p></form>`;
+    d.hidden=false;const f=d.querySelector('form');f.t.focus();
+    f.addEventListener('submit',async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;b.textContent='確認中…';TOKEN=f.t.value.trim();
+      try{await whoami();ls.set(TK,TOKEN);d.hidden=true;d.innerHTML='';loginRes()}catch(x){TOKEN='';b.disabled=false;b.textContent='登入';showLogin(x.status===401?'這個 token 不對，請重新複製一次（github_pat_ 開頭）。':x.status===404?`這個 token 看不到 ${REPO}。請確認 Repository access 有勾它，而且你已經被加成協作者。`:x.status===403?'這個 token 權限不夠，Contents 要開 Read and write。':x.message)}})}
+  async function whoami(){
+    const u=await gh('/user');const r=await gh(R(''));
+    if(!r.private){throw new GhErr(0,`${REPO} 現在是公開的！為了安全，請先到 GitHub 把它改成私人再登入。`)}
+    ME={id:'gh_'+u.login,login:u.login,name:u.name||u.login,avatarUrl:u.avatar_url||`https://github.com/${u.login}.png`};
+    PERM=r.permissions||{};if(!PERM.push)throw new GhErr(403,'這個 token 只能讀不能寫');
+    FW.gh.me=ME;sw(TOKEN)}
+  FW.gh.logout=()=>{ls.del(TK);ls.del(CK);sw('');location.reload()};
+
+  /* 圖片：把 token 交給 admin/gh-sw.js，讓 ./_blob/<id> 可以讀私人 repo 的 assets/<id> */
+  function sw(t){if(!('serviceWorker' in navigator))return;navigator.serviceWorker.register('gh-sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{(r.active||navigator.serviceWorker.controller)?.postMessage({fwToken:t,owner:OWNER,repo:REPO,br:BR})}).catch(e=>console.warn('圖片功能沒有啟動',e))}
+  navigator.serviceWorker?.addEventListener?.('message',e=>{if(e.data==='fw-need-token'&&TOKEN)sw(TOKEN)});
+
+  async function ready(){
+    if(ready.p)return ready.p;
+    return ready.p=(async()=>{
+      if(TOKEN){try{await whoami();loginRes()}catch(e){if(e.status!==401)showLogin(e.message)}}else showLogin();
+      await loginReady;try{clearTimeout(timer)}catch(e){} // 後台主程式的 12 秒逾時提示
+      setSync('讀取資料中…');await pull(true);setSync('已同步 GitHub ✓');
+      const me=document.getElementById('me');if(me&&!document.getElementById('ghOut')){const b=Object.assign(document.createElement('button'),{id:'ghOut',type:'button',className:'btn gh-out',textContent:'登出'});b.title='清掉這台裝置記住的 token';b.onclick=()=>{if(confirm('要登出並清掉這台裝置記住的 token 嗎？'))FW.gh.logout()};me.after(b)}
+      return true})()}
+
+  /* ---------- 使用者 ---------- */
+  const userNS={
+    me:async()=>({...ME}),
+    isOwner:async()=>ME?.login===OWNER,
+    canEdit:async()=>!!PERM?.push,
+    profiles:async ids=>{const P=colObj('people');const M=(store.get('cfg/members')?.list)||[];
+      return Object.fromEntries(ids.map(id=>{if(String(id).startsWith('gh_')){const l=id.slice(3);return[id,{id,name:id===ME?.id?ME.name:l,avatarUrl:`https://github.com/${encodeURIComponent(l)}.png?size=64`}]}
+        const k=P[id]?.k;const m=M.find(x=>x.k===k);return[id,{id,name:m?m.name:'舊帳號',avatarUrl:''}]}))}};
+
+  /* ---------- 圖片上傳：放到 assets/<id> ---------- */
+  const b64=async blob=>{const u8=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+  const assetsNS={upload:async file=>{if(file.size>4e6)throw new Error('照片太大（上限 4MB）');
+    const id='gh'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    await gh(R('/contents/assets/'+id),{method:'PUT',body:{message:'後台：上傳照片 '+id,content:await b64(file),branch:BR}});
+    HEAD=null;pull.etag='';return{id,url:FW.blobBase+id}}};
+
+  /* ---------- 下載：直接用瀏覽器下載 ---------- */
+  const downloadsNS={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:'application/octet-stream'});const u=URL.createObjectURL(b);const a=Object.assign(document.createElement('a'),{href:u,download:filename||'download'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
+
+  /* ---------- AI：這裡沒有內建 Claude，改成「複製提示詞 → 貼回結果」（D4 會換成專用小頁面） ---------- */
+  FW.ghAi=prompt=>new Promise(res=>{
+    const d=document.createElement('dialog');d.className='gh-ai';
+    d.innerHTML=`<form method="dialog" class="card"><h3>✨ AI 潤飾</h3><ol><li><button class="btn p" type="button" data-cp>複製提示詞</button>，貼到 <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a> 送出。</li><li>把 Claude 回的整段 JSON 貼到下面。</li></ol>
+      <textarea rows="6" placeholder='{"t":"…","s":"…","tags":["…"]}'></textarea><p class="gh-err" hidden></p>
+      <p style="display:flex;gap:8px"><button class="btn p" value="ok">用這個結果</button><button class="btn" value="no">取消</button></p></form>`;
+    document.body.append(d);d.showModal();
+    d.querySelector('[data-cp]').onclick=async e=>{try{await navigator.clipboard.writeText(prompt);e.target.textContent='✅ 已複製'}catch(x){prompt&&window.prompt('請手動複製',prompt)}};
+    d.addEventListener('close',()=>{const v=d.returnValue;const t=d.querySelector('textarea').value;d.remove();if(v!=='ok')return res(null);
+      try{const m=t.match(/\{[\s\S]*\}/);res(JSON.parse(m?m[0]:t))}catch(e){(window.toast||alert)('貼上的內容不是 JSON，請把 Claude 回覆的 {…} 整段貼上');res(null)}})});
+
+  /* ---------- 時光機：讀 Git 歷史 ---------- */
+  const SKIP=/^(log|join|keylog|mailState|people)\//;
+  const tm={
+    snap:async()=>{}, // 每次存檔本來就是一個 commit，不用另外存
+    async all(){const L=await gh(R(`/commits?sha=${BR}&path=data&per_page=60`));const out=[];
+      for(const c of L){const by=c.author?.login?'gh_'+c.author.login:'';const at=Date.parse(c.commit.author.date);
+        for(const line of String(c.commit.message).split('\n')){const m=line.match(/^fw:(set|del) (\S+)(?: (.+))?$/);if(!m||SKIP.test(m[2]))continue;
+          const d=store.get(m[2])||{};out.push({id:c.sha+'|'+m[2],sha:c.sha,parent:c.parents?.[0]?.sha,path:m[2],at,by,act:m[3]||(m[1]==='del'?'刪除':'修改'),t:String(d.title||d.t||d.n||d.name||d.w||'').slice(0,60)})}}
+      return out},
+    prune:async()=>{},
+    async restore(id){const[sha,path]=id.split('|');const c=await gh(R('/commits/'+sha));const p=c.parents?.[0]?.sha;if(!p)return false;
+      const[col,key]=split(path);let old;try{old=JSON.parse(await gh(R(`/contents/data/${col}.json?ref=${p}`),{raw:true}))[key]}catch(e){if(e.status===404)old=undefined;else throw e}
+      const ref=doc(path);if(old===undefined)await queue({path,del:true,act:'還原（刪除）'});else await queue({path,data:old,act:'還原'});return true}};
+  FW.tm=tm;
+
+  /* ---------- 接手 FW.use ---------- */
+  const orig=FW.use;
+  FW.use=async name=>{
+    if(name==='db'){await ready();return DB}
+    if(name==='user'){await ready();return userNS}
+    if(name==='assets'){await ready();return assetsNS}
+    if(name==='downloads')return downloadsNS;
+    return null}; // sample / mcp 在 GitHub 版沒有
+  FW.gdb=()=>DB;
+  FW.badge?.('🐙 GitHub 版後台：資料存在私人 repo '+REPO);
+})();

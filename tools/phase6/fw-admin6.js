@@ -20,12 +20,12 @@
   const wn=k=>{try{return A().wn?.(k)||k}catch(e){return k}};
   const fmt=t=>new Date(t).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
   const PN={reviews:'遊戲評論',songs:'歌回',vinyl:'黑膠',deals:'合作案件',keys:'序號',hl:'精華',ann:'公告',cases:'合作實績',wish:'許願池',req:'點歌',pets:'動物夥伴',petdiary:'動物日記',petph:'動物相片',progress:'遊戲進度',cfg:'設定',sch:'週表',days:'生日與紀念日',vinpriv:'黑膠帳本'};
-  const drawTM=async()=>{const box=$('fw6Tm');if(!box)return;box.innerHTML='<p class="note">讀取中…</p>';let L;try{L=await tm.all()}catch(e){box.innerHTML='<p class="note">讀不到時光機紀錄（只有管理員看得到）。</p>';return}
-    tm.prune(L).catch(()=>{});const by={};L.forEach(x=>(by[x.path]=by[x.path]||[]).push(x));const recent=L.slice(0,10);
+  const drawTM=async()=>{const box=$('fw6Tm');if(!box)return;box.innerHTML='<p class="note">讀取中…</p>';let L;try{L=await FW.tm.all()}catch(e){box.innerHTML='<p class="note">讀不到時光機紀錄（只有管理員看得到）。</p>';return}
+    FW.tm.prune(L).catch(()=>{});const by={};L.forEach(x=>(by[x.path]=by[x.path]||[]).push(x));const recent=L.slice(0,10);
     box.innerHTML=recent.length?`<ol class="fw6tm">${recent.map(x=>{const vs=by[x.path].slice(0,10);return `<li><div><b>${esc(PN[x.path.split('/')[0]]||x.path.split('/')[0])}${x.t?'・'+esc(x.t):''}</b><span class="note" style="margin:0">${esc(wn(x.by))} ${esc(x.act||'修改')}・${fmt(x.at)}</span></div>
       <details><summary>這筆的 ${vs.length} 個舊版本</summary>${vs.map(v=>`<div class="fw6tv"><span>${fmt(v.at)} ${esc(wn(v.by))}${esc(v.act||'修改')}之前的內容${v.t&&v.t!==x.t?'（'+esc(v.t)+'）':''}</span><button class="btn" type="button" data-tmr="${esc(v.id)}">↩ 還原成這版</button></div>`).join('')}</details></li>`}).join('')}</ol>`:'<p class="note">還沒有變更紀錄。之後每次存檔或刪除，舊內容都會自動留在這裡。</p>'};
   document.addEventListener('click',async e=>{const b=e.target.closest('[data-tmr]');if(!b)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='再按一次確定還原';setTimeout(()=>{b.dataset.sure='';b.textContent='↩ 還原成這版'},4000);return}
-    b.disabled=true;try{T(await tm.restore(b.dataset.tmr)?'已還原，目前的內容也先存成一個版本了':'找不到這個版本')}catch(x){T('還原失敗：你可能沒有權限')}drawTM()});
+    b.disabled=true;try{T(await FW.tm.restore(b.dataset.tmr)?'已還原，目前的內容也先存成一個版本了':'找不到這個版本')}catch(x){T('還原失敗：你可能沒有權限')}drawTM()});
 
   /* ---------- Steam 代碼 ---------- */
   const decode=c=>{try{const s=String(c||'').trim();if(!s.startsWith('FWS1.'))return null;const o=JSON.parse(decodeURIComponent(escape(atob(s.slice(5)))));return o&&/^\d{1,10}$/.test(String(o.id))&&o.n?o:null}catch(e){return null}};
