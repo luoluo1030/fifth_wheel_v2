@@ -45,8 +45,10 @@
     const one=num(src?.rating);
     if(one!=null)return{luoluo:one,noreen:one,luoluo_comment:'',noreen_comment:''};
     const out={luoluo:null,noreen:null,luoluo_comment:'',noreen_comment:''};const duo={};
-    for(const r of arr(reviews)){const s=num(r?.r);const k=who2key(r?.who);if(s==null||!k)continue;
-      const v=round1(s*2),c=str(r?.s);
+    for(const r of arr(reviews)){const k=who2key(r?.who);if(!k)continue;
+      // 有伍輪鑑定的「推薦購買」（0–10）就用它，否則用推薦度 r（1–5）×2
+      const buy=num(r?.sc?.buy),s=num(r?.r);if(buy==null&&s==null)continue;
+      const v=buy??round1(s*2),c=str(r?.s);
       if(k==='duo'){duo.v??=v;duo.c??=c}else{out[k]=v;out[k+'_comment']=c}}
     // 「伍輪全員」的評論：哪位成員沒有個人評分，就同時填進去
     if(duo.v!=null)for(const k of ['luoluo','noreen'])if(out[k]==null){out[k]=duo.v;out[k+'_comment']=duo.c}
@@ -160,7 +162,7 @@
       {id:1966720,r:3,f:1,s:'被大眼怪追的時候真的會心臟病發。',t:'',who:'諾琳',d:today}],
     progress:[{id:1966720,st:'遊玩中',pc:45,who:'伍輪全員',where:'第三顆衛星',d:today}],
     songs:[
-      {id:'song_mock_yuusha',t:'勇者',a:'YOASOBI',l:'日文',who:'伍輪全員',g:['動畫歌'],p:[{d:today,u:'https://www.youtube.com/watch?v=mock&t=4350s'}]},
+      {id:'song_mock_yuusha',t:'勇者',romaji:'Yuusha',a:'YOASOBI',l:'日文',who:'伍輪全員',g:['動畫歌'],p:[{d:today,u:'https://www.youtube.com/watch?v=mock&t=4350s'}]},
       {id:'song_mock_xiaoxingyun',t:'小幸運',a:'田馥甄',l:'中文',who:'諾琳',g:['華語'],p:[{d:today}]}],
     vinyl:[{id:'vin_mock_01',t:'模擬專輯（mock）',a:'FIFTH WHEEL',f:'vinyl/018ee5d8268bc8c711d6b923ede39357.jpg',b:'vinyl/03c46e2a0b663b7714c5545ec3428821.jpg',y:'2026',fmt:'限定雙色彩膠 180g',gn:'動畫原聲帶 / 管弦樂',intro:'這是 ?mock=true 的測試黑膠。',d:[{a:'vinyl/05b9bf86f128047cec2b3a9c179cdce5.jpg',b:'',c:'#2a9d8f'}]}],
     wishes:[
@@ -179,5 +181,14 @@
 
   const badge=text=>{if(!mock)return;const go=()=>{if(document.getElementById('fw-mock'))return;const b=document.createElement('div');b.id='fw-mock';b.className='fw-mock';b.setAttribute('role','status');b.textContent=text;document.body.append(b)};document.body?go():addEventListener('DOMContentLoaded',go)};
 
-  window.FW={mock,norm,ratings,from,who2key,ts,MOCK,injectMock,badge};
+  /* ---- Phase 2：VOD 時間軸（01:12:30 歌名 → 秒數＋帶時間的連結） ---- */
+  function parseTs(line){const m=/^\s*\[?((\d{1,2}):)?(\d{1,2}):(\d{2})\]?\s*[-–—|：:]?\s*(.*)$/.exec(str(line));
+    if(!m)return{sec:null,rest:str(line)};return{sec:(+(m[2]||0))*3600+(+m[3])*60+(+m[4]),rest:m[5].trim()}}
+  function vodAt(u,sec){try{const x=new URL(u);
+      if(/(^|\.)twitch\.tv$/.test(x.hostname)){const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s2=sec%60;x.searchParams.set('t',`${h}h${m}m${s2}s`)}
+      else if(/youtu\.?be/.test(x.hostname)){x.searchParams.set('t',sec+'s')}
+      else return u;
+      return x.toString()}catch(e){return u}}
+
+  window.FW={mock,norm,ratings,from,who2key,ts,MOCK,injectMock,badge,parseTs,vodAt};
 })();

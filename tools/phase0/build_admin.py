@@ -60,6 +60,27 @@ s=s.replace(old,old+"""
 .fw-pins-t{font-weight:900;color:var(--soft)}
 .fw-crop canvas{display:block;max-width:100%;height:auto;margin:0 auto 10px;border:2px solid var(--line);border-radius:8px;cursor:move}
 .fw-crop label{margin-bottom:10px}""")
+
+# ===== Phase 2 =====
+def rep(old,new):
+    global s
+    assert s.count(old)==1,(s.count(old),old[:80]);s=s.replace(old,new)
+# 2.1 評論：複製成 Steam 鑑賞家／巴哈 BBCode
+rep('<button class="btn" type="button" data-pv="rv">👀 預覽前台</button>','<button class="btn" type="button" data-pv="rv">👀 預覽前台</button><button class="btn" type="button" data-fwfmt="steam">📋 Steam 鑑賞家</button><button class="btn" type="button" data-fwfmt="baha">📋 巴哈 BBCode</button>')
+# 2.3 歌回：羅馬拼音欄位
+rep('<label>原唱<input name="a" maxlength="80" value="${esc(r.a||\'\')}" placeholder="例如：YOASOBI"></label>','<label>原唱<input name="a" maxlength="80" value="${esc(r.a||\'\')}" placeholder="例如：YOASOBI"></label>\n      <label>羅馬拼音（搜尋用，選填）<input name="romaji" maxlength="120" value="${esc(r.romaji||\'\')}" placeholder="例如：Yuusha"></label>')
+rep("perf,note:v.note.trim(),pub:!!v.pub}","perf,note:v.note.trim(),romaji:String(v.romaji||'').trim().slice(0,120),pub:!!v.pub}")
+# 2.3 一次貼上很多首：支援 VOD 時間軸「01:12:30 歌名」，自動產生 ?t=秒數 連結
+rep('一行一首，格式「歌名 - 原唱」（原唱可以不填）','一行一首，格式「歌名 - 原唱」（原唱可以不填）。也可以直接貼 VOD 時間軸「01:12:30 歌名」，會自動產生跳到那一秒的連結')
+rep("for(const ln of lines){const m=ln.split(","for(const ln0 of lines){const ts=FW.parseTs(ln0),ln=ts.rest,lu=ts.sec!=null&&u?FW.vodAt(u,ts.sec):u;const m=ln.split(")
+rep("const ex=sgFind(t);const p=d?[{...(u?{u}:{}),d}]:[];","const ex=sgFind(t);const p=d?[{...(lu?{u:lu}:{}),d}]:[];")
+# 2.2 黑膠：私人帳本（只有管理員看得到）
+rep('<div id="vinEdit"></div><div class="pphg" id="vinList"></div>','<div id="vinEdit"></div><div class="pphg" id="vinList"></div>\n    <details class="card" id="fwVp" hidden style="margin-top:18px"><summary><b>🔒 私人收藏帳本</b>（只有管理員看得到，不會同步到網站）</summary><div class="fw-vpb"><p class="note">讀取中…</p></div></details>')
+rep("function renderVin(){","function renderVin(){FW._VIN=VIN;try{FW.vinPriv?.render()}catch(e){}")
+rep("ADMIN=OWNER||(user?await user.canEdit():false);","ADMIN=OWNER||(user?await user.canEdit():false);setTimeout(()=>FW.vinPriv?.render(),0);")
+s=s.replace(".fw-crop label{margin-bottom:10px}",""".fw-crop label{margin-bottom:10px}
+.fw-vpt{width:100%;border-collapse:collapse;font-size:14px}.fw-vpt th,.fw-vpt td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle;text-align:left}
+.fw-vpt th small{display:block;font-weight:400;color:var(--soft)}.fw-vpt input,.fw-vpt select{min-width:90px}""")
 anchor='<script>\n/* tw3.js（內嵌） */'
 assert s.count(anchor)==1
 s=s.replace(anchor,'<script id="fw-core">\n'+core+adm+'</script>\n'+anchor)

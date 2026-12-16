@@ -177,3 +177,66 @@
     return encode(c)};
   FW.fileOf=(blob,base)=>new File([blob],base+(blob.type==='image/webp'?'.webp':'.jpg'),{type:blob.type||'image/jpeg'});
 })();
+/* ===== Phase 2：評論格式匯出、黑膠私人帳本 ===== */
+(()=>{
+  const FW=window.FW;const $id=id=>document.getElementById(id);
+  const escH=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const copy=async(text,btn,label)=>{try{await navigator.clipboard.writeText(text);btn.textContent='✅ 已複製'}catch(e){prompt('複製這段：',text)}setTimeout(()=>{if(btn.isConnected)btn.textContent=label},2000)};
+
+  /* 2.1 遊戲評論：一鍵複製成 Steam 鑑賞家（200 字內）或巴哈姆特 BBCode */
+  FW.reviewText=(kind,f)=>{
+    const v=Object.fromEntries(new FormData(f));const title=f.closest('#rvEdit')?.querySelector('h3')?.textContent?.trim()||'';
+    const r=+v.r||0,k=+v.f||0;const sc=Object.fromEntries([...f.querySelectorAll('input[name^=sc_]')].filter(x=>x.dataset.set==='1').map(x=>[x.name.slice(3),x.value]));
+    const who=f.querySelector('[name=who] option:checked')?.textContent?.trim()||'伍輪';
+    if(kind==='steam'){const head=`【伍輪鑑定】推薦度 ${'⭐'.repeat(r)}｜糞作指數 ${k}/5`;const body=[v.s,v.t].filter(Boolean).join('　').replace(/\s+/g,' ');
+      return (head+'　'+body).slice(0,200)}
+    return [`[b][size=5]${title}[/size][/b]`,`[color=#9146ff]推薦度[/color]：${'⭐'.repeat(r)}${'☆'.repeat(5-r)}　[color=#6b4423]糞作指數[/color]：${k?'💩'.repeat(k):'0（意外地正常）'}`,
+      Object.keys(sc).length?`伍輪鑑定（0–10）：糞作 ${sc.kuso??'-'}｜趣味 ${sc.fun??'-'}｜節目效果 ${sc.show??'-'}｜精神污染 ${sc.pol??'-'}｜推薦購買 ${sc.buy??'-'}`:'',
+      v.s?`[quote]${v.s}[/quote]`:'',v.t||'',/^https:\/\//.test(v.v||'')?`[url=${v.v}]📺 看實況精華[/url]`:'',`—— ${who}・FIFTH WHEEL 伍輪`].filter(Boolean).join('\n')};
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-fwfmt]');if(!b)return;e.preventDefault();const f=b.closest('form');if(!f)return;
+    copy(FW.reviewText(b.dataset.fwfmt,f),b,b.dataset.fwfmt==='steam'?'📋 Steam 鑑賞家':'📋 巴哈 BBCode')});
+
+  /* 2.2 黑膠私人帳本：存在 vinpriv collection，只有管理員看得到 */
+  const COND={sealed:'全新未拆',mint:'已拆近全新',used:'二手收藏'};
+  const CH=['THT唱片','小白兔唱片','Discogs','One Music','佳佳唱片','誠品音樂','日本 Tower Records','其他'];
+  let VP={},sub=null;
+  const n=v=>{const x=parseFloat(v);return Number.isFinite(x)?x:null};
+  function rows(){const vin=FW._VIN??{};const year=String(new Date().getFullYear());
+    const owned=Object.entries(vin).sort((a,b)=>String(a[1].t).localeCompare(String(b[1].t)));
+    const wish=Object.entries(VP).filter(([k,x])=>x?.is_wishlist);
+    const spent=Object.values(VP).filter(x=>!x?.is_wishlist&&String(x?.purchase_date??'').startsWith(year)).reduce((s,x)=>s+(n(x.purchase_price_twd)??0),0);
+    const budget=n(VP._budget?.[year]);const wishSum=wish.reduce((s,[,x])=>s+(n(x.purchase_price_twd)??0),0);
+    const cs=Object.entries(COND).map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+    const row=(id,x,title,sub2)=>`<tr data-vp="${escH(id)}"><th scope="row">${escH(title)}${sub2?`<small>${escH(sub2)}</small>`:''}</th>
+      <td><input name="purchase_price_twd" type="number" min="0" step="1" value="${escH(x?.purchase_price_twd??'')}" aria-label="價格"></td>
+      <td><input name="purchase_channel" list="fwVpCh" value="${escH(x?.purchase_channel??'')}" aria-label="通路"></td>
+      <td><input name="purchase_date" type="date" value="${escH(x?.purchase_date??'')}" aria-label="日期"></td>
+      <td><select name="condition" aria-label="狀態"><option value="">—</option>${cs.replace(`value="${x?.condition}"`,`value="${x?.condition}" selected`)}</select></td>
+      <td><button class="btn" type="button" data-vpsave>存</button>${x?.is_wishlist?' <button class="btn d" type="button" data-vpdel>刪</button>':''}</td></tr>`;
+    return `<div class="bar" style="margin-top:8px"><b>${year} 年：已花 NT$ ${spent.toLocaleString('en-US')}${budget!=null?` / 預算 NT$ ${budget.toLocaleString('en-US')}（剩 ${(budget-spent).toLocaleString('en-US')}）`:''}・願望清單合計 NT$ ${wishSum.toLocaleString('en-US')}</b>
+      <label style="display:flex;gap:6px;align-items:center">年度預算<input id="fwVpBudget" type="number" min="0" step="100" value="${budget??''}" style="width:120px"></label></div>
+      <datalist id="fwVpCh">${CH.map(c=>`<option value="${c}">`).join('')}</datalist>
+      <div style="overflow-x:auto"><table class="fw-vpt"><thead><tr><th>唱片</th><th>價格（台幣）</th><th>通路</th><th>購入日</th><th>狀態</th><th></th></tr></thead>
+      <tbody>${owned.map(([id,v])=>row(id,VP[id],v.t||'未命名',v.a)).join('')||'<tr><td colspan="6">還沒有黑膠。</td></tr>'}</tbody>
+      <tbody><tr><th colspan="6" style="text-align:left;padding-top:14px">🛒 待購願望清單</th></tr>${wish.map(([id,x])=>row(id,x,x.title||'未命名','')).join('')}
+      <tr><td colspan="6"><span style="display:flex;gap:8px;flex-wrap:wrap"><input id="fwVpNew" placeholder="想買的唱片名稱" style="flex:1 1 200px"><button class="btn" type="button" id="fwVpAdd">＋ 加入願望清單</button>
+      <button class="btn" type="button" id="fwVpImport" title="把黑膠資料裡的「購入店家、入手價」搬到這裡（不刪原資料）">⇩ 從黑膠資料搬入</button></span></td></tr></tbody></table></div>`}
+  function render(){const box=$id('fwVp');if(!box)return;const ok=typeof ADMIN!=='undefined'&&ADMIN;box.hidden=!ok;if(!ok)return;
+    const body=box.querySelector('.fw-vpb');if(body&&!(body.querySelector('table')&&body.contains(document.activeElement)))body.innerHTML=rows(); // 正在輸入時不重畫，避免打字被洗掉
+    if(!sub&&typeof db!=='undefined'&&db){sub=db.collection('vinpriv').onSnapshot(s=>{VP={};s.docs.forEach(d=>VP[d.id]=d.data());render()},()=>{body.innerHTML='<p class="note">讀不到私人帳本（需要管理員權限）。</p>'})}}
+  FW.vinPriv={render};
+  document.addEventListener('toggle',e=>{if(e.target.id==='fwVp'&&e.target.open)render()},true);
+  document.addEventListener('click',async e=>{const box=$id('fwVp');if(!box||!box.contains(e.target))return;const t=e.target;const now=Date.now();
+    try{
+      if(t.closest('[data-vpsave]')){const tr=t.closest('tr');const id=tr.dataset.vp;const g=k=>tr.querySelector(`[name=${k}]`).value.trim();
+        const x={...(VP[id]||{}),vinyl_id:VP[id]?.is_wishlist?null:id,purchase_price_twd:n(g('purchase_price_twd')),purchase_channel:g('purchase_channel'),purchase_date:g('purchase_date')||null,condition:g('condition')||null,is_wishlist:!!VP[id]?.is_wishlist,by:myId,at:now};
+        await db.doc('vinpriv/'+id).set(x);toast('已存進私人帳本')}
+      else if(t.closest('[data-vpdel]')){await db.doc('vinpriv/'+t.closest('tr').dataset.vp).delete();toast('已從願望清單移除')}
+      else if(t.id==='fwVpAdd'){const v=$id('fwVpNew').value.trim();if(!v)return;await db.doc('vinpriv/wish_'+now.toString(36)).set({title:v.slice(0,80),is_wishlist:true,purchase_price_twd:null,purchase_channel:'',purchase_date:null,condition:null,by:myId,at:now});toast('已加入願望清單')}
+      else if(t.id==='fwVpImport'){let k=0;for(const [id,v] of Object.entries(FW._VIN??{})){if(VP[id]||(!v.shop&&!v.pr))continue;
+          await db.doc('vinpriv/'+id).set({vinyl_id:id,purchase_price_twd:n(String(v.pr??'').replace(/[^\d.]/g,'')),purchase_channel:v.shop||'',purchase_date:/^\d{4}-\d{2}-\d{2}$/.test(v.got||'')?v.got:null,condition:null,is_wishlist:false,by:myId,at:now});k++}
+        toast(k?`搬入 ${k} 筆。確認無誤後，記得把黑膠資料裡的入手價、店家清掉，網站才不會公開`:'沒有可以搬的資料')}
+    }catch(x){console.warn(x);toast('私人帳本存檔失敗：'+(x?.message||''))}});
+  document.addEventListener('change',async e=>{if(e.target.id!=='fwVpBudget')return;const y=String(new Date().getFullYear());
+    try{await db.doc('vinpriv/_budget').set({...(VP._budget||{}),[y]:n(e.target.value),by:myId,at:Date.now()});toast('已更新年度預算')}catch(x){toast('預算存檔失敗')}});
+})();

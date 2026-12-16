@@ -31,4 +31,11 @@ assert.strictEqual(norm.vinyl({at:0}).updated_at,null);
 assert.strictEqual(norm.game({id:1,last:'2026-12-10'}).updated_at,'2026-12-10T00:00:00+08:00');
 // live
 assert.strictEqual(norm.live(undefined).channels.noreen.is_live,false);
+// Phase 2：伍輪鑑定推薦購買優先、時間軸
+assert.strictEqual(ratings({},[{r:2,who:'珞珞',sc:{buy:9}}]).luoluo,9);
+assert.deepStrictEqual(window.FW.parseTs('01:12:30 勇者'),{sec:4350,rest:'勇者'});
+assert.deepStrictEqual(window.FW.parseTs('12:05 - 小幸運'),{sec:725,rest:'小幸運'});
+assert.strictEqual(window.FW.parseTs('沒有時間').sec,null);
+assert.strictEqual(window.FW.vodAt('https://www.youtube.com/watch?v=abc',4350),'https://www.youtube.com/watch?v=abc&t=4350s');
+assert.strictEqual(window.FW.vodAt('https://www.twitch.tv/videos/123',4350),'https://www.twitch.tv/videos/123?t=1h12m30s');
 console.log('fw-core：全部通過');

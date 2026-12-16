@@ -104,8 +104,53 @@ img.cv:not(.ld){background:linear-gradient(90deg,var(--accent-luoluo),var(--acce
 .fw-more[hidden]{display:none}
 .page-crew{display:none}.page-crew.on{display:block}
 </style>
+<style id="fw-p2">
+/* 2.1 雙人對比評分 */
+.fw-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin:6px 0;font:800 14px "Noto Sans TC",sans-serif}
+.fw-vs span{padding:4px 8px;border:2px solid var(--line);border-radius:10px;color:#1b1410;text-align:center}
+.fw-vs .l{background:var(--accent-luoluo)}.fw-vs .n{background:var(--accent-noreen)}
+.fw-vs i{font-style:normal;font-size:12px;color:var(--soft);white-space:nowrap}.fw-vs i.hot{color:var(--ink)}
+.fw-rel{margin-top:18px}.fw-rel h4{margin:0 0 8px}
+.fw-relg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fw-relg a{display:grid;gap:4px;padding:8px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.fw-relg img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;background:var(--ban)}
+.fw-relg img.wide{aspect-ratio:300/140}
+/* 2.2 彩膠：疊在唱片紋路上，避開中間標籤 */
+.disc .fw-ds{position:absolute;inset:0;border-radius:50%;pointer-events:none;-webkit-mask:radial-gradient(circle,transparent 0 33%,#000 34%);mask:radial-gradient(circle,transparent 0 33%,#000 34%)}
+.ds-blue_translucent .fw-ds{background:radial-gradient(circle,rgb(70 150 255 / .55),rgb(30 90 220 / .45));mix-blend-mode:screen}
+.ds-emerald_cobalt .fw-ds{background:linear-gradient(90deg,rgb(0 170 110 / .6) 0 50%,rgb(40 80 230 / .6) 50%);mix-blend-mode:screen}
+.ds-clear .fw-ds{background:radial-gradient(circle,rgb(255 255 255 / .35),rgb(255 255 255 / .12) 70%,rgb(255 255 255 / .4));mix-blend-mode:screen}
+.ds-splatter .fw-ds{background:radial-gradient(circle at 30% 40%,var(--accent-noreen) 0 3%,transparent 4%),radial-gradient(circle at 70% 30%,var(--accent-luoluo) 0 2.5%,transparent 3.5%),radial-gradient(circle at 62% 72%,var(--ban) 0 3%,transparent 4%),radial-gradient(circle at 22% 70%,var(--accent-duo) 0 2%,transparent 3%),radial-gradient(circle at 82% 56%,#fff 0 1.5%,transparent 2.5%)}
+.ds-custom_gradient .fw-ds{background:conic-gradient(from 0deg,transparent,rgb(255 255 255 / .18),transparent 40%,rgb(255 255 255 / .12),transparent);mix-blend-mode:screen}
+/* 2.3 點歌清單、動物夥伴、浮水印、BGM */
+.fw-pick{position:absolute;top:10px;right:10px;min-height:32px;padding:2px 10px;border:2px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font:700 13px "Noto Sans TC",sans-serif;cursor:pointer}
+.fw-pick[aria-pressed=true]{background:var(--accent-noreen);color:#1b1410}
+.fw-pick[aria-pressed=true]::before{content:'✓ '}
+.fw-picks{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:70;width:min(720px,calc(100vw - 20px));display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;box-shadow:4px 4px 0 var(--line)}
+.fw-picks .fw-pl{flex:1 1 200px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft)}
+@media(max-width:767px){.fw-picks{bottom:calc(72px + env(safe-area-inset-bottom))}}
+.ptph{position:relative}
+.ptph::after{content:'FIFTH WHEEL';position:absolute;right:8px;bottom:6px;z-index:2;font:400 11px Bungee,"Noto Sans TC",sans-serif;letter-spacing:.08em;color:rgb(255 255 255 / .72);text-shadow:0 1px 2px rgb(0 0 0 / .55);pointer-events:none}
+.ptph img{-webkit-user-drag:none;user-select:none}
+.fw-pet{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:14px 0;padding:12px 14px;border:2px dashed var(--line);border-radius:14px;background:var(--card)}
+.fw-pet div{display:grid;gap:2px}
+.fw-pet .btn{display:grid;justify-items:center;gap:0}.fw-pet small{font-weight:400}
+.fw-pet .btn.pop{animation:fwpop .35s ease-out}
+@keyframes fwpop{50%{transform:scale(1.12) rotate(-3deg)}}
+.fw-spx{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.fw-bgm{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:65;width:min(340px,calc(100vw - 20px));background:var(--card);border:2px solid var(--line);border-radius:14px;box-shadow:4px 4px 0 var(--line);overflow:hidden}
+.fw-bgm header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;font-weight:800}
+.fw-bgm iframe{display:block;width:100%;height:152px;border:0}
+.fw-bgm.min iframe{display:none}
+@media(max-width:767px){.fw-bgm{bottom:calc(72px + env(safe-area-inset-bottom))}}
+.fw-rec{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.fw-snd{min-width:40px;min-height:40px;border:2px solid var(--banI);border-radius:10px;background:transparent;color:var(--banI);font-size:18px;cursor:pointer;margin-left:6px}
+.fw-crk[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(prefers-reduced-motion:reduce){.fw-pet .btn.pop{animation:none}}
+</style>
 <header class="nav"><div class="wrap">
   <a class="logo lat" href="#home">FIFTH WHEEL <span style="font-family:'Noto Sans TC',sans-serif;font-weight:900">伍輪</span></a>
+  <button class="fw-snd" type="button" data-sfx aria-pressed="false" title="開啟介面音效">🔇</button>
   <button class="navt" type="button" id="navt" aria-expanded="false" aria-controls="mainnav">☰ 選單</button>
   <nav id="mainnav" aria-label="主選單"><a href="#home">首頁</a><div class="dd"><a href="#schedule" id="navlive">實況中心</a><button type="button" aria-expanded="false" aria-controls="ddm2" aria-label="實況中心子選單">▾</button><div class="sub" id="ddm2"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></div></div><div class="dd"><a href="#museum">雙人圖鑑庫</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="雙人圖鑑庫子選單">▾</button><div class="sub" id="ddm3"><a href="#games">🎮 遊戲圖鑑（含糞作）</a><a href="#songs">🎤 歌回圖鑑</a><a href="#vinyl">💿 黑膠收藏室</a><a href="#pets">🐾 動物夥伴圖鑑</a><a href="#museum">🏛 像素博物館</a></div></div><a href="#spotify">音樂動態</a><a href="#fans">粉絲互動</a><div class="dd"><a href="#crew">關於與專案</a><button type="button" aria-expanded="false" aria-controls="ddm4" aria-label="關於與專案子選單">▾</button><div class="sub" id="ddm4"><a href="#crew">🦍🐺 關於伍輪</a><a href="#projects">🛠 專案與伺服器</a></div></div><div class="dd"><a href="#biz">商務與連結</a><button type="button" id="ddb" aria-expanded="false" aria-controls="ddm" aria-label="商務與連結子選單">▾</button><div class="sub" id="ddm"><a href="#biz">🤝 合作</a><a href="#links">🔗 連結</a></div></div><a class="adm" href="https://claude.ai/artifact/XvnhVxWpsKq2MRPkmqbsoB" target="_blank" rel="noopener" title="伍輪成員專用，需要登入 Claude 並經過開通">🔒 後台</a></nav>
 </div></header>
@@ -723,9 +768,10 @@ img.cv:not(.ld){background:linear-gradient(90deg,var(--accent-luoluo),var(--acce
 </div></section>
 
 <section class="band page" id="spotify"><div class="wrap">
-  <h2>雙人圖鑑庫</h2>
+  <h2>音樂動態</h2>
   <hr class="mdiv">
   <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">伍輪正在聽什麼</h3>
+  <div class="fw-spx" id="fwspx"></div>
   <p class="lede">直接連到珞珞和諾琳的 Spotify：現在正在播的歌，還有最近聽過的 10 首。每分鐘自動更新。</p>
   <div class="spg" id="spg"><p class="small">讀取中…</p></div>
 </div></section>
@@ -1007,8 +1053,10 @@ footer{padding:24px max(5vw,16px);font-size:13px;color:var(--soft);text-align:ce
     const one=num(src?.rating);
     if(one!=null)return{luoluo:one,noreen:one,luoluo_comment:'',noreen_comment:''};
     const out={luoluo:null,noreen:null,luoluo_comment:'',noreen_comment:''};const duo={};
-    for(const r of arr(reviews)){const s=num(r?.r);const k=who2key(r?.who);if(s==null||!k)continue;
-      const v=round1(s*2),c=str(r?.s);
+    for(const r of arr(reviews)){const k=who2key(r?.who);if(!k)continue;
+      // 有伍輪鑑定的「推薦購買」（0–10）就用它，否則用推薦度 r（1–5）×2
+      const buy=num(r?.sc?.buy),s=num(r?.r);if(buy==null&&s==null)continue;
+      const v=buy??round1(s*2),c=str(r?.s);
       if(k==='duo'){duo.v??=v;duo.c??=c}else{out[k]=v;out[k+'_comment']=c}}
     // 「伍輪全員」的評論：哪位成員沒有個人評分，就同時填進去
     if(duo.v!=null)for(const k of ['luoluo','noreen'])if(out[k]==null){out[k]=duo.v;out[k+'_comment']=duo.c}
@@ -1122,7 +1170,7 @@ footer{padding:24px max(5vw,16px);font-size:13px;color:var(--soft);text-align:ce
       {id:1966720,r:3,f:1,s:'被大眼怪追的時候真的會心臟病發。',t:'',who:'諾琳',d:today}],
     progress:[{id:1966720,st:'遊玩中',pc:45,who:'伍輪全員',where:'第三顆衛星',d:today}],
     songs:[
-      {id:'song_mock_yuusha',t:'勇者',a:'YOASOBI',l:'日文',who:'伍輪全員',g:['動畫歌'],p:[{d:today,u:'https://www.youtube.com/watch?v=mock&t=4350s'}]},
+      {id:'song_mock_yuusha',t:'勇者',romaji:'Yuusha',a:'YOASOBI',l:'日文',who:'伍輪全員',g:['動畫歌'],p:[{d:today,u:'https://www.youtube.com/watch?v=mock&t=4350s'}]},
       {id:'song_mock_xiaoxingyun',t:'小幸運',a:'田馥甄',l:'中文',who:'諾琳',g:['華語'],p:[{d:today}]}],
     vinyl:[{id:'vin_mock_01',t:'模擬專輯（mock）',a:'FIFTH WHEEL',f:'vinyl/018ee5d8268bc8c711d6b923ede39357.jpg',b:'vinyl/03c46e2a0b663b7714c5545ec3428821.jpg',y:'2026',fmt:'限定雙色彩膠 180g',gn:'動畫原聲帶 / 管弦樂',intro:'這是 ?mock=true 的測試黑膠。',d:[{a:'vinyl/05b9bf86f128047cec2b3a9c179cdce5.jpg',b:'',c:'#2a9d8f'}]}],
     wishes:[
@@ -1141,7 +1189,16 @@ footer{padding:24px max(5vw,16px);font-size:13px;color:var(--soft);text-align:ce
 
   const badge=text=>{if(!mock)return;const go=()=>{if(document.getElementById('fw-mock'))return;const b=document.createElement('div');b.id='fw-mock';b.className='fw-mock';b.setAttribute('role','status');b.textContent=text;document.body.append(b)};document.body?go():addEventListener('DOMContentLoaded',go)};
 
-  window.FW={mock,norm,ratings,from,who2key,ts,MOCK,injectMock,badge};
+  /* ---- Phase 2：VOD 時間軸（01:12:30 歌名 → 秒數＋帶時間的連結） ---- */
+  function parseTs(line){const m=/^\s*\[?((\d{1,2}):)?(\d{1,2}):(\d{2})\]?\s*[-–—|：:]?\s*(.*)$/.exec(str(line));
+    if(!m)return{sec:null,rest:str(line)};return{sec:(+(m[2]||0))*3600+(+m[3])*60+(+m[4]),rest:m[5].trim()}}
+  function vodAt(u,sec){try{const x=new URL(u);
+      if(/(^|\.)twitch\.tv$/.test(x.hostname)){const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s2=sec%60;x.searchParams.set('t',`${h}h${m}m${s2}s`)}
+      else if(/youtu\.?be/.test(x.hostname)){x.searchParams.set('t',sec+'s')}
+      else return u;
+      return x.toString()}catch(e){return u}}
+
+  window.FW={mock,norm,ratings,from,who2key,ts,MOCK,injectMock,badge,parseTs,vodAt};
 })();
 
 /* 前台 mock：攔截外部 API（Twitch 開台偵測、Spotify），改回傳假資料，不連外 */
@@ -1152,6 +1209,111 @@ if(FW.mock){const real=window.fetch.bind(window);const SPW_RE=/fw-spotify\.[^/]+
     if(SPW_RE.test(url))return new Response(JSON.stringify(FW.MOCK.spotify),{status:200,headers:{'content-type':'application/json'}});
     return real(u,o)};
   FW.badge('🧪 Mock 模式：目前是假資料（模擬開台中）')}
+</script>
+<script id="fw-front">
+/* fw-front：Phase 2 前台共用元件（接在 fw-core 後面，只放不需要讀主程式資料的部分） */
+(()=>{
+  const FW=window.FW;
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+  FW.ls=LS;
+
+  /* ---------- 2.1 雙人對比評分 ---------- */
+  FW.diverge=rt=>rt?.luoluo!=null&&rt?.noreen!=null?Math.abs(rt.luoluo-rt.noreen):null;
+  FW.vsChip=rt=>{const d=FW.diverge(rt);if(d==null)return'';
+    const f=v=>Number.isInteger(v)?v:v.toFixed(1);
+    return `<div class="fw-vs" title="雙人評分（10 分制）"><span class="l">🦍 ${f(rt.luoluo)}</span><i class="${d>=4?'hot':''}">${d>=4?'🔥 ':''}差 ${f(d)}</i><span class="n">🐺 ${f(rt.noreen)}</span></div>`};
+
+  /* ---------- 跨模組關聯：用名稱、系列、標籤比對 ---------- */
+  const norm=s=>String(s??'').toLowerCase().replace(/[\s:：\-–—_'’"!！?？.,，、()（）《》「」【】\[\]]+/g,' ').trim();
+  const core=s=>norm(s).split(' ').filter(w=>w.length>=3&&!/^(the|and|of|vol|ost|original|soundtrack|edition|vinyl|deluxe|game|remastered)$/.test(w));
+  FW.relScore=(a,b)=>{const A=norm(a.join(' ')),B=norm(b.join(' '));if(!A||!B)return 0;
+    const wa=new Set(core(A)),wb=new Set(core(B));let s=0;for(const w of wb)if(wa.has(w))s+=1;
+    // 整段名稱互相包含（例如遊戲名出現在專輯名裡）加重
+    for(const x of a.map(norm))if(x.length>=4&&B.includes(x))s+=4;
+    for(const x of b.map(norm))if(x.length>=4&&A.includes(x))s+=4;
+    return s};
+
+  /* ---------- 2.2 彩膠樣式 ---------- */
+  const DS=new Set(['black','blue_translucent','emerald_cobalt','splatter','clear','custom_gradient']);
+  FW.discStyle=(v,d)=>{const s=v?.disc_style??d?.style;if(DS.has(s))return s;
+    const t=String(v?.fmt??'')+' '+String(d?.n??'');
+    if(/透明|clear|crystal/i.test(t))return/藍|blue/i.test(t)?'blue_translucent':'clear';
+    if(/噴濺|潑墨|splatter|大理石|marble/i.test(t))return'splatter';
+    if(/(綠|green).*(藍|blue)|(藍|blue).*(綠|green)/i.test(t))return'emerald_cobalt';
+    return FW.norm.vinyl({d:[d]}).disc_style};
+
+  /* ---------- 2.3 日文假名轉羅馬拼音（搜尋用；漢字請在後台填 romaji） ---------- */
+  const K={あ:'a',い:'i',う:'u',え:'e',お:'o',か:'ka',き:'ki',く:'ku',け:'ke',こ:'ko',さ:'sa',し:'shi',す:'su',せ:'se',そ:'so',た:'ta',ち:'chi',つ:'tsu',て:'te',と:'to',な:'na',に:'ni',ぬ:'nu',ね:'ne',の:'no',は:'ha',ひ:'hi',ふ:'fu',へ:'he',ほ:'ho',ま:'ma',み:'mi',む:'mu',め:'me',も:'mo',や:'ya',ゆ:'yu',よ:'yo',ら:'ra',り:'ri',る:'ru',れ:'re',ろ:'ro',わ:'wa',を:'o',ん:'n',が:'ga',ぎ:'gi',ぐ:'gu',げ:'ge',ご:'go',ざ:'za',じ:'ji',ず:'zu',ぜ:'ze',ぞ:'zo',だ:'da',ぢ:'ji',づ:'zu',で:'de',ど:'do',ば:'ba',び:'bi',ぶ:'bu',べ:'be',ぼ:'bo',ぱ:'pa',ぴ:'pi',ぷ:'pu',ぺ:'pe',ぽ:'po',ぁ:'a',ぃ:'i',ぅ:'u',ぇ:'e',ぉ:'o',ゔ:'vu'};
+  const Y={ゃ:'ya',ゅ:'yu',ょ:'yo'};
+  FW.kana2romaji=str=>{const s=String(str??'').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));let out='';
+    for(let i=0;i<s.length;i++){const c=s[i],n=s[i+1];
+      if(c==='っ'){const nx=K[n];if(nx)out+=nx[0];continue}
+      if(c==='ー'){out+=out.slice(-1);continue}
+      if(K[c]&&Y[n]){const b=K[c];out+=b.slice(0,-1)+(/^(shi|chi|ji)$/.test(b)?Y[n].slice(1):Y[n]);i++;continue}
+      out+=K[c]??c}
+    return out};
+  FW.romajiKey=r=>(String(r?.romaji??r?.ro??'')+' '+FW.kana2romaji(r?.t)).toLowerCase().replace(/[\s'’\-]/g,'');
+
+  /* ---------- 2.3 今日想聽清單（一鍵複製成 Twitch 點歌指令） ---------- */
+  const PK='fw-picks-v1';
+  FW.picks={list:()=>LS.get(PK,[]),has:t=>FW.picks.list().includes(t),
+    toggle(t){const L=FW.picks.list();const i=L.indexOf(t);i<0?L.push(t):L.splice(i,1);LS.set(PK,L.slice(0,20));FW.picks.bar()},
+    clear(){LS.set(PK,[]);FW.picks.bar()},
+    cmd:()=>'!點歌 '+FW.picks.list().join(' / '),
+    bar(){let b=document.getElementById('fw-picks');const L=FW.picks.list();
+      document.querySelectorAll('[data-pick]').forEach(x=>x.setAttribute('aria-pressed',L.includes(x.dataset.pick)));
+      if(!L.length){b?.remove();return}
+      if(!b){b=document.createElement('div');b.id='fw-picks';b.className='fw-picks';b.setAttribute('role','region');b.setAttribute('aria-label','今日想聽清單');document.body.append(b)}
+      b.innerHTML=`<b>🎤 今日想聽 ${L.length} 首</b><span class="fw-pl">${L.map(esc).join(' / ')}</span><button type="button" class="btn p" data-pk="copy">複製點歌指令</button><button type="button" class="btn" data-pk="clear">清空</button>`}};
+  document.addEventListener('click',async e=>{
+    const p=e.target.closest('[data-pick]');if(p){e.preventDefault();FW.picks.toggle(p.dataset.pick);FW.sfx('tick');return}
+    const a=e.target.closest('#fw-picks [data-pk]');if(!a)return;
+    if(a.dataset.pk==='clear'){FW.picks.clear();return}
+    try{await navigator.clipboard.writeText(FW.picks.cmd());a.textContent='✅ 已複製，貼到聊天室'}catch(x){prompt('複製這段到聊天室：',FW.picks.cmd())}
+    setTimeout(()=>{if(a.isConnected)a.textContent='複製點歌指令'},2500)});
+
+  /* ---------- 2.3 動物夥伴：今日狀態小卡、遞零食 ---------- */
+  const MOODS=['😴 睡到天荒地老','🍗 一直討罐罐','🧶 巡邏中，請勿打擾','😾 今天不給摸','💤 窩在暖暖的地方','🐾 精神超好，滿屋子跑','👀 盯著窗外看鳥','🛁 剛洗完澡，有點不爽','🎮 在鍵盤上打字（請小心）','🥰 撒嬌模式全開'];
+  const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+  const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());
+  FW.petToday=id=>MOODS[hash(id+'|'+today())%MOODS.length];
+  const SK='fw-snack-v1';
+  FW.snack={count:id=>LS.get(SK,{})[id]??0,give(id){const o=LS.get(SK,{});o[id]=(o[id]??0)+1;LS.set(SK,o);return o[id]}};
+  FW.petCard=p=>`<div class="fw-pet" data-pet="${esc(p.id)}"><div><b>📅 今日狀態</b><span>${esc(FW.petToday(p.id))}</span></div><button type="button" class="btn" data-snack="${esc(p.id)}">🍖 遞零食<small>你已經遞了 <b>${FW.snack.count(p.id)}</b> 次</small></button></div>`;
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-snack]');if(!b)return;const n=FW.snack.give(b.dataset.snack);b.querySelector('small b').textContent=n;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');FW.sfx('tick')});
+
+  /* ---------- 2.4 介面音效（Web Audio 即時合成，預設靜音） ---------- */
+  let AC=null;const ac=()=>AC??=new (window.AudioContext||window.webkitAudioContext)();
+  const SND='fw-sfx-v1';FW.sfxOn=()=>LS.get(SND,false)===true;
+  const noise=(c,sec)=>{const b=c.createBuffer(1,Math.ceil(c.sampleRate*sec),c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b};
+  FW.sfx=kind=>{if(!FW.sfxOn())return;try{const c=ac();const t=c.currentTime,g=c.createGain();g.connect(c.destination);
+    if(kind==='slide'){// 黑膠滑出紙套：帶通濾波的沙沙聲往上掃
+      const s=c.createBufferSource();s.buffer=noise(c,.45);const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(500,t);f.frequency.exponentialRampToValueAtTime(3200,t+.4);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.45);s.connect(f).connect(g);s.start(t);s.stop(t+.46)}
+    else if(kind==='tune'){// 調頻聲
+      const o=c.createOscillator(),m=c.createOscillator(),mg=c.createGain();m.frequency.value=30;mg.gain.value=60;m.connect(mg).connect(o.frequency);o.type='triangle';o.frequency.setValueAtTime(300,t);o.frequency.exponentialRampToValueAtTime(900,t+.25);
+      g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);o.start(t);m.start(t);o.stop(t+.3);m.stop(t+.3)}
+    else{// 短促的點擊聲
+      const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(620,t+.06);
+      g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g);o.start(t);o.stop(t+.09)}
+  }catch(e){}};
+  FW.sfxToggle=()=>{LS.set(SND,!FW.sfxOn());if(FW.sfxOn()){ac().resume?.();FW.sfx('tune')}FW.sfxSync()};
+  FW.sfxSync=()=>document.querySelectorAll('[data-sfx]').forEach(b=>{const on=FW.sfxOn();b.setAttribute('aria-pressed',on);b.textContent=on?'🔊':'🔇';b.title=on?'關閉介面音效':'開啟介面音效'});
+
+  /* ---------- 2.2 黑膠底噪（炒豆聲＋輕微嘶聲，無限循環） ---------- */
+  let crk=null;
+  FW.crackle={on:()=>!!crk,toggle(){
+    if(crk){try{crk.src.stop();crk.c.close?.()}catch(e){}crk=null;return false}
+    try{const c=new (window.AudioContext||window.webkitAudioContext)();const sec=4,b=c.createBuffer(1,c.sampleRate*sec,c.sampleRate),d=b.getChannelData(0);
+      for(let i=0;i<d.length;i++){d[i]=(Math.random()*2-1)*.012;if(Math.random()<.00035){const a=(Math.random()*.6+.25)*(Math.random()<.5?-1:1);for(let k=0;k<40&&i+k<d.length;k++)d[i+k]+=a*Math.exp(-k/6)}}
+      const src=c.createBufferSource();src.buffer=b;src.loop=true;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=120;const g=c.createGain();g.gain.value=.5;
+      src.connect(hp).connect(lp).connect(g).connect(c.destination);src.start();crk={c,src};return true}catch(e){crk=null;return false}}};
+
+  /* ---------- 2.4 View Transitions（瀏覽器支援、使用者沒有關閉動態效果時才用） ---------- */
+  const RM=matchMedia('(prefers-reduced-motion:reduce)');
+  FW.vt=fn=>{if(document.startViewTransition&&!RM.matches)document.startViewTransition(fn);else fn()};
+})();
 </script>
 <script>
 {
@@ -1394,10 +1556,10 @@ const gpOf=g=>{const a=GPM[g.id]||[];return a.find(r=>r.who===RVN[WHO])||a.find(
 const GPI={'遊玩中':'🎮','暫停中':'⏸️','已破關':'🏁','全成就':'💯','棄坑':'🪦','想玩':'📌'};
 const gpChip=g=>{const r=gpOf(g);if(!r)return '';const pc=Math.max(0,Math.min(100,r.pc|0));return `<div class="gpc"><b>${GPI[r.st]||'🎮'} ${esc(r.st)}${r.who?`・${esc(r.who)}`:''}</b>${r.where?`<span>${esc(r.where)}</span>`:''}<i><u style="width:${pc}%"></u></i><small>${pc}%${r.d?`・${esc(r.d)} 更新`:''}</small></div>`};
 const stars=(n,mx,ch,off)=>ch.repeat(Math.max(0,Math.min(mx,n|0)))+(off?off.repeat(Math.max(0,mx-(n|0))):'');
-const rvChip=g=>{const r=rvOf(g);return r?`<button type="button" class="rvc" data-rv="${g.id}" data-who="${esc(r.who||'')}"><b>💬 ${esc(r.who||'伍輪')}評：${stars(r.r,5,'⭐')}${r.f?` 💩×${r.f|0}`:''}</b>${r.s?`<span>${esc(r.s)}</span>`:''}<i>看完整評論 →</i></button>`:''};
+const rvChip=g=>{const vs=window.FW?.vsChip?.(FW.ratings(g,RVM[g.id]))??'';const r=rvOf(g);return vs+(r?`<button type="button" class="rvc" data-rv="${g.id}" data-who="${esc(r.who||'')}"><b>💬 ${esc(r.who||'伍輪')}評：${stars(r.r,5,'⭐')}${r.f?` 💩×${r.f|0}`:''}</b>${r.s?`<span>${esc(r.s)}</span>`:''}<i>看完整評論 →</i></button>`:'')};
 
 
-const FL=[['全部',()=>true],['近兩週有玩',g=>g.w>0],['今年玩過',g=>g.last>='2026-01-01'],['100 小時以上',g=>g.h>=6000],['模擬器',g=>/simulator|模擬/i.test(g.n)||(g.t||[]).some(x=>/模擬/.test(x))],['10 小時以下',g=>g.h>0&&g.h<600],['還沒玩',g=>g.h===0],['全成就達成 💯',g=>g.a&&g.a[0]===g.a[1]],['有評論 💬',g=>!!rvOf(g)],['正在玩 🎮',g=>{const r=gpOf(g);return !!r&&r.st==='遊玩中'}],['已破關 🏁',g=>{const r=gpOf(g);return !!r&&(r.st==='已破關'||r.st==='全成就')}],['🏁 通關神作',g=>{const r=gpOf(g);return (!!g.a&&g.a[1]>0&&g.a[0]===g.a[1])||(!!r&&(r.st==='已破關'||r.st==='全成就'))}]];let so='last';
+const FL=[['全部',()=>true],['近兩週有玩',g=>g.w>0],['今年玩過',g=>g.last>='2026-01-01'],['100 小時以上',g=>g.h>=6000],['模擬器',g=>/simulator|模擬/i.test(g.n)||(g.t||[]).some(x=>/模擬/.test(x))],['10 小時以下',g=>g.h>0&&g.h<600],['還沒玩',g=>g.h===0],['全成就達成 💯',g=>g.a&&g.a[0]===g.a[1]],['有評論 💬',g=>!!rvOf(g)],['正在玩 🎮',g=>{const r=gpOf(g);return !!r&&r.st==='遊玩中'}],['已破關 🏁',g=>{const r=gpOf(g);return !!r&&(r.st==='已破關'||r.st==='全成就')}],['🔥 雙人評價最兩極',g=>FW.diverge(FW.ratings(g,RVM[g.id]))!=null,(a,b)=>FW.diverge(FW.ratings(b,RVM[b.id]))-FW.diverge(FW.ratings(a,RVM[a.id]))],['🏁 通關神作',g=>{const r=gpOf(g);return (!!g.a&&g.a[1]>0&&g.a[0]===g.a[1])||(!!r&&(r.st==='已破關'||r.st==='全成就'))}]];let so='last';
 let fi=0;
 const fmt=d=>{if(!d)return '';const [yy,mm,da]=d.split('-');return `${yy}/${+mm}/${+da}`};
 const hr=m=>m>=60?Math.round(m/60).toLocaleString('en-US')+' 小時':m>0?'不到 1 小時':'';
@@ -1416,7 +1578,7 @@ const q=document.getElementById('q');
 const tsel=document.getElementById('tag');let tg='';const tagOpts=()=>{const c={};D.forEach(g=>(g.t||[]).forEach(x=>c[x]=(c[x]||0)+1));tsel.innerHTML='<option value="">所有標籤</option>'+Object.entries(c).filter(e=>e[1]>=3).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<option value="${esc(k)}">${esc(k)}（${v}）</option>`).join('')};tagOpts();
 const pct=g=>g.a?g.a[0]/g.a[1]:-1;const ach=g=>g.a?`<div class="ach${g.a[0]===g.a[1]?' full':''}" title="成就 ${g.a[0]} / ${g.a[1]}">${g.a[0]===g.a[1]?'💯':'🏆'} ${g.a[0]}/${g.a[1]}<i><u style="width:${Math.round(pct(g)*100)}%"></u></i>${Math.round(pct(g)*100)}%</div>`:'';
 const tags=g=>(g.t&&g.t.length)?`<div class="tg">${g.t.slice(0,4).map(x=>`<button type="button" data-t="${esc(x)}" aria-pressed="${x===tg}">${esc(x)}</button>`).join('')}</div>`:'';
-let LIM=24;const render=more=>{if(more!==true)LIM=24;const s=q.value.trim().toLowerCase();const list=D.filter(FL[fi][1]).filter(g=>!tg||(g.t||[]).includes(tg)).filter(g=>!s||g.n.toLowerCase().includes(s)||(g.t||[]).some(x=>x.toLowerCase().includes(s))).sort(so==='h'?(a,b)=>b.h-a.h:so==='a'?(a,b)=>pct(b)-pct(a)||b.h-a.h:(a,b)=>b.last.localeCompare(a.last)||b.h-a.h);document.getElementById('count').textContent=`${list.length} / ${D.length} 款`;document.getElementById('grid').innerHTML=list.length?list.slice(0,LIM).map(g=>`<article class="g">${cover(g)}<b>${esc(g.n)}</b>${tags(g)}${gpChip(g)}${ach(g)}${rvChip(g)}${g.own?coHrs(g):`<span class="hrs">${g.h?`已玩 ${hr(g.h)}${g.w?`・近兩週 ${hr(g.w)}`:''}`:'還沒玩過，躺在遊戲庫裡'}</span>`}<div class="ft"><span>${g.last?'最近遊玩 '+fmt(g.last):g.h?'':'從未開啟'}</span></div><a href="https://store.steampowered.com/app/${g.id}/">在 Steam 查看</a></article>`).join(''):`<p>找不到這款，可能${WHO?'大狼':'猩猩'}還沒被它折磨過。</p>`;const mb=document.getElementById('gmore');if(mb){const left=list.length-Math.min(LIM,list.length);mb.hidden=left<=0;mb.querySelector('small').textContent=`已顯示 ${Math.min(LIM,list.length)} / ${list.length} 款`}};
+let LIM=24;const render=more=>{if(more!==true)LIM=24;const s=q.value.trim().toLowerCase();const list=D.filter(FL[fi][1]).filter(g=>!tg||(g.t||[]).includes(tg)).filter(g=>!s||g.n.toLowerCase().includes(s)||(g.t||[]).some(x=>x.toLowerCase().includes(s))).sort(FL[fi][2]||(so==='h'?(a,b)=>b.h-a.h:so==='a'?(a,b)=>pct(b)-pct(a)||b.h-a.h:(a,b)=>b.last.localeCompare(a.last)||b.h-a.h));document.getElementById('count').textContent=`${list.length} / ${D.length} 款`;document.getElementById('grid').innerHTML=list.length?list.slice(0,LIM).map(g=>`<article class="g">${cover(g)}<b>${esc(g.n)}</b>${tags(g)}${gpChip(g)}${ach(g)}${rvChip(g)}${g.own?coHrs(g):`<span class="hrs">${g.h?`已玩 ${hr(g.h)}${g.w?`・近兩週 ${hr(g.w)}`:''}`:'還沒玩過，躺在遊戲庫裡'}</span>`}<div class="ft"><span>${g.last?'最近遊玩 '+fmt(g.last):g.h?'':'從未開啟'}</span></div><a href="https://store.steampowered.com/app/${g.id}/">在 Steam 查看</a></article>`).join(''):`<p>找不到這款，可能${WHO?'大狼':'猩猩'}還沒被它折磨過。</p>`;const mb=document.getElementById('gmore');if(mb){const left=list.length-Math.min(LIM,list.length);mb.hidden=left<=0;mb.querySelector('small').textContent=`已顯示 ${Math.min(LIM,list.length)} / ${list.length} 款`}};
 document.getElementById('sort').addEventListener('change',e=>{so=e.target.value;render()});
 chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;fi=+b.dataset.i;chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));render()});
 q.addEventListener('input',render);
@@ -1424,8 +1586,8 @@ tsel.addEventListener('change',e=>{tg=e.target.value;render()});
 {const d=document.getElementById('rvd');document.getElementById('rvx').addEventListener('click',()=>d.close());
   d.addEventListener('click',e=>{if(e.target===d)d.close()});
   document.addEventListener('click',e=>{const b=e.target.closest('.rvc');if(!b)return;const r=(RVM[b.dataset.rv]||[]).find(x=>(x.who||'')===b.dataset.who);if(!r)return;const g=[...G,...G2].find(x=>String(x.id)===String(b.dataset.rv))||{n:''};
-    document.getElementById('rvb').innerHTML=`<h3 id="rvt">${esc(g.n)}</h3><p class="sc">推薦度 ${stars(r.r,5,'⭐','☆')}　糞作指數 ${r.f?stars(r.f,5,'💩'):'0（意外地正常）'}</p>${r.s?`<blockquote>${esc(r.s)}</blockquote>`:''}${r.t?`<p class="tx">${esc(r.t)}</p>`:''}<p class="by">— ${esc(r.who||'伍輪')}${r.d?`・${esc(r.d)}`:''}</p>`;
-    if(d.showModal)d.showModal();else d.setAttribute('open','')})}
+    document.getElementById('rvb').innerHTML=`<h3 id="rvt">${esc(g.n)}</h3><p class="sc">推薦度 ${stars(r.r,5,'⭐','☆')}　糞作指數 ${r.f?stars(r.f,5,'💩'):'0（意外地正常）'}</p>${r.s?`<blockquote>${esc(r.s)}</blockquote>`:''}${r.t?`<p class="tx">${esc(r.t)}</p>`:''}<p class="by">— ${esc(r.who||'伍輪')}${r.d?`・${esc(r.d)}`:''}</p>${window.FW?.vsChip?.(FW.ratings(g,RVM[g.id]))??''}${window.FWrel?.forGame(g)??''}`;
+    FW.vt(()=>{if(d.showModal)d.showModal();else d.setAttribute('open','')})})}
 document.getElementById('grid').addEventListener('click',e=>{const b=e.target.closest('.tg button');if(!b)return;tg=tg===b.dataset.t?'':b.dataset.t;tsel.value=tg;if(tsel.value!==tg){tsel.insertAdjacentHTML('beforeend',`<option value="${esc(tg)}">${esc(tg)}</option>`);tsel.value=tg}render();document.getElementById('count').scrollIntoView({block:'nearest',behavior:'smooth'})});
 {const gw=document.getElementById('gwho');const T=[['猩猩 Steam 遊戲庫裡的每一款遊戲都在這裡，玩過的、買了還沒開的都有，時數不會說謊。','猩猩最近在受苦'],['大狼 Steam 遊戲庫裡的每一款遊戲都在這裡，一起受苦的、自己偷玩的都有，時數不會說謊。','大狼最近在受苦'],['兩個人的 Steam 遊戲庫疊在一起：連動要挑遊戲先看這裡，誰玩比較久、誰還沒買，一眼就知道。','兩個人最近都在玩']];
   const gco=document.getElementById('gco');const CMS=[['b','🤝 兩人都有'],['l','🦍 只有珞珞有'],['n','🐺 只有諾琳有']];
@@ -1473,7 +1635,7 @@ const cpm=document.getElementById('cpm');cpm.addEventListener('click',async()=>{
   box.querySelector('.dbx').addEventListener('click',()=>{box.hidden=true;try{localStorage.setItem(key,'1')}catch(e){}})})();
 (()=>{if(typeof GCODE!=='string'||!/^[a-z0-9-]{2,40}$/.test(GCODE)||!/github\.io$/.test(location.hostname))return;const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://'+GCODE+'.goatcounter.com/count';s.dataset.goatcounterSettings='{"allow_local":false}';document.body.appendChild(s);
   window.addEventListener('hashchange',()=>{try{window.goatcounter&&window.goatcounter.count({path:location.pathname+location.hash.replace(/^#/,'')})}catch(e){}})})();
-window.addEventListener('hashchange',go);go();
+window.addEventListener('hashchange',()=>FW.vt(go));go();
 {/* 動物夥伴圖鑑 */
   const IMG=u=>/^pets\/[\w-]+\.(jpg|jpeg|png|webp)$/.test(u||'')?u:'';
   const P=(Array.isArray(PETS)?PETS:[]).filter(x=>x&&x.id&&x.name);
@@ -1619,11 +1781,11 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
   const langs=[...new Set(L.map(r=>r.l||'其他'))];
   ch.innerHTML=['全部',...langs].map((x,i)=>`<button class="chip" type="button" data-l="${i?esc(x):''}" aria-pressed="${!i}">${esc(x)}</button>`).join('');
   const draw=()=>{const s=q.value.trim().toLowerCase();const k=so.value;
-    const list=L.filter(r=>!lf||(r.l||'其他')===lf).filter(r=>!s||(r.t||'').toLowerCase().includes(s)||(r.a||'').toLowerCase().includes(s)||(r.g||[]).some(x=>x.toLowerCase().includes(s)))
+    const list=L.filter(r=>!lf||(r.l||'其他')===lf).filter(r=>!s||(r.t||'').toLowerCase().includes(s)||(r.a||'').toLowerCase().includes(s)||FW.romajiKey(r).includes(s.replace(/[\s'’\-]/g,''))||(r.g||[]).some(x=>x.toLowerCase().includes(s)))
       .sort(k==='n'?(a,b)=>cnt(b)-cnt(a)||last(b).localeCompare(last(a)):k==='t'?(a,b)=>(a.t||'').localeCompare(b.t||'','zh-Hant'):(a,b)=>last(b).localeCompare(last(a))||cnt(b)-cnt(a));
     document.getElementById('sgcnt').textContent=L.length?`${list.length} / ${L.length} 首`:'';
     if(!L.length){box.innerHTML='<p class="lvo" style="grid-column:1/-1">大狼的歌單還在整理中，敬請期待 🎤</p>';return}
-    box.innerHTML=list.length?list.map(r=>{const u=lastU(r),i=L.indexOf(r);return `<article class="sc" style="--dc:${LC[r.l]||LC['其他']}"><div class="disc" aria-hidden="true"></div>
+    box.innerHTML=list.length?list.map(r=>{const u=lastU(r),i=L.indexOf(r);return `<article class="sc" style="--dc:${LC[r.l]||LC['其他']}"><button type="button" class="fw-pick" data-pick="${esc(r.t)}" aria-pressed="${FW.picks.has(r.t)}">想聽</button><div class="disc" aria-hidden="true"></div>
       <h4><button type="button" data-sg="${i}">${esc(r.t)}</button></h4><span class="ar">${r.a?esc(r.a):'原唱未填'}${r.who&&r.who!=='諾琳'?'・'+esc(r.who)+'唱':''}</span>
       <div class="tg">${[r.l||'其他',...(r.g||[])].slice(0,4).map(x=>`<button type="button" data-t="${esc(x)}">${esc(x)}</button>`).join('')}</div>
       <div class="scm"><span class="n">🎤 唱過 ${cnt(r)} 次</span>${last(r)?`<small>最近 ${fmt(last(r))}</small>`:''}${u?`<a href="${esc(u)}">▶ 回去聽</a>`:''}</div></article>`}).join(''):'<p>找不到這首，可能大狼還沒唱過，敲碗看看？</p>'};
@@ -1665,17 +1827,18 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
   const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'';
   const face=(v,d,k,n)=>{const im=d[k];return `<div class="lbl l${k}${im?' full':''}"><div class="lbi" style="${im?`background-image:url('${esc(im)}')`:`background-color:${hex(v.col)||'#c33'}`}">${im?'':`${esc(v.t)}<br>${n}`}</div></div>`};
   const discHtml=(v,n)=>{const D=(v.d&&v.d.length?v.d:[{}]),d=D[n]||{},s1='ACE'[n]||'A',s2='BDF'[n]||'B';
-    return `<div class="disc" style="--vc:${hex(d.c)||'#141414'}"><div class="grv"></div><div class="dsk">${face(v,d,'a',s1+' 面')}${face(v,d,'b',s2+' 面')}</div></div>`};
+    return `<div class="disc ds-${FW.discStyle(v,d)}" style="--vc:${hex(d.c)||'#141414'}"><div class="grv"></div><i class="fw-ds" aria-hidden="true"></i><div class="dsk">${face(v,d,'a',s1+' 面')}${face(v,d,'b',s2+' 面')}</div></div>`};
   const slvOf=(v,n)=>{const d=(v.d||[])[n]||{};return d.s?{...v,f:d.s,b:d.sb||''}:v};
   const open=i=>{shown=i;const v=L[i],id=spId(v.sp),det=box.querySelector('#vdet'),D=(v.d&&v.d.length?v.d:[{}]);let n=0,side=0;
     det.innerHTML=`<div class="vdet"><div class="vstage">${discHtml(v,0)}${sleeve(slvOf(v,0))}</div>
       <div class="vdtab">${D.length>1?D.map((_,k)=>`<button class="btn" type="button" data-dn="${k}" aria-pressed="${k===0}">${esc(D[k].n||`第 ${k+1} 張`)}</button>`).join(''):''}<button class="btn" type="button" data-side>↻ 翻到 B 面</button></div>
       <div class="vinfo"><div><h3 style="margin:0 0 4px;font-size:clamp(22px,3vw,30px)">${esc(v.t)}</h3>${v.sub?`<p style="margin:0 0 4px;font-weight:700">${esc(v.sub)}</p>`:''}<p style="margin:0 0 10px;color:var(--soft)">${esc(v.a)}</p>${v.gn?`<div class="vgn">${String(v.gn).split(/[,，、]/).map(x=>x.trim()).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
-        <dl>${[['發行',v.y],['唱片公司',v.lb],['版本',v.fmt],['黑膠',D.length>1?D.length+' 張':''],['收藏者',WN[v.who]],['入手日',v.got],['購入店家',v.shop],['入手價',v.prpub===false?'':v.pr]].filter(x=>x[1]).map(([k,x])=>`<dt>${k}</dt><dd>${esc(x)}</dd>`).join('')}</dl>${v.story?`<p class="vstory">${esc(v.story)}</p>`:''}</div>
+        <dl>${[['發行',v.y],['唱片公司',v.lb],['版本',v.fmt],['黑膠',D.length>1?D.length+' 張':''],['收藏者',WN[v.who]],['入手日',v.got]].filter(x=>x[1]).map(([k,x])=>`<dt>${k}</dt><dd>${esc(x)}</dd>`).join('')}</dl>${v.story?`<p class="vstory">${esc(v.story)}</p>`:''}</div>
         ${(v.tr||[]).length?`<div><h4 style="margin:0 0 8px">曲目</h4><ol>${v.tr.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}</div>
       ${v.intro||v.abio?`<div class="vinfo" style="margin-top:22px">${v.intro?`<div><h4 style="margin:0 0 8px">專輯介紹</h4><p class="vtx">${esc(v.intro)}</p></div>`:''}${v.abio?`<div><h4 style="margin:0 0 8px">關於 ${esc(v.a)}</h4><p class="vtx">${esc(v.abio)}</p></div>`:''}</div>`:''}
       ${id.startsWith('playlist/')?`<p class="small" style="margin:18px 0 -8px">※ Spotify 上未上架同名專輯，以播放清單展示</p>`:''}
       ${id?`<iframe class="vsp" title="Spotify 試聽：${esc(v.t)}" src="https://open.spotify.com/embed/${id}?utm_source=generator" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`:''}</div>`;
+    window.FWrel?.afterVinyl(v,det);FW.sfx('slide');
     const stage=det.querySelector('.vstage'),sb=det.querySelector('[data-side]');
     const slide=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>stage.querySelector('.disc').classList.add('out')));
     const sideLbl=()=>{const s1='ACE'[n]||'A',s2='BDF'[n]||'B';sb.textContent='↻ 翻到 '+(side?s1:s2)+' 面'};
@@ -1719,6 +1882,41 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
   const disarm=()=>clearTimeout(t);
   for(const el of [document.getElementById('mainnav'),document.getElementById('fwtab')]){el?.addEventListener('pointerover',arm);el?.addEventListener('pointerout',disarm);el?.addEventListener('focusin',arm)}
 })();
+/* Phase 2：跨模組關聯（遊戲 ↔ 黑膠） */
+window.FWrel=(()=>{const ALL=[...G,...G2];const seen=new Set();const games=ALL.filter(g=>!seen.has(g.id)&&seen.add(g.id));
+  const vText=v=>[v.t,v.sub,v.a,v.franchise].filter(Boolean);const gText=g=>[g.n,g.franchise].filter(Boolean);
+  const top=(list,score,n=4)=>list.map(x=>[x,score(x)]).filter(x=>x[1]>=4).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);
+  const vCard=v=>{const i=VN.indexOf(v);return `<a href="#vinyl" data-fwv="${i}"><img src="${esc(v.f||'')}" alt="" loading="lazy" decoding="async">${esc(v.t)}<small>${esc(v.a||'')}</small></a>`};
+  const gCard=g=>`<a href="#games" data-fwg="${esc(g.n)}">${CV.has(g.id)?`<img class="wide" src="covers/${g.id}_thumb_400w.webp" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='covers/${g.id}.jpg'">`:''}${esc(g.n)}</a>`;
+  document.addEventListener('click',e=>{const a=e.target.closest('[data-fwg]');if(a){const q=document.getElementById('q');q.value=a.dataset.fwg;q.dispatchEvent(new Event('input'));document.getElementById('rvd')?.close?.()}
+    const b=e.target.closest('[data-fwv]');if(b){document.getElementById('rvd')?.close?.();setTimeout(()=>document.querySelectorAll('#vinyl [data-i][aria-label]')[+b.dataset.fwv]?.click(),80)}});
+  return{
+    forGame(g){const L=top(VN,v=>FW.relScore(gText(g),vText(v)));return L.length?`<div class="fw-rel"><h4>💿 相關黑膠原聲帶</h4><div class="fw-relg">${L.map(vCard).join('')}</div></div>`:''},
+    afterVinyl(v,det){const L=top(games,g=>FW.relScore(vText(v),gText(g)));const box=det.querySelector('.vdet');if(!box)return;
+      // 黑膠底噪開關放在翻面按鈕旁
+      const tab=det.querySelector('.vdtab');if(tab&&!tab.querySelector('.fw-crk'))tab.insertAdjacentHTML('beforeend',`<button class="btn fw-crk" type="button" aria-pressed="${FW.crackle.on()}">🎧 黑膠底噪</button>`);
+      if(L.length)box.insertAdjacentHTML('beforeend',`<div class="fw-rel"><h4>🎮 相關遊戲</h4><div class="fw-relg">${L.map(gCard).join('')}</div></div>`)}}})();
+document.addEventListener('click',e=>{const b=e.target.closest('.fw-crk');if(!b)return;const on=FW.crackle.toggle();document.querySelectorAll('.fw-crk').forEach(x=>x.setAttribute('aria-pressed',on))});
+/* Phase 2：介面音效開關、導覽點擊音效 */
+document.addEventListener('click',e=>{if(e.target.closest('[data-sfx]')){FW.sfxToggle();return}if(e.target.closest('#mainnav a,#fwtab a,.ptabs a'))FW.sfx('tick')});FW.sfxSync();
+/* Phase 2：點歌清單與動物夥伴小卡 */
+FW.picks.bar();
+{const pp=document.getElementById('petp');if(pp){const add=()=>{const h=location.hash;if(!h.startsWith('#pet/'))return;const id=decodeURIComponent(h.slice(5));const p=PETS.find(x=>x.id===id);const hero=pp.querySelector('.pthero');
+  if(!p||!hero||pp.querySelector(`.fw-pet[data-pet="${CSS.escape(p.id)}"]`))return;pp.querySelectorAll('.fw-pet').forEach(x=>x.remove());hero.insertAdjacentHTML('afterend',FW.petCard(p))};
+  new MutationObserver(add).observe(pp,{childList:true,subtree:true});addEventListener('hashchange',()=>setTimeout(add,0));add()}}
+/* Phase 2：Spotify 雙人歌單（全站常駐播放）＋離線時降級為伍輪精選推薦 */
+{const PL={luoluo:{name:'🦍 珞珞的深夜歌單',url:''},noreen:{name:'🐺 諾琳的活力歌單',url:''}}; // 歌單網址填在這裡（open.spotify.com/playlist/...）
+  const spid=u=>{const m=/\/(album|playlist|track)\/([A-Za-z0-9]{22})/.exec(u||'');return m?m[1]+'/'+m[2]:''};
+  const picks=()=>{const L=VN.filter(v=>spid(v.sp));for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L.slice(0,3)};
+  const play=(id,title)=>{let b=document.getElementById('fw-bgm');if(!b){b=document.createElement('aside');b.id='fw-bgm';b.className='fw-bgm';b.setAttribute('aria-label','背景音樂');document.body.append(b)}
+    b.classList.remove('min');b.innerHTML=`<header><span>🎧 ${esc(title)}</span><span><button class="btn" type="button" data-bgm="min">收合</button> <button class="btn" type="button" data-bgm="x" aria-label="關閉背景音樂">✕</button></span></header><iframe title="Spotify：${esc(title)}" src="https://open.spotify.com/embed/${id}?utm_source=generator" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;FW.sfx('tune')};
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-bgm]');if(b){const box=document.getElementById('fw-bgm');if(b.dataset.bgm==='x')box?.remove();else{box.classList.toggle('min');b.textContent=box.classList.contains('min')?'展開':'收合'}return}
+    const p=e.target.closest('[data-bgmplay]');if(p)play(p.dataset.bgmplay,p.dataset.title)});
+  const x=document.getElementById('fwspx');
+  if(x)x.innerHTML=Object.values(PL).map(o=>spid(o.url)?`<button class="btn p" type="button" data-bgmplay="${spid(o.url)}" data-title="${esc(o.name)}">▶ ${esc(o.name)}</button>`:`<button class="btn" type="button" disabled title="還沒設定歌單網址">${esc(o.name)}（準備中）</button>`).join('')+'<span class="small">播放器會固定在角落，換頁也不會中斷。</span>';
+  // 兩人都沒在聽（或連不上）時，補上伍輪精選推薦
+  window.FWspFallback=d=>{const ppl=d?.people??[];if(ppl.some(p=>p?.ok&&p?.now))return'';const L=picks();if(!L.length)return'';
+    return `<div class="spc" style="grid-column:1/-1"><h4>🎲 伍輪精選隨機推薦</h4><p class="small">兩位現在都沒在聽歌，先聽聽黑膠收藏室裡的這幾張：</p><div class="fw-rec">${L.map(v=>`<button class="btn" type="button" data-bgmplay="${spid(v.sp)}" data-title="${esc(v.t)}">▶ ${esc(v.t)}<small>　${esc(v.a||'')}</small></button>`).join('')}</div></div>`}}
 /* Spotify 正在聽 */
 (()=>{const g=document.getElementById('spg');if(!g)return;let t=0;
   const ago=s=>{const m=Math.round((Date.now()-Date.parse(s))/6e4);return m<60?m+' 分鐘前':m<1440?Math.round(m/60)+' 小時前':Math.round(m/1440)+' 天前'};
@@ -1727,7 +1925,7 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
   const card=p=>`<div class="spc"><h4>${esc(p.who)}</h4>${!p.ok?'<p class="small">還沒連上 Spotify。</p>':`
     ${p.now?`<div class="spn">${img(p.now)}<div><span class="small"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>正在聽</span>${lk(p.now,`<b>${esc(p.now.name)}</b>`)}<span class="small">${esc(p.now.artist)}</span></div></div>`:'<p class="small">現在沒在聽，可能在打糞作 🦍</p>'}
     ${(p.recent||[]).length?`<h5 style="margin:6px 0 8px">最近聽過</h5><ul class="spr">${p.recent.map(x=>`<li>${img(x)}<span>${lk(x,esc(x.name))}<br><small>${esc(x.artist)}</small></span><small>${esc(ago(x.at))}</small></li>`).join('')}</ul>`:''}`}</div>`;
-  const load=async()=>{if(location.hash!=='#spotify'||document.hidden)return;try{const r=(window.__fwSp?await window.__fwSp.finally(()=>{window.__fwSp=null}):null)??await fetch(SPW);const d=await r.json();g.innerHTML=(d.people||[]).map(card).join('')}catch(e){g.innerHTML='<p class="small">Spotify 連線準備中，晚點再來看看！</p>'}};
+  const load=async()=>{if(location.hash!=='#spotify'||document.hidden)return;try{const r=(window.__fwSp?await window.__fwSp.finally(()=>{window.__fwSp=null}):null)??await fetch(SPW);const d=await r.json();g.innerHTML=(d.people||[]).map(card).join('')+(window.FWspFallback?.(d)??'')}catch(e){g.innerHTML='<p class="small">Spotify 連線準備中，先聽聽伍輪精選：</p>'+(window.FWspFallback?.({})??'')}};
   addEventListener('hashchange',load);document.addEventListener('visibilitychange',load);setInterval(load,60000);load();
 })();
 }
