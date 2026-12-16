@@ -90,6 +90,10 @@ exec(open(os.path.join(p3,'admin_p3.py'),encoding='utf-8').read())
 p4=os.path.join(os.path.dirname(here),'phase4')
 fx=open(os.path.join(p4,'fw-crypt.js'),encoding='utf-8').read()+open(os.path.join(p4,'fw-fanx.js'),encoding='utf-8').read()
 exec(open(os.path.join(p4,'admin_p4.py'),encoding='utf-8').read())
+# ===== Phase 5 =====
+p5=os.path.join(os.path.dirname(here),'phase5')
+fx+=open(os.path.join(p5,'fw-biz-admin.js'),encoding='utf-8').read()
+exec(open(os.path.join(p5,'admin_p5.py'),encoding='utf-8').read())
 anchor='<script>\n/* tw3.js（內嵌） */'
 assert s.count(anchor)==1
 s=s.replace(anchor,'<script id="fw-core">\n'+core+adm+live+hud+fx+'</script>\n'+anchor)

@@ -66,7 +66,7 @@
   FW.shareCanvas=async(cv,name)=>{let blob=null;try{blob=await new Promise(r=>cv.toBlob(r,'image/png'))}catch(e){return false}if(!blob)return false;const file=new File([blob],name,{type:'image/png'});
     if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'FIFTH WHEEL 伍輪'});return true}catch(e){if(e.name==='AbortError')return true}}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return true};
-  FW.loadImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.decoding='async';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+  FW.loadImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.decoding='async';if(/^https:/.test(src))i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
   // 圖卡共用底：伍輪黃底＋粗框
   FW.cardBase=(w,h,title)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
     x.fillStyle='#fffaf0';x.fillRect(0,0,w,h);x.fillStyle='#ffd23f';x.fillRect(0,0,w,110);x.strokeStyle='#1b1410';x.lineWidth=10;x.strokeRect(5,5,w-10,h-10);

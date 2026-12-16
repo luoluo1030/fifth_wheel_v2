@@ -104,6 +104,30 @@ img.cv:not(.ld){background:linear-gradient(90deg,var(--accent-luoluo),var(--acce
 .fw-more[hidden]{display:none}
 .page-crew{display:none}.page-crew.on{display:block}
 </style>
+<style id="fw-p5">
+/* 5.1 商務頁 */
+.fw5b{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:26px}
+.fw5k{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;grid-column:1/-1}
+.fw5k div{border:2px solid var(--line);border-radius:14px;background:var(--ban);color:var(--banI);padding:12px 14px;box-shadow:3px 3px 0 var(--line)}
+.fw5k b{display:block;font-size:28px;line-height:1.1}.fw5k span{font-weight:700;font-size:13px}
+.fw5q label,.fw5q fieldset{display:block;font-weight:700;margin:0 0 10px}.fw5q fieldset{border:0;padding:0}
+.fw5q input:not([type=checkbox]),.fw5q select,.fw5q textarea,#fw5indie input,#fw5indie textarea{display:block;width:100%;margin-top:4px;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);color:var(--ink);font:inherit}
+.fw5ty{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.fw5ty label{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:99px;padding:6px 12px;margin:0;font-weight:700;cursor:pointer;min-height:40px}
+.fw5ty input{width:18px;height:18px;accent-color:#9146ff}.fw5ty label:has(input:checked){background:var(--ban);color:var(--banI)}
+.fw5cap{display:inline-block;margin:-4px 0 10px;border:2px solid var(--line);border-radius:99px;padding:2px 12px;font-weight:900;color:#1b1410}
+.fw5cap.ok{background:#b7f0c8}.fw5cap.busy{background:#fff3c4}.fw5cap.full{background:#ffb0b0}.fw5cap:not(.ok):not(.busy):not(.full){background:var(--card);color:var(--ink)}
+#fw5out{min-height:220px;font-size:14px;line-height:1.6}
+.fw5faq details{border:2px solid var(--line);border-radius:12px;margin:0 0 8px;background:var(--bg)}
+.fw5faq summary{cursor:pointer;font-weight:900;padding:12px 14px;min-height:44px;list-style-position:inside}.fw5faq p{margin:0;padding:0 14px 12px}
+.fw5gear{margin-top:34px}.fw5gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.fw5gg article{display:flex;flex-direction:column;gap:6px}.fw5gg img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:2px solid var(--line)}
+.fw5gw{align-self:flex-start;font-size:12px;font-weight:900;border:2px solid var(--line);border-radius:99px;padding:1px 10px;background:var(--ban);color:var(--banI)}.fw5gg p{margin:0;color:var(--soft)}
+/* 5.3 年度回顧 */
+.fw5wr{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 16px;-webkit-overflow-scrolling:touch}
+.fw5wr figure{flex:0 0 min(300px,78vw);margin:0;scroll-snap-align:center;display:flex;flex-direction:column;gap:8px}
+.fw5wr canvas{width:100%;height:auto;border-radius:16px;box-shadow:4px 4px 0 var(--line)}
+.fw-lang{font-size:14px!important;font-weight:900}
+</style>
 <style id="fw-p4">
 /* 4.1 主題：伍輪合體（預設）／珞珞冷調青藍／諾琳暖調粉紫 */
 html[data-fwtheme=luo]{--ban:light-dark(#bfe3ff,#0f2a3b);--banI:light-dark(#0b2236,#9fd8ff);--bg:light-dark(#f4f9ff,#0c1218);--accent-duo:#9fd8ff}
@@ -255,6 +279,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 </style>
 <header class="nav"><div class="wrap">
   <a class="logo lat" href="#home">FIFTH WHEEL <span style="font-family:'Noto Sans TC',sans-serif;font-weight:900">伍輪</span></a>
+  <button class="fw-snd fw-lang" type="button" data-fwlang title="Switch to English" aria-label="Switch to English">EN</button>
   <button class="fw-snd" type="button" data-fwtheme title="切換主題" aria-label="切換主題">🎡</button>
   <button class="fw-snd" type="button" data-sfx aria-pressed="false" title="開啟介面音效">🔇</button>
   <button class="navt" type="button" id="navt" aria-expanded="false" aria-controls="mainnav">☰ 選單</button>
@@ -553,6 +578,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
   <h2>粉絲專區</h2>
   <p class="lede">第一次來看台？先看這裡。伍輪的理念只有兩條：好玩最重要，拒絕任何情緒勒索。</p>
   <div class="fg" id="fg"></div>
+  <p class="fw-act"><a class="btn p" href="#wrapped">🎞 看伍輪年度回顧</a></p>
   <div class="fg fw4" id="fw4">
     <div class="fbox" id="fw4quiz"><h3>🧠 伍輪默契大考驗</h3><div id="fw4qz"></div></div>
     <div class="fbox" id="fw4pass"><h3>🎫 粉絲護照</h3><div id="fw4ps"></div></div>
@@ -563,6 +589,13 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
   </div>
 </div></section>
 
+<section class="band page" id="wrapped"><div class="wrap">
+  <p class="fbk"><a href="#fans">← 回粉絲專區</a></p>
+  <h2>FIFTH WHEEL Wrapped 年度回顧</h2>
+  <p class="lede">這一年我們鑑定了多少糞作、收了幾張黑膠、歌回唱了什麼？左右滑動看看，每張都能下載成限動。</p>
+  <label style="font-weight:700">年份 <select id="fw5wy" class="chip"></select></label>
+  <div class="fw5wr" id="fw5wr"></div>
+</div></section>
 <section class="band page" id="wishform"><div class="wrap fw">
   <p class="fbk"><a href="#fans">← 回粉絲專區</a></p>
   <h2>推薦一款糞作</h2>
@@ -1087,6 +1120,33 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
     </div>
   </div>
 </div>
+<div class="wrap fw5b" id="fw5biz">
+  <div class="fw5k" id="fw5k" aria-label="重點數字"></div>
+  <form class="fbox fw5q" id="fw5q" novalidate>
+    <h3>📨 合作詢問信產生器</h3><p class="small" style="margin:0 0 12px">勾選需求，自動幫你寫好一封詢問信。</p>
+    <label>品牌／窗口<input name="brand" maxlength="60" autocomplete="organization"></label>
+    <label>遊戲或產品名稱<input name="prod" maxlength="80"></label>
+    <fieldset><legend>合作形式（可複選）</legend><div class="fw5ty"><label><input type="checkbox" name="ty" value="單人試玩">單人試玩</label><label><input type="checkbox" name="ty" value="雙人試玩">雙人試玩</label><label><input type="checkbox" name="ty" value="精華授權">精華授權</label><label><input type="checkbox" name="ty" value="社群開箱">社群開箱</label><label><input type="checkbox" name="ty" value="聯動企劃">聯動企劃</label></div></fieldset>
+    <label>預計月份<select name="mon"></select></label><span class="fw5cap" id="fw5cap" role="status" hidden></span>
+    <label>預算範圍<select name="bud"><option>尚未決定</option><option>NT$10,000 以下</option><option>NT$10,000–30,000</option><option>NT$30,000–60,000</option><option>NT$60,000 以上</option></select></label>
+    <label>其他說明<textarea name="note" maxlength="500" rows="3"></textarea></label>
+    <label>預覽<textarea id="fw5out" readonly data-noi18n></textarea></label>
+    <p class="fw-act"><button class="btn p" type="button" data-q5="mail">用 Email 寄出</button><button class="btn" type="button" data-q5="copy">複製詢問信</button></p>
+  </form>
+  <div>
+    <div class="fbox fw5faq"><h3>❓ 合作常見問題</h3><div id="fw5faq" data-noi18n></div></div>
+    <form class="fbox" id="fw5indie" novalidate style="margin-top:18px">
+      <h3>🎮 獨立遊戲開發者投遞</h3><p class="small" style="margin:0 0 10px">歡迎丟遊戲給我們！填完會寄到合作信箱，我們看過會回覆。</p>
+      <label>遊戲名稱 <em>必填</em><input name="g" maxlength="80" required></label>
+      <label>商店或試玩連結<input name="u" type="url" maxlength="300" placeholder="https://store.steampowered.com/app/…"></label>
+      <label>你的聯絡方式 <em>必填</em><input name="c" maxlength="120" required placeholder="Email、X 或 Discord"></label>
+      <label>想跟我們說的話<textarea name="m" maxlength="800" rows="3"></textarea></label>
+      <p class="small" style="margin:0 0 10px">測試序號請不要填在這裡，我們回覆後再用私訊或信件給。</p>
+      <label class="hpot" aria-hidden="true">網站<input name="website" tabindex="-1" autocomplete="off"></label>
+      <div class="fact"><button class="btn p" type="submit">送出投遞</button><span class="fmsg" role="status"></span></div>
+    </form>
+  </div>
+</div>
 <div class="wrap" style="margin-top:34px">
   <div id="cases" hidden><h3 style="font-size:24px;margin:0 0 14px">過往合作</h3><div class="clg" id="csg"></div></div>
   <div class="bz2">
@@ -1607,7 +1667,7 @@ if(FW.mock){const real=window.fetch.bind(window);const SPW_RE=/fw-spotify\.[^/]+
   FW.shareCanvas=async(cv,name)=>{let blob=null;try{blob=await new Promise(r=>cv.toBlob(r,'image/png'))}catch(e){return false}if(!blob)return false;const file=new File([blob],name,{type:'image/png'});
     if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'FIFTH WHEEL 伍輪'});return true}catch(e){if(e.name==='AbortError')return true}}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return true};
-  FW.loadImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.decoding='async';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+  FW.loadImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.decoding='async';if(/^https:/.test(src))i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
   // 圖卡共用底：伍輪黃底＋粗框
   FW.cardBase=(w,h,title)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
     x.fillStyle='#fffaf0';x.fillRect(0,0,w,h);x.fillStyle='#ffd23f';x.fillRect(0,0,w,110);x.strokeStyle='#1b1410';x.lineWidth=10;x.strokeRect(5,5,w-10,h-10);
@@ -1633,6 +1693,57 @@ if(FW.mock){const real=window.fetch.bind(window);const SPW_RE=/fw-spotify\.[^/]+
   document.addEventListener('click',e=>{const b=e.target.closest?.('.fw-gpb');if(!b)return;e.preventDefault();e.stopPropagation();
     const r=gp.toggle({k:b.dataset.gpk,id:b.dataset.gpi,n:b.dataset.gpn,img:b.dataset.gpm});if(r===null)gp.sync('九宮格滿了，先移掉一格');else FW.sfx?.('tick')},true);
   addEventListener('DOMContentLoaded',()=>gp.sync());
+})();
+</script>
+<script id="fw-p5js">
+/* fw-i18n：Phase 5 輕量中英切換（導覽列、按鈕、商務合作頁、成員頁）
+   做法：在指定範圍內把中文文字節點換成英文，原文記在節點上，切回中文就還原；字典沒有的字保持中文 */
+(()=>{
+  const FW=window.FW;const LK='fw-lang-v1';
+  const D={
+    '☰ 選單':'☰ Menu','✕ 收起':'✕ Close','首頁':'Home','實況中心':'Live','📅 週表':'📅 Schedule','📺 直播卡片':'📺 Live cards','🖥 多視角':'🖥 Multi-view','🎬 精華':'🎬 Clips',
+    '雙人圖鑑庫':'Archive','🎮 遊戲圖鑑（含糞作）':'🎮 Games (incl. kusoge)','🎤 歌回圖鑑':'🎤 Karaoke log','💿 黑膠收藏室':'💿 Vinyl room','🐾 動物夥伴圖鑑':'🐾 Pets','🏛 像素博物館':'🏛 Pixel museum',
+    '音樂動態':'Music','粉絲互動':'Fans','關於與專案':'About','🦍🐺 關於伍輪':'🦍🐺 About us','🛠 專案與伺服器':'🛠 Projects','商務與連結':'Business','🤝 合作':'🤝 Work with us','🔗 連結':'🔗 Links','🔒 後台':'🔒 Admin',
+    '實況／週表':'Live','圖鑑庫':'Archive','快速搜尋':'Search',
+    '合作與委託':'Work with us','遊戲業配、產品業配、聯動都歡迎。猩猩什麼都能玩，只要不是太正常的遊戲。':'Sponsored game streams, product placements and collabs are all welcome. We will play anything, as long as it is not too normal.',
+    '遊戲業配':'Sponsored games','實況試玩、短影音':'Live play, short videos','產品業配':'Products','開箱、直播中露出':'Unboxing, on-stream placement','聯動':'Collabs','多人合作、對戰':'Co-op and versus',
+    'Media Kit・各平台追蹤數':'Media kit · followers by platform','伍輪全平台合計':'Fifth Wheel, all platforms','🦍 珞珞':'🦍 LuoLuo','🐺 諾琳':'🐺 Noreen',
+    '合作流程':'How it works','私訊或來信':'DM or email us','說明品牌、遊戲、時程與預算範圍':'Tell us the brand, game, timeline and budget range','三個工作天內回覆':'Reply within 3 working days','每天早上統一整理來信，不會漏接':'We go through mail every morning, nothing gets lost',
+    '確認內容與檔期':'Confirm scope and dates','開台日期、時長、露出方式':'Stream date, length and placement','開台與成效回報':'Stream and report','直播結束後提供觀看數據':'Viewing stats delivered after the stream',
+    '信箱聯絡':'Email','複製信箱':'Copy email','來信請附上':'Please include','複製來信範本 Copy template':'Copy template','過往合作':'Past collaborations','受眾輪廓':'Audience','媒體素材包':'Press kit',
+    'Logo、頭像、品牌色碼，製作宣傳圖或聯動縮圖都可以直接用。':'Logos, avatars and brand colours, ready for promo art or collab thumbnails.','⬇ 下載全部（ZIP）':'⬇ Download all (ZIP)','Logo、圖示、頭像、色碼':'Logos, icons, avatars, colours','品牌主視覺':'Key visual','網站圖示':'Site icon',
+    '關於伍輪':'About Fifth Wheel','伍輪 Fifth Wheel 是一群想輕鬆玩遊戲的實況主。理念只有兩條：':'Fifth Wheel is a group of streamers who just want to have fun with games. Two rules only:','🎮 好玩最重要':'🎮 Fun comes first','🙅 拒絕任何情緒勒索':'🙅 No guilt-tripping, ever',
+    '🔴 直播中':'🔴 Live now','珞珞':'LuoLuo','糞作與模擬器擔當':'Kusoge and simulator specialist','暱稱':'Nicknames','下次開台':'Next stream','這週還沒排':'Not scheduled yet','諾琳．凱尼路普斯':'Noreen Canilupus','歌唱擔當':'Lead singer',
+    '實況夥伴':'Stream buddies','常一起開台、一起被遊戲折磨的好朋友，點進去追蹤他們。':'Friends who often stream and suffer through games with us. Go follow them!','也可以叫':'Also known as','唱歌・打咚咚':'Singing · rhythm games','繪圖與 Live2D':'Art and Live2D',
+    /* Phase 5 新區塊 */
+    '重點數字':'At a glance','全平台追蹤':'Total followers','平均同時觀看':'Avg. concurrent viewers','公開合作案例':'Public case studies','場':'streams',
+    '📨 合作詢問信產生器':'📨 Inquiry builder','勾選需求，自動幫你寫好一封詢問信。':'Pick what you need and we will draft the email for you.','品牌／窗口':'Brand / contact','遊戲或產品名稱':'Game or product','合作形式（可複選）':'Collaboration type (pick any)',
+    '單人試玩':'Solo playthrough','雙人試玩':'Duo playthrough','精華授權':'Clip licensing','社群開箱':'Social unboxing','聯動企劃':'Collab event',
+    '預計月份':'Preferred month','預算範圍':'Budget range','尚未決定':'Not decided','其他說明':'Notes','產生詢問信':'Draft email','複製詢問信':'Copy email text','用 Email 寄出':'Open in email app',
+    '尚有餘裕':'Available','檔期緊湊':'Filling up','已滿檔':'Fully booked','歡迎來信洽詢':'Email us to check',
+    '❓ 合作常見問題':'❓ FAQ','🎮 獨立遊戲開發者投遞':'🎮 Indie developers','歡迎丟遊戲給我們！填完會寄到合作信箱，我們看過會回覆。':'Send us your game! This goes to our business inbox and we will reply after a look.',
+    '遊戲名稱':'Game title','商店或試玩連結':'Store or demo link','你的聯絡方式':'How to reach you','想跟我們說的話':'Message','送出投遞':'Send','測試序號請不要填在這裡，我們回覆後再用私訊或信件給。':'Please do not paste test keys here. We will ask for them privately after we reply.',
+    '🎙 設備與好物':'🎙 Our gear',
+    '必填':'required','選填':'optional','諾琳':'Noreen','還不確定':'Not sure yet','NT$10,000 以下':'Under NT$10,000','NT$60,000 以上':'Over NT$60,000','預覽':'Preview',
+    '品牌與窗口 Brand & contact':'Brand & contact','合作內容（遊戲、產品或聯動）Scope':'Scope (game, product or collab)','希望檔期 Timeline':'Timeline','預算範圍 Budget range':'Budget range','交付需求（直播、短影音、貼文）Deliverables':'Deliverables (stream, short video, posts)',
+    '我們接受遊戲業配、產品業配與聯動，不接活動出席。We accept sponsored streams and collabs; no event appearances.':'We accept sponsored streams and collabs; no event appearances.','🌐 中文':'🌐 中文','合作與委託常見問題':'FAQ'};
+  const RX=[[/^約 ([\d.]+) 萬$/,(m,a)=>'≈ '+Math.round(+a*10)+'K'],[/^(.+)・(\d+) 個平台合計$/,(m,a,b)=>`${D[a]||a} · ${b} platforms`],[/^數據截至 (\d{4}\/\d{1,2}\/\d{1,2})，每週更新一次。.*$/,(m,a)=>`Data as of ${a}, updated weekly.`],
+    [/^([\d.]+)萬$/,(m,a)=>Math.round(+a*10)+'K'],[/^(\d{4})年(\d{1,2})月$/,(m,y,mo)=>`${y}-${mo.padStart(2,'0')}`],[/^(\d{4})年(\d{1,2})月・(.+)$/,(m,y,mo,t)=>`${y}-${mo.padStart(2,'0')} · ${D[t]||t}`]];
+  const tr=t=>{const k=t.trim();if(!k||!/[㐀-鿿]/.test(k))return null;if(D[k])return t.replace(k,D[k]);for(const[r,f]of RX){if(r.test(k))return t.replace(k,k.replace(r,f))}return null};
+  const ROOTS='header.nav,#fwtab,#biz,#crew,[data-i18n]';const ATTR=['placeholder','aria-label','title'];
+  let lang='zh',busy=false,mo=null;
+  const walk=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement?.closest('script,style,.intro,[data-noi18n]')?2:1});let n;
+    while(n=w.nextNode()){if(lang==='en'){if(n.__zh!=null&&n.nodeValue===n.__en)continue;const v=tr(n.nodeValue);if(v!=null){n.__zh=n.nodeValue;n.__en=v;n.nodeValue=v}}else if(n.__zh!=null){if(n.nodeValue===n.__en)n.nodeValue=n.__zh;delete n.__zh}}
+    root.querySelectorAll('['+ATTR.join('],[')+']').forEach(el=>ATTR.forEach(a=>{const v=el.getAttribute(a);if(v==null)return;const k='__zh_'+a;
+      if(lang==='en'){const t=tr(v);if(t!=null){el[k]=v;el.setAttribute(a,t)}}else if(el[k]!=null){el.setAttribute(a,el[k]);delete el[k]}}))};
+  const run=()=>{if(busy)return;busy=true;mo?.disconnect();document.querySelectorAll(ROOTS).forEach(walk);busy=false;if(lang==='en'&&mo)document.querySelectorAll(ROOTS).forEach(r=>mo.observe(r,{subtree:true,childList:true,characterData:true}))};
+  const btns=()=>document.querySelectorAll('button[data-fwlang]').forEach(b=>{b.textContent=lang==='en'?'中':'EN';b.title=lang==='en'?'切換成中文':'Switch to English';b.setAttribute('aria-label',b.title)});
+  FW.i18n={dict:D,tr,get:()=>lang,
+    set(l){lang=l==='en'?'en':'zh';try{localStorage.setItem(LK,lang)}catch(e){}document.documentElement.lang=lang==='en'?'en':'zh-Hant-TW';
+      if(lang==='en'&&!mo)mo=new MutationObserver(()=>{clearTimeout(FW.i18n._t);FW.i18n._t=setTimeout(run,60)});run();btns()}};
+  document.addEventListener('click',e=>{if(e.target.closest('button[data-fwlang]'))FW.i18n.set(lang==='en'?'zh':'en')});
+  let init='zh';try{init=localStorage.getItem(LK)||(/[?&]lang=en\b/.test(location.search)?'en':'zh')}catch(e){}
+  FW.i18n._init=init;
 })();
 </script>
 <script>
@@ -1875,6 +1986,7 @@ if(window.FW){if(FW.injectMock({RV,GP,SG,VN,WL,RQ})){for(const k in RVM)delete R
     if(first&&els.length){const mk=document.createComment('theme-order');first.parentNode.insertBefore(mk,first);els.forEach(el=>mk.parentNode.insertBefore(el,mk));mk.remove()}}
   if(pv){const b=document.createElement('div');b.setAttribute('role','status');b.textContent='排版預覽中：這個樣子還沒上線，只有開這個連結的人看得到';b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;background:#1b1410;color:#ffd23f;font-weight:700;padding:8px 16px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:14px;max-width:92vw;text-align:center';document.body.appendChild(b)}
 })();
+const BIZ={"cap":null,"faq":[],"gear":[]};
 const FORMS={"wish":{"a":"https://docs.google.com/forms/d/e/1FAIpQLSfIQRW7N15DR9feF2yYvRF_KjAXLJMHnPuU08tb1877pwlgNg/formResponse","f":{"n":"entry.37841017","to":"entry.396864526","u":"entry.884677392","why":"entry.733117326","nick":"entry.1358191768"}},"song":{"a":"https://docs.google.com/forms/d/e/1FAIpQLSesvfJm7nAGITA9P9nb7tYiS-gS4V_grXixQEUHvDm9aEtybQ/formResponse","f":{"t":"entry.52225399","a":"entry.369955110","why":"entry.881849212","nick":"entry.2074841981"}}};
 const GPM={};GP.forEach(r=>{if(r&&r.id)(GPM[r.id]=GPM[r.id]||[]).push(r)});
 const gpOf=g=>{const a=GPM[g.id]||[];return a.find(r=>r.who===RVN[WHO])||a.find(r=>/^伍輪/.test(r.who||''))||(WHO===2?a[0]:null)||null};
@@ -2479,6 +2591,92 @@ FW.picks.bar();
 
   quiz();pass();grid();ticket();art();loot();wf();
   addEventListener('hashchange',()=>{if(location.hash==='#fans'){pass();grid()}});
+}
+
+{/* Phase 5：商務合作轉換、雙語介面、年度回顧（需要主程式資料的部分） */
+  if(window.FW?.mock&&BIZ&&typeof BIZ==='object'){/* ?mock=true 假資料 */const m=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date()).slice(0,7);
+    BIZ.cap={[m]:3};BIZ.gear=[{who:'珞珞',t:'MOCK 麥克風',d:'動態麥克風，吃雜音很乖'},{who:'諾琳',t:'MOCK 黑膠唱盤',d:'皮帶傳動，歌回 BGM 都靠它',u:'https://example.com/turntable'}]}
+  const B=BIZ&&typeof BIZ==='object'?BIZ:{};const arr=a=>Array.isArray(a)?a:[];const $=id=>document.getElementById(id);
+  const okU=u=>/^https:\/\/\S+$/.test(u||'');
+  const ym0=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date()).slice(0,7);
+  const addM=(ym,n)=>{const[y,m]=ym.split('-').map(Number);const d=new Date(Date.UTC(y,m-1+n,1));return d.toISOString().slice(0,7)};
+  const mail=(document.querySelector('#biz .mail a[href^="mailto:"]')?.getAttribute('href')||'').replace(/^mailto:/,'');
+  const copy=async(t,b)=>{try{await navigator.clipboard.writeText(t);const o=b.textContent;b.textContent='✅ 已複製';setTimeout(()=>b.textContent=o,2200)}catch(e){prompt('請手動複製',t)}};
+
+  /* ---------- 5.1 重點數字（Media Kit 摘要） ---------- */
+  {const tot=document.querySelector('#mkall b,#mkall strong')?.textContent?.trim();const ccv=(AU&&typeof AU==='object'&&AU.ccv)||'';const cs=arr(CS).filter(c=>c&&c.title).length;
+    const K=[[tot,'全平台追蹤'],[ccv,'平均同時觀看'],[cs?String(cs):'','公開合作案例']].filter(x=>x[0]);
+    if(K.length)$('fw5k').innerHTML=K.map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('');else $('fw5k').hidden=true}
+
+  /* ---------- 5.1 詢問信產生器＋檔期燈號 ---------- */
+  const cap=B.cap&&typeof B.cap==='object'?B.cap:null;
+  const capSt=ym=>{if(!cap)return['','歡迎來信洽詢'];const n=+cap[ym]||0;const full=Math.max(1,+B.full||3);return n>=full?['full','已滿檔']:n>=full-1?['busy','檔期緊湊']:['ok','尚有餘裕']};
+  const q=$('fw5q');
+  if(q){const ms=Array.from({length:6},(_,i)=>addM(ym0,i));
+    q.elements.mon.innerHTML='<option value="">還不確定</option>'+ms.map(m=>{const[,t]=capSt(m);return `<option value="${m}">${m.replace('-','年')}月・${t}</option>`}).join('');
+    const badge=()=>{const m=q.elements.mon.value;const o=$('fw5cap');if(!m){o.hidden=true;return}const[c,t]=capSt(m);o.hidden=false;o.className='fw5cap '+c;o.textContent=t};
+    q.elements.mon.addEventListener('change',badge);
+    const text=()=>{const v=new FormData(q);const ty=v.getAll('ty');const m=v.get('mon');
+      if(FW.i18n?.get()==='en')return `[Collaboration inquiry] ${v.get('prod')||'(game or product)'}\n\nHi LuoLuo and Noreen,\n\nBrand / contact: ${v.get('brand')||''}\nGame or product: ${v.get('prod')||''}\nType: ${ty.length?ty.map(t=>FW.i18n.dict[t]||t).join(', '):'(not decided)'}\nPreferred month: ${m||'not sure yet'}\nBudget: ${FW.i18n.dict[v.get('bud')]||v.get('bud')||'not decided'}\nNotes: ${v.get('note')||''}\n\nLooking forward to hearing from you!`;
+      return `【合作詢問】${v.get('prod')||'（遊戲或產品名稱）'}\n\n珞珞、諾琳你們好：\n\n品牌／窗口：${v.get('brand')||''}\n遊戲或產品：${v.get('prod')||''}\n合作形式：${ty.length?ty.join('、'):'（尚未決定）'}\n預計月份：${m?m.replace('-','年')+'月':'還不確定'}\n預算範圍：${v.get('bud')||'尚未決定'}\n其他說明：${v.get('note')||''}\n\n期待回覆，謝謝！`};
+    const draw=()=>{$('fw5out').value=text()};q.addEventListener('input',draw);q.addEventListener('change',draw);draw();
+    q.addEventListener('click',e=>{const b=e.target.closest('[data-q5]');if(!b)return;e.preventDefault();draw();
+      if(b.dataset.q5==='copy')copy($('fw5out').value,b);
+      if(b.dataset.q5==='mail'){if(!mail){copy($('fw5out').value,b);return}const t=$('fw5out').value;const[s,...r]=t.split('\n');location.href=`mailto:${mail}?subject=${encodeURIComponent(s)}&body=${encodeURIComponent(r.join('\n').trim())}`}})}
+
+  /* ---------- 5.1 FAQ 手風琴 ---------- */
+  {const F=arr(B.faq).filter(x=>x&&x.q&&x.a);const L=F.length?F:[
+      {q:'合作費用怎麼算？',a:'依合作形式、直播時長和交付內容個別報價。來信附上需求和預算範圍，我們三個工作天內回覆。'},
+      {q:'可以指定遊玩內容或台詞嗎？',a:'可以提供重點和必提資訊，我們會用自己的風格自然帶到，不照稿念。'},
+      {q:'直播結束後會提供數據嗎？',a:'會。我們會整理觀看人數、最高同時觀看、聊天互動和精華連結，做成結案報告給你。'},
+      {q:'精華片段可以授權給品牌使用嗎？',a:'可以，授權範圍和期間在合作時談好就行。'},
+      {q:'多久前要預約檔期？',a:'建議提前 3 到 4 週聯絡。上面的月份燈號會顯示目前檔期狀況。'}];
+    $('fw5faq').innerHTML=L.map((x,i)=>`<details${i?'':' open'}><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('')}
+
+  /* ---------- 5.1 獨立遊戲開發者投遞：有設定 Google 表單就送表單，沒有就開 Email ---------- */
+  {const f=$('fw5indie');const cfg=FORMS&&FORMS.indie;const okF=cfg&&/^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/formResponse$/.test(cfg.a||'');const msg=f.querySelector('.fmsg');
+    if(!okF&&!mail){f.hidden=true}
+    f.addEventListener('submit',e=>{e.preventDefault();if(f.website.value)return;const n=f.elements.g.value.trim(),c=f.elements.c.value.trim();
+      if(!n||!c){msg.textContent='請填遊戲名稱和聯絡方式';(n?f.elements.c:f.elements.g).focus();return}
+      const u=f.elements.u.value.trim();if(u&&!/^https?:\/\//.test(u)){msg.textContent='連結要是 http:// 或 https:// 開頭';return}
+      if(okF){const nm='fw5if';let ifr=document.querySelector(`iframe[name=${nm}]`);if(!ifr){ifr=document.createElement('iframe');ifr.name=nm;ifr.hidden=true;ifr.title='送出';document.body.append(ifr)}
+        const o=document.createElement('form');o.method='POST';o.action=cfg.a;o.target=nm;o.hidden=true;
+        Object.entries(cfg.f||{}).forEach(([k,en])=>{const s=f.elements[k];if(!s||!/^entry\.\d+$/.test(en))return;const i=document.createElement('input');i.type='hidden';i.name=en;i.value=s.value.trim();o.append(i)});
+        document.body.append(o);o.submit();setTimeout(()=>o.remove(),1500);f.reset();msg.textContent='收到了！我們看過會用你留的方式聯絡你 🎮';return}
+      location.href=`mailto:${mail}?subject=${encodeURIComponent('【獨立遊戲投遞】'+n)}&body=${encodeURIComponent(`遊戲名稱：${n}\n連結：${u}\n聯絡方式：${c}\n\n${f.elements.m.value.trim()}`)}`;msg.textContent='已經幫你打開 Email，按送出就完成了！'})}
+
+  /* ---------- 5.1 設備與好物（成員頁） ---------- */
+  {const G=arr(B.gear).filter(x=>x&&x.t);const w=document.querySelector('#crew>.wrap');
+    if(G.length&&w){const d=document.createElement('div');d.className='fw5gear';d.id='fw5gear';
+      d.innerHTML=`<h2>🎙 設備與好物</h2><div class="fw5gg">${G.map(x=>`<article class="fbox"><span class="fw5gw">${esc(x.who||'伍輪')}</span>${okU(x.img)?`<img src="${esc(x.img)}" alt="" loading="lazy">`:''}<b>${esc(x.t)}</b>${x.d?`<p>${esc(x.d)}</p>`:''}${okU(x.u)?`<a href="${esc(x.u)}" target="_blank" rel="noopener">看看這個 →</a>`:''}</article>`).join('')}</div>`;w.append(d)}}
+
+  /* ---------- 5.3 年度回顧 FIFTH WHEEL Wrapped ---------- */
+  {const box=$('fw5wr');const GM=new Map([...arr(typeof G2!=='undefined'?G2:[]),...arr(G)].map(g=>[g.id,g]));
+    const kv=r=>r.sc&&r.sc.kuso!=null?+r.sc.kuso:r.f!=null?r.f*2:null;
+    const yrs=[...new Set([...arr(RV).map(r=>String(r?.d||'').slice(0,4)),...arr(VN).map(v=>String(v?.got||'').slice(0,4)),...arr(SG).flatMap(s=>arr(s?.p).map(p=>String(p?.d||'').slice(0,4)))].filter(y=>/^\d{4}$/.test(y)))].sort().reverse();
+    const y0=ym0.slice(0,4);if(!yrs.includes(y0))yrs.unshift(y0);
+    const top=(a)=>{const m=new Map();a.filter(Boolean).forEach(x=>m.set(x,(m.get(x)||0)+1));return[...m].sort((a,b)=>b[1]-a[1])[0]||null};
+    const stat=y=>{const rv=arr(RV).filter(r=>r&&String(r.d||'').startsWith(y));const ks=rv.filter(r=>(kv(r)||0)>0).sort((a,b)=>kv(b)-kv(a));
+      const vn=arr(VN).filter(v=>v&&String(v.got||'').startsWith(y));const pf=arr(SG).flatMap(s=>arr(s&&s.p).filter(p=>String(p?.d||'').startsWith(y)).map(()=>s));
+      return{y,rv:rv.length,kuso:ks.length,worst:ks[0]?(GM.get(ks[0].id)?.n||ks[0].n||''):'',worstV:ks[0]?kv(ks[0]):0,vn:vn.length,vnLast:vn.sort((a,b)=>String(b.got).localeCompare(a.got))[0]||null,
+        sing:pf.length,songs:new Set(pf).size,art:top(pf.map(s=>s.a)),lang:top(pf.map(s=>s.l))}};
+    const card=async(s,k)=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');const BG=[['#ffd23f','#1b1410'],['#b7b8ff','#1b1410'],['#ffb0b0','#1b1410'],['#9fe3b0','#1b1410'],['#1b1410','#ffd23f']][k];
+      x.fillStyle=BG[0];x.fillRect(0,0,1080,1920);x.strokeStyle=BG[1];x.lineWidth=14;x.strokeRect(7,7,1066,1906);x.fillStyle=BG[1];x.textBaseline='alphabetic';
+      const T=(t,sz,y,w=900)=>{x.font=`900 ${sz}px "Noto Sans TC",sans-serif`;x.fillText(FW.fitText(x,t,w),90,y)};const S=(t,sz,y)=>{x.font=`700 ${sz}px "Noto Sans TC",sans-serif`;x.fillText(FW.fitText(x,t,900),90,y)};
+      S('FIFTH WHEEL WRAPPED',40,150);S(s.y,40,205);
+      if(k===0){T('伍輪',200,700);T('年度回顧',140,880);S(`${s.y} 年，我們一起受苦了`,54,1080);S('往右滑看看今年發生了什麼 >>',40,1700)}
+      if(k===1){S('今年鑑定的糞作',60,560);T(String(s.kuso),360,960);S('款',60,1060);if(s.worst){S('年度最糞',48,1300);T(s.worst,80,1410);S(`糞作指數 ${s.worstV} / 10`,44,1490)}else S('今年還沒有鑑定紀錄',48,1300)}
+      if(k===2){S('今年新收的黑膠',60,560);T(String(s.vn),360,960);S('張',60,1060);if(s.vnLast){const im=await FW.loadImg(s.vnLast.f||'');if(im){x.save();x.drawImage(im,90,1150,420,420);x.restore();x.strokeRect(90,1150,420,420)}S('最新入手',40,1110);x.save();x.translate(im?560:0,0);T(s.vnLast.t,54,1300,im?430:900);S(s.vnLast.a||'',38,1370);x.restore()}}
+      if(k===3){S('今年歌回唱了',60,560);T(String(s.sing),360,960);S(`次・${s.songs} 首歌`,60,1060);if(s.art){S('最常唱的歌手',44,1300);T(s.art[0],80,1400);S(`唱了 ${s.art[1]} 次`,40,1470)}if(s.lang){S(`最常唱的語言：${s.lang[0]}`,44,1600)}}
+      if(k===4){T('明年',180,700);T('繼續一起',140,880);T('受苦吧！',140,1060);S('#伍輪年度回顧',48,1500);S('luoluo1030.github.io/fifth_wheel_v2',36,1700)}
+      return c};
+    let cur=[];const draw=async y=>{const s=stat(y);box.innerHTML='<p class="lvo">產生中…</p>';cur=await Promise.all([0,1,2,3,4].map(k=>card(s,k)));box.innerHTML='';
+      cur.forEach((c,i)=>{const f=document.createElement('figure');f.append(c);const b=document.createElement('button');b.className='btn';b.type='button';b.textContent='⬇ 下載這張';b.onclick=async()=>{if(!await FW.shareCanvas(c,`fifthwheel-wrapped-${y}-${i+1}.png`))alert('這張圖暫時無法下載，請稍後再試')};f.append(b);box.append(f)})};
+    const sel=$('fw5wy');sel.innerHTML=yrs.map(y=>`<option>${y}</option>`).join('');sel.addEventListener('change',()=>draw(sel.value));
+    let done=false;const go=()=>{if(location.hash==='#wrapped'&&!done){done=true;draw(sel.value)}};addEventListener('hashchange',go);go()}
+
+  /* 5.2 語言：依上次選擇套用 */
+  if(FW.i18n){FW.i18n.set(FW.i18n._init);document.addEventListener('click',e=>{if(e.target.closest('button[data-fwlang]'))setTimeout(()=>q?.dispatchEvent(new Event('change')),0)})}
 }
 
 /* Spotify 正在聽 */
