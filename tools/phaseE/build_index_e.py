@@ -137,5 +137,16 @@ s = s[:j] + '\n<script id="fw-askjs">\n' + js + '</script>' + s[j:]
 # 黑膠底噪：拿掉翻面按鈕旁的舊開關，改由 fw-vcrk.js 放在 Spotify 下方
 rep("      // 黑膠底噪開關放在翻面按鈕旁\n      const tab=det.querySelector('.vdtab');if(tab&&!tab.querySelector('.fw-crk'))tab.insertAdjacentHTML('beforeend',`<button class=\"btn fw-crk\" type=\"button\" aria-pressed=\"${FW.crackle.on()}\">🎧 黑膠底噪</button>`);\n", '')
 rep('<style id="fw-p4">', '<style id="fw-vcrk">.fw-crkrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 0}.fw-crka[aria-pressed=true]{background:var(--ban);color:var(--banI)}</style>\n<style id="fw-p4">')
+# 博物館改名（雙人圖鑑庫 → 博物館，大廳排第一）
+rep('<a href="#museum">雙人圖鑑庫</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="雙人圖鑑庫子選單">',
+    '<a href="#museum">博物館</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="博物館子選單">')
+rep('<div class="sub" id="ddm3"><a href="#games">🎮 遊戲圖鑑（含糞作）</a><a href="#songs">🎤 歌回圖鑑</a><a href="#vinyl">💿 黑膠收藏室</a><a href="#pets">🐾 動物夥伴圖鑑</a><a href="#museum">🏛 像素博物館</a></div>',
+    '<div class="sub" id="ddm3"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#pets">🐾 小夥伴起居室</a></div>')
+rep('<nav class="ptabs" aria-label="圖鑑庫分頁"><a href="#games">🎮 遊戲</a><a href="#songs">🎤 歌回</a><a href="#vinyl">💿 黑膠</a><a href="#pets">🐾 動物夥伴</a><a href="#museum">🏛 像素博物館</a></nav>',
+    '<nav class="ptabs" aria-label="博物館分頁"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#pets">🐾 小夥伴起居室</a></nav>')
+for a,b in [('margin:8px 0 10px">遊戲圖鑑</h3>','margin:8px 0 10px">遊戲收藏館</h3>'),('margin:8px 0 6px">歌回圖鑑</h3>','margin:8px 0 6px">歌回典藏廳</h3>'),('margin:8px 0 6px">黑膠收藏室</h3>','margin:8px 0 6px">黑膠收藏間</h3>'),('margin:8px 0 6px">動物夥伴圖鑑</h3>','margin:8px 0 6px">小夥伴起居室</h3>')]:
+    rep(a,b)
+assert s.count('<h2>雙人圖鑑庫</h2>')>=1 and s.count('← 動物夥伴圖鑑</a>')==2
+s=s.replace('<h2>雙人圖鑑庫</h2>','<h2>博物館</h2>').replace('← 動物夥伴圖鑑</a>','← 小夥伴起居室</a>')
 rep('</body>', '<script id="fw-foldjs">\n' + open(os.path.join(here, 'fw-fold.js'), encoding='utf-8').read() + '</script>\n<script id="fw-navjs">\n' + open(os.path.join(here, 'fw-nav.js'), encoding='utf-8').read() + '</script>\n<script id="fw-vcrkjs">\n' + open(os.path.join(here, 'fw-vcrk.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
