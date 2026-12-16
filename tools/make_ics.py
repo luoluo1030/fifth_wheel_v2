@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HTML = ROOT / 'index.html'
 OUT = ROOT / 'schedule.ics'
 TZ = dt.timezone(dt.timedelta(hours=8))
-SITE = 'https://luoluo1030.github.io/fifth_wheel/'
+SITE = 'https://luoluo1030.github.io/fifth_wheel_v2/'
 TWITCH = {'l': 'luoluo1030', 'n': 'noreen_cani', 'w': 'luoluo1030'}
 KEEP_WEEKS = 8
 
