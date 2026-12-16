@@ -104,6 +104,57 @@ img.cv:not(.ld){background:linear-gradient(90deg,var(--accent-luoluo),var(--acce
 .fw-more[hidden]{display:none}
 .page-crew{display:none}.page-crew.on{display:block}
 </style>
+<style id="fw-p3">
+/* 3.1 開台接管 */
+#fwto{padding-top:18px;padding-bottom:18px}
+.fw-toh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 16px;box-shadow:4px 4px 0 var(--line)}
+.fw-toh b{font-size:18px}.fw-toh span{display:flex;gap:8px;flex-wrap:wrap}
+#fwtoc iframe{width:100%;height:min(520px,70vh);border:2px solid var(--line);border-radius:16px;margin-top:12px;background:#18181b}
+.fw-to-off .scene iframe,.fw-to-off .scene .lvb{display:none!important}
+/* 3.1 休假明信片 */
+.fw-rc-hide{display:none!important}
+.fw-pc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);background:#fffdf6;color:#2b2118;border:2px solid var(--line);border-radius:18px;box-shadow:6px 6px 0 var(--line);overflow:hidden;margin-bottom:18px}
+.fw-pci{min-height:220px;background:linear-gradient(135deg,var(--accent-luoluo,#b7b8ff),var(--accent-noreen,#ffb0b0));background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:14px}
+.fw-pci span{font:900 14px "Noto Sans TC",sans-serif;letter-spacing:.15em;background:rgb(255 255 255/.8);padding:4px 10px;border-radius:99px}
+.fw-pct{padding:22px 26px;border-left:2px dashed #c9b9a0;position:relative}
+.fw-pct h2{margin:0 0 8px;font-size:clamp(22px,3vw,30px)}
+.fw-stamp{position:absolute;top:14px;right:16px;margin:0;border:2px solid #c0392b;color:#c0392b;padding:2px 10px;border-radius:6px;font-weight:900;transform:rotate(8deg)}
+.fw-cd{font-size:18px}.fw-cd b{font-size:32px;color:#c0392b}.fw-cd small{color:#7a6a58;margin-left:6px}
+.fw-vod{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.fw-vod a{display:grid;gap:4px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-weight:700;text-decoration:none}
+.fw-vod small{color:var(--soft);font-weight:400}
+@media(max-width:640px){.fw-pc{grid-template-columns:1fr}.fw-pct{border-left:0;border-top:2px dashed #c9b9a0}}
+/* 3.3 計數器與賓果（直播頁側邊、OBS、後台 HUD 共用） */
+.fw-lvw{float:right;width:300px;margin:0 0 16px 20px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;box-shadow:4px 4px 0 var(--line)}
+.fw-lvw h3{margin:0 0 10px;font-size:18px}
+@media(max-width:760px){.fw-lvw{float:none;width:auto;margin:0 0 16px}}
+.fw-ctrs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.fw-ctr{flex:1 1 120px;display:grid;gap:2px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
+.fw-ctr span{font-size:13px;font-weight:700}.fw-ctr b{font:900 30px Bungee,"Noto Sans TC",sans-serif;line-height:1.1}
+.fw-ctrb{display:flex;gap:6px}.fw-ctrb button{flex:1;min-height:40px;font:900 20px sans-serif;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.fw-bgo p{display:flex;justify-content:space-between;gap:8px;margin:0 0 6px}.fw-bgok{font-weight:900;color:#c0392b}
+.fw-bgg{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
+.fw-bgg>*{aspect-ratio:1;display:flex;align-items:center;justify-content:center;text-align:center;font:700 12px/1.2 "Noto Sans TC",sans-serif;padding:3px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);overflow:hidden}
+.fw-bgg .on,.fw-bgg [aria-pressed=true]{background:#ffd54a;color:#1b1410;text-decoration:line-through 2px}
+.fw-bgg button{cursor:pointer}
+/* 3.2 多視角畫中畫 */
+.tile.fw-pip{width:25%;justify-self:end;align-self:end;margin:0 12px 12px 0;z-index:2;position:relative;transform:translateY(calc(var(--k,0) * -105%));box-shadow:0 6px 18px rgb(0 0 0/.5)}
+/* 3.3 OBS 透明頁 */
+html.fw-obs,html.fw-obs body{background:transparent!important;min-height:0!important}
+html.fw-obs body::before,html.fw-obs body::after{display:none!important}
+html.fw-obs body>*:not(#fwobs){display:none!important}
+#fwobs{font-family:"Noto Sans TC",sans-serif;color:#fff;padding:10px;text-shadow:0 2px 4px rgb(0 0 0/.8)}
+#fwobs .fw-ctr{flex:0 0 auto;min-width:160px;background:rgb(0 0 0/.55);border:0;color:#fff}#fwobs .fw-ctr span{font-size:18px}#fwobs .fw-ctr b{font-size:52px}
+#fwobs .fw-bgo{background:rgb(0 0 0/.5);padding:10px;border-radius:14px;width:360px}#fwobs .fw-bgg>*{background:rgb(255 255 255/.12);color:#fff;border-color:rgb(255 255 255/.5);font-size:14px}
+#fwobs .fw-bgg .on{background:#ffd54a;color:#1b1410;text-shadow:none}
+.fw-np{display:flex;gap:12px;align-items:center;background:rgb(0 0 0/.55);border-radius:14px;padding:10px 14px;margin-bottom:8px;max-width:520px}
+.fw-np img{width:64px;height:64px;border-radius:8px}.fw-np span{display:grid}.fw-np b{font-size:22px}.fw-np i{font-style:normal;opacity:.85}
+.fw-tk{display:flex;align-items:center;background:rgb(0 0 0/.6);border-radius:99px;overflow:hidden;font-size:22px;font-weight:700}
+.fw-tk>span{flex:none;background:#ffd54a;color:#1b1410;padding:8px 16px;text-shadow:none}
+.fw-tk>div{overflow:hidden;flex:1}.fw-tk p{margin:0;padding:8px 0;white-space:nowrap;display:inline-block;padding-left:100%;animation:fwtk var(--d,30s) linear infinite}
+@keyframes fwtk{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.fw-tk p{animation:none;padding-left:16px}}
+</style>
 <style id="fw-p2">
 /* 2.1 雙人對比評分 */
 .fw-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin:6px 0;font:800 14px "Noto Sans TC",sans-serif}
@@ -275,6 +326,8 @@ img.cv:not(.ld){background:linear-gradient(90deg,var(--accent-luoluo),var(--acce
 @media(max-width:900px){.mw{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:520px){.mw{grid-template-columns:minmax(0,1fr)}.mw div{display:grid;grid-template-columns:3em minmax(0,1fr);align-items:center;gap:8px}.mw .sl{display:grid;grid-template-columns:4.2em minmax(0,1fr);align-items:center;gap:8px}.mw .t{margin:0}}
 </style>
+<section class="band page-home" id="fwto" hidden aria-label="正在直播"><div class="wrap"><div id="fwtoi"></div><div id="fwtoc"></div></div></section>
+<section class="band page-home" id="fwrc" hidden aria-label="休台公告"><div class="wrap" id="fwrcb"></div></section>
 <section class="band page-home" id="intro" hidden aria-labelledby="introt"><div class="wrap">
   <div class="mwh"><div><p style="margin:0 0 4px;font-weight:700;color:var(--soft)">第一次來？</p><h2 id="introt">入坑必看：30 秒認識伍輪</h2></div><a class="btn" href="#clips">看更多精華</a></div>
   <div class="clg" id="introg" style="margin-top:16px"></div>
@@ -478,7 +531,7 @@ img.cv:not(.ld){background:linear-gradient(90deg,var(--accent-luoluo),var(--acce
 <section class="band page" id="schedule"><div class="wrap" style="margin-bottom:22px">
   <h2>直播中心</h2>
   <nav class="ptabs" aria-label="直播中心分頁"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></nav>
-  </div><div class="wrap sched">
+  </div><div class="wrap" id="fwrc2" hidden></div><div class="wrap sched">
   <div>
     <h3 style="font-size:clamp(24px,3vw,32px);margin:0 0 6px">本週實況週表</h3>
     <p class="lede">平日晚上 8 點開台，休假日也有正當理由，請看清楚。</p>
@@ -864,6 +917,7 @@ img.cv:not(.ld){background:linear-gradient(90deg,var(--accent-luoluo),var(--acce
   <nav class="ptabs" aria-label="直播中心分頁"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></nav>
   <p class="lede">伍輪和實況夥伴誰正在開台，一頁全部看得到。開台的人會排在最前面，直接在這裡看，或打開聊天室一起聊。</p>
   <p class="lvn" id="lvn" hidden></p>
+  <aside class="fw-lvw" id="fwlw" hidden aria-label="實況互動"></aside>
   <div class="lvg" id="lvg"></div>
   <p class="small" id="lvt">每分鐘自動檢查一次開台狀態。</p>
 </div></section>
@@ -910,6 +964,7 @@ img.cv:not(.ld){background:linear-gradient(90deg,var(--accent-luoluo),var(--acce
   <div class="mvbar">
     <div class="mvrow"><span>頻道</span><div class="mvrow" id="mvpick"></div></div>
     <div class="mvrow"><span></span><form id="mvadd"><input id="mvin" placeholder="加其他 Twitch 帳號" aria-label="其他 Twitch 帳號" autocomplete="off" spellcheck="false"><button class="btn" type="submit">加入</button></form></div>
+    <div class="mvrow"><span>聲音</span><div class="mvrow" id="fwmvaud"><button class="chip" type="button" data-aud="luoluo1030">🦍 只聽珞珞</button><button class="chip" type="button" data-aud="noreen_cani">🐺 只聽諾琳</button><button class="chip" type="button" data-aud="both">🎧 雙聲道</button></div></div>
     <div class="mvrow"><span>排版</span><div class="mvrow" id="mvlay"></div></div>
     <div class="mvrow"><span>聊天室</span><select id="mvchat" aria-label="顯示哪一台的聊天室"></select>
       <button class="chip" type="button" id="mvfs">⛶ 全螢幕</button><button class="chip" type="button" id="mvshare">🔗 複製這組視角的連結</button></div>
@@ -1315,6 +1370,85 @@ if(FW.mock){const real=window.fetch.bind(window);const SPW_RE=/fw-spotify\.[^/]+
   FW.vt=fn=>{if(document.startViewTransition&&!RM.matches)document.startViewTransition(fn);else fn()};
 })();
 </script>
+<script id="fw-live">
+/* fw-live：Phase 3 直播小工具共用層（前台、OBS 頁、後台 HUD 共用）
+   資料來源是 live-worker（Cloudflare KV）。只放公開資訊：休假模式、計數器、賓果盤。 */
+(()=>{
+  const FW=window.FW;
+  // 部署 live-worker 之後把網址填在這裡，例如 https://fw-live.<你的帳號>.workers.dev/api/live
+  const URL0='';
+  const MK='fw-mock-live-v1';
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const str=(v,m)=>String(v??'').slice(0,m);
+
+  // Fallback：缺哪一層補哪一層（和 Worker 端 clean() 同一套規則）
+  const norm=s=>{
+    const r=s?.recharge_mode||{};
+    const size=s?.bingo?.size===5?5:3;
+    return{
+      at:parseInt(s?.at)||0,
+      recharge_mode:{active:!!r.active,title:str(r.title,60),message:str(r.message,400),
+        return_date:/^\d{4}-\d{2}-\d{2}/.test(r.return_date||'')?String(r.return_date).slice(0,25):null,
+        postcard_image:/^https:\/\//.test(r.postcard_image||'')?str(r.postcard_image,500):null},
+      counters:(Array.isArray(s?.counters)?s.counters:[{id:'lost',label:'迷路次數',n:0},{id:'tilt',label:'破防瞬間',n:0}]).slice(0,8)
+        .map((c,i)=>({id:str(c?.id||'c'+i,20),label:str(c?.label,20),n:Math.max(0,Math.min(99999,parseInt(c?.n)||0))})),
+      bingo:{title:str(s?.bingo?.title,40),size,cells:(Array.isArray(s?.bingo?.cells)?s.bingo.cells:[]).slice(0,size*size).map(c=>({t:str(c?.t,30),on:!!c?.on}))}};
+  };
+  const apply=(s,b)=>{
+    if(b.op==='inc'){const c=s.counters.find(x=>x.id===b.id);if(c)c.n=Math.max(0,c.n+(b.d===-1?-1:1))}
+    else if(b.op==='cell'){const c=s.bingo.cells[+b.i];if(c)c.on=!c.on}
+    else if(b.op==='set'){for(const k of ['recharge_mode','counters','bingo'])if(b.patch&&k in b.patch)s[k]=b.patch[k]}
+    s.at=Date.now();return norm(s)};
+
+  // mock：存在這台瀏覽器的 localStorage，前台／OBS 頁／後台開在同一台電腦會互相同步
+  const SAMPLE=()=>{const q=new URLSearchParams(location.search);const rc=q.get('recharge')==='1';
+    return norm({at:Date.now(),
+      recharge_mode:{active:rc,title:'🧳 伍輪充電旅行中',message:'珞珞和諾琳出門充電一下，回來帶土產給大家！這段時間可以先看看補檔。',return_date:new Date(Date.now()+5*864e5).toISOString().slice(0,10),postcard_image:null},
+      counters:[{id:'lost',label:'迷路次數',n:3},{id:'tilt',label:'破防瞬間',n:1}],
+      bingo:{title:'今晚實況賓果',size:3,cells:['又迷路','說「等一下」','被嚇到尖叫','隊友陣亡','撿到垃圾','笑到停不下來','忘記存檔','聊天室刷 W','又開新存檔'].map(t=>({t,on:false}))}})};
+  const mockGet=()=>{try{const v=localStorage.getItem(MK);if(v)return norm(JSON.parse(v))}catch(e){}const s=SAMPLE();try{localStorage.setItem(MK,JSON.stringify(s))}catch(e){}return s};
+
+  const url=()=>FW.mock?'mock':URL0;
+  const live={
+    url,norm,
+    on:()=>!!url(),
+    async get(){
+      if(!url())return null;
+      if(FW.mock)return mockGet();
+      try{const r=await fetch(URL0,{cache:'no-store'});return r.ok?norm(await r.json()):null}catch(e){return null}},
+    async post(body,token){
+      if(FW.mock){const s=apply(mockGet(),body);localStorage.setItem(MK,JSON.stringify(s));return s}
+      if(!URL0)throw new Error('還沒設定直播小工具的 Worker 網址');
+      const r=await fetch(URL0,{method:'POST',headers:{Authorization:'Bearer '+(token||''),'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(r.status===401)throw new Error('小工具密碼不對');
+      if(r.status===403)throw new Error('Mod 密碼只能按計數器和賓果');
+      if(!r.ok)throw new Error('更新失敗（'+r.status+'）');
+      return norm(await r.json())},
+    // 定時拉資料，有變才呼叫 fn；mock 時另外監聽其他分頁的改動
+    // when()：只有在需要的頁面才去拉，省 Worker 流量
+    subscribe(fn,ms=5000,when){let last=null;
+      const tick=async()=>{if(when&&!when())return;const d=await live.get();const k=JSON.stringify(d);if(k!==last){last=k;fn(d)}};
+      tick();const t=setInterval(()=>{if(!document.hidden)tick()},ms);
+      const onS=e=>{if(e.key===MK)tick()};addEventListener('storage',onS);
+      if(when)addEventListener('hashchange',tick);
+      return()=>{clearInterval(t);removeEventListener('storage',onS);removeEventListener('hashchange',tick)}},
+    // 回歸倒數：還剩幾天（今天回來 = 0；日期空或已過 = null）
+    daysLeft(date,now=new Date()){const d=Date.parse(String(date||'').slice(0,10));if(isNaN(d))return null;
+      const today=Date.parse(new Date(now.getTime()+8*36e5).toISOString().slice(0,10)); // 以台灣時間的日期計算
+      const n=Math.round((d-today)/864e5);return n<0?null:n},
+    // 賓果連線數（橫、直、兩條斜線）
+    lines(b){const n=b.size,on=i=>!!b.cells[i]?.on;if(b.cells.length<n*n)return 0;let k=0;
+      for(let i=0;i<n;i++){if([...Array(n)].every((_,j)=>on(i*n+j)))k++;if([...Array(n)].every((_,j)=>on(j*n+i)))k++}
+      if([...Array(n)].every((_,j)=>on(j*n+j)))k++;if([...Array(n)].every((_,j)=>on(j*n+n-1-j)))k++;return k},
+    counterHTML(d,btn){return d.counters.map(c=>`<div class="fw-ctr"><span>${esc(c.label)}</span><b>${c.n}</b>${btn?`<span class="fw-ctrb"><button type="button" data-ctr="${esc(c.id)}" data-d="-1" aria-label="${esc(c.label)} 減一">−</button><button type="button" data-ctr="${esc(c.id)}" data-d="1" aria-label="${esc(c.label)} 加一">＋</button></span>`:''}</div>`).join('')},
+    bingoHTML(d,btn){const b=d.bingo;if(!b.cells.length)return'';const k=live.lines(b);
+      return `<div class="fw-bgo"><p><b>${esc(b.title||'實況賓果')}</b>${k?`<span class="fw-bgok">🎉 ${k} 條連線</span>`:''}</p><div class="fw-bgg" style="--n:${b.size}">${b.cells.map((c,i)=>btn
+        ?`<button type="button" data-cell="${i}" aria-pressed="${c.on}">${esc(c.t)}</button>`
+        :`<span class="${c.on?'on':''}">${esc(c.t)}</span>`).join('')}</div></div>`}
+  };
+  FW.live=live;
+})();
+</script>
 <script>
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1415,7 +1549,7 @@ showNext(nextFor(s=>inSlot(s,'l')),'nx','nxs');showNext(nextFor(s=>inSlot(s,'n')
 
 {/* 多視角 */
   const PRE=[['luoluo1030','珞珞'],['noreen_cani','諾琳'],['plumulq','普露梅莉亞'],['kitoseshiria','塞西莉亞']];const NM=Object.fromEntries(PRE);
-  const LAY=[['grid','▦ 平均格狀'],['focus','◧ 主畫面＋側欄'],['top','⬒ 主畫面在上'],['cols','▥ 左右並排'],['rows','▤ 上下排列']];
+  const LAY=[['grid','▦ 平均格狀'],['focus','◧ 主畫面＋側欄'],['top','⬒ 主畫面在上'],['cols','▥ 左右並排'],['rows','▤ 上下排列'],['pip','◲ 75/25 畫中畫']];
   const ok=c=>/^[a-z0-9_]{3,25}$/.test(c);const H=location.hostname;
   const CAN=!/claude/i.test(H);
   let S={chs:['luoluo1030','noreen_cani'],extra:[],lay:'grid',main:'luoluo1030',aud:['luoluo1030'],vol:{},chat:''};
@@ -1447,25 +1581,30 @@ showNext(nextFor(s=>inSlot(s,'l')),'nx','nxs');showNext(nextFor(s=>inSlot(s,'n')
     if(t.api&&t.p){try{t.p.setMuted(m);if(!m)t.p.setVolume(vol(c)/100)}catch(e){}}
     else if(t.m!==undefined&&t.m!==m){const f=t.el.querySelector('iframe');if(f){f.src=src(c,m);t.m=m}}})};
   const layout=()=>{const n=S.chs.length;const mob=innerWidth<760;const L=mob?'rows':(n<2&&S.lay!=='grid'?'grid':S.lay);
-    const ord=[...S.chs];if(['focus','top'].includes(L)||mob){ord.splice(ord.indexOf(S.main),1);ord.unshift(S.main)}
+    const ord=[...S.chs];if(['focus','top','pip'].includes(L)||mob){ord.splice(ord.indexOf(S.main),1);ord.unshift(S.main)}
     const cols=L==='grid'?(n<=1?1:n<=4?2:3):L==='focus'?2:L==='top'?Math.max(1,n-1):L==='cols'?n:1;
     stage.style.gridTemplateColumns=L==='focus'?'minmax(0,3fr) minmax(0,1fr)':`repeat(${cols},minmax(0,1fr))`;
     ord.forEach((c,i)=>{const t=T.get(c);if(!t)return;const e=t.el.style;e.order=i;e.gridColumn='';e.gridRow='';
       if(L==='focus'&&i===0){e.gridColumn='1';e.gridRow=`1 / span ${Math.max(1,n-1)}`}else if(L==='focus'){e.gridColumn='2'}
       if(L==='top'&&i===0){e.gridColumn='1 / -1'}
       if(L==='grid'&&n===3&&i===2){e.gridColumn='1 / -1'}
+      t.el.classList.toggle('fw-pip',L==='pip'&&i>0);e.removeProperty('--k');if(L==='pip'){e.gridColumn='1';e.gridRow='1';if(i>0)e.setProperty('--k',i-1)}
       t.el.querySelector('[data-a=m]').setAttribute('aria-pressed',c===S.main)});
     wrap.classList.toggle('chat',!!S.chat);cbox.hidden=!S.chat;
     const want=S.chat&&vis()&&CAN?`https://www.twitch.tv/embed/${S.chat}/chat?parent=${H}${matchMedia('(prefers-color-scheme: dark)').matches?'&darkpopout':''}`:'';
     if(cbox.dataset.u!==want){cbox.dataset.u=want;cbox.innerHTML=want?`<iframe src="${want}" title="聊天室"></iframe>`:''}};
   const dots=()=>{T.forEach((t,c)=>t.el.querySelector('.th i').classList.toggle('on',!!st[c]));pick.querySelectorAll('[data-t] i').forEach(i=>i.classList.toggle('on',!!st[i.parentNode.dataset.t]))};
-  const sync=()=>{save();drawPick();
+  const sync=()=>{save();drawPick();fwAudQ();
     if(!vis()||!CAN){T.forEach(t=>t.el.remove());T.clear();stage.innerHTML='';layout();return}
     T.forEach((t,c)=>{if(!S.chs.includes(c)){t.el.remove();T.delete(c)}});
     S.chs.forEach(c=>{if(!T.has(c))mkTile(c)});audio();layout();dots()};
   const add=c=>{c=String(c||'').trim().toLowerCase().replace(/^.*twitch\.tv\//,'').replace(/[/?#].*$/,'').replace(/^@/,'');if(!ok(c))return false;
     if(!NM[c]&&!S.extra.includes(c))S.extra.push(c);if(!S.chs.includes(c)){if(S.chs.length>=9)return false;S.chs.push(c)}if(!S.main)S.main=c;return true};
   const drop=c=>{S.chs=S.chs.filter(x=>x!==c);if(S.main===c)S.main=S.chs[0]||'';S.aud=S.aud.filter(x=>x!==c);if(S.chat===c)S.chat=''};
+  function fwAudQ(){const two=['luoluo1030','noreen_cani'];const a=S.aud;document.querySelectorAll('#fwmvaud [data-aud]').forEach(b=>{const k=b.dataset.aud;
+    b.setAttribute('aria-pressed',k==='both'?two.every(c=>a.includes(c)):a.length===1&&a[0]===k)})}
+  document.getElementById('fwmvaud')?.addEventListener('click',e=>{const b=e.target.closest('[data-aud]');if(!b)return;const k=b.dataset.aud;const L=k==='both'?['luoluo1030','noreen_cani']:[k];
+    L.forEach(c=>add(c));S.aud=L;sync()});
   pick.addEventListener('click',e=>{const f=e.target.closest('[data-forget]');if(f){e.stopPropagation();const c=f.dataset.forget;S.extra=S.extra.filter(x=>x!==c);drop(c);sync();return}
     const b=e.target.closest('[data-t]');if(!b)return;const c=b.dataset.t;if(S.chs.includes(c))drop(c);else add(c);sync()});
   document.getElementById('mvadd').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('mvin');if(add(i.value)){i.value='';sync()}else{i.setCustomValidity(S.chs.length>=9?'最多 9 台':'請輸入 Twitch 帳號（英文、數字、底線）');i.reportValidity();setTimeout(()=>i.setCustomValidity(''),2500)}});
@@ -1917,6 +2056,53 @@ FW.picks.bar();
   // 兩人都沒在聽（或連不上）時，補上伍輪精選推薦
   window.FWspFallback=d=>{const ppl=d?.people??[];if(ppl.some(p=>p?.ok&&p?.now))return'';const L=picks();if(!L.length)return'';
     return `<div class="spc" style="grid-column:1/-1"><h4>🎲 伍輪精選隨機推薦</h4><p class="small">兩位現在都沒在聽歌，先聽聽黑膠收藏室裡的這幾張：</p><div class="fw-rec">${L.map(v=>`<button class="btn" type="button" data-bgmplay="${spid(v.sp)}" data-title="${esc(v.t)}">▶ ${esc(v.t)}<small>　${esc(v.a||'')}</small></button>`).join('')}</div></div>`}}
+/* Phase 3.1：開台接管首頁（聊天室折疊面板＋收合直播，收合狀態記在 sessionStorage） */
+{const hero=document.getElementById('home'),box=document.getElementById('fwto'),inf=document.getElementById('fwtoi'),cb=document.getElementById('fwtoc');
+  const CHS=[['luoluo1030','🦍 珞珞'],['noreen_cani','🐺 諾琳']],K='fw-takeover-off',H=location.hostname,CAN=!/claude/i.test(H);
+  let st={},chat='';
+  const off=()=>{try{return sessionStorage.getItem(K)==='1'}catch(e){return false}};
+  const setOff=v=>{try{v?sessionStorage.setItem(K,'1'):sessionStorage.removeItem(K)}catch(e){}};
+  const draw=()=>{const L=CHS.filter(c=>st[c[0]]),o=off()&&L.length>0;box.hidden=!L.length;hero.classList.toggle('fw-to-off',o);
+    hero.querySelectorAll('.scene iframe').forEach(f=>{if(o){if(!f.dataset.src){f.dataset.src=f.src;f.src='about:blank'}}else if(f.dataset.src){f.src=f.dataset.src;delete f.dataset.src}});
+    if(chat&&(!st[chat]||o))chat='';
+    if(!L.length){inf.innerHTML='';cb.innerHTML='';return}
+    inf.innerHTML=`<div class="fw-toh"><b>🔴 ${L.map(c=>c[1]).join('、')} 正在直播</b><span>${o
+      ?'<button class="btn p" type="button" data-to="on">▶ 展開直播</button>'
+      :L.map(c=>`<button class="btn" type="button" data-to="chat" data-c="${c[0]}" aria-expanded="${chat===c[0]}">💬 ${chat===c[0]?'收起':'打開'}${L.length>1?c[1].slice(2)+'的':''}聊天室</button>`).join('')+'<button class="btn" type="button" data-to="off">收合直播，回到一般首頁</button>'}</span></div>`;
+    const u=chat&&CAN?`https://www.twitch.tv/embed/${chat}/chat?parent=${H}${matchMedia('(prefers-color-scheme: dark)').matches?'&darkpopout':''}`:'';
+    if(cb.dataset.u!==u){cb.dataset.u=u;cb.innerHTML=u?`<iframe src="${u}" title="Twitch 聊天室"></iframe>`:''}};
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const a=b.dataset.to;
+    if(a==='off')setOff(true);else if(a==='on')setOff(false);else chat=chat===b.dataset.c?'':b.dataset.c;draw()});
+  document.addEventListener('twitch',e=>{st=e.detail?.st||{};draw()});if(window.__tw){st=window.__tw.st||{};draw()}}
+/* Phase 3.1：休假充電模式（首頁、週表換成旅行明信片＋回歸倒數，推薦區換成補檔片單） */
+{const rc=document.getElementById('fwrc'),rcb=document.getElementById('fwrcb'),rc2=document.getElementById('fwrc2');
+  const card=m=>{const n=FW.live.daysLeft(m.return_date);
+    return `<div class="fw-pc"><div class="fw-pci"${m.postcard_image?` style="background-image:url('${esc(m.postcard_image)}')"`:''}><span>✈ FIFTH WHEEL</span></div><div class="fw-pct"><p class="fw-stamp">休台中</p><h2>${esc(m.title||'伍輪休假充電中')}</h2>${m.message?`<p>${esc(m.message)}</p>`:''}${n==null?'':`<p class="fw-cd">${n===0?'<b>今天</b>回來開台！':`預計 <b>${n}</b> 天後回來`}<small>${esc(m.return_date.slice(0,10))}</small></p>`}</div></div>`};
+  const vods=()=>{const L=HL.filter(c=>/^https?:\/\//.test(c?.url||'')).slice(0,6);
+    return L.length?`<h3>📼 休台精選補檔片單</h3><div class="fw-vod">${L.map(c=>`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.title)}<small>${esc(c.quip||'')}</small></a>`).join('')}</div>`
+      :'<p><a class="btn p" href="#clips">去看精華片段 🎬</a></p>'};
+  const set=d=>{const m=d?.recharge_mode,on=!!m?.active;rc.hidden=!on;rc2.hidden=!on;
+    ['intro','wkblk'].forEach(id=>document.getElementById(id)?.classList.toggle('fw-rc-hide',on));
+    if(on){rcb.innerHTML=card(m)+vods();rc2.innerHTML=card(m)}else{rcb.innerHTML='';rc2.innerHTML=''}};
+  if(FW.live.on())FW.live.subscribe(set,120000,()=>document.getElementById('home')?.classList.contains('on')||location.hash==='#schedule')}
+/* Phase 3.3：直播頁側邊的計數器與賓果（只在直播頁時更新） */
+{const w=document.getElementById('fwlw');
+  if(w&&FW.live.on())FW.live.subscribe(d=>{const has=!!d&&(d.counters.length>0||d.bingo.cells.length>0);w.hidden=!has;
+    w.innerHTML=has?`<h3>🎯 實況互動</h3>${d.counters.length?`<div class="fw-ctrs">${FW.live.counterHTML(d)}</div>`:''}${FW.live.bingoHTML(d)}`:''},10000,()=>location.hash==='#live')}
+/* Phase 3.3：OBS 透明頁（?obs=counter｜bingo｜now-playing｜schedule-ticker，也可以用 /obs/xxx/ 路徑） */
+{const q=new URLSearchParams(location.search),k=q.get('obs');
+  if(['counter','bingo','now-playing','schedule-ticker'].includes(k)){
+    document.documentElement.classList.add('fw-obs');const o=document.createElement('div');o.id='fwobs';o.className='fw-obs-'+k;document.body.append(o);
+    if(k==='counter'||k==='bingo')FW.live.subscribe(d=>{o.innerHTML=!d?'':k==='counter'?`<div class="fw-ctrs">${FW.live.counterHTML(d)}</div>`:FW.live.bingoHTML(d)},3000);
+    if(k==='now-playing'){const who=q.get('who');const nm=who==='nor'?'諾琳':who==='luo'?'珞珞':'';
+      const t=async()=>{try{const d=await(await fetch(SPW,{cache:'no-store'})).json();
+        o.innerHTML=(d.people||[]).filter(p=>p?.ok&&p.now&&(!nm||p.who===nm)).map(p=>`<div class="fw-np">${p.now.img?`<img src="${esc(p.now.img)}" alt="">`:''}<span><small>🎧 ${esc(p.who)} 正在聽</small><b>${esc(p.now.name)}</b><i>${esc(p.now.artist||'')}</i></span></div>`).join('')}catch(e){o.innerHTML=''}};
+      t();setInterval(t,20000)}
+    if(k==='schedule-ticker'){const items=[];
+      for(let i=0;i<7;i++){const d=(wd+i)%7;SCH.filter(r=>r.d===d&&r.who).sort((a,b)=>tmin(a.t)-tmin(b.t)).forEach(r=>items.push(`${i===0?'今天':i===1?'明天':'週'+DN[r.d]} ${r.t}・${whoName(r.who)}：${r.g}`))}
+      const draw=d=>{const m=d?.recharge_mode;const L=m?.active?[`${m.title||'伍輪休假充電中'}${m.return_date?`・${m.return_date.slice(0,10)} 回來`:''}`]:items.length?items:['這週還沒排開台，敬請期待！'];
+        const txt=L.join('　✦　');o.innerHTML=`<div class="fw-tk"><span>📅 伍輪週表</span><div><p style="--d:${Math.max(15,txt.length*0.35)}s">${esc(txt)}</p></div></div>`};
+      draw(null);if(FW.live.on())FW.live.subscribe(draw,60000)}}}
 /* Spotify 正在聽 */
 (()=>{const g=document.getElementById('spg');if(!g)return;let t=0;
   const ago=s=>{const m=Math.round((Date.now()-Date.parse(s))/6e4);return m<60?m+' 分鐘前':m<1440?Math.round(m/60)+' 小時前':Math.round(m/1440)+' 天前'};

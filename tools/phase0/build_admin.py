@@ -5,6 +5,9 @@ here=os.path.dirname(os.path.abspath(__file__))
 s=open(src,encoding='utf-8').read()
 core=open(os.path.join(here,'fw-core.js'),encoding='utf-8').read()
 adm=open(os.path.join(here,'fw-admin.js'),encoding='utf-8').read()
+p3=os.path.join(os.path.dirname(here),'phase3')
+live=open(os.path.join(p3,'fw-live.js'),encoding='utf-8').read()
+hud=open(os.path.join(p3,'fw-hud.js'),encoding='utf-8').read()
 assert 'id="fw-core"' not in s,'已經套用過 Phase 0'
 n=s.count('claude.use(');assert n==6,n
 s=s.replace('claude.use(','FW.use(')
@@ -81,8 +84,10 @@ rep("ADMIN=OWNER||(user?await user.canEdit():false);","ADMIN=OWNER||(user?await 
 s=s.replace(".fw-crop label{margin-bottom:10px}",""".fw-crop label{margin-bottom:10px}
 .fw-vpt{width:100%;border-collapse:collapse;font-size:14px}.fw-vpt th,.fw-vpt td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle;text-align:left}
 .fw-vpt th small{display:block;font-weight:400;color:var(--soft)}.fw-vpt input,.fw-vpt select{min-width:90px}""")
+# ===== Phase 3 =====
+exec(open(os.path.join(p3,'admin_p3.py'),encoding='utf-8').read())
 anchor='<script>\n/* tw3.js（內嵌） */'
 assert s.count(anchor)==1
-s=s.replace(anchor,'<script id="fw-core">\n'+core+adm+'</script>\n'+anchor)
+s=s.replace(anchor,'<script id="fw-core">\n'+core+adm+live+hud+'</script>\n'+anchor)
 open(dst,'w',encoding='utf-8').write(s)
 print('ok',dst)
