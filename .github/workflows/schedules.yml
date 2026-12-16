@@ -33,7 +33,7 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git commit -m "自動健康檢查 [skip ci]"
           git pull --rebase && git push
-      # 取代 Discord 通知：有問題或快到紀念日／里程碑時，開或更新一則 Issue（GitHub 會寄信通知）
+      # 有問題或快到紀念日／里程碑時：開或更新一則 Issue（GitHub 會寄信），並通知 Discord 內部頻道（有設 DISCORD_WEBHOOK_TEAM 才發）
       - name: 開 Issue 提醒
         if: steps.chk.outputs.problems != '0' || steps.chk.outputs.notice != '0'
         env:
@@ -43,6 +43,15 @@ jobs:
           n=$(gh issue list --label health --state open --json number --jq '.[0].number')
           gh label create health --color FFD23F --description "網站健康檢查" 2>/dev/null || true
           if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "網站健康檢查提醒" --label health --body "$body"; fi
+          echo "$body" > /tmp/health.md
+      - name: 通知 Discord 內部頻道
+        if: steps.chk.outputs.problems != '0' || steps.chk.outputs.notice != '0'
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOK_TEAM: ${{ secrets.DISCORD_WEBHOOK_TEAM }}
+          ISSUES: ${{ github.server_url }}/${{ github.repository }}/issues?q=label%3Ahealth
+        run: |
+          python tools/phase6/discord.py text "$(sed 's/^## /📋 /' /tmp/health.md; echo; echo "詳細：<$ISSUES>")"
 
   twitch:
     if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/30 * * * *'
