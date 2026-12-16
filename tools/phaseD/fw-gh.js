@@ -31,7 +31,11 @@
     try{const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.slice(8).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
       if(!want||j.s!==want)return '登入檢查碼不對，為了安全已取消，請再按一次「用 GitHub 登入」。';
       if(!/^gh[us]_\w+$/.test(j.t||''))return 'GitHub 給的登入憑證格式不對';
-      SESS={t:j.t,exp:+j.exp||0,r:j.r||'',rexp:+j.rexp||0};ls.set(AK,JSON.stringify(SESS));return ''}catch(e){return 'GitHub 登入回來的資料讀不懂，請再試一次'}}
+      SESS={t:j.t,exp:+j.exp||0,r:j.r||'',rexp:+j.rexp||0};ls.set(AK,JSON.stringify(SESS));
+      // 從場控 HUD 頁按登入的話，登入完回到 HUD 頁（只接受後台底下的網址）
+      const back=sessionStorage.getItem('fw-gh-back');sessionStorage.removeItem('fw-gh-back');
+      try{const u=new URL(back||'',location.href);if(back&&u.origin===location.origin&&u.pathname.startsWith(location.pathname)&&u.pathname!==location.pathname){location.replace(u.href);FW.gh.leaving=true}}catch(e){}
+      return ''}catch(e){return 'GitHub 登入回來的資料讀不懂，請再試一次'}}
   const hashMsg=takeHash();
   if(SESS?.t)TOKEN=SESS.t;
   let refreshing=null;
@@ -188,7 +192,7 @@
     d.hidden=false;const f=d.querySelector('form');
     // 「用 GitHub 登入」：Worker 有設定才顯示；連不上 Worker 就自動展開貼 token
     oauthCfg().then(id=>{const o=d.querySelector('.gh-oauth');if(!o)return;
-      if(id){o.hidden=false;const b=o.querySelector('button');b.focus();b.onclick=()=>{const st=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');sessionStorage.setItem(SK,st);
+      if(id){o.hidden=false;const b=o.querySelector('button');b.focus();b.onclick=()=>{const st=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');sessionStorage.setItem(SK,st);if(FW.ghBack)sessionStorage.setItem('fw-gh-back',location.href);
         location.href='https://github.com/login/oauth/authorize?client_id='+encodeURIComponent(id)+'&state='+st}}
       else{d.querySelector('.gh-pat').open=true;f.t.focus()}});
     f.addEventListener('submit',async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;b.textContent='確認中…';TOKEN=f.t.value.trim();
@@ -204,7 +208,8 @@
   FW.gh.logout=()=>{ls.del(TK);ls.del(AK);ls.del(CK);sw('');location.reload()};
 
   /* 圖片：把 token 交給 admin/gh-sw.js，讓 ./_blob/<id> 可以讀私人 repo 的 assets/<id> */
-  function sw(t){if(!('serviceWorker' in navigator))return;navigator.serviceWorker.register('gh-sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{(r.active||navigator.serviceWorker.controller)?.postMessage({fwToken:t,owner:OWNER,repo:REPO,br:BR})}).catch(e=>console.warn('圖片功能沒有啟動',e))}
+  function sw(t){if(FW.noSw||!('serviceWorker' in navigator))return; // 場控 HUD 頁不用圖片
+  navigator.serviceWorker.register('gh-sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{(r.active||navigator.serviceWorker.controller)?.postMessage({fwToken:t,owner:OWNER,repo:REPO,br:BR})}).catch(e=>console.warn('圖片功能沒有啟動',e))}
   navigator.serviceWorker?.addEventListener?.('message',e=>{if(e.data==='fw-need-token'&&TOKEN)sw(TOKEN)});
 
   // 開機失敗時把真正的原因寫在畫面上（不然只會看到「連不上後台資料庫」）

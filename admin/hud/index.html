@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#111317">
+<title>伍輪場控 HUD</title>
+<link rel="icon" type="image/png" href="../icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<!-- 場控 HUD（PRD 3.3 /admin/hud）：開台時放手機或第二螢幕單手操作。
+     這個檔案不含任何資料：工商、序號、點歌都是登入後才從私人 repo 讀進記憶體；計數器與賓果直接寫到 fw-live Worker。 -->
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:#111317;color:#f3f3f3;font:16px/1.5 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
+a{color:#ffd54a}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid #3a3f4b;background:#262a33;color:#f3f3f3;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.p{background:#ffd54a;border-color:#ffd54a;color:#1b1410}
+.btn:disabled{opacity:.5;cursor:default}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px max(12px,env(safe-area-inset-left));background:#111317ee;border-bottom:1px solid #2a2e38;backdrop-filter:blur(6px)}
+header h1{font-size:18px;margin:0}
+#clock{font:900 26px ui-monospace,SFMono-Regular,Menlo,monospace;margin-left:auto}
+#sync{font-size:13px;color:#b9bcc6}#sync.bad{color:#ff8a8a}
+#me{display:none}
+main{padding:12px;padding-bottom:calc(24px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;max-width:1400px;margin:0 auto}
+.card{background:#1d2027;border:2px solid #3a3f4b;border-radius:16px;padding:14px}
+.card h2{font-size:18px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.card h2 small{font-size:13px;font-weight:400;color:#b9bcc6;margin-left:auto}
+.m{color:#b9bcc6;margin:6px 0}.err{color:#ff8a8a;font-weight:700}.ok{color:#8fe388}
+select,input,textarea{font:inherit;width:100%;padding:10px;border-radius:10px;border:2px solid #3a3f4b;background:#262a33;color:#f3f3f3}
+label{display:block;margin:6px 0}
+#gate{padding:16px;text-align:center}
+/* 工商 */
+.ck{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
+.ck label{display:flex;gap:12px;align-items:flex-start;font-size:19px;font-weight:700;margin:0;padding:8px;border-radius:10px;background:#262a33;cursor:pointer}
+.ck input{width:28px;height:28px;flex:none;margin:2px 0 0;accent-color:#ffd54a}
+.ck input:checked+span{text-decoration:line-through;opacity:.45}
+.prog{height:8px;border-radius:8px;background:#262a33;overflow:hidden}.prog i{display:block;height:100%;background:#ffd54a}
+/* 序號 */
+.gs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.gs .btn{min-height:36px;padding:4px 12px}.gs [aria-pressed=true]{background:#ffd54a;color:#1b1410;border-color:#ffd54a}
+.keys{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.keys button{width:100%;min-height:56px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;padding:10px 12px;border-radius:12px;border:2px solid #3a3f4b;background:#262a33;color:#f3f3f3;font:inherit;cursor:pointer}
+.keys b{font-size:17px}.keys span{font-family:ui-monospace,monospace}.keys small{grid-column:1/-1;color:#b9bcc6}
+.keys .gone button{text-decoration:line-through;opacity:.45;cursor:default}
+.keys .warn button{border-color:#ff8a8a;opacity:1;text-decoration:none}.keys .warn small{color:#ff8a8a;font-weight:700}
+/* 點歌 */
+.req{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.req li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:#262a33}
+.req li>span:not(.n){display:grid;flex:1;min-width:0}.req b{font-size:18px}.req small{color:#b9bcc6}.req i{font-style:normal;font-size:13px;color:#ffd54a}
+.req .n{font:900 20px ui-monospace,monospace;color:#b9bcc6;min-width:1.4em;flex:none;text-align:center}
+/* 計數器與賓果（FW.live.counterHTML / bingoHTML 產生的結構） */
+.fw-ctrs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.fw-ctr{flex:1 1 140px;display:grid;gap:4px;border:2px solid #3a3f4b;border-radius:12px;padding:8px 12px;background:#262a33}
+.fw-ctr b{font:900 38px ui-monospace,monospace}
+.fw-ctrb{display:flex;gap:6px}.fw-ctrb button{flex:1;min-height:56px;font:900 26px sans-serif;border:2px solid #3a3f4b;border-radius:12px;background:#323744;color:#fff;cursor:pointer;touch-action:manipulation}
+.fw-ctrb button:last-child{background:#ffd54a;color:#1b1410;border-color:#ffd54a}
+.fw-bgo p{display:flex;justify-content:space-between;margin:0 0 6px}.fw-bgok{font-weight:900;color:#ffd54a}
+.fw-bgg{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px}
+.fw-bgg>*{aspect-ratio:1;display:flex;align-items:center;justify-content:center;text-align:center;font:700 14px/1.2 sans-serif;padding:3px;border:2px solid #3a3f4b;border-radius:10px;background:#262a33;color:#f3f3f3;cursor:pointer;touch-action:manipulation}
+.fw-bgg [aria-pressed=true]{background:#ffd54a;color:#1b1410;text-decoration:line-through 2px}
+details{margin-top:10px}summary{cursor:pointer;color:#b9bcc6}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#f3f3f3;color:#111317;padding:10px 16px;border-radius:12px;font-weight:700;max-width:calc(100% - 24px);z-index:20;box-shadow:0 6px 24px #0008}
+#toast[hidden]{display:none}
+/* 登入卡（fw-gh.js 產生） */
+.gh-login[hidden]{display:none!important}
+.gh-login{position:fixed;inset:0;z-index:9999;background:rgba(10,10,14,.85);display:grid;place-items:center;padding:16px;overflow:auto}
+.gh-login form{max-width:520px;width:100%}.gh-login h2{margin:0 0 8px}.gh-login label{display:grid;gap:4px;margin:10px 0}
+.gh-login ol{padding-left:1.2em;line-height:1.7}.gh-err{color:#ff8a8a;font-weight:600}.note{color:#b9bcc6;font-size:14px}
+:fullscreen{background:#111317}
+</style></head><body>
+<header>
+  <h1>🎛 伍輪場控 HUD</h1><span id="sync">載入中…</span><span id="me"></span>
+  <span id="clock"></span>
+  <button class="btn" type="button" id="fs">⛶ 全螢幕</button>
+  <a class="btn" href="../">← 後台</a>
+</header>
+<div id="gate" hidden></div>
+<main id="hud" hidden>
+  <section class="card"><h2>📣 本場工商必念</h2><div id="deal"></div></section>
+  <section class="card"><h2>🎯 計數器與賓果<small id="livest"></small></h2>
+    <form id="tok" hidden><label>直播小工具密碼（Worker 的 ADMIN_TOKEN 或 MOD_TOKEN；和「場控遙控器」共用，只存在這台裝置）<input name="t" type="password" autocomplete="off" required></label><button class="btn p">存在這台裝置</button></form>
+    <div id="live"><p class="m">讀取中…</p></div>
+    <details><summary>編輯計數器與賓果盤（需要管理員密碼）</summary><form id="cfg">
+      <label>計數器（一行一個，最多 8 個）<textarea name="ctr" rows="3"></textarea></label>
+      <label>賓果標題<input name="bt" maxlength="40"></label>
+      <label>賓果大小<select name="bs"><option value="3">3 x 3</option><option value="5">5 x 5</option></select></label>
+      <label>賓果格子（一行一格，3x3 填 9 行、5x5 填 25 行）<textarea name="bc" rows="6"></textarea></label>
+      <div class="row"><button class="btn p">更新到前台與 OBS</button><button class="btn" type="button" id="clear">賓果全部取消劃記</button><button class="btn" type="button" id="tokout">換小工具密碼</button></div></form></details>
+  </section>
+  <section class="card"><h2>🎁 抽獎序號池</h2><div id="keys"></div></section>
+  <section class="card"><h2>🎤 點歌排隊</h2><div id="req"></div></section>
+</main>
+<div id="toast" role="status" hidden></div>
+<script>window.FW={mock:false,noSw:true,ghBack:true};</script>
+<script id="fw-gh-js">
+/* fw-gh：後台搬到 GitHub 之後的資料層（D2）
+   後台原本呼叫 FW.use('db'|'user'|'assets'|'downloads'|...)，在 Claude 裡由平台提供。
+   這支檔案只放進 GitHub 版後台（不是 mock 時接手），改用私人 repo luoluo1030/fifth_wheel_data：
+   - 資料：data/<集合>.json（{文件id: 內容}），讀進記憶體後提供跟原本一樣的 doc()/collection() API
+   - 存檔：同一輪的修改合成一個 commit（git trees API），別人先推了就自動重讀、重套、再推一次
+   - 登入：「用 GitHub 登入」（GitHub App，經 fw-live Worker 換憑證，8 小時過期自動續期）；
+     備用：貼自己的 fine-grained token（只開 fifth_wheel_data 的 Contents 讀寫）。都只存在這台瀏覽器
+   - 時光機：改讀 Git 歷史，還原 = 把那筆文件改回上一個 commit 的內容
+   - 圖片：assets/<id>，用 admin/gh-sw.js 帶 token 讀私人 repo，後台照樣用 ./_blob/<id> 顯示
+   token 只會送到 api.github.com，不會寫進任何檔案或網址。 */
+(()=>{
+  const FW=window.FW;if(!FW||FW.mock)return; // 這支只放在 GitHub 版；就算瀏覽器（例如 Claude App 內建瀏覽器）有 window.claude 也照樣接手
+  const OWNER='luoluo1030',REPO='fifth_wheel_data',BR='main',API='https://api.github.com';
+  const TK='fw-gh-token',CK='fw-gh-cache-v1',AK='fw-gh-auth',SK='fw-gh-state';
+  const AUTH='https://fw-live.cheryl-hsieh-1030.workers.dev'; // fw-live Worker：/gh/cfg、/gh/cb、/gh/refresh
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const clone=v=>v==null?v:structuredClone(v);
+  const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+  FW.gh={owner:OWNER,repo:REPO};FW.blobBase='./_blob/';
+
+  /* ---------- GitHub API ---------- */
+  let TOKEN=ls.get(TK)||'';
+  class GhErr extends Error{constructor(st,msg){super(msg);this.status=st}}
+  /* 「用 GitHub 登入」的憑證：{t,exp,r,rexp}；有它就優先用它，快過期就先續期 */
+  let SESS=null;try{SESS=JSON.parse(ls.get(AK)||'null')}catch(e){SESS=null}
+  function takeHash(){ // GitHub 登入回來時，Worker 把憑證放在網址 # 後面（不會送到任何伺服器）
+    const h=location.hash;if(!/^#ghauth(_err)?=/.test(h))return '';
+    history.replaceState(null,'',location.pathname+location.search);
+    const want=sessionStorage.getItem(SK);sessionStorage.removeItem(SK);
+    if(h.startsWith('#ghauth_err='))return 'GitHub 登入失敗：'+decodeURIComponent(h.slice(12));
+    try{const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.slice(8).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+      if(!want||j.s!==want)return '登入檢查碼不對，為了安全已取消，請再按一次「用 GitHub 登入」。';
+      if(!/^gh[us]_\w+$/.test(j.t||''))return 'GitHub 給的登入憑證格式不對';
+      SESS={t:j.t,exp:+j.exp||0,r:j.r||'',rexp:+j.rexp||0};ls.set(AK,JSON.stringify(SESS));
+      // 從場控 HUD 頁按登入的話，登入完回到 HUD 頁（只接受後台底下的網址）
+      const back=sessionStorage.getItem('fw-gh-back');sessionStorage.removeItem('fw-gh-back');
+      try{const u=new URL(back||'',location.href);if(back&&u.origin===location.origin&&u.pathname.startsWith(location.pathname)&&u.pathname!==location.pathname){location.replace(u.href);FW.gh.leaving=true}}catch(e){}
+      return ''}catch(e){return 'GitHub 登入回來的資料讀不懂，請再試一次'}}
+  const hashMsg=takeHash();
+  if(SESS?.t)TOKEN=SESS.t;
+  let refreshing=null;
+  async function refresh(){
+    if(!SESS?.r||(SESS.rexp&&SESS.rexp<Date.now()))throw new GhErr(401,'登入已過期');
+    return refreshing||(refreshing=(async()=>{
+      let r;try{r=await fetch(AUTH+'/gh/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({r:SESS.r}),cache:'no-store'})}catch(e){throw new GhErr(0,'連不上登入服務，請稍後再試')}
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok||!d.t){if(r.status===401||r.status===400)throw new GhErr(401,'登入已過期');throw new GhErr(r.status,d.error||'續期失敗')}
+      SESS={t:d.t,exp:+d.exp||0,r:d.r||SESS.r,rexp:+d.rexp||SESS.rexp};ls.set(AK,JSON.stringify(SESS));TOKEN=SESS.t;sw(TOKEN)})().finally(()=>{refreshing=null}))}
+  const fresh=async()=>{if(SESS?.t&&SESS.exp&&SESS.exp-5*60e3<Date.now())await refresh()};
+  async function gh(path,opt={},again){
+    try{await fresh()}catch(e){if(e.status===401){loginNeeded('登入已過期，請再按一次「用 GitHub 登入」');}throw e}
+    const{method='GET',body,raw,etag}=opt;
+    const h={Authorization:'Bearer '+TOKEN,'X-GitHub-Api-Version':'2022-11-28',Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'};
+    if(body)h['Content-Type']='application/json';if(etag)h['If-None-Match']=etag;
+    let r;try{r=await fetch(API+path,{method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'})}catch(e){throw new GhErr(0,'連不上 GitHub，請檢查網路')}
+    if(r.status===304)return{notModified:true};
+    if(r.status===401){
+      if(SESS?.r&&!again){try{await refresh();return gh(path,opt,true)}catch(e){}}
+      loginNeeded(SESS?'登入已過期，請再按一次「用 GitHub 登入」':'token 無效或過期了，請重新貼一次');throw new GhErr(401,'token 無效')}
+    if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}throw new GhErr(r.status,m||('GitHub 回應 '+r.status))}
+    const out=raw?await r.text():(r.status===204?null:await r.json());
+    if(etag!==undefined)return{data:out,etag:r.headers.get('ETag')};return out}
+  const R=p=>`/repos/${OWNER}/${REPO}${p}`;
+
+  /* ---------- 和 Python 一樣的 JSON 排版（sort_keys、indent=1），diff 才乾淨 ---------- */
+  const num=n=>Number.isInteger(n)||!isFinite(n)?String(n):String(n);
+  function dump(v,ind=''){
+    if(v===null||v===undefined)return'null';
+    if(typeof v==='number')return isFinite(v)?num(v):'null';
+    if(typeof v==='boolean')return String(v);
+    if(typeof v==='string')return JSON.stringify(v);
+    const n=ind+' ';
+    if(Array.isArray(v))return v.length?'[\n'+v.map(x=>n+dump(x,n)).join(',\n')+'\n'+ind+']':'[]';
+    const ks=Object.keys(v).filter(k=>v[k]!==undefined).sort();
+    return ks.length?'{\n'+ks.map(k=>n+JSON.stringify(k)+': '+dump(v[k],n)).join(',\n')+'\n'+ind+'}':'{}'}
+  FW.gh.dump=dump;
+
+  /* ---------- 記憶體資料庫（API 跟 mock 一樣） ---------- */
+  const store=new Map();const subs=new Set();let HEAD=null,TREE={},EXTRA_FILES={};
+  const split=p=>{const i=p.indexOf('/');return[p.slice(0,i),p.slice(i+1)]};
+  const notify=()=>queueMicrotask(()=>subs.forEach(f=>{try{f()}catch(e){console.warn(e)}}));
+  const docSnap=path=>{const d=store.get(path);return{id:path.split('/').pop(),exists:d!==undefined,data:()=>clone(d)}};
+  const colDocs=col=>[...store.keys()].filter(k=>k.startsWith(col+'/')&&!k.slice(col.length+1).includes('/')).map(docSnap);
+  function loadCol(col,obj){for(const k of [...store.keys()])if(k.startsWith(col+'/'))store.delete(k);for(const[id,d]of Object.entries(obj||{}))store.set(col+'/'+id,d)}
+  const colObj=col=>{let o={};for(const[k,v]of store)if(k.startsWith(col+'/'))o[k.slice(col.length+1)]=v;
+    if(col==='log'){const L=Object.entries(o).sort((a,b)=>(b[1].at||0)-(a[1].at||0));if(L.length>500){L.slice(500).forEach(([k])=>store.delete('log/'+k));o=Object.fromEntries(L.slice(0,500))}}return o};
+  const gitSha=async txt=>{const b=new TextEncoder().encode(txt);const h=new TextEncoder().encode('blob '+b.length+'\0');const all=new Uint8Array(h.length+b.length);all.set(h);all.set(b,h.length);
+    return[...new Uint8Array(await crypto.subtle.digest('SHA-1',all))].map(x=>x.toString(16).padStart(2,'0')).join('')};
+
+  /* 讀取：最新 commit → 檔案清單（含每個檔案的 sha）→ 只下載有變的檔案（快取在 localStorage） */
+  let cache={};try{cache=JSON.parse(ls.get(CK)||'{}')}catch(e){cache={}}
+  async function pull(force){
+    const c=await gh(R('/commits/'+BR),{etag:force?'':pull.etag||''});
+    if(c.notModified)return false;pull.etag=c.etag;const head=c.data.sha;if(head===HEAD&&!force)return false;
+    const t=await gh(R('/git/trees/'+c.data.commit.tree.sha+'?recursive=1'));
+    const files={};(t.tree||[]).forEach(x=>{if(x.type==='blob'&&/^data\/[\w-]+\.json$/.test(x.path))files[x.path.slice(5,-5)]=x.sha});
+    const changed=Object.entries(files).filter(([col,sha])=>TREE[col]!==sha);
+    await Promise.all(changed.map(async([col,sha])=>{let txt=cache[sha];if(!txt){txt=await gh(R('/git/blobs/'+sha),{raw:true});cache[sha]=txt}loadCol(col,JSON.parse(txt))}));
+    for(const col of Object.keys(TREE))if(!files[col])loadCol(col,{});
+    TREE=files;HEAD=head;
+    const keep={};Object.values(files).forEach(s=>{if(cache[s])keep[s]=cache[s]});cache=keep;ls.set(CK,JSON.stringify(cache));
+    pending.forEach(op=>applyOp(op));
+    if(changed.length)notify();return true}
+
+  /* 寫入：先改記憶體，稍等一下把同一輪的修改合成一個 commit */
+  let pending=[],waiters=[],timer=null,busy=null;
+  const applyOp=op=>{if(op.del)store.delete(op.path);else store.set(op.path,clone(op.data))};
+  function queue(op){pending.push(op);applyOp(op);notify();
+    // 操作紀錄（log/）不單獨 commit，跟著下一次存檔一起送；最晚 60 秒或關分頁前送出
+    if(op.path.startsWith('log/')){if(!timer)timer=setTimeout(flush,60000);return Promise.resolve()}
+    return new Promise((res,rej)=>{waiters.push({res,rej});clearTimeout(timer);timer=setTimeout(flush,500)})}
+  addEventListener('pagehide',()=>{if(pending.length)flush()});
+  const label={set:'修改',del:'刪除'};
+  async function flush(){
+    clearTimeout(timer);timer=null;
+    if(busy){await busy.catch(()=>{});}
+    if(!pending.length)return;
+    const ops=pending,ws=waiters;pending=[];waiters=[];
+    busy=(async()=>{
+      for(let tryN=0;tryN<4;tryN++){
+        try{
+          const ref=await gh(R('/git/ref/heads/'+BR));const base=ref.object.sha;
+          if(base!==HEAD){pending=ops.concat(pending);await pull(true);pending=pending.slice(ops.length)}
+          const cols=[...new Set(ops.map(o=>split(o.path)[0]))];const files=Object.fromEntries(cols.map(col=>[col,dump(colObj(col))+'\n']));
+          const baseC=await gh(R('/git/commits/'+base));
+          const tree=await gh(R('/git/trees'),{method:'POST',body:{base_tree:baseC.tree.sha,tree:Object.entries(files).map(([col,content])=>({path:`data/${col}.json`,mode:'100644',type:'blob',content}))}});
+          const main=ops.filter(o=>!o.path.startsWith('log/'));
+          const title=main.length?`後台：${label[main[0].del?'del':'set']} ${main[0].path}${main.length>1?` 等 ${main.length} 筆`:''}`:'後台：操作紀錄';
+          const msg=title+'\n\n'+ops.map(o=>`fw:${o.del?'del':'set'} ${o.path}${o.act?' '+o.act:''}`).join('\n');
+          const cm=await gh(R('/git/commits'),{method:'POST',body:{message:msg,tree:tree.sha,parents:[base]}});
+          await gh(R('/git/refs/heads/'+BR),{method:'PATCH',body:{sha:cm.sha,force:false}});
+          HEAD=cm.sha;pull.etag='';
+          // 自己算出檔案的 git sha，下次讀取不用重抓
+          for(const[col,txt]of Object.entries(files)){const h=await gitSha(txt);TREE[col]=h;cache[h]=txt}ls.set(CK,JSON.stringify(cache));
+          setSync('已存檔 ✓');ws.forEach(w=>w.res());return
+        }catch(e){
+          if(e.status===422||e.status===409){await new Promise(r=>setTimeout(r,400*(tryN+1)));continue} // 別人剛好也推了：重讀後再試
+          pending=ops.concat(pending);ws.forEach(w=>w.rej(e));setSync('存檔失敗：'+e.message,true);await pull(true).catch(()=>{});pending=pending.slice(ops.length);notify();return}
+      }
+      const e=new GhErr(409,'同時有其他人在存檔，請再按一次');ws.forEach(w=>w.rej(e));await pull(true).catch(()=>{});notify()})();
+    try{await busy}finally{busy=null}}
+
+  const query=(col,ops=[])=>{
+    const run=()=>{let docs=colDocs(col);
+      for(const o of ops){
+        if(o[0]==='where'){const[,f,op,v]=o;docs=docs.filter(d=>{const x=d.data()?.[f];return op==='<'?x<v:op==='<='?x<=v:op==='>'?x>v:op==='>='?x>=v:op==='=='?x===v:op==='!='?x!==v:op==='in'?v.includes(x):op==='array-contains'?Array.isArray(x)&&x.includes(v):true})}
+        if(o[0]==='orderBy'){const[,f,dir]=o;docs.sort((a,b)=>{const x=a.data()?.[f],y=b.data()?.[f];return(x>y?1:x<y?-1:0)*(dir==='desc'?-1:1)})}
+        if(o[0]==='limit')docs=docs.slice(0,o[1]);
+        if(o[0]==='limitToLast')docs=docs.slice(-o[1])}
+      return{docs,size:docs.length,empty:!docs.length,forEach:f=>docs.forEach(f)}};
+    const q={get:async()=>run(),
+      onSnapshot:(cb,err)=>{const f=()=>cb(run());subs.add(f);queueMicrotask(f);return()=>subs.delete(f)},
+      doc:id=>doc(col+'/'+(id??Math.random().toString(36).slice(2,12))),
+      add:async d=>{const r=doc(col+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7));await r.set(d);return r}};
+    for(const k of['where','orderBy','limit','limitToLast','startAt','startAfter','endAt','endBefore'])q[k]=(...a)=>query(col,[...ops,[k,...a]]);
+    return q};
+  const okPath=p=>/^[\w-]+\/[^/]+$/.test(p);
+  const doc=path=>({id:path.split('/').pop(),path,
+    get:async()=>docSnap(path),
+    onSnapshot:(cb)=>{const f=()=>cb(docSnap(path));subs.add(f);queueMicrotask(f);return()=>subs.delete(f)},
+    set:async(d,o)=>{if(!okPath(path))throw new Error('路徑格式不對：'+path);return queue({path,data:o?.merge?{...(store.get(path)||{}),...clone(d)}:clone(d)})},
+    update:async d=>{if(!store.has(path))throw new Error('文件不存在 '+path);return queue({path,data:{...store.get(path),...clone(d)}})},
+    delete:async()=>{if(!store.has(path))return;return queue({path,del:true})}});
+  const DB={doc,collection:col=>query(col),_store:store,pull,flush};
+
+  /* 每 45 秒看一下有沒有別人改過（GitHub 回 304 不算用量），切回分頁時也檢查 */
+  const poll=()=>{if(document.visibilityState==='visible'&&!pending.some(o=>!o.path.startsWith('log/'))&&!busy)pull().catch(e=>console.warn('同步失敗',e))};
+  setInterval(poll,45000);document.addEventListener('visibilitychange',poll);
+
+  /* ---------- 登入（貼 token） ---------- */
+  let ME=null,PERM=null,loginRes=null;
+  const loginReady=new Promise(r=>loginRes=r);
+  function setSync(t,bad){const s=document.getElementById('sync');if(s&&t){s.textContent=t;s.classList?.toggle('bad',!!bad)}}
+  function loginNeeded(msg){TOKEN='';SESS=null;ls.del(TK);ls.del(AK);showLogin(msg)}
+  function showLogin(msg){
+    let d=document.getElementById('ghLogin');
+    if(!d){d=document.createElement('div');d.id='ghLogin';d.className='gh-login';document.body.append(d)}
+    d.innerHTML=`<form class="card"><h2>🔑 登入伍輪後台</h2>
+      <p>後台的資料放在私人 repo <b>${OWNER}/${REPO}</b>，用你的 GitHub 帳號登入，這台裝置就會記住。</p>
+      ${msg?`<p class="gh-err" role="alert">${esc(msg)}</p>`:''}
+      <p class="gh-oauth" hidden><button class="btn p" type="button" data-oauth>🐙 用 GitHub 登入</button></p>
+      <details class="gh-pat"><summary>改用 token 登入</summary>
+      <label>GitHub token<input name="t" type="password" autocomplete="off" required placeholder="github_pat_…" spellcheck="false"></label>
+      <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p">登入</button><a class="btn" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">建立 token ↗</a></p>
+      <details><summary>怎麼建立 token？</summary><ol>
+        <li>按「建立 token」，名稱填「伍輪後台」，Expiration 選 1 年（到期再重建一次）。</li>
+        <li>Resource owner 選 <b>${OWNER}</b>；Repository access 選「Only select repositories」，只勾 <b>${REPO}</b>。</li>
+        <li>Permissions → Repository permissions → <b>Contents</b> 改成 <b>Read and write</b>（其他都不用開）。</li>
+        <li>按 Generate token，把 github_pat_ 開頭的那串複製貼到上面。</li></ol>
+        <p class="note">token 只存在這台瀏覽器，只會送給 GitHub。換電腦要再貼一次；在公用電腦用完請按右上角「登出」。</p></details></details>
+      <p class="note">還沒有 GitHub 帳號？先到 <a href="https://github.com/signup" target="_blank" rel="noopener">github.com</a> 註冊，再請珞珞把你加成 ${REPO} 的協作者（Settings → Collaborators）。舊的 Claude 版後台已停用。</p></form>`;
+    d.hidden=false;const f=d.querySelector('form');
+    // 「用 GitHub 登入」：Worker 有設定才顯示；連不上 Worker 就自動展開貼 token
+    oauthCfg().then(id=>{const o=d.querySelector('.gh-oauth');if(!o)return;
+      if(id){o.hidden=false;const b=o.querySelector('button');b.focus();b.onclick=()=>{const st=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');sessionStorage.setItem(SK,st);if(FW.ghBack)sessionStorage.setItem('fw-gh-back',location.href);
+        location.href='https://github.com/login/oauth/authorize?client_id='+encodeURIComponent(id)+'&state='+st}}
+      else{d.querySelector('.gh-pat').open=true;f.t.focus()}});
+    f.addEventListener('submit',async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;b.textContent='確認中…';TOKEN=f.t.value.trim();
+      try{SESS=null;ls.del(AK);await whoami();ls.set(TK,TOKEN);d.hidden=true;d.innerHTML='';loginRes()}catch(x){TOKEN='';b.disabled=false;b.textContent='登入';showLogin(x.status===401?'這個 token 不對，請重新複製一次（github_pat_ 開頭）。':x.status===404?`這個 token 看不到 ${REPO}。請確認 Repository access 有勾它，而且你已經被加成協作者。`:x.status===403?'這個 token 權限不夠，Contents 要開 Read and write。':x.message)}})}
+  let cfgP=null;
+  const oauthCfg=()=>cfgP||(cfgP=Promise.race([fetch(AUTH+'/gh/cfg').then(r=>r.ok?r.json():{}).then(j=>/^[\w.]+$/.test(j.client_id||'')?j.client_id:'').catch(()=>''),new Promise(r=>setTimeout(()=>r(''),5000))]));
+  async function whoami(){
+    const u=await gh('/user');const r=await gh(R(''));
+    if(!r.private){throw new GhErr(0,`${REPO} 現在是公開的！為了安全，請先到 GitHub 把它改成私人再登入。`)}
+    ME={id:'gh_'+u.login,login:u.login,name:u.name||u.login,avatarUrl:u.avatar_url||`https://github.com/${u.login}.png`};
+    PERM=r.permissions||{};if(!PERM.push)throw new GhErr(403,'這個 token 只能讀不能寫');
+    FW.gh.me=ME;sw(TOKEN)}
+  FW.gh.logout=()=>{ls.del(TK);ls.del(AK);ls.del(CK);sw('');location.reload()};
+
+  /* 圖片：把 token 交給 admin/gh-sw.js，讓 ./_blob/<id> 可以讀私人 repo 的 assets/<id> */
+  function sw(t){if(FW.noSw||!('serviceWorker' in navigator))return; // 場控 HUD 頁不用圖片
+  navigator.serviceWorker.register('gh-sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{(r.active||navigator.serviceWorker.controller)?.postMessage({fwToken:t,owner:OWNER,repo:REPO,br:BR})}).catch(e=>console.warn('圖片功能沒有啟動',e))}
+  navigator.serviceWorker?.addEventListener?.('message',e=>{if(e.data==='fw-need-token'&&TOKEN)sw(TOKEN)});
+
+  // 開機失敗時把真正的原因寫在畫面上（不然只會看到「連不上後台資料庫」）
+  function bootFail(t){const g=document.getElementById('gate');if(g){g.hidden=false;g.textContent=t+'。請按重新整理再試一次；一直失敗的話，按下面的按鈕重新登入。';const b=Object.assign(document.createElement('button'),{type:'button',className:'btn',textContent:'重新登入'});b.style.marginLeft='8px';b.onclick=()=>FW.gh.logout();g.append(b)}else alert(t)}
+  async function ready(){
+    if(ready.p)return ready.p;
+    return ready.p=(async()=>{
+      // 等使用者貼 token、讀資料的這段時間，不要讓後台主程式的 12 秒逾時提示跳出來（FW.gh.waiting）
+      FW.gh.waiting=true;
+      if(TOKEN&&!hashMsg){try{await whoami();loginRes()}catch(e){if(e.status!==401)showLogin(SESS&&e.status===404?`你的 GitHub 帳號看不到 ${REPO}。請確認你已經被加成協作者，而且「伍輪後台登入」這個 GitHub App 有安裝在 ${REPO}。`:e.message)}}else showLogin(hashMsg);
+      await loginReady;
+      setSync('讀取資料中…');
+      try{await pull(true)}catch(e){FW.gh.waiting=false;bootFail('讀取 GitHub 上的資料失敗：'+e.message);throw e}
+      FW.gh.waiting=false;setSync('已同步 GitHub ✓');
+      const me=document.getElementById('me');if(me&&!document.getElementById('ghOut')){const b=Object.assign(document.createElement('button'),{id:'ghOut',type:'button',className:'btn gh-out',textContent:'登出'});b.title='清掉這台裝置記住的登入';b.onclick=()=>{if(confirm('要登出並清掉這台裝置記住的登入嗎？'))FW.gh.logout()};me.after(b)}
+      return true})()}
+
+  /* ---------- 使用者 ---------- */
+  const userNS={
+    me:async()=>({...ME}),
+    isOwner:async()=>ME?.login===OWNER,
+    canEdit:async()=>!!PERM?.push,
+    profiles:async ids=>{const P=colObj('people');const M=(store.get('cfg/members')?.list)||[];
+      return Object.fromEntries(ids.map(id=>{if(String(id).startsWith('gh_')){const l=id.slice(3);return[id,{id,name:id===ME?.id?ME.name:l,avatarUrl:`https://github.com/${encodeURIComponent(l)}.png?size=64`}]}
+        const k=P[id]?.k;const m=M.find(x=>x.k===k);return[id,{id,name:m?m.name:'舊帳號',avatarUrl:''}]}))}};
+
+  /* ---------- 圖片上傳：放到 assets/<id> ---------- */
+  const b64=async blob=>{const u8=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+  const assetsNS={upload:async file=>{if(file.size>4e6)throw new Error('照片太大（上限 4MB）');
+    const id='gh'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    await gh(R('/contents/assets/'+id),{method:'PUT',body:{message:'後台：上傳照片 '+id,content:await b64(file),branch:BR}});
+    HEAD=null;pull.etag='';return{id,url:FW.blobBase+id}}};
+
+  /* ---------- 下載：直接用瀏覽器下載 ---------- */
+  const downloadsNS={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:'application/octet-stream'});const u=URL.createObjectURL(b);const a=Object.assign(document.createElement('a'),{href:u,download:filename||'download'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
+
+  /* ---------- AI：這裡沒有內建 Claude，改成「複製提示詞 → 貼回結果」（D4 會換成專用小頁面） ---------- */
+  const AI_PAGE='https://claude.ai/artifact/Er8vmnKYUEDUCvK4ZqU4wK'; // 伍輪 AI 小編（Claude 小頁面，用自己的額度；原始檔 tools/phaseD/ai-page.html）
+  FW.ghAi=prompt=>new Promise(res=>{
+    const d=document.createElement('dialog');d.className='gh-ai';
+    d.innerHTML=`<form method="dialog" class="card"><h3>✨ AI 潤飾</h3><ol><li><button class="btn p" type="button" data-cp>複製提示詞</button></li><li>打開 <a class="btn" href="${AI_PAGE}" target="_blank" rel="noopener">✨ AI 小編 ↗</a>，貼上後按「產生」，再按「複製結果」。<span class="note">（AI 小編打不開時，也可以貼到 <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude 對話</a>）</span></li><li>把結果貼到下面。</li></ol>
+      <textarea rows="6" placeholder='{"t":"…","s":"…","tags":["…"]}'></textarea><p class="gh-err" hidden></p>
+      <p style="display:flex;gap:8px"><button class="btn p" value="ok">用這個結果</button><button class="btn" value="no">取消</button></p></form>`;
+    document.body.append(d);d.showModal();
+    d.querySelector('[data-cp]').onclick=async e=>{try{await navigator.clipboard.writeText(prompt);e.target.textContent='✅ 已複製'}catch(x){prompt&&window.prompt('請手動複製',prompt)}};
+    d.addEventListener('close',()=>{const v=d.returnValue;const t=d.querySelector('textarea').value;d.remove();if(v!=='ok')return res(null);
+      try{const m=t.match(/\{[\s\S]*\}/);res(JSON.parse(m?m[0]:t))}catch(e){(window.toast||alert)('貼上的內容不是 JSON，請把 Claude 回覆的 {…} 整段貼上');res(null)}})});
+
+  /* ---------- 時光機：讀 Git 歷史 ---------- */
+  const SKIP=/^(log|join|keylog|mailState|people)\//;
+  const tm={
+    snap:async()=>{}, // 每次存檔本來就是一個 commit，不用另外存
+    async all(){const L=await gh(R(`/commits?sha=${BR}&path=data&per_page=60`));const out=[];
+      for(const c of L){const by=c.author?.login?'gh_'+c.author.login:'';const at=Date.parse(c.commit.author.date);
+        for(const line of String(c.commit.message).split('\n')){const m=line.match(/^fw:(set|del) (\S+)(?: (.+))?$/);if(!m||SKIP.test(m[2]))continue;
+          const d=store.get(m[2])||{};out.push({id:c.sha+'|'+m[2],sha:c.sha,parent:c.parents?.[0]?.sha,path:m[2],at,by,act:m[3]||(m[1]==='del'?'刪除':'修改'),t:String(d.title||d.t||d.n||d.name||d.w||'').slice(0,60)})}}
+      return out},
+    prune:async()=>{},
+    async restore(id){const[sha,path]=id.split('|');const c=await gh(R('/commits/'+sha));const p=c.parents?.[0]?.sha;if(!p)return false;
+      const[col,key]=split(path);let old;try{old=JSON.parse(await gh(R(`/contents/data/${col}.json?ref=${p}`),{raw:true}))[key]}catch(e){if(e.status===404)old=undefined;else throw e}
+      const ref=doc(path);if(old===undefined)await queue({path,del:true,act:'還原（刪除）'});else await queue({path,data:old,act:'還原'});return true}};
+  FW.tm=tm;
+
+  /* ---------- 接手 FW.use ---------- */
+  const orig=FW.use;
+  FW.use=async name=>{
+    if(name==='db'){await ready();return DB}
+    if(name==='user'){await ready();return userNS}
+    if(name==='assets'){await ready();return assetsNS}
+    if(name==='downloads')return downloadsNS;
+    return null}; // sample / mcp 在 GitHub 版沒有
+  FW.gdb=()=>DB;
+  FW.badge?.('🐙 GitHub 版後台：資料存在私人 repo '+REPO);
+})();
+
+</script>
+<script id="fw-live-js">
+/* fw-live：Phase 3 直播小工具共用層（前台、OBS 頁、後台 HUD 共用）
+   資料來源是 live-worker（Cloudflare KV）。只放公開資訊：休假模式、計數器、賓果盤。 */
+(()=>{
+  const FW=window.FW;
+  // 部署 live-worker 之後把網址填在這裡，例如 https://fw-live.<你的帳號>.workers.dev/api/live
+  const URL0='https://fw-live.cheryl-hsieh-1030.workers.dev/api/live';
+  const MK='fw-mock-live-v1';
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const str=(v,m)=>String(v??'').slice(0,m);
+
+  // Fallback：缺哪一層補哪一層（和 Worker 端 clean() 同一套規則）
+  const norm=s=>{
+    const r=s?.recharge_mode||{};
+    const size=s?.bingo?.size===5?5:3;
+    return{
+      at:parseInt(s?.at)||0,
+      recharge_mode:{active:!!r.active,title:str(r.title,60),message:str(r.message,400),
+        return_date:/^\d{4}-\d{2}-\d{2}/.test(r.return_date||'')?String(r.return_date).slice(0,25):null,
+        postcard_image:/^https:\/\//.test(r.postcard_image||'')?str(r.postcard_image,500):null},
+      counters:(Array.isArray(s?.counters)?s.counters:[{id:'lost',label:'迷路次數',n:0},{id:'tilt',label:'破防瞬間',n:0}]).slice(0,8)
+        .map((c,i)=>({id:str(c?.id||'c'+i,20),label:str(c?.label,20),n:Math.max(0,Math.min(99999,parseInt(c?.n)||0))})),
+      bingo:{title:str(s?.bingo?.title,40),size,cells:(Array.isArray(s?.bingo?.cells)?s.bingo.cells:[]).slice(0,size*size).map(c=>({t:str(c?.t,30),on:!!c?.on}))}};
+  };
+  const apply=(s,b)=>{
+    if(b.op==='inc'){const c=s.counters.find(x=>x.id===b.id);if(c)c.n=Math.max(0,c.n+(b.d===-1?-1:1))}
+    else if(b.op==='cell'){const c=s.bingo.cells[+b.i];if(c)c.on=!c.on}
+    else if(b.op==='set'){for(const k of ['recharge_mode','counters','bingo'])if(b.patch&&k in b.patch)s[k]=b.patch[k]}
+    s.at=Date.now();return norm(s)};
+
+  // mock：存在這台瀏覽器的 localStorage，前台／OBS 頁／後台開在同一台電腦會互相同步
+  const SAMPLE=()=>{const q=new URLSearchParams(location.search);const rc=q.get('recharge')==='1';
+    return norm({at:Date.now(),
+      recharge_mode:{active:rc,title:'🧳 伍輪充電旅行中',message:'珞珞和諾琳出門充電一下，回來帶土產給大家！這段時間可以先看看補檔。',return_date:new Date(Date.now()+5*864e5).toISOString().slice(0,10),postcard_image:null},
+      counters:[{id:'lost',label:'迷路次數',n:3},{id:'tilt',label:'破防瞬間',n:1}],
+      bingo:{title:'今晚實況賓果',size:3,cells:['又迷路','說「等一下」','被嚇到尖叫','隊友陣亡','撿到垃圾','笑到停不下來','忘記存檔','聊天室刷 W','又開新存檔'].map(t=>({t,on:false}))}})};
+  const mockGet=()=>{try{const v=localStorage.getItem(MK);if(v)return norm(JSON.parse(v))}catch(e){}const s=SAMPLE();try{localStorage.setItem(MK,JSON.stringify(s))}catch(e){}return s};
+
+  const url=()=>FW.mock?'mock':URL0;
+  const live={
+    url,norm,
+    on:()=>!!url(),
+    async get(){
+      if(!url())return null;
+      if(FW.mock)return mockGet();
+      try{const r=await fetch(URL0,{cache:'no-store'});return r.ok?norm(await r.json()):null}catch(e){return null}},
+    async post(body,token){
+      if(FW.mock){const s=apply(mockGet(),body);localStorage.setItem(MK,JSON.stringify(s));return s}
+      if(!URL0)throw new Error('還沒設定直播小工具的 Worker 網址');
+      const r=await fetch(URL0,{method:'POST',headers:{Authorization:'Bearer '+(token||''),'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(r.status===401)throw new Error('小工具密碼不對');
+      if(r.status===403)throw new Error('Mod 密碼只能按計數器和賓果');
+      if(!r.ok)throw new Error('更新失敗（'+r.status+'）');
+      return norm(await r.json())},
+    // 定時拉資料，有變才呼叫 fn；mock 時另外監聽其他分頁的改動
+    // when()：只有在需要的頁面才去拉，省 Worker 流量
+    subscribe(fn,ms=5000,when){let last=null;
+      const tick=async()=>{if(when&&!when())return;const d=await live.get();const k=JSON.stringify(d);if(k!==last){last=k;fn(d)}};
+      tick();const t=setInterval(()=>{if(!document.hidden)tick()},ms);
+      const onS=e=>{if(e.key===MK)tick()};addEventListener('storage',onS);
+      if(when)addEventListener('hashchange',tick);
+      return()=>{clearInterval(t);removeEventListener('storage',onS);removeEventListener('hashchange',tick)}},
+    // 回歸倒數：還剩幾天（今天回來 = 0；日期空或已過 = null）
+    daysLeft(date,now=new Date()){const d=Date.parse(String(date||'').slice(0,10));if(isNaN(d))return null;
+      const today=Date.parse(new Date(now.getTime()+8*36e5).toISOString().slice(0,10)); // 以台灣時間的日期計算
+      const n=Math.round((d-today)/864e5);return n<0?null:n},
+    // 賓果連線數（橫、直、兩條斜線）
+    lines(b){const n=b.size,on=i=>!!b.cells[i]?.on;if(b.cells.length<n*n)return 0;let k=0;
+      for(let i=0;i<n;i++){if([...Array(n)].every((_,j)=>on(i*n+j)))k++;if([...Array(n)].every((_,j)=>on(j*n+i)))k++}
+      if([...Array(n)].every((_,j)=>on(j*n+j)))k++;if([...Array(n)].every((_,j)=>on(j*n+n-1-j)))k++;return k},
+    counterHTML(d,btn){return d.counters.map(c=>`<div class="fw-ctr"><span>${esc(c.label)}</span><b>${c.n}</b>${btn?`<span class="fw-ctrb"><button type="button" data-ctr="${esc(c.id)}" data-d="-1" aria-label="${esc(c.label)} 減一">−</button><button type="button" data-ctr="${esc(c.id)}" data-d="1" aria-label="${esc(c.label)} 加一">＋</button></span>`:''}</div>`).join('')},
+    bingoHTML(d,btn){const b=d.bingo;if(!b.cells.length)return'';const k=live.lines(b);
+      return `<div class="fw-bgo"><p><b>${esc(b.title||'實況賓果')}</b>${k?`<span class="fw-bgok">🎉 ${k} 條連線</span>`:''}</p><div class="fw-bgg" style="--n:${b.size}">${b.cells.map((c,i)=>btn
+        ?`<button type="button" data-cell="${i}" aria-pressed="${c.on}">${esc(c.t)}</button>`
+        :`<span class="${c.on?'on':''}">${esc(c.t)}</span>`).join('')}</div></div>`}
+  };
+  FW.live=live;
+})();
+
+</script>
+<script id="fw-hud-page">
+/* 場控 HUD 頁（admin/hud/）：PRD 3.3「雙人副螢幕提詞與場控模式」
+   - 工商必念、序號池、點歌排隊：登入後從私人 repo 讀（fw-gh.js），序號送出／點歌唱完會存回去（一次一個 commit）
+   - 計數器、賓果：直接寫 fw-live Worker（fw-live.js），密碼和網站「場控遙控器」共用同一個 localStorage 欄位
+   頁面本身不含任何資料。 */
+(async()=>{
+  const FW=window.FW,$=id=>document.getElementById(id);
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+  const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());
+  let tt=null;const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3500)};
+  window.toast=toast;
+
+  /* 時鐘、全螢幕（不用等登入） */
+  const tick=()=>{$('clock').textContent=new Date().toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false})};tick();setInterval(tick,10000);
+  $('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})};
+  // 開台時螢幕不要自己變暗（瀏覽器支援才有）
+  let wake=null;const keepAwake=async()=>{try{if(document.visibilityState==='visible'&&navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}};
+  document.addEventListener('visibilitychange',keepAwake);
+
+  /* ---------- 計數器與賓果（Worker，不需要 GitHub 登入） ---------- */
+  const TK='fw-live-token';const tok=()=>ls.get(TK)||'';
+  let LIVE=null,busy=false;
+  const st=(t,cls)=>{const e=$('livest');e.textContent=t;e.className=cls||''};
+  function drawLive(){const box=$('live');$('tok').hidden=!!tok();
+    if(!LIVE){box.innerHTML=`<p class="m err">連不到直播小工具 Worker，稍後會自動再試。</p>`;return}
+    box.innerHTML=`<div class="fw-ctrs">${FW.live.counterHTML(LIVE,true)}</div>${FW.live.bingoHTML(LIVE,true)||'<p class="m">還沒設定賓果盤，到下面「編輯」填格子。</p>'}`;
+    const f=$('cfg');if(!f.contains(document.activeElement)){f.ctr.value=LIVE.counters.map(c=>c.label).join('\n');f.bt.value=LIVE.bingo.title;f.bs.value=String(LIVE.bingo.size);f.bc.value=LIVE.bingo.cells.map(c=>c.t).join('\n')}}
+  async function post(body){
+    if(!tok()){$('tok').hidden=false;$('tok').t.focus();st('請先輸入小工具密碼','err');return null}
+    if(busy)return null;busy=true;
+    try{LIVE=await FW.live.post(body,tok());drawLive();st('已更新 ✓','ok');return LIVE}
+    catch(e){st(e.message||'更新失敗','err');if(/密碼不對/.test(e.message||'')){ls.del(TK);drawLive()}return null}
+    finally{busy=false}}
+  $('live').addEventListener('click',e=>{const c=e.target.closest('[data-ctr]');if(c){post({op:'inc',id:c.dataset.ctr,d:+c.dataset.d});return}
+    const g=e.target.closest('[data-cell]');if(g)post({op:'cell',i:+g.dataset.cell})});
+  $('tok').addEventListener('submit',e=>{e.preventDefault();const ok=ls.set(TK,e.target.t.value.trim());e.target.t.value='';drawLive();st(ok?'密碼已存在這台裝置':'沒有存到密碼（瀏覽器可能封鎖了儲存）',ok?'ok':'err')});
+  $('tokout').onclick=()=>{ls.del(TK);drawLive();$('tok').t.focus();st('請輸入新的小工具密碼','')};
+  $('clear').onclick=()=>{if(LIVE)post({op:'set',patch:{bingo:{...LIVE.bingo,cells:LIVE.bingo.cells.map(x=>({...x,on:false}))}}})};
+  $('cfg').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+    const labels=f.ctr.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);const size=f.bs.value==='5'?5:3;const old=LIVE||FW.live.norm({});
+    const counters=labels.map((l,i)=>{const o=old.counters.find(c=>c.label===l);return{id:o?.id||'c'+i+Date.now().toString(36).slice(-3),label:l,n:o?.n||0}});
+    const cells=f.bc.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,size*size).map(t=>({t,on:!!old.bingo.cells.find(c=>c.t===t)?.on}));
+    post({op:'set',patch:{counters,bingo:{title:f.bt.value.trim(),size,cells}}}).then(r=>r&&toast('計數器與賓果已更新'))});
+  FW.live.subscribe(d=>{if(!busy){LIVE=d;drawLive()}},4000);
+
+  /* ---------- 登入 GitHub，讀私人資料 ---------- */
+  let db,me;
+  try{db=await FW.use('db');me=(await (await FW.use('user')).me())}catch(e){return}
+  $('hud').hidden=false;keepAwake();
+  const col=c=>Object.fromEntries([...db._store].filter(([k])=>k.startsWith(c+'/')&&!k.slice(c.length+1).includes('/')).map(([k,v])=>[k.slice(c.length+1),v]));
+
+  /* ---------- 工商必念 ---------- */
+  const ACTIVE=r=>!['已完成','婉拒或取消'].includes(r?.st);
+  let dealSel=null;
+  const deals=()=>Object.entries(col('deals')).map(([id,r])=>({...r,id})).filter(ACTIVE)
+    .sort((a,b)=>((a.due===today())?-1:0)-((b.due===today())?-1:0)||String(a.due||'9').localeCompare(String(b.due||'9')));
+  const ckKey=id=>'fw-hud-ck-'+id+'-'+today();
+  const ckGet=id=>{try{return JSON.parse(ls.get(ckKey(id))||'[]')}catch(e){return[]}};
+  function drawDeal(){const box=$('deal');const L=deals();
+    if(dealSel&&!L.some(d=>d.id===dealSel))dealSel=null;
+    if(!dealSel)dealSel=(L.find(d=>d.due===today()&&d.hud)||L.find(d=>d.hud)||L[0])?.id||null;
+    const d=L.find(x=>x.id===dealSel);const items=String(d?.hud||'').split('\n').map(x=>x.trim()).filter(Boolean);const ck=d?ckGet(d.id).filter(i=>i<items.length):[];
+    box.innerHTML=(L.length?`<select id="ds" aria-label="本場工商">${L.map(x=>`<option value="${esc(x.id)}"${x.id===dealSel?' selected':''}>${esc(x.title||'未命名')}${x.brand?'・'+esc(x.brand):''}${x.due===today()?'（今天）':''}</option>`).join('')}</select>`:'')
+      +(items.length?`<ul class="ck">${items.map((t,i)=>`<li><label><input type="checkbox" data-ck="${i}"${ck.includes(i)?' checked':''}><span>${esc(t)}</span></label></li>`).join('')}</ul>
+        <div class="prog" aria-hidden="true"><i style="width:${Math.round(ck.length/items.length*100)}%"></i></div><p class="m">已念 ${ck.length} / ${items.length}${ck.length===items.length?' 🎉 全部念完了':''}</p>`
+        :`<p class="m">${L.length?'這個案件還沒填「開台必念重點」，到後台的合作案件裡補上就會出現在這裡。':'本場無工商 🎉'}</p>`)}
+  $('deal').addEventListener('change',e=>{const t=e.target;
+    if(t.id==='ds'){dealSel=t.value;drawDeal();return}
+    const h=t.closest('[data-ck]');if(h&&dealSel){const i=+h.dataset.ck;const S=new Set(ckGet(dealSel));h.checked?S.add(i):S.delete(i);ls.set(ckKey(dealSel),JSON.stringify([...S]));drawDeal()}});
+
+  /* ---------- 序號池 ---------- */
+  const FREE=r=>['已取得','待分配'].includes(r?.st||'已取得');
+  const gone=new Set(),warn=new Map(); // warn：已複製但沒存成功（id → 原本的資料），留在畫面上提醒，不會再送給第二個人
+  let keyGame='';
+  function drawKeys(){const box=$('keys');const K=col('keys');
+    const all=Object.entries(K).map(([id,r])=>({...r,id})).filter(r=>r.code&&(FREE(r)||gone.has(r.id)||warn.has(r.id)));
+    const games=[...new Set(all.map(r=>r.game||'其他'))];if(keyGame&&!games.includes(keyGame))keyGame='';
+    const used=r=>gone.has(r.id)||warn.has(r.id);
+    const L=all.filter(r=>!keyGame||(r.game||'其他')===keyGame).sort((a,b)=>warn.has(b.id)-warn.has(a.id)||used(a)-used(b)||String(a.exp||'9').localeCompare(String(b.exp||'9')));
+    const left=all.filter(r=>!used(r)).length;
+    box.innerHTML=`<p class="m">還有 <b>${left}</b> 組可以送。點一下就複製序號，並標成「已分配」。</p>`
+      +(games.length>1?`<div class="gs">${['',...games].map(g=>`<button type="button" class="btn" data-kg="${esc(g)}" aria-pressed="${g===keyGame}">${g?esc(g):'全部'}</button>`).join('')}</div>`:'')
+      +(L.length?`<ul class="keys">${L.map(r=>{const w=warn.has(r.id);return`<li class="${w?'warn':gone.has(r.id)?'gone':''}"><button type="button" data-key="${esc(r.id)}"${gone.has(r.id)?' disabled':''}><b>${esc(r.game||'其他')}</b><span>${esc(r.plat||'')}・••••${esc(String(r.code).slice(-4))}</span>${w?'<small>⚠ 已複製，但還沒存成「已分配」。按這裡重試存檔（不會再複製）</small>':r.exp?`<small>期限 ${esc(r.exp)}</small>`:''}</button></li>`}).join('')}</ul>`:'<p class="m">序號池是空的。</p>')}
+  async function mark(id,r){
+    const note=[r.note,`場控 HUD ${today()} 抽獎送出`].filter(Boolean).join('\n').slice(0,400);
+    db.doc('keylog/l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({key:id,game:r.game||'',act:'copy',by:me.id,name:me.name||'',at:Date.now()}).catch(()=>{});
+    try{await db.doc('keys/'+id).update({st:'已分配',note,at:Date.now(),by:me.id});warn.delete(id);gone.add(id);drawKeys();return true}
+    catch(e){warn.set(id,r);drawKeys();toast('序號已複製，但沒能存成「已分配」：'+(e.message||'請檢查網路')+'。畫面上會留著紅框，按一下重試。');return false}}
+  async function takeKey(id){
+    if(gone.has(id))return;
+    if(warn.has(id)){if(await mark(id,warn.get(id)))toast('已補存成「已分配」');return}
+    const r=col('keys')[id];if(!r||!FREE(r)){toast('這組序號已經被標成已分配了');drawKeys();return}
+    try{await navigator.clipboard.writeText(String(r.code))}catch(e){toast('沒辦法複製到剪貼簿，這組先不動');return}
+    warn.set(id,r);drawKeys(); // 先劃掉，存檔成功再改成灰色
+    if(await mark(id,r))toast(`已複製「${r.game||'序號'}」並標成已分配`)}
+  $('keys').addEventListener('click',e=>{const k=e.target.closest('[data-key]');if(k){takeKey(k.dataset.key);return}
+    const g=e.target.closest('[data-kg]');if(g){keyGame=g.dataset.kg;drawKeys()}});
+
+  /* ---------- 點歌排隊 ---------- */
+  const QUEUE=['下次歌回','練習中','收到了'];const sung=new Set();
+  function drawReq(){const box=$('req');
+    const L=Object.entries(col('req')).map(([id,r])=>({...r,id})).filter(r=>!sung.has(r.id)&&QUEUE.includes(r.st||'收到了'))
+      .sort((a,b)=>QUEUE.indexOf(a.st||'收到了')-QUEUE.indexOf(b.st||'收到了')||(+b.v||0)-(+a.v||0));
+    box.innerHTML=L.length?`<ol class="req">${L.slice(0,15).map((r,i)=>`<li><span class="n">${i+1}</span><span><b>${esc(r.t)}</b>${r.a?`<small>${esc(r.a)}</small>`:''}<i>${esc(r.st||'收到了')}${+r.v?`・${esc(r.v)} 票`:''}</i></span><button type="button" class="btn" data-sang="${esc(r.id)}">✓ 唱了</button></li>`).join('')}</ol>${L.length>15?`<p class="m">還有 ${L.length-15} 首在後面。</p>`:''}`:'<p class="m">點歌池目前是空的。</p>'}
+  $('req').addEventListener('click',async e=>{const s=e.target.closest('[data-sang]');if(!s)return;const id=s.dataset.sang;const r=col('req')[id];if(!r)return;
+    s.disabled=true;sung.add(id);drawReq();
+    try{await db.doc('req/'+id).update({st:'已唱',at:Date.now(),by:me.id});toast(`「${r.t}」標成已唱`)}
+    catch(x){sung.delete(id);drawReq();toast('沒能存成已唱：'+(x.message||'請檢查網路'))}});
+
+  const draw=()=>{drawDeal();drawKeys();drawReq()};
+  for(const c of ['deals','keys','req'])db.collection(c).onSnapshot(()=>draw());
+  draw();
+})();
+
+</script>
+</body></html>
