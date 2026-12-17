@@ -157,6 +157,7 @@ img.cv:not(.ld){background:linear-gradient(90deg,var(--accent-luoluo),var(--acce
 .fw-aska p{margin:0;overflow-wrap:anywhere;white-space:pre-line}.fw-aska .q{font-weight:700}.fw-aska .a{margin-top:8px;padding-top:8px;border-top:2px dashed var(--line)}
 </style>
 <style id="fw-nav1">
+html[lang=en] .fw-logozh{display:none}
 .fw-tools{display:flex;align-items:center;gap:8px}.fw-tools .fw-snd{margin:0}
 .nav .fw-langdd>button.fw-snd{font-size:15px;font-weight:900;padding:0 10px;margin:0;min-height:40px;border:2px solid var(--banI);border-radius:10px;background:transparent}
 .nav .fw-langdd>button.fw-snd[aria-expanded=true]{background:color-mix(in srgb,var(--banI) 12%,transparent)}
@@ -368,7 +369,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 @media(prefers-reduced-motion:reduce){.fw-pet .btn.pop{animation:none}}
 </style>
 <header class="nav"><div class="wrap">
-  <a class="logo lat" href="#home">FIFTH WHEEL <span style="font-family:'Noto Sans TC',sans-serif;font-weight:900">伍輪</span></a>
+  <a class="logo lat" href="#home">FIFTH WHEEL <span class="fw-logozh" data-noi18n style="font-family:'Noto Sans TC',sans-serif;font-weight:900">伍輪</span></a>
   <nav id="mainnav" aria-label="主選單"><div class="fw-mtools"><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml2" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml2"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div></div><a href="#home">首頁</a><div class="dd"><a href="#schedule" id="navlive">實況中心</a><button type="button" aria-expanded="false" aria-controls="ddm2" aria-label="實況中心子選單">▾</button><div class="sub" id="ddm2"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></div></div><div class="dd"><a href="#museum">博物館</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="博物館子選單">▾</button><div class="sub" id="ddm3"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#pets">🐾 小夥伴起居室</a></div></div><a href="#spotify">音樂動態</a><div class="dd"><a href="#fans">粉絲互動</a><button type="button" aria-expanded="false" aria-controls="ddm5" aria-label="粉絲互動子選單">▾</button><div class="sub" id="ddm5"><a href="#fans">🎟 粉絲專區</a><a href="#ask">💌 匿名提問箱</a><a href="#wishform">🎮 推薦糞作</a><a href="#songform">🎤 我想聽這首</a><a href="#wrapped">🎞 年度回顧</a></div></div><div class="dd"><a href="#crew">關於與專案</a><button type="button" aria-expanded="false" aria-controls="ddm4" aria-label="關於與專案子選單">▾</button><div class="sub" id="ddm4"><a href="#crew">🦍🐺 關於伍輪</a><a href="#projects">🛠 專案與伺服器</a></div></div><div class="dd"><a href="#biz">商務與連結</a><button type="button" id="ddb" aria-expanded="false" aria-controls="ddm" aria-label="商務與連結子選單">▾</button><div class="sub" id="ddm"><a href="#biz">🤝 合作</a><a href="#links">🔗 連結</a></div></div><a class="adm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></nav>
   <div class="fw-tools"><button class="fw-snd" type="button" data-fwk title="全站搜尋（Ctrl+K）" aria-label="全站搜尋">🔍</button><button class="fw-snd" type="button" data-sfx aria-pressed="false" title="開啟介面音效">🔇</button><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div><a class="adm2" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></div>
   <button class="navt" type="button" id="navt" aria-expanded="false" aria-controls="mainnav">☰ 選單</button>
@@ -2971,10 +2972,10 @@ FW.picks.bar();
 })();
 </script>
 <script id="fw-navjs">
-/* 導覽列語言下拉（EN ▾）：和原本的 EN 鈕一樣顯示可切換的語言，選單切換中文／English（2026-12-16） */
+/* 導覽列語言下拉：按鈕顯示目前的語言（中文版「中 ▾」、英文版「EN ▾」）（2026-12-17 改；原本顯示可切換的語言），選單切換中文／English（2026-12-16） */
 (()=>{document.querySelectorAll('.fw-langdd').forEach(d=>{const b=d.querySelector(':scope>button');
   const cur=()=>/^en/.test(document.documentElement.lang)?'en':'zh';
-  const draw=()=>{const c=cur();b.textContent=(c==='en'?'中':'EN')+' ▾';d.querySelectorAll('[data-setlang]').forEach(x=>x.setAttribute('aria-current',String(x.dataset.setlang===c)))};
+  const draw=()=>{const c=cur();b.textContent=(c==='en'?'EN':'中')+' ▾';d.querySelectorAll('[data-setlang]').forEach(x=>x.setAttribute('aria-current',String(x.dataset.setlang===c)))};
   d.querySelector('.sub').addEventListener('click',e=>{const x=e.target.closest('[data-setlang]');if(x&&window.FW&&FW.i18n)FW.i18n.set(x.dataset.setlang);setTimeout(draw,0)});
   new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});draw()});
 })();

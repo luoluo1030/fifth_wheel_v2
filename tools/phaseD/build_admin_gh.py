@@ -64,6 +64,9 @@ ask = open(os.path.join(here, '..', 'phaseE', 'ask-admin.js'), encoding='utf-8')
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-askadm">\n' + ask + '</script>\n' + s[i:]
 extra = open(os.path.join(here, 'fw-extra.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-extra">\n' + extra + '</script>\n' + s[i:]
+# 11. 手機版選單收進 ☰（跟前台一樣，fw-mnav.js）
+mnav = open(os.path.join(here, 'fw-mnav.js'), encoding='utf-8').read()
+i = s.rindex('</body>'); s = s[:i] + '<script id="fw-mnav">\n' + mnav + '</script>\n' + s[i:]
 # 8. 場控 HUD 改成獨立頁 admin/hud/（PRD 3.3）：後台分頁只留一個「打開」按鈕
 i = s.index('<section class="panel fw-hud" id="p-hud" role="tabpanel">'); j = s.index('</section>', i) + len('</section>')
 s = s[:i] + '''<section class="panel" id="p-hud" role="tabpanel">
