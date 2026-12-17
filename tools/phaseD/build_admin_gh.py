@@ -58,9 +58,22 @@ ask = open(os.path.join(here, '..', 'phaseE', 'ask-admin.js'), encoding='utf-8')
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-askadm">\n' + ask + '</script>\n' + s[i:]
 extra = open(os.path.join(here, 'fw-extra.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-extra">\n' + extra + '</script>\n' + s[i:]
+# 12. 網站表單投稿（Apps Script 寫進資料 repo，src=網站表單、pub=false、私人欄位 fm）：許願池／點歌池加「🆕 網站投稿待審」篩選，卡片顯示投稿內容，編輯時保留 fm
+rep("{k:'src',label:'來源',type:'select',opts:['觀眾推薦','Discord','表單','聯動提案','成員自己想玩']}", "{k:'src',label:'來源',type:'select',opts:['觀眾推薦','Discord','表單','網站表單','聯動提案','成員自己想玩']}")
+rep("{k:'src',label:'來源',type:'select',opts:['觀眾點歌','Discord','表單','成員自己想唱']}", "{k:'src',label:'來源',type:'select',opts:['觀眾點歌','Discord','表單','網站表單','成員自己想唱']}")
+rep("mkEditor({coll:k,name:P.name,edit:k+'Edit',list:k+'List',", "mkEditor({coll:k,name:P.name,edit:k+'Edit',list:k+'List',keep:o=>(o&&o.fm?{fm:o.fm}:{}),")
+rep("$(k+'F').innerHTML=`<button type=\"button\" data-wf=\"\" aria-pressed=\"${!F}\">全部（${L.length}）</button>`+",
+    "const isNew=r=>r.src==='網站表單'&&r.pub===false&&r.st!=='不考慮',nNew=L.filter(isNew).length;\n  $(k+'F').innerHTML=`<button type=\"button\" data-wf=\"\" aria-pressed=\"${!F}\">全部（${L.length}）</button>`+(nNew||F==='__new'?`<button type=\"button\" data-wf=\"__new\" aria-pressed=\"${F==='__new'}\">🆕 網站投稿待審（${nNew}）</button>`:'')+")
+rep("const l=L.filter(r=>!F||(r.st||P.st[0])===F)", "const l=L.filter(r=>!F||(F==='__new'?isNew(r):(r.st||P.st[0])===F))")
+rep("${r.note?`<span class=\"note\">${esc(r.note)}</span>`:''}<div style=\"display:flex;gap:8px;flex-wrap:wrap\"><button class=\"btn\" type=\"button\" data-vote=",
+    "${r.note?`<span class=\"note\">${esc(r.note)}</span>`:''}${r.fm?`<span class=\"note\" style=\"margin:0;display:block\">💌 ${r.fm.nick?esc(r.fm.nick)+'：':''}${esc(r.fm.why||'（沒有留言）')}${r.fm.u&&/^https?:\\/\\//.test(r.fm.u)?` ・<a href=\"${esc(r.fm.u)}\" target=\"_blank\" rel=\"noopener\">連結</a>`:''}</span>`:''}<div style=\"display:flex;gap:8px;flex-wrap:wrap\"><button class=\"btn\" type=\"button\" data-vote=")
+rep('「伍輪 許願池與點歌紀錄」</a>。看到好的推薦再整理進上面的遊戲許願池或點歌池。', '「伍輪 許願池與點歌紀錄」</a>，也會在幾秒內自動加進上面的池子（不公開、標「網站表單」），按「🆕 網站投稿待審」就能一次看完，覺得可以再打開「公開到網站」。')
 # 11. 手機版選單收進 ☰（跟前台一樣，fw-mnav.js）
 mnav = open(os.path.join(here, 'fw-mnav.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-mnav">\n' + mnav + '</script>\n' + s[i:]
+# 13. 存檔後顯示發布結果（fw-pub.js，讀匯出 Action 寫回的 cfg/ghlog）
+pub = open(os.path.join(here, 'fw-pub.js'), encoding='utf-8').read()
+i = s.rindex('</body>'); s = s[:i] + '<script id="fw-pub">\n' + pub + '</script>\n' + s[i:]
 # 8. 場控 HUD 改成獨立頁 admin/hud/（PRD 3.3）：後台分頁只留一個「打開」按鈕
 i = s.index('<section class="panel fw-hud" id="p-hud" role="tabpanel">'); j = s.index('</section>', i) + len('</section>')
 s = s[:i] + '''<section class="panel" id="p-hud" role="tabpanel">
