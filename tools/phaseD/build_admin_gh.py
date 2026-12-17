@@ -153,6 +153,29 @@ rep("FW.sch={slotHTML,markDirty,mem:()=>MEM,save:schSave,dirty:()=>dirty,render:
 rep("const days=ORDER.map((d,i)=>{const s=SCH['d'+d]||{};const sl=toSlots(s);",
     "const days=ORDER.map((d,i)=>{const s=(scWk&&FW.schw?.at(1,i))||SCH['d'+d]||{};const sl=toSlots(s);")
 s30 = open(os.path.join(here, 'fw-sch30a.js'), encoding='utf-8').read()
+# 22. ✉️ 信件提醒＋🎁 序號到期／重複＋📊 CSV 重複匯入提示（2026-12-17，fw-mailkey.js 提供 FW.mk2）
+rep("async function renderMail(){\n", "async function renderMail(){FW.mk2?.index(MAILS);\n")
+rep("const link=/^https:\\/\\//.test(it.link||'')?`<a href=\"${esc(it.link)}\" target=\"_blank\" rel=\"noopener\">在信箱打開</a>`:'';",
+    "const link=FW.mk2?FW.mk2.link(it):/^https:\\/\\//.test(it.link||'')?`<a href=\"${esc(it.link)}\" target=\"_blank\" rel=\"noopener\">在信箱打開</a>`:'';")
+rep("return `<article class=\"card mi${st.status==='已完成'||st.status==='略過'?' done':''}\" data-k=\"${esc(k)}\">\n      <div><div>${it.urgent?'<span class=\"tag u\">急</span>':''}",
+    "return `<article class=\"card mi${st.status==='已完成'||st.status==='略過'?' done':''}${FW.mk2?.cls(m,it,st)||''}\" data-k=\"${esc(k)}\">\n      <div><div>${it.urgent?'<span class=\"tag u\">急</span>':''}${FW.mk2?.tags(m,it,st)||''}")
+rep("<label>備註<input data-f=\"note\" value=\"${esc(st.note)}\" maxlength=\"120\" placeholder=\"按 Enter 存檔\"></label>",
+    "<label>備註<input data-f=\"note\" value=\"${esc(st.note)}\" maxlength=\"120\" placeholder=\"按 Enter 存檔\"></label>\n        <label>NDA 解禁日<input data-f=\"nda\" type=\"date\" value=\"${esc(st.nda)}\"></label>")
+rep("const v={status:cur.status||'待處理',owner:cur.owner||'',note:cur.note||''};", "const v={status:cur.status||'待處理',owner:cur.owner||'',note:cur.note||'',nda:cur.nda||''};")
+rep("check:v=>!v.game?'請填遊戲':!okHttps(v.link)?'連結要是 https:// 開頭':''});\nconst DST=",
+    "check:v=>!v.game?'請填遊戲':!okHttps(v.link)?'連結要是 https:// 開頭':(FW.mk2?.dupKey(v,keysEd.cur)||'')});\nconst DST=")
+rep("$('keyf').innerHTML=`<button type=\"button\" data-kf=\"\" aria-pressed=\"${!keyFilter}\">全部（${L.length}）</button>`+",
+    "$('keyf').innerHTML=`<button type=\"button\" data-kf=\"\" aria-pressed=\"${!keyFilter}\">全部（${L.length}）</button>`+(FW.mk2&&L.some(FW.mk2.soon)?`<button type=\"button\" data-kf=\"__soon\" aria-pressed=\"${keyFilter==='__soon'}\">⏳ 快到期／過期（${L.filter(FW.mk2.soon).length}）</button>`:'')+")
+rep("const l=L.filter(r=>!keyFilter||(r.st||'已取得')===keyFilter)", "const l=L.filter(r=>!keyFilter||(keyFilter==='__soon'?FW.mk2?.soon(r):(r.st||'已取得')===keyFilter))")
+rep("return `<div class=\"card\"><div class=\"rvh\"><b>${esc(r.game)}</b><span class=\"badge\">${esc(r.st||'已取得')}</span></div>\n        <span>${esc(r.plat||'')}",
+    "return `<div class=\"card${FW.mk2?.kcls(r,L)||''}\"><div class=\"rvh\"><b>${esc(r.game)}</b><span>${FW.mk2?.kbadge(r,L)||''}<span class=\"badge\">${esc(r.st||'已取得')}</span></span></div>\n        <span>${esc(r.plat||'')}")
+rep("${over?` <span class=\"note\" style=\"margin:0\">— ${over} 天匯入過，會用新檔覆蓋</span>`:''}</li>`}).join('')}\n",
+    "${over?` <span class=\"note\" style=\"margin:0\">— ${over} 天匯入過</span>`:''}</li>`}).join('');FW.mk2?.twPrev(by,TW.csv[who]||{})}\n")
+rep("await ref.set({days:{...old,...dd},src:'csv'", "await ref.set({days:$('twSkip')?.checked?{...dd,...old}:{...old,...dd},src:'csv'", 2)
+rep("${over?` <span class=\"note\" style=\"margin:0\">— 有 ${over} 天已經匯入過，會用新檔案覆蓋</span>`:''}</li>`}).join('')}\n",
+    "${over?` <span class=\"note\" style=\"margin:0\">— 有 ${over} 天已經匯入過</span>`:''}</li>`}).join('');FW.mk2?.twPrev(by,TW.csv[who]||{})}\n")
+mk2 = open(os.path.join(here, 'fw-mailkey.js'), encoding='utf-8').read()
+i = s.rindex('</body>'); s = s[:i] + '<script id="fw-mailkey">\n' + mk2 + '</script>\n' + s[i:]
 # 16. 總覽最上面的「🩺 前台錯誤（最近 7 天）」（fw-errpanel.js，讀 fw-live Worker /api/err）
 ep = open(os.path.join(here, 'fw-errpanel.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-errpanel">\n' + ep + '</script>\n' + s[i:]
