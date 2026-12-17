@@ -2255,8 +2255,8 @@ const sgLast=r=>(r.perf||[]).map(x=>x.d||'').sort().pop()||'';
 const sgId=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const okUrl=u=>/^https:\/\/\S+$/.test(u||'');
 const sgFind=t=>{t=t.trim().toLowerCase();return Object.keys(SGS).find(k=>(SGS[k].t||'').trim().toLowerCase()===t)};
-function sgPerfRows(){return sgPerf.map((x,i)=>`<div class="sgp" data-i="${i}"><input type="date" data-f="d" value="${esc(x.d)}" aria-label="演唱日期"><input class="u" data-f="u" value="${esc(x.u)}" placeholder="直播或 VOD 連結（選填，https://）" aria-label="連結"><button class="btn x" type="button" data-rmp="${i}" aria-label="刪除這次演唱">✕</button></div>`).join('')||'<p class="note" style="margin:0">還沒有演唱紀錄。</p>'}
-function openSg(id,preset){sgCur=id||null;const r=(id&&SGS[id])||{t:preset||'',pub:true};sgPerf=(r.perf||[]).map(x=>({d:x.d||'',u:x.u||''})).sort((a,b)=>b.d.localeCompare(a.d));
+function sgPerfRows(){return sgPerf.map((x,i)=>`<div class="sgp" data-i="${i}"><input type="date" data-f="d" value="${esc(x.d)}" aria-label="演唱日期"><input class="u" data-f="u" value="${esc(x.u)}" placeholder="${x.tm?esc(x.tm)+' 唱・':''}直播或 VOD 連結（選填，https://）" aria-label="連結"><button class="btn x" type="button" data-rmp="${i}" aria-label="刪除這次演唱">✕</button></div>`).join('')||'<p class="note" style="margin:0">還沒有演唱紀錄。</p>'}
+function openSg(id,preset){sgCur=id||null;const r=(id&&SGS[id])||{t:preset||'',pub:true};sgPerf=(r.perf||[]).map(x=>({d:x.d||'',u:x.u||'',tm:x.tm||''})).sort((a,b)=>b.d.localeCompare(a.d));
   const mine=(PEOPLE[myId]||{}).k||'';const who=r.who||(MEM.find(m=>m.k==='n')?'n':mine)||(MEM[0]||{}).k||'';
   $('sgEdit').innerHTML=`<form class="card" id="sgForm"><div class="rvh"><h3>${id?'編輯歌曲':'新增歌曲'}</h3><span class="note" style="margin:0">${r.at?'上次修改 '+fmtT(r.at):''}</span></div>
     <div class="rvf">
@@ -2274,7 +2274,7 @@ function openSg(id,preset){sgCur=id||null;const r=(id&&SGS[id])||{t:preset||'',p
         <button class="btn p">存檔</button><button class="btn" type="button" data-pv="sg">👀 預覽前台</button><button class="btn" type="button" data-cancel>收起</button>${id?'<button class="btn d" type="button" data-del>刪除這首歌</button>':''}
       </div></div></form>`;
   $('sgEdit').scrollIntoView({behavior:'smooth',block:'start'});}
-const sgSync=()=>{$('sgEdit').querySelectorAll('.sgp').forEach(r=>{const i=+r.dataset.i;sgPerf[i]={d:r.querySelector('[data-f=d]').value,u:r.querySelector('[data-f=u]').value.trim()}})};
+const sgSync=()=>{$('sgEdit').querySelectorAll('.sgp').forEach(r=>{const i=+r.dataset.i;sgPerf[i]={...sgPerf[i],d:r.querySelector('[data-f=d]').value,u:r.querySelector('[data-f=u]').value.trim()}})};
 $('sgEdit').addEventListener('click',async e=>{
   if(e.target.closest('[data-cancel]')){$('sgEdit').innerHTML='';return}
   const ap=e.target.closest('[data-addp]');if(ap){sgSync();sgPerf.unshift({d:ap.dataset.addp==='today'?tpeDay():'',u:''});$('sgPerf').innerHTML=sgPerfRows();return}
@@ -2284,7 +2284,7 @@ $('sgEdit').addEventListener('click',async e=>{
 $('sgEdit').addEventListener('submit',async e=>{e.preventDefault();sgSync();const v=Object.fromEntries(new FormData(e.target));const t=v.t.trim();if(!t)return;
   const dup=sgFind(t);if(dup&&dup!==sgCur){toast('歌單裡已經有這首，已幫你打開它');openSg(dup);return}
   const bad=sgPerf.find(x=>x.u&&!okUrl(x.u));if(bad){toast('連結要是 https:// 開頭');return}
-  const perf=sgPerf.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.d)).map(x=>x.u?{d:x.d,u:x.u}:{d:x.d}).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,300);
+  const perf=sgPerf.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.d)).map(x=>({d:x.d,...(x.u?{u:x.u}:{}),...(x.tm?{tm:x.tm}:{})})).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,300);
   const id=sgCur||sgId();
   const ok=await save(db.doc('songs/'+id),{id,t,a:v.a.trim(),l:v.l,who:v.who,g:v.g.split(/[,，、]/).map(x=>x.trim()).filter(Boolean).slice(0,8),perf,note:v.note.trim(),romaji:String(v.romaji||'').trim().slice(0,120),pub:!!v.pub},v.pub?'已存檔，約 1～2 分鐘後就會出現在網站':'已存成草稿（不公開）');
   if(ok)$('sgEdit').innerHTML=''});
@@ -2305,12 +2305,14 @@ async function renderSg(){const all=Object.entries(SGS).map(([k,r])=>({...r,_k:k
   const times=all.reduce((n,r)=>n+(r.perf||[]).length,0);$('sgc').textContent=all.length?`（${all.length} 首，總共唱了 ${times} 次，公開 ${all.filter(r=>r.pub!==false).length} 首）`:'';
   const cnt={};all.forEach(r=>cnt[r.l||'其他']=(cnt[r.l||'其他']||0)+1);
   $('sgf').innerHTML=`<button type="button" data-f="" aria-pressed="${!sgFilter}">全部</button>`+SGL.filter(x=>cnt[x]).map(x=>`<button type="button" data-f="${x}" aria-pressed="${sgFilter===x}">${x}（${cnt[x]}）</button>`).join('');
-  const list=sgFilter?all.filter(r=>(r.l||'其他')===sgFilter):all;const box=$('sgList');
+  const vodCut=new Date(Date.now()-60*864e5).toISOString().slice(0,10),noVod=r=>(r.perf||[]).filter(x=>x&&!x.u&&(x.d||'')>=vodCut),nVod=all.filter(r=>noVod(r).length).length;
+  if(nVod||sgFilter==='__vod')$('sgf').insertAdjacentHTML('beforeend',`<button type="button" data-f="__vod" aria-pressed="${sgFilter==='__vod'}">🎬 待補 VOD（${nVod}）</button>`);
+  const list=sgFilter==='__vod'?all.filter(r=>noVod(r).length):sgFilter?all.filter(r=>(r.l||'其他')===sgFilter):all;const box=$('sgList');
   if(!all.length){box.innerHTML='<p class="msg">歌單還是空的。在上面輸入歌名新增，或用「一次貼上很多首」快速建立。</p>';return}
   const ps=await names(list.map(r=>r.by));const wn=k=>k==='w'?'伍輪全員':((MEM.find(m=>m.k===k)||{}).name||'');
   box.innerHTML=list.map(r=>`<div class="card sgi"><div class="rvh"><b data-n></b><span class="badge${r.pub!==false?' adm':''}">${r.pub!==false?'公開':'草稿'}</span></div>
     <span>${r.a?esc(r.a)+'・':''}${esc(r.l||'')}・${esc(wn(r.who))}${(r.g||[]).length?'・'+esc(r.g.join('、')):''}</span>
-    <span class="note">唱過 ${(r.perf||[]).length} 次${sgLast(r)?'・最近 '+esc(sgLast(r)):''}　${esc((ps[r.by]||{}).name||'某位成員')} 更新於 ${fmtT(r.at)}</span>
+    ${noVod(r).length?`<span class="note" style="margin:0">🎬 待補 VOD：${noVod(r).slice(0,4).map(x=>esc(x.d.slice(5).replace('-','/'))+(x.tm?' '+esc(x.tm):'')).join('、')}</span>`:''}<span class="note">唱過 ${(r.perf||[]).length} 次${sgLast(r)?'・最近 '+esc(sgLast(r)):''}　${esc((ps[r.by]||{}).name||'某位成員')} 更新於 ${fmtT(r.at)}</span>
     <div class="acts"><button class="btn" type="button" data-open="${esc(r._k)}">編輯</button><button class="btn" type="button" data-again="${esc(r._k)}">🎤 今天又唱了</button></div></div>`).join('');
   box.querySelectorAll('[data-n]').forEach((x,i)=>x.textContent=list[i].t||'（沒有歌名）');}
 $('sgf').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;sgFilter=b.dataset.f;renderSg()});
@@ -3345,6 +3347,7 @@ async function renderSch(){
 }
 const markDirty=f=>{dirty.add(f.dataset.id);f.classList.add('dirty');f.querySelector('[data-save]').disabled=false;
   const n=f.querySelectorAll('.slot').length;f.classList.toggle('rest',!n);f.querySelector('.dn small').textContent=n?n+' 個時段':'休假'};
+FW.sch={slotHTML,markDirty,mem:()=>MEM};
 $('wk').addEventListener('input',e=>{const f=e.target.closest('form');if(f)markDirty(f)});
 $('wk').addEventListener('click',e=>{const f=e.target.closest('form');if(!f)return;
   if(e.target.closest('[data-add]')){const sl=f.querySelectorAll('.slot');const t=document.createElement('template');
@@ -3693,6 +3696,78 @@ header.mopen .gh-out{margin:12px 0 4px}
   nav.addEventListener('click',e=>{if(e.target.closest('button[data-p]')&&hd.classList.contains('mopen')){set(false);scrollTo(0,0)}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hd.classList.contains('mopen'))set(false)});
   matchMedia('(min-width:761px)').addEventListener('change',m=>{if(m.matches)set(false)});
+})();
+</script>
+<script id="fw-sch">
+/* fw-sch：週表範本＋撞期提醒（後台「週表」分頁）
+   - 💾 存成範本：把畫面上整週 7 天的時段與休假說明存到 cfg/schtpl（最多 10 個，同名覆蓋）
+   - 📋 套用範本：把整週換成範本內容，只改畫面、標成未存檔，按各天的「存檔」才會生效
+   - 撞期：同一天同一個人（開台者或參與者，伍輪全員＝所有人）兩個時段相隔不到 2 小時 → 兩個時段標黃，存檔要再按一次
+   需要主程式提供 FW.sch={slotHTML,markDirty,mem}（build_admin_gh.py 注入）。 */
+(()=>{
+  const FW=window.FW,$=id=>document.getElementById(id),wk=$('wk');if(!FW||!wk||!FW.sch)return;
+  const T=m=>(window.toast||alert)(m),db=()=>FW.gh?.db||FW.gdb?.();
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const GAP=120,DN='日一二三四五六';
+  document.head.append(Object.assign(document.createElement('style'),{textContent:`
+.fw-schtb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.fw-schtb>*{flex:0 0 auto;width:auto!important;margin:0}.fw-schtb select{min-height:36px;max-width:220px}.fw-schtb [hidden]{display:none!important}
+#wk .slot.clash{background:#fff3c4;outline:2px solid #e0a400;border-radius:10px}
+#wk .fw-clash{margin:6px 0 0;padding:6px 10px;border-radius:8px;background:#fff3c4;font-size:13px}`}));
+  const tm=t=>{const[h,m]=String(t||'').split(':');return +h*60+ +m};
+  const readForm=f=>({slots:[...f.querySelectorAll('.slot')].map(r=>({who:r.querySelector('[data-f=who]').value,t:r.querySelector('[data-f=t]').value||'20:00',
+      g:r.querySelector('[data-f=g]').value.trim(),s:r.querySelector('[data-f=s]').value.trim(),
+      p:[...r.querySelectorAll('[data-f=p]:checked')].map(x=>x.value),guests:r.querySelector('[data-f=guests]').value.trim()})).sort((a,b)=>tm(a.t)-tm(b.t)),
+    rest:(f.querySelector('[data-f=rest]')?.value||'').trim()});
+  const people=sl=>{const M=FW.sch.mem();const all=M.map(m=>m.k);if(sl.who==='w')return new Set(all);return new Set([sl.who,...(sl.p||[])])};
+  const nameOf=k=>(FW.sch.mem().find(m=>m.k===k)||{}).name||k;
+  // 回傳 [[i,j,人]...]（i、j 是畫面上的時段順序）
+  function clashes(f){const rows=[...f.querySelectorAll('.slot')];
+    const sl=rows.map(r=>({t:r.querySelector('[data-f=t]').value,who:r.querySelector('[data-f=who]').value,p:[...r.querySelectorAll('[data-f=p]:checked')].map(x=>x.value)}));
+    const out=[];for(let i=0;i<sl.length;i++)for(let j=i+1;j<sl.length;j++){if(!sl[i].t||!sl[j].t)continue;
+      if(Math.abs(tm(sl[i].t)-tm(sl[j].t))>=GAP)continue;
+      const a=people(sl[i]),b=people(sl[j]);const both=[...a].filter(x=>b.has(x));if(both.length)out.push([i,j,both])}
+    return out}
+  function mark(f){const rows=[...f.querySelectorAll('.slot')];rows.forEach(r=>r.classList.remove('clash'));f.querySelector('.fw-clash')?.remove();
+    const c=clashes(f);if(!c.length){delete f.dataset.clashok;return c}
+    c.forEach(([i,j])=>{rows[i].classList.add('clash');rows[j].classList.add('clash')});
+    const msg=document.createElement('p');msg.className='fw-clash';
+    msg.textContent='⚠️ 可能撞期：'+c.map(([i,j,w])=>`${w.map(nameOf).join('、')} 在 ${rows[i].querySelector('[data-f=t]').value} 和 ${rows[j].querySelector('[data-f=t]').value} 都有時段`).join('；')+'（相隔不到 2 小時）';
+    f.querySelector('.slots').after(msg);return c}
+  const markAll=()=>wk.querySelectorAll('form').forEach(mark);
+  wk.addEventListener('input',e=>{const f=e.target.closest('form');if(f){delete f.dataset.clashok;mark(f)}});
+  wk.addEventListener('change',e=>{const f=e.target.closest('form');if(f)mark(f)});
+  wk.addEventListener('click',e=>{if(e.target.closest('[data-add],[data-rm]')){const f=e.target.closest('form');setTimeout(()=>f&&f.isConnected&&mark(f))}});
+  wk.addEventListener('submit',e=>{const f=e.target;if(!mark(f).length)return;
+    if(f.dataset.clashok==='1'){delete f.dataset.clashok;return}
+    e.preventDefault();e.stopImmediatePropagation();f.dataset.clashok='1';T('這天有人可能撞期（黃色時段），確定沒問題的話再按一次存檔')},true);
+  new MutationObserver(()=>{clearTimeout(markAll.t);markAll.t=setTimeout(markAll,50)}).observe(wk,{childList:true});
+
+  /* ---------- 範本 ---------- */
+  const bar=document.createElement('div');bar.className='fw-schtb';
+  bar.innerHTML=`<button class="btn" type="button" data-tsave>💾 把這週存成範本</button><select data-tsel aria-label="選擇範本"><option value="">（還沒有範本）</option></select><button class="btn" type="button" data-tapply>📋 套用範本</button><button class="btn d" type="button" data-tdel hidden>刪除這個範本</button><span class="note" style="margin:0">套用後要按各天的「存檔」才會生效</span>`;
+  wk.before(bar);
+  let TPL=[];const list=()=>TPL;
+  const load=async()=>{try{const x=await db().doc('cfg/schtpl').get();const d=x&&x.exists!==false&&x.data?x.data():null;TPL=Array.isArray(d?.list)?d.list:[]}catch(e){}drawSel()};
+  const drawSel=()=>{const L=list(),sel=bar.querySelector('[data-tsel]'),v=sel.value;
+    sel.innerHTML=L.length?L.map(t=>`<option value="${esc(t.name)}">${esc(t.name)}</option>`).join(''):'<option value="">（還沒有範本）</option>';
+    if(L.some(t=>t.name===v))sel.value=v;bar.querySelector('[data-tapply]').disabled=!L.length;bar.querySelector('[data-tdel]').hidden=!L.length};
+  const save=async L=>{await db().doc('cfg/schtpl').set({list:L,by:FW.gh?.me?.id||'',at:Date.now()});TPL=L;drawSel()};
+  bar.addEventListener('click',async e=>{
+    if(e.target.closest('[data-tsave]')){const name=(prompt('範本名稱（例如：一般週、期末週）',bar.querySelector('[data-tsel]').value||'一般週')||'').trim().slice(0,20);if(!name)return;
+      const days={};wk.querySelectorAll('form[data-id]').forEach(f=>days[f.dataset.id]=readForm(f));
+      const L=list().filter(t=>t.name!==name);if(L.length>=10){T('範本最多 10 個，先刪掉一個');return}
+      try{await save([...L,{name,days,at:Date.now()}]);bar.querySelector('[data-tsel]').value=name;T(`已存成範本「${name}」`)}catch(x){T('範本存檔失敗：'+(x.message||'請檢查網路'))}return}
+    if(e.target.closest('[data-tapply]')){const name=bar.querySelector('[data-tsel]').value;const tp=list().find(t=>t.name===name);if(!tp)return;
+      if(!confirm(`把整週換成範本「${name}」？只會改畫面，要按各天的「存檔」才會生效。`))return;
+      wk.querySelectorAll('form[data-id]').forEach(f=>{const d=tp.days?.[f.dataset.id]||{slots:[],rest:''};
+        f.querySelector('.slots').innerHTML=(d.slots||[]).map(FW.sch.slotHTML).join('');
+        const r=f.querySelector('[data-f=rest]');if(r)r.value=d.rest||'';FW.sch.markDirty(f);mark(f)});
+      T(`已套用「${name}」，檢查後按各天的存檔`);return}
+    const del=e.target.closest('[data-tdel]');if(del){const name=bar.querySelector('[data-tsel]').value;if(!name)return;
+      if(del.dataset.c!=='1'){del.dataset.c='1';del.textContent='再按一次確定刪除';setTimeout(()=>{del.dataset.c='';del.textContent='刪除這個範本'},3000);return}
+      try{await save(list().filter(t=>t.name!==name));T(`已刪除範本「${name}」`)}catch(x){T('刪除失敗：'+(x.message||''))}}});
+  try{db().collection('cfg').onSnapshot(()=>load())}catch(e){}
+  load();markAll();
 })();
 </script>
 </body>

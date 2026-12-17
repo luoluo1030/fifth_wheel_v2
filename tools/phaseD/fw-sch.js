@@ -1,0 +1,70 @@
+/* fw-sch：週表範本＋撞期提醒（後台「週表」分頁）
+   - 💾 存成範本：把畫面上整週 7 天的時段與休假說明存到 cfg/schtpl（最多 10 個，同名覆蓋）
+   - 📋 套用範本：把整週換成範本內容，只改畫面、標成未存檔，按各天的「存檔」才會生效
+   - 撞期：同一天同一個人（開台者或參與者，伍輪全員＝所有人）兩個時段相隔不到 2 小時 → 兩個時段標黃，存檔要再按一次
+   需要主程式提供 FW.sch={slotHTML,markDirty,mem}（build_admin_gh.py 注入）。 */
+(()=>{
+  const FW=window.FW,$=id=>document.getElementById(id),wk=$('wk');if(!FW||!wk||!FW.sch)return;
+  const T=m=>(window.toast||alert)(m),db=()=>FW.gh?.db||FW.gdb?.();
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const GAP=120,DN='日一二三四五六';
+  document.head.append(Object.assign(document.createElement('style'),{textContent:`
+.fw-schtb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.fw-schtb>*{flex:0 0 auto;width:auto!important;margin:0}.fw-schtb select{min-height:36px;max-width:220px}.fw-schtb [hidden]{display:none!important}
+#wk .slot.clash{background:#fff3c4;outline:2px solid #e0a400;border-radius:10px}
+#wk .fw-clash{margin:6px 0 0;padding:6px 10px;border-radius:8px;background:#fff3c4;font-size:13px}`}));
+  const tm=t=>{const[h,m]=String(t||'').split(':');return +h*60+ +m};
+  const readForm=f=>({slots:[...f.querySelectorAll('.slot')].map(r=>({who:r.querySelector('[data-f=who]').value,t:r.querySelector('[data-f=t]').value||'20:00',
+      g:r.querySelector('[data-f=g]').value.trim(),s:r.querySelector('[data-f=s]').value.trim(),
+      p:[...r.querySelectorAll('[data-f=p]:checked')].map(x=>x.value),guests:r.querySelector('[data-f=guests]').value.trim()})).sort((a,b)=>tm(a.t)-tm(b.t)),
+    rest:(f.querySelector('[data-f=rest]')?.value||'').trim()});
+  const people=sl=>{const M=FW.sch.mem();const all=M.map(m=>m.k);if(sl.who==='w')return new Set(all);return new Set([sl.who,...(sl.p||[])])};
+  const nameOf=k=>(FW.sch.mem().find(m=>m.k===k)||{}).name||k;
+  // 回傳 [[i,j,人]...]（i、j 是畫面上的時段順序）
+  function clashes(f){const rows=[...f.querySelectorAll('.slot')];
+    const sl=rows.map(r=>({t:r.querySelector('[data-f=t]').value,who:r.querySelector('[data-f=who]').value,p:[...r.querySelectorAll('[data-f=p]:checked')].map(x=>x.value)}));
+    const out=[];for(let i=0;i<sl.length;i++)for(let j=i+1;j<sl.length;j++){if(!sl[i].t||!sl[j].t)continue;
+      if(Math.abs(tm(sl[i].t)-tm(sl[j].t))>=GAP)continue;
+      const a=people(sl[i]),b=people(sl[j]);const both=[...a].filter(x=>b.has(x));if(both.length)out.push([i,j,both])}
+    return out}
+  function mark(f){const rows=[...f.querySelectorAll('.slot')];rows.forEach(r=>r.classList.remove('clash'));f.querySelector('.fw-clash')?.remove();
+    const c=clashes(f);if(!c.length){delete f.dataset.clashok;return c}
+    c.forEach(([i,j])=>{rows[i].classList.add('clash');rows[j].classList.add('clash')});
+    const msg=document.createElement('p');msg.className='fw-clash';
+    msg.textContent='⚠️ 可能撞期：'+c.map(([i,j,w])=>`${w.map(nameOf).join('、')} 在 ${rows[i].querySelector('[data-f=t]').value} 和 ${rows[j].querySelector('[data-f=t]').value} 都有時段`).join('；')+'（相隔不到 2 小時）';
+    f.querySelector('.slots').after(msg);return c}
+  const markAll=()=>wk.querySelectorAll('form').forEach(mark);
+  wk.addEventListener('input',e=>{const f=e.target.closest('form');if(f){delete f.dataset.clashok;mark(f)}});
+  wk.addEventListener('change',e=>{const f=e.target.closest('form');if(f)mark(f)});
+  wk.addEventListener('click',e=>{if(e.target.closest('[data-add],[data-rm]')){const f=e.target.closest('form');setTimeout(()=>f&&f.isConnected&&mark(f))}});
+  wk.addEventListener('submit',e=>{const f=e.target;if(!mark(f).length)return;
+    if(f.dataset.clashok==='1'){delete f.dataset.clashok;return}
+    e.preventDefault();e.stopImmediatePropagation();f.dataset.clashok='1';T('這天有人可能撞期（黃色時段），確定沒問題的話再按一次存檔')},true);
+  new MutationObserver(()=>{clearTimeout(markAll.t);markAll.t=setTimeout(markAll,50)}).observe(wk,{childList:true});
+
+  /* ---------- 範本 ---------- */
+  const bar=document.createElement('div');bar.className='fw-schtb';
+  bar.innerHTML=`<button class="btn" type="button" data-tsave>💾 把這週存成範本</button><select data-tsel aria-label="選擇範本"><option value="">（還沒有範本）</option></select><button class="btn" type="button" data-tapply>📋 套用範本</button><button class="btn d" type="button" data-tdel hidden>刪除這個範本</button><span class="note" style="margin:0">套用後要按各天的「存檔」才會生效</span>`;
+  wk.before(bar);
+  let TPL=[];const list=()=>TPL;
+  const load=async()=>{try{const x=await db().doc('cfg/schtpl').get();const d=x&&x.exists!==false&&x.data?x.data():null;TPL=Array.isArray(d?.list)?d.list:[]}catch(e){}drawSel()};
+  const drawSel=()=>{const L=list(),sel=bar.querySelector('[data-tsel]'),v=sel.value;
+    sel.innerHTML=L.length?L.map(t=>`<option value="${esc(t.name)}">${esc(t.name)}</option>`).join(''):'<option value="">（還沒有範本）</option>';
+    if(L.some(t=>t.name===v))sel.value=v;bar.querySelector('[data-tapply]').disabled=!L.length;bar.querySelector('[data-tdel]').hidden=!L.length};
+  const save=async L=>{await db().doc('cfg/schtpl').set({list:L,by:FW.gh?.me?.id||'',at:Date.now()});TPL=L;drawSel()};
+  bar.addEventListener('click',async e=>{
+    if(e.target.closest('[data-tsave]')){const name=(prompt('範本名稱（例如：一般週、期末週）',bar.querySelector('[data-tsel]').value||'一般週')||'').trim().slice(0,20);if(!name)return;
+      const days={};wk.querySelectorAll('form[data-id]').forEach(f=>days[f.dataset.id]=readForm(f));
+      const L=list().filter(t=>t.name!==name);if(L.length>=10){T('範本最多 10 個，先刪掉一個');return}
+      try{await save([...L,{name,days,at:Date.now()}]);bar.querySelector('[data-tsel]').value=name;T(`已存成範本「${name}」`)}catch(x){T('範本存檔失敗：'+(x.message||'請檢查網路'))}return}
+    if(e.target.closest('[data-tapply]')){const name=bar.querySelector('[data-tsel]').value;const tp=list().find(t=>t.name===name);if(!tp)return;
+      if(!confirm(`把整週換成範本「${name}」？只會改畫面，要按各天的「存檔」才會生效。`))return;
+      wk.querySelectorAll('form[data-id]').forEach(f=>{const d=tp.days?.[f.dataset.id]||{slots:[],rest:''};
+        f.querySelector('.slots').innerHTML=(d.slots||[]).map(FW.sch.slotHTML).join('');
+        const r=f.querySelector('[data-f=rest]');if(r)r.value=d.rest||'';FW.sch.markDirty(f);mark(f)});
+      T(`已套用「${name}」，檢查後按各天的存檔`);return}
+    const del=e.target.closest('[data-tdel]');if(del){const name=bar.querySelector('[data-tsel]').value;if(!name)return;
+      if(del.dataset.c!=='1'){del.dataset.c='1';del.textContent='再按一次確定刪除';setTimeout(()=>{del.dataset.c='';del.textContent='刪除這個範本'},3000);return}
+      try{await save(list().filter(t=>t.name!==name));T(`已刪除範本「${name}」`)}catch(x){T('刪除失敗：'+(x.message||''))}}});
+  try{db().collection('cfg').onSnapshot(()=>load())}catch(e){}
+  load();markAll();
+})();
