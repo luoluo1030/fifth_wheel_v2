@@ -3256,5 +3256,128 @@ FW.picks.bar();
   const go=()=>{if(location.hash==='#live'&&LIST===null)load()};addEventListener('hashchange',go);go();
 })();
 </script>
+<script id="fw-wqdata">
+const WQ={};
+</script>
+<script id="fw-wishqjs">
+/* fw-wishq：許願／點歌「查詢碼」與「🔎 我的投稿進度」
+   - 送出推薦糞作、我想聽這首表單時，自動產生 6 碼查詢碼，加在留言欄最前面「〔查詢碼 XXXXXX〕」，跟著表單匯入進後台（私人欄位 fm）。
+   - 資料 repo 的匯出只把「查詢碼的雜湊（SHA-256 前 12 碼）→ [種類, 狀態]」寫進 WQ，不公開留言、暱稱和還沒公開的投稿。
+   - 這台裝置投過的稿（查詢碼、名稱、時間）存在 localStorage「fw-wq」；換裝置可以手動輸入查詢碼。 */
+(()=>{
+  const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const Q=(typeof WQ==='object'&&WQ)?WQ:{};
+  const LS='fw-wq',AB='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+  const all=()=>{try{const a=JSON.parse(localStorage.getItem(LS)||'[]');return Array.isArray(a)?a.filter(x=>x&&/^[2-9A-Z]{6}$/.test(x.c)):[]}catch(e){return[]}};
+  const save=a=>{try{localStorage.setItem(LS,JSON.stringify(a.slice(0,50)))}catch(e){}};
+  const gen=()=>{const a=new Uint32Array(6);crypto.getRandomValues(a);return[...a].map(x=>AB[x%AB.length]).join('')};
+  const norm=s=>String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+  const hash=async c=>{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fw|'+c));return[...new Uint8Array(d)].slice(0,6).map(x=>x.toString(16).padStart(2,'0')).join('')};
+  // 狀態對照（後台許願池／點歌的 st）
+  const ST={'考慮中':['📬','已收到','我們看到了，正在考慮中'],'收到了':['📬','已收到','大狼看到了，正在考慮中'],
+    '排進週表':['📅','排上了','已經排進週表，留意開台時間！'],'練習中':['🎤','排上了','大狼練習中'],'下次歌回':['📅','排上了','下次歌回就唱！'],
+    '已受苦':['✅','完成了','已經玩過了，去糞作鑑定所看看'],'已唱':['✅','完成了','已經唱過了，去歌回圖鑑找找'],'不考慮':['🙏','這次沒選上','謝謝推薦，這次先不排']};
+  const KIND={w:'🎮 推薦糞作',s:'🎤 點歌'};
+  /* ---- 送出表單時加上查詢碼 ---- */
+  document.addEventListener('submit',e=>{const f=e.target;if(!f.matches?.('form[data-form]'))return;const k=f.dataset.form;if(!['wish','kuso','song'].includes(k))return;
+    const w=f.elements.why;if(!w)return;const orig=w.value;const c=gen();
+    const title=String((f.elements.n||f.elements.t||{}).value||'').trim().slice(0,80);
+    w.value=('〔查詢碼 '+c+'〕'+(orig.trim()?' '+orig:'')).slice(0,500);
+    setTimeout(()=>{const btn=f.querySelector('button[type=submit]');w.value=orig;
+      if(btn&&btn.disabled){const a=all().filter(x=>x.c!==c);a.unshift({c,k:k==='song'?'s':'w',n:title,at:Date.now()});save(a);f.dataset.wq=c;draw()}},0)},true);
+  // 送出成功的訊息後面加上查詢碼
+  document.querySelectorAll('form[data-form] .fmsg').forEach(m=>new MutationObserver(()=>{const f=m.closest('form');const c=f&&f.dataset.wq;
+    if(!c||!/^收到了/.test(m.textContent)||m.querySelector('.wq-c'))return;
+    m.insertAdjacentHTML('beforeend',`<span class="wq-c"><br>🔎 查詢碼 <b>${c}</b>（這台裝置會記住，也可以到<a href="#fans">粉絲專區</a>查進度）</span>`)}).observe(m,{childList:true,characterData:true,subtree:true}));
+  /* ---- 粉絲專區「🔎 我的投稿進度」 ---- */
+  const fg=document.getElementById('fg');if(!fg)return;
+  const box=document.createElement('div');box.className='fbox';box.id='wq';fg.after(box);
+  const st=document.createElement('style');st.textContent=`#wq .wqi{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center;padding:10px 0;border-top:2px dashed var(--line,#e0d6c8)}
+#wq .wqi:first-of-type{border-top:0}#wq .wqi .ic{font-size:1.6em;grid-row:span 2}#wq .wqi small{grid-column:2/4;color:var(--soft)}#wq .wqi code{font-weight:800;letter-spacing:.08em}
+#wq form{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#wq input{flex:1;min-width:160px;text-transform:uppercase;letter-spacing:.1em}#wq .wqx{background:none;border:0;color:var(--soft);cursor:pointer;font:inherit;text-decoration:underline}`;
+  document.head.append(st);
+  let msg='';
+  async function draw(){
+    const a=all();const rows=await Promise.all(a.map(async x=>({...x,r:Q[await hash(x.c)]})));
+    box.innerHTML=`<h3>🔎 我的投稿進度</h3><p style="margin:0 0 8px;color:var(--soft)">推薦糞作、點歌送出後會拿到 6 碼查詢碼。表單匯入後台、網站更新要幾分鐘，狀態一有變化這裡就會跟著變。</p>
+      ${rows.length?rows.map(x=>{const s=x.r&&ST[x.r[1]];const ic=s?s[0]:'⏳';const lb=s?s[1]:x.r?'已收到':'還在路上';const ds=s?s[2]:x.r?'我們看到了':'剛送出的稿要幾分鐘才會出現，晚點再來看';
+        return `<div class="wqi"><span class="ic" aria-hidden="true">${ic}</span><b>${E(x.n||'我的投稿')}</b><span><b>${lb}</b></span>
+          <small>${KIND[x.r?.[0]||x.k]||''}・查詢碼 <code>${x.c}</code>・${x.at?new Date(x.at).toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'}):'手動加入'}・${E(ds)}${s&&x.r[1]==='已受苦'?'・<a href="#kuso">糞作鑑定所</a>':''}${s&&x.r[1]==='已唱'?'・<a href="#songs">歌回圖鑑</a>':''} <button class="wqx" type="button" data-rm="${x.c}">移除</button></small></div>`}).join(''):'<p class="lvo">這台裝置還沒有投稿紀錄。</p>'}
+      <form><input id="wqin" aria-label="查詢碼" maxlength="9" placeholder="輸入 6 碼查詢碼" autocomplete="off" spellcheck="false"><button class="btn" type="submit">查詢</button></form><p class="small" role="status" style="margin:6px 0 0">${E(msg)}</p>`}
+  box.addEventListener('submit',async e=>{e.preventDefault();const c=norm(box.querySelector('#wqin').value);
+    if(!/^[2-9A-Z]{6}$/.test(c)){msg='查詢碼是 6 個英文或數字';draw();return}
+    const a=all();if(a.some(x=>x.c===c)){msg='已經在清單裡了';draw();return}
+    a.unshift({c,k:'',n:'',at:0});save(a);msg=Q[await hash(c)]?'找到了！':'暫時查不到這組查詢碼：剛送出的稿要幾分鐘才會出現，或請確認有沒有打錯';draw()});
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;save(all().filter(x=>x.c!==b.dataset.rm));msg='';draw()});
+  draw();
+})();
+</script>
+<script id="fw-votejs">
+/* fw-vote：前台「🗳 每月投票」（#vote）
+   資料在 fw-live Worker：GET /api/vote 拿目前的投票和以前的結果，POST /api/vote 投票（同一人再投是改票）。
+   這台裝置的隨機投票代號存在 localStorage「fw-voter」（一台裝置一票），投了哪個存在「fw-vote-<代號>」。?mock=true 時不連 Worker。 */
+(()=>{
+  const FW=window.FW||{},$=id=>document.getElementById(id);
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const base=()=>{const u=FW.live?.url?.()||'';return u&&u!=='mock'?u.replace(/\/api\/live$/,''):''};
+  const at=$('ask');if(!at)return;
+  const MK='fw-mock-vote-v1';
+  const mock={get(){try{const v=JSON.parse(localStorage.getItem(MK));if(v&&v.poll)return v}catch(e){}
+      return{poll:{id:'mock-12',title:'12 月糞作投票',desc:'這個月要玩哪一款？一人一票，月底開獎！',from:'2026-12-01',to:'2026-12-31',open:true,
+        opts:[{k:'a',n:'洗衣店模擬器',v:12},{k:'b',n:'Hand Simulator',v:30,id:657200},{k:'c',n:'Getting Over It',v:7,id:240720}]},
+        hist:[{id:'mock-11',title:'11 月糞作投票',end:'2026-11-30',opts:[{k:'a',n:'Goat Simulator',v:41},{k:'b',n:'Octodad',v:22}]}]}},
+    set(v){try{localStorage.setItem(MK,JSON.stringify(v))}catch(e){}}};
+  const vid=()=>{try{let v=localStorage.getItem('fw-voter');if(!/^[a-z0-9]{16,40}$/.test(v||'')){const a=new Uint32Array(4);crypto.getRandomValues(a);v=[...a].map(x=>x.toString(36)).join('').slice(0,24).padEnd(16,'0');localStorage.setItem('fw-voter',v)}return v}catch(e){return''}};
+  const mine=id=>{try{return localStorage.getItem('fw-vote-'+id)||''}catch(e){return''}};
+  const setMine=(id,k)=>{try{localStorage.setItem('fw-vote-'+id,k)}catch(e){}};
+  async function load(){if(FW.mock)return mock.get();const b=base();if(!b)throw new Error('no worker');
+    const r=await fetch(b+'/api/vote',{cache:'no-cache'});if(!r.ok)throw new Error('http '+r.status);return r.json()}
+  async function send(id,k){
+    if(FW.mock){const m=mock.get();const old=mine(id);m.poll.opts.forEach(o=>{if(o.k===old)o.v--;if(o.k===k)o.v++});mock.set(m);return{poll:m.poll}}
+    const r=await fetch(base()+'/api/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,k,v:vid(),website:''})});
+    const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('投票失敗（'+r.status+'）'));return d}
+  const sec=document.createElement('section');sec.className='band page';sec.id='vote';
+  sec.innerHTML=`<div class="wrap fw"><p class="fbk"><a href="#fans">← 回粉絲專區</a></p><h2>🗳 每月投票</h2>
+    <p class="lede">這個月要看我們玩哪一款？一人一票，截止前都可以改票，票數最高的會排進週表。</p>
+    <div id="vtb" aria-live="polite"><p class="lvo">載入中…</p></div><div id="vth"></div></div>`;
+  at.after(sec);
+  const st=document.createElement('style');st.textContent=`#vote .vto{display:grid;gap:10px;margin:14px 0}
+#vote .vo{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;text-align:left;width:100%;padding:12px 16px;border:3px solid var(--ink,#1b1410);border-radius:16px;background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer}
+#vote .vo:disabled{cursor:default}#vote .vo b{font-size:1.1em}#vote .vo .vn{font-weight:800;white-space:nowrap}
+#vote .vo .vb{grid-column:1/-1;height:10px;border-radius:9px;background:rgb(0 0 0/.08);overflow:hidden}#vote .vo .vb i{display:block;height:100%;background:#ffd23f;transition:width .6s}
+#vote .vo.me{box-shadow:5px 5px 0 #7a5cff}#vote .vo.me .vb i{background:#7a5cff}#vote .vo small{grid-column:1/-1;color:var(--soft)}
+#vote .vmsg{min-height:1.4em;font-weight:700;margin-bottom:0}#vote #vth{margin-top:18px}#vote .vh p{margin:6px 0}.fw-vban{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 16px}`;
+  document.head.append(st);
+  document.querySelectorAll('#ddm5').forEach(m=>{if(!m.querySelector('a[href="#vote"]'))m.querySelector('a[href="#ask"]')?.insertAdjacentHTML('afterend','<a href="#vote">🗳 每月投票</a>')});
+  window.FWG?.PG?.push('vote');
+  let D=null,busy=false,msg='';
+  const dd=s=>s?s.replace(/^\d{4}-0?(\d+)-0?(\d+)$/,'$1/$2'):'';
+  function draw(){
+    const box=$('vtb');if(!box)return;
+    if(!D){box.innerHTML='<p class="lvo">投票暫時連不上，請稍後再來。</p>';return}
+    const p=D.poll;
+    if(!p){box.innerHTML='<p class="lvo">這個月的投票還沒開始，先去<a href="#wishform">推薦一款糞作</a>，說不定下次就上榜！</p>'}
+    else{const tot=p.opts.reduce((s,o)=>s+(o.v||0),0);const me=mine(p.id);
+      box.innerHTML=`<div class="fbox"><h3 style="margin:0 0 4px">${esc(p.title)}</h3>${p.desc?`<p style="margin:0 0 6px">${esc(p.desc)}</p>`:''}
+        <p class="small" style="margin:0">${p.open?'投票中':'目前沒有開放投票'}${p.to?`・${p.open?'截止':'到'} ${dd(p.to)}`:''}・共 ${tot} 票${me?'・你已經投了，點別的可以改票':''}</p>
+        <div class="vto">${p.opts.map(o=>{const pc=tot?Math.round((o.v||0)*100/tot):0;return `<button class="vo${o.k===me?' me':''}" type="button" data-k="${esc(o.k)}"${p.open&&!busy?'':' disabled'} aria-pressed="${o.k===me}">
+          <b>${o.k===me?'✅ ':''}${esc(o.n)}</b><span class="vn">${o.v||0} 票・${pc}%</span><span class="vb"><i style="width:${pc}%"></i></span>${o.id?`<small><a href="https://store.steampowered.com/app/${+o.id}/" target="_blank" rel="noopener">Steam 頁面</a></small>`:''}</button>`}).join('')}</div>
+        <p class="vmsg" role="status">${esc(msg)}</p></div>`}
+    const h=(D.hist||[]).filter(x=>x&&x.opts&&x.opts.length);
+    $('vth').innerHTML=h.length?`<div class="fbox vh"><h3 style="margin:0 0 6px">以前的投票結果</h3>${h.map(x=>{const t=x.opts.reduce((s,o)=>s+(o.v||0),0);const w=[...x.opts].sort((a,b)=>(b.v||0)-(a.v||0))[0];
+      return `<p><b>${esc(x.title)}</b>：🏆 ${esc(w.n)}（${w.v||0} / ${t} 票）</p>`}).join('')}</div>`:'';
+    const fg=$('fg');let bn=document.querySelector('.fw-vban');
+    if(p&&p.open&&fg){if(!bn){bn=document.createElement('div');bn.className='fbox fw-vban';fg.before(bn)}bn.innerHTML=`<b>🗳 ${esc(p.title)}進行中！</b><a class="btn p" href="#vote">去投票</a>`}else bn?.remove()}
+  sec.addEventListener('click',async e=>{const b=e.target.closest('.vo[data-k]');if(!b||busy||!D?.poll?.open)return;const k=b.dataset.k;const p=D.poll;
+    if(mine(p.id)===k){msg='你已經投這個了';draw();return}
+    busy=true;msg='送出中…';draw();
+    try{const d=await send(p.id,k);if(d.poll)D.poll=d.poll;const ch=!!mine(p.id);setMine(p.id,k);msg=ch?'已改票！':'投票成功，謝謝你！';window.FW?.confetti?.(1200)}
+    catch(x){msg=x.message||'投票失敗，請稍後再試'}finally{busy=false;draw()}});
+  let t0=Date.now();const refresh=async()=>{try{D=await load()}catch(e){if(!D)D=null}draw()};
+  addEventListener('hashchange',()=>{if(location.hash==='#vote'&&Date.now()-t0>15000){t0=Date.now();refresh()}});
+  refresh();
+  if(location.hash==='#vote')dispatchEvent(new HashChangeEvent('hashchange'));
+})();
+</script>
 </body>
 </html>

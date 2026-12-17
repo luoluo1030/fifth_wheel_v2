@@ -23,7 +23,7 @@
     if(r.status===401){const m=bad401();draw();throw new Error(m)}
     if(r.status===404&&!d.error)throw new Error('Worker 還沒更新成有提問箱的版本');
     if(!r.ok)throw new Error(d.error||('失敗（'+r.status+'）'));return d}
-  FW.askAdm={call,base,tok};
+  FW.askAdm={call,base,tok,atok,bad401};
   let BLK=null,CFG=null,role='',cur='',items=[],flt='new',trs={},busy=false;
   const dt=t=>new Date(t).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
   const st=b=>{const t=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());return!b.open?'⏸ 關閉':b.from&&t<b.from?'⏳ 還沒開始':b.to&&t>b.to?'⌛ 已過期':'🟢 收件中'};

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>伍輪 OBS：每月投票</title>
+<!-- OBS 瀏覽器來源用（透明背景）：顯示目前投票的即時長條圖，每 10 秒更新。建議尺寸 1920×1080。
+     參數：?pos=right|left|center（預設 right）、?scale=1.2、?mock=true（範例內容）。沒有投票時畫面是空的。 -->
+<style>
+html,body{background:transparent;margin:0;height:100vh;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-serif}
+.wrap{position:absolute;top:60px;right:60px;width:640px}
+body.left .wrap{right:auto;left:60px}
+body.center .wrap{left:50%;right:auto;transform:translateX(-50%)}
+.card{background:#fffaf0;color:#1b1410;border:6px solid #1b1410;border-radius:28px;box-shadow:10px 10px 0 #1b1410;padding:22px 28px;transform-origin:top right;transform:scale(var(--s,1));animation:in .5s cubic-bezier(.2,1.4,.4,1)}
+h1{margin:0 0 4px;font-size:34px;font-weight:900}
+.sub{margin:0 0 14px;font-size:20px;font-weight:700;opacity:.75}
+.o{margin:10px 0}
+.o .t{display:flex;justify-content:space-between;gap:12px;font-size:26px;font-weight:800}
+.o .t span{white-space:nowrap}
+.bar{height:22px;border:3px solid #1b1410;border-radius:99px;background:#fff;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:#ffd23f;transition:width .8s ease}
+.o.top .bar i{background:#7a5cff}
+@keyframes in{from{opacity:0;transform:translateY(-30px) scale(calc(var(--s,1)*.9))}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}.bar i{transition:none}}
+</style></head><body>
+<div class="wrap" id="w"></div>
+<script>
+(()=>{
+  const W='https://fw-live.cheryl-hsieh-1030.workers.dev';const q=new URLSearchParams(location.search);
+  const pos=q.get('pos');if(pos==='left'||pos==='center')document.body.classList.add(pos);
+  const sc=parseFloat(q.get('scale'));if(sc>0.3&&sc<3)document.documentElement.style.setProperty('--s',sc);
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const w=document.getElementById('w');let sig='';
+  const show=p=>{if(!p||!p.opts||!p.opts.length){w.innerHTML='';sig='';return}
+    const tot=p.opts.reduce((s,o)=>s+(o.v||0),0);const max=Math.max(...p.opts.map(o=>o.v||0));
+    const s2=p.id+'|'+p.opts.map(o=>o.k).join(',');
+    if(s2!==sig){sig=s2;w.innerHTML=`<div class="card"><h1>🗳 ${esc(p.title)}</h1><p class="sub" data-sub></p>${p.opts.map(o=>`<div class="o" data-k="${esc(o.k)}"><div class="t"><b>${esc(o.n)}</b><span></span></div><div class="bar"><i style="width:0"></i></div></div>`).join('')}</div>`}
+    w.querySelector('[data-sub]').textContent=(p.open?'投票中':'已截止')+'・共 '+tot+' 票'+(p.open?'・網站「粉絲互動 → 每月投票」':'');
+    p.opts.forEach(o=>{const r=w.querySelector(`[data-k="${CSS.escape(o.k)}"]`);if(!r)return;const pc=tot?Math.round((o.v||0)*100/tot):0;
+      r.querySelector('span').textContent=(o.v||0)+' 票・'+pc+'%';r.querySelector('i').style.width=pc+'%';r.classList.toggle('top',max>0&&o.v===max)})};
+  if(q.get('mock')==='true'){const p={id:'m',title:'12 月糞作投票',open:true,opts:[{k:'a',n:'洗衣店模擬器',v:12},{k:'b',n:'Hand Simulator',v:30},{k:'c',n:'Getting Over It',v:7}]};show(p);setInterval(()=>{p.opts[Math.floor(Math.random()*3)].v++;show(p)},1500);return}
+  const tick=async()=>{try{const r=await fetch(W+'/api/vote',{cache:'no-store'});if(r.ok)show((await r.json()).poll)}catch(e){}};
+  tick();setInterval(tick,10000);
+})();
+</script></body></html>
