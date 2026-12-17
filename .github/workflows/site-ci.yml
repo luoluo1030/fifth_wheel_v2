@@ -26,6 +26,17 @@ jobs:
       # 資料格式錯誤或出現機密就失敗；在 Settings → Branches 把這個檢查設成必要，壞資料就合併不進 main
       - run: python tools/phase6/validate_schemas.py
 
+  smoke:
+    name: 冒煙測試（前台、後台、HUD、OBS 打開不出錯）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm i --no-save --no-package-lock playwright@1 && npx playwright install --with-deps chromium
+      - run: node tools/phase6/smoke.js
+
   generate:
     name: 產生 sitemap、分享預覽頁、標籤庫、公開統計
     needs: validate
