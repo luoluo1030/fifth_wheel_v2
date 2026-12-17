@@ -501,7 +501,7 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
     <div id="reqEdit"></div>
     <div class="days" id="reqF" style="margin-bottom:10px"></div>
     <div class="pj" id="reqList"></div>
-    <div class="bar" style="margin-top:28px"><h2>觀眾投稿</h2><span class="note" style="margin:0">網站上「推薦一款糞作」「我想聽這首」的填寫頁，送出的內容會記錄在 Google 雲端的試算表<a href="https://docs.google.com/spreadsheets/d/1TeEgTvDiJQZWqLG6TY40w0DIythV_AnUzmgFFVTWFI8/edit" target="_blank" rel="noopener">「伍輪 許願池與點歌紀錄」</a>。看到好的推薦再整理進上面的遊戲許願池或點歌池。</span></div>
+    <div class="bar" style="margin-top:28px"><h2>觀眾投稿</h2><span class="note" style="margin:0">網站上「推薦一款糞作」「我想聽這首」的填寫頁，送出的內容會記錄在 Google 雲端的試算表<a href="https://docs.google.com/spreadsheets/d/1TeEgTvDiJQZWqLG6TY40w0DIythV_AnUzmgFFVTWFI8/edit" target="_blank" rel="noopener">「伍輪 許願池與點歌紀錄」</a>，也會在幾秒內自動加進上面的池子（不公開、標「網站表單」），按「🆕 網站投稿待審」就能一次看完，覺得可以再打開「公開到網站」。</span></div>
     <form class="card" id="wishCfg"></form>
   </section>
 
@@ -2424,25 +2424,26 @@ $('keyList').addEventListener('click',async e=>{const s2=e.target.closest('[data
 /* 許願池：遊戲＋點歌 */
 const POOLS={
   wish:{name:'遊戲',unit:'款',st:['考慮中','排進週表','已受苦','不考慮'],
-    fields:[{k:'n',label:'遊戲名稱',max:60},{k:'to',label:'推薦給誰',type:'select',opts:['伍輪全員','珞珞','諾琳']},{k:'appid',label:'Steam appid（選填，玩過後可連到圖鑑）',type:'number'},{k:'src',label:'來源',type:'select',opts:['觀眾推薦','Discord','表單','聯動提案','成員自己想玩']},{k:'tag',label:'類型（選填）',max:20,ph:'模擬器、恐怖…'}],
+    fields:[{k:'n',label:'遊戲名稱',max:60},{k:'to',label:'推薦給誰',type:'select',opts:['伍輪全員','珞珞','諾琳']},{k:'appid',label:'Steam appid（選填，玩過後可連到圖鑑）',type:'number'},{k:'src',label:'來源',type:'select',opts:['觀眾推薦','Discord','表單','網站表單','聯動提案','成員自己想玩']},{k:'tag',label:'類型（選填）',max:20,ph:'模擬器、恐怖…'}],
     title:r=>r.n,key:r=>String(r.n||'').trim().toLowerCase(),
     parse:l=>({n:l.slice(0,60)}),need:'請填遊戲名稱',ok:v=>!!v.n,sub:r=>r.to&&r.to!=='伍輪全員'?'給 '+r.to:''},
   req:{name:'點歌',unit:'首',st:['收到了','練習中','下次歌回','已唱','不考慮'],
-    fields:[{k:'t',label:'歌名',max:80},{k:'a',label:'原唱',max:80},{k:'src',label:'來源',type:'select',opts:['觀眾點歌','Discord','表單','成員自己想唱']}],
+    fields:[{k:'t',label:'歌名',max:80},{k:'a',label:'原唱',max:80},{k:'src',label:'來源',type:'select',opts:['觀眾點歌','Discord','表單','網站表單','成員自己想唱']}],
     title:r=>r.t+(r.a?' － '+r.a:''),key:r=>(String(r.t||'').trim()+'|'+String(r.a||'').trim()).toLowerCase(),
     parse:l=>{const m=l.split(/\s+[-－–—]\s+|\s*[\/／]\s*/);return {t:(m[0]||'').trim().slice(0,80),a:(m.slice(1).join(' - ')||'').trim().slice(0,80)}},need:'請填歌名和原唱',ok:v=>!!(v.t&&v.a),sub:()=>''}};
 const POOLF={};
 for(const [k,P] of Object.entries(POOLS)){POOLF[k]='';
-  mkEditor({coll:k,name:P.name,edit:k+'Edit',list:k+'List',okMsg:'已存檔，約 1～2 分鐘後就會出現在網站',
+  mkEditor({coll:k,name:P.name,edit:k+'Edit',list:k+'List',keep:o=>(o&&o.fm?{fm:o.fm}:{}),okMsg:'已存檔，約 1～2 分鐘後就會出現在網站',
     fields:[...P.fields,{k:'v',label:'票數',type:'number'},{k:'st',label:'狀態',type:'select',opts:P.st},{k:'note',label:'公開說明（選填，會顯示在網站）',full:1,max:60,ph:k==='wish'?'例如：12/20 開台':'例如：耶誕歌回會唱'},{k:'pub',label:'公開到網站',type:'check',def:true}],
     check:v=>{if(v.v==null)v.v=1;return P.ok(v)?'':P.need}});
   $(k+'F').addEventListener('click',e=>{const b=e.target.closest('[data-wf]');if(!b)return;POOLF[k]=b.dataset.wf;renderPool(k)});
   $(k+'List').addEventListener('click',async e=>{const b=e.target.closest('[data-vote]');if(!b)return;const r=DATA[k][b.dataset.vote];if(!r)return;b.disabled=true;
     await save(db.doc(k+'/'+b.dataset.vote),{...r,v:(r.v||0)+1},`「${P.title(r)}」現在 ${(r.v||0)+1} 票`);b.disabled=false})}
 function renderPool(k){const P=POOLS[k],D=DATA[k]||{},F=POOLF[k];const L=Object.entries(D).map(([id,r])=>({...r,_k:id}));const cnt={};L.forEach(r=>cnt[r.st||P.st[0]]=(cnt[r.st||P.st[0]]||0)+1);
-  $(k+'F').innerHTML=`<button type="button" data-wf="" aria-pressed="${!F}">全部（${L.length}）</button>`+P.st.filter(x=>cnt[x]).map(x=>`<button type="button" data-wf="${x}" aria-pressed="${F===x}">${x}（${cnt[x]}）</button>`).join('');
-  const l=L.filter(r=>!F||(r.st||P.st[0])===F).sort((a,b)=>(b.v||0)-(a.v||0)||(b.at||0)-(a.at||0));
-  $(k+'List').innerHTML=l.length?l.map(r=>`<div class="card"><div class="rvh"><b>${esc(P.title(r))}</b><span class="badge${r.pub!==false?' adm':''}">${esc(r.st||P.st[0])}</span></div><span>${r.v||0} 票${r.src?'・'+esc(r.src):''}${P.sub(r)?'・'+esc(P.sub(r)):''}${r.tag?'・'+esc(r.tag):''}${r.pub===false?'・不公開':''}</span>${r.note?`<span class="note">${esc(r.note)}</span>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-vote="${esc(r._k)}">＋1 票</button><button class="btn" type="button" data-open="${esc(r._k)}">編輯</button></div></div>`).join(''):`<p class="msg">${P.name==='遊戲'?'遊戲許願池':'點歌池'}還是空的。按「＋ 新增${P.name}」或「一次貼上很多${P.unit}」開始整理。</p>`}
+  const isNew=r=>r.src==='網站表單'&&r.pub===false&&r.st!=='不考慮',nNew=L.filter(isNew).length;
+  $(k+'F').innerHTML=`<button type="button" data-wf="" aria-pressed="${!F}">全部（${L.length}）</button>`+(nNew||F==='__new'?`<button type="button" data-wf="__new" aria-pressed="${F==='__new'}">🆕 網站投稿待審（${nNew}）</button>`:'')+P.st.filter(x=>cnt[x]).map(x=>`<button type="button" data-wf="${x}" aria-pressed="${F===x}">${x}（${cnt[x]}）</button>`).join('');
+  const l=L.filter(r=>!F||(F==='__new'?isNew(r):(r.st||P.st[0])===F)).sort((a,b)=>(b.v||0)-(a.v||0)||(b.at||0)-(a.at||0));
+  $(k+'List').innerHTML=l.length?l.map(r=>`<div class="card"><div class="rvh"><b>${esc(P.title(r))}</b><span class="badge${r.pub!==false?' adm':''}">${esc(r.st||P.st[0])}</span></div><span>${r.v||0} 票${r.src?'・'+esc(r.src):''}${P.sub(r)?'・'+esc(P.sub(r)):''}${r.tag?'・'+esc(r.tag):''}${r.pub===false?'・不公開':''}</span>${r.note?`<span class="note">${esc(r.note)}</span>`:''}${r.fm?`<span class="note" style="margin:0;display:block">💌 ${r.fm.nick?esc(r.fm.nick)+'：':''}${esc(r.fm.why||'（沒有留言）')}${r.fm.u&&/^https?:\/\//.test(r.fm.u)?` ・<a href="${esc(r.fm.u)}" target="_blank" rel="noopener">連結</a>`:''}</span>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-vote="${esc(r._k)}">＋1 票</button><button class="btn" type="button" data-open="${esc(r._k)}">編輯</button></div></div>`).join(''):`<p class="msg">${P.name==='遊戲'?'遊戲許願池':'點歌池'}還是空的。按「＋ 新增${P.name}」或「一次貼上很多${P.unit}」開始整理。</p>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bulk]');if(b){const x=$(b.dataset.bulk+'Bulk');x.hidden=!x.hidden}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-bulkgo]');if(!b)return;const k=b.dataset.bulkgo,P=POOLS[k];
   const ls=$(k+'Bt').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,60);if(!ls.length){toast('先貼上清單');return}
@@ -3712,6 +3713,43 @@ header.mopen .gh-out{margin:12px 0 4px}
   nav.addEventListener('click',e=>{if(e.target.closest('button[data-p]')&&hd.classList.contains('mopen')){set(false);scrollTo(0,0)}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hd.classList.contains('mopen'))set(false)});
   matchMedia('(min-width:761px)').addEventListener('change',m=>{if(m.matches)set(false)});
+})();
+</script>
+<script id="fw-pub">
+/* fw-pub：存檔後顯示「發布中 → 已上線／發布失敗」。
+   私人資料 repo 的匯出 Action 跑完會把結果寫回 cfg/ghlog（{at, ok, log}），這裡存檔後每 15 秒重讀一次，
+   看到比存檔時間新的紀錄就顯示結果；8 分鐘都沒有就提示去看執行紀錄。 */
+(()=>{
+  const FW=window.FW;if(!FW||!FW.gh)return;
+  const RUNS='https://github.com/luoluo1030/fifth_wheel_data/actions/workflows/export.yml';
+  document.head.append(Object.assign(document.createElement('style'),{textContent:`
+#fwPub{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;max-width:min(560px,calc(100vw - 24px));display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border:2px solid var(--line,#1b1410);border-radius:14px;background:var(--card,#fff);box-shadow:3px 3px 0 var(--line,#1b1410);font-size:14px;line-height:1.5}
+#fwPub[hidden]{display:none}#fwPub.ok{background:#e7f7e3}#fwPub.bad{background:#fde4e1}
+#fwPub .t{flex:1;min-width:0}#fwPub .t small{display:block;color:var(--soft,#6b6158);word-break:break-word}
+#fwPub a{color:inherit;font-weight:700}#fwPub button{border:0;background:transparent;font-size:18px;line-height:1;cursor:pointer;padding:0 2px}`}));
+  const box=document.createElement('div');box.id='fwPub';box.hidden=true;box.setAttribute('role','status');box.setAttribute('aria-live','polite');
+  document.body.append(box);
+  const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let since=0,timer=null,hide=null,t0=0;
+  const show=(cls,html,auto)=>{clearTimeout(hide);box.className=cls;box.innerHTML=`<div class="t">${html}</div><button type="button" aria-label="關閉">✕</button>`;box.hidden=false;
+    box.querySelector('button').onclick=()=>{box.hidden=true;stop()};if(auto)hide=setTimeout(()=>{box.hidden=true},auto)};
+  const stop=()=>{clearTimeout(timer);timer=null};
+  const ghlog=()=>FW.gh.store?.get?.('cfg/ghlog')||null;
+  const check=async()=>{
+    try{await FW.gh.db.pull(true)}catch(e){}
+    const g=ghlog();
+    if(g&&+g.at>since){stop();
+      if(g.ok)show('ok',`✅ <b>已上線</b><small>網站約 1 分鐘內會換成新內容（${new Date(+g.at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})} 匯出完成）</small>`,15000);
+      else show('bad',`❌ <b>發布失敗，網站這次沒有更新</b><small>${esc(g.log||'')}</small><small><a href="${RUNS}" target="_blank" rel="noopener">看執行紀錄</a>；資料已經存好了，修好後再存一次就會重新發布。</small>`);
+      return}
+    if(Date.now()-t0>8*60e3){stop();show('bad',`⚠️ <b>8 分鐘還沒收到發布結果</b><small>可能 GitHub 比較慢，資料已經存好了。<a href="${RUNS}" target="_blank" rel="noopener">看執行紀錄</a></small>`);return}
+    timer=setTimeout(check,15000)};
+  addEventListener('fw-saved',e=>{
+    const L=(e.detail||[]).filter(p=>!/^log\//.test(p));if(!L.length)return; // 只有操作紀錄的存檔不用提示
+    if(!timer){since=Date.now();t0=Date.now()}
+    show('',`⏳ <b>發布中…</b><small>已存檔，正在更新公開網站（通常 1～2 分鐘）</small>`);
+    stop();timer=setTimeout(check,20000)});
+  FW.pub={check,_state:()=>({since,running:!!timer})};
 })();
 </script>
 </body>
