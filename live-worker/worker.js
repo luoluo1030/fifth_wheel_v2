@@ -6,6 +6,7 @@
 // Phase 6：GET /api/steam?id=<AppID 或商店網址>（公開，有快取）；GET /go/<代號>?s=<來源>（短網址）；GET/POST /api/go（管理員：短網址設定與統計）
 // 後台「用 GitHub 登入」：GET /gh/cfg、GET /gh/cb（GitHub 登入後回來）、POST /gh/refresh（續期）
 //   需要變數 GH_CLIENT_ID 和秘密 GH_CLIENT_SECRET（GitHub App 的 Client ID／Client secret）；沒設就不會出現登入按鈕
+// 每月投票：GET/POST /api/vote（公開：看目前的投票、投票／改票）、POST /api/vote/admin（管理員：設定、結算）
 // 匿名提問箱：GET/POST /api/ask（公開：看開放中的箱子、投稿）、GET /api/ask/air（OBS 用：目前上直播的那則）
 //   POST /api/ask/admin（要密碼：收件匣、回覆、上直播、箱子設定；DeepL 翻譯也在這裡）
 //   選填秘密 DEEPL_API_KEY（DeepL 免費版金鑰，結尾是 :fx）；沒設的話翻譯按鈕會說還沒設定
@@ -218,14 +219,14 @@ async function sha(s) {
   return [...new Uint8Array(d)].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join('');
 }
 // 限流：用 Cloudflare 快取計數（不佔 KV 寫入額度，也不存 IP）
-async function limited(req, env) {
+async function limited(req, env, kind = 'askrl', max = 3) {
   const ip = req.headers.get('CF-Connecting-IP') || req.headers.get('X-Forwarded-For') || 'x';
   const slot = Math.floor(Date.now() / 600e3);
-  const key = new Request('https://fw-cache.internal/askrl/' + (await sha(ip + '|' + slot + '|' + (env.ADMIN_TOKEN || 'fw'))));
+  const key = new Request('https://fw-cache.internal/' + kind + '/' + (await sha(ip + '|' + slot + '|' + (env.ADMIN_TOKEN || 'fw'))));
   const cache = caches.default;
   const hit = await cache.match(key);
   const n = hit ? parseInt(await hit.text()) || 0 : 0;
-  if (n >= 3) return true;
+  if (n >= max) return true;
   await cache.put(key, new Response(String(n + 1), { headers: { 'Cache-Control': 'max-age=600' } }));
   return false;
 }
@@ -373,6 +374,83 @@ async function errs(req, env) {
   return json({ ok: true });
 }
 
+// ---------- 2026-12-17 每月投票：GET/POST /api/vote（公開）、POST /api/vote/admin（管理員） ----------
+// 設定存在 KV「vote」，每票是一個 key「vt:<投票代號>:<雜湊>」（metadata 記選項）；同一台裝置（瀏覽器的隨機代號）再投會改票，不會多一票。
+// 票數快取在 KV「vc:<代號>」，每次投票順手更新；每 10 分鐘用 list 重新數一次，修正同時投票造成的誤差。不存 IP。
+const voteId = s => /^[a-z0-9-]{1,30}$/.test(s || '') ? s : '';
+const cleanPoll = p => {
+  const opts = (Array.isArray(p?.opts) ? p.opts : []).map((o, i) => ({ k: voteId(o?.k) || 'o' + i, n: str(String(o?.n || '').trim(), 60), ...(parseInt(o?.id) > 0 ? { id: parseInt(o.id) } : {}) })).filter(o => o.n).slice(0, 8);
+  const d = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '';
+  return { id: voteId(p?.id), title: str(String(p?.title || '').trim(), 60), desc: str(String(p?.desc || '').trim(), 300), opts, from: d(p?.from), to: d(p?.to), open: !!p?.open };
+};
+const voteOpen = p => { const t = TPE(); return !!(p && p.id && p.open && p.opts.length >= 2 && (!p.from || t >= p.from) && (!p.to || t <= p.to)); };
+async function voteCount(env, id, force) {
+  const c = await env.LIVE.get('vc:' + id, 'json');
+  if (c && !force && Date.now() - (c.at || 0) < 600e3) return c.n || {};
+  const n = {}; let cursor;
+  for (let i = 0; i < 20; i++) {
+    const l = await env.LIVE.list({ prefix: 'vt:' + id + ':', cursor });
+    for (const k of l.keys) { const o = k.metadata?.k; if (o) n[o] = (n[o] || 0) + 1; }
+    if (l.list_complete) break; cursor = l.cursor;
+  }
+  await env.LIVE.put('vc:' + id, JSON.stringify({ at: Date.now(), n }));
+  return n;
+}
+const pubPoll = (p, n) => ({ id: p.id, title: p.title, desc: p.desc, from: p.from, to: p.to, open: voteOpen(p), opts: p.opts.map(o => ({ ...o, v: n[o.k] || 0 })) });
+async function vote(req, env, u) {
+  const P = cleanPoll(await env.LIVE.get('vote', 'json'));
+  const hist = (await env.LIVE.get('votehist', 'json')) || [];
+  if (u.pathname === '/api/vote' && req.method === 'GET') {
+    if (!P.id) return json({ poll: null, hist: hist.slice(0, 6) }, 200, { 'Cache-Control': 'max-age=10' });
+    return json({ poll: pubPoll(P, await voteCount(env, P.id)), hist: hist.slice(0, 6) }, 200, { 'Cache-Control': 'max-age=10' });
+  }
+  if (u.pathname === '/api/vote' && req.method === 'POST') {
+    let b; try { b = await req.json(); } catch (e) { return json({ error: '格式不對' }, 400); }
+    if (String(b.website || '').trim()) return json({ ok: true });
+    if (!voteOpen(P) || b.id !== P.id) return json({ error: '這個投票目前沒有開放' }, 403);
+    const o = P.opts.find(x => x.k === b.k); if (!o) return json({ error: '沒有這個選項' }, 400);
+    if (await limited(req, env, 'vote', 10)) return json({ error: '投太快了，10 分鐘後再試' }, 429);
+    // 一台裝置一票：用瀏覽器自己產生的隨機代號（不是 IP，避免同一個網路的人互相蓋掉）；灌票靠上面的 IP 限流擋
+    const vid = /^[a-z0-9]{16,40}$/.test(b.v || '') ? b.v : 'ip:' + (req.headers.get('CF-Connecting-IP') || 'x');
+    const key = 'vt:' + P.id + ':' + (await sha(vid + '|' + P.id + '|' + (env.ADMIN_TOKEN || 'fw')));
+    const old = (await env.LIVE.getWithMetadata(key)).metadata?.k || '';
+    const n = await voteCount(env, P.id);
+    if (old !== o.k) {
+      await env.LIVE.put(key, '1', { metadata: { k: o.k }, expirationTtl: 86400 * 400 });
+      if (old && n[old]) n[old]--;
+      n[o.k] = (n[o.k] || 0) + 1;
+      const c = (await env.LIVE.get('vc:' + P.id, 'json')) || {};
+      await env.LIVE.put('vc:' + P.id, JSON.stringify({ at: c.at || Date.now(), n }));
+    }
+    return json({ ok: true, k: o.k, changed: !!old && old !== o.k, poll: pubPoll(P, n) });
+  }
+  if (u.pathname !== '/api/vote/admin' || req.method !== 'POST') return json({ error: 'not found' }, 404);
+  if ((await roleOf(req, env)) !== 'admin') return json({ error: 'unauthorized' }, 401);
+  let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
+  if (b.op === 'set') {
+    const p = cleanPoll(b.poll);
+    if (!p.id) return json({ error: '投票代號只能用小寫英數和 -' }, 400);
+    if (!p.title) return json({ error: '請寫投票標題' }, 400);
+    if (p.opts.length < 2) return json({ error: '至少要 2 個選項' }, 400);
+    if (new Set(p.opts.map(o => o.k)).size !== p.opts.length) return json({ error: '選項代號重複' }, 400);
+    if (P.id && P.id !== p.id && !b.force) return json({ error: '還有一個投票沒結算，請先按「結算並封存」' }, 409);
+    if (P.id !== p.id && hist.some(h => h.id === p.id)) return json({ error: '這個代號以前用過了，請換一個（例如 ' + p.id + '-2）' }, 409);
+    await env.LIVE.put('vote', JSON.stringify(p));
+    return json({ poll: pubPoll(p, await voteCount(env, p.id)), hist });
+  }
+  if (b.op === 'close') {
+    if (!P.id) return json({ error: '目前沒有投票' }, 400);
+    const n = await voteCount(env, P.id, true);
+    const done = { ...pubPoll(P, n), open: false, end: TPE() };
+    const h = [done, ...hist.filter(x => x.id !== P.id)].slice(0, 24);
+    await env.LIVE.put('votehist', JSON.stringify(h));
+    await env.LIVE.delete('vote');
+    return json({ poll: null, hist: h });
+  }
+  if (b.op === 'get' || b.op === 'recount') return json({ poll: P.id ? { ...pubPoll(P, await voteCount(env, P.id, b.op === 'recount')), open0: P.open } : null, hist });
+  return json({ error: 'unknown op' }, 400);
+}
+
 export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
@@ -386,6 +464,7 @@ export default {
       catch (e) { return json({ error: 'Steam 暫時連不上，請稍後再試' }, 502); }
     }
     if (u.pathname.startsWith('/api/ask')) return ask(req, env, u);
+    if (u.pathname.startsWith('/api/vote')) return vote(req, env, u);
     if (u.pathname === '/api/err') return errs(req, env);
     if (u.pathname === '/api/go') {
       if ((await roleOf(req, env)) !== 'admin') return json({ error: 'unauthorized' }, 401);

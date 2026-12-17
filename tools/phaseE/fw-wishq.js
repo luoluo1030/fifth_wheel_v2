@@ -1,0 +1,51 @@
+/* fw-wishq：許願／點歌「查詢碼」與「🔎 我的投稿進度」
+   - 送出推薦糞作、我想聽這首表單時，自動產生 6 碼查詢碼，加在留言欄最前面「〔查詢碼 XXXXXX〕」，跟著表單匯入進後台（私人欄位 fm）。
+   - 資料 repo 的匯出只把「查詢碼的雜湊（SHA-256 前 12 碼）→ [種類, 狀態]」寫進 WQ，不公開留言、暱稱和還沒公開的投稿。
+   - 這台裝置投過的稿（查詢碼、名稱、時間）存在 localStorage「fw-wq」；換裝置可以手動輸入查詢碼。 */
+(()=>{
+  const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const Q=(typeof WQ==='object'&&WQ)?WQ:{};
+  const LS='fw-wq',AB='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+  const all=()=>{try{const a=JSON.parse(localStorage.getItem(LS)||'[]');return Array.isArray(a)?a.filter(x=>x&&/^[2-9A-Z]{6}$/.test(x.c)):[]}catch(e){return[]}};
+  const save=a=>{try{localStorage.setItem(LS,JSON.stringify(a.slice(0,50)))}catch(e){}};
+  const gen=()=>{const a=new Uint32Array(6);crypto.getRandomValues(a);return[...a].map(x=>AB[x%AB.length]).join('')};
+  const norm=s=>String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+  const hash=async c=>{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fw|'+c));return[...new Uint8Array(d)].slice(0,6).map(x=>x.toString(16).padStart(2,'0')).join('')};
+  // 狀態對照（後台許願池／點歌的 st）
+  const ST={'考慮中':['📬','已收到','我們看到了，正在考慮中'],'收到了':['📬','已收到','大狼看到了，正在考慮中'],
+    '排進週表':['📅','排上了','已經排進週表，留意開台時間！'],'練習中':['🎤','排上了','大狼練習中'],'下次歌回':['📅','排上了','下次歌回就唱！'],
+    '已受苦':['✅','完成了','已經玩過了，去糞作鑑定所看看'],'已唱':['✅','完成了','已經唱過了，去歌回圖鑑找找'],'不考慮':['🙏','這次沒選上','謝謝推薦，這次先不排']};
+  const KIND={w:'🎮 推薦糞作',s:'🎤 點歌'};
+  /* ---- 送出表單時加上查詢碼 ---- */
+  document.addEventListener('submit',e=>{const f=e.target;if(!f.matches?.('form[data-form]'))return;const k=f.dataset.form;if(!['wish','kuso','song'].includes(k))return;
+    const w=f.elements.why;if(!w)return;const orig=w.value;const c=gen();
+    const title=String((f.elements.n||f.elements.t||{}).value||'').trim().slice(0,80);
+    w.value=('〔查詢碼 '+c+'〕'+(orig.trim()?' '+orig:'')).slice(0,500);
+    setTimeout(()=>{const btn=f.querySelector('button[type=submit]');w.value=orig;
+      if(btn&&btn.disabled){const a=all().filter(x=>x.c!==c);a.unshift({c,k:k==='song'?'s':'w',n:title,at:Date.now()});save(a);f.dataset.wq=c;draw()}},0)},true);
+  // 送出成功的訊息後面加上查詢碼
+  document.querySelectorAll('form[data-form] .fmsg').forEach(m=>new MutationObserver(()=>{const f=m.closest('form');const c=f&&f.dataset.wq;
+    if(!c||!/^收到了/.test(m.textContent)||m.querySelector('.wq-c'))return;
+    m.insertAdjacentHTML('beforeend',`<span class="wq-c"><br>🔎 查詢碼 <b>${c}</b>（這台裝置會記住，也可以到<a href="#fans">粉絲專區</a>查進度）</span>`)}).observe(m,{childList:true,characterData:true,subtree:true}));
+  /* ---- 粉絲專區「🔎 我的投稿進度」 ---- */
+  const fg=document.getElementById('fg');if(!fg)return;
+  const box=document.createElement('div');box.className='fbox';box.id='wq';fg.after(box);
+  const st=document.createElement('style');st.textContent=`#wq .wqi{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center;padding:10px 0;border-top:2px dashed var(--line,#e0d6c8)}
+#wq .wqi:first-of-type{border-top:0}#wq .wqi .ic{font-size:1.6em;grid-row:span 2}#wq .wqi small{grid-column:2/4;color:var(--soft)}#wq .wqi code{font-weight:800;letter-spacing:.08em}
+#wq form{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#wq input{flex:1;min-width:160px;text-transform:uppercase;letter-spacing:.1em}#wq .wqx{background:none;border:0;color:var(--soft);cursor:pointer;font:inherit;text-decoration:underline}`;
+  document.head.append(st);
+  let msg='';
+  async function draw(){
+    const a=all();const rows=await Promise.all(a.map(async x=>({...x,r:Q[await hash(x.c)]})));
+    box.innerHTML=`<h3>🔎 我的投稿進度</h3><p style="margin:0 0 8px;color:var(--soft)">推薦糞作、點歌送出後會拿到 6 碼查詢碼。表單匯入後台、網站更新要幾分鐘，狀態一有變化這裡就會跟著變。</p>
+      ${rows.length?rows.map(x=>{const s=x.r&&ST[x.r[1]];const ic=s?s[0]:'⏳';const lb=s?s[1]:x.r?'已收到':'還在路上';const ds=s?s[2]:x.r?'我們看到了':'剛送出的稿要幾分鐘才會出現，晚點再來看';
+        return `<div class="wqi"><span class="ic" aria-hidden="true">${ic}</span><b>${E(x.n||'我的投稿')}</b><span><b>${lb}</b></span>
+          <small>${KIND[x.r?.[0]||x.k]||''}・查詢碼 <code>${x.c}</code>・${x.at?new Date(x.at).toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'}):'手動加入'}・${E(ds)}${s&&x.r[1]==='已受苦'?'・<a href="#kuso">糞作鑑定所</a>':''}${s&&x.r[1]==='已唱'?'・<a href="#songs">歌回圖鑑</a>':''} <button class="wqx" type="button" data-rm="${x.c}">移除</button></small></div>`}).join(''):'<p class="lvo">這台裝置還沒有投稿紀錄。</p>'}
+      <form><input id="wqin" aria-label="查詢碼" maxlength="9" placeholder="輸入 6 碼查詢碼" autocomplete="off" spellcheck="false"><button class="btn" type="submit">查詢</button></form><p class="small" role="status" style="margin:6px 0 0">${E(msg)}</p>`}
+  box.addEventListener('submit',async e=>{e.preventDefault();const c=norm(box.querySelector('#wqin').value);
+    if(!/^[2-9A-Z]{6}$/.test(c)){msg='查詢碼是 6 個英文或數字';draw();return}
+    const a=all();if(a.some(x=>x.c===c)){msg='已經在清單裡了';draw();return}
+    a.unshift({c,k:'',n:'',at:0});save(a);msg=Q[await hash(c)]?'找到了！':'暫時查不到這組查詢碼：剛送出的稿要幾分鐘才會出現，或請確認有沒有打錯';draw()});
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;save(all().filter(x=>x.c!==b.dataset.rm));msg='';draw()});
+  draw();
+})();

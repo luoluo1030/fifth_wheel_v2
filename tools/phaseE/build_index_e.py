@@ -241,4 +241,6 @@ rep('</head>', '<style id="fw-nxcd">.nxcd{display:block;grid-column:2;margin-top
 # 2026-12-17：直播卡片「🎮 正在玩」（對到遊戲收藏館附時數、評論、Steam）＋「📼 過去直播」（streams.json）
 rep("const RVM={};RV.forEach(", "window.FWR=RV;const RVM={};RV.forEach(")
 rep('</body>', '<script id="fw-livexjs">\n' + open(os.path.join(here, 'fw-livex.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-17：🔎 許願／點歌查詢碼（fw-wishq.js；資料 repo 匯出 WQ：查詢碼雜湊 → [種類, 狀態]）＋🗳 每月投票（fw-vote.js，#vote；資料在 fw-live Worker）
+rep('</body>', '<script id="fw-wqdata">\nconst WQ={};\n</script>\n<script id="fw-wishqjs">\n' + open(os.path.join(here, 'fw-wishq.js'), encoding='utf-8').read() + '</script>\n<script id="fw-votejs">\n' + open(os.path.join(here, 'fw-vote.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

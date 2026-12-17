@@ -129,6 +129,15 @@ rep("<label>開台時間<input data-f=\"t\" type=\"time\" value=\"${esc(sl.t||'2
 rep("  return `<div class=\"slot\">", "  return `<div class=\"slot${sl.st==='cancel'?' cx':''}\">")
 rep("guests:r.querySelector('[data-f=guests]').value.trim()})).sort((a,b)=>tm(a.t)-tm(b.t));\n  const dup",
     "guests:r.querySelector('[data-f=guests]').value.trim(),st:r.querySelector('[data-f=st]')?.value||''})).sort((a,b)=>tm(a.t)-tm(b.t));\n  const dup")
+# 20. 🗳 每月投票分頁（2026-12-17，tools/phaseE/vote-admin.js；資料在 fw-live Worker，權限和提問箱共用）
+rep('<button role="tab" aria-selected="false" data-p="wish">', '<button role="tab" aria-selected="false" data-p="vote">🗳 每月投票<small>從許願池挑遊戲讓觀眾投</small></button><button role="tab" aria-selected="false" data-p="wish">')
+rep('<section class="panel" id="p-wish" role="tabpanel">', '''<section class="panel" id="p-vote" role="tabpanel">
+    <div class="bar"><h2>🗳 每月投票</h2><span class="note" style="margin:0">觀眾在網站「粉絲互動 → 每月投票」投票，一人一票、可以改票。</span></div>
+    <div id="voteBox"></div>
+  </section>
+  <section class="panel" id="p-wish" role="tabpanel">''')
+vt = open(os.path.join(here, '..', 'phaseE', 'vote-admin.js'), encoding='utf-8').read()
+i = s.rindex('</body>'); s = s[:i] + '<script id="fw-voteadm">\n' + vt + '</script>\n' + s[i:]
 # 16. 總覽最上面的「🩺 前台錯誤（最近 7 天）」（fw-errpanel.js，讀 fw-live Worker /api/err）
 ep = open(os.path.join(here, 'fw-errpanel.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-errpanel">\n' + ep + '</script>\n' + s[i:]
@@ -159,7 +168,7 @@ os.makedirs(os.path.join(out, 'hud'), exist_ok=True)
 open(os.path.join(out, 'hud', 'index.html'), 'w', encoding='utf-8').write(h)
 # 12. 提問箱直播視窗 admin/ask/、OBS 頁 obs/ask/（Worker 網址從 fw-live.js 讀）
 W = re.search(r"const URL0='(https://[^']+)/api/live'", live).group(1)
-for src, dst in (('ask-live.html', os.path.join(out, 'ask', 'index.html')), ('obs-ask.html', os.path.join(here, '..', '..', 'obs', 'ask', 'index.html'))):
+for src, dst in (('ask-live.html', os.path.join(out, 'ask', 'index.html')), ('obs-ask.html', os.path.join(here, '..', '..', 'obs', 'ask', 'index.html')), ('obs-vote.html', os.path.join(here, '..', '..', 'obs', 'vote', 'index.html'))):
     t = open(os.path.join(here, '..', 'phaseE', src), encoding='utf-8').read()
     assert t.count('/*WORKER*/') == 1; t = t.replace('/*WORKER*/', W)
     os.makedirs(os.path.dirname(dst), exist_ok=True); open(dst, 'w', encoding='utf-8').write(t)
