@@ -81,6 +81,7 @@ main{min-height:calc(100svh - 140px)}
   window.FW=window.FW||{};FW.err={send};
 })();
 </script>
+<style id="fw-sst">.sst{display:inline-block;margin:0 6px 0 0;padding:1px 8px;border-radius:999px;background:#fff3c4;color:#6b4e00;font-size:.8em;font-weight:700;text-decoration:none;vertical-align:middle}.sst.cx{background:#ffd9d9;color:#8a1c1c}.cxl .t,.cxl b{text-decoration:line-through;text-decoration-thickness:2px;color:#9a8b7c}.cxl .sst{text-decoration:none}</style>
 <script id="fw-imgjs">
 /* 黑膠、毛孩照片改用 webp 版本（2026-12-17）
    網站的 vinyl/、pets/ 每張 jpg 旁邊都有 optimize_images.py 產生的
@@ -2001,7 +2002,8 @@ const dateOf=d=>{const x=new Date(mon);x.setUTCDate(mon.getUTCDate()+((d+6)%7));
 const ymd=x=>`${x.getUTCFullYear()}${String(x.getUTCMonth()+1).padStart(2,'0')}${String(x.getUTCDate()).padStart(2,'0')}`;
 const calUrl=(r,x)=>{const s=ymd(x)+'T'+r.t.replace(':','')+'00';const e=ymd(x)+'T'+String(+r.t.slice(0,2)+3).padStart(2,'0')+r.t.slice(3)+'00';return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('猩猩實況：'+r.g)+'&dates='+s+'/'+e+'&ctz='+TZ+'&details='+encodeURIComponent('https://www.twitch.tv/luoluo1030')};
 const others=r=>{const host=r.who==='w'?MEMS.map(m=>whoName(m.k)):[whoName(r.who)];return (r.p||[]).filter(n=>!host.includes(n))};
-const rowHTML=(r,same)=>{const x=dateOf(r.d);const on=!!r.who;const today=r.d===wd;return `<li class="${on?'':'off'} ${today?'today':''}${same?' cont':''}">${same?'<div class="d"></div>':`<div class="d">週${DN[r.d]}<small>${x.getUTCMonth()+1}/${x.getUTCDate()}${today?' 今天':''}</small></div>`}<div class="t lat">${on?r.t:SCHST.st==='unpub'?'未定':'休'}</div><div class="w"><b>${on?`${whoTag(r.who)}`:''}${esc(r.g)}</b>${r.s?`<span>${esc(r.s)}</span>`:''}${on&&others(r).length?`<span class="pp">👥 ${others(r).map(esc).join('、')}</span>`:''}</div>${on?`<a class="cal" href="${calUrl(r,x)}">加到日曆</a>`:'<span></span>'}</li>`};
+const stT=r=>r.st==='tbd'?'未定':r.t;const stB=r=>r.st==='cancel'?'<span class="sst cx">取消</span>':r.st==='tbd'?'<span class="sst">時間未定</span>':'';
+const rowHTML=(r,same)=>{const x=dateOf(r.d);const on=!!r.who;const today=r.d===wd;return `<li class="${on?'':'off'} ${today?'today':''}${same?' cont':''}${on&&r.st==='cancel'?' cxl':''}">${same?'<div class="d"></div>':`<div class="d">週${DN[r.d]}<small>${x.getUTCMonth()+1}/${x.getUTCDate()}${today?' 今天':''}</small></div>`}<div class="t lat">${on?stT(r):SCHST.st==='unpub'?'未定':'休'}</div><div class="w"><b>${on?`${whoTag(r.who)}`:''}${on?stB(r):''}${esc(r.g)}</b>${r.s?`<span>${esc(r.s)}</span>`:''}${on&&others(r).length?`<span class="pp">👥 ${others(r).map(esc).join('、')}</span>`:''}</div>${on&&!r.st?`<a class="cal" href="${calUrl(r,x)}">加到日曆</a>`:'<span></span>'}</li>`};
 const inSlot=(r,k)=>!!r.who&&(r.who===k||r.who==='w'||(r.p||[]).includes(whoName(k)));
 let wf='';
 const renderWeek=()=>{const order=[];SCH.forEach(r=>{if(!order.includes(r.d))order.push(r.d)});
@@ -2014,13 +2016,13 @@ const renderWeek=()=>{const order=[];SCH.forEach(r=>{if(!order.includes(r.d))ord
   wt.innerHTML=`<button class="chip" type="button" data-k="" aria-pressed="true">伍輪</button>`+MEMS.map(m=>`<button class="chip" type="button" data-k="${esc(m.k)}" aria-pressed="false">${esc(whoName(m.k))}</button>`).join('');
   wt.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wf=b.dataset.k;renderWeek()})}
 renderWeek();
-{const days=[];SCH.forEach(r=>{let g=days.find(x=>x.d===r.d);if(!g){g={d:r.d,rs:[]};days.push(g)}g.rs.push(r)});document.getElementById('mw').innerHTML=days.map(g=>{const x=dateOf(g.d);const on=g.rs.some(r=>r.who);const rs=on?g.rs.filter(r=>r.who):g.rs;return `<div class="${on?'':'off'} ${g.d===wd?'today':''}"><span class="d">週${DN[g.d]}<span class="small"> ${x.getUTCMonth()+1}/${x.getUTCDate()}</span></span><span class="sls">${rs.map(r=>`<span class="sl"><span class="t lat">${r.who?r.t:'休'}</span><b>${r.who?whoTag(r.who):''}${esc(r.g)}</b></span>`).join('')}</span></div>`}).join('')}
+{const days=[];SCH.forEach(r=>{let g=days.find(x=>x.d===r.d);if(!g){g={d:r.d,rs:[]};days.push(g)}g.rs.push(r)});document.getElementById('mw').innerHTML=days.map(g=>{const x=dateOf(g.d);const on=g.rs.some(r=>r.who);const rs=on?g.rs.filter(r=>r.who):g.rs;return `<div class="${on?'':'off'} ${g.d===wd?'today':''}"><span class="d">週${DN[g.d]}<span class="small"> ${x.getUTCMonth()+1}/${x.getUTCDate()}</span></span><span class="sls">${rs.map(r=>`<span class="sl${r.who&&r.st==='cancel'?' cxl':''}"><span class="t lat">${r.who?stT(r):'休'}</span><b>${r.who?whoTag(r.who):''}${r.who?stB(r):''}${esc(r.g)}</b></span>`).join('')}</span></div>`}).join('')}
 const mins=(+now.hour)*60+(+now.minute);
 const tmin=t=>{const a=String(t||'20:00').split(':');return (+a[0])*60+(+a[1]||0)};
-let nx=null;for(let k=0;k<8&&!nx;k++){const d=(wd+k)%7;const rs=SCH.filter(s=>s.d===d&&s.who).sort((a,b)=>tmin(a.t)-tmin(b.t));const r=k===0?rs.find(s=>mins<tmin(s.t)+180):rs[0];if(r)nx={r,k}}
-const nextFor=f=>{for(let k=0;k<8;k++){const d=(wd+k)%7;const rs=SCH.filter(s=>s.d===d&&s.who&&f(s)).sort((a,b)=>tmin(a.t)-tmin(b.t));const r=k===0?rs.find(s=>mins<tmin(s.t)+180):rs[0];if(r)return {r,k}}return null};
+let nx=null;for(let k=0;k<8&&!nx;k++){const d=(wd+k)%7;const rs=SCH.filter(s=>s.d===d&&s.who&&s.st!=='cancel').sort((a,b)=>tmin(a.t)-tmin(b.t));const r=k===0?rs.find(s=>mins<tmin(s.t)+180):rs[0];if(r)nx={r,k}}
+const nextFor=f=>{for(let k=0;k<8;k++){const d=(wd+k)%7;const rs=SCH.filter(s=>s.d===d&&s.who&&s.st!=='cancel'&&f(s)).sort((a,b)=>tmin(a.t)-tmin(b.t));const r=k===0?rs.find(s=>mins<tmin(s.t)+180):rs[0];if(r)return {r,k}}return null};
 const showNext=(n,a,b)=>{const A=document.getElementById(a),B=document.getElementById(b);if(!A)return;if(!n){A.textContent=SCHST.st==='unpub'?'這週的週表還沒公布':SCHST.st==='off'?'這週休假中':'這週還沒排開台';B.textContent=SCHST.st==='unpub'?'排好會馬上更新，敬請期待！':'';return}
-  const live=n.k===0&&mins>=tmin(n.r.t);A.textContent=live?'現在應該在開台':(n.k===0?'今晚 ':n.k===1?'明天 ':'週'+DN[n.r.d]+' ')+n.r.t+' 開台';B.textContent=(whoName(n.r.who)+'：')+n.r.g+'（依週表推算）'};
+  const tb=n.r.st==='tbd';const live=!tb&&n.k===0&&mins>=tmin(n.r.t);A.textContent=live?'現在應該在開台':(n.k===0?(tb?'今天 ':'今晚 '):n.k===1?'明天 ':'週'+DN[n.r.d]+' ')+(tb?'開台（時間未定）':n.r.t+' 開台');B.textContent=(whoName(n.r.who)+'：')+n.r.g+'（依週表推算）'};
 showNext(nextFor(s=>inSlot(s,'l')),'nx','nxs');showNext(nextFor(s=>inSlot(s,'n')),'nx2','nxs2');
 {const hero=document.getElementById('home');const sl=[...hero.querySelectorAll('.slide')];const bs=[...hero.querySelectorAll('.hdots [data-s]')];const pb=document.getElementById('hplay');
   let cur=0,timer=null,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,hold=false;
@@ -2683,7 +2685,7 @@ FW.picks.bar();
         o.innerHTML=(d.people||[]).filter(p=>p?.ok&&p.now&&(!nm||p.who===nm)).map(p=>`<div class="fw-np">${p.now.img?`<img src="${esc(p.now.img)}" alt="">`:''}<span><small>🎧 ${esc(p.who)} 正在聽</small><b>${esc(p.now.name)}</b><i>${esc(p.now.artist||'')}</i></span></div>`).join('')}catch(e){o.innerHTML=''}};
       t();setInterval(t,20000)}
     if(k==='schedule-ticker'){const items=[];
-      for(let i=0;i<7;i++){const d=(wd+i)%7;SCH.filter(r=>r.d===d&&r.who).sort((a,b)=>tmin(a.t)-tmin(b.t)).forEach(r=>items.push(`${i===0?'今天':i===1?'明天':'週'+DN[r.d]} ${r.t}・${whoName(r.who)}：${r.g}`))}
+      for(let i=0;i<7;i++){const d=(wd+i)%7;SCH.filter(r=>r.d===d&&r.who&&r.st!=='cancel').sort((a,b)=>tmin(a.t)-tmin(b.t)).forEach(r=>items.push(`${i===0?'今天':i===1?'明天':'週'+DN[r.d]} ${r.st==='tbd'?'時間未定':r.t}・${whoName(r.who)}：${r.g}`))}
       const draw=d=>{const m=d?.recharge_mode;const L=m?.active?[`${m.title||'伍輪休假充電中'}${m.return_date?`・${m.return_date.slice(0,10)} 回來`:''}`]:items.length?items:[SCHST.st==='off'?'伍輪這週休假中':SCHST.st==='unpub'?'這週的週表還沒公布，敬請期待！':'這週還沒排開台，敬請期待！'];
         const txt=L.join('　✦　');o.innerHTML=`<div class="fw-tk"><span>📅 伍輪週表</span><div><p style="--d:${Math.max(15,txt.length*0.35)}s">${esc(txt)}</p></div></div>`};
       draw(null);if(FW.live.on())FW.live.subscribe(draw,60000)}}}
