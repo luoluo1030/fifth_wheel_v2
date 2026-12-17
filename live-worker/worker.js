@@ -195,6 +195,12 @@ async function askCfg(env) {
   const l = Array.isArray(c?.boxes) ? c.boxes.map(cleanBox).filter(b => b.id && b.title) : DEF_BOXES();
   return l.slice(0, 20);
 }
+// 違禁詞（後台箱子設定可改）：一行一個，不分大小寫，也會比對去掉空白後的內容
+async function askBlock(env) {
+  const l = await env.LIVE.get('askblock', 'json');
+  return Array.isArray(l) ? l.filter(x => typeof x === 'string' && x).slice(0, 300) : [];
+}
+const blockHit = (txt, l) => { const a = txt.toLowerCase(), b = a.replace(/\s+/g, ''); return l.some(w => a.includes(w) || b.includes(w.replace(/\s+/g, ''))); };
 // 現在收不收稿：開關打開，而且在日期範圍內（台北時間）
 const isOpen = b => { const t = TPE(); return b.open && (!b.from || t >= b.from) && (!b.to || t <= b.to); };
 const msgKey = id => /^[a-z0-9][a-z0-9-]{0,29}:\d{13}[a-z0-9]{4}$/.test(id || '') ? 'askm:' + id : '';
@@ -257,7 +263,9 @@ async function ask(req, env, u) {
     if (await limited(req, env)) return json({ error: '送太快了，10 分鐘後再試' }, 429);
     const at = Date.now();
     const id = box.id + ':' + String(9999999999999 - at).padStart(13, '0') + Math.random().toString(36).slice(2, 6).padEnd(4, '0');
-    const m = { id, box: box.id, t, n: str(String(b.n || '').trim(), 30), at, flag: /https?:\/\/|www\./i.test(t) ? 'url' : '', read: false, star: false, hide: false, r: '', pub: false, ra: 0 };
+    const n = str(String(b.n || '').trim(), 30);
+    const hit = blockHit(t + '\n' + n, await askBlock(env));  // 命中違禁詞：直接隱藏、標已讀，不會出現在未讀
+    const m = { id, box: box.id, t, n, at, flag: hit ? 'block' : /https?:\/\/|www\./i.test(t) ? 'url' : '', read: hit, star: false, hide: hit, r: '', pub: false, ra: 0 };
     await env.LIVE.put('askm:' + id, JSON.stringify(m));
     return json({ ok: true });
   }
@@ -274,7 +282,12 @@ async function ask(req, env, u) {
       if (l.length > 20) return json({ error: '最多 20 個箱子' }, 400);
       await env.LIVE.put('askcfg', JSON.stringify({ boxes: l }));
     }
-    return json({ boxes: await askCfg(env), role });
+    if (Array.isArray(b.block)) {
+      const f = adminOnly(); if (f) return f;
+      const l = [...new Set(b.block.map(x => str(String(x || '').trim().toLowerCase(), 40)).filter(Boolean))].slice(0, 300);
+      await env.LIVE.put('askblock', JSON.stringify(l));
+    }
+    return json({ boxes: await askCfg(env), role, block: role === 'admin' ? await askBlock(env) : [] });
   }
   if (b.op === 'list') {
     const bx = boxId(b.box); if (!bx) return json({ error: '沒有這個箱子' }, 400);
@@ -367,6 +380,10 @@ export default {
       const c = s.counters.find(x => x.id === b.id);
       if (!c) return json({ error: 'no counter' }, 400);
       c.n = Math.max(0, c.n + (b.d === -1 ? -1 : 1));
+    } else if (b.op === 'add') {  // 計數器連按合併後一次送來的累計值
+      const c = s.counters.find(x => x.id === b.id);
+      if (!c) return json({ error: 'no counter' }, 400);
+      c.n = Math.max(0, c.n + Math.max(-100, Math.min(100, parseInt(b.n) || 0)));
     } else if (b.op === 'cell') {
       const c = s.bingo.cells[parseInt(b.i)];
       if (!c) return json({ error: 'no cell' }, 400);

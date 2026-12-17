@@ -149,6 +149,9 @@ for a,b in [('margin:8px 0 10px">遊戲圖鑑</h3>','margin:8px 0 10px">遊戲�
 assert s.count('<h2>雙人圖鑑庫</h2>')>=1 and s.count('← 動物夥伴圖鑑</a>')==2
 s=s.replace('<h2>雙人圖鑑庫</h2>','<h2>博物館</h2>').replace('← 動物夥伴圖鑑</a>','← 小夥伴起居室</a>')
 rep('</body>', '<script id="fw-foldjs">\n' + open(os.path.join(here, 'fw-fold.js'), encoding='utf-8').read() + '</script>\n<script id="fw-navjs">\n' + open(os.path.join(here, 'fw-nav.js'), encoding='utf-8').read() + '</script>\n<script id="fw-vcrkjs">\n' + open(os.path.join(here, 'fw-vcrk.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-17：舊架構的「每天自動同步」改成現在的存檔後自動更新
+rep('週表由伍輪成員在後台維護，每天自動同步。', '週表由伍輪成員在後台維護，存檔後約 1～2 分鐘自動更新。', 2)
+rep('歌單由伍輪成員在後台維護，每天自動同步。', '歌單由伍輪成員在後台維護，存檔後約 1～2 分鐘自動更新。')
 # 2026-12-17：整張唱片實拍照的四周常有一圈黑底（照片沒裁到唱片邊緣），轉起來像黑邊；放大 6% 把黑底裁掉（中心不變）
 rep('.disc .lbl.full .lbi{background-size:cover}', '.disc .lbl.full .lbi{background-size:106%}')
 # 歌回卡片的 .disc 規則（border:2px）也套到黑膠展示台的唱片上，形成一圈深色外框；黑膠這邊拿掉
