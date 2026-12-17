@@ -243,4 +243,8 @@ rep("const RVM={};RV.forEach(", "window.FWR=RV;const RVM={};RV.forEach(")
 rep('</body>', '<script id="fw-livexjs">\n' + open(os.path.join(here, 'fw-livex.js'), encoding='utf-8').read() + '</script>\n</body>')
 # 2026-12-17：🔎 許願／點歌查詢碼（fw-wishq.js；資料 repo 匯出 WQ：查詢碼雜湊 → [種類, 狀態]）＋🗳 每月投票（fw-vote.js，#vote；資料在 fw-live Worker）
 rep('</body>', '<script id="fw-wqdata">\nconst WQ={};\n</script>\n<script id="fw-wishqjs">\n' + open(os.path.join(here, 'fw-wishq.js'), encoding='utf-8').read() + '</script>\n<script id="fw-votejs">\n' + open(os.path.join(here, 'fw-vote.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-17：👤 成員頁（#m/l、#m/n，fw-member.js）＋📄 Media Kit 獨立頁（#mediakit，fw-mkit.js）；交出路由別名 AL 和精華／歌回／追蹤數資料
+rep("const AL={buddies:'crew',about:'crew',projects:'crew','games-done':'games',dex:'museum'};", "const AL={buddies:'crew',about:'crew',projects:'crew','games-done':'games',dex:'museum'};FWG.AL=AL;")
+rep("{const n=v=>v.toLocaleString('en-US');const wan=", "FWG.D={HL,SG,MK,MK2};{const n=v=>v.toLocaleString('en-US');const wan=")
+rep('</body>', '<script id="fw-memberjs">\n' + open(os.path.join(here, 'fw-member.js'), encoding='utf-8').read() + '</script>\n<script id="fw-mkitjs">\n' + open(os.path.join(here, 'fw-mkit.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
