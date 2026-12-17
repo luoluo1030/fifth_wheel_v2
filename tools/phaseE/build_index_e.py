@@ -152,4 +152,6 @@ rep('</body>', '<script id="fw-foldjs">\n' + open(os.path.join(here, 'fw-fold.js
 # 2026-12-17：舊架構的「每天自動同步」改成現在的存檔後自動更新
 rep('週表由伍輪成員在後台維護，每天自動同步。', '週表由伍輪成員在後台維護，存檔後約 1～2 分鐘自動更新。', 2)
 rep('歌單由伍輪成員在後台維護，每天自動同步。', '歌單由伍輪成員在後台維護，存檔後約 1～2 分鐘自動更新。')
+# 2026-12-17：整張唱片實拍照的四周常有一圈黑底（照片沒裁到唱片邊緣），轉起來像黑邊；放大 6% 把黑底裁掉（中心不變）
+rep('.disc .lbl.full .lbi{background-size:cover}', '.disc .lbl.full .lbi{background-size:106%}')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
