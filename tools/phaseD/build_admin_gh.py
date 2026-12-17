@@ -64,6 +64,20 @@ ask = open(os.path.join(here, '..', 'phaseE', 'ask-admin.js'), encoding='utf-8')
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-askadm">\n' + ask + '</script>\n' + s[i:]
 extra = open(os.path.join(here, 'fw-extra.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-extra">\n' + extra + '</script>\n' + s[i:]
+# 14. 歌回：保留演唱時間 tm（HUD 按「已唱」會記），加「🎬 待補 VOD」篩選
+rep("sgPerf=(r.perf||[]).map(x=>({d:x.d||'',u:x.u||''}))", "sgPerf=(r.perf||[]).map(x=>({d:x.d||'',u:x.u||'',tm:x.tm||''}))")
+rep("sgPerf[i]={d:r.querySelector('[data-f=d]').value,u:r.querySelector('[data-f=u]').value.trim()}", "sgPerf[i]={...sgPerf[i],d:r.querySelector('[data-f=d]').value,u:r.querySelector('[data-f=u]').value.trim()}")
+rep(".map(x=>x.u?{d:x.d,u:x.u}:{d:x.d}).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,300);", ".map(x=>({d:x.d,...(x.u?{u:x.u}:{}),...(x.tm?{tm:x.tm}:{})})).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,300);")
+rep('placeholder="直播或 VOD 連結（選填，https://）"', 'placeholder="${x.tm?esc(x.tm)+\' 唱・\':\'\'}直播或 VOD 連結（選填，https://）"')
+rep("const list=sgFilter?all.filter(r=>(r.l||'其他')===sgFilter):all;const box=$('sgList');",
+    "const vodCut=new Date(Date.now()-60*864e5).toISOString().slice(0,10),noVod=r=>(r.perf||[]).filter(x=>x&&!x.u&&(x.d||'')>=vodCut),nVod=all.filter(r=>noVod(r).length).length;\n"
+    "  if(nVod||sgFilter==='__vod')$('sgf').insertAdjacentHTML('beforeend',`<button type=\"button\" data-f=\"__vod\" aria-pressed=\"${sgFilter==='__vod'}\">🎬 待補 VOD（${nVod}）</button>`);\n"
+    "  const list=sgFilter==='__vod'?all.filter(r=>noVod(r).length):sgFilter?all.filter(r=>(r.l||'其他')===sgFilter):all;const box=$('sgList');")
+rep("<span class=\"note\">唱過 ${(r.perf||[]).length} 次${sgLast(r)?'・最近 '+esc(sgLast(r)):''}",
+    "${noVod(r).length?`<span class=\"note\" style=\"margin:0\">🎬 待補 VOD：${noVod(r).slice(0,4).map(x=>esc(x.d.slice(5).replace('-','/'))+(x.tm?' '+esc(x.tm):'')).join('、')}</span>`:''}<span class=\"note\">唱過 ${(r.perf||[]).length} 次${sgLast(r)?'・最近 '+esc(sgLast(r)):''}")
+# 15. 週表：範本＋撞期提醒（fw-sch.js），主程式把 slotHTML／markDirty／成員名單交出來
+rep("$('wk').addEventListener('input',e=>{const f=e.target.closest('form');if(f)markDirty(f)});",
+    "FW.sch={slotHTML,markDirty,mem:()=>MEM};\n$('wk').addEventListener('input',e=>{const f=e.target.closest('form');if(f)markDirty(f)});")
 # 12. 網站表單投稿（Apps Script 寫進資料 repo，src=網站表單、pub=false、私人欄位 fm）：許願池／點歌池加「🆕 網站投稿待審」篩選，卡片顯示投稿內容，編輯時保留 fm
 rep("{k:'src',label:'來源',type:'select',opts:['觀眾推薦','Discord','表單','聯動提案','成員自己想玩']}", "{k:'src',label:'來源',type:'select',opts:['觀眾推薦','Discord','表單','網站表單','聯動提案','成員自己想玩']}")
 rep("{k:'src',label:'來源',type:'select',opts:['觀眾點歌','Discord','表單','成員自己想唱']}", "{k:'src',label:'來源',type:'select',opts:['觀眾點歌','Discord','表單','網站表單','成員自己想唱']}")
@@ -80,6 +94,8 @@ i = s.rindex('</body>'); s = s[:i] + '<script id="fw-mnav">\n' + mnav + '</scrip
 # 13. 存檔後顯示發布結果（fw-pub.js，讀匯出 Action 寫回的 cfg/ghlog）
 pub = open(os.path.join(here, 'fw-pub.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-pub">\n' + pub + '</script>\n' + s[i:]
+sch = open(os.path.join(here, 'fw-sch.js'), encoding='utf-8').read()
+i = s.rindex('</body>'); s = s[:i] + '<script id="fw-sch">\n' + sch + '</script>\n' + s[i:]
 # 8. 場控 HUD 改成獨立頁 admin/hud/（PRD 3.3）：後台分頁只留一個「打開」按鈕
 i = s.index('<section class="panel fw-hud" id="p-hud" role="tabpanel">'); j = s.index('</section>', i) + len('</section>')
 s = s[:i] + '''<section class="panel" id="p-hud" role="tabpanel">

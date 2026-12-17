@@ -117,8 +117,23 @@
     box.innerHTML=L.length?`<ol class="req">${L.slice(0,15).map((r,i)=>`<li><span class="n">${i+1}</span><span><b>${esc(r.t)}</b>${r.a?`<small>${esc(r.a)}</small>`:''}<i>${esc(r.st||'收到了')}${+r.v?`・${esc(r.v)} 票`:''}</i></span><button type="button" class="btn" data-sang="${esc(r.id)}">✓ 唱了</button></li>`).join('')}</ol>${L.length>15?`<p class="m">還有 ${L.length-15} 首在後面。</p>`:''}`:'<p class="m">點歌池目前是空的。</p>'}
   $('req').addEventListener('click',async e=>{const s=e.target.closest('[data-sang]');if(!s)return;const id=s.dataset.sang;const r=col('req')[id];if(!r)return;
     s.disabled=true;sung.add(id);drawReq();
-    try{await db.doc('req/'+id).update({st:'已唱',at:Date.now(),by:me.id});toast(`「${r.t}」標成已唱`)}
-    catch(x){sung.delete(id);drawReq();toast('沒能存成已唱：'+(x.message||'請檢查網路'))}});
+    try{await db.doc('req/'+id).update({st:'已唱',at:Date.now(),by:me.id})}
+    catch(x){sung.delete(id);drawReq();toast('沒能存成已唱：'+(x.message||'請檢查網路'));return}
+    try{const how=await logSong(r);toast(`「${r.t}」標成已唱，${how}`)}catch(x){toast(`「${r.t}」標成已唱，但歌回紀錄沒記到：${x.message||'請檢查網路'}`)}});
+  /* 已唱 → 歌回圖鑑記一筆今天的演唱（d＋幾點幾分 tm，VOD 出來再到後台補連結）；歌單沒有這首就建不公開的草稿 */
+  async function logSong(r){
+    const norm=x=>String(x||'').trim().toLowerCase(),S=col('songs');
+    const hit=Object.keys(S).find(k=>norm(S[k].t)===norm(r.t)&&(!r.a||!S[k].a||norm(S[k].a)===norm(r.a)));
+    const tm=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false});
+    const p={d:today(),tm};
+    if(hit){const x=S[hit];const perf=(Array.isArray(x.perf)?x.perf:[]).filter(Boolean);
+      if(perf.some(q=>q.d===p.d&&q.tm===p.tm))return '歌回已經記過了';
+      await db.doc('songs/'+hit).set({...x,perf:[p,...perf].sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,300),by:me.id,at:Date.now()});
+      return '歌回圖鑑記了一筆'}
+    const k=(col('people')[me.id]||{}).k||'w';
+    const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    await db.doc('songs/'+id).set({id,t:String(r.t||'').slice(0,80),a:String(r.a||'').slice(0,80),l:'中文',who:k,g:[],perf:[p],note:'HUD 按「已唱」自動建立，請補語言、標籤後再公開',romaji:'',pub:false,by:me.id,at:Date.now()});
+    return '新歌先存成歌回草稿'}
 
   const draw=()=>{drawDeal();drawKeys();drawReq()};
   for(const c of ['deals','keys','req'])db.collection(c).onSnapshot(()=>draw());
