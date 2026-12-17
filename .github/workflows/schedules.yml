@@ -72,7 +72,7 @@ jobs:
           TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
       - name: 有變動才 commit
         run: |
-          for f in live_status.json clips.json stream_summary.json; do [ -f "$f" ] && git add "$f"; done
+          for f in live_status.json clips.json stream_summary.json streams.json; do [ -f "$f" ] && git add "$f"; done
           if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"

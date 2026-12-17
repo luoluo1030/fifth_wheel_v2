@@ -1,5 +1,5 @@
 """每 30 分鐘：用 Twitch Helix API 更新 live_status.json、clips.json（近 7 日熱門精華，標記適合轉 Shorts 的），
-下播後產生脫敏戰報 stream_summary.json（給晨報系統與 ai-workflow 讀）。
+下播後產生脫敏戰報 stream_summary.json（給晨報系統與 ai-workflow 讀），並把這場加進 streams.json（前台「📼 過去直播」）。
 需要 GitHub Secrets：TWITCH_CLIENT_ID、TWITCH_CLIENT_SECRET；沒設定就什麼都不做。
 只在內容有變時寫檔（觀看人數這種一直變的數字不寫，避免每 30 分鐘都 commit）"""
 import json,os,sys,datetime,urllib.request,urllib.parse
@@ -30,6 +30,12 @@ for c in CH:
         vids=api('videos',{'user_id':users[c]['id'],'type':'archive','first':1}) if c in users else []
         write('stream_summary.json',{'channel':c,'title':was.get('title'),'game':was.get('game'),'started_at':was['started_at'],'ended_by':now.isoformat(timespec='minutes'),
           'minutes':int((now-st).total_seconds()//60),'vod':vids[0]['url'] if vids else None})
+        # 前台「📼 過去直播」：每場下播記一筆（只有 Twitch 上公開的資訊），新的在前，最多 60 場
+        hist=json.load(open(P('streams.json'),encoding='utf-8')).get('list',[]) if os.path.exists(P('streams.json')) else []
+        row={'c':c,'title':was.get('title') or '','game':was.get('game') or '','start':was['started_at'],
+             'min':int((now-st).total_seconds()//60),'vod':vids[0]['url'] if vids else None}
+        hist=[row]+[h for h in hist if not (h.get('c')==c and h.get('start')==row['start'])]
+        write('streams.json',{'list':hist[:60]})
 # 近 7 日熱門精華（前 20%，標記建議轉 Shorts）
 since=(now-datetime.timedelta(days=7)).isoformat(timespec='seconds').replace('+00:00','Z')
 clips=[]
