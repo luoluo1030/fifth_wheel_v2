@@ -237,5 +237,5 @@ rep("B.textContent=(whoName(n.r.who)+'：')+n.r.g+'（依週表推算）'};",
     "if(!c){c=document.createElement('small');c.className='nxcd';B.after(c)}c.dataset.at=Date.now()+((n.k*1440+tmin(n.r.t))-mins)*60000;nxcd()};"
     "const nxcd=()=>document.querySelectorAll('.nxcd').forEach(c=>{const m=Math.ceil((+c.dataset.at-Date.now())/60000);"
     "c.textContent=(m<=0?'⏱ 開台時間到了！':'⏱ 還有 '+(m>=1440?Math.floor(m/1440)+' 天 ':'')+(m>=60?Math.floor(m%1440/60)+' 小時 ':'')+(m<1440?m%60+' 分':'')).trim()});setInterval(nxcd,30000);")
-rep('</head>', '<style id="fw-nxcd">.nxcd{display:block;margin-top:4px;font-weight:800;font-size:.9em;color:var(--accent-l,#7a5cff)}</style>\n</head>')
+rep('</head>', '<style id="fw-nxcd">.nxcd{display:block;grid-column:2;margin-top:4px;font-weight:800;font-size:.9em;color:var(--accent-l,#7a5cff)}</style>\n</head>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
