@@ -99,6 +99,30 @@ rep("const mkFmt=n=>typeof n==='number'?n.toLocaleString('zh-TW'):'—';",
     "const mkAp=v=>typeof v==='number'&&v>=10000&&v%1000===0;const mkFmt=n=>typeof n==='number'?(mkAp(n)?'約 ':'')+n.toLocaleString('zh-TW'):'—';")
 rep("const dlt=prev===null?null:cur-prev;", "const apx=prev!==null&&(mkAp(cur)||mkAp(prev));const dlt=prev===null||apx?null:cur-prev;")
 rep("const ch=dlt===null?'':", "const ch=apx?'<span class=\"mkd\" title=\"有一週是平台顯示的約數，相減不準\">約數，不計成長</span>':dlt===null?'':")
+# 18. 第三份健檢（2026-12-17）
+# 18a. 總覽「追蹤數合計」跳過約數（跟追蹤數頁一樣，整千的數字不拿來算成長）
+rep("let up=0;MK_P.forEach(([m,k])=>{const x=(a[m]||{})[k],y=(b[m]||{})[k];if(typeof x==='number'&&typeof y==='number')up+=x-y});mk=`<li>📈 追蹤數合計 ${up>=0?'+':''}${mkFmt(up)}（${esc(b.date)} → ${esc(a.date)}）</li>`}",
+    "let up=0,ap=0;MK_P.forEach(([m,k])=>{const x=(a[m]||{})[k],y=(b[m]||{})[k];if(typeof x==='number'&&typeof y==='number'){if(mkAp(x)||mkAp(y))ap++;else up+=x-y}});mk=`<li>📈 追蹤數合計 ${up>=0?'+':''}${up.toLocaleString('zh-TW')}（${esc(b.date)} → ${esc(a.date)}）${ap?`<small class=\"note\">（${ap} 個平台是約數，沒算進去）</small>`:''}</li>`}")
+# 18b. Twitch 比去年：有未滿的本月時，▲▼ 只比完整月份（本月和去年同月都不算），數字本身照樣含本月
+rep("function twSum(k,from,to){",
+    "function twCmp(k,from,to){const cur=twSum(k,from,to);const pm=cur.ms.filter(m=>m.partial).map(m=>m.ym).sort()[0];const end=pm?twAddM(pm,-1):to;return{cp:pm?twSum(k,from,end):cur,pv:twSum(k,twAddM(from,-12),twAddM(end,-12)),cut:!!pm}}\nfunction twSum(k,from,to){")
+i = s.index('function twVOv(){'); j = s.index('\nfunction', i + 10); f = s[i:j]
+f2 = f.replace("pv:twSum(k,prev.from,prev.to)}));", "...twCmp(k,P.from,P.to)}));", 1)
+f2 = f2.replace("twDelta(x.", "twDelta(x.cp.").replace("twDelta(x[f],x.pv[f])", "twDelta(x.cp[f],x.pv[f])")
+f2 = f2.replace("'▲▼ 和去年同一段時間比較。'", "`▲▼ 和去年同一段時間比較${S.some(x=>x.cut)?'（只比完整月份，未滿的本月不算）':''}。`", 1)
+assert f2.count('twDelta(x.cp.') == 5 and f2.count('twCmp') == 1 and '只比完整月份' in f2, f2[:300]
+s = s[:i] + f2 + s[j:]
+rep("const cur=twSum(k,`${ty}-01`,now),pv=twSum(k,`${ty-1}-01`,twAddM(now,-12));",
+    "const{cp:cur,pv,cut}=twCmp(k,`${ty}-01`,now);")
+rep("</b> 今年到目前 vs 去年同期：", "</b> 今年到目前${cut?'（只算完整月份）':''} vs 去年同期：")
+# 18c. 週表「整週一次存檔」：主程式的單日存檔改成函式交給 fw-sch.js（quiet：不重畫、不問同時間）
+rep("$('wk').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const b=f.querySelector('[data-save]');",
+    "async function schSave(f,q){const b=f.querySelector('[data-save]');")
+rep("const dup=slots.find((x,i)=>i&&x.t===slots[i-1].t);if(dup&&!confirmDup(f)){return}",
+    "const dup=slots.find((x,i)=>i&&x.t===slots[i-1].t);if(dup&&!q&&!confirmDup(f)){return false}")
+rep("if(ok){dirty.delete(f.dataset.id);renderSch()}else b.disabled=false});",
+    "if(ok){dirty.delete(f.dataset.id);if(!q)renderSch()}else b.disabled=false;return ok}\n$('wk').addEventListener('submit',e=>{e.preventDefault();schSave(e.target)});")
+rep("FW.sch={slotHTML,markDirty,mem:()=>MEM};", "FW.sch={slotHTML,markDirty,mem:()=>MEM,save:schSave,dirty:()=>dirty,render:()=>renderSch()};")
 # 16. 總覽最上面的「🩺 前台錯誤（最近 7 天）」（fw-errpanel.js，讀 fw-live Worker /api/err）
 ep = open(os.path.join(here, 'fw-errpanel.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-errpanel">\n' + ep + '</script>\n' + s[i:]

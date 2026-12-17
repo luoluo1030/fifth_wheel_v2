@@ -44,7 +44,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          body=$(python -c "import json;d=json.load(open('health.json'));L=['## 網站健康檢查 '+d['at']];L+=['- 圖片 404：'+x['path']+'（'+x['where']+'）' for x in d['images']];L+=['- 連結失效（待補檔）：'+str(x['t'])+' '+x['url'] for x in d['dead']];L+=['- 🎂 '+str(x['t'])+('就是今天！' if x['in']==0 else '還有 %d 天'%x['in']) for x in d['days']];L+=['- 🎉 %s %s 追蹤 %d，快到 %d'%(x['who'],x['platform'],x['now'],x['goal']) for x in d['milestones']];print('\n'.join(L))")
+          body=$(python -c "import json;d=json.load(open('health.json'));L=['## 網站健康檢查 '+d['at']];L+=['- 圖片 404：'+x['path']+'（'+x['where']+'）' for x in d['images']];L+=['- 連結失效（待補檔）：'+str(x['t'])+' '+x['url'] for x in d['dead']];L+=['- 🎂 '+str(x['t'])+('就是今天！' if x['in']==0 else '還有 %d 天'%x['in']) for x in d['days']];L+=['- 🎉 %s %s 追蹤 %d，快到 %d'%(x['who'],x['platform'],x['now'],x['goal']) for x in d['milestones']];F=d.get('fields') or [];L+=(['','<details><summary>待補欄位 %d 筆（不算警報，有空再補）</summary>'%len(F),'']+['- '+str(x['where'])+'：缺 '+'、'.join(x['miss']) for x in F[:50]]+(['- …還有 %d 筆'%(len(F)-50)] if len(F)>50 else [])+['','</details>'] if F else []);print('\n'.join(L))")
           n=$(gh issue list --label health --state open --json number --jq '.[0].number')
           gh label create health --color FFD23F --description "網站健康檢查" 2>/dev/null || true
           if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "網站健康檢查提醒" --label health --body "$body"; fi
