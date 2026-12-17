@@ -177,4 +177,16 @@ rep('<style id="fw-nav1">', """<style id="fw-nav1">
 .lpn{color:#fff6e9!important}
 .ptb .ttl{background:color-mix(in srgb,var(--c,#ffd23f) 45%,#fff)!important}
 .fw-bdg span:not(.on){opacity:1!important;color:#5e5246}.fw-bdg span:not(.on) i{opacity:.5}""")
+# 2026-12-17：穩定性修補
+# 1) 直播偵測（decapi）第一次失敗也要每分鐘重試，不然網路一抖整頁就不會再更新開台狀態
+rep("check().then(ok=>{if(ok)setInterval(()=>{if(!document.hidden)check()},60000)})", "check();setInterval(()=>{if(!document.hidden)check()},60000)")
+# 2) 追蹤數合計不是不重複人數
+rep("珞珞的 X 依平台顯示為約略數字。`}", "珞珞的 X 依平台顯示為約略數字。合計是各平台追蹤數相加，不是不重複人數。`}")
+# 3) 週表狀態：後台 cfg/schst → 資料匯出寫進 SCHST。還沒公布／這週休假時，每天改顯示對應文字，下次開台也不顯示舊時段
+import re as _re
+m = _re.search(r'^const SCH=.*$', s, _re.M); assert m
+s = s[:m.end()] + '\nconst SCHST={"st":""};\n' + r"""if(['unpub','off'].includes(SCHST.st))SCH.splice(0,SCH.length,...[1,2,3,4,5,6,0].map(d=>({d,who:'',t:'',g:SCHST.st==='off'?'這週休假':'週表還沒公布'})));""" + s[m.end():]
+rep("if(!n){A.textContent='這週還沒排開台';B.textContent='';return}", "if(!n){A.textContent=SCHST.st==='unpub'?'這週的週表還沒公布':SCHST.st==='off'?'這週休假中':'這週還沒排開台';B.textContent=SCHST.st==='unpub'?'排好會馬上更新，敬請期待！':'';return}")
+rep("<div class=\"t lat\">${on?r.t:'休'}</div>", "<div class=\"t lat\">${on?r.t:SCHST.st==='unpub'?'未定':'休'}</div>")
+rep("items.length?items:['這週還沒排開台，敬請期待！']", "items.length?items:[SCHST.st==='off'?'伍輪這週休假中':SCHST.st==='unpub'?'這週的週表還沒公布，敬請期待！':'這週還沒排開台，敬請期待！']")
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

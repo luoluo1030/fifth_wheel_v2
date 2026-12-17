@@ -94,6 +94,11 @@ i = s.rindex('</body>'); s = s[:i] + '<script id="fw-mnav">\n' + mnav + '</scrip
 # 13. 存檔後顯示發布結果（fw-pub.js，讀匯出 Action 寫回的 cfg/ghlog）
 pub = open(os.path.join(here, 'fw-pub.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-pub">\n' + pub + '</script>\n' + s[i:]
+# 17. 追蹤數紀錄：剛好整千（≥1 萬）的數字多半是平台顯示的約數（例如 X 的「3.3萬」），標成「約」，不拿來算比上週
+rep("const mkFmt=n=>typeof n==='number'?n.toLocaleString('zh-TW'):'—';",
+    "const mkAp=v=>typeof v==='number'&&v>=10000&&v%1000===0;const mkFmt=n=>typeof n==='number'?(mkAp(n)?'約 ':'')+n.toLocaleString('zh-TW'):'—';")
+rep("const dlt=prev===null?null:cur-prev;", "const apx=prev!==null&&(mkAp(cur)||mkAp(prev));const dlt=prev===null||apx?null:cur-prev;")
+rep("const ch=dlt===null?'':", "const ch=apx?'<span class=\"mkd\" title=\"有一週是平台顯示的約數，相減不準\">約數，不計成長</span>':dlt===null?'':")
 # 16. 總覽最上面的「🩺 前台錯誤（最近 7 天）」（fw-errpanel.js，讀 fw-live Worker /api/err）
 ep = open(os.path.join(here, 'fw-errpanel.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-errpanel">\n' + ep + '</script>\n' + s[i:]

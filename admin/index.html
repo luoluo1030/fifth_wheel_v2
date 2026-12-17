@@ -2940,17 +2940,17 @@ function scInit(){
 let MKH=[];
 const MK_P=[['l','x','珞珞・X'],['l','ig','珞珞・Instagram'],['l','twitch','珞珞・Twitch'],['l','dcard','珞珞・Dcard'],['l','yt','珞珞・YouTube'],['n','twitch','諾琳・Twitch'],['n','yt','諾琳・YouTube'],['n','x','諾琳・X']];
 function mkInit(){db.collection('mkhist').onSnapshot(s=>{MKH=s.docs.map(d=>d.data()).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')).sort((a,b)=>a.date.localeCompare(b.date));renderMk()},()=>{})}
-const mkFmt=n=>typeof n==='number'?n.toLocaleString('zh-TW'):'—';
+const mkAp=v=>typeof v==='number'&&v>=10000&&v%1000===0;const mkFmt=n=>typeof n==='number'?(mkAp(n)?'約 ':'')+n.toLocaleString('zh-TW'):'—';
 function renderMk(){const box=$('mkG');if(!box)return;
   if(!MKH.length){box.innerHTML='<p class="note">還沒有資料。網站自動更新時，會把公開網站上最新的追蹤數記一筆。</p>';$('mkT').innerHTML='';return}
   const last=MKH[MKH.length-1];$('mkAsof').textContent=`最新一筆：${last.date}，共 ${MKH.length} 週`;
   box.innerHTML=MK_P.map(([m,k,lab])=>{const pts=MKH.map(h=>({d:h.date,v:(h[m]||{})[k]})).filter(p=>typeof p.v==='number');if(!pts.length)return'';
-    const cur=pts[pts.length-1].v,prev=pts.length>1?pts[pts.length-2].v:null,first=pts[0].v;const dlt=prev===null?null:cur-prev;
+    const cur=pts[pts.length-1].v,prev=pts.length>1?pts[pts.length-2].v:null,first=pts[0].v;const apx=prev!==null&&(mkAp(cur)||mkAp(prev));const dlt=prev===null||apx?null:cur-prev;
     const W=260,H=64,P=6;let svg='';
     if(pts.length>1){const lo=Math.min(...pts.map(p=>p.v)),hi=Math.max(...pts.map(p=>p.v)),sp=hi-lo||1;const xs=i=>P+i*(W-2*P)/(pts.length-1),ys=v=>H-P-(v-lo)/sp*(H-2*P);
       svg=`<svg viewBox="0 0 ${W} ${H}" class="mksv" role="img" aria-label="${esc(lab)} 從 ${esc(pts[0].d)} 的 ${mkFmt(first)} 到 ${esc(pts[pts.length-1].d)} 的 ${mkFmt(cur)}"><polyline fill="none" stroke="var(--pur)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((p,i)=>xs(i).toFixed(1)+','+ys(p.v).toFixed(1)).join(' ')}"/>`+pts.map((p,i)=>`<g class="mkpt"><circle cx="${xs(i).toFixed(1)}" cy="${ys(p.v).toFixed(1)}" r="${i===pts.length-1?4:2.5}" fill="var(--pur)" stroke="var(--card)" stroke-width="2"/><circle cx="${xs(i).toFixed(1)}" cy="${ys(p.v).toFixed(1)}" r="12" fill="transparent"><title>${esc(p.d)}：${mkFmt(p.v)}</title></circle></g>`).join('')+'</svg>'}
     else svg='<p class="note" style="margin:6px 0 0">累積兩週以上就會畫出趨勢線。</p>';
-    const ch=dlt===null?'':`<span class="mkd ${dlt>0?'up':dlt<0?'dn':''}">${dlt>0?'▲ +':dlt<0?'▼ ':'± '}${mkFmt(Math.abs(dlt))} <small>比上週</small></span>`;
+    const ch=apx?'<span class="mkd" title="有一週是平台顯示的約數，相減不準">約數，不計成長</span>':dlt===null?'':`<span class="mkd ${dlt>0?'up':dlt<0?'dn':''}">${dlt>0?'▲ +':dlt<0?'▼ ':'± '}${mkFmt(Math.abs(dlt))} <small>比上週</small></span>`;
     return `<div class="card mkc"><div class="note" style="margin:0">${esc(lab)}</div><div class="mkv">${mkFmt(cur)}</div>${ch}${svg}</div>`}).join('');
   $('mkT').innerHTML=`<table class="mktb"><thead><tr><th scope="col">日期</th>${MK_P.map(p=>`<th scope="col">${esc(p[2])}</th>`).join('')}</tr></thead><tbody>${MKH.slice().reverse().map(h=>`<tr><th scope="row">${esc(h.date)}</th>${MK_P.map(([m,k])=>`<td>${mkFmt((h[m]||{})[k])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
@@ -3782,6 +3782,7 @@ header.mopen .gh-out{margin:12px 0 4px}
 </script>
 <script id="fw-sch">
 /* fw-sch：週表範本＋撞期提醒（後台「週表」分頁）
+   - 📣 前台週表狀態：cfg/schst {st:''|'unpub'|'off'}，由資料 repo 匯出成前台的 SCHST
    - 💾 存成範本：把畫面上整週 7 天的時段與休假說明存到 cfg/schtpl（最多 10 個，同名覆蓋）
    - 📋 套用範本：把整週換成範本內容，只改畫面、標成未存檔，按各天的「存檔」才會生效
    - 撞期：同一天同一個人（開台者或參與者，伍輪全員＝所有人）兩個時段相隔不到 2 小時 → 兩個時段標黃，存檔要再按一次
@@ -3848,8 +3849,14 @@ header.mopen .gh-out{margin:12px 0 4px}
     const del=e.target.closest('[data-tdel]');if(del){const name=bar.querySelector('[data-tsel]').value;if(!name)return;
       if(del.dataset.c!=='1'){del.dataset.c='1';del.textContent='再按一次確定刪除';setTimeout(()=>{del.dataset.c='';del.textContent='刪除這個範本'},3000);return}
       try{await save(list().filter(t=>t.name!==name));T(`已刪除範本「${name}」`)}catch(x){T('刪除失敗：'+(x.message||''))}}});
-  try{db().collection('cfg').onSnapshot(()=>load())}catch(e){}
-  load();markAll();
+  /* ---------- 前台週表狀態（cfg/schst）：已公布／還沒公布／這週休假 ---------- */
+  const sb=document.createElement('div');sb.className='fw-schtb';
+  sb.innerHTML=`<span class="note" style="margin:0">📣 前台週表狀態</span><select data-schst aria-label="前台週表狀態"><option value="">已公布</option><option value="unpub">還沒公布</option><option value="off">這週休假</option></select><span class="note" style="margin:0">還沒公布：前台每天顯示「週表還沒公布」；這週休假：每天顯示休假</span>`;
+  bar.before(sb);const ss=sb.querySelector('[data-schst]');
+  const sload=async()=>{try{const x=await db().doc('cfg/schst').get();const d=x&&x.exists!==false&&x.data?x.data():null;ss.value=['unpub','off'].includes(d?.st)?d.st:''}catch(e){}};
+  ss.addEventListener('change',async()=>{try{await db().doc('cfg/schst').set({st:ss.value,by:FW.gh?.me?.id||'',at:Date.now()});T('週表狀態已存檔，前台約 1～2 分鐘後更新')}catch(x){T('存檔失敗：'+(x.message||'請檢查網路'));sload()}});
+  try{db().collection('cfg').onSnapshot(()=>{load();sload()})}catch(e){}
+  load();sload();markAll();
 })();
 </script>
 </body>
