@@ -37,7 +37,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git commit -m "自動健康檢查 [skip ci]"
-          git pull --rebase && git push
+          for i in 1 2 3 4; do git pull --rebase && git push && exit 0; sleep $((i*5)); done; exit 1
       # 有問題或快到紀念日／里程碑時：開或更新一則 Issue（GitHub 會寄信），並通知 Discord 內部頻道（有設 DISCORD_WEBHOOK_TEAM 才發）
       - name: 開 Issue 提醒
         if: steps.chk.outputs.problems != '0' || steps.chk.outputs.notice != '0'
@@ -77,7 +77,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git commit -m "Twitch 狀態同步 [skip ci]"
-          git pull --rebase && git push
+          for i in 1 2 3 4; do git pull --rebase && git push && exit 0; sleep $((i*5)); done; exit 1
 
   discord-test:
     if: github.event_name == 'workflow_dispatch' && inputs.discord_test

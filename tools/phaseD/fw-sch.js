@@ -1,4 +1,5 @@
 /* fw-sch：週表範本＋撞期提醒（後台「週表」分頁）
+   - 📣 前台週表狀態：cfg/schst {st:''|'unpub'|'off'}，由資料 repo 匯出成前台的 SCHST
    - 💾 存成範本：把畫面上整週 7 天的時段與休假說明存到 cfg/schtpl（最多 10 個，同名覆蓋）
    - 📋 套用範本：把整週換成範本內容，只改畫面、標成未存檔，按各天的「存檔」才會生效
    - 撞期：同一天同一個人（開台者或參與者，伍輪全員＝所有人）兩個時段相隔不到 2 小時 → 兩個時段標黃，存檔要再按一次
@@ -65,6 +66,12 @@
     const del=e.target.closest('[data-tdel]');if(del){const name=bar.querySelector('[data-tsel]').value;if(!name)return;
       if(del.dataset.c!=='1'){del.dataset.c='1';del.textContent='再按一次確定刪除';setTimeout(()=>{del.dataset.c='';del.textContent='刪除這個範本'},3000);return}
       try{await save(list().filter(t=>t.name!==name));T(`已刪除範本「${name}」`)}catch(x){T('刪除失敗：'+(x.message||''))}}});
-  try{db().collection('cfg').onSnapshot(()=>load())}catch(e){}
-  load();markAll();
+  /* ---------- 前台週表狀態（cfg/schst）：已公布／還沒公布／這週休假 ---------- */
+  const sb=document.createElement('div');sb.className='fw-schtb';
+  sb.innerHTML=`<span class="note" style="margin:0">📣 前台週表狀態</span><select data-schst aria-label="前台週表狀態"><option value="">已公布</option><option value="unpub">還沒公布</option><option value="off">這週休假</option></select><span class="note" style="margin:0">還沒公布：前台每天顯示「週表還沒公布」；這週休假：每天顯示休假</span>`;
+  bar.before(sb);const ss=sb.querySelector('[data-schst]');
+  const sload=async()=>{try{const x=await db().doc('cfg/schst').get();const d=x&&x.exists!==false&&x.data?x.data():null;ss.value=['unpub','off'].includes(d?.st)?d.st:''}catch(e){}};
+  ss.addEventListener('change',async()=>{try{await db().doc('cfg/schst').set({st:ss.value,by:FW.gh?.me?.id||'',at:Date.now()});T('週表狀態已存檔，前台約 1～2 分鐘後更新')}catch(x){T('存檔失敗：'+(x.message||'請檢查網路'));sload()}});
+  try{db().collection('cfg').onSnapshot(()=>{load();sload()})}catch(e){}
+  load();sload();markAll();
 })();

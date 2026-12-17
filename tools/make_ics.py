@@ -45,6 +45,9 @@ def fold(line):
 def main():
     s = HTML.read_text(encoding='utf-8')
     sch, mems = grab('SCH', s), grab('MEMS', s)
+    # 後台把週表設成「還沒公布」或「這週休假」時，行事曆不放舊時段
+    if re.search(r'^const SCHST=\{"st":"(unpub|off)"\}', s, re.M):
+        sch = []
     short = {m['k']: (m.get('name') or '').split('・')[0] or m['k'] for m in mems}
     short['w'] = '伍輪全員'
     now = dt.datetime.now(TZ)
