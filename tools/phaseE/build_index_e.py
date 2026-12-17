@@ -225,4 +225,17 @@ rep('${a&&b?`<img class="h2" src="${b}" alt="" loading="lazy">`', '${a&&b?`<img 
 rep('<button type="button" data-pw="${j}"><img src="${x.src}"', '<button type="button" data-pw="${j}"><img ${fwImgA(x.src,\'(max-width:760px) 46vw, 260px\')}')
 rep('<button type="button" data-dj="${j}" data-dk="${k}"><img src="${u}"', '<button type="button" data-dj="${j}" data-dk="${k}"><img ${fwImgA(u,\'160px\')}')
 rep("const lbShow=()=>{const x=LB[LI];if(!x)return;$l('plbi').src=x.src;", "const lbShow=()=>{const x=LB[LI];if(!x)return;const im=$l('plbi');im.onerror=()=>{im.onerror=null;im.src=x.src};im.src=fwImg(x.src,'f');")
+# 2026-12-17：🎲 糞作輪盤＋🕸 積灰遊戲榜（#games-roll，fw-roll.js 載入後建立頁面）與 OBS 輪盤（?obs=roll，/obs/roll/）
+rep("const GCN={b:", "window.FWG={G,G2,GC,cover};const GCN={b:")
+rep("const PG=[...document.querySelectorAll('.page')].map(x=>x.id);", "const PG=[...document.querySelectorAll('.page')].map(x=>x.id);FWG.PG=PG;")
+rep('</body>', '<script id="fw-rolljs">\n' + open(os.path.join(here, 'fw-roll.js'), encoding='utf-8').read() + '</script>\n</body>')
+rep("dex:['museum','games','games-done','kuso',", "dex:['museum','games','games-done','games-roll','kuso',")
+# 2026-12-17：首頁「下一場」卡片加開台倒數（每 30 秒更新；時間未定、已經在開台就不顯示）
+rep("B.textContent=(whoName(n.r.who)+'：')+n.r.g+'（依週表推算）'};",
+    "B.textContent=(whoName(n.r.who)+'：')+n.r.g+'（依週表推算）';"
+    "let c=B.parentElement.querySelector('.nxcd');if(tb||live){c&&c.remove();return}"
+    "if(!c){c=document.createElement('small');c.className='nxcd';B.after(c)}c.dataset.at=Date.now()+((n.k*1440+tmin(n.r.t))-mins)*60000;nxcd()};"
+    "const nxcd=()=>document.querySelectorAll('.nxcd').forEach(c=>{const m=Math.ceil((+c.dataset.at-Date.now())/60000);"
+    "c.textContent=(m<=0?'⏱ 開台時間到了！':'⏱ 還有 '+(m>=1440?Math.floor(m/1440)+' 天 ':'')+(m>=60?Math.floor(m%1440/60)+' 小時 ':'')+(m<1440?m%60+' 分':'')).trim()});setInterval(nxcd,30000);")
+rep('</head>', '<style id="fw-nxcd">.nxcd{display:block;margin-top:4px;font-weight:800;font-size:.9em;color:var(--accent-l,#7a5cff)}</style>\n</head>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
