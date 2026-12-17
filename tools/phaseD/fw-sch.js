@@ -1,9 +1,10 @@
 /* fw-sch：週表範本＋撞期提醒（後台「週表」分頁）
    - 📣 前台週表狀態：cfg/schst {st:''|'unpub'|'off'}，由資料 repo 匯出成前台的 SCHST
    - 💾 存成範本：把畫面上整週 7 天的時段與休假說明存到 cfg/schtpl（最多 10 個，同名覆蓋）
-   - 📋 套用範本：把整週換成範本內容，只改畫面、標成未存檔，按各天的「存檔」才會生效
+   - 📋 套用範本：把整週換成範本內容，只改畫面、標成未存檔，按各天的「存檔」或「💾 整週存檔」才會生效
+   - 💾 整週存檔：把有改過的每一天依序存檔（撞期、同時間只問一次）
    - 撞期：同一天同一個人（開台者或參與者，伍輪全員＝所有人）兩個時段相隔不到 2 小時 → 兩個時段標黃，存檔要再按一次
-   需要主程式提供 FW.sch={slotHTML,markDirty,mem}（build_admin_gh.py 注入）。 */
+   需要主程式提供 FW.sch={slotHTML,markDirty,mem,save,dirty,render}（build_admin_gh.py 注入）。 */
 (()=>{
   const FW=window.FW,$=id=>document.getElementById(id),wk=$('wk');if(!FW||!wk||!FW.sch)return;
   const T=m=>(window.toast||alert)(m),db=()=>FW.gh?.db||FW.gdb?.();
@@ -44,7 +45,7 @@
 
   /* ---------- 範本 ---------- */
   const bar=document.createElement('div');bar.className='fw-schtb';
-  bar.innerHTML=`<button class="btn" type="button" data-tsave>💾 把這週存成範本</button><select data-tsel aria-label="選擇範本"><option value="">（還沒有範本）</option></select><button class="btn" type="button" data-tapply>📋 套用範本</button><button class="btn d" type="button" data-tdel hidden>刪除這個範本</button><span class="note" style="margin:0">套用後要按各天的「存檔」才會生效</span>`;
+  bar.innerHTML=`<button class="btn" type="button" data-tsave>💾 把這週存成範本</button><select data-tsel aria-label="選擇範本"><option value="">（還沒有範本）</option></select><button class="btn" type="button" data-tapply>📋 套用範本</button><button class="btn d" type="button" data-tdel hidden>刪除這個範本</button><button class="btn p" type="button" data-wsave disabled>💾 整週存檔</button><span class="note" style="margin:0">套用範本或改了好幾天之後，按「整週存檔」一次存好</span>`;
   wk.before(bar);
   let TPL=[];const list=()=>TPL;
   const load=async()=>{try{const x=await db().doc('cfg/schtpl').get();const d=x&&x.exists!==false&&x.data?x.data():null;TPL=Array.isArray(d?.list)?d.list:[]}catch(e){}drawSel()};
@@ -58,14 +59,29 @@
       const L=list().filter(t=>t.name!==name);if(L.length>=10){T('範本最多 10 個，先刪掉一個');return}
       try{await save([...L,{name,days,at:Date.now()}]);bar.querySelector('[data-tsel]').value=name;T(`已存成範本「${name}」`)}catch(x){T('範本存檔失敗：'+(x.message||'請檢查網路'))}return}
     if(e.target.closest('[data-tapply]')){const name=bar.querySelector('[data-tsel]').value;const tp=list().find(t=>t.name===name);if(!tp)return;
-      if(!confirm(`把整週換成範本「${name}」？只會改畫面，要按各天的「存檔」才會生效。`))return;
+      if(!confirm(`把整週換成範本「${name}」？只會改畫面，要按「整週存檔」才會生效。`))return;
       wk.querySelectorAll('form[data-id]').forEach(f=>{const d=tp.days?.[f.dataset.id]||{slots:[],rest:''};
         f.querySelector('.slots').innerHTML=(d.slots||[]).map(FW.sch.slotHTML).join('');
         const r=f.querySelector('[data-f=rest]');if(r)r.value=d.rest||'';FW.sch.markDirty(f);mark(f)});
-      T(`已套用「${name}」，檢查後按各天的存檔`);return}
+      wsync();T(`已套用「${name}」，檢查後按「整週存檔」`);return}
+    const ws=e.target.closest('[data-wsave]');if(ws){wsave(ws);return}
     const del=e.target.closest('[data-tdel]');if(del){const name=bar.querySelector('[data-tsel]').value;if(!name)return;
       if(del.dataset.c!=='1'){del.dataset.c='1';del.textContent='再按一次確定刪除';setTimeout(()=>{del.dataset.c='';del.textContent='刪除這個範本'},3000);return}
       try{await save(list().filter(t=>t.name!==name));T(`已刪除範本「${name}」`)}catch(x){T('刪除失敗：'+(x.message||''))}}});
+  /* ---------- 整週存檔 ---------- */
+  const dforms=()=>[...wk.querySelectorAll('form[data-id]')].filter(f=>FW.sch.dirty?.().has(f.dataset.id));
+  const wsync=()=>{const b=bar.querySelector('[data-wsave]');if(!b||b.dataset.busy)return;const n=dforms().length;b.disabled=!n||!FW.sch.save;b.textContent=n?`💾 整週存檔（${n} 天）`:'💾 整週存檔'};
+  wk.addEventListener('input',()=>setTimeout(wsync));wk.addEventListener('click',()=>setTimeout(wsync));
+  new MutationObserver(()=>setTimeout(wsync)).observe(wk,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
+  async function wsave(b){const L=dforms();if(!L.length||!FW.sch.save)return;
+    const cl=L.filter(f=>mark(f).length),tm2=L.filter(f=>{const t=[...f.querySelectorAll('[data-f=t]')].map(x=>x.value).filter(Boolean);return new Set(t).size<t.length});
+    const warn=[cl.length?`${cl.length} 天可能撞期（黃色時段）`:'',tm2.length?`${tm2.length} 天有兩個時段時間一樣`:''].filter(Boolean).join('、');
+    if(warn&&!confirm(`${warn}，確定還是要存？`))return;
+    b.dataset.busy='1';b.disabled=true;let ok=0,bad=[];
+    for(const f of L){b.textContent=`⏳ 存檔中 ${ok+bad.length+1}/${L.length}…`;let r=false;try{r=await FW.sch.save(f,true)}catch(x){console.warn(x)}
+      if(r)ok++;else bad.push('週'+DN[+f.dataset.d])}
+    delete b.dataset.busy;try{await FW.sch.render()}catch(x){}wsync();
+    T(bad.length?`存好 ${ok} 天，${bad.join('、')} 沒存成功，請再按一次`:`整週存檔完成（${ok} 天）`)}
   /* ---------- 前台週表狀態（cfg/schst）：已公布／還沒公布／這週休假 ---------- */
   const sb=document.createElement('div');sb.className='fw-schtb';
   sb.innerHTML=`<span class="note" style="margin:0">📣 前台週表狀態</span><select data-schst aria-label="前台週表狀態"><option value="">已公布</option><option value="unpub">還沒公布</option><option value="off">這週休假</option></select><span class="note" style="margin:0">還沒公布：前台每天顯示「週表還沒公布」；這週休假：每天顯示休假</span>`;
@@ -73,5 +89,5 @@
   const sload=async()=>{try{const x=await db().doc('cfg/schst').get();const d=x&&x.exists!==false&&x.data?x.data():null;ss.value=['unpub','off'].includes(d?.st)?d.st:''}catch(e){}};
   ss.addEventListener('change',async()=>{try{await db().doc('cfg/schst').set({st:ss.value,by:FW.gh?.me?.id||'',at:Date.now()});T('週表狀態已存檔，前台約 1～2 分鐘後更新')}catch(x){T('存檔失敗：'+(x.message||'請檢查網路'));sload()}});
   try{db().collection('cfg').onSnapshot(()=>{load();sload()})}catch(e){}
-  load();sload();markAll();
+  load();sload();markAll();wsync();
 })();

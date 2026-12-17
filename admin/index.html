@@ -1839,6 +1839,7 @@ function twSumRevx(ms){const o={};ms.forEach(m=>Object.entries(m.revx||{}).forEa
 function twPeriod(p){const now=twNowYM(),y=+now.slice(0,4);
   if(p==='l12')return{from:twAddM(now,-11),to:now,lab:'近 12 個月'};if(p==='ty')return{from:`${y}-01`,to:now,lab:`${y} 年`};if(p==='ly')return{from:`${y-1}-01`,to:`${y-1}-12`,lab:`${y-1} 年`};
   const all=['l','n'].flatMap(k=>Object.keys(twMonths(k)).filter(ym=>(twMonths(k)[ym].mins||0)>0)).sort();return{from:all[0]||now,to:now,lab:'全部期間'}}
+function twCmp(k,from,to){const cur=twSum(k,from,to);const pm=cur.ms.filter(m=>m.partial).map(m=>m.ym).sort()[0];const end=pm?twAddM(pm,-1):to;return{cp:pm?twSum(k,from,end):cur,pv:twSum(k,twAddM(from,-12),twAddM(end,-12)),cut:!!pm}}
 function twSum(k,from,to){const M=twMonths(k);const ms=Object.entries(M).filter(([ym])=>ym>=from&&ym<=to).map(([ym,v])=>({ym,...v}));const mins=St.sum(ms.map(m=>m.mins||0));
   return{ms,mins,avg:mins?St.sum(ms.map(m=>(m.avg||0)*(m.mins||0)))/mins:0,fol:St.sum(ms.map(m=>m.fol||0)),subs:St.sum(ms.map(m=>m.subs||0)),rev:Math.round(St.sum(ms.map(m=>m.rev||0))*100)/100,act:ms.filter(m=>(m.mins||0)>0).length,n:ms.length,partial:ms.some(m=>m.partial)}}
 
@@ -1958,11 +1959,11 @@ function renderTw(){const body=$('twBody');if(!body||!$('p-tw'))return;
 
 /* 總覽 */
 function twVOv(){const P=twPeriod(twPer),W=twWhos();const prev={from:twAddM(P.from,-12),to:twAddM(P.to,-12)};
-  const S=W.map(k=>({k,...twSum(k,P.from,P.to),pv:twSum(k,prev.from,prev.to)}));const all=twPer==='all';
-  const line=(f,fmt)=>S.map(x=>`${TWM[x.k].e} ${fmt(x[f])}${all?'':' '+twDelta(x[f],x.pv[f])}`).join('<br>');
+  const S=W.map(k=>({k,...twSum(k,P.from,P.to),...twCmp(k,P.from,P.to)}));const all=twPer==='all';
+  const line=(f,fmt)=>S.map(x=>`${TWM[x.k].e} ${fmt(x[f])}${all?'':' '+twDelta(x.cp[f],x.pv[f])}`).join('<br>');
   const tot=f=>St.sum(S.map(x=>x[f]||0));
-  let h=`<p class="note">${esc(P.lab)}（${P.from} ～ ${P.to}）${S.some(x=>x.partial)?'，含未滿的本月':''}。${all?'':'▲▼ 和去年同一段時間比較。'}</p><div class="mkg">`;
-  if(W.length===1){const x=S[0];h+=twKp('開台時數',twH(x.mins),`${x.act}/${x.n} 個月有開台${all?'':'\u3000'+twDelta(x.mins,x.pv.mins)}`)+twKp('平均同時觀眾',twN(x.avg,1),`依時長加權${all?'':'\u3000'+twDelta(x.avg,x.pv.avg)}`)+twKp('新追隨',twN(x.fol),all?'':twDelta(x.fol,x.pv.fol))+twKp('訂閱',twN(x.subs),all?'':twDelta(x.subs,x.pv.subs))+twKp('收益',twUSD(x.rev),all?'':twDelta(x.rev,x.pv.rev))}
+  let h=`<p class="note">${esc(P.lab)}（${P.from} ～ ${P.to}）${S.some(x=>x.partial)?'，含未滿的本月':''}。${all?'':`▲▼ 和去年同一段時間比較${S.some(x=>x.cut)?'（只比完整月份，未滿的本月不算）':''}。`}</p><div class="mkg">`;
+  if(W.length===1){const x=S[0];h+=twKp('開台時數',twH(x.mins),`${x.act}/${x.n} 個月有開台${all?'':'\u3000'+twDelta(x.cp.mins,x.pv.mins)}`)+twKp('平均同時觀眾',twN(x.avg,1),`依時長加權${all?'':'\u3000'+twDelta(x.cp.avg,x.pv.avg)}`)+twKp('新追隨',twN(x.fol),all?'':twDelta(x.cp.fol,x.pv.fol))+twKp('訂閱',twN(x.subs),all?'':twDelta(x.cp.subs,x.pv.subs))+twKp('收益',twUSD(x.rev),all?'':twDelta(x.cp.rev,x.pv.rev))}
   else h+=twKp('開台時數',twH(tot('mins')),line('mins',twH))+twKp('平均同時觀眾','<span style="font-size:20px">各自計算</span>',line('avg',v=>twN(v,1)))+twKp('新追隨',twN(tot('fol')),line('fol',twN))+twKp('訂閱',twN(tot('subs')),line('subs',twN))+twKp('收益',twUSD(tot('rev')),line('rev',twUSD));
   h+='</div>';
   // 月份小圖
@@ -2046,7 +2047,7 @@ function twVAn(){const P=twPeriod(twPer),W=twWhos();let h=`<p class="note">分�
   h+=`<div class="card" style="margin-top:14px"><div class="twct">📈 成長率</div><ul style="margin:0;padding-left:20px">`;
   W.forEach(k=>{const Y=twYears(k);const full=Object.keys(Y).filter(y=>!Y[y].partial&&Y[y].mins>0).sort();if(full.length>=2){const a=full[0],b=full[full.length-1],n=b-a;const cg=(f)=>Y[a][f]>0&&Y[b][f]>0?Math.pow(Y[b][f]/Y[a][f],1/n)-1:NaN;
       h+=`<li><b>${TWM[k].n}</b> ${a}→${b}（${n} 年）每年平均變化：開台時數 ${twPct(cg('mins'))}、平均觀眾 ${twPct(cg('avg'))}、收益 ${twPct(cg('rev'))}</li>`}
-    const ty=String(new Date().getFullYear()),now=twNowYM();const cur=twSum(k,`${ty}-01`,now),pv=twSum(k,`${ty-1}-01`,twAddM(now,-12));if(pv.mins||pv.rev)h+=`<li><b>${TWM[k].n}</b> 今年到目前 vs 去年同期：開台時數 ${twPct(cur.mins/pv.mins-1)}、平均觀眾 ${twPct(cur.avg/pv.avg-1)}、新追隨 ${twPct(cur.fol/pv.fol-1)}、收益 ${twPct(cur.rev/pv.rev-1)}</li>`});
+    const ty=String(new Date().getFullYear()),now=twNowYM();const{cp:cur,pv,cut}=twCmp(k,`${ty}-01`,now);if(pv.mins||pv.rev)h+=`<li><b>${TWM[k].n}</b> 今年到目前${cut?'（只算完整月份）':''} vs 去年同期：開台時數 ${twPct(cur.mins/pv.mins-1)}、平均觀眾 ${twPct(cur.avg/pv.avg-1)}、新追隨 ${twPct(cur.fol/pv.fol-1)}、收益 ${twPct(cur.rev/pv.rev-1)}</li>`});
   h+='</ul></div>';
   /* 進階：相關與迴歸 */
   h+=`<h3 class="twh">進階分析</h3>`;
@@ -3068,7 +3069,7 @@ function renderSum(){const box=$('sumBox');if(!box)return;const t=scTP();t.setHo
   const newSongs=Object.values(SGS).filter(s=>s.at>=since&&!(s.perf||[]).some(p=>p.d<fromS)).length;
   const rv=Object.values(RVS).filter(r=>r.at>=since).length,gp=Object.values(GPS).filter(r=>r.at>=since).length;
   const mails=MAILS.filter(m=>m.date>=fromS).reduce((a,m)=>a+((m.items||[]).length),0),urgent=MAILS.filter(m=>m.date>=fromS).reduce((a,m)=>a+((m.items||[]).filter(x=>x.urgent).length),0);
-  let mk='';if(MKH.length>1){const a=MKH[MKH.length-1],b=MKH[MKH.length-2];let up=0;MK_P.forEach(([m,k])=>{const x=(a[m]||{})[k],y=(b[m]||{})[k];if(typeof x==='number'&&typeof y==='number')up+=x-y});mk=`<li>📈 追蹤數合計 ${up>=0?'+':''}${mkFmt(up)}（${esc(b.date)} → ${esc(a.date)}）</li>`}
+  let mk='';if(MKH.length>1){const a=MKH[MKH.length-1],b=MKH[MKH.length-2];let up=0,ap=0;MK_P.forEach(([m,k])=>{const x=(a[m]||{})[k],y=(b[m]||{})[k];if(typeof x==='number'&&typeof y==='number'){if(mkAp(x)||mkAp(y))ap++;else up+=x-y}});mk=`<li>📈 追蹤數合計 ${up>=0?'+':''}${up.toLocaleString('zh-TW')}（${esc(b.date)} → ${esc(a.date)}）${ap?`<small class="note">（${ap} 個平台是約數，沒算進去）</small>`:''}</li>`}
   const byWho={};LOGS.filter(l=>l.at>=since).forEach(l=>byWho[l.by]=(byWho[l.by]||0)+1);
   const stale=mkStale();
   const next=[...DAYS,...petBdays()].map(x=>({...x,n:dayNext(x.md)})).filter(x=>x.n<=14).sort((a,b)=>a.n-b.n);
@@ -3362,21 +3363,22 @@ async function renderSch(){
 }
 const markDirty=f=>{dirty.add(f.dataset.id);f.classList.add('dirty');f.querySelector('[data-save]').disabled=false;
   const n=f.querySelectorAll('.slot').length;f.classList.toggle('rest',!n);f.querySelector('.dn small').textContent=n?n+' 個時段':'休假'};
-FW.sch={slotHTML,markDirty,mem:()=>MEM};
+FW.sch={slotHTML,markDirty,mem:()=>MEM,save:schSave,dirty:()=>dirty,render:()=>renderSch()};
 $('wk').addEventListener('input',e=>{const f=e.target.closest('form');if(f)markDirty(f)});
 $('wk').addEventListener('click',e=>{const f=e.target.closest('form');if(!f)return;
   if(e.target.closest('[data-add]')){const sl=f.querySelectorAll('.slot');const t=document.createElement('template');
     t.innerHTML=slotHTML({t:sl.length?'':'20:00'},sl.length);f.querySelector('.slots').append(t.content);markDirty(f);f.querySelector('.slot:last-child select').focus()}
   else if(e.target.closest('[data-rm]')){e.target.closest('.slot').remove();markDirty(f)}});
-$('wk').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const b=f.querySelector('[data-save]');
+async function schSave(f,q){const b=f.querySelector('[data-save]');
   const tm=t=>{const[h,m]=(t||'99:99').split(':');return +h*60+ +m};
   const slots=[...f.querySelectorAll('.slot')].map(r=>({who:r.querySelector('[data-f=who]').value,t:r.querySelector('[data-f=t]').value||'20:00',
     g:r.querySelector('[data-f=g]').value.trim(),s:r.querySelector('[data-f=s]').value.trim(),
     p:[...r.querySelectorAll('[data-f=p]:checked')].map(x=>x.value),guests:r.querySelector('[data-f=guests]').value.trim()})).sort((a,b)=>tm(a.t)-tm(b.t));
-  const dup=slots.find((x,i)=>i&&x.t===slots[i-1].t);if(dup&&!confirmDup(f)){return}
+  const dup=slots.find((x,i)=>i&&x.t===slots[i-1].t);if(dup&&!q&&!confirmDup(f)){return false}
   b.disabled=true;
   const ok=await save(db.doc('sched/'+f.dataset.id),{d:+f.dataset.d,slots,rest:f.querySelector('[data-f=rest]').value.trim()},`週${DN[f.dataset.d]} 已存檔`);
-  if(ok){dirty.delete(f.dataset.id);renderSch()}else b.disabled=false});
+  if(ok){dirty.delete(f.dataset.id);if(!q)renderSch()}else b.disabled=false;return ok}
+$('wk').addEventListener('submit',e=>{e.preventDefault();schSave(e.target)});
 function confirmDup(f){if(f.dataset.dupok==='1'){f.dataset.dupok='';return true}f.dataset.dupok='1';toast('有兩個時段時間一樣，確定的話再按一次存檔');return false}
 
 /* ---------- 專案 ---------- */
@@ -3784,9 +3786,10 @@ header.mopen .gh-out{margin:12px 0 4px}
 /* fw-sch：週表範本＋撞期提醒（後台「週表」分頁）
    - 📣 前台週表狀態：cfg/schst {st:''|'unpub'|'off'}，由資料 repo 匯出成前台的 SCHST
    - 💾 存成範本：把畫面上整週 7 天的時段與休假說明存到 cfg/schtpl（最多 10 個，同名覆蓋）
-   - 📋 套用範本：把整週換成範本內容，只改畫面、標成未存檔，按各天的「存檔」才會生效
+   - 📋 套用範本：把整週換成範本內容，只改畫面、標成未存檔，按各天的「存檔」或「💾 整週存檔」才會生效
+   - 💾 整週存檔：把有改過的每一天依序存檔（撞期、同時間只問一次）
    - 撞期：同一天同一個人（開台者或參與者，伍輪全員＝所有人）兩個時段相隔不到 2 小時 → 兩個時段標黃，存檔要再按一次
-   需要主程式提供 FW.sch={slotHTML,markDirty,mem}（build_admin_gh.py 注入）。 */
+   需要主程式提供 FW.sch={slotHTML,markDirty,mem,save,dirty,render}（build_admin_gh.py 注入）。 */
 (()=>{
   const FW=window.FW,$=id=>document.getElementById(id),wk=$('wk');if(!FW||!wk||!FW.sch)return;
   const T=m=>(window.toast||alert)(m),db=()=>FW.gh?.db||FW.gdb?.();
@@ -3827,7 +3830,7 @@ header.mopen .gh-out{margin:12px 0 4px}
 
   /* ---------- 範本 ---------- */
   const bar=document.createElement('div');bar.className='fw-schtb';
-  bar.innerHTML=`<button class="btn" type="button" data-tsave>💾 把這週存成範本</button><select data-tsel aria-label="選擇範本"><option value="">（還沒有範本）</option></select><button class="btn" type="button" data-tapply>📋 套用範本</button><button class="btn d" type="button" data-tdel hidden>刪除這個範本</button><span class="note" style="margin:0">套用後要按各天的「存檔」才會生效</span>`;
+  bar.innerHTML=`<button class="btn" type="button" data-tsave>💾 把這週存成範本</button><select data-tsel aria-label="選擇範本"><option value="">（還沒有範本）</option></select><button class="btn" type="button" data-tapply>📋 套用範本</button><button class="btn d" type="button" data-tdel hidden>刪除這個範本</button><button class="btn p" type="button" data-wsave disabled>💾 整週存檔</button><span class="note" style="margin:0">套用範本或改了好幾天之後，按「整週存檔」一次存好</span>`;
   wk.before(bar);
   let TPL=[];const list=()=>TPL;
   const load=async()=>{try{const x=await db().doc('cfg/schtpl').get();const d=x&&x.exists!==false&&x.data?x.data():null;TPL=Array.isArray(d?.list)?d.list:[]}catch(e){}drawSel()};
@@ -3841,14 +3844,29 @@ header.mopen .gh-out{margin:12px 0 4px}
       const L=list().filter(t=>t.name!==name);if(L.length>=10){T('範本最多 10 個，先刪掉一個');return}
       try{await save([...L,{name,days,at:Date.now()}]);bar.querySelector('[data-tsel]').value=name;T(`已存成範本「${name}」`)}catch(x){T('範本存檔失敗：'+(x.message||'請檢查網路'))}return}
     if(e.target.closest('[data-tapply]')){const name=bar.querySelector('[data-tsel]').value;const tp=list().find(t=>t.name===name);if(!tp)return;
-      if(!confirm(`把整週換成範本「${name}」？只會改畫面，要按各天的「存檔」才會生效。`))return;
+      if(!confirm(`把整週換成範本「${name}」？只會改畫面，要按「整週存檔」才會生效。`))return;
       wk.querySelectorAll('form[data-id]').forEach(f=>{const d=tp.days?.[f.dataset.id]||{slots:[],rest:''};
         f.querySelector('.slots').innerHTML=(d.slots||[]).map(FW.sch.slotHTML).join('');
         const r=f.querySelector('[data-f=rest]');if(r)r.value=d.rest||'';FW.sch.markDirty(f);mark(f)});
-      T(`已套用「${name}」，檢查後按各天的存檔`);return}
+      wsync();T(`已套用「${name}」，檢查後按「整週存檔」`);return}
+    const ws=e.target.closest('[data-wsave]');if(ws){wsave(ws);return}
     const del=e.target.closest('[data-tdel]');if(del){const name=bar.querySelector('[data-tsel]').value;if(!name)return;
       if(del.dataset.c!=='1'){del.dataset.c='1';del.textContent='再按一次確定刪除';setTimeout(()=>{del.dataset.c='';del.textContent='刪除這個範本'},3000);return}
       try{await save(list().filter(t=>t.name!==name));T(`已刪除範本「${name}」`)}catch(x){T('刪除失敗：'+(x.message||''))}}});
+  /* ---------- 整週存檔 ---------- */
+  const dforms=()=>[...wk.querySelectorAll('form[data-id]')].filter(f=>FW.sch.dirty?.().has(f.dataset.id));
+  const wsync=()=>{const b=bar.querySelector('[data-wsave]');if(!b||b.dataset.busy)return;const n=dforms().length;b.disabled=!n||!FW.sch.save;b.textContent=n?`💾 整週存檔（${n} 天）`:'💾 整週存檔'};
+  wk.addEventListener('input',()=>setTimeout(wsync));wk.addEventListener('click',()=>setTimeout(wsync));
+  new MutationObserver(()=>setTimeout(wsync)).observe(wk,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
+  async function wsave(b){const L=dforms();if(!L.length||!FW.sch.save)return;
+    const cl=L.filter(f=>mark(f).length),tm2=L.filter(f=>{const t=[...f.querySelectorAll('[data-f=t]')].map(x=>x.value).filter(Boolean);return new Set(t).size<t.length});
+    const warn=[cl.length?`${cl.length} 天可能撞期（黃色時段）`:'',tm2.length?`${tm2.length} 天有兩個時段時間一樣`:''].filter(Boolean).join('、');
+    if(warn&&!confirm(`${warn}，確定還是要存？`))return;
+    b.dataset.busy='1';b.disabled=true;let ok=0,bad=[];
+    for(const f of L){b.textContent=`⏳ 存檔中 ${ok+bad.length+1}/${L.length}…`;let r=false;try{r=await FW.sch.save(f,true)}catch(x){console.warn(x)}
+      if(r)ok++;else bad.push('週'+DN[+f.dataset.d])}
+    delete b.dataset.busy;try{await FW.sch.render()}catch(x){}wsync();
+    T(bad.length?`存好 ${ok} 天，${bad.join('、')} 沒存成功，請再按一次`:`整週存檔完成（${ok} 天）`)}
   /* ---------- 前台週表狀態（cfg/schst）：已公布／還沒公布／這週休假 ---------- */
   const sb=document.createElement('div');sb.className='fw-schtb';
   sb.innerHTML=`<span class="note" style="margin:0">📣 前台週表狀態</span><select data-schst aria-label="前台週表狀態"><option value="">已公布</option><option value="unpub">還沒公布</option><option value="off">這週休假</option></select><span class="note" style="margin:0">還沒公布：前台每天顯示「週表還沒公布」；這週休假：每天顯示休假</span>`;
@@ -3856,7 +3874,7 @@ header.mopen .gh-out{margin:12px 0 4px}
   const sload=async()=>{try{const x=await db().doc('cfg/schst').get();const d=x&&x.exists!==false&&x.data?x.data():null;ss.value=['unpub','off'].includes(d?.st)?d.st:''}catch(e){}};
   ss.addEventListener('change',async()=>{try{await db().doc('cfg/schst').set({st:ss.value,by:FW.gh?.me?.id||'',at:Date.now()});T('週表狀態已存檔，前台約 1～2 分鐘後更新')}catch(x){T('存檔失敗：'+(x.message||'請檢查網路'));sload()}});
   try{db().collection('cfg').onSnapshot(()=>{load();sload()})}catch(e){}
-  load();sload();markAll();
+  load();sload();markAll();wsync();
 })();
 </script>
 </body>
