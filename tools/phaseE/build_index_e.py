@@ -153,4 +153,7 @@ rep('</body>', '<script id="fw-foldjs">\n' + open(os.path.join(here, 'fw-fold.js
 rep('.disc .lbl.full .lbi{background-size:cover}', '.disc .lbl.full .lbi{background-size:106%}')
 # 歌回卡片的 .disc 規則（border:2px）也套到黑膠展示台的唱片上，形成一圈深色外框；黑膠這邊拿掉
 rep('.disc.out{animation:vout', '.vstage .disc{border:0}\n.disc.out{animation:vout')
+# 2026-12-17：英文版 logo 只留 FIFTH WHEEL（「伍輪」原本會被翻成 Fifth Wheel，變成重複又太長）
+rep('FIFTH WHEEL <span style="font-family:\'Noto Sans TC\',sans-serif;font-weight:900">伍輪</span>', 'FIFTH WHEEL <span class="fw-logozh" data-noi18n style="font-family:\'Noto Sans TC\',sans-serif;font-weight:900">伍輪</span>', s.count('FIFTH WHEEL <span style="font-family:\'Noto Sans TC\',sans-serif;font-weight:900">伍輪</span>'))
+rep('<style id="fw-nav1">', '<style id="fw-nav1">\nhtml[lang=en] .fw-logozh{display:none}')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
