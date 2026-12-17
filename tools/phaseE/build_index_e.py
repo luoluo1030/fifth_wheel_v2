@@ -159,4 +159,22 @@ rep('.disc.out{animation:vout', '.vstage .disc{border:0}\n.disc.out{animation:vo
 # 2026-12-17：英文版 logo 只留 FIFTH WHEEL（「伍輪」原本會被翻成 Fifth Wheel，變成重複又太長）
 rep('FIFTH WHEEL <span style="font-family:\'Noto Sans TC\',sans-serif;font-weight:900">伍輪</span>', 'FIFTH WHEEL <span class="fw-logozh" data-noi18n style="font-family:\'Noto Sans TC\',sans-serif;font-weight:900">伍輪</span>', s.count('FIFTH WHEEL <span style="font-family:\'Noto Sans TC\',sans-serif;font-weight:900">伍輪</span>'))
 rep('<style id="fw-nav1">', '<style id="fw-nav1">\nhtml[lang=en] .fw-logozh{display:none}')
+# 2026-12-17：手機載入加速
+# 1) 首頁主視覺給 720w／1080w 版本（assets/home/*-720w.webp、*-1080w.webp），手機不用再下載 1322px 原圖
+for n, extra, tail in (('luoluo', ' fetchpriority="high"', ' fetchpriority="high"'), ('noreen', '', ' decoding="async"')):
+    rep(f'<img class="hero-art" src="assets/home/{n}-banner.webp?v=2" alt="" width="1322" height="1190"{extra}>',
+        f'<img class="hero-art" src="assets/home/{n}-banner.webp?v=2" srcset="assets/home/{n}-banner-720w.webp?v=2 720w, assets/home/{n}-banner-1080w.webp?v=2 1080w, assets/home/{n}-banner.webp?v=2 1322w" sizes="(max-width:760px) 92vw, 606px" alt="" width="1322" height="1190"{tail}>')
+# 2) Google 字型改成不擋畫面（display=swap 本來就會先用系統字，這裡讓第一個畫面不用等字型 CSS 下載）
+F = 'https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap'
+rep(f'<link href="{F}" rel="stylesheet">', f'<link rel="preload" as="style" href="{F}" onload="this.onload=null;this.rel=\'stylesheet\'"><noscript><link href="{F}" rel="stylesheet"></noscript>')
+# 3) 前台錯誤回報（fw-err.js）放最前面，載入時的錯誤也抓得到
+rep('</head>', '<script id="fw-errjs">\n' + open(os.path.join(here, 'fw-err.js'), encoding='utf-8').read() + '</script>\n</head>')
+# 4) 無障礙：首頁輪播第二張的大標改 h2（一頁只留一個 h1）；對比不足的幾處字色
+rep('<h1>大狼主播<br>今晚為你嚎一首</h1>', '<h2 class="hh1">大狼主播<br>今晚為你嚎一首</h2>')
+rep('<style id="fw-nav1">', """<style id="fw-nav1">
+.hero .hh1{font-size:clamp(40px,6vw,72px);color:var(--banI)}
+.tot span{opacity:1!important}
+.lpn{color:#fff6e9!important}
+.ptb .ttl{background:color-mix(in srgb,var(--c,#ffd23f) 45%,#fff)!important}
+.fw-bdg span:not(.on){opacity:1!important;color:#5e5246}.fw-bdg span:not(.on) i{opacity:.5}""")
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

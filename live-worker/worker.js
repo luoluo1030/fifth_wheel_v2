@@ -335,6 +335,44 @@ async function ask(req, env, u) {
   return json({ error: 'unknown op' }, 400);
 }
 
+/* ---------- 前台錯誤回報（fw-err.js 送來；只存錯誤摘要，不存 IP 或任何個人資料） ----------
+   POST /api/err（text/plain JSON：m 訊息、s 檔名、l 行號、p 頁面 hash、d 裝置類型）→ KV err:<台北日期> 每天一份統計，最多 40 種錯誤
+   每個 IP 每 10 分鐘最多 10 筆（用快取計數）、每天最多寫 300 次 KV；GET /api/err 管理員看最近 7 天 */
+async function errs(req, env) {
+  if (req.method === 'GET') {
+    if ((await roleOf(req, env)) !== 'admin') return json({ error: 'unauthorized' }, 401);
+    const out = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(Date.now() + 8 * 3600e3 - i * 864e5).toISOString().slice(0, 10);
+      out.push({ d, ...((await env.LIVE.get('err:' + d, 'json')) || { total: 0, top: {} }) });
+    }
+    return json(out);
+  }
+  if (req.method !== 'POST') return json({ error: 'method' }, 405);
+  const ip = req.headers.get('CF-Connecting-IP') || 'x', slot = Math.floor(Date.now() / 600e3);
+  const rk = new Request('https://fw-cache.internal/errrl/' + (await sha(ip + '|' + slot)));
+  const hit = await caches.default.match(rk); const n = hit ? parseInt(await hit.text()) || 0 : 0;
+  if (n >= 10) return json({ ok: false }, 429);
+  await caches.default.put(rk, new Response(String(n + 1), { headers: { 'Cache-Control': 'max-age=600' } }));
+  let b; try { b = JSON.parse(await req.text()); } catch (e) { return json({ error: 'bad json' }, 400); }
+  const m = str(b.m, 160).replace(/https?:\/\/\S+/g, '<url>'), sf = str(b.s, 60).replace(/[^\w.\-\/]/g, ''), l = Math.max(0, parseInt(b.l) || 0);
+  if (!m) return json({ ok: false }, 400);
+  const k = 'err:' + TPE();
+  const doc = (await env.LIVE.get(k, 'json')) || { total: 0, top: {} };
+  if (doc.total >= 300) return json({ ok: true, capped: true });
+  const key = (await sha(m + '|' + sf + '|' + l)).slice(0, 12);
+  const e = doc.top[key] || { n: 0, m, s: sf, l, p: {}, dev: {} };
+  e.n++; e.last = Date.now();
+  const pg = str(b.p, 20) || '/'; e.p[pg] = (e.p[pg] || 0) + 1;
+  const dv = ['mobile', 'desktop', 'tablet'].includes(b.d) ? b.d : 'other'; e.dev[dv] = (e.dev[dv] || 0) + 1;
+  if (Object.keys(e.p).length > 8) e.p = Object.fromEntries(Object.entries(e.p).sort((a, b) => b[1] - a[1]).slice(0, 8));
+  doc.top[key] = e; doc.total++;
+  const ks = Object.keys(doc.top);
+  if (ks.length > 40) doc.top = Object.fromEntries(Object.entries(doc.top).sort((a, b) => b[1].n - a[1].n).slice(0, 40));
+  await env.LIVE.put(k, JSON.stringify(doc), { expirationTtl: 60 * 864e2 });
+  return json({ ok: true });
+}
+
 export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
@@ -348,6 +386,7 @@ export default {
       catch (e) { return json({ error: 'Steam 暫時連不上，請稍後再試' }, 502); }
     }
     if (u.pathname.startsWith('/api/ask')) return ask(req, env, u);
+    if (u.pathname === '/api/err') return errs(req, env);
     if (u.pathname === '/api/go') {
       if ((await roleOf(req, env)) !== 'admin') return json({ error: 'unauthorized' }, 401);
       const links = (await env.LIVE.get('go', 'json')) || {};
