@@ -189,6 +189,23 @@ s = s[:m.end()] + '\nconst SCHST={"st":""};\n' + r"""if(['unpub','off'].includes
 rep("if(!n){A.textContent='這週還沒排開台';B.textContent='';return}", "if(!n){A.textContent=SCHST.st==='unpub'?'這週的週表還沒公布':SCHST.st==='off'?'這週休假中':'這週還沒排開台';B.textContent=SCHST.st==='unpub'?'排好會馬上更新，敬請期待！':'';return}")
 rep("<div class=\"t lat\">${on?r.t:'休'}</div>", "<div class=\"t lat\">${on?r.t:SCHST.st==='unpub'?'未定':'休'}</div>")
 rep("items.length?items:['這週還沒排開台，敬請期待！']", "items.length?items:[SCHST.st==='off'?'伍輪這週休假中':SCHST.st==='unpub'?'這週的週表還沒公布，敬請期待！':'這週還沒排開台，敬請期待！']")
+# 4) 單場狀態（後台每個時段的「狀態」→ 資料匯出成 SCH 的 st）：cancel＝取消（劃掉、不算下一場、不進跑馬燈、不加日曆）；tbd＝時間未定
+rep("const rowHTML=(r,same)=>{const x=dateOf(r.d);const on=!!r.who;",
+    "const stT=r=>r.st==='tbd'?'未定':r.t;const stB=r=>r.st==='cancel'?'<span class=\"sst cx\">取消</span>':r.st==='tbd'?'<span class=\"sst\">時間未定</span>':'';\nconst rowHTML=(r,same)=>{const x=dateOf(r.d);const on=!!r.who;")
+rep("return `<li class=\"${on?'':'off'} ${today?'today':''}${same?' cont':''}\">", "return `<li class=\"${on?'':'off'} ${today?'today':''}${same?' cont':''}${on&&r.st==='cancel'?' cxl':''}\">")
+rep("<div class=\"t lat\">${on?r.t:SCHST.st==='unpub'?'未定':'休'}</div><div class=\"w\"><b>${on?`${whoTag(r.who)}`:''}${esc(r.g)}</b>",
+    "<div class=\"t lat\">${on?stT(r):SCHST.st==='unpub'?'未定':'休'}</div><div class=\"w\"><b>${on?`${whoTag(r.who)}`:''}${on?stB(r):''}${esc(r.g)}</b>")
+rep("${on?`<a class=\"cal\" href=\"${calUrl(r,x)}\">加到日曆</a>`:'<span></span>'}", "${on&&!r.st?`<a class=\"cal\" href=\"${calUrl(r,x)}\">加到日曆</a>`:'<span></span>'}")
+rep("`<span class=\"sl\"><span class=\"t lat\">${r.who?r.t:'休'}</span><b>${r.who?whoTag(r.who):''}${esc(r.g)}</b></span>`",
+    "`<span class=\"sl${r.who&&r.st==='cancel'?' cxl':''}\"><span class=\"t lat\">${r.who?stT(r):'休'}</span><b>${r.who?whoTag(r.who):''}${r.who?stB(r):''}${esc(r.g)}</b></span>`")
+rep("const rs=SCH.filter(s=>s.d===d&&s.who).sort((a,b)=>tmin(a.t)-tmin(b.t));const r=k===0?rs.find(s=>mins<tmin(s.t)+180):rs[0];if(r)nx={r,k}}",
+    "const rs=SCH.filter(s=>s.d===d&&s.who&&s.st!=='cancel').sort((a,b)=>tmin(a.t)-tmin(b.t));const r=k===0?rs.find(s=>mins<tmin(s.t)+180):rs[0];if(r)nx={r,k}}")
+rep("const rs=SCH.filter(s=>s.d===d&&s.who&&f(s))", "const rs=SCH.filter(s=>s.d===d&&s.who&&s.st!=='cancel'&&f(s))")
+rep("const live=n.k===0&&mins>=tmin(n.r.t);A.textContent=live?'現在應該在開台':(n.k===0?'今晚 ':n.k===1?'明天 ':'週'+DN[n.r.d]+' ')+n.r.t+' 開台';",
+    "const tb=n.r.st==='tbd';const live=!tb&&n.k===0&&mins>=tmin(n.r.t);A.textContent=live?'現在應該在開台':(n.k===0?(tb?'今天 ':'今晚 '):n.k===1?'明天 ':'週'+DN[n.r.d]+' ')+(tb?'開台（時間未定）':n.r.t+' 開台');")
+rep("SCH.filter(r=>r.d===d&&r.who).sort((a,b)=>tmin(a.t)-tmin(b.t)).forEach(r=>items.push(`${i===0?'今天':i===1?'明天':'週'+DN[r.d]} ${r.t}・",
+    "SCH.filter(r=>r.d===d&&r.who&&r.st!=='cancel').sort((a,b)=>tmin(a.t)-tmin(b.t)).forEach(r=>items.push(`${i===0?'今天':i===1?'明天':'週'+DN[r.d]} ${r.st==='tbd'?'時間未定':r.t}・")
+rep('</head>', '<style id="fw-sst">.sst{display:inline-block;margin:0 6px 0 0;padding:1px 8px;border-radius:999px;background:#fff3c4;color:#6b4e00;font-size:.8em;font-weight:700;text-decoration:none;vertical-align:middle}.sst.cx{background:#ffd9d9;color:#8a1c1c}.cxl .t,.cxl b{text-decoration:line-through;text-decoration-thickness:2px;color:#9a8b7c}.cxl .sst{text-decoration:none}</style>\n</head>')
 # 2026-12-17：黑膠、毛孩照片改用已經存在的 webp 版本（_thumb_400w／_full_1200w），不再載入原始 jpg（單張最大 1MB）
 rep('</head>', '<script id="fw-imgjs">\n' + open(os.path.join(here, 'fw-img.js'), encoding='utf-8').read() + '</script>\n</head>')
 # 黑膠：唱片櫃格子用 400w；展示台（大）的封套、背面、圓標用 1200w

@@ -57,6 +57,9 @@ def main():
         who, t = r.get('who') or '', r.get('t') or ''
         if not who or not re.fullmatch(r'\d{1,2}:\d{2}', t):
             continue
+        if r.get('st') == 'cancel':  # 後台標「取消」的場次不放進行事曆
+            continue
+        tbd = r.get('st') == 'tbd'  # 時間未定：放整天的行程，標題註明
         day = monday + dt.timedelta(days=(int(r['d']) - 1) % 7)
         hh, mm = map(int, t.split(':'))
         start = dt.datetime(day.year, day.month, day.day, hh, mm, tzinfo=TZ).astimezone(dt.timezone.utc)
@@ -78,9 +81,8 @@ def main():
                 'BEGIN:VEVENT',
                 f'UID:fw-{day:%Y%m%d}-{seen[key]}@luoluo1030.github.io',
                 f'DTSTAMP:{day:%Y%m%d}T000000Z',
-                f'DTSTART:{start:%Y%m%dT%H%M%SZ}',
-                'DURATION:PT3H',
-                'SUMMARY:' + esc(f'【{name}】{title}'),
+                *([f'DTSTART;VALUE=DATE:{day:%Y%m%d}'] if tbd else [f'DTSTART:{start:%Y%m%dT%H%M%SZ}', 'DURATION:PT3H']),
+                'SUMMARY:' + esc(f'【{name}】{title}' + ('（時間未定）' if tbd else '')),
                 'DESCRIPTION:' + esc('\n'.join(desc)),
                 f'URL:https://www.twitch.tv/{ch}',
                 'LOCATION:' + esc(f'Twitch @{ch}'),

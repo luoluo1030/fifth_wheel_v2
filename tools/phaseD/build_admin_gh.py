@@ -123,6 +123,12 @@ rep("const dup=slots.find((x,i)=>i&&x.t===slots[i-1].t);if(dup&&!confirmDup(f)){
 rep("if(ok){dirty.delete(f.dataset.id);renderSch()}else b.disabled=false});",
     "if(ok){dirty.delete(f.dataset.id);if(!q)renderSch()}else b.disabled=false;return ok}\n$('wk').addEventListener('submit',e=>{e.preventDefault();schSave(e.target)});")
 rep("FW.sch={slotHTML,markDirty,mem:()=>MEM};", "FW.sch={slotHTML,markDirty,mem:()=>MEM,save:schSave,dirty:()=>dirty,render:()=>renderSch()};")
+# 19. 單場狀態（照常／取消／時間未定，存在每個時段的 st；資料 repo 匯出到前台 SCH）
+rep("<label>開台時間<input data-f=\"t\" type=\"time\" value=\"${esc(sl.t||'20:00')}\" required></label>",
+    "<label>開台時間<input data-f=\"t\" type=\"time\" value=\"${esc(sl.t||'20:00')}\" required></label>\n    <label>狀態<select data-f=\"st\"><option value=\"\">照常</option><option value=\"cancel\"${sl.st==='cancel'?' selected':''}>取消</option><option value=\"tbd\"${sl.st==='tbd'?' selected':''}>時間未定</option></select></label>")
+rep("  return `<div class=\"slot\">", "  return `<div class=\"slot${sl.st==='cancel'?' cx':''}\">")
+rep("guests:r.querySelector('[data-f=guests]').value.trim()})).sort((a,b)=>tm(a.t)-tm(b.t));\n  const dup",
+    "guests:r.querySelector('[data-f=guests]').value.trim(),st:r.querySelector('[data-f=st]')?.value||''})).sort((a,b)=>tm(a.t)-tm(b.t));\n  const dup")
 # 16. 總覽最上面的「🩺 前台錯誤（最近 7 天）」（fw-errpanel.js，讀 fw-live Worker /api/err）
 ep = open(os.path.join(here, 'fw-errpanel.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-errpanel">\n' + ep + '</script>\n' + s[i:]

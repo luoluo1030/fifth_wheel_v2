@@ -13,18 +13,19 @@
   document.head.append(Object.assign(document.createElement('style'),{textContent:`
 .fw-schtb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.fw-schtb>*{flex:0 0 auto;width:auto!important;margin:0}.fw-schtb select{min-height:36px;max-width:220px}.fw-schtb [hidden]{display:none!important}
 #wk .slot.clash{background:#fff3c4;outline:2px solid #e0a400;border-radius:10px}
+#wk .slot.cx{opacity:.6;background:repeating-linear-gradient(135deg,transparent 0 10px,rgba(200,0,0,.06) 10px 20px);border-radius:10px}
 #wk .fw-clash{margin:6px 0 0;padding:6px 10px;border-radius:8px;background:#fff3c4;font-size:13px}`}));
   const tm=t=>{const[h,m]=String(t||'').split(':');return +h*60+ +m};
   const readForm=f=>({slots:[...f.querySelectorAll('.slot')].map(r=>({who:r.querySelector('[data-f=who]').value,t:r.querySelector('[data-f=t]').value||'20:00',
       g:r.querySelector('[data-f=g]').value.trim(),s:r.querySelector('[data-f=s]').value.trim(),
-      p:[...r.querySelectorAll('[data-f=p]:checked')].map(x=>x.value),guests:r.querySelector('[data-f=guests]').value.trim()})).sort((a,b)=>tm(a.t)-tm(b.t)),
+      p:[...r.querySelectorAll('[data-f=p]:checked')].map(x=>x.value),guests:r.querySelector('[data-f=guests]').value.trim(),st:r.querySelector('[data-f=st]')?.value||''})).sort((a,b)=>tm(a.t)-tm(b.t)),
     rest:(f.querySelector('[data-f=rest]')?.value||'').trim()});
   const people=sl=>{const M=FW.sch.mem();const all=M.map(m=>m.k);if(sl.who==='w')return new Set(all);return new Set([sl.who,...(sl.p||[])])};
   const nameOf=k=>(FW.sch.mem().find(m=>m.k===k)||{}).name||k;
   // 回傳 [[i,j,人]...]（i、j 是畫面上的時段順序）
   function clashes(f){const rows=[...f.querySelectorAll('.slot')];
-    const sl=rows.map(r=>({t:r.querySelector('[data-f=t]').value,who:r.querySelector('[data-f=who]').value,p:[...r.querySelectorAll('[data-f=p]:checked')].map(x=>x.value)}));
-    const out=[];for(let i=0;i<sl.length;i++)for(let j=i+1;j<sl.length;j++){if(!sl[i].t||!sl[j].t)continue;
+    const sl=rows.map(r=>({x:r.querySelector('[data-f=st]')?.value==='cancel',t:r.querySelector('[data-f=t]').value,who:r.querySelector('[data-f=who]').value,p:[...r.querySelectorAll('[data-f=p]:checked')].map(x=>x.value)}));
+    const out=[];for(let i=0;i<sl.length;i++)for(let j=i+1;j<sl.length;j++){if(!sl[i].t||!sl[j].t||sl[i].x||sl[j].x)continue;
       if(Math.abs(tm(sl[i].t)-tm(sl[j].t))>=GAP)continue;
       const a=people(sl[i]),b=people(sl[j]);const both=[...a].filter(x=>b.has(x));if(both.length)out.push([i,j,both])}
     return out}
@@ -36,7 +37,7 @@
     f.querySelector('.slots').after(msg);return c}
   const markAll=()=>wk.querySelectorAll('form').forEach(mark);
   wk.addEventListener('input',e=>{const f=e.target.closest('form');if(f){delete f.dataset.clashok;mark(f)}});
-  wk.addEventListener('change',e=>{const f=e.target.closest('form');if(f)mark(f)});
+  wk.addEventListener('change',e=>{const f=e.target.closest('form');if(f)mark(f);const st=e.target.closest('[data-f=st]');if(st){st.closest('.slot')?.classList.toggle('cx',st.value==='cancel');if(f)FW.sch.markDirty(f)}});
   wk.addEventListener('click',e=>{if(e.target.closest('[data-add],[data-rm]')){const f=e.target.closest('form');setTimeout(()=>f&&f.isConnected&&mark(f))}});
   wk.addEventListener('submit',e=>{const f=e.target;if(!mark(f).length)return;
     if(f.dataset.clashok==='1'){delete f.dataset.clashok;return}
