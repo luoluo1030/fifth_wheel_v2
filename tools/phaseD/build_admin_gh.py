@@ -138,11 +138,27 @@ rep('<section class="panel" id="p-wish" role="tabpanel">', '''<section class="pa
   <section class="panel" id="p-wish" role="tabpanel">''')
 vt = open(os.path.join(here, '..', 'phaseE', 'vote-admin.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-voteadm">\n' + vt + '</script>\n' + s[i:]
+# 21. 📅 未來 30 天週表（2026-12-17，fw-sch30a.js）：週表可以切「本週／下週／第 3～5 週」，之後的週存 schd/<日期>
+#     本週有預排的日子以預排為準（overlay），本週存檔時預排一起更新（mirror）；做圖選「下週」時也用預排
+rep("db.collection('sched').onSnapshot(s=>{SCH={};s.docs.forEach(d=>SCH[d.id]=d.data());renderSch();",
+    "db.collection('sched').onSnapshot(s=>{SCH={};s.docs.forEach(d=>SCH[d.id]=d.data());FW.schw?.overlay(SCH);renderSch();")
+rep("async function renderSch(){\n  const box=$('wk');\n  const ps=await names(Object.values(SCH).map(s=>s.by));\n  patch(box,ORDER.map(d=>{const id='d'+d;const s=SCH[id]||{};",
+    "async function renderSch(){\n  const box=$('wk');const WK=FW.schw?.wk()||null;\n  const ps=await names([...Object.values(SCH),...(WK||[]).map(x=>x.doc||{})].map(s=>s.by));\n  patch(box,ORDER.map((d,i)=>{const id=WK?WK[i].date:'d'+d;const s=(WK?WK[i].doc:SCH[id])||{};")
+rep('return `<form class="card day${slots.length?\'\':\' rest\'}" data-id="${id}" data-d="${d}">\n      <div class="dayhead"><div class="dn">週${DN[d]}<small>',
+    'return `<form class="card day${slots.length?\'\':\' rest\'}" data-id="${id}" data-d="${d}"${WK?` data-date="${id}"`:\'\'}>\n      <div class="dayhead"><div class="dn">週${DN[d]}${WK?`<span class="fw-wkd"> ${esc(WK[i].md)}</span>`:\'\'}<small>')
+rep("const ok=await save(db.doc('sched/'+f.dataset.id),{d:+f.dataset.d,slots,rest:f.querySelector('[data-f=rest]').value.trim()},`週${DN[f.dataset.d]} 已存檔`);",
+    "const dt=f.dataset.date,data={d:+f.dataset.d,slots,rest:f.querySelector('[data-f=rest]').value.trim()};\n  const ok=await save(db.doc(dt?'schd/'+dt:'sched/'+f.dataset.id),dt?{date:dt,...data}:data,dt?`${+dt.slice(5,7)}/${+dt.slice(8)}（週${DN[f.dataset.d]}）預排已存檔`:`週${DN[f.dataset.d]} 已存檔`);\n  if(ok&&!dt)await FW.schw?.mirror(+f.dataset.d,data);")
+rep("FW.sch={slotHTML,markDirty,mem:()=>MEM,save:schSave,dirty:()=>dirty,render:()=>renderSch()};",
+    "FW.sch={slotHTML,markDirty,mem:()=>MEM,save:schSave,dirty:()=>dirty,render:()=>renderSch(),sch:()=>SCH};")
+rep("const days=ORDER.map((d,i)=>{const s=SCH['d'+d]||{};const sl=toSlots(s);",
+    "const days=ORDER.map((d,i)=>{const s=(scWk&&FW.schw?.at(1,i))||SCH['d'+d]||{};const sl=toSlots(s);")
+s30 = open(os.path.join(here, 'fw-sch30a.js'), encoding='utf-8').read()
 # 16. 總覽最上面的「🩺 前台錯誤（最近 7 天）」（fw-errpanel.js，讀 fw-live Worker /api/err）
 ep = open(os.path.join(here, 'fw-errpanel.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-errpanel">\n' + ep + '</script>\n' + s[i:]
 sch = open(os.path.join(here, 'fw-sch.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-sch">\n' + sch + '</script>\n' + s[i:]
+i = s.rindex('</body>'); s = s[:i] + '<script id="fw-sch30a">\n' + s30 + '</script>\n' + s[i:]
 # 8. 場控 HUD 改成獨立頁 admin/hud/（PRD 3.3）：後台分頁只留一個「打開」按鈕
 i = s.index('<section class="panel fw-hud" id="p-hud" role="tabpanel">'); j = s.index('</section>', i) + len('</section>')
 s = s[:i] + '''<section class="panel" id="p-hud" role="tabpanel">

@@ -1,5 +1,5 @@
 /* fw-sch：週表範本＋撞期提醒（後台「週表」分頁）
-   - 📣 前台週表狀態：cfg/schst {st:''|'unpub'|'off'}，由資料 repo 匯出成前台的 SCHST
+   - 📣 前台週表狀態：cfg/schst {st:''|'unpub'|'off',until?:'YYYY-MM-DD'}，由資料 repo 匯出成前台的 SCHST；until 過了前台自動恢復成已公布
    - 💾 存成範本：把畫面上整週 7 天的時段與休假說明存到 cfg/schtpl（最多 10 個，同名覆蓋）
    - 📋 套用範本：把整週換成範本內容，只改畫面、標成未存檔，按各天的「存檔」或「💾 整週存檔」才會生效
    - 💾 整週存檔：把有改過的每一天依序存檔（撞期、同時間只問一次）
@@ -85,10 +85,11 @@
     T(bad.length?`存好 ${ok} 天，${bad.join('、')} 沒存成功，請再按一次`:`整週存檔完成（${ok} 天）`)}
   /* ---------- 前台週表狀態（cfg/schst）：已公布／還沒公布／這週休假 ---------- */
   const sb=document.createElement('div');sb.className='fw-schtb';
-  sb.innerHTML=`<span class="note" style="margin:0">📣 前台週表狀態</span><select data-schst aria-label="前台週表狀態"><option value="">已公布</option><option value="unpub">還沒公布</option><option value="off">這週休假</option></select><span class="note" style="margin:0">還沒公布：前台每天顯示「週表還沒公布」；這週休假：每天顯示休假</span>`;
-  bar.before(sb);const ss=sb.querySelector('[data-schst]');
-  const sload=async()=>{try{const x=await db().doc('cfg/schst').get();const d=x&&x.exists!==false&&x.data?x.data():null;ss.value=['unpub','off'].includes(d?.st)?d.st:''}catch(e){}};
-  ss.addEventListener('change',async()=>{try{await db().doc('cfg/schst').set({st:ss.value,by:FW.gh?.me?.id||'',at:Date.now()});T('週表狀態已存檔，前台約 1～2 分鐘後更新')}catch(x){T('存檔失敗：'+(x.message||'請檢查網路'));sload()}});
+  sb.innerHTML=`<span class="note" style="margin:0">📣 前台週表狀態</span><select data-schst aria-label="前台週表狀態"><option value="">已公布</option><option value="unpub">還沒公布</option><option value="off">這週休假</option></select><label class="note" data-schul style="margin:0;display:flex;gap:4px;align-items:center" hidden>到<input type="date" data-schu aria-label="結束日（選填）" style="width:auto;min-height:36px">為止</label><span class="note" style="margin:0">還沒公布：前台每天顯示「週表還沒公布」；這週休假：每天顯示休假。可以設結束日，過了自動恢復成已公布</span>`;
+  bar.before(sb);const ss=sb.querySelector('[data-schst]'),su=sb.querySelector('[data-schu]'),sul=sb.querySelector('[data-schul]');
+  const sload=async()=>{try{const x=await db().doc('cfg/schst').get();const d=x&&x.exists!==false&&x.data?x.data():null;const tp=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());const exp=d?.until&&tp>d.until;ss.value=!exp&&['unpub','off'].includes(d?.st)?d.st:'';su.value=ss.value?(d?.until||''):'';sul.hidden=!ss.value}catch(e){}};
+  const ssave=async()=>{sul.hidden=!ss.value;try{await db().doc('cfg/schst').set({st:ss.value,until:ss.value?su.value:'',by:FW.gh?.me?.id||'',at:Date.now()});T('週表狀態已存檔，前台約 1～2 分鐘後更新')}catch(x){T('存檔失敗：'+(x.message||'請檢查網路'));sload()}};
+  ss.addEventListener('change',ssave);su.addEventListener('change',ssave);
   try{db().collection('cfg').onSnapshot(()=>{load();sload()})}catch(e){}
   load();sload();markAll();wsync();
 })();

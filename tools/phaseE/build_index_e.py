@@ -247,4 +247,15 @@ rep('</body>', '<script id="fw-wqdata">\nconst WQ={};\n</script>\n<script id="fw
 rep("const AL={buddies:'crew',about:'crew',projects:'crew','games-done':'games',dex:'museum'};", "const AL={buddies:'crew',about:'crew',projects:'crew','games-done':'games',dex:'museum'};FWG.AL=AL;")
 rep("{const n=v=>v.toLocaleString('en-US');const wan=", "FWG.D={HL,SG,MK,MK2};{const n=v=>v.toLocaleString('en-US');const wan=")
 rep('</body>', '<script id="fw-memberjs">\n' + open(os.path.join(here, 'fw-member.js'), encoding='utf-8').read() + '</script>\n<script id="fw-mkitjs">\n' + open(os.path.join(here, 'fw-mkit.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-17：📅 未來 30 天週表。資料匯出 SCH30（後台下週～第 5 週，每列有 date）；這週有預排的日子就換成預排（逐天，不用等匯出，週一自動換）。
+# 週表狀態 SCHST 可帶 until（休假／還沒公布的結束日），過了自動恢復成已公布。週表頁加「📅 未來 30 天」（fw-sch30.js）
+rep("if(['unpub','off'].includes(SCHST.st))SCH.splice(0,SCH.length,", "\nconst SCH30=[];\n"
+    "{const tp=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());const wd=x=>new Date(x+'T00:00:00Z').getUTCDay();"
+    "const add=(x,n)=>{const d=new Date(x+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};const mon=add(tp,-((wd(tp)+6)%7)),sun=add(mon,6);"
+    "if(SCHST.until&&tp>SCHST.until)SCHST.st='';"
+    "const SCHB=SCH.slice();const W=(Array.isArray(SCH30)?SCH30:[]).filter(r=>r&&r.date>=mon&&r.date<=sun);"
+    "if(W.length){const rows=[];[1,2,3,4,5,6,0].forEach(d=>{const L=W.filter(r=>wd(r.date)===d);if(L.length)L.forEach(r=>{const o={...r,d};delete o.date;rows.push(o)});else rows.push(...SCH.filter(r=>+r.d===d))});SCH.splice(0,SCH.length,...rows)}"
+    "window.FWS=()=>({SCH,SCHB,SCH30,SCHST,MEMS,mon,tp})}\n"
+    "if(['unpub','off'].includes(SCHST.st))SCH.splice(0,SCH.length,")
+rep('</body>', '<script id="fw-sch30js">\n' + open(os.path.join(here, 'fw-sch30.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
