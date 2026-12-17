@@ -501,7 +501,7 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
     <div id="reqEdit"></div>
     <div class="days" id="reqF" style="margin-bottom:10px"></div>
     <div class="pj" id="reqList"></div>
-    <div class="bar" style="margin-top:28px"><h2>觀眾投稿</h2><span class="note" style="margin:0">網站上「推薦一款糞作」「我想聽這首」的填寫頁，送出的內容會記錄在 Google 雲端的試算表<a href="https://docs.google.com/spreadsheets/d/1TeEgTvDiJQZWqLG6TY40w0DIythV_AnUzmgFFVTWFI8/edit" target="_blank" rel="noopener">「伍輪 許願池與點歌紀錄」</a>。看到好的推薦再整理進上面的遊戲許願池或點歌池。</span></div>
+    <div class="bar" style="margin-top:28px"><h2>觀眾投稿</h2><span class="note" style="margin:0">網站上「推薦一款糞作」「我想聽這首」的填寫頁，送出的內容會記錄在 Google 雲端的試算表<a href="https://docs.google.com/spreadsheets/d/1TeEgTvDiJQZWqLG6TY40w0DIythV_AnUzmgFFVTWFI8/edit" target="_blank" rel="noopener">「伍輪 許願池與點歌紀錄」</a>，也會在幾秒內自動加進上面的池子（不公開、標「網站表單」），按「🆕 網站投稿待審」就能一次看完，覺得可以再打開「公開到網站」。</span></div>
     <form class="card" id="wishCfg"></form>
   </section>
 
@@ -579,7 +579,7 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
 
   <section class="panel" id="p-mk" role="tabpanel">
     <div class="bar"><h2>追蹤數成長</h2><span class="note" style="margin:0" id="mkAsof"></span></div>
-    <p class="note">每天凌晨同步網站時，會把網站上 Media Kit 的最新追蹤數記一筆（追蹤數本身每週一更新）。滑鼠移到點上可以看當週數字。</p>
+    <p class="note">每次存檔、網站自動更新時，會把網站上 Media Kit 的最新追蹤數記一筆（追蹤數本身每週一更新）。滑鼠移到點上可以看當週數字。</p>
     <div class="card" style="margin-bottom:14px"><h3 style="font-size:16px;margin:0 0 4px">本週數字</h3><p class="note" style="margin:0 0 6px">每週一早上自動抓 Twitch、Dcard、YouTube；X 和 Instagram 雲端讀不到，請在這裡手動填。</p><div class="mkts" id="mkC"></div></div>
     <div class="mkg" id="mkG"></div>
     <details class="card" style="margin-top:14px"><summary><b>表格檢視</b></summary><div class="mkts" id="mkT"></div></details>
@@ -605,7 +605,7 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
     <ul class="lgl card" id="logL"><li class="note">讀取中…</li></ul>
     <div class="card" style="margin-top:16px"><div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><h3 style="font-size:16px;margin:0">🕰 時光機：最近 10 次資料變更</h3><button class="btn" type="button" id="fw6TmR">重新整理</button></div>
       <p class="note" style="margin:4px 0 8px">每次存檔或刪除前，舊內容會自動留一份。每筆資料保留最近 10 個版本，按「還原」就回到那一版（目前的內容也會先留一份，可以再還原回來）。只有管理員看得到。</p><div id="fw6Tm"><p class="note">打開這頁時會讀取。</p></div></div>
-    <div class="card" style="margin-top:16px"><h3 style="font-size:16px;margin:0 0 4px">♻️ 從備份還原</h3><p class="note" style="margin:0 0 8px">到 Google Drive「伍輪網頁備分」下載某一天的備份檔，在這裡打開，就能挑資料還原回去（例如不小心刪掉的歌或評論）。</p>
+    <div class="card" style="margin-top:16px"><h3 style="font-size:16px;margin:0 0 4px">♻️ 從備份還原</h3><p class="note" style="margin:0 0 8px">只用來還原 2026-12-16 以前的舊版 Google Drive 備份檔（「伍輪網頁備分」資料夾）：在這裡打開，就能挑資料還原回去。之後的版本請用上方的時光機，或私人資料庫 fifth_wheel_data 的 GitHub 歷史紀錄。</p>
       <button class="btn" type="button" id="rsPick">📂 打開備份檔</button><input type="file" id="rsFile" accept=".json,application/json" hidden> <span class="note" id="rsInfo"></span>
       <div id="rsBox" hidden style="margin-top:10px"><label class="note" style="margin:0">要還原哪一類 <select id="rsCol"></select></label><ul class="lgl" id="rsList" style="padding:8px 0"></ul><button class="btn p" type="button" id="rsGo">♻️ 還原勾選的資料</button></div></div>
   </section>
@@ -1092,6 +1092,7 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
   };
   const apply=(s,b)=>{
     if(b.op==='inc'){const c=s.counters.find(x=>x.id===b.id);if(c)c.n=Math.max(0,c.n+(b.d===-1?-1:1))}
+    else if(b.op==='add'){const c=s.counters.find(x=>x.id===b.id);if(c)c.n=Math.max(0,c.n+(parseInt(b.n)||0))}
     else if(b.op==='cell'){const c=s.bingo.cells[+b.i];if(c)c.on=!c.on}
     else if(b.op==='set'){for(const k of ['recharge_mode','counters','bingo'])if(b.patch&&k in b.patch)s[k]=b.patch[k]}
     s.at=Date.now();return norm(s)};
@@ -1117,17 +1118,30 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
       if(!URL0)throw new Error('還沒設定直播小工具的 Worker 網址');
       const r=await fetch(URL0,{method:'POST',headers:{Authorization:'Bearer '+(token||''),'Content-Type':'application/json'},body:JSON.stringify(body)});
       if(r.status===401)throw new Error('小工具密碼不對');
+      if(r.status===403&&body.op==='add'){ // 舊版 Worker 還不認得 add：改回一下一下送
+        let s=null;for(let i=0;i<Math.min(Math.abs(body.n|0),50);i++)s=await live.post({op:'inc',id:body.id,d:body.n<0?-1:1},token);return s}
       if(r.status===403)throw new Error('Mod 密碼只能按計數器和賓果');
       if(!r.ok)throw new Error('更新失敗（'+r.status+'）');
       return norm(await r.json())},
     // 定時拉資料，有變才呼叫 fn；mock 時另外監聽其他分頁的改動
     // when()：只有在需要的頁面才去拉，省 Worker 流量
     subscribe(fn,ms=5000,when){let last=null;
-      const tick=async()=>{if(when&&!when())return;const d=await live.get();const k=JSON.stringify(d);if(k!==last){last=k;fn(d)}};
+      const tick=async()=>{if(when&&!when())return;if(live._pend)return; // 計數器還有沒送出的點擊，先不要用舊資料蓋掉畫面
+const d=await live.get();const k=JSON.stringify(d);if(k!==last){last=k;fn(d)}};
       tick();const t=setInterval(()=>{if(!document.hidden)tick()},ms);
       const onS=e=>{if(e.key===MK)tick()};addEventListener('storage',onS);
       if(when)addEventListener('hashchange',tick);
       return()=>{clearInterval(t);removeEventListener('storage',onS);removeEventListener('hashchange',tick)}},
+    // 計數器連按合併（省 Cloudflare KV 每天 1,000 次寫入額度）：畫面馬上變，停手 0.6 秒才把累計的次數送一次
+    // getD：目前的資料物件；redraw：重畫；send：頁面自己的 post（失敗回傳 null）
+    bump(getD,redraw,send){const pend={};let t=null;
+      const flush=async()=>{t=null;
+        for(const id of Object.keys(pend)){const n=pend[id];delete pend[id];if(!n)continue;
+          let r=await send({op:'add',id,n});if(!r){await new Promise(ok=>setTimeout(ok,800));r=await send({op:'add',id,n})}}
+        live._pend=Object.keys(pend).length};
+      return(id,d)=>{const c=getD()?.counters?.find(x=>x.id===id);if(!c)return;
+        const v=Math.max(0,Math.min(99999,c.n+(d===-1?-1:1))),e=v-c.n;if(!e)return;
+        c.n=v;pend[id]=(pend[id]||0)+e;live._pend=1;redraw();clearTimeout(t);t=setTimeout(flush,600)}},
     // 回歸倒數：還剩幾天（今天回來 = 0；日期空或已過 = null）
     daysLeft(date,now=new Date()){const d=Date.parse(String(date||'').slice(0,10));if(isNaN(d))return null;
       const today=Date.parse(new Date(now.getTime()+8*36e5).toISOString().slice(0,10)); // 以台灣時間的日期計算
@@ -2412,25 +2426,26 @@ $('keyList').addEventListener('click',async e=>{const s2=e.target.closest('[data
 /* 許願池：遊戲＋點歌 */
 const POOLS={
   wish:{name:'遊戲',unit:'款',st:['考慮中','排進週表','已受苦','不考慮'],
-    fields:[{k:'n',label:'遊戲名稱',max:60},{k:'to',label:'推薦給誰',type:'select',opts:['伍輪全員','珞珞','諾琳']},{k:'appid',label:'Steam appid（選填，玩過後可連到圖鑑）',type:'number'},{k:'src',label:'來源',type:'select',opts:['觀眾推薦','Discord','表單','聯動提案','成員自己想玩']},{k:'tag',label:'類型（選填）',max:20,ph:'模擬器、恐怖…'}],
+    fields:[{k:'n',label:'遊戲名稱',max:60},{k:'to',label:'推薦給誰',type:'select',opts:['伍輪全員','珞珞','諾琳']},{k:'appid',label:'Steam appid（選填，玩過後可連到圖鑑）',type:'number'},{k:'src',label:'來源',type:'select',opts:['觀眾推薦','Discord','表單','網站表單','聯動提案','成員自己想玩']},{k:'tag',label:'類型（選填）',max:20,ph:'模擬器、恐怖…'}],
     title:r=>r.n,key:r=>String(r.n||'').trim().toLowerCase(),
     parse:l=>({n:l.slice(0,60)}),need:'請填遊戲名稱',ok:v=>!!v.n,sub:r=>r.to&&r.to!=='伍輪全員'?'給 '+r.to:''},
   req:{name:'點歌',unit:'首',st:['收到了','練習中','下次歌回','已唱','不考慮'],
-    fields:[{k:'t',label:'歌名',max:80},{k:'a',label:'原唱',max:80},{k:'src',label:'來源',type:'select',opts:['觀眾點歌','Discord','表單','成員自己想唱']}],
+    fields:[{k:'t',label:'歌名',max:80},{k:'a',label:'原唱',max:80},{k:'src',label:'來源',type:'select',opts:['觀眾點歌','Discord','表單','網站表單','成員自己想唱']}],
     title:r=>r.t+(r.a?' － '+r.a:''),key:r=>(String(r.t||'').trim()+'|'+String(r.a||'').trim()).toLowerCase(),
     parse:l=>{const m=l.split(/\s+[-－–—]\s+|\s*[\/／]\s*/);return {t:(m[0]||'').trim().slice(0,80),a:(m.slice(1).join(' - ')||'').trim().slice(0,80)}},need:'請填歌名和原唱',ok:v=>!!(v.t&&v.a),sub:()=>''}};
 const POOLF={};
 for(const [k,P] of Object.entries(POOLS)){POOLF[k]='';
-  mkEditor({coll:k,name:P.name,edit:k+'Edit',list:k+'List',okMsg:'已存檔，約 1～2 分鐘後就會出現在網站',
+  mkEditor({coll:k,name:P.name,edit:k+'Edit',list:k+'List',keep:o=>(o&&o.fm?{fm:o.fm}:{}),okMsg:'已存檔，約 1～2 分鐘後就會出現在網站',
     fields:[...P.fields,{k:'v',label:'票數',type:'number'},{k:'st',label:'狀態',type:'select',opts:P.st},{k:'note',label:'公開說明（選填，會顯示在網站）',full:1,max:60,ph:k==='wish'?'例如：12/20 開台':'例如：耶誕歌回會唱'},{k:'pub',label:'公開到網站',type:'check',def:true}],
     check:v=>{if(v.v==null)v.v=1;return P.ok(v)?'':P.need}});
   $(k+'F').addEventListener('click',e=>{const b=e.target.closest('[data-wf]');if(!b)return;POOLF[k]=b.dataset.wf;renderPool(k)});
   $(k+'List').addEventListener('click',async e=>{const b=e.target.closest('[data-vote]');if(!b)return;const r=DATA[k][b.dataset.vote];if(!r)return;b.disabled=true;
     await save(db.doc(k+'/'+b.dataset.vote),{...r,v:(r.v||0)+1},`「${P.title(r)}」現在 ${(r.v||0)+1} 票`);b.disabled=false})}
 function renderPool(k){const P=POOLS[k],D=DATA[k]||{},F=POOLF[k];const L=Object.entries(D).map(([id,r])=>({...r,_k:id}));const cnt={};L.forEach(r=>cnt[r.st||P.st[0]]=(cnt[r.st||P.st[0]]||0)+1);
-  $(k+'F').innerHTML=`<button type="button" data-wf="" aria-pressed="${!F}">全部（${L.length}）</button>`+P.st.filter(x=>cnt[x]).map(x=>`<button type="button" data-wf="${x}" aria-pressed="${F===x}">${x}（${cnt[x]}）</button>`).join('');
-  const l=L.filter(r=>!F||(r.st||P.st[0])===F).sort((a,b)=>(b.v||0)-(a.v||0)||(b.at||0)-(a.at||0));
-  $(k+'List').innerHTML=l.length?l.map(r=>`<div class="card"><div class="rvh"><b>${esc(P.title(r))}</b><span class="badge${r.pub!==false?' adm':''}">${esc(r.st||P.st[0])}</span></div><span>${r.v||0} 票${r.src?'・'+esc(r.src):''}${P.sub(r)?'・'+esc(P.sub(r)):''}${r.tag?'・'+esc(r.tag):''}${r.pub===false?'・不公開':''}</span>${r.note?`<span class="note">${esc(r.note)}</span>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-vote="${esc(r._k)}">＋1 票</button><button class="btn" type="button" data-open="${esc(r._k)}">編輯</button></div></div>`).join(''):`<p class="msg">${P.name==='遊戲'?'遊戲許願池':'點歌池'}還是空的。按「＋ 新增${P.name}」或「一次貼上很多${P.unit}」開始整理。</p>`}
+  const isNew=r=>r.src==='網站表單'&&r.pub===false&&r.st!=='不考慮',nNew=L.filter(isNew).length;
+  $(k+'F').innerHTML=`<button type="button" data-wf="" aria-pressed="${!F}">全部（${L.length}）</button>`+(nNew||F==='__new'?`<button type="button" data-wf="__new" aria-pressed="${F==='__new'}">🆕 網站投稿待審（${nNew}）</button>`:'')+P.st.filter(x=>cnt[x]).map(x=>`<button type="button" data-wf="${x}" aria-pressed="${F===x}">${x}（${cnt[x]}）</button>`).join('');
+  const l=L.filter(r=>!F||(F==='__new'?isNew(r):(r.st||P.st[0])===F)).sort((a,b)=>(b.v||0)-(a.v||0)||(b.at||0)-(a.at||0));
+  $(k+'List').innerHTML=l.length?l.map(r=>`<div class="card"><div class="rvh"><b>${esc(P.title(r))}</b><span class="badge${r.pub!==false?' adm':''}">${esc(r.st||P.st[0])}</span></div><span>${r.v||0} 票${r.src?'・'+esc(r.src):''}${P.sub(r)?'・'+esc(P.sub(r)):''}${r.tag?'・'+esc(r.tag):''}${r.pub===false?'・不公開':''}</span>${r.note?`<span class="note">${esc(r.note)}</span>`:''}${r.fm?`<span class="note" style="margin:0;display:block">💌 ${r.fm.nick?esc(r.fm.nick)+'：':''}${esc(r.fm.why||'（沒有留言）')}${r.fm.u&&/^https?:\/\//.test(r.fm.u)?` ・<a href="${esc(r.fm.u)}" target="_blank" rel="noopener">連結</a>`:''}</span>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-vote="${esc(r._k)}">＋1 票</button><button class="btn" type="button" data-open="${esc(r._k)}">編輯</button></div></div>`).join(''):`<p class="msg">${P.name==='遊戲'?'遊戲許願池':'點歌池'}還是空的。按「＋ 新增${P.name}」或「一次貼上很多${P.unit}」開始整理。</p>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bulk]');if(b){const x=$(b.dataset.bulk+'Bulk');x.hidden=!x.hidden}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-bulkgo]');if(!b)return;const k=b.dataset.bulkgo,P=POOLS[k];
   const ls=$(k+'Bt').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,60);if(!ls.length){toast('先貼上清單');return}
@@ -2823,7 +2838,7 @@ function lkPanelInit(){
       try{await db.doc('theme/live').set({t,by:myId,src,at:now});await db.doc('themeh/h'+now).set({t,by:myId,src,at:now});await db.doc('theme/draft').set({t,state:'live',by:src,at:now});LKdirty=false;toast('已核准，正在下載備份檔')}
       catch(err2){console.warn(err2);toast('核准失敗：只有珞珞可以核准上線');b.disabled=false;return}
       await lkDownload(t,'已上線');b.disabled=false;
-      if(mcp){$('now').click()}else toast('已核准。按上方「立即更新公開網站」或等每天凌晨同步，網站就會換成新排版');return}
+      if(mcp){$('now').click()}else toast('已核准。約 1～2 分鐘後網站就會換成新排版');return}
     const li=b.closest('[data-h]');if(li){const h=LKH.find(x=>x.id===li.dataset.h);if(!h)return;
       if(b.hasAttribute('data-hdl')){await lkDownload(h.t,'已上線');return}
       if(b.hasAttribute('data-hload')){LK=lkFull(h.t);LKdirty=true;lkRender();lkChanged();toast('已載入這個版本，存檔或核准後才會生效')}}
@@ -2927,7 +2942,7 @@ const MK_P=[['l','x','珞珞・X'],['l','ig','珞珞・Instagram'],['l','twitch'
 function mkInit(){db.collection('mkhist').onSnapshot(s=>{MKH=s.docs.map(d=>d.data()).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')).sort((a,b)=>a.date.localeCompare(b.date));renderMk()},()=>{})}
 const mkFmt=n=>typeof n==='number'?n.toLocaleString('zh-TW'):'—';
 function renderMk(){const box=$('mkG');if(!box)return;
-  if(!MKH.length){box.innerHTML='<p class="note">還沒有資料。每天凌晨同步時，會把公開網站上最新的追蹤數記一筆。</p>';$('mkT').innerHTML='';return}
+  if(!MKH.length){box.innerHTML='<p class="note">還沒有資料。網站自動更新時，會把公開網站上最新的追蹤數記一筆。</p>';$('mkT').innerHTML='';return}
   const last=MKH[MKH.length-1];$('mkAsof').textContent=`最新一筆：${last.date}，共 ${MKH.length} 週`;
   box.innerHTML=MK_P.map(([m,k,lab])=>{const pts=MKH.map(h=>({d:h.date,v:(h[m]||{})[k]})).filter(p=>typeof p.v==='number');if(!pts.length)return'';
     const cur=pts[pts.length-1].v,prev=pts.length>1?pts[pts.length-2].v:null,first=pts[0].v;const dlt=prev===null?null:cur-prev;
@@ -3291,7 +3306,7 @@ async function renderSync(){
     ban.append(`📝 ${(ps[REQ.by]||{}).name||'有成員'} 在 ${fmtT(REQ.at)} 留了紙條，請你更新公開網站。按上面的「立即更新公開網站」就會開始。`)}else ban.hidden=true;
 }
 $('now').addEventListener('click',async()=>{const b=$('now');b.disabled=true;
-  if(!OWNER){if(await save(db.doc('cfg/syncReq'),{state:'requested'},'已留紙條給珞珞，他打開後台就會看到；沒處理的話每天凌晨也會自動同步'))return;b.disabled=false;return}
+  if(!OWNER){if(await save(db.doc('cfg/syncReq'),{state:'requested'},'存檔後約 1～2 分鐘網站就會自動更新，不用另外按'))return;b.disabled=false;return}
   if(!TRIG){toast('2.0 測試版還沒接上同步排程，不會更新任何網站');b.disabled=false;return}
   if(!mcp){toast('這個畫面無法啟動更新，請在 Claude 裡打開後台再試');b.disabled=false;return}
   try{
@@ -3468,7 +3483,7 @@ $('mailBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset
     if(r.status===404&&!d.error)throw new Error('Worker 還沒更新成有提問箱的版本');
     if(!r.ok)throw new Error(d.error||('失敗（'+r.status+'）'));return d}
   FW.askAdm={call,base,tok};
-  let CFG=null,role='',cur='',items=[],flt='new',trs={},busy=false;
+  let BLK=null,CFG=null,role='',cur='',items=[],flt='new',trs={},busy=false;
   const dt=t=>new Date(t).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
   const st=b=>{const t=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());return!b.open?'⏸ 關閉':b.from&&t<b.from?'⏳ 還沒開始':b.to&&t>b.to?'⌛ 已過期':'🟢 收件中'};
   const FL={new:'未讀',star:'⭐ 星號',all:'全部（不含隱藏）',ans:'已回覆',hide:'🙈 隱藏'};
@@ -3484,7 +3499,7 @@ $('mailBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset
     const l=items.filter(pass);const unread=items.filter(m=>!m.read&&!m.hide).length;
     $('askCnt').textContent=`共 ${items.length} 則，未讀 ${unread} 則`;
     box.innerHTML=l.length?l.map(m=>{const tr=trs[m.id];return`<article class="card fwak${m.read?'':' new'}" data-id="${esc(m.id)}">
-      <div class="fwakh"><b>${esc(m.n||'匿名')}</b><span class="note">${dt(m.at)}${m.flag==='url'?'・<b style="color:#ff8a8a">🔗 含網址，先確認</b>':''}${m.pub?'・🌐 已公開':''}</span></div>
+      <div class="fwakh"><b>${esc(m.n||'匿名')}</b><span class="note">${dt(m.at)}${m.flag==='url'?'・<b style="color:#ff8a8a">🔗 含網址，先確認</b>':''}${m.flag==='block'?'・<b style="color:#ff8a8a">🚫 命中違禁詞，已自動隱藏</b>':''}${m.pub?'・🌐 已公開':''}</span></div>
       <p class="fwakt">${esc(m.t)}</p>${tr?`<p class="fwaktr">🌐 ${esc(tr)}</p>`:''}
       <div class="fwakb">
         <button class="btn" data-a="star" type="button" aria-pressed="${m.star}">${m.star?'⭐ 已標星':'☆ 標星'}</button>
@@ -3510,10 +3525,14 @@ $('mailBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset
       <div class="fwakb"><label><input type="checkbox" name="open"${b.open?' checked':''}> 收件中</label><label><input type="checkbox" name="show"${b.show?' checked':''}> 顯示在網站</label><label><input type="checkbox" name="wall"${b.wall?' checked':''}> 顯示回覆牆</label></div>
       <p class="note">直接連到這個箱子：<code>${esc(SITE)}?ask=${esc(b.id)}#ask</code> <button class="btn" type="button" data-cp="${esc(SITE)}?ask=${esc(b.id)}#ask">複製</button> <button class="btn" type="button" data-rm="${i}">移除這個箱子</button></p>
     </fieldset>`).join('')+`<p class="fwakb"><button class="btn" type="button" id="askAdd">＋ 新增活動箱（例如生日祝福）</button><button class="btn p" type="button" id="askCfgSave">儲存箱子設定</button></p>
-    <p class="note">日期留空＝常態開放。移除箱子不會刪掉裡面的訊息，加回同一個代號就會再出現。</p>`}
+    <p class="note">日期留空＝常態開放。移除箱子不會刪掉裡面的訊息，加回同一個代號就會再出現。</p>
+    <fieldset class="card fwakc"><legend>🚫 違禁詞</legend>${BLK?`
+      <label>一行一個詞，不分大小寫。投稿（含暱稱）命中就自動隱藏、標成已讀，不會出現在未讀，也不會不小心上直播；到「顯示 → 🙈 隱藏」可以看到。<textarea id="askBlk" rows="5" maxlength="12000" placeholder="例如：廣告詞、罵人的話">${esc(BLK.join('\n'))}</textarea></label>
+      <p class="fwakb"><button class="btn p" type="button" id="askBlkSave">儲存違禁詞</button><span class="note">只對之後的新投稿有效，目前 ${BLK.length} 個。</span></p>`
+      :'<p class="note">fw-live Worker 更新成新版後才能設定違禁詞。</p>'}</fieldset>`}
   const readCfg=()=>[...$('askCfg').querySelectorAll('.fwakc')].map(f=>{const v=n=>f.querySelector(`[name="${n}"]`);return{id:v('id').value.trim().toLowerCase(),title:v('title').value.trim(),desc:v('desc').value.trim(),ph:v('ph').value.trim(),from:v('from').value,to:v('to').value,open:v('open').checked,show:v('show').checked,wall:v('wall').checked}});
   async function load(){if(!tok()){draw();return}
-    try{const c=await call({op:'cfg'});CFG=c.boxes;role=c.role;if(!CFG.some(b=>b.id===cur))cur=CFG[0]?.id||'';
+    try{const c=await call({op:'cfg'});CFG=c.boxes;role=c.role;BLK=Array.isArray(c.block)?c.block:null;if(!CFG.some(b=>b.id===cur))cur=CFG[0]?.id||'';
       items=cur?(await call({op:'list',box:cur})).items:[]}
     catch(e){T(e.message)}draw()}
   const find=id=>items.find(m=>m.id===id);
@@ -3525,6 +3544,7 @@ $('mailBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset
     busy=true;
     try{
       if(b.id==='askCfgSave'){const c=await call({op:'cfg',boxes:readCfg()});CFG=c.boxes;T('箱子設定已儲存，網站約 30 秒內更新');draw();drawCfg(true);return}
+      if(b.id==='askBlkSave'){const c=await call({op:'cfg',block:$('askBlk').value.split('\n')});BLK=Array.isArray(c.block)?c.block:null;drawCfg(true);T(BLK?`違禁詞已儲存（${BLK.length} 個）`:'Worker 還沒更新，違禁詞沒有存到');return}
       if(b.id==='askRe'){await load();T('已更新');return}
       if(b.id==='askLive'){window.open('./ask/?box='+encodeURIComponent(cur),'fwasklive','popup=yes,width=1280,height=760');return}
       if(b.id==='askObs'){const u=SITE+'obs/ask/';navigator.clipboard?.writeText(u).then(()=>T('已複製 OBS 網址：'+u),()=>prompt('OBS 瀏覽器來源網址',u));return}
@@ -3696,6 +3716,43 @@ header.mopen .gh-out{margin:12px 0 4px}
   nav.addEventListener('click',e=>{if(e.target.closest('button[data-p]')&&hd.classList.contains('mopen')){set(false);scrollTo(0,0)}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hd.classList.contains('mopen'))set(false)});
   matchMedia('(min-width:761px)').addEventListener('change',m=>{if(m.matches)set(false)});
+})();
+</script>
+<script id="fw-pub">
+/* fw-pub：存檔後顯示「發布中 → 已上線／發布失敗」。
+   私人資料 repo 的匯出 Action 跑完會把結果寫回 cfg/ghlog（{at, ok, log}），這裡存檔後每 15 秒重讀一次，
+   看到比存檔時間新的紀錄就顯示結果；8 分鐘都沒有就提示去看執行紀錄。 */
+(()=>{
+  const FW=window.FW;if(!FW||!FW.gh)return;
+  const RUNS='https://github.com/luoluo1030/fifth_wheel_data/actions/workflows/export.yml';
+  document.head.append(Object.assign(document.createElement('style'),{textContent:`
+#fwPub{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;max-width:min(560px,calc(100vw - 24px));display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border:2px solid var(--line,#1b1410);border-radius:14px;background:var(--card,#fff);box-shadow:3px 3px 0 var(--line,#1b1410);font-size:14px;line-height:1.5}
+#fwPub[hidden]{display:none}#fwPub.ok{background:#e7f7e3}#fwPub.bad{background:#fde4e1}
+#fwPub .t{flex:1;min-width:0}#fwPub .t small{display:block;color:var(--soft,#6b6158);word-break:break-word}
+#fwPub a{color:inherit;font-weight:700}#fwPub button{border:0;background:transparent;font-size:18px;line-height:1;cursor:pointer;padding:0 2px}`}));
+  const box=document.createElement('div');box.id='fwPub';box.hidden=true;box.setAttribute('role','status');box.setAttribute('aria-live','polite');
+  document.body.append(box);
+  const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let since=0,timer=null,hide=null,t0=0;
+  const show=(cls,html,auto)=>{clearTimeout(hide);box.className=cls;box.innerHTML=`<div class="t">${html}</div><button type="button" aria-label="關閉">✕</button>`;box.hidden=false;
+    box.querySelector('button').onclick=()=>{box.hidden=true;stop()};if(auto)hide=setTimeout(()=>{box.hidden=true},auto)};
+  const stop=()=>{clearTimeout(timer);timer=null};
+  const ghlog=()=>FW.gh.store?.get?.('cfg/ghlog')||null;
+  const check=async()=>{
+    try{await FW.gh.db.pull(true)}catch(e){}
+    const g=ghlog();
+    if(g&&+g.at>since){stop();
+      if(g.ok)show('ok',`✅ <b>已上線</b><small>網站約 1 分鐘內會換成新內容（${new Date(+g.at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})} 匯出完成）</small>`,15000);
+      else show('bad',`❌ <b>發布失敗，網站這次沒有更新</b><small>${esc(g.log||'')}</small><small><a href="${RUNS}" target="_blank" rel="noopener">看執行紀錄</a>；資料已經存好了，修好後再存一次就會重新發布。</small>`);
+      return}
+    if(Date.now()-t0>8*60e3){stop();show('bad',`⚠️ <b>8 分鐘還沒收到發布結果</b><small>可能 GitHub 比較慢，資料已經存好了。<a href="${RUNS}" target="_blank" rel="noopener">看執行紀錄</a></small>`);return}
+    timer=setTimeout(check,15000)};
+  addEventListener('fw-saved',e=>{
+    const L=(e.detail||[]).filter(p=>!/^log\//.test(p));if(!L.length)return; // 只有操作紀錄的存檔不用提示
+    if(!timer){since=Date.now();t0=Date.now()}
+    show('',`⏳ <b>發布中…</b><small>已存檔，正在更新公開網站（通常 1～2 分鐘）</small>`);
+    stop();timer=setTimeout(check,20000)});
+  FW.pub={check,_state:()=>({since,running:!!timer})};
 })();
 </script>
 <script id="fw-sch">

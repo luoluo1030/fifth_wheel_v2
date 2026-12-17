@@ -24,7 +24,7 @@
     if(r.status===404&&!d.error)throw new Error('Worker 還沒更新成有提問箱的版本');
     if(!r.ok)throw new Error(d.error||('失敗（'+r.status+'）'));return d}
   FW.askAdm={call,base,tok};
-  let CFG=null,role='',cur='',items=[],flt='new',trs={},busy=false;
+  let BLK=null,CFG=null,role='',cur='',items=[],flt='new',trs={},busy=false;
   const dt=t=>new Date(t).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
   const st=b=>{const t=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());return!b.open?'⏸ 關閉':b.from&&t<b.from?'⏳ 還沒開始':b.to&&t>b.to?'⌛ 已過期':'🟢 收件中'};
   const FL={new:'未讀',star:'⭐ 星號',all:'全部（不含隱藏）',ans:'已回覆',hide:'🙈 隱藏'};
@@ -40,7 +40,7 @@
     const l=items.filter(pass);const unread=items.filter(m=>!m.read&&!m.hide).length;
     $('askCnt').textContent=`共 ${items.length} 則，未讀 ${unread} 則`;
     box.innerHTML=l.length?l.map(m=>{const tr=trs[m.id];return`<article class="card fwak${m.read?'':' new'}" data-id="${esc(m.id)}">
-      <div class="fwakh"><b>${esc(m.n||'匿名')}</b><span class="note">${dt(m.at)}${m.flag==='url'?'・<b style="color:#ff8a8a">🔗 含網址，先確認</b>':''}${m.pub?'・🌐 已公開':''}</span></div>
+      <div class="fwakh"><b>${esc(m.n||'匿名')}</b><span class="note">${dt(m.at)}${m.flag==='url'?'・<b style="color:#ff8a8a">🔗 含網址，先確認</b>':''}${m.flag==='block'?'・<b style="color:#ff8a8a">🚫 命中違禁詞，已自動隱藏</b>':''}${m.pub?'・🌐 已公開':''}</span></div>
       <p class="fwakt">${esc(m.t)}</p>${tr?`<p class="fwaktr">🌐 ${esc(tr)}</p>`:''}
       <div class="fwakb">
         <button class="btn" data-a="star" type="button" aria-pressed="${m.star}">${m.star?'⭐ 已標星':'☆ 標星'}</button>
@@ -66,10 +66,14 @@
       <div class="fwakb"><label><input type="checkbox" name="open"${b.open?' checked':''}> 收件中</label><label><input type="checkbox" name="show"${b.show?' checked':''}> 顯示在網站</label><label><input type="checkbox" name="wall"${b.wall?' checked':''}> 顯示回覆牆</label></div>
       <p class="note">直接連到這個箱子：<code>${esc(SITE)}?ask=${esc(b.id)}#ask</code> <button class="btn" type="button" data-cp="${esc(SITE)}?ask=${esc(b.id)}#ask">複製</button> <button class="btn" type="button" data-rm="${i}">移除這個箱子</button></p>
     </fieldset>`).join('')+`<p class="fwakb"><button class="btn" type="button" id="askAdd">＋ 新增活動箱（例如生日祝福）</button><button class="btn p" type="button" id="askCfgSave">儲存箱子設定</button></p>
-    <p class="note">日期留空＝常態開放。移除箱子不會刪掉裡面的訊息，加回同一個代號就會再出現。</p>`}
+    <p class="note">日期留空＝常態開放。移除箱子不會刪掉裡面的訊息，加回同一個代號就會再出現。</p>
+    <fieldset class="card fwakc"><legend>🚫 違禁詞</legend>${BLK?`
+      <label>一行一個詞，不分大小寫。投稿（含暱稱）命中就自動隱藏、標成已讀，不會出現在未讀，也不會不小心上直播；到「顯示 → 🙈 隱藏」可以看到。<textarea id="askBlk" rows="5" maxlength="12000" placeholder="例如：廣告詞、罵人的話">${esc(BLK.join('\n'))}</textarea></label>
+      <p class="fwakb"><button class="btn p" type="button" id="askBlkSave">儲存違禁詞</button><span class="note">只對之後的新投稿有效，目前 ${BLK.length} 個。</span></p>`
+      :'<p class="note">fw-live Worker 更新成新版後才能設定違禁詞。</p>'}</fieldset>`}
   const readCfg=()=>[...$('askCfg').querySelectorAll('.fwakc')].map(f=>{const v=n=>f.querySelector(`[name="${n}"]`);return{id:v('id').value.trim().toLowerCase(),title:v('title').value.trim(),desc:v('desc').value.trim(),ph:v('ph').value.trim(),from:v('from').value,to:v('to').value,open:v('open').checked,show:v('show').checked,wall:v('wall').checked}});
   async function load(){if(!tok()){draw();return}
-    try{const c=await call({op:'cfg'});CFG=c.boxes;role=c.role;if(!CFG.some(b=>b.id===cur))cur=CFG[0]?.id||'';
+    try{const c=await call({op:'cfg'});CFG=c.boxes;role=c.role;BLK=Array.isArray(c.block)?c.block:null;if(!CFG.some(b=>b.id===cur))cur=CFG[0]?.id||'';
       items=cur?(await call({op:'list',box:cur})).items:[]}
     catch(e){T(e.message)}draw()}
   const find=id=>items.find(m=>m.id===id);
@@ -81,6 +85,7 @@
     busy=true;
     try{
       if(b.id==='askCfgSave'){const c=await call({op:'cfg',boxes:readCfg()});CFG=c.boxes;T('箱子設定已儲存，網站約 30 秒內更新');draw();drawCfg(true);return}
+      if(b.id==='askBlkSave'){const c=await call({op:'cfg',block:$('askBlk').value.split('\n')});BLK=Array.isArray(c.block)?c.block:null;drawCfg(true);T(BLK?`違禁詞已儲存（${BLK.length} 個）`:'Worker 還沒更新，違禁詞沒有存到');return}
       if(b.id==='askRe'){await load();T('已更新');return}
       if(b.id==='askLive'){window.open('./ask/?box='+encodeURIComponent(cur),'fwasklive','popup=yes,width=1280,height=760');return}
       if(b.id==='askObs'){const u=SITE+'obs/ask/';navigator.clipboard?.writeText(u).then(()=>T('已複製 OBS 網址：'+u),()=>prompt('OBS 瀏覽器來源網址',u));return}

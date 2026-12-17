@@ -36,7 +36,8 @@
       LIVE=await FW.live.post(body,tk);drawLive();st('已更新 ✓','ok');return LIVE}
     catch(e){if(/密碼不對/.test(e.message||'')){if(own())ls.del(TK);else{ghBad=true;e.message='GitHub 登入沒有權限（或 Worker 還沒更新），請先輸入小工具密碼'}drawLive()}st(e.message||'更新失敗','err');return null}
     finally{busy=false}}
-  $('live').addEventListener('click',e=>{const c=e.target.closest('[data-ctr]');if(c){post({op:'inc',id:c.dataset.ctr,d:+c.dataset.d});return}
+  const bump=FW.live.bump(()=>LIVE,drawLive,post);
+  $('live').addEventListener('click',e=>{const c=e.target.closest('[data-ctr]');if(c){bump(c.dataset.ctr,+c.dataset.d);return}
     const g=e.target.closest('[data-cell]');if(g)post({op:'cell',i:+g.dataset.cell})});
   $('tok').addEventListener('submit',e=>{e.preventDefault();const ok=ls.set(TK,e.target.t.value.trim());ghBad=false;e.target.t.value='';drawLive();st(ok?'密碼已存在這台裝置':'沒有存到密碼（瀏覽器可能封鎖了儲存）',ok?'ok':'err')});
   $('tokout').onclick=()=>{ls.del(TK);drawLive();$('tok').t.focus();st('請輸入新的小工具密碼','')};

@@ -505,7 +505,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 <section class="band page-home" id="wkblk" aria-labelledby="mwt"><div class="wrap">
   <div class="mwh"><h2 id="mwt">這週什麼時候開台</h2><a class="btn" href="#schedule">看完整週表與加到日曆</a></div>
   <div class="mw" id="mw"></div>
-  <p class="small">週表由伍輪成員在後台維護，每天自動同步。</p>
+  <p class="small">週表由伍輪成員在後台維護，存檔後約 1～2 分鐘自動更新。</p>
 </div></section>
 
 <style>
@@ -729,7 +729,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
     <p class="lede">平日晚上 8 點開台，休假日也有正當理由，請看清楚。</p>
     <div class="wtabs" id="wtabs" aria-label="選擇要看誰的週表"></div>
     <ul class="week" id="week"></ul>
-    <p class="small">週表由伍輪成員在後台維護，每天自動同步。</p>
+    <p class="small">週表由伍輪成員在後台維護，存檔後約 1～2 分鐘自動更新。</p>
   </div>
   <aside class="legend">
     <h3 style="font-size:20px;margin-bottom:12px">誰在開台</h3>
@@ -892,7 +892,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
   </div>
   <div class="sgg" id="sgg"></div>
   <dialog class="rvd sgd" id="sgd" aria-labelledby="sgdt"><div id="sgdb"></div><button type="button" class="btn" id="sgdx">關閉</button></dialog>
-  <p class="small">歌單由伍輪成員在後台維護，每天自動同步。</p>
+  <p class="small">歌單由伍輪成員在後台維護，存檔後約 1～2 分鐘自動更新。</p>
 </div></section>
 
 <style>
@@ -1627,6 +1627,7 @@ if(FW.mock){const real=window.fetch.bind(window);const SPW_RE=/fw-spotify\.[^/]+
   };
   const apply=(s,b)=>{
     if(b.op==='inc'){const c=s.counters.find(x=>x.id===b.id);if(c)c.n=Math.max(0,c.n+(b.d===-1?-1:1))}
+    else if(b.op==='add'){const c=s.counters.find(x=>x.id===b.id);if(c)c.n=Math.max(0,c.n+(parseInt(b.n)||0))}
     else if(b.op==='cell'){const c=s.bingo.cells[+b.i];if(c)c.on=!c.on}
     else if(b.op==='set'){for(const k of ['recharge_mode','counters','bingo'])if(b.patch&&k in b.patch)s[k]=b.patch[k]}
     s.at=Date.now();return norm(s)};
@@ -1652,17 +1653,30 @@ if(FW.mock){const real=window.fetch.bind(window);const SPW_RE=/fw-spotify\.[^/]+
       if(!URL0)throw new Error('還沒設定直播小工具的 Worker 網址');
       const r=await fetch(URL0,{method:'POST',headers:{Authorization:'Bearer '+(token||''),'Content-Type':'application/json'},body:JSON.stringify(body)});
       if(r.status===401)throw new Error('小工具密碼不對');
+      if(r.status===403&&body.op==='add'){ // 舊版 Worker 還不認得 add：改回一下一下送
+        let s=null;for(let i=0;i<Math.min(Math.abs(body.n|0),50);i++)s=await live.post({op:'inc',id:body.id,d:body.n<0?-1:1},token);return s}
       if(r.status===403)throw new Error('Mod 密碼只能按計數器和賓果');
       if(!r.ok)throw new Error('更新失敗（'+r.status+'）');
       return norm(await r.json())},
     // 定時拉資料，有變才呼叫 fn；mock 時另外監聽其他分頁的改動
     // when()：只有在需要的頁面才去拉，省 Worker 流量
     subscribe(fn,ms=5000,when){let last=null;
-      const tick=async()=>{if(when&&!when())return;const d=await live.get();const k=JSON.stringify(d);if(k!==last){last=k;fn(d)}};
+      const tick=async()=>{if(when&&!when())return;if(live._pend)return; // 計數器還有沒送出的點擊，先不要用舊資料蓋掉畫面
+const d=await live.get();const k=JSON.stringify(d);if(k!==last){last=k;fn(d)}};
       tick();const t=setInterval(()=>{if(!document.hidden)tick()},ms);
       const onS=e=>{if(e.key===MK)tick()};addEventListener('storage',onS);
       if(when)addEventListener('hashchange',tick);
       return()=>{clearInterval(t);removeEventListener('storage',onS);removeEventListener('hashchange',tick)}},
+    // 計數器連按合併（省 Cloudflare KV 每天 1,000 次寫入額度）：畫面馬上變，停手 0.6 秒才把累計的次數送一次
+    // getD：目前的資料物件；redraw：重畫；send：頁面自己的 post（失敗回傳 null）
+    bump(getD,redraw,send){const pend={};let t=null;
+      const flush=async()=>{t=null;
+        for(const id of Object.keys(pend)){const n=pend[id];delete pend[id];if(!n)continue;
+          let r=await send({op:'add',id,n});if(!r){await new Promise(ok=>setTimeout(ok,800));r=await send({op:'add',id,n})}}
+        live._pend=Object.keys(pend).length};
+      return(id,d)=>{const c=getD()?.counters?.find(x=>x.id===id);if(!c)return;
+        const v=Math.max(0,Math.min(99999,c.n+(d===-1?-1:1))),e=v-c.n;if(!e)return;
+        c.n=v;pend[id]=(pend[id]||0)+e;live._pend=1;redraw();clearTimeout(t);t=setTimeout(flush,600)}},
     // 回歸倒數：還剩幾天（今天回來 = 0；日期空或已過 = null）
     daysLeft(date,now=new Date()){const d=Date.parse(String(date||'').slice(0,10));if(isNaN(d))return null;
       const today=Date.parse(new Date(now.getTime()+8*36e5).toISOString().slice(0,10)); // 以台灣時間的日期計算
@@ -1817,6 +1831,9 @@ if(FW.mock){const real=window.fetch.bind(window);const SPW_RE=/fw-spotify\.[^/]+
     '❓ 合作常見問題':'❓ FAQ','🎮 獨立遊戲開發者投遞':'🎮 Indie developers','歡迎丟遊戲給我們！填完會寄到合作信箱，我們看過會回覆。':'Send us your game! This goes to our business inbox and we will reply after a look.',
     '遊戲名稱':'Game title','商店或試玩連結':'Store or demo link','你的聯絡方式':'How to reach you','想跟我們說的話':'Message','送出投遞':'Send','測試序號請不要填在這裡，我們回覆後再用私訊或信件給。':'Please do not paste test keys here. We will ask for them privately after we reply.',
     '🎙 設備與好物':'🎙 Our gear',
+    '↑↓ 選擇・Enter 前往・Esc 關閉\u3000｜\u3000快捷鍵 Ctrl+K／⌘K':'↑↓ Select · Enter Open · Esc Close\u3000|\u3000Shortcut Ctrl+K / ⌘K',
+    '歌單由伍輪成員在後台維護，存檔後約 1～2 分鐘自動更新。':'Our song list is kept up to date by the Fifth Wheel team and goes live a minute or two after each change.',
+    '週表由伍輪成員在後台維護，存檔後約 1～2 分鐘自動更新。':'Our schedule is kept up to date by the Fifth Wheel team and goes live a minute or two after each change.',
     '全站搜尋':'Search','全站搜尋（Ctrl+K）':'Search (Ctrl+K)','切換主題':'Switch theme','必填':'required','選填':'optional','諾琳':'Noreen','還不確定':'Not sure yet','NT$10,000 以下':'Under NT$10,000','NT$60,000 以上':'Over NT$60,000','預覽':'Preview',
     '品牌與窗口 Brand & contact':'Brand & contact','合作內容（遊戲、產品或聯動）Scope':'Scope (game, product or collab)','希望檔期 Timeline':'Timeline','預算範圍 Budget range':'Budget range','交付需求（直播、短影音、貼文）Deliverables':'Deliverables (stream, short video, posts)',
     '我們接受遊戲業配、產品業配與聯動，不接活動出席。We accept sponsored streams and collabs; no event appearances.':'We accept sponsored streams and collabs; no event appearances.','🌐 中文':'🌐 中文','合作與委託常見問題':'FAQ'};
@@ -1838,7 +1855,8 @@ if(FW.mock){const real=window.fetch.bind(window);const SPW_RE=/fw-spotify\.[^/]+
       if(lang==='en'&&!cLoad)cLoad=fetch(new URL('i18n/en.json',document.baseURI),{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{C=j&&typeof j==='object'?j:{};if(lang==='en')run()}).catch(()=>{C={}});
       run();btns()}};
   document.addEventListener('click',e=>{if(e.target.closest('button[data-fwlang]'))FW.i18n.set(lang==='en'?'zh':'en')});
-  let init='zh';try{init=localStorage.getItem(LK)||(/[?&]lang=en\b/.test(location.search)?'en':'zh')}catch(e){}
+  // 網址指定的語言（?lang=en／?lang=zh，例如英文分享連結）優先，其次才是這台裝置上次選的
+  const q=/[?&]lang=(en|zh)\b/.exec(location.search);let init='zh';try{init=q?q[1]:(localStorage.getItem(LK)||'zh')}catch(e){init=q?q[1]:'zh'}
   FW.i18n._init=init;
 })();
 </script>
@@ -2583,7 +2601,8 @@ FW.picks.bar();
     const r=document.getElementById('fwcrc'),m=D.recharge_mode;if(!r.contains(document.activeElement)){r.on.checked=m.active;r.elements.title.value=m.title;r.msg.value=m.message;r.ret.value=(m.return_date||'').slice(0,10);r.img.value=m.postcard_image||''}};
   const post=async b=>{if(busy)return null;if(!tok()&&!FW.mock){st('請先輸入密碼',false);return null}busy=true;
     try{D=await FW.live.post(b,tok());fill();st('已更新 ✓',true);return D}catch(e){st(e.message||'更新失敗',false);return null}finally{busy=false}};
-  o.addEventListener('click',e=>{const c=e.target.closest('[data-ctr]');if(c){post({op:'inc',id:c.dataset.ctr,d:+c.dataset.d});return}
+  const bump=FW.live.bump(()=>D,fill,post);
+  o.addEventListener('click',e=>{const c=e.target.closest('[data-ctr]');if(c){bump(c.dataset.ctr,+c.dataset.d);return}
     const g=e.target.closest('[data-cell]');if(g){post({op:'cell',i:+g.dataset.cell});return}
     if(e.target.closest('[data-ctlout]')){try{localStorage.removeItem(TK)}catch(x){}st('已登出這台裝置',true);return}
     if(e.target.closest('[data-ctlclear]')&&D)post({op:'set',patch:{bingo:{...D.bingo,cells:D.bingo.cells.map(x=>({...x,on:false}))}}})});

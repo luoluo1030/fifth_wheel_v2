@@ -28,6 +28,12 @@ rep("const timer=setTimeout(()=>{if(!db)gate(", "const timer=setTimeout(()=>{if(
 rep('（每天凌晨 00:00 自動同步）', '（存檔後約 1～2 分鐘自動更新）')
 rep('公開網站還沒同步過，存檔後按「立即更新」或等每天凌晨 00:00 的自動同步。', '公開網站還沒同步過，存檔後約 1～2 分鐘會自動更新。')
 s = s.replace('下次同步就會', '約 1～2 分鐘後就會')
+# 2026-12-17：其餘舊架構文字（凌晨同步、Google Drive 備份）
+rep('每天凌晨同步網站時，會把網站上 Media Kit 的最新追蹤數記一筆（追蹤數本身每週一更新）。', '每次存檔、網站自動更新時，會把網站上 Media Kit 的最新追蹤數記一筆（追蹤數本身每週一更新）。')
+rep('還沒有資料。每天凌晨同步時，會把公開網站上最新的追蹤數記一筆。', '還沒有資料。網站自動更新時，會把公開網站上最新的追蹤數記一筆。')
+rep('已核准。按上方「立即更新公開網站」或等每天凌晨同步，網站就會換成新排版', '已核准。約 1～2 分鐘後網站就會換成新排版')
+rep('已留紙條給珞珞，他打開後台就會看到；沒處理的話每天凌晨也會自動同步', '存檔後約 1～2 分鐘網站就會自動更新，不用另外按')
+rep('到 Google Drive「伍輪網頁備分」下載某一天的備份檔，在這裡打開，就能挑資料還原回去（例如不小心刪掉的歌或評論）。', '只用來還原 2026-12-16 以前的舊版 Google Drive 備份檔（「伍輪網頁備分」資料夾）：在這裡打開，就能挑資料還原回去。之後的版本請用上方的時光機，或私人資料庫 fifth_wheel_data 的 GitHub 歷史紀錄。')
 # 10. 規格對齊（2026-12-16）：流量統計欄位、存檔後做圖卡、遊戲中控台（fw-extra.js）
 rep('FW.gdb=()=>db;FW._A5=', 'FW._open={rv:openRv,gp:openGp,ED};FW.gdb=()=>db;FW._A5=')
 rep('<div class="card lkst" id="lkSt"></div>', '''<div class="card lkst" id="lkSt"></div>
@@ -72,9 +78,22 @@ rep("<span class=\"note\">唱過 ${(r.perf||[]).length} 次${sgLast(r)?'・最�
 # 15. 週表：範本＋撞期提醒（fw-sch.js），主程式把 slotHTML／markDirty／成員名單交出來
 rep("$('wk').addEventListener('input',e=>{const f=e.target.closest('form');if(f)markDirty(f)});",
     "FW.sch={slotHTML,markDirty,mem:()=>MEM};\n$('wk').addEventListener('input',e=>{const f=e.target.closest('form');if(f)markDirty(f)});")
+# 12. 網站表單投稿（Apps Script 寫進資料 repo，src=網站表單、pub=false、私人欄位 fm）：許願池／點歌池加「🆕 網站投稿待審」篩選，卡片顯示投稿內容，編輯時保留 fm
+rep("{k:'src',label:'來源',type:'select',opts:['觀眾推薦','Discord','表單','聯動提案','成員自己想玩']}", "{k:'src',label:'來源',type:'select',opts:['觀眾推薦','Discord','表單','網站表單','聯動提案','成員自己想玩']}")
+rep("{k:'src',label:'來源',type:'select',opts:['觀眾點歌','Discord','表單','成員自己想唱']}", "{k:'src',label:'來源',type:'select',opts:['觀眾點歌','Discord','表單','網站表單','成員自己想唱']}")
+rep("mkEditor({coll:k,name:P.name,edit:k+'Edit',list:k+'List',", "mkEditor({coll:k,name:P.name,edit:k+'Edit',list:k+'List',keep:o=>(o&&o.fm?{fm:o.fm}:{}),")
+rep("$(k+'F').innerHTML=`<button type=\"button\" data-wf=\"\" aria-pressed=\"${!F}\">全部（${L.length}）</button>`+",
+    "const isNew=r=>r.src==='網站表單'&&r.pub===false&&r.st!=='不考慮',nNew=L.filter(isNew).length;\n  $(k+'F').innerHTML=`<button type=\"button\" data-wf=\"\" aria-pressed=\"${!F}\">全部（${L.length}）</button>`+(nNew||F==='__new'?`<button type=\"button\" data-wf=\"__new\" aria-pressed=\"${F==='__new'}\">🆕 網站投稿待審（${nNew}）</button>`:'')+")
+rep("const l=L.filter(r=>!F||(r.st||P.st[0])===F)", "const l=L.filter(r=>!F||(F==='__new'?isNew(r):(r.st||P.st[0])===F))")
+rep("${r.note?`<span class=\"note\">${esc(r.note)}</span>`:''}<div style=\"display:flex;gap:8px;flex-wrap:wrap\"><button class=\"btn\" type=\"button\" data-vote=",
+    "${r.note?`<span class=\"note\">${esc(r.note)}</span>`:''}${r.fm?`<span class=\"note\" style=\"margin:0;display:block\">💌 ${r.fm.nick?esc(r.fm.nick)+'：':''}${esc(r.fm.why||'（沒有留言）')}${r.fm.u&&/^https?:\\/\\//.test(r.fm.u)?` ・<a href=\"${esc(r.fm.u)}\" target=\"_blank\" rel=\"noopener\">連結</a>`:''}</span>`:''}<div style=\"display:flex;gap:8px;flex-wrap:wrap\"><button class=\"btn\" type=\"button\" data-vote=")
+rep('「伍輪 許願池與點歌紀錄」</a>。看到好的推薦再整理進上面的遊戲許願池或點歌池。', '「伍輪 許願池與點歌紀錄」</a>，也會在幾秒內自動加進上面的池子（不公開、標「網站表單」），按「🆕 網站投稿待審」就能一次看完，覺得可以再打開「公開到網站」。')
 # 11. 手機版選單收進 ☰（跟前台一樣，fw-mnav.js）
 mnav = open(os.path.join(here, 'fw-mnav.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-mnav">\n' + mnav + '</script>\n' + s[i:]
+# 13. 存檔後顯示發布結果（fw-pub.js，讀匯出 Action 寫回的 cfg/ghlog）
+pub = open(os.path.join(here, 'fw-pub.js'), encoding='utf-8').read()
+i = s.rindex('</body>'); s = s[:i] + '<script id="fw-pub">\n' + pub + '</script>\n' + s[i:]
 sch = open(os.path.join(here, 'fw-sch.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-sch">\n' + sch + '</script>\n' + s[i:]
 # 8. 場控 HUD 改成獨立頁 admin/hud/（PRD 3.3）：後台分頁只留一個「打開」按鈕
