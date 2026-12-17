@@ -1941,9 +1941,9 @@ function twPreview(){const p=twPend;if(!p)return;const who=$('twImWho').value;co
   $('twPrev').hidden=false;$('twPrevT').innerHTML=`<b>${esc(p.name)}</b>：${ds[0]} ～ ${ds[ds.length-1]}，共 ${ds.length} 天${p.bad?`（${p.bad} 行看不懂已略過）`:''}。匯入到 <b>${TWM[who].n}</b> 名下：`;
   $('twPrevL').innerHTML=Object.entries(by).map(([ym,dd])=>{const a=twAgg(dd);const had=((TW.csv[who]||{})[ym]||{}).days;const over=had?Object.keys(dd).filter(k=>had[k]).length:0;const mo=(TW.mo[who]||{})[ym];
     const cmp=mo&&Object.keys(dd).length>=twDim(ym)?` <span class="note" style="margin:0">（後台月總覽：${twH(mo.mins)}、訂閱 ${twN(mo.subs)}、${twUSD(mo.rev)}）</span>`:'';
-    return`<li><b>${ym.slice(0,4)} 年 ${+ym.slice(5)} 月</b>（${Object.keys(dd).length}/${twDim(ym)} 天）：開台 ${a.days} 天、${twH(a.mins)}、平均觀眾 ${twN(a.avg,1)}、新追隨 ${twN(a.fol)}、訂閱 ${twN(a.subs)}、收益 ${twUSD(a.rev)}${cmp}${over?` <span class="note" style="margin:0">— ${over} 天匯入過，會用新檔覆蓋</span>`:''}</li>`}).join('')}
+    return`<li><b>${ym.slice(0,4)} 年 ${+ym.slice(5)} 月</b>（${Object.keys(dd).length}/${twDim(ym)} 天）：開台 ${a.days} 天、${twH(a.mins)}、平均觀眾 ${twN(a.avg,1)}、新追隨 ${twN(a.fol)}、訂閱 ${twN(a.subs)}、收益 ${twUSD(a.rev)}${cmp}${over?` <span class="note" style="margin:0">— ${over} 天匯入過</span>`:''}</li>`}).join('');FW.mk2?.twPrev(by,TW.csv[who]||{})}
 async function twImport(){const p=twPend;if(!p)return;const who=$('twImWho').value;const by={};Object.keys(p.days).forEach(d=>{(by[d.slice(0,7)]=by[d.slice(0,7)]||{})[d.slice(8)]=p.days[d]});
-  $('twImGo').disabled=true;try{for(const[ym,dd]of Object.entries(by)){const ref=db.doc(`twstats/c-${who}-${ym}`);const sn=await ref.get();const old=sn.exists?(sn.data().days||{}):{};await ref.set({days:{...old,...dd},src:'csv',at:Date.now(),by:myId})}
+  $('twImGo').disabled=true;try{for(const[ym,dd]of Object.entries(by)){const ref=db.doc(`twstats/c-${who}-${ym}`);const sn=await ref.get();const old=sn.exists?(sn.data().days||{}):{};await ref.set({days:$('twSkip')?.checked?{...dd,...old}:{...old,...dd},src:'csv',at:Date.now(),by:myId})}
     twPend=null;$('twPrev').hidden=true;toast(`已匯入 ${TWM[who].n} ${Object.keys(by).length} 個月份的數據`)}catch(e){console.warn(e);toast('匯入失敗，請再試一次')}finally{$('twImGo').disabled=false}}
 /* 誰還沒匯入上個月（本週小結） */
 function twMissing(){if(!TW.ok)return[];const t=scTP();if(t.getDate()>10)return[];const ym=twAddM(twNowYM(),-1);
@@ -2392,7 +2392,7 @@ mkEditor({coll:'cases',name:'合作實績',edit:'caseEdit',list:'caseList',okMsg
 const KST=['待申請','已取得','待分配','已分配','已兌換','過期'];
 const keysEd=mkEditor({coll:'keys',name:'序號',edit:'keyEdit',list:'keyList',okMsg:'序號已存檔',
   fields:[{k:'game',label:'遊戲',max:60},{k:'plat',label:'平台',type:'select',opts:['Steam','Epic','PlayStation','Switch','Xbox','其他']},{k:'src',label:'來源（廠商／活動）',max:60},{k:'got',label:'取得日期',type:'date'},{k:'exp',label:'兌換期限',type:'date'},{k:'code',label:'序號',max:120,ph:'只有管理員看得到'},{k:'to',label:'給誰',type:'who'},{k:'st',label:'狀態',type:'select',opts:KST,def:'已取得'},{k:'duty',label:'實況義務（例：需實況 1 場）',full:1,max:120},{k:'more',label:'可以再跟廠商加索',type:'check'},{k:'link',label:'原信連結（選填）',full:1},{k:'note',label:'備註',type:'textarea',full:1,max:400}],
-  check:v=>!v.game?'請填遊戲':!okHttps(v.link)?'連結要是 https:// 開頭':''});
+  check:v=>!v.game?'請填遊戲':!okHttps(v.link)?'連結要是 https:// 開頭':(FW.mk2?.dupKey(v,keysEd.cur)||'')});
 const DST=['收到邀約','洽談中','確認合作','執行中','待結案','已完成','婉拒或取消'];
 const dealsEd=mkEditor({coll:'deals',name:'合作案件',edit:'dealEdit',list:'dealList',okMsg:'案件已存檔',
   fields:[{k:'title',label:'案件名稱',max:60},{k:'brand',label:'品牌／廠商',max:60},{k:'contact',label:'窗口（名字或信箱）',max:80},{k:'st',label:'狀態',type:'select',opts:DST},{k:'src',label:'來源',type:'select',opts:['來信','私訊','朋友介紹','經紀','其他']},{k:'owner',label:'負責人',type:'who'},{k:'due',label:'截止或下一步日期',type:'date'},{k:'budget',label:'預算／報價',max:80},{k:'deliver',label:'交付物',type:'textarea',full:1,max:400,ph:'例如：直播 1 場＋短影音 1 支'},{k:'hud',label:'開台必念重點（一行一項，場控 HUD 會顯示成勾選清單）',type:'textarea',full:1,max:600,ph:'例如：提及 Steam 冬季特賣 8 折'},{k:'terms',label:'合作條件',type:'textarea',full:1,max:600},{k:'pay',label:'款項狀態',type:'select',opts:['未請款','已請款','已入帳','不適用']},{k:'link',label:'相關信件或文件連結（選填）',full:1},{k:'note',label:'備註',type:'textarea',full:1,max:600}],
@@ -2408,10 +2408,10 @@ function renderList(coll){if(coll==='deals'||coll==='hl')setTimeout(()=>FW.biz5?
   if(coll==='cases'){const l=L.sort((a,b)=>((a.order??99)-(b.order??99))||String(b.date||'').localeCompare(a.date||''));
     $('caseList').innerHTML=l.length?l.map(r=>`<div class="card"><div class="rvh"><b>${esc(r.title)}</b><span class="badge${r.pub!==false?' adm':''}">${r.pub!==false?'公開':'草稿'}</span></div><span>${esc(r.type||'')}${r.brand?'・'+esc(r.brand):''}${r.date?'・'+esc(r.date):''}</span><div><button class="btn" type="button" data-open="${esc(r._k)}">編輯</button></div></div>`).join(''):'<p class="msg">還沒有合作實績。</p>'}
   if(coll==='keys'){const cnt={};L.forEach(r=>cnt[r.st||'已取得']=(cnt[r.st||'已取得']||0)+1);
-    $('keyf').innerHTML=`<button type="button" data-kf="" aria-pressed="${!keyFilter}">全部（${L.length}）</button>`+KST.filter(x=>cnt[x]).map(x=>`<button type="button" data-kf="${x}" aria-pressed="${keyFilter===x}">${x}（${cnt[x]}）</button>`).join('');
-    const l=L.filter(r=>!keyFilter||(r.st||'已取得')===keyFilter).sort((a,b)=>String(a.exp||'9').localeCompare(String(b.exp||'9')));
+    $('keyf').innerHTML=`<button type="button" data-kf="" aria-pressed="${!keyFilter}">全部（${L.length}）</button>`+(FW.mk2&&L.some(FW.mk2.soon)?`<button type="button" data-kf="__soon" aria-pressed="${keyFilter==='__soon'}">⏳ 快到期／過期（${L.filter(FW.mk2.soon).length}）</button>`:'')+KST.filter(x=>cnt[x]).map(x=>`<button type="button" data-kf="${x}" aria-pressed="${keyFilter===x}">${x}（${cnt[x]}）</button>`).join('');
+    const l=L.filter(r=>!keyFilter||(keyFilter==='__soon'?FW.mk2?.soon(r):(r.st||'已取得')===keyFilter)).sort((a,b)=>String(a.exp||'9').localeCompare(String(b.exp||'9')));
     $('keyList').innerHTML=l.length?l.map(r=>{const d=daysTo(r.exp);const code=String(r.code||'');const vis=shown.has(r._k);
-      return `<div class="card"><div class="rvh"><b>${esc(r.game)}</b><span class="badge">${esc(r.st||'已取得')}</span></div>
+      return `<div class="card${FW.mk2?.kcls(r,L)||''}"><div class="rvh"><b>${esc(r.game)}</b><span>${FW.mk2?.kbadge(r,L)||''}<span class="badge">${esc(r.st||'已取得')}</span></span></div>
         <span>${esc(r.plat||'')}${r.src?'・'+esc(r.src):''}${r.to?'・給 '+esc(wnm(r.to)):''}</span>
         <span class="mask">${code?(vis?esc(code):esc(code.slice(0,4))+'-••••-••••'):'（還沒有序號）'}</span>
         <span class="note">${r.exp?`兌換期限 ${esc(r.exp)}${d!=null&&d>=0&&d<=7?`（剩 ${d} 天）`:d!=null&&d<0?'（已過期）':''}`:''}${r.duty?'・'+esc(r.duty):''}</span>
@@ -3128,9 +3128,9 @@ function twPreview(){const p=twPend;if(!p)return;const who=$('twImWho').value;co
   $('twPrev').hidden=false;
   $('twPrevT').innerHTML=`<b>${esc(p.name)}</b>：${ds[0]} ～ ${ds[ds.length-1]}，共 ${ds.length} 天${p.bad?`（${p.bad} 行看不懂已略過）`:''}。匯入到 <b>${nm}</b> 名下：`;
   $('twPrevL').innerHTML=Object.entries(by).map(([ym,dd])=>{const a=twAgg(dd);const had=((TW.csv[who]||{})[ym]||{}).days;const over=had?Object.keys(dd).filter(k=>had[k]).length:0;const dim=new Date(+ym.slice(0,4),+ym.slice(5),0).getDate();
-    return `<li><b>${+ym.slice(5)} 月</b>（${Object.keys(dd).length}/${dim} 天）：開台 ${a.days} 天、${twH(a.mins)}、平均觀眾 ${twN(a.avg,1)}、新追隨 ${twN(a.fol)}、訂閱 ${twN(a.subs)}、收益 US$${twN(a.rev,2)}${over?` <span class="note" style="margin:0">— 有 ${over} 天已經匯入過，會用新檔案覆蓋</span>`:''}</li>`}).join('')}
+    return `<li><b>${+ym.slice(5)} 月</b>（${Object.keys(dd).length}/${dim} 天）：開台 ${a.days} 天、${twH(a.mins)}、平均觀眾 ${twN(a.avg,1)}、新追隨 ${twN(a.fol)}、訂閱 ${twN(a.subs)}、收益 US$${twN(a.rev,2)}${over?` <span class="note" style="margin:0">— 有 ${over} 天已經匯入過</span>`:''}</li>`}).join('');FW.mk2?.twPrev(by,TW.csv[who]||{})}
 async function twImport(){const p=twPend;if(!p)return;const who=$('twImWho').value;const by={};Object.keys(p.days).forEach(d=>{(by[d.slice(0,7)]=by[d.slice(0,7)]||{})[d.slice(8)]=p.days[d]});
-  $('twImGo').disabled=true;try{for(const[ym,dd]of Object.entries(by)){const ref=db.doc(`twstats/c-${who}-${ym}`);const sn=await ref.get();const old=sn.exists?(sn.data().days||{}):{};await ref.set({days:{...old,...dd},src:'csv',at:Date.now(),by:myId})}
+  $('twImGo').disabled=true;try{for(const[ym,dd]of Object.entries(by)){const ref=db.doc(`twstats/c-${who}-${ym}`);const sn=await ref.get();const old=sn.exists?(sn.data().days||{}):{};await ref.set({days:$('twSkip')?.checked?{...dd,...old}:{...old,...dd},src:'csv',at:Date.now(),by:myId})}
     const ms=Object.keys(by).length;twPend=null;$('twPrev').hidden=true;twWho=who;document.querySelectorAll('#twWho button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.w===who));toast(`已匯入 ${who==='l'?'珞珞':'諾琳'} ${ms} 個月份的數據`)}
   catch(e){console.warn(e);toast('匯入失敗，請再試一次')}finally{$('twImGo').disabled=false}}
 const twN=(n,d=0)=>typeof n==='number'&&isFinite(n)?n.toLocaleString('zh-TW',{maximumFractionDigits:d,minimumFractionDigits:d}):'—';
@@ -3424,7 +3424,7 @@ $('addPj').addEventListener('click',async()=>{const id='p'+Date.now().toString(3
 
 /* ---------- 每日信件 ---------- */
 const STS=['待處理','處理中','已完成','略過'];
-async function renderMail(){
+async function renderMail(){FW.mk2?.index(MAILS);
   if($('mailBox').contains(document.activeElement)&&document.activeElement.matches('input')){mailPending=true;return}
   mailPending=false;
   const sel=$('days'),box=$('mailBox');
@@ -3435,14 +3435,15 @@ async function renderMail(){
   const ps=await names(Object.values(MST).map(s=>s.by));
   const memOpts=v=>`<option value="">未指派</option>`+MEM.map(x=>`<option value="${esc(x.k)}"${x.k===v?' selected':''}>${esc(x.name)}</option>`).join('');
   const card=(m,it)=>{const k=`${m.id}_${it.id}`;const st=MST[k]||{};
-    const link=/^https:\/\//.test(it.link||'')?`<a href="${esc(it.link)}" target="_blank" rel="noopener">在信箱打開</a>`:'';
-    return `<article class="card mi${st.status==='已完成'||st.status==='略過'?' done':''}" data-k="${esc(k)}">
-      <div><div>${it.urgent?'<span class="tag u">急</span>':''}<span class="tag">${esc(it.cat||'其他')}</span><span class="note">${esc(it.from)}</span></div>
+    const link=FW.mk2?FW.mk2.link(it):/^https:\/\//.test(it.link||'')?`<a href="${esc(it.link)}" target="_blank" rel="noopener">在信箱打開</a>`:'';
+    return `<article class="card mi${st.status==='已完成'||st.status==='略過'?' done':''}${FW.mk2?.cls(m,it,st)||''}" data-k="${esc(k)}">
+      <div><div>${it.urgent?'<span class="tag u">急</span>':''}${FW.mk2?.tags(m,it,st)||''}<span class="tag">${esc(it.cat||'其他')}</span><span class="note">${esc(it.from)}</span></div>
         <h3>${esc(it.subject)}</h3><p style="margin:4px 0">${esc(it.gist)}</p>${it.suggest?`<p class="note" style="margin:0">建議：${esc(it.suggest)}</p>`:''}${link}${ADMIN&&/序號|試玩/.test(it.cat||'')?` <button class="btn" type="button" data-tokey="${esc(k)}">🔑 轉進序號表</button>`:''}</div>
       <div class="st">
         <label>狀態<select data-f="status">${STS.map(x=>`<option${(st.status||'待處理')===x?' selected':''}>${x}</option>`).join('')}</select></label>
         <label>負責人<select data-f="owner">${memOpts(st.owner)}</select></label>
         <label>備註<input data-f="note" value="${esc(st.note)}" maxlength="120" placeholder="按 Enter 存檔"></label>
+        <label>NDA 解禁日<input data-f="nda" type="date" value="${esc(st.nda)}"></label>
         ${st.at?`<span class="note" style="margin:0">${esc((ps[st.by]||{}).name||'某位成員')}・${fmtT(st.at)}</span>`:''}
       </div></article>`};
   const list=curDay?MAILS.filter(m=>m.id===curDay):MAILS;
@@ -3457,7 +3458,7 @@ $('mailBox').addEventListener('click',e=>{const b=e.target.closest('[data-tokey]
   document.querySelector('nav button[data-p="key"]').click();
   ED.keys.open(null,{game:String(it.subject||'').slice(0,60),src:String(it.from||'').slice(0,60),got:it.day,link:/^https:\/\//.test(it.link||'')?it.link:'',note:String(it.gist||'').slice(0,400),st:'待申請'})});
 const saveState=async el=>{const a=el.closest('[data-k]');const k=a.dataset.k;const cur=MST[k]||{};
-  const v={status:cur.status||'待處理',owner:cur.owner||'',note:cur.note||''};v[el.dataset.f]=el.value.trim();
+  const v={status:cur.status||'待處理',owner:cur.owner||'',note:cur.note||'',nda:cur.nda||''};v[el.dataset.f]=el.value.trim();
   if(v[el.dataset.f]===(cur[el.dataset.f]||(el.dataset.f==='status'?'待處理':'')))return;
   await save(db.doc('mailState/'+k),v,'已更新')};
 $('mailBox').addEventListener('change',e=>{if(e.target.dataset.f)saveState(e.target)});
@@ -3832,6 +3833,73 @@ header.mopen .gh-out{margin:12px 0 4px}
         const d=await call({op:'set',poll:p});P=d.poll;H=d.hist||H;ed=fromLive({...P,open0:p.open});draw();T(p.open?'已開放投票，網站幾秒內就會出現':'已儲存（還沒開放）')}
     }catch(x){T(x.message||'失敗')}});
   draw();
+})();
+</script>
+<script id="fw-mailkey">
+/* fw-mailkey：信件提醒、序號到期／重複、Twitch CSV 重複匯入提示（主程式由 build_admin_gh.py 第 22 步接上 FW.mk2）
+   ✉️ 信件
+   - 📧 Gmail 原信：有原信連結就直接開；沒有就用寄件人＋主旨在 Gmail 搜尋
+   - 🔁 重複邀約：同一家廠商（同網域；gmail 等個人信箱看完整地址）或主旨裡同一款遊戲（《》「」【】裡的名字）之前來過信
+   - 🔒 NDA 解禁日：存在 mailState 的 nda；還沒到顯示 🔒，到了顯示 🔓 已解禁
+   - ⏰ 3 天沒回：狀態還是「待處理」、收信超過 3 天 → 紅框
+   🎁 序號
+   - 卡片：過期（還沒兌換）紅框、7 天內到期黃框、同一組序號重複標出來；篩選多一顆「⏳ 快到期」
+   - 存檔前檢查重複序號（再按一次存檔才會存）
+   📊 Twitch CSV：預覽時列出跟之前匯入重疊的天數（幾天數字一樣），可以選「已匯入過的日子保留原本的數字」 */
+(()=>{
+  const FW=window.FW;if(!FW)return;
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const tp=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());
+  const days=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5);
+  const md=x=>(+x.slice(5,7))+'/'+(+x.slice(8,10));
+  const FREE=/^(gmail|googlemail|yahoo|ymail|hotmail|outlook|live|icloud|me|msn|qq|163|126|proton|protonmail|pm)\./i;
+  const addr=s=>{const m=String(s||'').match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/);return m?m[0].toLowerCase():''};
+  const vendor=s=>{const a=addr(s);if(!a)return '';const d=a.split('@')[1];return FREE.test(d)?a:d};
+  const games=s=>[...String(s||'').matchAll(/[《「【『]([^》」】』]{2,40})[》」】』]/g)].map(m=>m[1].trim().toLowerCase());
+  let IDX=[];
+  const index=M=>{IDX=[];(M||[]).forEach(m=>(Array.isArray(m.items)?m.items:[]).forEach(it=>IDX.push({day:m.id,id:it.id,v:vendor(it.from),g:games(it.subject),subj:String(it.subject||'')})))};
+  const prev=(m,it)=>{const v=vendor(it.from),g=games(it.subject);
+    return IDX.filter(x=>!(x.day===m.id&&x.id===it.id)&&x.day<=m.id&&((v&&x.v===v)||g.some(y=>x.g.includes(y)))).sort((a,b)=>b.day.localeCompare(a.day))};
+  const late=(m,st)=>(st.status||'待處理')==='待處理'&&/^\d{4}-\d{2}-\d{2}$/.test(m.id)&&days(m.id,tp())>=3;
+  const link=it=>{if(/^https:\/\//.test(it.link||''))return `<a class="fw-gm" href="${esc(it.link)}" target="_blank" rel="noopener">📧 Gmail 原信</a>`;
+    const a=addr(it.from),q=[a?`from:(${a})`:'',it.subject?`"${String(it.subject).replace(/"/g,'').slice(0,60)}"`:''].filter(Boolean).join(' ');
+    return q?`<a class="fw-gm" href="https://mail.google.com/mail/u/0/#search/${encodeURIComponent(q)}" target="_blank" rel="noopener">📧 在 Gmail 搜尋這封</a>`:''};
+  const tags=(m,it,st)=>{const o=[];
+    if(late(m,st))o.push(`<span class="tag fw-late">⏰ ${days(m.id,tp())} 天沒回</span>`);
+    const P=prev(m,it);if(P.length)o.push(`<span class="tag fw-dup" title="${esc(P.slice(0,3).map(x=>md(x.day)+' '+x.subj).join('\n'))}">🔁 之前來過 ${P.length} 次（上次 ${md(P[0].day)}）</span>`);
+    if(/^\d{4}-\d{2}-\d{2}$/.test(st.nda||''))o.push(tp()>=st.nda?`<span class="tag fw-ndaok">🔓 NDA 已解禁（${md(st.nda)}）</span>`:`<span class="tag fw-nda">🔒 NDA 到 ${md(st.nda)}</span>`);
+    return o.join('')};
+  const cls=(m,it,st)=>(late(m,st)?' fw-latec':'')+(st.nda&&tp()>=st.nda&&!['已完成','略過'].includes(st.status)?' fw-ndac':'');
+  /* ---------- 序號 ---------- */
+  const nk=c=>String(c||'').replace(/[\s-]/g,'').toUpperCase();
+  const done=r=>['已兌換','過期'].includes(r.st);
+  const soon=r=>{if(done(r)||!/^\d{4}-\d{2}-\d{2}$/.test(r.exp||''))return false;return days(tp(),r.exp)<=7};
+  const kcls=(r,L)=>{if(done(r)||!r.exp)return dupIn(r,L)?' fw-kdup':'';const d=days(tp(),r.exp);return (d<0?' fw-kexp':d<=7?' fw-ksoon':'')+(dupIn(r,L)?' fw-kdup':'')};
+  const dupIn=(r,L)=>{const c=nk(r.code);return !!c&&(L||[]).some(x=>x._k!==r._k&&nk(x.code)===c)};
+  const kbadge=(r,L)=>{const o=[];if(!done(r)&&r.exp){const d=days(tp(),r.exp);if(d<0)o.push('<span class="badge fw-kb-exp">已過期還沒兌換</span>');else if(d<=7)o.push(`<span class="badge fw-kb-soon">⏳ ${d?'剩 '+d+' 天':'今天到期'}</span>`)}
+    if(dupIn(r,L))o.push('<span class="badge fw-kb-dup">⚠️ 序號重複</span>');return o.join('')};
+  let dupOk='';
+  const dupKey=(v,cur)=>{const c=nk(v.code);if(!c)return '';const D=window.FW?._DATA?.keys||{};
+    const hit=Object.entries(D).find(([k,r])=>k!==cur&&nk(r.code)===c);if(!hit){dupOk='';return ''}
+    if(dupOk===c){dupOk='';return ''}dupOk=c;return `這組序號跟「${hit[1].game||'另一筆'}」重複了，確定要存的話再按一次存檔`};
+  /* ---------- Twitch CSV ---------- */
+  const twPrev=(by,had)=>{const box=document.getElementById('twPrev');if(!box)return;box.querySelector('.fw-twdup')?.remove();
+    let over=0,same=0;const ms=[];
+    for(const[ym,dd]of Object.entries(by)){const old=(had[ym]||{}).days||{};let o=0;for(const[d,v]of Object.entries(dd))if(old[d]){o++;over++;if(JSON.stringify(old[d])===JSON.stringify(v))same++}if(o)ms.push(`${+ym.slice(5)} 月 ${o} 天`)}
+    if(!over)return;
+    const el=document.createElement('div');el.className='fw-twdup';
+    el.innerHTML=`<p style="margin:0 0 6px">⚠️ 這個檔案有 <b>${over}</b> 天之前匯入過（${esc(ms.join('、'))}）${same===over?'，數字都一樣，可能是同一份檔案。':same?`，其中 ${same} 天數字一樣、${over-same} 天不一樣。`:'，數字跟之前不一樣。'}</p>
+      <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="twSkip"> 已經匯入過的日子保留原本的數字（只補新的日子）</label>`;
+    box.querySelector('#twImGo')?.before(el)};
+  FW.mk2={index,link,tags,cls,kcls,kbadge,soon,dupKey,twPrev};
+  document.head.append(Object.assign(document.createElement('style'),{textContent:`
+.mi .fw-gm{display:inline-block;margin-right:8px;font-weight:700}
+.tag.fw-late{background:#ffd9d6;color:#8a1c12;border-color:#b3261e}.tag.fw-dup{background:#e9e3ff}.tag.fw-nda{background:#eef2f6}.tag.fw-ndaok{background:#d9f5e1;color:#14532d}
+.card.mi.fw-latec{outline:3px solid #b3261e;outline-offset:-3px}.card.mi.fw-ndac{outline:3px solid #2e9d5b;outline-offset:-3px}
+#keyList .card.fw-kexp{outline:3px solid #b3261e;outline-offset:-3px}#keyList .card.fw-ksoon{outline:3px solid #e0a400;outline-offset:-3px;background:#fffbe8}
+#keyList .card.fw-kdup .mask{background:#ffe0dd}
+.badge.fw-kb-exp{background:#b3261e;color:#fff}.badge.fw-kb-soon{background:#ffd23f}.badge.fw-kb-dup{background:#ffd9d6;color:#8a1c12}
+.fw-twdup{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#fff3c4;border:2px solid #e0a400}`}));
 })();
 </script>
 <script id="fw-errpanel">
