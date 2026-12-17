@@ -2194,7 +2194,7 @@ const PDI=[{"pet":"petmxj7a0abm4x0","d":"2026-12-12","t":"我難過...","x":"以
 const WC={"songRules":["同一首一個月內只算一票"]};
 const DAYS=[{"t":"諾琳生日","md":"06-06","k":"bday"},{"t":"珞珞生日","md":"10-30","k":"bday","y":1997},{"t":"珞與諾的結婚紀念日","md":"10-30","k":"anniv","y":2024}];
 const GCODE="luoluo1030";
-const THEME={};
+const THEME={"cfa":"e1ca51c0240d4444a91a8235b42ead2d"};
 /* Cloudflare Web Analytics（不用 cookie）：THEME.cfa 有填才載入 */{const t=(THEME&&THEME.cfa)||'';if(/^[0-9a-f]{32}$/.test(t)&&!(window.FW&&FW.mock)){const s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon',JSON.stringify({token:t}));document.head.append(s)}}
 /* Phase 0：?mock=true 時注入假資料；FW.data 提供套用 Fallback 後的新結構（SCHEMA_REFERENCE），舊畫面照舊讀原陣列 */
 if(window.FW){if(FW.injectMock({RV,GP,SG,VN,WL,RQ})){for(const k in RVM)delete RVM[k];RV.forEach(r=>{if(r&&r.id)(RVM[r.id]=RVM[r.id]||[]).push(r)})}
