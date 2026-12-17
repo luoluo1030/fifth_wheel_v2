@@ -162,7 +162,8 @@ GLUE=r'''/* Phase 3.1：開台接管首頁（聊天室折疊面板＋收合直�
     const r=document.getElementById('fwcrc'),m=D.recharge_mode;if(!r.contains(document.activeElement)){r.on.checked=m.active;r.elements.title.value=m.title;r.msg.value=m.message;r.ret.value=(m.return_date||'').slice(0,10);r.img.value=m.postcard_image||''}};
   const post=async b=>{if(busy)return null;if(!tok()&&!FW.mock){st('請先輸入密碼',false);return null}busy=true;
     try{D=await FW.live.post(b,tok());fill();st('已更新 ✓',true);return D}catch(e){st(e.message||'更新失敗',false);return null}finally{busy=false}};
-  o.addEventListener('click',e=>{const c=e.target.closest('[data-ctr]');if(c){post({op:'inc',id:c.dataset.ctr,d:+c.dataset.d});return}
+  const bump=FW.live.bump(()=>D,fill,post);
+  o.addEventListener('click',e=>{const c=e.target.closest('[data-ctr]');if(c){bump(c.dataset.ctr,+c.dataset.d);return}
     const g=e.target.closest('[data-cell]');if(g){post({op:'cell',i:+g.dataset.cell});return}
     if(e.target.closest('[data-ctlout]')){try{localStorage.removeItem(TK)}catch(x){}st('已登出這台裝置',true);return}
     if(e.target.closest('[data-ctlclear]')&&D)post({op:'set',patch:{bingo:{...D.bingo,cells:D.bingo.cells.map(x=>({...x,on:false}))}}})});
