@@ -28,6 +28,9 @@
     '❓ 合作常見問題':'❓ FAQ','🎮 獨立遊戲開發者投遞':'🎮 Indie developers','歡迎丟遊戲給我們！填完會寄到合作信箱，我們看過會回覆。':'Send us your game! This goes to our business inbox and we will reply after a look.',
     '遊戲名稱':'Game title','商店或試玩連結':'Store or demo link','你的聯絡方式':'How to reach you','想跟我們說的話':'Message','送出投遞':'Send','測試序號請不要填在這裡，我們回覆後再用私訊或信件給。':'Please do not paste test keys here. We will ask for them privately after we reply.',
     '🎙 設備與好物':'🎙 Our gear',
+    '↑↓ 選擇・Enter 前往・Esc 關閉\u3000｜\u3000快捷鍵 Ctrl+K／⌘K':'↑↓ Select · Enter Open · Esc Close\u3000|\u3000Shortcut Ctrl+K / ⌘K',
+    '歌單由伍輪成員在後台維護，存檔後約 1～2 分鐘自動更新。':'Our song list is kept up to date by the Fifth Wheel team and goes live a minute or two after each change.',
+    '週表由伍輪成員在後台維護，存檔後約 1～2 分鐘自動更新。':'Our schedule is kept up to date by the Fifth Wheel team and goes live a minute or two after each change.',
     '全站搜尋':'Search','全站搜尋（Ctrl+K）':'Search (Ctrl+K)','切換主題':'Switch theme','必填':'required','選填':'optional','諾琳':'Noreen','還不確定':'Not sure yet','NT$10,000 以下':'Under NT$10,000','NT$60,000 以上':'Over NT$60,000','預覽':'Preview',
     '品牌與窗口 Brand & contact':'Brand & contact','合作內容（遊戲、產品或聯動）Scope':'Scope (game, product or collab)','希望檔期 Timeline':'Timeline','預算範圍 Budget range':'Budget range','交付需求（直播、短影音、貼文）Deliverables':'Deliverables (stream, short video, posts)',
     '我們接受遊戲業配、產品業配與聯動，不接活動出席。We accept sponsored streams and collabs; no event appearances.':'We accept sponsored streams and collabs; no event appearances.','🌐 中文':'🌐 中文','合作與委託常見問題':'FAQ'};
@@ -49,6 +52,7 @@
       if(lang==='en'&&!cLoad)cLoad=fetch(new URL('i18n/en.json',document.baseURI),{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{C=j&&typeof j==='object'?j:{};if(lang==='en')run()}).catch(()=>{C={}});
       run();btns()}};
   document.addEventListener('click',e=>{if(e.target.closest('button[data-fwlang]'))FW.i18n.set(lang==='en'?'zh':'en')});
-  let init='zh';try{init=localStorage.getItem(LK)||(/[?&]lang=en\b/.test(location.search)?'en':'zh')}catch(e){}
+  // 網址指定的語言（?lang=en／?lang=zh，例如英文分享連結）優先，其次才是這台裝置上次選的
+  const q=/[?&]lang=(en|zh)\b/.exec(location.search);let init='zh';try{init=q?q[1]:(localStorage.getItem(LK)||'zh')}catch(e){init=q?q[1]:'zh'}
   FW.i18n._init=init;
 })();
