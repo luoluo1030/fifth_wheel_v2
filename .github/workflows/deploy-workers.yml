@@ -1,0 +1,97 @@
+name: 部署 Cloudflare Worker
+
+# live-worker/ 或 spotify-worker/ 有改，合併進 main 後自動部署（只換程式碼：KV 綁定、秘密變數、一般變數都保留）。
+# 需要兩個 secret：CLOUDFLARE_API_TOKEN（權限：Account → Workers Scripts → Edit）、CLOUDFLARE_ACCOUNT_ID。
+# 沒設就略過（不會讓 CI 變紅）。每週一也順便檢查 Cloudflare token 還剩幾天。
+on:
+  push:
+    branches: [main]
+    paths: ['live-worker/worker.js', 'spotify-worker/worker.js', '.github/workflows/deploy-workers.yml']
+  schedule:
+    - cron: '0 1 * * 1'   # 週一 09:00 台北：只檢查 token
+  workflow_dispatch:
+    inputs:
+      which:
+        description: '要部署哪一支'
+        type: choice
+        options: [both, fw-live, fw-spotify]
+        default: both
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: deploy-workers
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: 檢查有沒有設定
+        id: cfg
+        run: |
+          if [ -z "$CF_TOKEN" ] || [ -z "$CF_ACCOUNT" ]; then
+            echo "::notice::還沒設定 CLOUDFLARE_API_TOKEN／CLOUDFLARE_ACCOUNT_ID，略過自動部署（Worker 照舊手動貼）"; echo "ok=false" >> "$GITHUB_OUTPUT"
+          else echo "ok=true" >> "$GITHUB_OUTPUT"; fi
+      - name: 決定要部署哪幾支
+        id: pick
+        if: steps.cfg.outputs.ok == 'true' && github.event_name != 'schedule'
+        run: |
+          L=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            case "${{ inputs.which }}" in both) L="fw-live fw-spotify";; *) L="${{ inputs.which }}";; esac
+          else
+            CH=$(git diff --name-only HEAD~1 HEAD || true)
+            echo "$CH" | grep -q '^live-worker/worker.js$' && L="$L fw-live"
+            echo "$CH" | grep -q '^spotify-worker/worker.js$' && L="$L fw-spotify"
+            echo "$CH" | grep -q '^.github/workflows/deploy-workers.yml$' && [ -z "$L" ] && echo "只改了這個 workflow，不部署"
+          fi
+          echo "list=$L" >> "$GITHUB_OUTPUT"; echo "要部署：${L:-（無）}"
+      - name: 部署
+        if: steps.pick.outputs.list != ''
+        run: |
+          for W in ${{ steps.pick.outputs.list }}; do
+            case $W in fw-live) F=live-worker/worker.js; U=https://fw-live.cheryl-hsieh-1030.workers.dev/api/live;;
+                       fw-spotify) F=spotify-worker/worker.js; U=;; esac
+            cp "$F" /tmp/check.mjs && node --check /tmp/check.mjs || { echo "❌ $F 語法錯誤，不部署"; exit 1; }
+            R=$(curl -sS -X PUT "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/workers/scripts/$W/content" \
+              -H "Authorization: Bearer $CF_TOKEN" \
+              -F 'metadata={"main_module":"worker.js"};type=application/json' \
+              -F "worker.js=@$F;filename=worker.js;type=application/javascript+module")
+            echo "$R" | python3 -c "import json,sys;d=json.load(sys.stdin);print('✅' if d.get('success') else '❌', '$W', '' if d.get('success') else d.get('errors'));sys.exit(0 if d.get('success') else 1)"
+            if [ -n "$U" ]; then sleep 5; curl -fsS "$U" -o /dev/null && echo "✅ $U 正常" || { echo "❌ $U 打不開"; exit 1; }; fi
+          done
+      - name: Cloudflare token 剩幾天
+        if: steps.cfg.outputs.ok == 'true'
+        id: exp
+        run: |
+          R=$(curl -sS "https://api.cloudflare.com/client/v4/user/tokens/verify" -H "Authorization: Bearer $CF_TOKEN")
+          python3 - "$R" >> "$GITHUB_OUTPUT" <<'PY'
+          import json,sys,datetime
+          d=json.loads(sys.argv[1]);r=d.get('result') or {}
+          if not d.get('success') or r.get('status')!='active':
+              print('msg=Cloudflare token 已經失效，Worker 無法自動部署'); sys.exit(0)
+          e=r.get('expires_on')
+          if not e: print('msg='); sys.exit(0)
+          days=(datetime.datetime.fromisoformat(e.replace('Z','+00:00'))-datetime.datetime.now(datetime.timezone.utc)).days
+          print(f'msg=Cloudflare token 剩 {days} 天到期（{e[:10]}）' if days<=14 else 'msg=')
+          PY
+      - name: 快到期就開 Issue
+        if: steps.exp.outputs.msg != ''
+        uses: actions/github-script@v7
+        env:
+          MSG: ${{ steps.exp.outputs.msg }}
+        with:
+          script: |
+            const body=`${process.env.MSG}。到 Cloudflare → 我的個人檔案 → API 權杖 重新產生，再更新 v2 的 secret CLOUDFLARE_API_TOKEN。`;
+            const {data}=await github.rest.issues.listForRepo({...context.repo,state:'open',labels:'token'});
+            if(data.length)await github.rest.issues.createComment({...context.repo,issue_number:data[0].number,body});
+            else await github.rest.issues.create({...context.repo,title:'⚠️ token 快到期了',body,labels:['token']});
