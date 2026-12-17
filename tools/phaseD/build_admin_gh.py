@@ -176,6 +176,10 @@ rep("${over?` <span class=\"note\" style=\"margin:0\">— 有 ${over} 天已經�
     "${over?` <span class=\"note\" style=\"margin:0\">— 有 ${over} 天已經匯入過</span>`:''}</li>`}).join('');FW.mk2?.twPrev(by,TW.csv[who]||{})}\n")
 mk2 = open(os.path.join(here, 'fw-mailkey.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-mailkey">\n' + mk2 + '</script>\n' + s[i:]
+# 23. 🔍 全域搜尋（Ctrl+K）＋ 📱 前台排版手機預覽（2026-12-17，fw-search.js）：主程式交出 openSg 和排版預覽網址
+rep("FW._open={rv:openRv,gp:openGp,ED};", "FW._open={rv:openRv,gp:openGp,ED,sg:openSg};FW.lkUrl=()=>LK?'https://luoluo1030.github.io/fifth_wheel_v2/?tp='+lkB64(lkMin(LK)):'';")
+fs = open(os.path.join(here, 'fw-search.js'), encoding='utf-8').read()
+i = s.rindex('</body>'); s = s[:i] + '<script id="fw-search">\n' + fs + '</script>\n' + s[i:]
 # 16. 總覽最上面的「🩺 前台錯誤（最近 7 天）」（fw-errpanel.js，讀 fw-live Worker /api/err）
 ep = open(os.path.join(here, 'fw-errpanel.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-errpanel">\n' + ep + '</script>\n' + s[i:]
