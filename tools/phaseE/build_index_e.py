@@ -177,4 +177,23 @@ rep('<style id="fw-nav1">', """<style id="fw-nav1">
 .lpn{color:#fff6e9!important}
 .ptb .ttl{background:color-mix(in srgb,var(--c,#ffd23f) 45%,#fff)!important}
 .fw-bdg span:not(.on){opacity:1!important;color:#5e5246}.fw-bdg span:not(.on) i{opacity:.5}""")
+# 2026-12-17：黑膠、毛孩照片改用已經存在的 webp 版本（_thumb_400w／_full_1200w），不再載入原始 jpg（單張最大 1MB）
+rep('</head>', '<script id="fw-imgjs">\n' + open(os.path.join(here, 'fw-img.js'), encoding='utf-8').read() + '</script>\n</head>')
+# 黑膠：唱片櫃格子用 400w；展示台（大）的封套、背面、圓標用 1200w
+rep("const back=v=>v.b?`<div class=\"fc bk\" style=\"background-image:url('${esc(v.b)}')\"></div>`",
+    "const back=(v,z)=>v.b?`<div class=\"fc bk\" style=\"background-image:url('${esc(fwImg(v.b,z?'f':'t'))}')\"></div>`")
+rep("const sleeve=v=>`<div class=\"slv\">${v.f?`<div class=\"fc\" style=\"background-image:url('${esc(v.f)}')\"",
+    "const sleeve=(v,z)=>`<div class=\"slv\">${v.f?`<div class=\"fc\" style=\"background-image:url('${esc(fwImg(v.f,z?'f':'t'))}')\"")
+rep("封面照片準備中</span></div></div>`}${back(v)}</div>`;", "封面照片準備中</span></div></div>`}${back(v,z)}</div>`;")
+rep("${discHtml(v,0)}${sleeve(slvOf(v,0))}</div>", "${discHtml(v,0)}${sleeve(slvOf(v,0),1)}</div>")
+rep(".outerHTML=sleeve(slvOf(v,n));", ".outerHTML=sleeve(slvOf(v,n),1);")
+rep("background-image:url('${esc(im)}')`:`background-color:", "background-image:url('${esc(fwImg(im,'f'))}')`:`background-color:")
+# 搜尋結果的黑膠小卡
+rep('<a href="#vinyl" data-fwv="${i}"><img src="${esc(v.f||\'\')}" alt=""', '<a href="#vinyl" data-fwv="${i}"><img ${fwImgA(esc(v.f||\'\'),\'120px\')} alt=""')
+# 毛孩：卡片照片、照片牆、日記照片用 srcset；放大檢視用 1200w（載不到退回原圖）
+rep('${a?`<img src="${a}" alt="${esc(p.name)}的照片" loading="lazy">`', '${a?`<img ${fwImgA(a,\'(max-width:760px) 92vw, 480px\')} alt="${esc(p.name)}的照片" loading="lazy">`')
+rep('${a&&b?`<img class="h2" src="${b}" alt="" loading="lazy">`', '${a&&b?`<img class="h2" ${fwImgA(b,\'(max-width:760px) 92vw, 480px\')} alt="" loading="lazy">`')
+rep('<button type="button" data-pw="${j}"><img src="${x.src}"', '<button type="button" data-pw="${j}"><img ${fwImgA(x.src,\'(max-width:760px) 46vw, 260px\')}')
+rep('<button type="button" data-dj="${j}" data-dk="${k}"><img src="${u}"', '<button type="button" data-dj="${j}" data-dk="${k}"><img ${fwImgA(u,\'160px\')}')
+rep("const lbShow=()=>{const x=LB[LI];if(!x)return;$l('plbi').src=x.src;", "const lbShow=()=>{const x=LB[LI];if(!x)return;const im=$l('plbi');im.onerror=()=>{im.onerror=null;im.src=x.src};im.src=fwImg(x.src,'f');")
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

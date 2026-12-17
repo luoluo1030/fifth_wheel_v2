@@ -81,6 +81,33 @@ main{min-height:calc(100svh - 140px)}
   window.FW=window.FW||{};FW.err={send};
 })();
 </script>
+<script id="fw-imgjs">
+/* 黑膠、毛孩照片改用 webp 版本（2026-12-17）
+   網站的 vinyl/、pets/ 每張 jpg 旁邊都有 optimize_images.py 產生的
+   {檔名}_thumb_400w.webp（列表）與 {檔名}_full_1200w.webp（大圖）；資料 repo 匯出新照片時也會一起產生。
+   fwImg(路徑,'t'|'f') 回傳對應 webp；不是這兩個資料夾的 jpg/png 就原樣回傳。
+   fwImgA(路徑,sizes) 回傳 <img> 的 src／srcset／sizes／onerror 屬性：webp 載不到就退回原圖。 */
+(function(){
+  var RE=/^(.*?)((?:vinyl|pets)\/[\w-]+)\.(jpe?g|png)$/i;
+  window.fwImg=function(u,k){
+    if(typeof u!=='string')return u;var m=RE.exec(u);if(!m)return u;
+    return m[1]+m[2]+(k==='f'?'_full_1200w.webp':'_thumb_400w.webp');
+  };
+  window.fwImgA=function(u,sizes){
+    if(typeof u!=='string'||!RE.test(u))return 'src="'+(u||'')+'"';
+    var t=fwImg(u,'t'),f=fwImg(u,'f');
+    return 'src="'+t+'" srcset="'+t+' 400w, '+f+' 1200w" sizes="'+(sizes||'400px')+'" onerror="this.onerror=null;this.removeAttribute(\'srcset\');this.src=\''+u+'\'"';
+  };
+  /* 背景圖（黑膠封套、圓標）沒有 onerror：webp 載不到時換回原圖 */
+  var OK={},BG=/url\(['"]?([^'")]*_(?:thumb_400w|full_1200w)\.webp)['"]?\)/;
+  function fix(el){var m=BG.exec(el.getAttribute('style')||'');if(!m)return;var w=m[1];
+    var go=function(){if(OK[w]===false)el.style.backgroundImage="url('"+w.replace(/_(thumb_400w|full_1200w)\.webp$/,'.jpg')+"')"};
+    if(w in OK){if(OK[w]===false)go();else if(OK[w]&&OK[w].push)OK[w].push(go);return}
+    OK[w]=[go];var i=new Image();i.onload=function(){OK[w]=true};i.onerror=function(){var q=OK[w];OK[w]=false;q.forEach(function(f){f()})};i.src=w}
+  function scan(n){if(n.nodeType!==1)return;if(n.hasAttribute('style'))fix(n);n.querySelectorAll('[style*="_400w.webp"],[style*="_1200w.webp"]').forEach(fix)}
+  new MutationObserver(function(L){L.forEach(function(r){r.addedNodes.forEach(scan)})}).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
 </head>
 <body>
 
@@ -2290,11 +2317,11 @@ window.addEventListener('hashchange',()=>FW.vt(go));go();
     let mo=(end[0]-+m[1])*12+(end[1]-+m[2]);if(end[2]<+m[3])mo--;if(mo<0)return '';const y=Math.floor(mo/12),r=mo%12;return y?`${y} 歲${r?` ${r} 個月`:''}`:`${r} 個月`};
   const bdOf=p=>{const m=/^(?:(\d{4})-)?(\d{2})-(\d{2})$/.exec(p.bday||'');return m?`${m[1]?m[1]+'/':''}${m[2]}/${m[3]}`:(p.bday||'')};
   const fld=(l,v,w)=>v?`<div${w?' class="w"':''}><dt>${l}</dt><dd>${esc(v)}</dd></div>`:'';
-  const photo=p=>{const a=IMG(p.cover),b=IMG(p.hover);return `<div class="ptph" style="--c:${col(p.color)}">${a?`<img src="${a}" alt="${esc(p.name)}的照片" loading="lazy">`:`<span class="ne" aria-hidden="true">🐾</span>`}${a&&b?`<img class="h2" src="${b}" alt="" loading="lazy">`:''}${p.st?`<span class="ptst">${esc(p.st)}</span>`:''}</div>`};
+  const photo=p=>{const a=IMG(p.cover),b=IMG(p.hover);return `<div class="ptph" style="--c:${col(p.color)}">${a?`<img ${fwImgA(a,'(max-width:760px) 92vw, 480px')} alt="${esc(p.name)}的照片" loading="lazy">`:`<span class="ne" aria-hidden="true">🐾</span>`}${a&&b?`<img class="h2" ${fwImgA(b,'(max-width:760px) 92vw, 480px')} alt="" loading="lazy">`:''}${p.st?`<span class="ptst">${esc(p.st)}</span>`:''}</div>`};
   const card=p=>`<a class="ptc" href="#pet/${encodeURIComponent(p.id)}" style="--c:${col(p.color)}">${photo(p)}<div class="ptb"><h3>${esc(p.name)}</h3>${p.title?`<span class="ttl">${esc(p.title)}</span>`:''}<dl class="ptf">${fld('生日',bdOf(p))}${fld(p.rip?'享年':'年齡',ageOf(p))}${fld('性別',p.sex)}${fld('體重',p.wt)}${fld('身高／體長',p.ht)}${fld('喜歡的食物',p.food)}${fld('興趣',p.hobby,1)}</dl></div></a>`;
   document.getElementById('ptg').innerHTML=P.length?P.map(card).join(''):'<p class="lvo">動物夥伴們正在整理儀容，敬請期待 🐾</p>';
   let LB=[],LI=0;const lb=document.getElementById('plb');const $l=id=>document.getElementById(id);
-  const lbShow=()=>{const x=LB[LI];if(!x)return;$l('plbi').src=x.src;$l('plbi').alt=x.cap||'照片';$l('plbc').textContent=[x.d,x.cap].filter(Boolean).join('　');$l('plbp').disabled=LB.length<2;$l('plbn').disabled=LB.length<2};
+  const lbShow=()=>{const x=LB[LI];if(!x)return;const im=$l('plbi');im.onerror=()=>{im.onerror=null;im.src=x.src};im.src=fwImg(x.src,'f');$l('plbi').alt=x.cap||'照片';$l('plbc').textContent=[x.d,x.cap].filter(Boolean).join('　');$l('plbp').disabled=LB.length<2;$l('plbn').disabled=LB.length<2};
   const lbOpen=(list,i)=>{LB=list;LI=i;lbShow();if(lb.showModal)lb.showModal()};
   $l('plbp').addEventListener('click',()=>{LI=(LI-1+LB.length)%LB.length;lbShow()});
   $l('plbn').addEventListener('click',()=>{LI=(LI+1)%LB.length;lbShow()});
@@ -2308,9 +2335,9 @@ window.addEventListener('hashchange',()=>FW.vt(go));go();
       <div class="pthero" style="--c:${col(p.color)}">${photo(p)}<div class="ptb" style="padding:0"><h2 style="margin:0">${esc(p.name)}</h2>${p.title?`<span class="ttl">${esc(p.title)}</span>`:''}${(p.tags||[]).length?`<div class="pttags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}${p.intro?`<p class="ptintro">${esc(p.intro)}</p>`:''}
         <dl class="ptf">${fld('物種／品種',p.sp)}${fld('性別',p.sex)}${fld('狀態',p.st)}${fld('生日',bdOf(p))}${fld(p.rip?'享年':'年齡',ageOf(p))}${fld('到家日',p.home)}${fld('體重',p.wt)}${fld('身高／體長',p.ht)}${fld('家人',p.owner)}${fld('喜歡的食物',p.food,1)}${fld('討厭的東西',p.hate,1)}${fld('興趣',p.hobby,1)}${fld('招牌技能',p.skill,1)}${fld('常出沒的台',p.ch,1)}${fld('回到星星的日子',p.rip,1)}</dl></div></div>
       <h3 style="font-size:26px;margin:40px 0 0">📷 相片牆 <small style="font-size:15px;color:var(--soft)">${ph.length} 張</small></h3>
-      ${ph.length?`<div class="pwall">${ph.map((x,j)=>`<button type="button" data-pw="${j}"><img src="${x.src}" alt="${esc(x.cap||p.name+'的照片')}" loading="lazy">${x.cap||x.d?`<span>${esc([x.d,x.cap].filter(Boolean).join('　'))}</span>`:''}</button>`).join('')}</div>`:'<p class="lvo">照片整理中 📷</p>'}
+      ${ph.length?`<div class="pwall">${ph.map((x,j)=>`<button type="button" data-pw="${j}"><img ${fwImgA(x.src,'(max-width:760px) 46vw, 260px')} alt="${esc(x.cap||p.name+'的照片')}" loading="lazy">${x.cap||x.d?`<span>${esc([x.d,x.cap].filter(Boolean).join('　'))}</span>`:''}</button>`).join('')}</div>`:'<p class="lvo">照片整理中 📷</p>'}
       <h3 style="font-size:26px;margin:40px 0 0">📔 ${esc(p.name)}的日記</h3>
-      ${ds.length?`<div class="pdl">${ds.map((d,j)=>`<article class="pde"><time>${esc(d.d||'')}${d.who?'・'+esc(d.who)+' 記錄':''}</time>${d.t?`<h4>${esc(d.t)}</h4>`:''}${d.x?`<p>${esc(d.x)}</p>`:''}${(d.ph||[]).filter(IMG).length?`<div class="dph">${d.ph.filter(IMG).map((u,k)=>`<button type="button" data-dj="${j}" data-dk="${k}"><img src="${u}" alt="" loading="lazy"></button>`).join('')}</div>`:''}</article>`).join('')}</div>`:'<p class="lvo">還沒有日記，下次再來看看！</p>'}
+      ${ds.length?`<div class="pdl">${ds.map((d,j)=>`<article class="pde"><time>${esc(d.d||'')}${d.who?'・'+esc(d.who)+' 記錄':''}</time>${d.t?`<h4>${esc(d.t)}</h4>`:''}${d.x?`<p>${esc(d.x)}</p>`:''}${(d.ph||[]).filter(IMG).length?`<div class="dph">${d.ph.filter(IMG).map((u,k)=>`<button type="button" data-dj="${j}" data-dk="${k}"><img ${fwImgA(u,'160px')} alt="" loading="lazy"></button>`).join('')}</div>`:''}</article>`).join('')}</div>`:'<p class="lvo">還沒有日記，下次再來看看！</p>'}
       ${P.length>1?`<div class="ptnav"><a class="btn" href="#pet/${encodeURIComponent(prev.id)}">← ${esc(prev.name)}</a><a class="btn" href="#pet/${encodeURIComponent(next.id)}">${esc(next.name)} →</a></div>`:''}`;
     box.onclick=e=>{const w=e.target.closest('[data-pw]');if(w){lbOpen(ph,+w.dataset.pw);return}const d=e.target.closest('[data-dj]');if(d){const en=ds[+d.dataset.dj];lbOpen(en.ph.filter(IMG).map(u=>({src:u,d:en.d,cap:en.t})),+d.dataset.dk)}}};
   window.__petShow=show;
@@ -2465,8 +2492,8 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
   if(!L.length){box.innerHTML='<p class="small">唱片櫃整理中，第一批收藏很快就會上架！</p>';return}
   const WN={l:'珞珞',n:'諾琳',b:'珞珞＆諾琳'};
   const spId=u=>{const m=/\/(album|playlist|track)\/([A-Za-z0-9]{22})/.exec(u||'');return m?m[1]+'/'+m[2]:''};
-  const back=v=>v.b?`<div class="fc bk" style="background-image:url('${esc(v.b)}')"></div>`:`<div class="fc bk"><div class="gbk"><b>${esc(v.t)}</b><span>${esc(v.a)}${v.y?'・'+esc(v.y):''}</span>${(v.tr||[]).length?`<ol>${v.tr.slice(0,20).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${v.lb?`<span style="margin-top:auto;opacity:.6">${esc(v.lb)}</span>`:''}</div></div>`;
-  const sleeve=v=>`<div class="slv">${v.f?`<div class="fc" style="background-image:url('${esc(v.f)}')" role="img" aria-label="${esc(v.t)} 封面"></div>`:`<div class="fc"><div class="gbk" style="background:linear-gradient(160deg,${/^#[0-9a-f]{6}$/i.test(v.col||'')?v.col:'#3b2f0c'},#111);justify-content:flex-end"><b style="font-size:1.5em">${esc(v.t)}</b><span>${esc(v.a)}</span><span style="opacity:.6">封面照片準備中</span></div></div>`}${back(v)}</div>`;
+  const back=(v,z)=>v.b?`<div class="fc bk" style="background-image:url('${esc(fwImg(v.b,z?'f':'t'))}')"></div>`:`<div class="fc bk"><div class="gbk"><b>${esc(v.t)}</b><span>${esc(v.a)}${v.y?'・'+esc(v.y):''}</span>${(v.tr||[]).length?`<ol>${v.tr.slice(0,20).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${v.lb?`<span style="margin-top:auto;opacity:.6">${esc(v.lb)}</span>`:''}</div></div>`;
+  const sleeve=(v,z)=>`<div class="slv">${v.f?`<div class="fc" style="background-image:url('${esc(fwImg(v.f,z?'f':'t'))}')" role="img" aria-label="${esc(v.t)} 封面"></div>`:`<div class="fc"><div class="gbk" style="background:linear-gradient(160deg,${/^#[0-9a-f]{6}$/i.test(v.col||'')?v.col:'#3b2f0c'},#111);justify-content:flex-end"><b style="font-size:1.5em">${esc(v.t)}</b><span>${esc(v.a)}</span><span style="opacity:.6">封面照片準備中</span></div></div>`}${back(v,z)}</div>`;
   box.innerHTML=`<div class="vshelf" id="vsh">${L.map((v,i)=>`<button class="vc" type="button" data-i="${i}" aria-label="${esc(v.t)}／${esc(v.a)}">${sleeve(v)}<div class="vcap"><b>${esc(v.t)}${(v.d||[]).length>1?`<span class="lpn">${v.d.length}LP</span>`:''}</b>${v.sub?`<span class="vsub">${esc(v.sub)}</span>`:''}<span>${esc(v.a)}</span></div></button>`).join('')}</div>
     <div class="vctl"><button class="btn" type="button" data-v="prev" aria-label="上一張">‹</button><button class="btn" type="button" data-v="flip">↻ 翻面</button><button class="btn" type="button" data-v="next" aria-label="下一張">›</button></div><div id="vdet"></div>`;
   const sh=box.querySelector('#vsh'),cards=[...sh.children];let cur=0,raf=0;
@@ -2479,12 +2506,12 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
   addEventListener('pointermove',e=>{if(dx===null)return;moved=Math.max(moved,Math.abs(e.clientX-dx));sh.scrollLeft=sl-(e.clientX-dx)});
   addEventListener('pointerup',()=>{if(dx===null)return;dx=null;sh.classList.remove('drag');go(cur)});
   const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'';
-  const face=(v,d,k,n)=>{const im=d[k];return `<div class="lbl l${k}${im?' full':''}"><div class="lbi" style="${im?`background-image:url('${esc(im)}')`:`background-color:${hex(v.col)||'#c33'}`}">${im?'':`${esc(v.t)}<br>${n}`}</div></div>`};
+  const face=(v,d,k,n)=>{const im=d[k];return `<div class="lbl l${k}${im?' full':''}"><div class="lbi" style="${im?`background-image:url('${esc(fwImg(im,'f'))}')`:`background-color:${hex(v.col)||'#c33'}`}">${im?'':`${esc(v.t)}<br>${n}`}</div></div>`};
   const discHtml=(v,n)=>{const D=(v.d&&v.d.length?v.d:[{}]),d=D[n]||{},s1='ACE'[n]||'A',s2='BDF'[n]||'B';
     return `<div class="disc ds-${FW.discStyle(v,d)}" style="--vc:${hex(d.c)||'#141414'}"><div class="grv"></div><i class="fw-ds" aria-hidden="true"></i><div class="dsk">${face(v,d,'a',s1+' 面')}${face(v,d,'b',s2+' 面')}</div></div>`};
   const slvOf=(v,n)=>{const d=(v.d||[])[n]||{};return d.s?{...v,f:d.s,b:d.sb||''}:v};
   const open=i=>{shown=i;const v=L[i],id=spId(v.sp),det=box.querySelector('#vdet'),D=(v.d&&v.d.length?v.d:[{}]);let n=0,side=0;
-    det.innerHTML=`<div class="vdet"><div class="vstage">${discHtml(v,0)}${sleeve(slvOf(v,0))}</div>
+    det.innerHTML=`<div class="vdet"><div class="vstage">${discHtml(v,0)}${sleeve(slvOf(v,0),1)}</div>
       <div class="vdtab">${D.length>1?D.map((_,k)=>`<button class="btn" type="button" data-dn="${k}" aria-pressed="${k===0}">${esc(D[k].n||`第 ${k+1} 張`)}</button>`).join(''):''}<button class="btn" type="button" data-side>↻ 翻到 B 面</button></div>
       <div class="vinfo"><div><h3 style="margin:0 0 4px;font-size:clamp(22px,3vw,30px)">${esc(v.t)}</h3>${v.sub?`<p style="margin:0 0 4px;font-weight:700">${esc(v.sub)}</p>`:''}<p style="margin:0 0 10px;color:var(--soft)">${esc(v.a)}</p>${v.gn?`<div class="vgn">${String(v.gn).split(/[,，、]/).map(x=>x.trim()).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
         <dl>${[['發行',v.y],['唱片公司',v.lb],['版本',v.fmt],['黑膠',D.length>1?D.length+' 張':''],['收藏者',WN[v.who]],['入手日',v.got]].filter(x=>x[1]).map(([k,x])=>`<dt>${k}</dt><dd>${esc(x)}</dd>`).join('')}</dl>${v.story?`<p class="vstory">${esc(v.story)}</p>`:''}</div>
@@ -2499,7 +2526,7 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
     // 換面／換張：先滑回封套，在裡面換好，再抽出來
     let busy=false;const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
     const swap=fn=>{const n0=n;if(busy)return;busy=true;const d=stage.querySelector('.disc');d.classList.remove('out');d.classList.add('back');
-      setTimeout(()=>{fn();stage.querySelector('.disc').outerHTML=discHtml(v,n);if(n!==n0)stage.querySelector('.slv').outerHTML=sleeve(slvOf(v,n));if(side)stage.querySelector('.dsk').classList.add('fl');sideLbl();slide();setTimeout(()=>busy=false,RM?0:1100)},RM?0:560)};
+      setTimeout(()=>{fn();stage.querySelector('.disc').outerHTML=discHtml(v,n);if(n!==n0)stage.querySelector('.slv').outerHTML=sleeve(slvOf(v,n),1);if(side)stage.querySelector('.dsk').classList.add('fl');sideLbl();slide();setTimeout(()=>busy=false,RM?0:1100)},RM?0:560)};
     det.querySelector('.vdtab').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
       if(t.hasAttribute('data-side')){swap(()=>{side^=1});return}
       const k=+t.dataset.dn;if(k===n)return;det.querySelectorAll('[data-dn]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.dn===k));
@@ -2540,7 +2567,7 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
 window.FWrel=(()=>{const ALL=[...G,...G2];const seen=new Set();const games=ALL.filter(g=>!seen.has(g.id)&&seen.add(g.id));
   const vText=v=>[v.t,v.sub,v.a,v.franchise].filter(Boolean);const gText=g=>[g.n,g.franchise].filter(Boolean);
   const top=(list,score,n=4)=>list.map(x=>[x,score(x)]).filter(x=>x[1]>=4).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);
-  const vCard=v=>{const i=VN.indexOf(v);return `<a href="#vinyl" data-fwv="${i}"><img src="${esc(v.f||'')}" alt="" loading="lazy" decoding="async">${esc(v.t)}<small>${esc(v.a||'')}</small></a>`};
+  const vCard=v=>{const i=VN.indexOf(v);return `<a href="#vinyl" data-fwv="${i}"><img ${fwImgA(esc(v.f||''),'120px')} alt="" loading="lazy" decoding="async">${esc(v.t)}<small>${esc(v.a||'')}</small></a>`};
   const gCard=g=>`<a href="#games" data-fwg="${esc(g.n)}">${CV.has(g.id)?`<img class="wide" src="covers/${g.id}_thumb_400w.webp" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='covers/${g.id}.jpg'">`:''}${esc(g.n)}</a>`;
   document.addEventListener('click',e=>{const a=e.target.closest('[data-fwg]');if(a){const q=document.getElementById('q');q.value=a.dataset.fwg;q.dispatchEvent(new Event('input'));document.getElementById('rvd')?.close?.()}
     const b=e.target.closest('[data-fwv]');if(b){document.getElementById('rvd')?.close?.();setTimeout(()=>document.querySelectorAll('#vinyl [data-i][aria-label]')[+b.dataset.fwv]?.click(),80)}});
