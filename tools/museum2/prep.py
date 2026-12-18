@@ -12,6 +12,7 @@ from scipy import ndimage
 sys.path.insert(0, os.path.dirname(__file__))
 from rooms_cfg import ROOMS, GRID, NO_DOOR, DEF, FX
 from cut_sprites import unwhite, split
+from screens import screen_poly
 
 HERE = os.path.dirname(__file__)
 ROOT = os.path.join(HERE, '..', '..')
@@ -179,7 +180,7 @@ def main(raw):
             hot.append(dict(id=hid, x=x, y=y, ax=ax, ay=ay, lab=lab))
         out[rid] = dict(name=cfg['name'], img='img/rooms/' + cfg['img'][2:] + '.webp', bg='#%02x%02x%02x' % tuple(bg),
                         floor=NB[rid]['floor'], row=NB[rid]['row'], col=NB[rid]['col'], reserved=cfg.get('reserved', 0),
-                        mask=rle(m), quad=cfg.get('quad', DEF), fx=FX.get(rid, []), doors=doors, hot=hot, center=[int(cen[0]), int(cen[1])],
+                        mask=rle(m), quad=cfg.get('quad', DEF), fx=[dict(f, poly=f.get('poly') or screen_poly(im, f['r'])) if f['t'] in ('tv', 'film', 'arcade', 'scope') else f for f in FX.get(rid, [])], doors=doors, hot=hot, center=[int(cen[0]), int(cen[1])],
                         occ=[dict(p=p, y=y) for p, y in cfg.get('occ', [])],
                         npc=[dict(id=i, x=nearest(me, x, y)[0], y=nearest(me, x, y)[1], dir=d) for i, x, y, d in cfg.get('npc', [])],
                         pets=[dict(name=n, spr=s, x=nearest(me, x, y)[0], y=nearest(me, x, y)[1]) for n, s, x, y in cfg.get('pets', [])])

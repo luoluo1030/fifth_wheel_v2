@@ -96,13 +96,14 @@ ROOMS = {
 }
 
 # 場景動態（座標同上）：sway 晃動、koi 錦鯉、tv/film/arcade/scope 螢幕、leds 燈號、glow 燈光、steam 蒸氣、
+# 螢幕類（tv/film/arcade/scope）的 poly 會從圖上自動抓螢幕輪廓，抓不好再手動寫 poly
 # bubbles 氣泡、notes 音符、rain 雨、twinkle 小燈、motes 光塵、shimmer 反光
 FX = {
     'lobby': [dict(t='glow', x=860, y=190, r=60), dict(t='glow', x=1030, y=200, r=60), dict(t='glow', x=340, y=300, r=55),
               dict(t='glow', x=650, y=120, r=45), dict(t='motes', r=[300, 150, 1300, 700])],
     'atrium': [dict(t='sway', r=[520, 90, 980, 470], py=520, a=.012), dict(t='koi', x=1005, y=615, rx=115, ry=42, n=4),
                dict(t='motes', r=[560, 0, 960, 520]), dict(t='shimmer', r=[900, 560, 1110, 670], k='water')],
-    'game': [dict(t='tv', r=[588, 212, 650, 282]), dict(t='tv', r=[1188, 228, 1242, 276], s=1), dict(t='motes', r=[300, 350, 900, 700])],
+    'game': [dict(t='tv', r=[588, 212, 650, 282], poly=[[586, 226], [592, 216], [640, 197], [647, 203], [647, 247], [640, 257], [592, 268], [586, 262]]), dict(t='tv', r=[1188, 228, 1242, 276], s=1), dict(t='motes', r=[300, 350, 900, 700])],
     'music': [dict(t='notes', x=1192, y=322), dict(t='notes', x=165, y=450, s=1), dict(t='glow', x=525, y=210, r=55),
               dict(t='glow', x=300, y=285, r=50), dict(t='glow', x=740, y=230, r=80, c='255,210,240')],
     'curio': [dict(t='glow', x=745, y=112, r=55), dict(t='glow', x=795, y=150, r=55), dict(t='shimmer', r=[862, 540, 1125, 690]),
@@ -117,7 +118,7 @@ FX = {
                dict(t='sway', r=[1245, 210, 1340, 690], py=210, a=.015)],
     'hall2': [dict(t='glow', x=772, y=172, r=60), dict(t='motes', r=[930, 200, 1340, 600])],
     'studio': [dict(t='glow', x=1200, y=360, r=70), dict(t='motes', r=[200, 150, 700, 600])],
-    'lab': [dict(t='scope', r=[197, 470, 250, 520]), dict(t='scope', r=[273, 447, 318, 493], s=1), dict(t='leds', r=[648, 305, 725, 400]),
+    'lab': [dict(t='scope', r=[197, 470, 250, 520], poly=[[211, 481], [252, 474], [256, 505], [214, 521]]), dict(t='scope', r=[273, 447, 318, 493], s=1), dict(t='leds', r=[648, 305, 725, 400]),
             dict(t='bubbles', x=705, y=110, w=20), dict(t='bubbles', x=758, y=110, w=20), dict(t='bubbles', x=735, y=190, w=18),
             dict(t='scope', r=[1217, 414, 1250, 448], s=2)],
     'library': [dict(t='glow', x=255, y=470, r=80), dict(t='motes', r=[350, 150, 750, 620])],
