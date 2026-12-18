@@ -3161,8 +3161,8 @@ FW.picks.bar();
   <div class="rl-dust">${['l','n'].map(k=>`<div class="card" data-dust="${k}"></div>`).join('')}</div>
   </div>`;
   at.after(sec);
-  // 分頁列：每個遊戲分頁都加上「🎲 抽一款」
-  document.querySelectorAll('nav.ptabs').forEach(n=>{if(n.querySelector('a[href="#games"]')&&!n.querySelector('a[href="#games-roll"]'))n.insertAdjacentHTML('beforeend','<a href="#games-roll">🎲 抽一款</a>')});
+  // 分頁列：遊戲收藏館自己的分頁列（有「通關神作」的那排）才加上「🎲 抽一款」，博物館大廳那排不加
+  document.querySelectorAll('nav.ptabs').forEach(n=>{if(n.querySelector('a[href="#games-done"]')&&!n.querySelector('a[href="#games-roll"]'))n.insertAdjacentHTML('beforeend','<a href="#games-roll">🎲 抽一款</a>')});
   SRC.PG?.push('games-roll');
   const st=document.createElement('style');st.textContent=`#games-roll .rl-card{padding:18px;margin-bottom:8px}#games-roll .rl-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
 #games-roll .rl-stage{min-height:200px;display:flex;align-items:center;justify-content:center;text-align:center;border:3px dashed var(--line,#e0d6c8);border-radius:18px;padding:16px;margin:8px 0 12px}
