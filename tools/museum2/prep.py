@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
-"""把 Canva 產的原圖整理成遊戲素材：
-  房間圖 → museum/img/rooms/<id>.webp（1500x1000）
+"""把原圖整理成遊戲素材：
+  房間圖 r_<房>.png → museum/img/rooms/<房>.webp（1500x1000，白天），另外產生 _1 傍晚、_2 晚上、_3 凌晨
+    有 b_<房>_0..3.jpg（同角度的空房底圖：白天、傍晚、晚上、凌晨）時，地板與家具範圍從底圖抓，日夜逐點打光；
+    沒有底圖的房間（還是 Canva 版）用所有底圖平均的色調換時段
   角色、寵物、道具 → museum/img/spr/*.webp（去背、切好方向）
   每間房可走範圍（以 4px 為一格的遮罩）、門、熱點的站位 → tools/museum2/rooms.json
 用法：python3 tools/museum2/prep.py <原圖資料夾>
-需要 numpy、scipy、Pillow。"""
+需要 numpy、scipy、Pillow、opencv-python-headless。"""
 import sys, os, json, base64
 import numpy as np
+import cv2
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
 sys.path.insert(0, os.path.dirname(__file__))
 from rooms_cfg import ROOMS, GRID, NO_DOOR, DEF, FX
 from cut_sprites import unwhite, split
 from screens import screen_poly
+from relight import furn_mask, relight
 
 HERE = os.path.dirname(__file__)
 ROOT = os.path.join(HERE, '..', '..')
@@ -27,27 +31,65 @@ def poly_mask(polys):
     return np.array(m) > 0
 
 
-def floor_mask(im, cfg):
+def hsv_floor(im, newart):
     small = im.convert('RGB').resize((W, H), Image.BILINEAR)
     hsv = np.array(small.convert('HSV')).astype(float)
     Hh = hsv[..., 0] * 360 / 255; S = hsv[..., 1] / 255; V = hsv[..., 2] / 255
-    q = poly_mask([cfg.get('quad', DEF)])
-    if cfg.get('nocolor'):
-        m = q.copy()
+    if newart:   # 使用者自己的素材：米色牆也偏橘，條件要收緊；很亮的橘色是地上的陽光
+        return ((Hh >= 13) & (Hh <= 28) & (S >= .55) & (V >= .42)) | ((Hh >= 18) & (Hh <= 45) & (S >= .5) & (V >= .95))
+    return (Hh >= 10) & (Hh <= 40) & (S >= .48) & (V >= .40)
+
+
+def largest(m):
+    lab, n = ndimage.label(m)
+    if not n: return m
+    return lab == 1 + int(np.argmax(ndimage.sum(m, lab, range(1, n + 1))))
+
+
+def floor_mask(im, cfg, furn=None, base=None):
+    """可以走的地方（375x250，一格 4px）。
+    base：同角度的空房底圖（沒有家具），有的話地板直接從底圖抓，再扣掉家具。"""
+    newart = cfg.get('newart') or base is not None
+    if base is not None:
+        m = base_floor(base)
+        if furn is not None:
+            # 成品圖上的陽光光斑和底圖不同，會被當成家具；亮橘色的地方仍算地板
+            hsv = np.array(im.convert('RGB').resize((W, H), Image.BILINEAR).convert('HSV')).astype(float)
+            Hh = hsv[..., 0] * 360 / 255; S = hsv[..., 1] / 255; V = hsv[..., 2] / 255
+            sun = ndimage.binary_opening((Hh >= 18) & (Hh <= 45) & (S >= .45) & (S <= .8) & (V >= .9), iterations=1)
+            m &= ~(furn & ~sun)
+        m |= poly_mask(cfg.get('walk', []))
+    elif cfg.get('nocolor'):
+        m = poly_mask([cfg.get('quad', DEF)])
     else:
-        m = (Hh >= 10) & (Hh <= 40) & (S >= .48) & (V >= .40) & q
+        m = hsv_floor(im, newart) & poly_mask([cfg.get('quad', DEF)])
         m |= poly_mask(cfg.get('walk', []))
         m = ndimage.binary_closing(m, iterations=2)
         m = ndimage.binary_opening(m, iterations=2)
     m &= ~poly_mask(cfg.get('block', []))
-    lab, n = ndimage.label(m)
-    if n:
-        sz = ndimage.sum(m, lab, range(1, n + 1)); m = lab == (1 + int(np.argmax(sz)))
+    m = largest(m)
     hol = ndimage.binary_fill_holes(m) & ~m; hl, hn = ndimage.label(hol)
     if hn:
         for i, v in enumerate(ndimage.sum(hol, hl, range(1, hn + 1))):
             if v < 40: m |= hl == i + 1
     return m
+
+
+def base_floor(base):
+    """空房底圖的地板：顏色抓到的範圍取凸包（牆邊的陽光光斑也算進去）"""
+    # 先縮 6 格去掉細細的柱子，取凸包後再放回 6 格
+    m = largest(ndimage.binary_erosion(ndimage.binary_opening(hsv_floor(base, True), iterations=2), iterations=6))
+    ys, xs = np.nonzero(m)
+    hull = cv2.convexHull(np.stack([xs, ys], 1).astype(np.int32))
+    out = np.zeros((H, W), np.uint8); cv2.fillPoly(out, [hull], 1)
+    return ndimage.binary_dilation(out > 0, iterations=6) & ndimage.binary_opening(hsv_floor(base, True) | (out > 0), iterations=1)
+
+
+def base_quad(base):
+    """從空房底圖的地板抓四個角（後、右、前、左）"""
+    ys, xs = np.nonzero(base_floor(base)); px, py = xs * K + K / 2, ys * K + K / 2
+    pick = lambda sel: [int(np.median(px[sel])), int(np.median(py[sel]))]
+    return [pick(py <= py.min() + 6), pick(px >= px.max() - 6), pick(py >= py.max() - 6), pick(px <= px.min() + 6)]
 
 
 def rle(m):
@@ -97,10 +139,33 @@ def neighbors():
     return out
 
 
+def hist_lut(D, T):
+    """D 色調 → T 色調的對照表（每個顏色通道各一條）"""
+    D = np.array(Image.fromarray(D).resize((375, 250))).reshape(-1, 3); T = np.array(Image.fromarray(T).resize((375, 250))).reshape(-1, 3)
+    qs = np.linspace(0, 100, 257); out = []
+    for c in range(3):
+        xa = np.maximum.accumulate(np.percentile(D[:, c], qs) + np.arange(257) * 1e-6)
+        out.append(np.clip(np.interp(np.arange(256), xa, np.percentile(T[:, c], qs)), 0, 255))
+    return np.array(out).astype(np.uint8)
+
+
+def global_luts(raw):
+    """各時段的整體色調（所有空房底圖平均），給還沒有新素材的房間用"""
+    acc = [[], [], []]
+    for f in sorted(os.listdir(raw)):
+        if not (f.startswith('b_') and f.endswith('_0.jpg')): continue
+        D = np.array(Image.open(os.path.join(raw, f)).convert('RGB'))
+        for t in (1, 2, 3):
+            acc[t - 1].append(hist_lut(D, np.array(Image.open(os.path.join(raw, f[:-5] + '%d.jpg' % t)).convert('RGB'))).astype(float))
+    if not acc[0]: return [np.tile(np.arange(256, dtype=np.uint8), (3, 1))] * 3
+    return [np.clip(np.mean(a, axis=0), 0, 255).astype(np.uint8) for a in acc]
+
+
 def main(raw):
     os.makedirs(os.path.join(ROOT, 'museum/img/rooms'), exist_ok=True)
     os.makedirs(os.path.join(ROOT, 'museum/img/spr'), exist_ok=True)
     NB = neighbors(); out = {}; done_img = set()
+    global GL; GL = global_luts(raw)
     for rid, cfg in ROOMS.items():
         im = Image.open(os.path.join(raw, cfg['img'] + '.png')).convert('RGB')
         if im.size != (1500, 1000): im = im.resize((1500, 1000), Image.LANCZOS)
@@ -113,49 +178,39 @@ def main(raw):
             lab, _ = ndimage.label(near)
             ids = set(np.unique(np.concatenate([lab[0], lab[:, 0], lab[:, -1]]))) - {0}
             a[np.isin(lab, list(ids))] = bg; im = Image.fromarray(a)
+        furn = None; base = None; tag = cfg['img'][2:]; C = np.array(im)
+        bpath = os.path.join(raw, 'b_%s_0.jpg' % tag)
+        Tb = [np.array(Image.open(os.path.join(raw, 'b_%s_%d.jpg' % (tag, t))).convert('RGB')) for t in (1, 2, 3)] if os.path.exists(bpath) else None
+        if Tb:
+            # 使用者自己的素材：有空房底圖（白天/傍晚/晚上/凌晨）
+            D = np.array(Image.open(bpath).convert('RGB'))
+            if np.median(np.abs(np.array(im.convert('L'), float) - np.array(Image.fromarray(D).convert('L'), float))) <= 7:
+                # 成品圖和底圖對得上：用底圖抓地板、家具範圍，日夜用底圖逐點打光
+                base = Image.fromarray(D)
+                if 'quad' not in cfg: cfg['quad'] = base_quad(base)
+                fm = furn_mask(C, D)
+                # 家具範圍含陰影、邊緣會偏大，縮 2 格讓走道不要被擠斷
+                furn = ndimage.binary_erosion(np.array(Image.fromarray(fm.astype(np.uint8) * 255).resize((W, H), Image.BILINEAR)) > 100, iterations=cfg.get('shrink', 2))
+                if cfg['img'] not in done_img: times = [C] + [relight(C, D, T, fm) for T in Tb]
+            elif cfg['img'] not in done_img:
+                # 對不上（格局改過）：只用這間底圖的整體色調
+                times = [C] + [np.stack([L[c][C[..., c]] for c in range(3)], -1) for L in [hist_lut(D, T) for T in Tb]]
+        elif cfg['img'] not in done_img:
+            # 還沒有新素材的房間：用所有新房間平均的色調
+            times = [C] + [np.stack([GL[t - 1][c][C[..., c]] for c in range(3)], -1) for t in (1, 2, 3)]
         if cfg['img'] not in done_img:
             # 房間外的底色改成透明，好讓四周房間接在一起
             a2 = np.array(im).astype(int); nb = np.abs(a2 - bg).max(axis=2) < 14
             lb, _ = ndimage.label(nb); ids2 = set(np.unique(np.concatenate([lb[0], lb[-1], lb[:, 0], lb[:, -1]]))) - {0}
             al = np.where(np.isin(lb, list(ids2)), 0, 255).astype(np.uint8)
             al = np.array(Image.fromarray(al).filter(ImageFilter.MinFilter(3)))
-            rgba = Image.fromarray(np.dstack([np.array(im), al]).astype(np.uint8), 'RGBA')
-            rgba.save(os.path.join(ROOT, 'museum/img/rooms', cfg['img'][2:] + '.webp'), quality=80, method=6, alpha_quality=60)
+            for t, X in enumerate(times):
+                # 檔名：<房間>.webp＝白天，_1 傍晚、_2 晚上、_3 凌晨
+                rgba = Image.fromarray(np.dstack([X, al]).astype(np.uint8), 'RGBA')
+                rgba.save(os.path.join(ROOT, 'museum/img/rooms', tag + ('_%d' % t if t else '') + '.webp'), quality=80, method=6, alpha_quality=60)
             done_img.add(cfg['img'])
-        m = floor_mask(im, cfg)
-        me = ndimage.binary_erosion(m, iterations=2)   # 站得住的地方（離邊緣至少 8px）
-        ys, xs = np.nonzero(m); cen = nearest(me, float(xs.mean() * K), float(ys.mean() * K))
-        out[rid] = dict(floor=fl, row=r, col=c, nb=nb)
-    return out
-
-
-def main(raw):
-    os.makedirs(os.path.join(ROOT, 'museum/img/rooms'), exist_ok=True)
-    os.makedirs(os.path.join(ROOT, 'museum/img/spr'), exist_ok=True)
-    NB = neighbors(); out = {}; done_img = set()
-    for rid, cfg in ROOMS.items():
-        im = Image.open(os.path.join(raw, cfg['img'] + '.png')).convert('RGB')
-        if im.size != (1500, 1000): im = im.resize((1500, 1000), Image.LANCZOS)
-        a = np.array(im)
-        # 背景色：取下面兩個角落；大廳上方有一條 Canva 頁面底色，換成背景色
-        bg = np.median(np.concatenate([a[-30:, :30].reshape(-1, 3), a[-30:, -30:].reshape(-1, 3)]), axis=0).astype(int)
-        top = a[:60, :40].reshape(-1, 3).astype(int); tc = np.median(top, axis=0)
-        if np.abs(tc - bg).max() > 25:
-            near = np.abs(a.astype(int) - tc).max(axis=2) < 18
-            lab, _ = ndimage.label(near)
-            ids = set(np.unique(np.concatenate([lab[0], lab[:, 0], lab[:, -1]]))) - {0}
-            a[np.isin(lab, list(ids))] = bg; im = Image.fromarray(a)
-        if cfg['img'] not in done_img:
-            # 房間外的底色改成透明，好讓四周房間接在一起
-            a2 = np.array(im).astype(int); nb = np.abs(a2 - bg).max(axis=2) < 14
-            lb, _ = ndimage.label(nb); ids2 = set(np.unique(np.concatenate([lb[0], lb[-1], lb[:, 0], lb[:, -1]]))) - {0}
-            al = np.where(np.isin(lb, list(ids2)), 0, 255).astype(np.uint8)
-            al = np.array(Image.fromarray(al).filter(ImageFilter.MinFilter(3)))
-            rgba = Image.fromarray(np.dstack([np.array(im), al]).astype(np.uint8), 'RGBA')
-            rgba.save(os.path.join(ROOT, 'museum/img/rooms', cfg['img'][2:] + '.webp'), quality=80, method=6, alpha_quality=60)
-            done_img.add(cfg['img'])
-        m = floor_mask(im, cfg)
-        me = ndimage.binary_erosion(m, iterations=2)   # 站得住的地方（離邊緣至少 8px）
+        m = floor_mask(im, cfg, furn, base)
+        me = largest(ndimage.binary_erosion(m, iterations=2))   # 站得住的地方（離邊緣至少 8px，只取最大一塊）
         ys, xs = np.nonzero(m); cen = nearest(me, float(xs.mean() * K), float(ys.mean() * K))
         doors = {}
         for d, to in NB[rid]['nb'].items():

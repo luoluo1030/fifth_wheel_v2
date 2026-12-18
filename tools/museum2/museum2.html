@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>伍輪奇物博物館</title>
-<link rel="preload" as="image" href="img/rooms/lobby.webp" type="image/webp">
 <style>
 :root{color-scheme:light;--ink:#1b1410;--bg:#fff8ea;--card:#fff;--soft:#6b5d52}
 *{box-sizing:border-box}
@@ -88,6 +87,11 @@ body.emb{background:transparent}body.emb .wrap{padding:0 8px 8px 2px;max-width:1
 const DATA=%%DATA%%;
 const ASSETS=%%ASSETS%%;
 const ROOMS=%%ROOMS%%;
+/* 日夜：依台北時間換房間圖（.webp＝白天 6–16 點，_1 傍晚 16–19、_2 晚上 19–24、_3 凌晨 0–6） */
+const taipeiHour=()=>+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',hour:'numeric',hourCycle:'h23'}).format(new Date())%24;
+const periodNow=()=>{const h=taipeiHour();return h>=6&&h<16?0:h<19&&h>=16?1:h>=19?2:3};
+let PERIOD=periodNow();
+for(const r of Object.values(ROOMS)){r.img0=r.img;r.img=PERIOD?r.img0.replace('.webp',`_${PERIOD}.webp`):r.img0}
 const SPR=%%SPR%%;
 (async()=>{
 'use strict';
@@ -280,21 +284,25 @@ const ACT={
   cards(){say('sys',['展示台上排著伍輪自製的集換卡。','每一張的插畫都是館員畫的，背面寫著「非賣品」。'])},
   wish(){link(['許願櫃上貼滿了便利貼。','「下次歌回唱這首！」「拜託玩這款！」'],'看投票','#vote')},
   /* 小夥伴起居室 */
-  cattree(){link(['貓跳台的最上層有一撮橘色的毛。'],'認識伍輪的小夥伴','#pets')},
+  cattree(){link(['貓窩裡睡著一隻貓，肚子一起一伏。','窩邊黏著一撮橘色的毛。'],'認識伍輪的小夥伴','#pets')},
+  fish(){say('sys',['大魚缸裡的小魚游來游去。','水草後面躲著一隻特別害羞的，跟豆包好像。'])},
+  lotus(){say('sys',['紫藤垂在蓮花池上，小瀑布嘩啦嘩啦地流。','池邊的小牌子：「請勿撈魚，館長會哭」。'])},
   terra(){say('sys',['造景箱裡有一隻守宮，正盯著你看。','牠眨了一下眼睛。'])},
-  beds(){say('sys',['三張寵物床，每張上面都寫著名字。','豆包的那張特別扁。'])},
-  bowls(){say('sys',['飯碗擦得很乾淨。','牆上的值日表寫著：「今天是珞珞餵。」'])},
+  beds(){say('sys',['柯基在地毯上睡得四腳朝天。','旁邊的寵物床上都寫著名字，豆包的那張特別扁。'])},
+  bowls(){say('sys',['下午茶桌上擺著兩杯紅茶，還有一碟小餅乾。','桌腳旁的飯碗擦得很乾淨，值日表寫著：「今天是珞珞餵。」'])},
   /* 影音館 */
   screen(){link(['放映幕上正在重播直播的精華片段。'],'看精華片段','#clips')},
   posters(){link(['電影海報牆，其實全是伍輪的年度回顧。'],'看年度回顧','#wrapped')},
-  projector(){link(['老放映機喀啦喀啦轉著。','旁邊的燈號寫著「LIVE」。'],'看直播頁','#live')},
+  projector(){link(['老電視閃了幾下，畫面角落亮著「LIVE」。'],'看直播頁','#live')},
+  vhs2(){link(['錄影帶櫃塞得滿滿的，標籤是手寫的：「爆笑」「翻車」「名場面」。'],'看精華片段','#clips')},
   popcorn(){say('sys',['爆米花車還熱熱的，香到不行。','牌子上寫：「館長專用，偷吃要繳一場直播」。'])},
   seats(){say('sys',['紅絨座椅坐起來很舒服。','扶手上有幾根貓毛。'])},
   /* 生活館 */
   closet(){say('sys',['衣櫃裡掛著直播時穿過的衣服。','每一件都貼了日期標籤。'])},
   perfume(){say('sys',['香氛架上排著一瓶瓶小香水。','有一瓶的標籤寫著「下雨天的博物館」。'])},
-  desk2(){const g=pickDay(GAMES,'g'),r=pickDay(RV,'r');say('sys',[`抽屜裡是今天的館藏目錄（${today}）`,[g?`🎮 館藏：《${g.n}》`:'',r?`🏆 鑑定：《${GN[r.id]}》糞作指數 ${r.f*2}/10（${r.who}）`:''].filter(Boolean).join('\n')||'今天的目錄是空白的。'])},
-  kitchen(){say('sys',['茶水角的熱水壺還在冒煙。','杯子上寫著「館長專用」。'])},
+  desk2(){const g=pickDay(GAMES,'g'),r=pickDay(RV,'r');say('sys',[`點心櫃上夾著今天的菜單，背面是館藏目錄（${today}）`,[g?`🎮 館藏：《${g.n}》`:'',r?`🏆 鑑定：《${GN[r.id]}》糞作指數 ${r.f*2}/10（${r.who}）`:''].filter(Boolean).join('\n')||'今天的目錄是空白的。'])},
+  kitchen(){say('sys',['壁爐上的鍋子咕嘟咕嘟冒著煙。','旁邊的杯子上寫著「館長專用」。'])},
+  sofa(){say('sys',['沙發軟綿綿的，抱枕上繡著伍輪的標誌。','桌上的茶還是熱的，好像有人剛離開。'])},
   window(){link(['窗外下著小雨。','窗台上貼著伍輪成員的介紹。'],'認識伍輪','#crew')},
   /* 旅途館 */
   map(){say('sys',['冒險地圖上插滿了圖釘。','每一根都是伍輪一起去過的地方。'])},
@@ -302,33 +310,40 @@ const ACT={
   luggage(){say('sys',['行李箱上貼滿了貼紙。','把手上掛著一個小吊牌：「下一站：？？？」'])},
   globe(){say('sys',['你轉了一下地球儀。','停下來的地方，貼著一張寫著「想去」的便利貼。'])},
   souv(){say('sys',['伴手禮櫃裡擺著各地的小東西。','最中間是一盒還沒拆的鳳梨酥。'])},
-  tea(){say('sys',['小茶桌上的茶還溫溫的。','茶杯旁邊放著一張「歡迎回來」的卡片。'])},
+  tea(){say('sys',['旅行計畫桌上攤著一本旅遊書和地圖。','書籤夾著的那一頁寫著：「下次直播去哪裡玩？」'])},
   /* 2F 電梯廊廳 */
   portraits(){link(['牆上掛著館員的肖像畫。'],'看成員介紹','#crew')},
   rail(){say('sys',['你靠著欄杆往下看。','中庭的大樹就在眼前，樹梢都快碰到天花板了。'])},
-  bench(){say('sys',['長椅上放著一本參觀者留言簿。','最後一頁寫著：「下次還要來！」'])},
+  bench(){say('sys',['扶手椅上放著一本參觀者留言簿。','最後一頁寫著：「下次還要來！」'])},
+  maptable(){say('sys',['玻璃桌面下壓著整座博物館的平面圖。','二樓後面三間只畫了虛線，旁邊寫著「施工中」。'])},
   /* 創作工坊 */
   easel(){say('sys',['畫架上是一幅還沒畫完的風景畫。','署名的地方只寫了一個「C」。'])},
   gallery(){link(['像素畫廊裡掛著粉絲畫的伍輪。'],'看粉絲專區','#fans')},
-  trophy2(){link(['年度獎盃櫃，每一座都是觀眾投票選出來的。'],'看年度回顧','#wrapped')},
+  trophy2(){link(['年度作品展，每一幅都是觀眾投票選出來的。'],'看年度回顧','#wrapped')},
+  palette(){say('sys',['色票牆上排著好多顏色，每一格都寫了名字。','最上面兩格是「珞珞橘」和「諾琳紫」。'])},
   drawdesk(){say('sys',['繪圖桌上散著好幾張草稿。','其中一張畫的是這間博物館。'])},
-  mailbox(){link(['博物館信箱，投進去的信館長都會看。'],'寫信給伍輪','#ask')},
+  mailbox(){link(['投稿寶箱，投進去的信館長都會看。'],'寫信給伍輪','#ask')},
   /* 實驗室 */
   bench_lab(){ach('精神抗性');const r=pickRnd(RV);link(['工作台上放著糞作鑑定報告。',r?`《${GN[r.id]}》糞作指數 ${r.f*2}/10\n鑑定人 ${r.who}：「${r.s}」`:'報告還是空白的。'],'去糞作研究所','#kuso')},
   server(){say('sys',['機房的燈一閃一閃。','螢幕上寫著：「網站運作正常，館長請去睡覺」。'])},
   mixer(){link(['混音台的推桿停在直播用的位置。'],'看直播頁','#live')},
-  flasks(){say('sys',['燒瓶裡的液體冒著泡泡。','標籤寫著「精神抗性藥水（未完成）」。'])},
-  chalk(){say('sys',['黑板上寫滿了算式。','最後一行是：「買遊戲速度 ＞ 破關速度」。'])},
-  lost(){say('sys',['失物招領箱裡有一支手把、一頂毛帽、半包零食。','還有一張紙條：「豆包的玩具，請還給豆包」。'])},
+  coffee(){say('sys',['貓咪咖啡機「喵～」了一聲，滴出一杯咖啡。','杯子上寫著：「熬夜研究糞作專用」。'])},
+  globe2(){say('sys',['你轉了一下地球儀。','上面插著好幾面小旗子，都是觀眾留言來自的地方。'])},
+  flasks(){say('sys',['生態玻璃缸裡長著小小的苔蘚森林。','標籤寫著「精神抗性實驗（第 87 號）」。'])},
+  chalk(){say('sys',['數據看板上的折線一路往上。','標題寫著：「買遊戲速度 ＞ 破關速度」。'])},
+  lost(){say('sys',['公告欄上釘著失物招領：一支手把、一頂毛帽、半包零食。','還有一張紙條：「豆包的玩具，請還給豆包」。'])},
   /* 藏書閣 */
   books(){const g=pickRnd(GAMES);say('sys',['書牆上的書，其實全是遊戲攻略本。','你抽出一本：'+(g?`《${g.n} 完全攻略》`:'封面掉了。')])},
   secret,
   armchair(){say('sys',['閱讀椅旁邊的小燈還亮著。','扶手上夾著一張書籤：「讀到這裡」。'])},
-  tablets(){link(['箴言石碑上刻著粉絲的留言。'],'看粉絲專區','#fans')},
-  scrolls(){link(['卷軸櫃裡收著每一年的紀錄。'],'看年度回顧','#wrapped')},
+  tablets(){link(['閱覽桌上攤著一本粉絲留言簿，翻開的那頁畫滿了愛心。'],'看粉絲專區','#fans')},
+  nook(){say('sys',['地墊閱讀角堆著大抱枕和一疊漫畫。','最上面那本的書籤，夾在最後一頁的前一頁。'])},
+  scrolls(){link(['年鑑書架上收著每一年的紀錄。'],'看年度回顧','#wrapped')},
   /* 街機廳 */
   arcade(){ach('精神抗性');const g=pickRnd(GAMES);link(['街機螢幕閃著「INSERT COIN」。','今天的機台是：'+gameLine(g)],'去糞作研究所','#kuso')},
-  claw(){const g=pickRnd(GAMES);say('sys',['你投了一枚代幣，夾子晃了晃……',Math.random()<.35&&g?`夾到了！是一片《${g.n}》。`:'差一點點。夾子在最後一秒鬆開了。'])},
+  claw(){const g=pickRnd(GAMES);say('sys',['你投了一枚代幣，占卜機的燈閃了閃……',Math.random()<.35&&g?`吐出一張籤：「今日宜玩《${g.n}》」。`:'吐出一張籤：「今日宜早睡」。'])},
+  booth(){say('sys',['大頭貼機的簾子半開著。','牆上貼滿了照片，有好幾張是珞珞和諾琳在做鬼臉。'])},
+  gumball(){const g=pickRnd(GAMES);link(['你轉了一下扭蛋糖果機，滾出一顆糖。','糖紙上印著：'+gameLine(g)],'去糞作輪盤再轉一次','#games-roll')},
   prize(){say('staff',['這裡可以用印章換獎品喔。',`你有 ${SV.st.length} 個章、${SV.ach.length} 個成就。`],{extra:passport()})},
   score(){link(['排行榜第一名的名字是「珞珞」，第二名是「諾琳」。','第三名被貼紙擋住了。'],'去每月投票','#vote')},
   /* 空房 */
@@ -348,6 +363,9 @@ function talkNpc(a){const n=a.kind;a.react=performance.now()+5000;a.path=[];a.di
   say(n,pickRnd(PL))}
 async function checkLive(){for(const n of Object.keys(LOGIN)){try{const r=await fetch('https://decapi.me/twitch/uptime/'+LOGIN[n],{cache:'no-store'});const t=(await r.text()).trim();LIVE[n]=r.ok&&!/offline|not found|error/i.test(t)&&/\d/.test(t)}catch(e){LIVE[n]=false}}}
 checkLive();setInterval(checkLive,120000);
+setInterval(()=>{const p=periodNow();if(p===PERIOD)return;PERIOD=p;
+  for(const r of Object.values(ROOMS))r.img=p?r.img0.replace('.webp',`_${p}.webp`):r.img0;
+  for(const k in IM)delete IM[k];FADED.clear();const cur=R;pic(cur.img).then(i=>{IM[cur.img]=i;if(R===cur)BG=i})},60000);
 const PETLINE=['牠瞇起眼睛，發出呼嚕聲。','牠把頭往你手上蹭了蹭。','牠翻了個身，露出肚子……但你知道那是陷阱。','牠看了你一眼，又繼續睡。'];
 function petPet(a){SV.pets=(SV.pets||0)+1;save();if(SV.pets>=5)ach('專業鏟屎官');burst('fx_heart',a.x,a.y-50,3);a.react=performance.now()+1800;a.path=[];
   if(a.shy){a.react=performance.now()+2500;say('sys',['豆包整隻僵住了。','你輕輕摸了一下……牠沒有逃！','（豆包用一種「好吧就這一次」的眼神看著你）']);ach('豆包捕手');return}
