@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """把原圖整理成遊戲素材：
   房間圖 r_<房>.png → museum/img/rooms/<房>.webp（1500x1000，白天），另外產生 _1 傍晚、_2 晚上、_3 凌晨
-    有 b_<房>_0..3.jpg（同角度的空房底圖：白天、傍晚、晚上、凌晨）時，地板與家具範圍從底圖抓，日夜逐點打光；
+    有 b_<房>_0..3.jpg（同角度的空房底圖：白天、傍晚、晚上、凌晨）時（珞珞的房間先用 compose/ 從底圖＋去背家具組出 r_、a_、m_），地板與家具範圍從底圖抓，日夜逐點打光；
     沒有底圖的房間（還是 Canva 版）用所有底圖平均的色調換時段
   角色、寵物、道具 → museum/img/spr/*.webp（去背、切好方向）
   每間房可走範圍（以 4px 為一格的遮罩）、門、熱點的站位 → tools/museum2/rooms.json
@@ -188,10 +188,17 @@ def main(raw):
                 # 成品圖和底圖對得上：用底圖抓地板、家具範圍，日夜用底圖逐點打光
                 base = Image.fromarray(D)
                 if 'quad' not in cfg: cfg['quad'] = base_quad(base)
-                fm = furn_mask(C, D)
+                apath = os.path.join(raw, 'a_%s.png' % tag)
+                if os.path.exists(apath):
+                    # 房間是用底圖＋去背家具組出來的（compose.py）：家具範圍直接用圖層透明度；
+                    # m_ 是會擋路的家具（地毯不算）
+                    alpha = np.array(Image.open(apath).convert('L')).astype(np.float32) / 255
+                    fm = np.array(Image.open(os.path.join(raw, 'm_%s.png' % tag)).convert('L')) > 128
+                else:
+                    alpha = None; fm = furn_mask(C, D)
                 # 家具範圍含陰影、邊緣會偏大，縮 2 格讓走道不要被擠斷
-                furn = ndimage.binary_erosion(np.array(Image.fromarray(fm.astype(np.uint8) * 255).resize((W, H), Image.BILINEAR)) > 100, iterations=cfg.get('shrink', 2))
-                if cfg['img'] not in done_img: times = [C] + [relight(C, D, T, fm) for T in Tb]
+                furn = ndimage.binary_erosion(np.array(Image.fromarray(fm.astype(np.uint8) * 255).resize((W, H), Image.BILINEAR)) > 100, iterations=cfg.get('ashrink', 1) if alpha is not None else cfg.get('shrink', 2))
+                if cfg['img'] not in done_img: times = [C] + [relight(C, D, T, fm, alpha) for T in Tb]
             elif cfg['img'] not in done_img:
                 # 對不上（格局改過）：只用這間底圖的整體色調
                 times = [C] + [np.stack([L[c][C[..., c]] for c in range(3)], -1) for L in [hist_lut(D, T) for T in Tb]]

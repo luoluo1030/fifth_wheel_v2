@@ -28,9 +28,10 @@ def furn_mask(C, D, thr=28):
     return ndimage.binary_fill_holes(m)
 
 
-def relight(C, D, T, fm):
+def relight(C, D, T, fm, alpha=None):
+    """alpha：家具圖層的透明度（0~1，有的話直接用，邊緣比較乾淨）"""
     T = align(D, T)
     r = np.clip((cv2.GaussianBlur(T.astype(np.float32), (0, 0), 14) + 4) / (cv2.GaussianBlur(D.astype(np.float32), (0, 0), 14) + 4), 0, 2.5)
     lit = np.clip(C.astype(np.float32) * r, 0, 255)
-    a = cv2.GaussianBlur(ndimage.binary_dilation(fm, iterations=2).astype(np.float32), (0, 0), 1.5)[..., None]
+    a = (alpha if alpha is not None else cv2.GaussianBlur(ndimage.binary_dilation(fm, iterations=2).astype(np.float32), (0, 0), 1.5))[..., None]
     return (lit * a + T.astype(np.float32) * (1 - a)).astype(np.uint8)
