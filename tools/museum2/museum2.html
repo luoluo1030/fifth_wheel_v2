@@ -423,12 +423,19 @@ function updCam(dt){let tx,ty;
 /* ---------- 場景動態 ---------- */
 const FXS={};const rnd=s=>{let h=s*9301+49297;return()=>(h=(h*9301+49297)%233280)/233280};
 function fxState(i,f){const k=RID+i;if(!FXS[k]){const r=rnd(i+7+RID.length);FXS[k]={r,parts:[],seed:r()*1000}}return FXS[k]}
+// 只把葉子（綠色，或 c:'p' 的紫色花）切出來晃，背景不動
+function swayCut(f,S){if(S.cut!==undefined&&S.cutBG===BG)return S.cut;S.cutBG=BG;S.cut=null;
+  const [x0,y0,x1,y1]=f.r,w=x1-x0,h=y1-y0;const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(BG,x0,y0,w,h,0,0,w,h);
+  let d;try{d=g.getImageData(0,0,w,h)}catch(e){return null}const a=d.data;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4,r=a[k],gg=a[k+1],b=a[k+2];let on=f.c==='p'?(b>gg+12&&r>gg):(gg>r+6&&gg>b+4);
+    if(on&&f.e){const ex=(x0+i-f.e[0])/f.e[2],ey=(y0+j-f.e[1])/f.e[3];if(ex*ex+ey*ey>1)on=false}if(!on)a[k+3]=0}
+  g.putImageData(d,0,0);return S.cut=c}
 const TVP=[['#2b6cb0','#68d391','#f6e05e'],['#1a202c','#e53e3e','#f6ad55'],['#553c9a','#ed64a6','#90cdf4'],['#22543d','#9ae6b4','#fefcbf'],['#742a2a','#fbd38d','#fff']];
 function drawFX(t,dt){if(RM)return;const L=R.fx||[];
   L.forEach((f,i)=>{const S=fxState(i,f);
   switch(f.t){
-  case 'sway':{const [x0,y0,x1,y1]=f.r;const s=Math.sin(t/1300+S.seed)*f.a+Math.sin(t/530+S.seed)*f.a*.25;cx.save();cx.beginPath();cx.rect(x0-8,y0,x1-x0+16,y1-y0);cx.clip();
-    cx.translate(0,f.py);cx.transform(1,0,f.py<=y0+5?-s:s,1,0,0);cx.translate(0,-f.py);cx.drawImage(BG,x0,y0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);cx.restore();break}
+  case 'sway':{const [x0,y0]=f.r;const cut=swayCut(f,S);if(!cut)break;const s=Math.sin(t/1300+S.seed)*f.a+Math.sin(t/530+S.seed)*f.a*.25;cx.save();
+    cx.translate(0,f.py);cx.transform(1,0,f.py<=y0+5?-s:s,1,0,0);cx.translate(0,-f.py);cx.drawImage(cut,x0,y0);cx.restore();break}
   case 'koi':{cx.save();cx.beginPath();cx.ellipse(f.x,f.y,f.rx,f.ry,0,0,Math.PI*2);cx.clip();
     for(let n=0;n<f.n;n++){const sp=.00025+n*.00007,ph=t*sp*(n%2?-1:1)+n*1.7,rr=.45+.4*((n*.37)%1);const x=f.x+Math.cos(ph)*f.rx*rr,y=f.y+Math.sin(ph)*f.ry*rr;const dx=-Math.sin(ph)*f.rx*(n%2?-1:1),dy=Math.cos(ph)*f.ry*(n%2?-1:1);const a=Math.atan2(dy,dx);
       cx.save();cx.translate(x,y);cx.rotate(a);cx.globalAlpha=.85;cx.fillStyle=n%3===1?'#fff7ec':'#ff7a2e';cx.beginPath();cx.ellipse(0,0,11,4.5,0,0,Math.PI*2);cx.fill();
@@ -471,7 +478,7 @@ function drawFX(t,dt){if(RM)return;const L=R.fx||[];
       else if(f.t==='rain'){cx.globalAlpha=.45;cx.strokeStyle='#dbeafe';cx.lineWidth=1.3;cx.beginPath();cx.moveTo(q.x,q.y);cx.lineTo(q.x-3,q.y+12);cx.stroke()}
       else{cx.globalAlpha=al;const g=cx.createRadialGradient(q.x,q.y,0,q.x,q.y,7);g.addColorStop(0,'rgba(255,248,200,1)');g.addColorStop(1,'rgba(255,220,120,0)');cx.fillStyle=g;cx.fillRect(q.x-7,q.y-7,14,14)}}
     cx.restore();break}
-  case 'shimmer':{const [x0,y0,x1,y1]=f.r,w=x1-x0,h=y1-y0;const p=((t/(f.k==='water'?2200:3800))+S.seed)%1.4-.2;cx.save();cx.beginPath();cx.rect(x0,y0,w,h);cx.clip();cx.globalCompositeOperation='lighter';
+  case 'shimmer':{const [x0,y0,x1,y1]=f.r,w=x1-x0,h=y1-y0;const p=((t/(f.k==='water'?2200:3800))+S.seed)%1.4-.2;cx.save();cx.beginPath();if(f.e)cx.ellipse(f.e[0],f.e[1],f.e[2],f.e[3],0,0,Math.PI*2);else cx.rect(x0,y0,w,h);cx.clip();cx.globalCompositeOperation='lighter';
     const gx=x0+p*w;const g=cx.createLinearGradient(gx-40,y0,gx+40,y1);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.22)');g.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=g;cx.fillRect(x0,y0,w,h);cx.restore();break}
   }});cx.globalAlpha=1}
 /* ---------- 繪製 ---------- */
