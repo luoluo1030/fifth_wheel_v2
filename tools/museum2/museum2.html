@@ -188,8 +188,12 @@ function stepActor(a,dt){
   if(!vx&&!vy)return idle(a);
   const n=Math.hypot(vx,vy);vx/=n;vy/=n;const sp=a.speed*(a.flee?1.8:1)*mag*dt;
   let nx=a.x+vx*sp,ny=a.y+vy*sp,moved=false;
-  if(canStand(nx,ny)){a.x=nx;a.y=ny;moved=true}else if(Math.abs(vx)>.3&&canStand(nx,a.y)){a.x=nx;moved=true}else if(Math.abs(vy)>.3&&canStand(a.x,ny)){a.y=ny;moved=true}
-  if(!moved){const sg=a.slide||1;for(const r of [.35,.7,1.05,1.4].flatMap(v=>[v*sg,-v*sg])){const c=Math.cos(r),s=Math.sin(r),ux=vx*c-vy*s,uy=vx*s+vy*c;if(canStand(a.x+ux*sp,a.y+uy*sp)){a.x+=ux*sp;a.y+=uy*sp;moved=true;a.slide=Math.sign(r);break}}}else a.slide=0;
+  // 一步可能有好幾 px：沿路每 2px 都要站得住，才不會跳過窄縫卡進角落
+  const go=(x,y)=>{const n=Math.max(1,Math.ceil(Math.hypot(x-a.x,y-a.y)/2));for(let k=1;k<=n;k++)if(!canStand(a.x+(x-a.x)*k/n,a.y+(y-a.y)*k/n))return false;return true};
+  if(go(nx,ny)){a.x=nx;a.y=ny;moved=true}else if(Math.abs(vx)>.3&&go(nx,a.y)){a.x=nx;moved=true}else if(Math.abs(vy)>.3&&go(a.x,ny)){a.y=ny;moved=true}
+  if(!moved){const sg=a.slide||1;for(const r of [.35,.7,1.05,1.4].flatMap(v=>[v*sg,-v*sg])){const c=Math.cos(r),s=Math.sin(r),ux=vx*c-vy*s,uy=vx*s+vy*c;if(go(a.x+ux*sp,a.y+uy*sp)){a.x+=ux*sp;a.y+=uy*sp;moved=true;a.slide=Math.sign(r);break}}}else a.slide=0;
+  // 萬一還是卡在站不住的地方：拉回最近的走道
+  if(!moved&&a===P&&!canStand(a.x,a.y)){const q=nearestPt(a.x,a.y);if(q){a.x=q[0];a.y=q[1];moved=true}}
   a.dir=dirOf(vx,vy);
   if(!moved){if(a.path.length){const g=a.path[a.path.length-1];a.path=[];if(a===P&&!a.retry){a.retry=1;const p=findPath(a.x,a.y,g[0],g[1]);if(p){a.path=p;return}}if(a===P)pendingAct=null}return idle(a)}
   a.retry=0;a.moving=true;a.walkT+=dt*1000;

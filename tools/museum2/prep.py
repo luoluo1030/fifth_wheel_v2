@@ -46,12 +46,35 @@ def largest(m):
     return lab == 1 + int(np.argmax(ndimage.sum(m, lab, range(1, n + 1))))
 
 
+def stand_map(m):
+    """跟遊戲裡 canStand 一樣：角色腳底左右 ±5.4px、上下 ±2.7px 都要在地板上（以 1px 取樣）"""
+    ys, xs = np.mgrid[0:H * K:2, 0:W * K:2].astype(float)
+    def free(x, y):
+        ok = (x >= 0) & (y >= 0) & (x < W * K) & (y < H * K)
+        return ok & m[np.clip((y // K).astype(int), 0, H - 1), np.clip((x // K).astype(int), 0, W - 1)]
+    r = 9 * .6
+    return free(xs, ys) & free(xs - r, ys) & free(xs + r, ys) & free(xs, ys - r * .5) & free(xs, ys + r * .5)
+
+
+def drop_islands(m):
+    """角色站得住、卻跟主要區域不相連的小角落（走進去會出不來）：把那些格子從地板拿掉"""
+    m = m.copy()
+    for _ in range(4):
+        S = stand_map(m); lab, n = ndimage.label(S, structure=np.ones((3, 3)))
+        if n <= 1: break
+        big = 1 + int(np.argmax(ndimage.sum(S, lab, range(1, n + 1))))
+        yy, xx = np.nonzero(S & (lab != big))
+        m[(yy * 2) // K, (xx * 2) // K] = False
+    return m
+
+
 def floor_mask(im, cfg, furn=None, base=None):
     """可以走的地方（375x250，一格 4px）。
     base：同角度的空房底圖（沒有家具），有的話地板直接從底圖抓，再扣掉家具。"""
     newart = cfg.get('newart') or base is not None
     if base is not None:
-        m = base_floor(base)
+        # fullquad：底圖地板顏色抓不準（大片陽光）時，直接用 quad 四個角圍出地板
+        m = ndimage.binary_erosion(poly_mask([cfg['quad']]), iterations=2) if cfg.get('fullquad') else base_floor(base)
         if furn is not None:
             # 成品圖上的陽光光斑和底圖不同，會被當成家具；亮橘色的地方仍算地板
             hsv = np.array(im.convert('RGB').resize((W, H), Image.BILINEAR).convert('HSV')).astype(float)
@@ -72,7 +95,7 @@ def floor_mask(im, cfg, furn=None, base=None):
     if hn:
         for i, v in enumerate(ndimage.sum(hol, hl, range(1, hn + 1))):
             if v < 40: m |= hl == i + 1
-    return m
+    return drop_islands(m)
 
 
 def base_floor(base):
