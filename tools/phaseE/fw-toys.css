@@ -57,7 +57,6 @@
 .ts-glass{position:absolute;inset:0;pointer-events:none;border-radius:inherit;
   background:linear-gradient(105deg,transparent 18%,rgba(255,255,255,.16) 22%,transparent 30%),linear-gradient(255deg,transparent 12%,rgba(255,255,255,.08) 15%,transparent 19%)}
 .ts-in{position:absolute;inset:0;display:grid;place-items:center}
-.ts-in model-viewer{width:100%;height:100%;background:transparent;--poster-color:transparent}
 .ts-load{color:#cdb88c;font-size:14px;padding:0 20px;text-align:center}
 .ts-ped{width:min(92%,430px);height:30px;margin-top:-6px;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#e8c977,#9a7230 55%,#4a3312);box-shadow:0 14px 24px rgba(0,0,0,.6)}
 .ts-hint{margin:12px 0 0;font-size:12.5px;color:#cdb88c}
@@ -66,6 +65,8 @@
 .ts-modes button[aria-pressed="true"]{background:var(--ts-gold);color:#2b1a08;border-color:var(--ts-gold);font-weight:700}
 .ts-spin,.ts-tilt{width:100%;height:100%;display:grid;place-items:center;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .ts-spin:active,.ts-tilt:active{cursor:grabbing}
+.ts-spin{position:relative}
+.ts-deg{position:absolute;right:12%;bottom:6%;font:700 11px/1 ui-monospace,Consolas,monospace;padding:3px 6px;border-radius:4px;background:rgba(0,0,0,.5);color:#9fe3ff}
 .ts-spin img{max-width:92%;max-height:92%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 14px 14px rgba(0,0,0,.55))}
 .ts-tilt{perspective:900px}
 .ts-obj{position:relative;width:78%;height:78%;display:grid;place-items:center;transform-style:preserve-3d;will-change:transform}
