@@ -1,4 +1,4 @@
-/* 🎬 時光映畫館（#films，fw-films.js）：老戲院看板＋橫向膠卷時間軸＋膠卷邊框檢視窗 */
+/* 🎬 光影放映室（#films，fw-films.js）：老戲院看板＋橫向膠卷時間軸＋膠卷邊框檢視窗 */
 #films{--fm-vel:#5a1420;--fm-vel2:#3a0b14;--fm-gold:#f3c969;--fm-film:#16110e;--fm-edge:#e9a23b;--fm-tx:#fbf1dd}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* 看板：紅絨布＋一圈燈泡 */

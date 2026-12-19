@@ -1,4 +1,4 @@
-/* 🎬 時光映畫館（2026-12-19）：資料在 films 集合，網站「博物館 → 時光映畫館」（#films），博物館遊戲 1F 影音館的電視也會讀
+/* 🎬 光影放映室（2026-12-19）：資料在 films 集合，網站「博物館 → 光影放映室」（#films），博物館遊戲 1F 影音館的電視也會讀
    build_admin_gh.py 把這段放進後台主程式（跟卡牌同一層），所以可以直接用 db、save、shrink、getAssets、blob、bg、esc、toast、twoStep、newId。
    k：anime 動畫／movie 電影／drama 影集／variety 綜藝；st：done 看完／watching 追劇中。海報 img 裁成 2:3。
    spo 勾起來代表長心得有雷，網站會先摺起來。priv 私人筆記只留在後台，資料匯出不會放到網站（資料 repo 的 leak_check 也會擋）。 */

@@ -324,7 +324,7 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
     </div></div>
     <div class="grp" data-g="life"><button type="button" class="gt" aria-expanded="false" aria-haspopup="true">🎵 生活與收藏 <i>▾</i></button><div class="menu" role="group" aria-label="🎵 生活與收藏">
       <button role="tab" aria-selected="false" data-p="song">歌回圖鑑<small>唱過的歌與演唱紀錄</small></button>
-      <button role="tab" aria-selected="false" data-p="vin">黑膠收藏<small>博物館的黑膠收藏室</small></button><button role="tab" aria-selected="false" data-p="card">🃏 卡牌收藏<small>博物館的卡牌收藏櫃</small></button><button role="tab" aria-selected="false" data-p="outfit">👗 穿搭大衣櫃<small>ChatGPT 每日穿搭</small></button><button role="tab" aria-selected="false" data-p="gear">🎙 實況裝備<small>器材與電腦配備</small></button><button role="tab" aria-selected="false" data-p="film">🎬 時光映畫館<small>動畫、電影、影集、綜藝</small></button><button role="tab" aria-selected="false" data-p="book">📚 藏書閣<small>近期閱讀的書</small></button>
+      <button role="tab" aria-selected="false" data-p="vin">黑膠收藏<small>博物館的黑膠收藏室</small></button><button role="tab" aria-selected="false" data-p="card">🃏 卡牌收藏<small>博物館的卡牌收藏櫃</small></button><button role="tab" aria-selected="false" data-p="outfit">👗 穿搭大衣櫃<small>ChatGPT 每日穿搭</small></button><button role="tab" aria-selected="false" data-p="gear">🎙 實況裝備<small>器材與電腦配備</small></button><button role="tab" aria-selected="false" data-p="film">🎬 光影放映室<small>動畫、電影、影集、綜藝</small></button><button role="tab" aria-selected="false" data-p="book">📚 藏書閣<small>近期閱讀的書</small></button>
       <button role="tab" aria-selected="false" data-p="pet">動物夥伴<small>圖鑑、相片牆、日記</small></button>
     </div></div>
     <div class="grp" data-g="crm"><button type="button" class="gt" aria-expanded="false" aria-haspopup="true">🤝 粉絲與商務 <i>▾</i></button><div class="menu" role="group" aria-label="🤝 粉絲與商務">
@@ -543,7 +543,7 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
     <div id="bkEdit"></div><div id="bkList"></div>
   </section>
   <section class="panel" id="p-film" role="tabpanel">
-    <div class="bar"><h2>🎬 時光映畫館</h2><span class="note" style="margin:0">網站「博物館 → 時光映畫館」，博物館遊戲 1F 影音館的電視也會播最近看的片。存檔後約 1～2 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
+    <div class="bar"><h2>🎬 光影放映室</h2><span class="note" style="margin:0">網站「博物館 → 光影放映室」，博物館遊戲 1F 影音館的電視也會播最近看的片。存檔後約 1～2 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="fmNew">＋ 新增影片</button></div>
     <div id="fmEdit"></div><div id="fmList"></div>
   </section>
@@ -3026,7 +3026,7 @@ function startBooks(){if(!$('bkList'))return;db.collection('books').onSnapshot(s
     if(d.link&&!/^https:\/\//.test(d.link)){$('bkMsg').textContent='連結請用 https:// 開頭';return}
     if(d.sd&&d.ed&&d.ed<d.sd){$('bkMsg').textContent='讀完日期比開始日期還早，請再檢查一下';return}
     if(await save(db.doc('books/'+d.id),d,'書已存檔，約 1～2 分鐘後會更新到網站'))$('bkEdit').innerHTML=''})}
-/* 🎬 時光映畫館（2026-12-19）：資料在 films 集合，網站「博物館 → 時光映畫館」（#films），博物館遊戲 1F 影音館的電視也會讀
+/* 🎬 光影放映室（2026-12-19）：資料在 films 集合，網站「博物館 → 光影放映室」（#films），博物館遊戲 1F 影音館的電視也會讀
    build_admin_gh.py 把這段放進後台主程式（跟卡牌同一層），所以可以直接用 db、save、shrink、getAssets、blob、bg、esc、toast、twoStep、newId。
    k：anime 動畫／movie 電影／drama 影集／variety 綜藝；st：done 看完／watching 追劇中。海報 img 裁成 2:3。
    spo 勾起來代表長心得有雷，網站會先摺起來。priv 私人筆記只留在後台，資料匯出不會放到網站（資料 repo 的 leak_check 也會擋）。 */
