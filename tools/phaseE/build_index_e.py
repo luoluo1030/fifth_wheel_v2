@@ -344,4 +344,18 @@ rep('<a href="#films">🎬 光影放映室</a><a href="#pets">🐾 小夥伴起�
 rep("'films','pets']};", "'films','fanart','pets']};")
 rep('</head>', '<style id="fw-fanart">\n' + open(os.path.join(here, 'fw-fanart.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-fadata">\nconst FA=[];\n</script>\n<script id="fw-fanartjs">\n' + open(os.path.join(here, 'fw-fanart.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-19：⏳ 時光標本室（#timeline，fw-timeline.js／fw-timeline.css）。資料 repo 匯出 TL（timeline 集合），照片在 timeline/<id>.jpg
+rep('<section class="band page" id="spotify">', '''<section class="band page" id="timeline"><div class="wrap">
+  <h2>博物館</h2>
+  <hr class="mdiv">
+  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">時光標本室</h3>
+  <p class="lede">伍輪的網站和頻道年表。每個里程碑都封進一個標本瓶，依年份埋在不同的地層裡；往下捲就是往過去挖，點瓶子看標本卡。</p>
+  <div id="tlroom"></div>
+</div></section>
+<section class="band page" id="spotify">''')
+rep('<a href="#fanart">🎨 異想創意館</a><a href="#pets">🐾 小夥伴起居室</a></nav>', '<a href="#fanart">🎨 異想創意館</a><a href="#timeline">⏳ 時光標本室</a><a href="#pets">🐾 小夥伴起居室</a></nav>')
+rep('<a href="#fanart">🎨 異想創意館</a><a href="#pets">🐾 小夥伴起居室</a></div>', '<a href="#fanart">🎨 異想創意館</a><a href="#timeline">⏳ 時光標本室</a><a href="#pets">🐾 小夥伴起居室</a></div>')
+rep("'fanart','pets']};", "'fanart','timeline','pets']};")
+rep('</head>', '<style id="fw-timeline">\n' + open(os.path.join(here, 'fw-timeline.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-tldata">\nconst TL=[];\n</script>\n<script id="fw-timelinejs">\n' + open(os.path.join(here, 'fw-timeline.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

@@ -1,5 +1,5 @@
 """雙層圖片壓縮管線（Phase 1.2）
-掃描 covers/、vinyl/、pets/、cards/、outfits/、gear/、books/、films/、fanart/ 的原始圖，產生：
+掃描 covers/、vinyl/、pets/、cards/、outfits/、gear/、books/、films/、fanart/、timeline/ 的原始圖，產生：
   {檔名}_thumb_400w.webp  列表縮圖（寬 400，原圖較小就不放大）
   {檔名}_full_1200w.webp  詳情大圖（寬 1200，原圖較小就不放大）
 已經是最新的就跳過（比對修改時間），可重複執行。
@@ -7,7 +7,7 @@
 import sys,os
 from PIL import Image,ImageOps
 
-DIRS=sys.argv[1:] or ['covers','vinyl','pets','cards','outfits','gear','books','films','fanart']
+DIRS=sys.argv[1:] or ['covers','vinyl','pets','cards','outfits','gear','books','films','fanart','timeline']
 SRC_EXT={'.jpg','.jpeg','.png','.webp'}
 SIZES=(('thumb_400w',400,80),('full_1200w',1200,82))
 
