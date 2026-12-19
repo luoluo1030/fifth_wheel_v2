@@ -1,0 +1,93 @@
+/* fw-gear：博物館「🎙 實況裝備庫」（#gear，2026-12-19）
+   - 資料：資料 repo 的 gear 集合 → 匯出成 const GR=[...]（照片在網站 gear/<id>.jpg，旁邊有 _thumb_400w／_full_1200w.webp）
+     t='pc' 一台主機：id n(名稱) mdl(型號／組裝說明) spec(一句話規格) yr(入手 YYYY 或 YYYY-MM) who(l/n/b) st(on 現役／off 退役) note img
+     t='item' 一件裝備：同上，再加 cat(分類) pc(屬於哪台主機的 id；有填就是那台主機的零件)
+   - 版面：兩個頁籤
+     🎙 實況裝備：器材架，依分類一層一層擺（沒有掛在主機底下的裝備都在這裡）
+     🖥 電腦配備：每台主機一張規格單，零件照 CPU→顯卡→…的順序列出
+   - 點一件打開檢視窗看大圖、入手年份與使用心得。價格本來就不匯出
+   - ?mock=true 或 ?gdemo=1 且沒有資料時，用內建示範資料 */
+(()=>{
+  const box=document.getElementById('gearroom');if(!box)return;
+  const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const IMG=(u,k)=>typeof window.fwImg==='function'?window.fwImg(u,k):u;
+  const IMGA=(u,s)=>typeof window.fwImgA==='function'?window.fwImgA(u,s):`src="${u}"`;
+  const GHV='https://luoluo1030.github.io/fifth_wheel_v2/',fx=p=>typeof p==='string'&&p.startsWith('gear/')?GHV+p:p;
+  const WN={l:'珞珞',n:'諾琳',b:'共用'};
+  // 分類：前 8 個是實況器材，後面是電腦零件（規格單照這個順序排）
+  const CAT={mic:['🎙','麥克風'],iface:['🎚','錄音介面／混音器'],hp:['🎧','耳機／監聽'],cam:['📷','攝影機'],light:['💡','燈光'],cap:['📼','擷取卡'],ctrl:['🎛','控制器／Stream Deck'],audio:['💿','唱盤／音響'],
+    cpu:['🧠','CPU'],gpu:['🎮','顯示卡'],ram:['🧩','記憶體'],mb:['🔌','主機板'],ssd:['💾','儲存裝置'],psu:['⚡','電源'],case:['🗄','機殼'],cool:['❄️','散熱'],mon:['🖥','螢幕'],kb:['⌨️','鍵盤'],mouse:['🖱','滑鼠'],other:['📦','其他']};
+  const CO=Object.keys(CAT);
+  const demo=()=>[
+    {id:'pc1',t:'pc',n:'珞珞的實況主機',mdl:'自組 ATX 白色主機',spec:'Ryzen 7 / RTX 4070 / 32GB',yr:'2024-03',who:'l',st:'on',note:'開台、剪片、玩 3A 大作都靠它，機殼是透側白色的，燈光調成伍輪黃。'},
+    {id:'g1',t:'item',cat:'cpu',pc:'pc1',n:'處理器',mdl:'AMD Ryzen 7 7800X3D',spec:'8 核 16 緒',yr:'2024-03',st:'on'},
+    {id:'g2',t:'item',cat:'gpu',pc:'pc1',n:'顯示卡',mdl:'NVIDIA GeForce RTX 4070',spec:'12GB',yr:'2024-03',st:'on',note:'開 OBS 編碼也不太掉幀。'},
+    {id:'g3',t:'item',cat:'ram',pc:'pc1',n:'記憶體',mdl:'DDR5-6000',spec:'16GB × 2',yr:'2024-03',st:'on'},
+    {id:'g4',t:'item',cat:'ssd',pc:'pc1',n:'系統碟',mdl:'NVMe M.2 SSD',spec:'2TB',yr:'2024-03',st:'on'},
+    {id:'g5',t:'item',cat:'mon',pc:'pc1',n:'主螢幕',mdl:'27 吋 2K 165Hz',yr:'2023-08',st:'on'},
+    {id:'g6',t:'item',cat:'mic',n:'主麥克風',mdl:'動圈式 XLR 麥克風',yr:'2023',who:'l',st:'on',note:'唱歌回的主力，收音很乾淨，鍵盤聲幾乎收不到。'},
+    {id:'g7',t:'item',cat:'iface',n:'錄音介面',mdl:'2 進 2 出 USB 介面',yr:'2023',who:'l',st:'on'},
+    {id:'g8',t:'item',cat:'hp',n:'監聽耳機',mdl:'封閉式監聽耳機',yr:'2022',who:'l',st:'on',note:'戴整晚也不會夾頭。'},
+    {id:'g9',t:'item',cat:'cam',n:'視訊鏡頭',mdl:'1080p 網路攝影機',yr:'2023',who:'n',st:'on'},
+    {id:'g10',t:'item',cat:'ctrl',n:'場控按鈕',mdl:'15 鍵控制器',yr:'2024',who:'b',st:'on',note:'切場景、放音效、開投票都在這裡。'},
+    {id:'g11',t:'item',cat:'audio',n:'黑膠唱盤',mdl:'直驅式唱盤',yr:'2025',who:'l',st:'on',note:'聽歌台的主角。'},
+    {id:'g12',t:'item',cat:'mic',n:'第一支麥克風',mdl:'USB 電容麥克風',yr:'2021',who:'l',st:'off',note:'剛開台時用的，現在退休當備用。'}];
+  const SRC=(typeof GR!=='undefined'&&Array.isArray(GR))?GR:[];
+  const ALL=(SRC.length?SRC:(/[?&](mock=true|gdemo=1)\b/.test(location.search)?demo():[])).filter(g=>g&&g.n)
+    .map(g=>({...g,t:g.t==='pc'?'pc':'item',cat:CAT[g.cat]?g.cat:'other',st:g.st==='off'?'off':'on',img:fx(g.img)}));
+  if(!ALL.length){box.innerHTML='<p class="small">裝備庫整理中，器材很快就會上架！</p>';return}
+  const PCS=ALL.filter(g=>g.t==='pc'),pcIds=new Set(PCS.map(p=>p.id));
+  const ITEMS=ALL.filter(g=>g.t==='item'),RACK=ITEMS.filter(g=>!pcIds.has(g.pc));
+  const partsOf=id=>ITEMS.filter(g=>g.pc===id).sort((a,b)=>CO.indexOf(a.cat)-CO.indexOf(b.cat));
+  const age=yr=>{const m=/^(\d{4})(?:-(\d{2}))?$/.exec(yr||'');if(!m)return '';const now=new Date(),mo=(now.getFullYear()-m[1])*12+(now.getMonth()+1-(+m[2]||1));
+    if(!m[2]){const y=now.getFullYear()-m[1];return y<1?'今年入手':`用了約 ${y} 年`}  // 只填年份就不算到月
+    return mo<1?'剛入手':mo<12?`用了 ${mo} 個月`:`用了 ${Math.floor(mo/12)} 年${mo%12?` ${mo%12} 個月`:''}`};
+  const yrTxt=yr=>yr?yr.replace('-',' 年 ').replace(/^(\d{4})$/,'$1 年').replace(/ 年 (\d{2})$/,(x,m)=>` 年 ${+m} 月`):'';
+  const badge=g=>g.st==='off'?'<span class="gr-off">退役</span>':'<span class="gr-on">現役</span>';
+  const ph=(g,sz)=>g.img?`<img ${IMGA(E(g.img),sz)} alt="${E(g.n)}" loading="lazy" decoding="async">`:`<span class="gr-ic" aria-hidden="true">${g.t==='pc'?'🖥':CAT[g.cat][0]}</span>`;
+
+  // ---------- 篩選 ----------
+  const F={tab:RACK.length||!PCS.length?'rack':'pc',st:'on',who:''};
+  const WHOS=[...new Set(ALL.map(g=>g.who).filter(Boolean))];
+  const nOff=ALL.filter(g=>g.st==='off').length;
+  box.innerHTML=`<div class="gr-tabs" role="tablist" aria-label="裝備庫分類">
+      <button type="button" role="tab" data-gt="rack" aria-selected="${F.tab==='rack'}">🎙 實況裝備 <small>${RACK.length}</small></button>
+      <button type="button" role="tab" data-gt="pc" aria-selected="${F.tab==='pc'}">🖥 電腦配備 <small>${PCS.length} 台</small></button></div>
+    <div class="gr-bar">${nOff?`<div class="cdchips" role="group" aria-label="狀態"><button type="button" class="chip" data-gc="st" data-v="on" aria-pressed="true">只看現役</button><button type="button" class="chip" data-gc="st" data-v="" aria-pressed="false">含退役（${nOff}）</button></div>`:''}
+      ${WHOS.length>1?`<div class="cdchips" role="group" aria-label="使用人"><button type="button" class="chip" data-gc="who" data-v="" aria-pressed="true">全部</button>${WHOS.map(w=>`<button type="button" class="chip" data-gc="who" data-v="${w}" aria-pressed="false">${WN[w]}</button>`).join('')}</div>`:''}</div>
+    <div id="grbody"></div>
+    <dialog class="gr-dlg" id="grdlg" aria-label="裝備檢視"><div id="grview"></div></dialog>`;
+  const body=box.querySelector('#grbody'),dlg=box.querySelector('#grdlg'),view=box.querySelector('#grview');
+  const ok=g=>(!F.st||g.st===F.st)&&(!F.who||g.who===F.who||g.who==='b'||!g.who);
+  const item=g=>`<button type="button" class="gr-item${g.st==='off'?' off':''}" data-g="${E(g.id)}"><span class="gr-ph">${ph(g,'(max-width:760px) 40vw, 180px')}</span>
+    <b>${E(g.n)}</b>${g.mdl?`<span class="gr-mdl">${E(g.mdl)}</span>`:''}<span class="gr-meta">${g.yr?E(g.yr.slice(0,4)):''}${g.st==='off'?' ・退役':''}</span></button>`;
+  const rack=()=>{const L=RACK.filter(ok);if(!L.length)return '<p class="small gr-none">沒有符合條件的裝備。</p>';
+    return `<div class="gr-rack">${CO.filter(c=>L.some(g=>g.cat===c)).map(c=>`<section class="gr-shelf"><h4><span aria-hidden="true">${CAT[c][0]}</span>${CAT[c][1]}</h4>
+      <div class="gr-row">${L.filter(g=>g.cat===c).map(item).join('')}</div></section>`).join('')}</div>`};
+  const pcs=()=>{const L=PCS.filter(ok);if(!L.length)return '<p class="small gr-none">還沒有登記主機。</p>';
+    return L.map(p=>{const parts=partsOf(p.id).filter(g=>!F.st||g.st===F.st);
+      return `<article class="gr-pc${p.st==='off'?' off':''}"><button type="button" class="gr-pch" data-g="${E(p.id)}"><span class="gr-ph">${ph(p,'(max-width:760px) 30vw, 200px')}</span>
+        <span class="gr-pct"><b>${E(p.n)}</b>${p.mdl?`<span class="gr-mdl">${E(p.mdl)}</span>`:''}${p.spec?`<span class="gr-spec">${E(p.spec)}</span>`:''}
+        <span class="gr-meta">${[p.who&&WN[p.who],p.yr&&yrTxt(p.yr)+' 入手'].filter(Boolean).map(E).join('・')} ${badge(p)}</span></span></button>
+        ${parts.length?`<table class="gr-spec-t"><caption class="sr-only">${E(p.n)} 規格</caption><tbody>${parts.map(g=>`<tr data-g="${E(g.id)}" tabindex="0"${g.st==='off'?' class="off"':''}><th scope="row"><span aria-hidden="true">${CAT[g.cat][0]}</span> ${CAT[g.cat][1]}</th><td><b>${E(g.mdl||g.n)}</b>${g.spec?` <small>${E(g.spec)}</small>`:''}${g.st==='off'?' <small>（退役）</small>':''}</td></tr>`).join('')}</tbody></table>`:'<p class="small">零件清單整理中。</p>'}</article>`}).join('')};
+  const render=()=>{body.innerHTML=F.tab==='pc'?`<div class="gr-pcs">${pcs()}</div>`:rack();
+    box.querySelectorAll('[data-gt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.gt===F.tab))};
+  box.addEventListener('click',e=>{const t=e.target.closest('[data-gt]');if(t){F.tab=t.dataset.gt;render();return}
+    const c=e.target.closest('[data-gc]');if(c){F[c.dataset.gc]=c.dataset.v;box.querySelectorAll(`[data-gc="${c.dataset.gc}"]`).forEach(x=>x.setAttribute('aria-pressed',x===c));render();return}
+    const g=e.target.closest('#grbody [data-g]');if(g)open(g.dataset.g)});
+  body.addEventListener('keydown',e=>{const r=e.target.closest('tr[data-g]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(r.dataset.g)}});
+  render();
+
+  // ---------- 檢視窗 ----------
+  const open=id=>{const g=ALL.find(x=>x.id===id);if(!g)return;const pc=g.pc&&PCS.find(p=>p.id===g.pc);
+    const dl=[['分類',g.t==='pc'?'主機':CAT[g.cat][1]],['型號',g.mdl],['規格',g.spec],['屬於',pc&&pc.n],['使用人',WN[g.who]],['入手',g.yr&&`${yrTxt(g.yr)}（${age(g.yr)}）`]].filter(x=>x[1]);
+    view.innerHTML=`<div class="gr-v">${g.img?`<a class="gr-big" href="${E(IMG(g.img,'f'))}" target="_blank" rel="noopener"><img src="${E(IMG(g.img,'f'))}" alt="${E(g.n)}" decoding="async"></a>`:`<div class="gr-big gr-ic">${g.t==='pc'?'🖥':CAT[g.cat][0]}</div>`}
+      <div class="gr-vi"><h3>${E(g.n)} ${badge(g)}</h3><dl>${dl.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${g.note?`<p class="gr-note">${E(g.note)}</p>`:''}
+      ${g.t==='pc'&&partsOf(g.id).length?`<p class="small">零件：${partsOf(g.id).map(x=>E(x.mdl||x.n)).join('、')}</p>`:''}
+      <div class="gr-ctl"><button class="btn" type="button" data-gx>關閉</button></div></div></div>`;
+    if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}window.FW?.sfx?.('slide')};
+  view.addEventListener('click',e=>{if(e.target.closest('[data-gx]'))dlg.close()});
+  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+  dlg.addEventListener('close',()=>{view.innerHTML=''});
+  window.FWgear={list:()=>ALL.slice(),open};
+})();

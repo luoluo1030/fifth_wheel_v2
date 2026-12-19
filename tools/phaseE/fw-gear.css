@@ -1,0 +1,66 @@
+/* 🎙 實況裝備庫（#gear，fw-gear.js）：器材架（實況裝備）＋主機規格單（電腦配備） */
+#gear{--gr-rk:#24272c;--gr-rail:#3a3f47;--gr-tx:#eef1f4;--gr-led:#6dff9e}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.gr-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.gr-tabs [role=tab]{font:inherit;font-weight:800;font-size:17px;min-height:46px;padding:6px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer}
+.gr-tabs [role=tab] small{font-weight:600;color:var(--soft);font-size:13px}
+.gr-tabs [aria-selected=true]{background:var(--ban);color:var(--banI);box-shadow:3px 3px 0 var(--line)}
+.gr-tabs [aria-selected=true] small{color:inherit;opacity:.8}
+.gr-bar{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 14px}
+.gr-none{padding:16px 0}
+/* 器材架：深色金屬機櫃，兩側有螺絲孔導軌 */
+.gr-rack{position:relative;border-radius:14px;background:var(--gr-rk);padding:16px 34px 6px;box-shadow:6px 6px 0 var(--line),inset 0 0 0 2px #0006;
+  background-image:linear-gradient(90deg,var(--gr-rail) 0 22px,transparent 22px calc(100% - 22px),var(--gr-rail) calc(100% - 22px)),
+    radial-gradient(circle at 11px 50%,#0009 3px,transparent 4px),radial-gradient(circle at calc(100% - 11px) 50%,#0009 3px,transparent 4px);
+  background-size:100% 100%,100% 26px,100% 26px}
+.gr-rack{display:flex;flex-wrap:wrap;gap:0 22px}
+.gr-shelf{margin:0 0 14px;flex:1 1 auto;min-width:min(100%,170px)}
+.gr-shelf h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:var(--gr-tx);font-size:15px;letter-spacing:.04em}
+.gr-shelf h4::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--gr-led);box-shadow:0 0 8px var(--gr-led)}
+.gr-row{display:grid;grid-template-columns:repeat(auto-fill,150px);gap:12px;padding:0 0 14px;border-bottom:10px solid #4b525c;
+  box-shadow:0 10px 0 -4px #15171a;border-radius:0 0 3px 3px}
+.gr-item{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:3px;cursor:pointer;min-width:0;padding:8px;border-radius:10px;background:#ffffff0f;border:1px solid #ffffff22;color:var(--gr-tx);transition:transform .2s,background .2s}
+.gr-item:hover,.gr-item:focus-visible{transform:translateY(-4px);background:#ffffff1c}
+.gr-item:focus-visible,.gr-pch:focus-visible,.gr-spec-t tr:focus-visible{outline:3px solid var(--ban);outline-offset:2px}
+.gr-item b{font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gr-item .gr-mdl{font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gr-item .gr-meta{font-size:12px;opacity:.65;min-height:1.3em}
+.gr-item.off{opacity:.55;filter:grayscale(.7)}
+.gr-ph{display:grid;place-items:center;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#ffffff14}
+.gr-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.gr-ic{font-size:44px;line-height:1}
+/* 電腦配備：每台主機一張規格單 */
+.gr-pcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.gr-pc{border:2px solid var(--line);border-radius:16px;background:var(--card);box-shadow:5px 5px 0 var(--line);overflow:hidden}
+.gr-pc.off{opacity:.7}
+.gr-pch{all:unset;box-sizing:border-box;display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;width:100%;padding:14px;cursor:pointer;background:var(--gr-rk);color:var(--gr-tx)}
+.gr-pch .gr-ph{width:96px}
+.gr-pct{display:grid;gap:2px;min-width:0}.gr-pct b{font-size:19px}
+.gr-pct .gr-mdl{opacity:.85;font-size:14px}.gr-pct .gr-spec{font-family:ui-monospace,Consolas,monospace;font-size:14px;color:var(--gr-led)}
+.gr-pct .gr-meta{font-size:13px;opacity:.85}
+.gr-on,.gr-off{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;vertical-align:middle}
+.gr-on{background:#1f7a45;color:#fff}.gr-off{background:#77706a;color:#fff}
+.gr-spec-t{width:100%;border-collapse:collapse;font-size:15px}
+.gr-spec-t tr{cursor:pointer;border-top:1px dashed color-mix(in srgb,var(--line) 35%,transparent)}
+.gr-spec-t tr:hover{background:color-mix(in srgb,var(--ban) 25%,transparent)}
+.gr-spec-t tr.off{opacity:.55}
+.gr-spec-t th{text-align:left;white-space:nowrap;padding:9px 10px 9px 14px;color:var(--soft);font-weight:700;width:1%}
+.gr-spec-t td{padding:9px 14px 9px 4px;overflow-wrap:anywhere}.gr-spec-t td small{color:var(--soft)}
+/* 檢視窗 */
+.gr-dlg{width:min(820px,96vw);max-width:none;max-height:94dvh;overflow:auto;border:2px solid var(--line);border-radius:18px;padding:18px;background:var(--card);color:var(--ink);box-shadow:6px 6px 0 var(--line)}
+.gr-dlg::backdrop{background:rgba(18,12,7,.78);backdrop-filter:blur(3px)}
+.gr-v{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px 24px;align-items:start}
+.gr-big{display:grid;place-items:center;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--gr-rk);border:2px solid var(--line)}
+.gr-big img{width:100%;height:100%;object-fit:contain}.gr-big.gr-ic{font-size:72px;aspect-ratio:auto;height:160px}
+.gr-vi h3{margin:0 0 10px;font-size:clamp(22px,3vw,28px)}
+.gr-vi dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}.gr-vi dt{color:var(--soft);font-weight:700}.gr-vi dd{margin:0;overflow-wrap:anywhere}
+.gr-note{margin:14px 0 0;padding:12px 14px;border-left:5px solid var(--ban);background:color-mix(in srgb,var(--ban) 14%,transparent);border-radius:0 10px 10px 0;white-space:pre-line}
+.gr-ctl{display:flex;justify-content:flex-end;margin-top:14px}
+@media (max-width:760px){
+  .gr-rack{padding:12px 26px 4px;background-size:100% 100%,100% 22px,100% 22px}
+  .gr-shelf{flex-basis:100%}.gr-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .gr-v{grid-template-columns:minmax(0,1fr)}.gr-big{max-height:52dvh}
+  .gr-dlg{padding:12px;width:100vw;max-height:100dvh;border-radius:14px}
+  .gr-pch{grid-template-columns:72px 1fr}.gr-pch .gr-ph{width:72px}
+}
+@media (prefers-reduced-motion:reduce){.gr-item{transition:none}.gr-item:hover{transform:none}}

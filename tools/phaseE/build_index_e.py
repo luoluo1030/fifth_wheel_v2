@@ -286,4 +286,18 @@ rep('<a href="#cards">🃏 卡牌收藏櫃</a><a href="#pets">🐾 小夥伴起�
 rep("'songs','vinyl','cards','pets']};", "'songs','vinyl','cards','closet','pets']};")
 rep('</head>', '<style id="fw-closet">\n' + open(os.path.join(here, 'fw-closet.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-ofdata">\nconst OF=[];\n</script>\n<script id="fw-closetjs">\n' + open(os.path.join(here, 'fw-closet.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-19：🎙 實況裝備庫（#gear，fw-gear.js／fw-gear.css）。資料 repo 匯出 GR（gear 集合），照片在 gear/<id>.jpg
+rep('<section class="band page" id="spotify">', '''<section class="band page" id="gear"><div class="wrap">
+  <h2>博物館</h2>
+  <hr class="mdiv">
+  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">實況裝備庫</h3>
+  <p class="lede">伍輪開台、唱歌、聽黑膠用的器材，還有每台電腦的配備。點一件看大圖、入手年份和使用心得。</p>
+  <div id="gearroom"></div>
+</div></section>
+<section class="band page" id="spotify">''')
+rep('<a href="#closet">👗 穿搭大衣櫃</a><a href="#pets">🐾 小夥伴起居室</a></nav>', '<a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#pets">🐾 小夥伴起居室</a></nav>')
+rep('<a href="#closet">👗 穿搭大衣櫃</a><a href="#pets">🐾 小夥伴起居室</a></div>', '<a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#pets">🐾 小夥伴起居室</a></div>')
+rep("'songs','vinyl','cards','closet','pets']};", "'songs','vinyl','cards','closet','gear','pets']};")
+rep('</head>', '<style id="fw-gear">\n' + open(os.path.join(here, 'fw-gear.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-grdata">\nconst GR=[];\n</script>\n<script id="fw-gearjs">\n' + open(os.path.join(here, 'fw-gear.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
