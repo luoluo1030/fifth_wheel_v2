@@ -63,11 +63,21 @@
 .ts-modes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
 .ts-modes button{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid #6b5330;background:transparent;color:#e9d9b4;cursor:pointer}
 .ts-modes button[aria-pressed="true"]{background:var(--ts-gold);color:#2b1a08;border-color:var(--ts-gold);font-weight:700}
-.ts-spin,.ts-tilt{width:100%;height:100%;display:grid;place-items:center;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.ts-spin:active,.ts-tilt:active{cursor:grabbing}
-.ts-spin{position:relative}
-.ts-deg{position:absolute;right:12%;bottom:6%;font:700 11px/1 ui-monospace,Consolas,monospace;padding:3px 6px;border-radius:4px;background:rgba(0,0,0,.5);color:#9fe3ff}
-.ts-spin img{max-width:92%;max-height:92%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 14px 14px rgba(0,0,0,.55))}
+.ts-tilt{width:100%;height:100%;display:grid;place-items:center}
+/* 多角度：◀ ▶ 換面，舊照片轉開淡出、新照片從另一邊轉進來 */
+.ts-turn{position:relative;width:100%;height:100%;perspective:900px;overflow:hidden}
+.ts-turn img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 14px 14px rgba(0,0,0,.55));
+  transition:transform .6s cubic-bezier(.45,.05,.25,1),opacity .6s ease;transform:none;opacity:1;user-select:none;-webkit-user-select:none}
+.ts-turn img.in.r{transform:translateX(38%) rotateY(-75deg) scale(.86);opacity:0;transition:none}
+.ts-turn img.in.l{transform:translateX(-38%) rotateY(75deg) scale(.86);opacity:0;transition:none}
+.ts-turn img.out.l{transform:translateX(-38%) rotateY(75deg) scale(.86);opacity:0}
+.ts-turn img.out.r{transform:translateX(38%) rotateY(-75deg) scale(.86);opacity:0}
+.ts-rotbar{display:inline-flex;align-items:center;gap:12px}
+.ts-rot{width:44px;height:44px;border-radius:50%;border:1px solid #8a6a36;background:radial-gradient(circle at 50% 35%,#3b2a1c,#1a1013);color:var(--ts-gold2);font-size:16px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.ts-rot:hover{border-color:var(--ts-gold);color:#fff}.ts-rot:active{transform:scale(.94)}
+.ts-rot:focus-visible{outline:2px solid #ffd86b;outline-offset:2px}
+.ts-face{min-width:7em;text-align:center;font-size:14px;color:var(--ts-gold2);letter-spacing:.08em}
+@media (prefers-reduced-motion:reduce){.ts-turn img{transition:opacity .2s ease}}
 .ts-tilt{perspective:900px}
 .ts-obj{position:relative;width:78%;height:78%;display:grid;place-items:center;transform-style:preserve-3d;will-change:transform}
 .ts-obj img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;border-radius:6px;filter:drop-shadow(0 16px 16px rgba(0,0,0,.55))}
