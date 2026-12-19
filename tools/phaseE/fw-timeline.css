@@ -1,0 +1,95 @@
+/* ⏳ 時光標本室（#timeline，fw-timeline.js）：地表＋深度尺＋一年一層的地層剖面＋玻璃標本瓶＋典藏標本卡 */
+#timeline{--tl-top:#c99c62;--tl-deep:#33251d;--tl-paper:#f7f0de;--tl-ink:#2b2119;--tl-glass:#e9f6f8;--tl-cork:#a8743f;--tl-grass:#6fae4c}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 地表 */
+.tl-surface{position:relative;padding:26px 18px 16px;border-radius:18px 18px 0 0;background:linear-gradient(#bfe3f0,#e7f3e4 70%);color:#1f2a1a;border:3px solid var(--line);border-bottom:0;margin-top:6px}
+.tl-grass{position:absolute;left:0;right:0;bottom:-8px;height:16px;z-index:1;pointer-events:none;
+  background:radial-gradient(circle at 8px 0,var(--tl-grass) 7px,transparent 7.5px) 0 0/16px 16px repeat-x}
+.tl-now{margin:0 0 4px;font-weight:800;font-size:15px}
+.tl-now b{font:800 15px ui-monospace,Consolas,monospace;margin-left:4px}
+.tl-sum{margin:0 0 12px;font-size:15px}
+.tl-sum b{font-size:20px}
+.tl-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.tl-surface .chip{color:#1f2a1a}
+/* 挖掘區：左邊深度尺、右邊地層 */
+.tl-dig{display:grid;grid-template-columns:84px minmax(0,1fr);background:linear-gradient(90deg,#2a1e17 84px,transparent 84px);border:3px solid var(--line);border-top:0;border-radius:0 0 18px 18px;overflow:clip;box-shadow:6px 6px 0 var(--line);margin-bottom:10px}
+.tl-gauge{position:sticky;top:70px;align-self:start;display:grid;gap:2px;padding:14px 6px;color:#f3e2c4}
+.tl-gauge a{display:grid;justify-items:center;padding:6px 2px;border-radius:8px;color:inherit;text-decoration:none;font-weight:800}
+.tl-gauge a span{font:800 15px ui-monospace,Consolas,monospace}
+.tl-gauge a i{font:600 11px ui-monospace,Consolas,monospace;opacity:.6;font-style:normal}
+.tl-gauge a:hover,.tl-gauge a:focus-visible{background:#ffffff1f;outline:none}
+/* 一年一層：越深顏色越暗，頂端是一條起伏的地層線，土裡有碎石 */
+.tl-strata{min-width:0}
+.tl-layer{--c:color-mix(in oklab,var(--tl-deep) calc(var(--dep)/var(--mx)*100%),var(--tl-top));position:relative;padding:22px 16px 26px 16px;scroll-margin-top:80px;
+  background:radial-gradient(circle at 20% 30%,#0000001f 0 3px,transparent 4px) 0 0/53px 41px,radial-gradient(circle at 70% 60%,#ffffff1a 0 2px,transparent 3px) 0 0/37px 29px,
+    radial-gradient(ellipse at 40% 80%,#00000014 0 6px,transparent 7px) 0 0/91px 67px,var(--c)}
+.tl-layer+.tl-layer::before,.tl-rock::before{content:'';position:absolute;left:0;right:0;top:-9px;height:18px;pointer-events:none;
+  background:radial-gradient(ellipse 22px 9px at 50% 100%,var(--c) 98%,transparent) 0 0/40px 18px repeat-x;filter:drop-shadow(0 -2px 0 #0000004d)}
+.tl-layer.empty{padding:14px 16px 12px}
+.tl-layer.empty .tl-plq{margin:0;opacity:.75}
+.tl-layer.empty .tl-plq b{font-size:17px}
+.tl-plq{display:inline-flex;gap:10px;align-items:baseline;padding:6px 14px;border-radius:6px;background:#1a120d;color:#f3d79b;border:2px solid #f3d79b88;box-shadow:inset 0 0 0 2px #1a120d,3px 3px 0 #0006;margin-bottom:6px}
+.tl-plq b{font:900 22px ui-monospace,Consolas,monospace;letter-spacing:.06em}
+.tl-plq small{font-weight:700;opacity:.85}
+.tl-jars{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:flex-start;padding:4px 2px 0}
+/* 標本瓶 */
+.tl-jar{all:unset;box-sizing:border-box;cursor:pointer;display:grid;justify-items:center;gap:0;width:132px;transform:translateY(var(--y)) rotate(var(--r));transition:transform .18s}
+.tl-jar:hover,.tl-jar:focus-visible{transform:translateY(calc(var(--y) - 8px)) rotate(0deg)}
+.tl-jar:focus-visible .tl-glass{outline:3px solid #ffd23f;outline-offset:3px}
+.tl-glass{position:relative;width:86px;height:96px;margin-top:14px;border-radius:14px 14px 22px 22px;display:grid;place-items:center;
+  background:linear-gradient(100deg,#ffffff00 18%,#ffffffb0 24%,#ffffff00 32%),color-mix(in srgb,var(--tl-glass) 55%,transparent);
+  border:3px solid #ffffffcc;box-shadow:inset 0 -10px 0 #0000001a,0 6px 10px #0005;backdrop-filter:blur(1px)}
+.tl-lid{position:absolute;top:-16px;left:50%;width:56px;height:16px;transform:translateX(-50%);border-radius:5px 5px 2px 2px;
+  background:repeating-linear-gradient(90deg,#0000 0 5px,#0000001c 5px 7px),var(--tl-cork);border:2px solid #5d3c1c}
+.tl-in{display:grid;place-items:center;width:100%;height:100%;font-size:40px;line-height:1;filter:drop-shadow(0 2px 2px #0004)}
+.tl-in img{width:66px;height:66px;object-fit:cover;border-radius:50%;border:2px solid #fff}
+.tl-jar.big{width:160px}
+.tl-jar.big .tl-glass{width:112px;height:124px;border-color:#ffe08a}
+.tl-jar.big .tl-in{font-size:56px}
+.tl-jar.big .tl-in img{width:88px;height:88px}
+.tl-jar.big .tl-glass::after{content:'⭐';position:absolute;top:2px;right:-6px;font-size:18px}
+/* 標籤：繩子掛在瓶口下面的手寫紙條 */
+.tl-tag{position:relative;margin-top:8px;max-width:100%;padding:6px 9px 7px;background:var(--tl-paper);color:var(--tl-ink);border-radius:3px 3px 3px 12px;
+  box-shadow:2px 3px 0 #0005;text-align:center;display:grid;gap:1px;font-size:13px;line-height:1.35}
+.tl-tag::before{content:'';position:absolute;top:-10px;left:50%;width:2px;height:12px;background:#d9c7a4}
+.tl-tag small{font:700 11px ui-monospace,Consolas,monospace;color:#8a5a2b}
+.tl-tag b{font-weight:800;word-break:break-word}
+.tl-tag i{font-style:normal;font-size:11px;color:#6a5a4a}
+.tl-k-site .tl-tag small{color:#2f6fae}.tl-k-channel .tl-tag small{color:#7b3fd6}.tl-k-event .tl-tag small{color:#c2571f}.tl-k-life .tl-tag small{color:#c23d6a}
+.tl-rock{position:relative;margin:0;padding:22px 16px;text-align:center;font-weight:800;color:#d9c2a0;--c:#1c1410;
+  background:repeating-linear-gradient(135deg,#0000 0 14px,#ffffff08 14px 16px),#1c1410}
+/* 標本卡（檢視窗） */
+.tl-dlg{border:0;padding:0;background:transparent;max-width:min(560px,94vw);width:100%}
+.tl-dlg::backdrop{background:#120c08cc}
+.tl-card{position:relative;padding:22px 22px 18px;border-radius:6px;color:var(--tl-ink);
+  background:repeating-linear-gradient(#0000 0 27px,#8fb3d433 27px 28px) 0 64px/100% 100% no-repeat,var(--tl-paper);
+  box-shadow:0 18px 40px #000a,inset 0 0 0 1px #0002;font-family:"Courier New",ui-monospace,"Noto Sans TC",monospace}
+.tl-card header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--tl-ink);padding-bottom:8px;margin-bottom:14px}
+.tl-card header small{font-weight:800;letter-spacing:.08em}
+.tl-no{font-weight:900;color:#8a1f1f}
+.tl-pin{position:absolute;top:-10px;left:50%;width:20px;height:20px;border-radius:50%;transform:translateX(-50%);background:radial-gradient(circle at 35% 35%,#ff9a9a,#b3262c 60%);box-shadow:0 3px 4px #0006}
+.tl-stamp{position:absolute;right:14px;bottom:56px;padding:4px 10px;border:3px solid #b3262ccc;color:#b3262ccc;border-radius:6px;font-weight:900;letter-spacing:.2em;transform:rotate(-12deg);pointer-events:none}
+.tl-cv{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
+.tl-big{display:grid;place-items:center;width:96px;height:96px;font-size:56px;border:2px dashed #8a5a2b88;border-radius:10px;background:#fff8}
+.tl-ph{display:block;width:180px}
+.tl-ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border:6px solid #fff;box-shadow:2px 3px 0 #0003;transform:rotate(-2deg)}
+.tl-card h3{margin:0 0 8px;font-size:22px;line-height:1.3;font-family:inherit}
+.tl-card dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:14px}
+.tl-card dt{font-weight:800;color:#8a5a2b}
+.tl-card dd{margin:0}
+.tl-x{margin:14px 0 0;white-space:pre-line;line-height:1.75;font-size:15px}
+.tl-ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;font-family:system-ui,sans-serif}
+@media (max-width:760px){
+  .tl-dig{grid-template-columns:minmax(0,1fr)}
+  .tl-dig{background:none}
+  .tl-gauge{top:56px;z-index:3;display:flex;overflow-x:auto;gap:4px;padding:6px;background:#2a1e17}
+  .tl-gauge a{display:block;padding:4px 10px;white-space:nowrap}
+  .tl-gauge a i{display:none}
+  .tl-layer{padding:20px 10px 24px}
+  .tl-jars{gap:4px 8px;justify-content:center}
+  .tl-jar{width:calc(50% - 6px);max-width:150px}
+  .tl-jar.big{width:calc(50% - 6px)}
+  .tl-cv{grid-template-columns:1fr}
+  .tl-ph{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.tl-jar,.tl-jar:hover,.tl-jar:focus-visible{transition:none;transform:none}}
