@@ -457,7 +457,7 @@ async function vote(req, env, u) {
 // ---------- 2026-12-19 🎨 像素塗鴉板（博物館遊戲 2F 創作工坊）：GET/POST /api/doodle（公開）、POST /api/doodle/admin（管理員審核） ----------
 // 投稿先存成「待審」ddp:<id>（不公開，60 天沒審自動消失），管理員核准後才搬進觀眾創作牆「ddwall」（最多 60 張，新的在前）。
 // 圖只存色票編號：16×16 或 32×32 格，每格一個 0～f 的字元，對應 DD_PAL；不存 IP。
-// 防洗版：同一台裝置（瀏覽器隨機代號）10 分鐘 1 張、同一 IP 10 分鐘 3 張、每天 10 張；待審滿 200 張就先暫停收件。
+// 防洗版（KV 計數 ddrl:）：同一台裝置（瀏覽器隨機代號）10 分鐘 1 張、同一 IP 10 分鐘 3 張、每天 10 張；待審滿 200 張就先暫停收件。
 const DD_PAL = ['#f4f4f4', '#1a1c2c', '#5d275d', '#b13e53', '#ef7d57', '#ffcd75', '#a7f070', '#38b764',
   '#257179', '#29366f', '#3b5dc9', '#41a6f6', '#73eff7', '#94b0c2', '#566c86', '#333c57'];
 const DD_MAX_WALL = 60, DD_MAX_PEND = 200;
@@ -465,11 +465,11 @@ const ddId = v => /^[a-z0-9]{6,20}$/.test(v || '') ? v : '';
 const ddTxt = (v, n) => str(String(v ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim(), n);
 async function ddLimit(env, kind, key, max, sec) {
   const slot = Math.floor(Date.now() / (sec * 1e3));
-  const k = new Request('https://fw-cache.internal/' + kind + '/' + (await sha(key + '|' + slot + '|' + (env.ADMIN_TOKEN || 'fw'))));
-  const hit = await caches.default.match(k);
-  const n = hit ? parseInt(await hit.text()) || 0 : 0;
+  // workers.dev 上 Cache API 不會存東西，所以這裡用 KV 計數（只存雜湊，時間到自動消失）
+  const k = 'ddrl:' + kind + ':' + (await sha(key + '|' + slot + '|' + (env.ADMIN_TOKEN || 'fw')));
+  const n = parseInt(await env.LIVE.get(k)) || 0;
   if (n >= max) return true;
-  await caches.default.put(k, new Response(String(n + 1), { headers: { 'Cache-Control': 'max-age=' + sec } }));
+  await env.LIVE.put(k, String(n + 1), { expirationTtl: Math.max(60, sec) });
   return false;
 }
 async function ddPending(env) {
