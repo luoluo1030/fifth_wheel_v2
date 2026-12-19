@@ -3,7 +3,7 @@ import cv2,numpy as np,json,sys,os
 from PIL import Image,ImageDraw
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from refs import G
-from spec import MANUAL,DROP,SKIP_AUTO_ROOMS
+from spec import MANUAL,DROP,SKIP_AUTO_ROOMS,PIECES
 W,H=1500,1000
 _img={}
 def img(f):
@@ -27,6 +27,11 @@ def layers(room):
       if (rel,r['label']) in DROP: continue
       x,y,w,h=r['box']; C=img(G+r['file']); sub=C[y:y+h,x:x+w].copy(); sub[...,3]=sub[...,3]*(lab(G+r['file'])[y:y+h,x:x+w]==r['label'])
       out.append(dict(name=f"{rel}#{r['label']}",L=warp(sub,r['sc'],r['tx'],r['ty']),z=None))
+  for f,label,sc,tx,ty in PIECES.get(room,[]):
+    # 拆件擺放：素材圖裡第 label 塊（和 locate.py 同樣的切法），box 左上角放到 (tx,ty)
+    r=[q for q in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'matches.json'))) if q['file']==f and q['label']==label][0]
+    x,y,w,h=r['box']; C=img(G+f); sub=C[y:y+h,x:x+w].copy(); sub[...,3]=sub[...,3]*(lab(G+f)[y:y+h,x:x+w]==label)
+    out.append(dict(name=f"{f}#{label}@{tx},{ty}",L=warp(sub,sc,tx,ty),z=None))
   for m in MANUAL.get(room,[]):
     f,crop,sc,bx,by,z=m[:6]; C=img(G+f); x0,y0,x1,y1=crop; sub=C[y0:y1,x0:x1].copy()
     if len(m)>6: tx,ty=m[6]
@@ -45,7 +50,7 @@ def flatten(base,Ls):
   B=base.astype(np.float32)
   for o in Ls: B=o['L'][...,:3]+B*(1-o['L'][...,3:]/255)
   return B
-BASE={'小夥伴起居室':'白天.jpeg','生活館':'白天.jpeg','旅途館':'白天.jpeg','影音館':'Gemini_Generated_Image (1).jpeg','創作工坊':'白天版本.jpeg','實驗室':'白天版本.jpeg','藏書閣':'白天.jpeg','街機廳':'白天.jpeg','電梯廊廳':'白天.jpeg','預留空房 A（西北）':'房間空景 白天.jpeg','預留空房 B（北中）':'房間底圖 白天.jpeg','預留空房 C（東北）':'房間底圖 白天.jpeg'}
+BASE={'中庭天井':'Gemini_Generated_Image_f6b3dc8ef108ffb1.jpeg','音樂館':'Gemini_Generated_Image (3).jpeg','遊戲館':'Gemini_Generated_Image (1).jpeg','博物館大廳':'Gemini_Generated_Image (1).jpeg','小夥伴起居室':'白天.jpeg','生活館':'白天.jpeg','旅途館':'白天.jpeg','影音館':'Gemini_Generated_Image (1).jpeg','創作工坊':'白天版本.jpeg','實驗室':'白天版本.jpeg','藏書閣':'白天.jpeg','街機廳':'白天.jpeg','電梯廊廳':'白天.jpeg','預留空房 A（西北）':'房間空景 白天.jpeg','預留空房 B（北中）':'房間底圖 白天.jpeg','預留空房 C（東北）':'房間底圖 白天.jpeg'}
 if __name__=='__main__':
   for room in (sys.argv[1:] or BASE):
     b=np.array(Image.open(G+room+'/'+BASE[room]).convert('RGB').resize((W,H),Image.LANCZOS))

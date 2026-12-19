@@ -1,5 +1,6 @@
 """第 1 步：用 SIFT 特徵點，把每張去背家具圖（拆成一件件）對到位置參考圖上，結果寫進 matches.json。
-  MUSEUM_SRC=<素材資料夾> python3 locate.py [房名…]"""
+  MUSEUM_SRC=<素材資料夾> python3 locate.py [房名…]
+  只處理 matches.json 裡還沒有的檔案（新補的家具圖），舊的結果保留；加 --redo 重新對全部。"""
 import cv2,numpy as np,glob,os,json,sys
 from PIL import Image
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -20,14 +21,19 @@ def match(sub,kr,dr,maxside=900):
   M,inl=cv2.estimateAffinePartial2D(src,dst,method=cv2.RANSAC,ransacReprojThreshold=3,maxIters=8000)
   if M is None: return None
   return dict(inl=int(inl.sum()),sc=float(np.hypot(M[0,0],M[1,0])),rot=float(np.degrees(np.arctan2(M[1,0],M[0,0]))),tx=float(M[0,2]),ty=float(M[1,2]),src=src[inl[:,0]==1])
+JP=os.path.join(os.path.dirname(os.path.abspath(__file__)),'matches.json')
+REDO='--redo' in sys.argv
+old=[] if REDO or not os.path.exists(JP) else json.load(open(JP))
+have={r['file'] for r in old}
 out=[]
-rooms=sys.argv[1:] or list(REF)
+rooms=[a for a in sys.argv[1:] if a!='--redo'] or list(REF)
+if REDO: old=[]
 for room in rooms:
   ref=REF[room]
   R=np.array(Image.open(G+room+'/'+ref).convert('RGB').resize((W*2,H*2),Image.LANCZOS))
   kr,dr=sift.detectAndCompute(cv2.cvtColor(R,cv2.COLOR_RGB2GRAY),None)
   for f in sorted(glob.glob(G+room+'/*.png')):
-    if 'FIFTH' in f or '參考' in f: continue
+    if 'FIFTH' in f or '參考' in f or f[len(G):] in have: continue
     C=np.array(Image.open(f).convert('RGBA'))
     a=(C[...,3]>40).astype(np.uint8)
     n,lab,st,_=cv2.connectedComponentsWithStats(cv2.dilate(a,np.ones((9,9),np.uint8)))
@@ -55,4 +61,4 @@ for room in rooms:
       print(room,os.path.basename(f),rec['label'],rec['box'],rec['src'],rec['inl'],'%.3f'%rec.get('sc',0),int(rec.get('tx',0)),int(rec.get('ty',0)))
       out.append(rec)
 for r in out: r['file']=r['file'][len(G):]; r['src']=r['src'] if isinstance(r.get('src'),str) else None
-json.dump(out,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'matches.json'),'w'),ensure_ascii=False,indent=0)
+json.dump(old+out,open(JP,'w'),ensure_ascii=False,indent=0)

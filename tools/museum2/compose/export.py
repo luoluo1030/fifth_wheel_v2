@@ -6,15 +6,27 @@ from PIL import Image
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from layers import layers,G,W,H
 OUT=sys.argv[1]; os.makedirs(OUT,exist_ok=True)
-TAG={'小夥伴起居室':'pets','生活館':'life','旅途館':'travel','影音館':'cinema','創作工坊':'studio','實驗室':'lab','藏書閣':'library','街機廳':'arcade','電梯廊廳':'hall2','預留空房 A（西北）':'e1','預留空房 B（北中）':'e2','預留空房 C（東北）':'e3'}
+TAG={'遊戲館':'game','音樂館':'music','中庭天井':'atrium','博物館大廳':'lobby','小夥伴起居室':'pets','生活館':'life','旅途館':'travel','影音館':'cinema','創作工坊':'studio','實驗室':'lab','藏書閣':'library','街機廳':'arcade','電梯廊廳':'hall2','預留空房 A（西北）':'e1','預留空房 B（北中）':'e2','預留空房 C（東北）':'e3'}
 STD=['白天.jpeg','傍晚.jpeg','晚上.jpeg','凌晨.jpeg']
-BASES={'影音館':['Gemini_Generated_Image (1).jpeg','Gemini_Generated_Image.jpeg','Gemini_Generated_Image (2).jpeg','Gemini_Generated_Image (3).jpeg'],
+# 白天、傍晚、晚上、凌晨（新四間的檔名沒標時段，依亮度和色調判斷）
+BASES={'中庭天井':['Gemini_Generated_Image_f6b3dc8ef108ffb1.jpeg','Gemini_Generated_Image.jpeg','Gemini_Generated_Image (1).jpeg','Gemini_Generated_Image (2).jpeg'],
+'音樂館':['Gemini_Generated_Image (3).jpeg','Gemini_Generated_Image (2).jpeg','Gemini_Generated_Image.jpeg','Gemini_Generated_Image (1).jpeg'],
+'遊戲館':['Gemini_Generated_Image (1).jpeg','Gemini_Generated_Image.jpeg','Gemini_Generated_Image (2).jpeg','Gemini_Generated_Image (3).jpeg'],
+'博物館大廳':['Gemini_Generated_Image (1).jpeg','Gemini_Generated_Image.jpeg','Gemini_Generated_Image (2).jpeg','Gemini_Generated_Image (3).jpeg'],'影音館':['Gemini_Generated_Image (1).jpeg','Gemini_Generated_Image.jpeg','Gemini_Generated_Image (2).jpeg','Gemini_Generated_Image (3).jpeg'],
 '創作工坊':['白天版本.jpeg','傍晚版本.jpeg','晚間版本.jpeg','凌晨版本.jpeg'],'實驗室':['白天版本.jpeg','傍晚版本.jpeg','晚間版本.jpeg','凌晨版本.jpeg'],
 '預留空房 A（西北）':['房間空景 白天.jpeg','傍晚版本.jpeg','晚間版本.jpeg','房間空景 凌晨.jpeg'],
 '預留空房 B（北中）':['房間底圖 白天.jpeg','房間底圖 傍晚.jpeg','房間底圖 晚上.jpeg','房間底圖 凌晨.jpeg'],'預留空房 C（東北）':['房間底圖 白天.jpeg','房間底圖 傍晚.jpeg','房間底圖 晚上.jpeg','房間底圖 凌晨.jpeg']}
+# 這幾間其他時段的底圖格局跟白天不一樣（門、窗、柱子位置不同），只取它的色調套到白天底圖上
+COLOR_ONLY={'博物館大廳'}
+def lut(D,T):
+  qs=np.linspace(0,100,257);D2=D.reshape(-1,3);T2=T.reshape(-1,3);out=[]
+  for c in range(3):
+    xa=np.maximum.accumulate(np.percentile(D2[:,c],qs)+np.arange(257)*1e-6); out.append(np.clip(np.interp(np.arange(256),xa,np.percentile(T2[:,c],qs)),0,255).astype(np.uint8))
+  return out
 RUG=('[80, 283, 1374, 930]','[1600, 804, 2266, 1168]','復古印花地毯與圓凳組')
 for room,tag in TAG.items():
   bs=[np.array(Image.open(G+room+'/'+b).convert('RGB').resize((W,H),Image.LANCZOS)) for b in BASES.get(room,STD)]
+  if room in COLOR_ONLY: bs=[bs[0]]+[np.stack([L[c][bs[0][...,c]] for c in range(3)],-1) for L in [lut(bs[0],T) for T in bs[1:]]]
   for t,b in enumerate(bs): Image.fromarray(b).save(f'{OUT}/b_{tag}_{t}.jpg',quality=95)
   Ls=layers(room); B=bs[0].astype(np.float32); A=np.zeros((H,W),np.float32); Aw=np.zeros((H,W),np.float32)
   for o in Ls:
