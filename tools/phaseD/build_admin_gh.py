@@ -216,6 +216,17 @@ rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="pan
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-ofpdf.js'), encoding='utf-8').read() + '\n' + open(os.path.join(here, 'fw-closet-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startCards();', 'startCards();startOutfits();')
+# 24. 🎙 實況裝備庫（2026-12-19，fw-gear-admin.js；gear 集合 → 網站 #gear）
+rep('<button role="tab" aria-selected="false" data-p="outfit">👗 穿搭大衣櫃<small>ChatGPT 每日穿搭</small></button>',
+    '<button role="tab" aria-selected="false" data-p="outfit">👗 穿搭大衣櫃<small>ChatGPT 每日穿搭</small></button><button role="tab" aria-selected="false" data-p="gear">🎙 實況裝備<small>器材與電腦配備</small></button>')
+rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-gear" role="tabpanel">
+    <div class="bar"><h2>🎙 實況裝備庫</h2><span class="note" style="margin:0">網站「博物館 → 實況裝備庫」。存檔後約 1～2 分鐘自動更新網站；🔒 價格、店家不會上網站。</span></div>
+    <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" type="button" id="grNew">＋ 新增裝備</button><button class="btn" type="button" id="grNewPc">＋ 新增主機</button></div>
+    <div id="grEdit"></div><div id="grList"></div>
+  </section>
+  <section class="panel" id="p-pet" role="tabpanel">''')
+rep('function startPets(){', open(os.path.join(here, 'fw-gear-admin.js'), encoding='utf-8').read() + 'function startPets(){')
+rep('startOutfits();', 'startOutfits();startGear();')
 os.makedirs(out, exist_ok=True)
 # 前台連結、預覽與分享圖上的網址都指向新網站（舊的 /fifth_wheel/ 已不再更新）
 s, k = re.subn(r'github\.io/fifth_wheel(?![\w])', 'github.io/fifth_wheel_v2', s)
