@@ -297,11 +297,11 @@ rep('<section class="panel" id="p-wish" role="tabpanel">', '''<section class="pa
   <section class="panel" id="p-wish" role="tabpanel">''')
 dd = open(os.path.join(here, '..', 'phaseE', 'doodle-admin.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-ddadm">\n' + dd + '</script>\n' + s[i:]
-# 30. 🧸 微奢收藏櫃（2026-12-19，fw-toys-admin.js；toys 集合 → 網站 #toys 精品櫥窗＋展示台；3D 模型 .glb 上傳上限在 fw-gh.js）
+# 30. 🧸 微奢收藏櫃（2026-12-19，fw-toys-admin.js；toys 集合 → 網站 #toys 精品櫥窗＋展示台）
 TYBTN = '<button role="tab" aria-selected="false" data-p="ty">💝 特別感謝<small>片尾名單與訂閱者</small></button>'
 rep(TYBTN, '<button role="tab" aria-selected="false" data-p="ts">🧸 微奢收藏櫃<small>盒玩、模型、扭蛋</small></button>' + TYBTN)
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-ts" role="tabpanel">
-    <div class="bar"><h2>🧸 微奢收藏櫃</h2><span class="note" style="margin:0">網站「博物館 → 微奢收藏櫃」。同系列的展品會放在同一層櫃子；可以加環拍照片或 3D 模型，網站上就能拖著轉。存檔後約 1～2 分鐘自動更新；🔒 價格、店家不會上網站。</span></div>
+    <div class="bar"><h2>🧸 微奢收藏櫃</h2><span class="note" style="margin:0">網站「博物館 → 微奢收藏櫃」。同系列的展品會放在同一層櫃子；可以加環拍照片，網站上就能拖著轉。存檔後約 1～2 分鐘自動更新；🔒 價格、店家不會上網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="tsNew">＋ 新增展品</button></div>
     <div id="tsEdit"></div><div id="tsList"></div>
   </section>
