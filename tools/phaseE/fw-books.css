@@ -1,0 +1,61 @@
+/* 📚 萬象藏書閣（#books，fw-books.js）：木頭書架，封面立在層板上 */
+#books{--bk-wd:#7a4a2b;--bk-wd2:#5b3620;--bk-back:#3a2416;--bk-tx:#f6ead8}
+.bk-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.bk-tabs [role=tab]{font:inherit;font-weight:800;font-size:17px;min-height:46px;padding:6px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer}
+.bk-tabs [role=tab] small{font-weight:600;color:var(--soft);font-size:13px}
+.bk-tabs [aria-selected=true]{background:var(--ban);color:var(--banI);box-shadow:3px 3px 0 var(--line)}
+.bk-tabs [aria-selected=true] small{color:inherit;opacity:.8}
+.bk-bar{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 14px}
+.bk-bar .cdchips:empty{display:none}
+.bk-none{padding:16px 0}
+/* 書架：深色木頭背板，每一排封面下面有一條層板 */
+.bk-case{position:relative;z-index:0;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));column-gap:0;row-gap:22px;padding:18px 18px 4px;border-radius:14px;
+  border:10px solid var(--bk-wd);border-top-width:14px;box-shadow:6px 6px 0 var(--line),inset 0 0 40px #0008;
+  background:var(--bk-back) repeating-linear-gradient(90deg,#ffffff06 0 2px,transparent 2px 46px)}
+.bk-book{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;gap:6px;padding:0 10px 18px;cursor:pointer;color:var(--bk-tx);min-width:0}
+.bk-book::after{content:'';position:absolute;left:-100vw;right:-100vw;z-index:-1;bottom:0;height:12px;background:linear-gradient(var(--bk-wd),var(--bk-wd2));box-shadow:0 6px 6px -2px #0009}
+.bk-cv{display:block;aspect-ratio:2/3;border-radius:2px 6px 6px 2px;overflow:hidden;background:#0003;box-shadow:-3px 0 0 #0004 inset,3px 4px 8px #000a;transform-origin:50% 100%;transition:transform .2s}
+.bk-cv img{width:100%;height:100%;object-fit:cover;display:block}
+.bk-book:hover .bk-cv,.bk-book:focus-visible .bk-cv{transform:translateY(-6px) rotate(-2deg)}
+.bk-book:focus-visible{outline:3px solid var(--ban);outline-offset:2px;border-radius:6px}
+.bk-cap{display:grid;gap:1px;min-height:3.6em}
+.bk-cap b{font-size:15px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.bk-cap>span:not(.bk-stars){font-size:12px;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 沒有封面：用書名算出顏色，畫一本布面精裝書 */
+.bk-blank{display:flex;flex-direction:column;justify-content:center;gap:8px;width:100%;height:100%;padding:12px 10px;box-sizing:border-box;text-align:center;
+  background:linear-gradient(90deg,#0003 0 8px,transparent 8px),hsl(var(--h) 38% 34%);color:#fff7e8;border:2px solid hsl(var(--h) 45% 60% / .7);outline:1px solid #0005;outline-offset:-7px}
+.bk-blank b{font-size:15px;line-height:1.35;overflow-wrap:anywhere}.bk-blank small{font-size:11px;opacity:.85}
+.bk-stars{color:#f3b73b;letter-spacing:1px;font-size:13px}.bk-stars i{font-style:normal;background:linear-gradient(90deg,#f3b73b 50%,#f3b73b55 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* 檢視窗 */
+.bk-dlg{width:min(860px,96vw);max-width:none;max-height:94dvh;overflow:auto;border:2px solid var(--line);border-radius:18px;padding:18px;background:var(--card);color:var(--ink);box-shadow:6px 6px 0 var(--line)}
+.bk-dlg::backdrop{background:rgba(18,12,7,.78);backdrop-filter:blur(3px)}
+.bk-v{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px 24px;align-items:start}
+.bk-big{aspect-ratio:2/3;border-radius:4px 10px 10px 4px;overflow:hidden;box-shadow:6px 8px 0 var(--line)}
+.bk-big a,.bk-big img{display:block;width:100%;height:100%;object-fit:cover}
+.bk-big .bk-blank b{font-size:22px}
+.bk-st{margin:0 0 4px;font-weight:800;color:var(--soft);font-size:14px}
+.bk-vi h3{margin:0 0 6px;font-size:clamp(22px,3vw,30px)}
+.bk-rate{margin:0 0 8px}.bk-rate .bk-stars{font-size:20px}.bk-rate small{color:var(--soft)}
+.bk-one{margin:0 0 12px;font-size:17px;font-weight:700}
+.bk-vi dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}.bk-vi dt{color:var(--soft);font-weight:700}.bk-vi dd{margin:0;overflow-wrap:anywhere}
+.bk-q{margin:14px 0 0;padding:12px 16px;border-left:5px solid var(--ban);background:color-mix(in srgb,var(--ban) 14%,transparent);border-radius:0 10px 10px 0;font-size:17px;white-space:pre-line}
+.bk-q::before{content:'❝ ';opacity:.6}
+.bk-note{margin:14px 0 0;white-space:pre-line;line-height:1.75}
+.bk-tg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}.bk-tg span{font-size:13px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--soft)}
+.bk-ctl{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:14px}
+@media (max-width:760px){
+  .bk-case{grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 8px 2px;border-width:7px;border-top-width:10px}
+  .bk-book{padding:0 5px 14px}.bk-cap b{font-size:13px}
+  .bk-v{grid-template-columns:minmax(0,1fr)}.bk-big{max-width:220px;margin:0 auto}
+  .bk-dlg{padding:12px;width:100vw;max-height:100dvh;border-radius:14px}
+}
+@media (prefers-reduced-motion:reduce){.bk-cv{transition:none}.bk-book:hover .bk-cv{transform:none}}
+/* 2026-12-19 調整：跟卡牌櫃拉開差別。書稍微歪著立、吊燈暖光照在書架上、正在讀的書夾著紅色書籤緞帶 */
+.bk-case::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 55% at 50% 0,#ffc86a38,transparent 70%)}
+.bk-cv{transform:rotate(var(--r,0deg))}
+.bk-book:hover .bk-cv,.bk-book:focus-visible .bk-cv{transform:translateY(-6px) rotate(0)}
+.bk-reading .bk-cv{overflow:visible;position:relative}
+.bk-reading .bk-cv::after{content:'';position:absolute;top:-6px;right:22%;width:10px;height:calc(100% + 18px);background:linear-gradient(#d93b3b,#b52a2a);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 7px),0 100%);z-index:-1;box-shadow:0 0 0 1px #0003}
+.bk-reading .bk-cv img,.bk-reading .bk-cv .bk-blank{border-radius:inherit}
+.bk-want .bk-cv{filter:saturate(.75)}
+@media (prefers-reduced-motion:reduce){.bk-book:hover .bk-cv{transform:rotate(var(--r,0deg))}}

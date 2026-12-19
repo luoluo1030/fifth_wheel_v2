@@ -83,13 +83,13 @@ main{min-height:calc(100svh - 140px)}
 </script>
 <style id="fw-sst">.sst{display:inline-block;margin:0 6px 0 0;padding:1px 8px;border-radius:999px;background:#fff3c4;color:#6b4e00;font-size:.8em;font-weight:700;text-decoration:none;vertical-align:middle}.sst.cx{background:#ffd9d9;color:#8a1c1c}.cxl .t,.cxl b{text-decoration:line-through;text-decoration-thickness:2px;color:#9a8b7c}.cxl .sst{text-decoration:none}</style>
 <script id="fw-imgjs">
-/* 黑膠、毛孩、卡牌、穿搭、裝備照片、影片海報改用 webp 版本（2026-12-17；cards/、outfits/、gear/、films/ 2026-12-19 加入）
-   網站的 vinyl/、pets/、cards/、outfits/、gear/、films/ 每張 jpg 旁邊都有 optimize_images.py 產生的
+/* 黑膠、毛孩、卡牌、穿搭、裝備、書封、影片海報改用 webp 版本（2026-12-17；cards/、outfits/、gear/、books/、films/ 2026-12-19 加入）
+   網站的 vinyl/、pets/、cards/、outfits/、gear/、books/、films/ 每張 jpg 旁邊都有 optimize_images.py 產生的
    {檔名}_thumb_400w.webp（列表）與 {檔名}_full_1200w.webp（大圖）；資料 repo 匯出新照片時也會一起產生。
    fwImg(路徑,'t'|'f') 回傳對應 webp；不是這兩個資料夾的 jpg/png 就原樣回傳。
    fwImgA(路徑,sizes) 回傳 <img> 的 src／srcset／sizes／onerror 屬性：webp 載不到就退回原圖。 */
 (function(){
-  var RE=/^(.*?)((?:vinyl|pets|cards|outfits|gear|films)\/[\w-]+)\.(jpe?g|png)$/i;
+  var RE=/^(.*?)((?:vinyl|pets|cards|outfits|gear|books|films)\/[\w-]+)\.(jpe?g|png)$/i;
   window.fwImg=function(u,k){
     if(typeof u!=='string')return u;var m=RE.exec(u);if(!m)return u;
     return m[1]+m[2]+(k==='f'?'_full_1200w.webp':'_thumb_400w.webp');
@@ -363,6 +363,69 @@ main{min-height:calc(100svh - 140px)}
   .gr-pch{grid-template-columns:72px 1fr}.gr-pch .gr-ph{width:72px}
 }
 @media (prefers-reduced-motion:reduce){.gr-item{transition:none}.gr-item:hover{transform:none}}
+</style>
+<style id="fw-books">
+/* 📚 萬象藏書閣（#books，fw-books.js）：木頭書架，封面立在層板上 */
+#books{--bk-wd:#7a4a2b;--bk-wd2:#5b3620;--bk-back:#3a2416;--bk-tx:#f6ead8}
+.bk-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.bk-tabs [role=tab]{font:inherit;font-weight:800;font-size:17px;min-height:46px;padding:6px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer}
+.bk-tabs [role=tab] small{font-weight:600;color:var(--soft);font-size:13px}
+.bk-tabs [aria-selected=true]{background:var(--ban);color:var(--banI);box-shadow:3px 3px 0 var(--line)}
+.bk-tabs [aria-selected=true] small{color:inherit;opacity:.8}
+.bk-bar{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 14px}
+.bk-bar .cdchips:empty{display:none}
+.bk-none{padding:16px 0}
+/* 書架：深色木頭背板，每一排封面下面有一條層板 */
+.bk-case{position:relative;z-index:0;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));column-gap:0;row-gap:22px;padding:18px 18px 4px;border-radius:14px;
+  border:10px solid var(--bk-wd);border-top-width:14px;box-shadow:6px 6px 0 var(--line),inset 0 0 40px #0008;
+  background:var(--bk-back) repeating-linear-gradient(90deg,#ffffff06 0 2px,transparent 2px 46px)}
+.bk-book{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;gap:6px;padding:0 10px 18px;cursor:pointer;color:var(--bk-tx);min-width:0}
+.bk-book::after{content:'';position:absolute;left:-100vw;right:-100vw;z-index:-1;bottom:0;height:12px;background:linear-gradient(var(--bk-wd),var(--bk-wd2));box-shadow:0 6px 6px -2px #0009}
+.bk-cv{display:block;aspect-ratio:2/3;border-radius:2px 6px 6px 2px;overflow:hidden;background:#0003;box-shadow:-3px 0 0 #0004 inset,3px 4px 8px #000a;transform-origin:50% 100%;transition:transform .2s}
+.bk-cv img{width:100%;height:100%;object-fit:cover;display:block}
+.bk-book:hover .bk-cv,.bk-book:focus-visible .bk-cv{transform:translateY(-6px) rotate(-2deg)}
+.bk-book:focus-visible{outline:3px solid var(--ban);outline-offset:2px;border-radius:6px}
+.bk-cap{display:grid;gap:1px;min-height:3.6em}
+.bk-cap b{font-size:15px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.bk-cap>span:not(.bk-stars){font-size:12px;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 沒有封面：用書名算出顏色，畫一本布面精裝書 */
+.bk-blank{display:flex;flex-direction:column;justify-content:center;gap:8px;width:100%;height:100%;padding:12px 10px;box-sizing:border-box;text-align:center;
+  background:linear-gradient(90deg,#0003 0 8px,transparent 8px),hsl(var(--h) 38% 34%);color:#fff7e8;border:2px solid hsl(var(--h) 45% 60% / .7);outline:1px solid #0005;outline-offset:-7px}
+.bk-blank b{font-size:15px;line-height:1.35;overflow-wrap:anywhere}.bk-blank small{font-size:11px;opacity:.85}
+.bk-stars{color:#f3b73b;letter-spacing:1px;font-size:13px}.bk-stars i{font-style:normal;background:linear-gradient(90deg,#f3b73b 50%,#f3b73b55 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* 檢視窗 */
+.bk-dlg{width:min(860px,96vw);max-width:none;max-height:94dvh;overflow:auto;border:2px solid var(--line);border-radius:18px;padding:18px;background:var(--card);color:var(--ink);box-shadow:6px 6px 0 var(--line)}
+.bk-dlg::backdrop{background:rgba(18,12,7,.78);backdrop-filter:blur(3px)}
+.bk-v{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px 24px;align-items:start}
+.bk-big{aspect-ratio:2/3;border-radius:4px 10px 10px 4px;overflow:hidden;box-shadow:6px 8px 0 var(--line)}
+.bk-big a,.bk-big img{display:block;width:100%;height:100%;object-fit:cover}
+.bk-big .bk-blank b{font-size:22px}
+.bk-st{margin:0 0 4px;font-weight:800;color:var(--soft);font-size:14px}
+.bk-vi h3{margin:0 0 6px;font-size:clamp(22px,3vw,30px)}
+.bk-rate{margin:0 0 8px}.bk-rate .bk-stars{font-size:20px}.bk-rate small{color:var(--soft)}
+.bk-one{margin:0 0 12px;font-size:17px;font-weight:700}
+.bk-vi dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}.bk-vi dt{color:var(--soft);font-weight:700}.bk-vi dd{margin:0;overflow-wrap:anywhere}
+.bk-q{margin:14px 0 0;padding:12px 16px;border-left:5px solid var(--ban);background:color-mix(in srgb,var(--ban) 14%,transparent);border-radius:0 10px 10px 0;font-size:17px;white-space:pre-line}
+.bk-q::before{content:'❝ ';opacity:.6}
+.bk-note{margin:14px 0 0;white-space:pre-line;line-height:1.75}
+.bk-tg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}.bk-tg span{font-size:13px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--soft)}
+.bk-ctl{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:14px}
+@media (max-width:760px){
+  .bk-case{grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 8px 2px;border-width:7px;border-top-width:10px}
+  .bk-book{padding:0 5px 14px}.bk-cap b{font-size:13px}
+  .bk-v{grid-template-columns:minmax(0,1fr)}.bk-big{max-width:220px;margin:0 auto}
+  .bk-dlg{padding:12px;width:100vw;max-height:100dvh;border-radius:14px}
+}
+@media (prefers-reduced-motion:reduce){.bk-cv{transition:none}.bk-book:hover .bk-cv{transform:none}}
+/* 2026-12-19 調整：跟卡牌櫃拉開差別。書稍微歪著立、吊燈暖光照在書架上、正在讀的書夾著紅色書籤緞帶 */
+.bk-case::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 55% at 50% 0,#ffc86a38,transparent 70%)}
+.bk-cv{transform:rotate(var(--r,0deg))}
+.bk-book:hover .bk-cv,.bk-book:focus-visible .bk-cv{transform:translateY(-6px) rotate(0)}
+.bk-reading .bk-cv{overflow:visible;position:relative}
+.bk-reading .bk-cv::after{content:'';position:absolute;top:-6px;right:22%;width:10px;height:calc(100% + 18px);background:linear-gradient(#d93b3b,#b52a2a);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 7px),0 100%);z-index:-1;box-shadow:0 0 0 1px #0003}
+.bk-reading .bk-cv img,.bk-reading .bk-cv .bk-blank{border-radius:inherit}
+.bk-want .bk-cv{filter:saturate(.75)}
+@media (prefers-reduced-motion:reduce){.bk-book:hover .bk-cv{transform:rotate(var(--r,0deg))}}
 </style>
 <style id="fw-films">
 /* 🎬 時光映畫館（#films，fw-films.js）：老戲院看板＋橫向膠卷時間軸＋膠卷邊框檢視窗 */
@@ -779,7 +842,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 </style>
 <header class="nav"><div class="wrap">
   <a class="logo lat" href="#home">FIFTH WHEEL <span class="fw-logozh" data-noi18n style="font-family:'Noto Sans TC',sans-serif;font-weight:900">伍輪</span></a>
-  <nav id="mainnav" aria-label="主選單"><div class="fw-mtools"><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml2" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml2"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div></div><a href="#home">首頁</a><div class="dd"><a href="#schedule" id="navlive">實況中心</a><button type="button" aria-expanded="false" aria-controls="ddm2" aria-label="實況中心子選單">▾</button><div class="sub" id="ddm2"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></div></div><div class="dd"><a href="#museum">博物館</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="博物館子選單">▾</button><div class="sub" id="ddm3"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#films">🎬 時光映畫館</a><a href="#pets">🐾 小夥伴起居室</a></div></div><a href="#spotify">音樂動態</a><div class="dd"><a href="#fans">粉絲互動</a><button type="button" aria-expanded="false" aria-controls="ddm5" aria-label="粉絲互動子選單">▾</button><div class="sub" id="ddm5"><a href="#fans">🎟 粉絲專區</a><a href="#ask">💌 匿名提問箱</a><a href="#wishform">🎮 推薦糞作</a><a href="#songform">🎤 我想聽這首</a><a href="#wrapped">🎞 年度回顧</a></div></div><div class="dd"><a href="#crew">關於與專案</a><button type="button" aria-expanded="false" aria-controls="ddm4" aria-label="關於與專案子選單">▾</button><div class="sub" id="ddm4"><a href="#crew">🦍🐺 關於伍輪</a><a href="#projects">🛠 專案與伺服器</a></div></div><div class="dd"><a href="#biz">商務與連結</a><button type="button" id="ddb" aria-expanded="false" aria-controls="ddm" aria-label="商務與連結子選單">▾</button><div class="sub" id="ddm"><a href="#biz">🤝 合作</a><a href="#links">🔗 連結</a></div></div><a class="adm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></nav>
+  <nav id="mainnav" aria-label="主選單"><div class="fw-mtools"><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml2" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml2"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div></div><a href="#home">首頁</a><div class="dd"><a href="#schedule" id="navlive">實況中心</a><button type="button" aria-expanded="false" aria-controls="ddm2" aria-label="實況中心子選單">▾</button><div class="sub" id="ddm2"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></div></div><div class="dd"><a href="#museum">博物館</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="博物館子選單">▾</button><div class="sub" id="ddm3"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#films">🎬 時光映畫館</a><a href="#pets">🐾 小夥伴起居室</a></div></div><a href="#spotify">音樂動態</a><div class="dd"><a href="#fans">粉絲互動</a><button type="button" aria-expanded="false" aria-controls="ddm5" aria-label="粉絲互動子選單">▾</button><div class="sub" id="ddm5"><a href="#fans">🎟 粉絲專區</a><a href="#ask">💌 匿名提問箱</a><a href="#wishform">🎮 推薦糞作</a><a href="#songform">🎤 我想聽這首</a><a href="#wrapped">🎞 年度回顧</a></div></div><div class="dd"><a href="#crew">關於與專案</a><button type="button" aria-expanded="false" aria-controls="ddm4" aria-label="關於與專案子選單">▾</button><div class="sub" id="ddm4"><a href="#crew">🦍🐺 關於伍輪</a><a href="#projects">🛠 專案與伺服器</a></div></div><div class="dd"><a href="#biz">商務與連結</a><button type="button" id="ddb" aria-expanded="false" aria-controls="ddm" aria-label="商務與連結子選單">▾</button><div class="sub" id="ddm"><a href="#biz">🤝 合作</a><a href="#links">🔗 連結</a></div></div><a class="adm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></nav>
   <div class="fw-tools"><button class="fw-snd" type="button" data-fwk title="全站搜尋（Ctrl+K）" aria-label="全站搜尋">🔍</button><button class="fw-snd" type="button" data-sfx aria-pressed="false" title="開啟介面音效">🔇</button><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div><a class="adm2" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></div>
   <button class="navt" type="button" id="navt" aria-expanded="false" aria-controls="mainnav">☰ 選單</button>
 </div></header>
@@ -1225,7 +1288,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 <section class="band page" id="museum"><div class="wrap">
   <h2>博物館</h2>
   <hr class="mdiv">
-  <nav class="ptabs" aria-label="博物館分頁"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#films">🎬 時光映畫館</a><a href="#pets">🐾 小夥伴起居室</a></nav>
+  <nav class="ptabs" aria-label="博物館分頁"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#films">🎬 時光映畫館</a><a href="#pets">🐾 小夥伴起居室</a></nav>
   <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">伍輪奇物博物館</h3>
   <p class="musl">走進大廳逛逛：跟館長珞珞、諾琳聊天，調查展品，摸摸小夥伴（豆包很難摸到）。走到門前就能進入四個展館，四館都逛過可以集滿參觀護照。</p>
   <div class="musf"><iframe id="musif" title="伍輪奇物博物館（像素 RPG）" data-src="museum/index.html?embed=1" loading="lazy" allow="fullscreen"></iframe><p class="musw" id="musw">博物館載入中……</p></div>
@@ -1442,6 +1505,13 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
   <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">實況裝備庫</h3>
   <p class="lede">伍輪開台、唱歌、聽黑膠用的器材，還有每台電腦的配備。點一件看大圖、入手年份和使用心得。</p>
   <div id="gearroom"></div>
+</div></section>
+<section class="band page" id="books"><div class="wrap">
+  <h2>博物館</h2>
+  <hr class="mdiv">
+  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">萬象藏書閣</h3>
+  <p class="lede">伍輪最近在讀、讀完和想讀的書。點一本看心得、評分和最喜歡的一句話。</p>
+  <div id="bookroom"></div>
 </div></section>
 <section class="band page" id="films"><div class="wrap">
   <h2>博物館</h2>
@@ -2928,7 +2998,7 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
 })();
 /* Phase 1：手機底部選單（目前位置、開台紅點、快速搜尋） */
 (()=>{const bar=document.getElementById('fwtab');if(!bar)return;
-  const GRP={home:['home','','annsec','intro','wkblk','biz','links','crew','projects','buddies','about'],live:['schedule','live','multi','clips'],dex:['museum','games','games-done','games-roll','kuso','songs','vinyl','cards','closet','gear','films','pets']};
+  const GRP={home:['home','','annsec','intro','wkblk','biz','links','crew','projects','buddies','about'],live:['schedule','live','multi','clips'],dex:['museum','games','games-done','games-roll','kuso','songs','vinyl','cards','closet','gear','books','films','pets']};
   const cur=()=>{const h=location.hash.slice(1);const k=h.startsWith('pet/')?'dex':Object.keys(GRP).find(k=>GRP[k].includes(h))??'';
     bar.querySelectorAll('a').forEach(a=>a.dataset.tab===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
   addEventListener('hashchange',cur);cur();
@@ -4276,6 +4346,90 @@ const GR=[];
   dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
   dlg.addEventListener('close',()=>{view.innerHTML=''});
   window.FWgear={list:()=>ALL.slice(),open};
+})();
+</script>
+<script id="fw-bkdata">
+const BK=[];
+</script>
+<script id="fw-booksjs">
+/* fw-books：博物館「📚 萬象藏書閣」（#books，2026-12-19）
+   - 資料：資料 repo 的 books 集合 → 匯出成 const BK=[...]（封面在網站 books/<id>.jpg，2:3，旁邊有 _thumb_400w／_full_1200w.webp）
+     id n(書名) au(作者) press(出版社) isbn st(reading 在讀／done 讀完／want 想讀) who(l/n/b) sd(開始) ed(讀完) YYYY、YYYY-MM 或 YYYY-MM-DD
+     rate(0.5～5) one(一句心得) note(心得) quote(金句) tags[] link(https) img
+     私人筆記 priv 本來就不匯出
+   - 版面：木頭書架，封面立在層板上；三個頁籤（在讀／讀完／想讀）＋誰讀的篩選＋標籤篩選
+   - 點一本打開檢視窗：封面、作者、日期、★評分、一句心得、金句、心得、標籤
+   - 同一份資料另外寫成 books/bk.json，給博物館遊戲 2F 藏書閣讀
+   - ?mock=true 或 ?bdemo=1 且沒有資料時，用內建示範資料 */
+(()=>{
+  const box=document.getElementById('bookroom');if(!box)return;
+  const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const IMG=(u,k)=>typeof window.fwImg==='function'?window.fwImg(u,k):u;
+  const IMGA=(u,s)=>typeof window.fwImgA==='function'?window.fwImgA(u,s):`src="${u}"`;
+  const GHV='https://luoluo1030.github.io/fifth_wheel_v2/',fx=p=>typeof p==='string'&&p.startsWith('books/')?GHV+p:p;
+  const WN={l:'珞珞',n:'諾琳',b:'兩人一起'};
+  const ST={reading:['📖','在讀'],done:['✅','讀完'],want:['🔖','想讀']},SO=['reading','done','want'];
+  const demo=()=>[
+    {id:'b1',n:'被討厭的勇氣',au:'岸見一郎、古賀史健',press:'究竟',st:'reading',who:'l',sd:'2026-12-02',one:'每讀一章就想停下來想一下自己。',tags:['心理','勵志']},
+    {id:'b2',n:'原子習慣',au:'James Clear',press:'方智',st:'done',who:'l',sd:'2026-11-03',ed:'2026-11-20',rate:4.5,one:'把開台前的準備變成固定流程，真的有用。',quote:'你不會提升到目標的水準，而是會跌落到系統的水準。',note:'最有感的是「兩分鐘法則」：想讀書就先翻開一頁。現在每天開台前都會先花兩分鐘整理場景，越來越順。',tags:['自我成長','習慣']},
+    {id:'b3',n:'解憂雜貨店',au:'東野圭吾',press:'皇冠',st:'done',who:'n',ed:'2026-10',rate:5,one:'一個晚上看完，結尾全部串起來的時候起雞皮疙瘩。',quote:'正因為是一張白紙，所以可以畫任何地圖。',tags:['小說','溫暖']},
+    {id:'b4',n:'遊戲設計的藝術',au:'Jesse Schell',press:'碁峰',st:'done',who:'b',ed:'2026-09',rate:4,one:'玩糞作的時候終於知道它為什麼糞了。',tags:['遊戲','設計']},
+    {id:'b5',n:'三體',au:'劉慈欣',st:'want',who:'n',one:'聊天室推了好多次，排進清單了。',tags:['科幻','小說']},
+    {id:'b6',n:'底層邏輯',au:'劉潤',st:'want',who:'l',tags:['商業']},
+    {id:'b7',n:'小王子',au:'聖修伯里',st:'done',who:'l',ed:'2026-08',rate:4.5,quote:'真正重要的東西，用眼睛是看不見的。',tags:['經典','溫暖']}];
+  const SRC=(typeof BK!=='undefined'&&Array.isArray(BK))?BK:[];
+  const ALL=(SRC.length?SRC:(/[?&](mock=true|bdemo=1)\b/.test(location.search)?demo():[])).filter(b=>b&&b.n)
+    .map(b=>({...b,st:ST[b.st]?b.st:'done',tags:Array.isArray(b.tags)?b.tags.filter(Boolean):[],img:fx(b.img)}));
+  if(!ALL.length){box.innerHTML='<p class="small">藏書閣整理中，書很快就會上架！</p>';return}
+
+  // 書脊顏色：用書名算一個固定的顏色，沒有封面的書也有自己的樣子
+  const HUE=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+  const dTxt=d=>{const m=/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(d||'');if(!m)return '';return m[1]+' 年'+(m[2]?` ${+m[2]} 月`:'')+(m[3]?` ${+m[3]} 日`:'')};
+  const days=(a,b)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(a||'')||!/^\d{4}-\d{2}-\d{2}$/.test(b||''))return 0;const n=Math.round((new Date(b)-new Date(a))/864e5)+1;return n>0?n:0};
+  const stars=r=>{if(!(r>0))return '';const f=Math.floor(r),h=r-f>=.5;return `<span class="bk-stars" role="img" aria-label="${r} 顆星">${'★'.repeat(f)}${h?'<i>★</i>':''}${'☆'.repeat(5-f-(h?1:0))}</span>`};
+  const cover=(b,sz)=>b.img?`<img ${IMGA(E(b.img),sz)} alt="" loading="lazy" decoding="async">`
+    :`<span class="bk-blank" style="--h:${HUE(b.n)}"><b>${E(b.n)}</b>${b.au?`<small>${E(b.au)}</small>`:''}</span>`;
+  const cnt=st=>ALL.filter(b=>b.st===st).length;
+
+  // ---------- 篩選 ----------
+  const F={st:cnt('reading')?'reading':cnt('done')?'done':'want',who:'',tag:''};
+  const WHOS=[...new Set(ALL.map(b=>b.who).filter(w=>WN[w]))];
+  box.innerHTML=`<div class="bk-tabs" role="tablist" aria-label="藏書閣分類">${SO.map(s=>`<button type="button" role="tab" data-bt="${s}" aria-selected="${F.st===s}">${ST[s][0]} ${ST[s][1]} <small>${cnt(s)}</small></button>`).join('')}</div>
+    <div class="bk-bar">${WHOS.length>1?`<div class="cdchips" role="group" aria-label="誰讀的"><button type="button" class="chip" data-bc="who" data-v="" aria-pressed="true">全部</button>${WHOS.map(w=>`<button type="button" class="chip" data-bc="who" data-v="${w}" aria-pressed="false">${WN[w]}</button>`).join('')}</div>`:''}
+      <div class="cdchips bk-tags" role="group" aria-label="標籤"></div></div>
+    <div id="bkbody"></div>
+    <dialog class="bk-dlg" id="bkdlg" aria-label="書籍檢視"><div id="bkview"></div></dialog>`;
+  const body=box.querySelector('#bkbody'),dlg=box.querySelector('#bkdlg'),view=box.querySelector('#bkview'),tagBox=box.querySelector('.bk-tags');
+  const okWho=b=>!F.who||!b.who||b.who===F.who||b.who==='b';
+  const list=()=>ALL.filter(b=>b.st===F.st&&okWho(b)&&(!F.tag||b.tags.includes(F.tag)));
+  const book=b=>`<button type="button" class="bk-book bk-${b.st}" style="--r:${(HUE(b.n)%5-2)*.8}deg" data-b="${E(b.id)}" aria-label="${E(b.n+(b.au?'，'+b.au:''))}"><span class="bk-cv">${cover(b,'(max-width:760px) 30vw, 140px')}</span>
+    <span class="bk-cap"><b>${E(b.n)}</b>${b.au?`<span>${E(b.au)}</span>`:''}${b.rate?stars(b.rate):''}</span></button>`;
+  const render=()=>{
+    const tags=[...new Set(ALL.filter(b=>b.st===F.st&&okWho(b)).flatMap(b=>b.tags))];
+    if(F.tag&&!tags.includes(F.tag))F.tag='';
+    tagBox.innerHTML=tags.length>1?`<button type="button" class="chip" data-bc="tag" data-v="" aria-pressed="${!F.tag}">全部標籤</button>${tags.map(t=>`<button type="button" class="chip" data-bc="tag" data-v="${E(t)}" aria-pressed="${F.tag===t}">#${E(t)}</button>`).join('')}`:'';
+    const L=list();
+    body.innerHTML=L.length?`<div class="bk-case">${L.map(book).join('')}</div>`:`<p class="small bk-none">${F.st==='reading'?'現在沒有在讀的書，去「讀完」看看吧！':'這一格還是空的。'}</p>`;
+    box.querySelectorAll('[data-bt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.bt===F.st))};
+  box.addEventListener('click',e=>{const t=e.target.closest('[data-bt]');if(t){F.st=t.dataset.bt;render();return}
+    const c=e.target.closest('[data-bc]');if(c){F[c.dataset.bc]=c.dataset.v;if(c.dataset.bc==='who')box.querySelectorAll('[data-bc="who"]').forEach(x=>x.setAttribute('aria-pressed',x===c));render();return}
+    const b=e.target.closest('#bkbody [data-b]');if(b)open(b.dataset.b)});
+  render();
+
+  // ---------- 檢視窗 ----------
+  const open=id=>{const b=ALL.find(x=>x.id===id);if(!b)return;const n=days(b.sd,b.ed);
+    const dl=[['作者',b.au],['出版社',b.press],['誰讀的',WN[b.who]],['開始讀',dTxt(b.sd)],['讀完',b.ed&&dTxt(b.ed)+(n?`（讀了 ${n} 天）`:'')],['ISBN',b.isbn]].filter(x=>x[1]);
+    view.innerHTML=`<div class="bk-v"><div class="bk-big">${b.img?`<a href="${E(IMG(b.img,'f'))}" target="_blank" rel="noopener"><img src="${E(IMG(b.img,'f'))}" alt="${E(b.n)} 封面" decoding="async"></a>`:cover(b)}</div>
+      <div class="bk-vi"><p class="bk-st">${ST[b.st][0]} ${ST[b.st][1]}</p><h3>${E(b.n)}</h3>${b.rate?`<p class="bk-rate">${stars(b.rate)} <small>${b.rate} / 5</small></p>`:''}
+      ${b.one?`<p class="bk-one">${E(b.one)}</p>`:''}<dl>${dl.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>
+      ${b.quote?`<blockquote class="bk-q">${E(b.quote)}</blockquote>`:''}${b.note?`<p class="bk-note">${E(b.note)}</p>`:''}
+      ${b.tags.length?`<p class="bk-tg">${b.tags.map(t=>`<span>#${E(t)}</span>`).join('')}</p>`:''}
+      <div class="bk-ctl">${b.link&&/^https:\/\//.test(b.link)?`<a class="btn" href="${E(b.link)}" target="_blank" rel="noopener">看這本書的介紹 ↗</a>`:''}<button class="btn" type="button" data-bx>關閉</button></div></div></div>`;
+    if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}window.FW?.sfx?.('slide')};
+  view.addEventListener('click',e=>{if(e.target.closest('[data-bx]'))dlg.close()});
+  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+  dlg.addEventListener('close',()=>{view.innerHTML=''});
+  window.FWbooks={list:()=>ALL.slice(),open};
 })();
 </script>
 <script id="fw-fmdata">

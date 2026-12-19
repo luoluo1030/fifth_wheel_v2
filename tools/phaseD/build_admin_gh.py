@@ -227,6 +227,17 @@ rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="pan
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-gear-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startOutfits();', 'startOutfits();startGear();')
+# 25. 📚 萬象藏書閣（2026-12-19，fw-books-admin.js；books 集合 → 網站 #books、博物館遊戲藏書閣）
+rep('<button role="tab" aria-selected="false" data-p="gear">🎙 實況裝備<small>器材與電腦配備</small></button>',
+    '<button role="tab" aria-selected="false" data-p="gear">🎙 實況裝備<small>器材與電腦配備</small></button><button role="tab" aria-selected="false" data-p="book">📚 藏書閣<small>近期閱讀的書</small></button>')
+rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-book" role="tabpanel">
+    <div class="bar"><h2>📚 萬象藏書閣</h2><span class="note" style="margin:0">網站「博物館 → 萬象藏書閣」和博物館遊戲 2F 藏書閣。存檔後約 1～2 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
+    <div style="margin-bottom:12px"><button class="btn p" type="button" id="bkNew">＋ 新增書</button></div>
+    <div id="bkEdit"></div><div id="bkList"></div>
+  </section>
+  <section class="panel" id="p-pet" role="tabpanel">''')
+rep('function startPets(){', open(os.path.join(here, 'fw-books-admin.js'), encoding='utf-8').read() + 'function startPets(){')
+rep('startGear();', 'startGear();startBooks();')
 # 25. 🎬 時光映畫館（2026-12-19，fw-films-admin.js；films 集合 → 網站 #films、博物館遊戲 1F 影音館）
 GEARBTN = '<button role="tab" aria-selected="false" data-p="gear">🎙 實況裝備<small>器材與電腦配備</small></button>'
 rep(GEARBTN, GEARBTN + '<button role="tab" aria-selected="false" data-p="film">🎬 時光映畫館<small>動畫、電影、影集、綜藝</small></button>')

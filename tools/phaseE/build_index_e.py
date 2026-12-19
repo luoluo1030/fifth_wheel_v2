@@ -300,6 +300,20 @@ rep('<a href="#closet">👗 穿搭大衣櫃</a><a href="#pets">🐾 小夥伴起
 rep("'songs','vinyl','cards','closet','pets']};", "'songs','vinyl','cards','closet','gear','pets']};")
 rep('</head>', '<style id="fw-gear">\n' + open(os.path.join(here, 'fw-gear.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-grdata">\nconst GR=[];\n</script>\n<script id="fw-gearjs">\n' + open(os.path.join(here, 'fw-gear.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-19：📚 萬象藏書閣（#books，fw-books.js／fw-books.css）。資料 repo 匯出 BK（books 集合），封面在 books/<id>.jpg
+rep('<section class="band page" id="spotify">', '''<section class="band page" id="books"><div class="wrap">
+  <h2>博物館</h2>
+  <hr class="mdiv">
+  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">萬象藏書閣</h3>
+  <p class="lede">伍輪最近在讀、讀完和想讀的書。點一本看心得、評分和最喜歡的一句話。</p>
+  <div id="bookroom"></div>
+</div></section>
+<section class="band page" id="spotify">''')
+rep('<a href="#gear">🎙 實況裝備庫</a><a href="#pets">🐾 小夥伴起居室</a></nav>', '<a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#pets">🐾 小夥伴起居室</a></nav>')
+rep('<a href="#gear">🎙 實況裝備庫</a><a href="#pets">🐾 小夥伴起居室</a></div>', '<a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#pets">🐾 小夥伴起居室</a></div>')
+rep("'songs','vinyl','cards','closet','gear','pets']};", "'songs','vinyl','cards','closet','gear','books','pets']};")
+rep('</head>', '<style id="fw-books">\n' + open(os.path.join(here, 'fw-books.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-bkdata">\nconst BK=[];\n</script>\n<script id="fw-booksjs">\n' + open(os.path.join(here, 'fw-books.js'), encoding='utf-8').read() + '</script>\n</body>')
 # 2026-12-19：🎬 時光映畫館（#films，fw-films.js／fw-films.css）。資料 repo 匯出 FM（films 集合），海報在 films/<id>.jpg
 rep('<section class="band page" id="spotify">', '''<section class="band page" id="films"><div class="wrap">
   <h2>博物館</h2>
