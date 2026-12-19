@@ -227,6 +227,17 @@ rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="pan
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-gear-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startOutfits();', 'startOutfits();startGear();')
+# 25. 📚 萬象藏書閣（2026-12-19，fw-books-admin.js；books 集合 → 網站 #books、博物館遊戲藏書閣）
+rep('<button role="tab" aria-selected="false" data-p="gear">🎙 實況裝備<small>器材與電腦配備</small></button>',
+    '<button role="tab" aria-selected="false" data-p="gear">🎙 實況裝備<small>器材與電腦配備</small></button><button role="tab" aria-selected="false" data-p="book">📚 藏書閣<small>近期閱讀的書</small></button>')
+rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-book" role="tabpanel">
+    <div class="bar"><h2>📚 萬象藏書閣</h2><span class="note" style="margin:0">網站「博物館 → 萬象藏書閣」和博物館遊戲 2F 藏書閣。存檔後約 1～2 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
+    <div style="margin-bottom:12px"><button class="btn p" type="button" id="bkNew">＋ 新增書</button></div>
+    <div id="bkEdit"></div><div id="bkList"></div>
+  </section>
+  <section class="panel" id="p-pet" role="tabpanel">''')
+rep('function startPets(){', open(os.path.join(here, 'fw-books-admin.js'), encoding='utf-8').read() + 'function startPets(){')
+rep('startGear();', 'startGear();startBooks();')
 os.makedirs(out, exist_ok=True)
 # 前台連結、預覽與分享圖上的網址都指向新網站（舊的 /fifth_wheel/ 已不再更新）
 s, k = re.subn(r'github\.io/fifth_wheel(?![\w])', 'github.io/fifth_wheel_v2', s)
