@@ -111,7 +111,7 @@ FX = {
     'pets': [dict(t='sway', r=[590, 380, 950, 600], py=600, a=.012, c='p'), dict(t='koi', x=770, y=640, rx=85, ry=30, n=3),
              dict(t='shimmer', r=[650, 595, 900, 690], k='water', e=[770, 640, 110, 40]), dict(t='bubbles', x=935, y=330, w=120),
              dict(t='glow', x=185, y=530, r=55), dict(t='glow', x=1270, y=355, r=50), dict(t='glow', x=1010, y=230, r=45)],
-    'cinema': [dict(t='film', r=[862, 150, 1052, 345]), dict(t='tv', r=[245, 400, 330, 480]), dict(t='tv', r=[1250, 505, 1305, 560], s=1),
+    'cinema': [dict(t='film', r=[862, 150, 1052, 345]), dict(t='tv', r=[245, 400, 330, 480]), dict(t='anim', src='img/fx/cinema_pop', x=1136, y=432, w=162, h=121, n=30, ms=100),
                dict(t='tv', r=[590, 305, 635, 350], s=2), dict(t='glow', x=318, y=322, r=55), dict(t='glow', x=1198, y=330, r=55),
                dict(t='steam', x=1180, y=470, c='255,240,200')],
     'life': [dict(t='rain', r=[335, 165, 430, 330]), dict(t='glow', x=720, y=390, r=60), dict(t='glow', x=430, y=560, r=45),

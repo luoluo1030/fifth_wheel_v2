@@ -452,6 +452,8 @@ const TVP=[['#2b6cb0','#68d391','#f6e05e'],['#1a202c','#e53e3e','#f6ad55'],['#55
 function drawFX(t,dt){if(RM)return;const L=R.fx||[];
   L.forEach((f,i)=>{const S=fxState(i,f);
   switch(f.t){
+  case 'anim':{/* 使用者的 GIF 動畫：橫排影格，依時段換調光版 */const src=f.src+(PERIOD?'_'+PERIOD:'')+'.webp';const im=IMG[src];if(im===undefined){IMG[src]=null;pic(src).then(i=>{IMG[src]=i||0})}
+    if(im){const k=Math.floor(t/f.ms)%f.n;cx.drawImage(im,k*f.w,0,f.w,f.h,f.x,f.y,f.w,f.h)}break}
   case 'sway':{const [x0,y0]=f.r;const cut=swayCut(f,S);if(!cut)break;const s=Math.sin(t/1300+S.seed)*f.a+Math.sin(t/530+S.seed)*f.a*.25;cx.save();
     cx.translate(0,f.py);cx.transform(1,0,f.py<=y0+5?-s:s,1,0,0);cx.translate(0,-f.py);cx.drawImage(cut,x0,y0);cx.restore();break}
   case 'koi':{cx.save();cx.beginPath();cx.ellipse(f.x,f.y,f.rx,f.ry,0,0,Math.PI*2);cx.clip();
