@@ -14,7 +14,7 @@
 .ofhook{position:absolute;top:0;left:50%;width:34px;height:26px;transform:translateX(-50%);border:3px solid #6b6b72;border-bottom:0;border-radius:18px 18px 0 0;pointer-events:none}
 .ofhook::after{content:'';position:absolute;left:50%;bottom:-6px;width:84px;height:6px;transform:translateX(-50%);border-radius:3px;background:#6b6b72}
 .ofhang .ofhook{top:4px;width:40px;height:30px}
-.ofpic{display:block;width:100%;max-width:360px;aspect-ratio:3/4;overflow:hidden;border-radius:12px;border:3px solid var(--line);background:#fff;box-shadow:0 14px 22px rgba(0,0,0,.22)}
+.ofpic{display:block;width:100%;max-width:360px;aspect-ratio:2/3;overflow:hidden;border-radius:12px;border:3px solid var(--line);background:#fff;box-shadow:0 14px 22px rgba(0,0,0,.22)}
 .ofpic img{display:block;width:100%;height:100%;object-fit:cover}
 .ofph{height:100%;display:grid;place-content:center;gap:6px;text-align:center;padding:10%;background:repeating-linear-gradient(45deg,#fff 0 10px,#f6eedd 10px 20px);color:#1b1410}
 .ofph span{font-size:44px}
@@ -55,6 +55,38 @@
 #closet .ofdlg{background:var(--of-in)}
 .ofdlg::backdrop{background:rgba(18,12,7,.78);backdrop-filter:blur(3px)}
 .ofctl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}.ofctl .btn{min-height:44px}
+/* STYLE JOURNAL 欄位：LOOK、副標、配色、妝髮、細節裁切、試穿筆記、對照、美感練習 */
+.oflab .ofno{background:#1b1410;color:#f3e6cf;letter-spacing:.08em}
+.ofsub{margin:-4px 0 8px;font-weight:700;opacity:.7}
+.ofinfo>.ofnote{margin:0 0 12px}
+.ofcols{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.ofcols li{display:flex;gap:8px;align-items:center;padding:6px 10px 6px 6px;border:2px solid var(--line);border-radius:99px;background:#fffdf8;min-width:0}
+.ofcols i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line)}
+.ofcols span{display:grid;line-height:1.2}.ofcols b{font-size:14px}.ofcols small{font-size:12px;opacity:.7}
+.ofin em{font-style:normal;font-size:13px;opacity:.75}
+.ofhair{margin:12px 0 0;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.6)}
+.ofsec{margin:12px 0 0;border:2px solid var(--line);border-radius:12px;background:rgba(255,253,248,.8)}
+.ofsec summary{cursor:pointer;padding:10px 12px;font-weight:800;min-height:24px}
+.ofsecb{padding:0 12px 12px}
+.oftips{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.oftips li{display:grid;gap:6px;align-content:start}.oftips span{display:grid;line-height:1.35}.oftips small{font-size:13px;opacity:.75}
+.ofcrop{display:block;width:100%;max-height:200px;border:2px solid var(--line);border-radius:10px;background-repeat:no-repeat;background-color:#fff}
+.ofbd{margin:0 0 8px;font-weight:800;font-variant-numeric:tabular-nums}
+.offits{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.offits li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px;line-height:1.45}.offits b{white-space:nowrap}
+.ofst,.ofq{margin:0 0 10px;line-height:1.5}
+.ofvs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ofvs figure{margin:0;display:grid;gap:6px;align-content:start}
+.ofvs img{width:100%;aspect-ratio:2/3;object-fit:cover;border:2px solid var(--line);border-radius:10px;background:#fff}
+.ofvs figcaption{display:grid;gap:4px;font-size:14px;line-height:1.45}
+.ofdots{display:flex;gap:4px}.ofdots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line)}
+.ofabc{display:block;width:100%;border:2px solid var(--line);border-radius:10px;background:#fff;margin:0 0 10px}
+.ofopts{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.ofopts li{padding:4px 12px;border:2px solid var(--line);border-radius:99px;background:#fffdf8}
+.ofopts li.me{background:var(--ban);color:var(--banI)}.ofopts li span{font-size:13px}
+.ofsax{margin:0;line-height:1.55}
+.ofai{line-height:1.5}
+@media (max-width:760px){.ofvs{gap:8px}.ofvs figcaption{font-size:13px}.oftips{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){
   .ofward{grid-template-columns:14px minmax(0,1fr) 14px}.ofdoor::after{display:none}
   .ofinside{padding:12px 12px 16px}
