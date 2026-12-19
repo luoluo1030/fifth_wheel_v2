@@ -1620,6 +1620,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 .scm a{margin-left:auto;font-weight:700;color:var(--purI);text-decoration:none;white-space:nowrap}
 .scm a:hover{text-decoration:underline}
 .sgd ul{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px;max-height:50vh;overflow:auto}
+.sgd .sgln{display:flex;gap:14px;flex-wrap:wrap}
 .sgd li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed color-mix(in srgb,var(--line) 30%,transparent);padding:6px 0}
 @media(prefers-reduced-motion:reduce){.sc:hover .disc{animation:none}}
 </style>
@@ -3207,7 +3208,7 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
 {/* 歌回圖鑑 */
   const L=Array.isArray(SG)?SG.filter(x=>x&&x.t):[];const LC={'中文':'#ffd23f','日文':'#ffb0b0','英文':'#b7b8ff','韓文':'#9fe0c9','台語':'#ffcf99','粵語':'#e6b3ff','其他':'#dddddd'};
   const last=r=>(r.p||[]).map(x=>x.d||'').sort().pop()||'';const cnt=r=>(r.p||[]).length;
-  const lastU=r=>{const x=[...(r.p||[])].filter(x=>x.u&&/^https:\/\//.test(x.u)).sort((a,b)=>(b.d||'').localeCompare(a.d||''))[0];return x?x.u:''};
+  const hs=u=>/^https:\/\//.test(u||'');const lastL=(r,k)=>{const x=[...(r.p||[])].filter(x=>hs(x[k])).sort((a,b)=>(b.d||'').localeCompare(a.d||''))[0];return x?x[k]:''};const lastU=r=>lastL(r,'u');
   const box=document.getElementById('sgg'),q=document.getElementById('sgq2'),so=document.getElementById('sgso'),ch=document.getElementById('sgch');let lf='';
   const total=L.reduce((n,r)=>n+cnt(r),0);const lastAll=L.map(last).sort().pop()||'';
   document.getElementById('sgst').innerHTML=`<div><b>${L.length}</b><span>首歌</span></div><div><b>${total}</b><span>次演唱</span></div><div><b>${lastAll?fmt(lastAll):'—'}</b><span>最近一次歌回</span></div>`;
@@ -3218,16 +3219,16 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
       .sort(k==='n'?(a,b)=>cnt(b)-cnt(a)||last(b).localeCompare(last(a)):k==='t'?(a,b)=>(a.t||'').localeCompare(b.t||'','zh-Hant'):(a,b)=>last(b).localeCompare(last(a))||cnt(b)-cnt(a));
     document.getElementById('sgcnt').textContent=L.length?`${list.length} / ${L.length} 首`:'';
     if(!L.length){box.innerHTML='<p class="lvo" style="grid-column:1/-1">大狼的歌單還在整理中，敬請期待 🎤</p>';return}
-    box.innerHTML=list.length?list.map(r=>{const u=lastU(r),i=L.indexOf(r);return `<article class="sc" style="--dc:${LC[r.l]||LC['其他']}"><button type="button" class="fw-pick" data-pick="${esc(r.t)}" aria-pressed="${FW.picks.has(r.t)}">想聽</button><div class="disc" aria-hidden="true"></div>
+    box.innerHTML=list.length?list.map(r=>{const u=lastU(r),c=lastL(r,'c'),i=L.indexOf(r);return `<article class="sc" style="--dc:${LC[r.l]||LC['其他']}"><button type="button" class="fw-pick" data-pick="${esc(r.t)}" aria-pressed="${FW.picks.has(r.t)}">想聽</button><div class="disc" aria-hidden="true"></div>
       <h4><button type="button" data-sg="${i}">${esc(r.t)}</button></h4><span class="ar">${r.a?esc(r.a):'原唱未填'}${r.who&&r.who!=='諾琳'?'・'+esc(r.who)+'唱':''}</span>
       <div class="tg">${[r.l||'其他',...(r.g||[])].slice(0,4).map(x=>`<button type="button" data-t="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-      <div class="scm"><span class="n">🎤 唱過 ${cnt(r)} 次</span>${last(r)?`<small>最近 ${fmt(last(r))}</small>`:''}${u?`<a href="${esc(u)}">▶ 回去聽</a>`:''}</div></article>`}).join(''):'<p>找不到這首，可能大狼還沒唱過，敲碗看看？</p>'};
+      <div class="scm"><span class="n">🎤 唱過 ${cnt(r)} 次</span>${last(r)?`<small>最近 ${fmt(last(r))}</small>`:''}${c?`<a href="${esc(c)}" target="_blank" rel="noopener">🎬 看精華</a>`:u?`<a href="${esc(u)}" target="_blank" rel="noopener">▶ 回去聽</a>`:''}</div></article>`}).join(''):'<p>找不到這首，可能大狼還沒唱過，敲碗看看？</p>'};
   q.addEventListener('input',draw);so.addEventListener('change',draw);
   ch.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;lf=b.dataset.l;ch.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));draw()});
   const d=document.getElementById('sgd');document.getElementById('sgdx').addEventListener('click',()=>d.close());d.addEventListener('click',e=>{if(e.target===d)d.close()});
   box.addEventListener('click',e=>{const t=e.target.closest('.tg [data-t]');if(t){q.value=t.dataset.t;const lb=[...ch.querySelectorAll('[data-l]')].find(x=>x.dataset.l===t.dataset.t);if(lb){q.value='';lb.click()}else draw();return}
     const b=e.target.closest('[data-sg]');if(!b)return;const r=L[+b.dataset.sg];if(!r)return;const ps=[...(r.p||[])].sort((a,b)=>(b.d||'').localeCompare(a.d||''));
-    document.getElementById('sgdb').innerHTML=`<h3 id="sgdt">${esc(r.t)}</h3><p style="color:var(--soft);margin:4px 0">${r.a?esc(r.a)+'・':''}${esc(r.l||'')}${(r.g||[]).length?'・'+esc(r.g.join('、')):''}</p><p><b>🎤 總共唱過 ${ps.length} 次</b></p>${ps.length?`<ul>${ps.map(x=>`<li><span>${fmt(x.d)}</span>${x.u&&/^https:\/\//.test(x.u)?`<a href="${esc(x.u)}">▶ 回去聽這場</a>`:'<span style="color:var(--soft)">沒有存檔連結</span>'}</li>`).join('')}</ul>`:''}`;
+    document.getElementById('sgdb').innerHTML=`<h3 id="sgdt">${esc(r.t)}</h3><p style="color:var(--soft);margin:4px 0">${r.a?esc(r.a)+'・':''}${esc(r.l||'')}${(r.g||[]).length?'・'+esc(r.g.join('、')):''}</p><p><b>🎤 總共唱過 ${ps.length} 次</b></p>${ps.length?`<ul>${ps.map(x=>`<li><span>${fmt(x.d)}</span>${hs(x.c)||hs(x.u)?`<span class="sgln">${hs(x.c)?`<a href="${esc(x.c)}" target="_blank" rel="noopener">🎬 精華</a>`:''}${hs(x.u)?`<a href="${esc(x.u)}" target="_blank" rel="noopener">📺 VOD</a>`:''}</span>`:'<span style="color:var(--soft)">沒有存檔連結</span>'}</li>`).join('')}</ul>`:''}`;
     if(d.showModal)d.showModal();else d.setAttribute('open','')});
   draw()}
 
@@ -4176,7 +4177,7 @@ const WQ={};
     const gn=id=>(SRC.GC||[]).find(g=>g.id===id)?.n||'';
     const hl=(D.HL||[]).filter(h=>h&&h.title&&https(h.url)&&((Array.isArray(h.p)&&h.p.includes(m.name))||h.ch===m.ch||h.who===m.name)).slice(0,6);
     const sg=k==='n'?(D.SG||[]).filter(r=>r&&r.t):[];
-    const perf=sg.flatMap(r=>(r.p||[]).map(p=>({t:r.t,a:r.a,d:p.d||'',u:p.u||''}))).sort((a,b)=>b.d.localeCompare(a.d));
+    const perf=sg.flatMap(r=>(r.p||[]).map(p=>({t:r.t,a:r.a,d:p.d||'',u:p.c||p.u||''}))).sort((a,b)=>b.d.localeCompare(a.d));
     const mk=m.mk&&typeof m.mk==='object'?Object.entries({Twitch:m.mk.twitch,YouTube:m.mk.yt,X:m.mk.x,Instagram:m.mk.ig,Dcard:m.mk.dcard}).filter(([,v])=>typeof v==='number'):[];
     const mkTot=mk.reduce((s,[,v])=>s+v,0);
     const ss=(await loadStreams()).filter(x=>x&&x.c===m.ch).slice(0,5);

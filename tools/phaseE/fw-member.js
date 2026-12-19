@@ -47,7 +47,7 @@
     const gn=id=>(SRC.GC||[]).find(g=>g.id===id)?.n||'';
     const hl=(D.HL||[]).filter(h=>h&&h.title&&https(h.url)&&((Array.isArray(h.p)&&h.p.includes(m.name))||h.ch===m.ch||h.who===m.name)).slice(0,6);
     const sg=k==='n'?(D.SG||[]).filter(r=>r&&r.t):[];
-    const perf=sg.flatMap(r=>(r.p||[]).map(p=>({t:r.t,a:r.a,d:p.d||'',u:p.u||''}))).sort((a,b)=>b.d.localeCompare(a.d));
+    const perf=sg.flatMap(r=>(r.p||[]).map(p=>({t:r.t,a:r.a,d:p.d||'',u:p.c||p.u||''}))).sort((a,b)=>b.d.localeCompare(a.d));
     const mk=m.mk&&typeof m.mk==='object'?Object.entries({Twitch:m.mk.twitch,YouTube:m.mk.yt,X:m.mk.x,Instagram:m.mk.ig,Dcard:m.mk.dcard}).filter(([,v])=>typeof v==='number'):[];
     const mkTot=mk.reduce((s,[,v])=>s+v,0);
     const ss=(await loadStreams()).filter(x=>x&&x.c===m.ch).slice(0,5);

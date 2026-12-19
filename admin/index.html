@@ -217,12 +217,18 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
 .pvfull{margin-top:14px;padding-top:12px;border-top:2px solid #1b1410}
 .pvfull blockquote{margin:8px 0;padding:8px 12px;border-left:4px solid #9146ff;background:#f4efff}
 
-.sgp{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:8px;align-items:center}
+.sgp{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center}
+.sgp .sgn{grid-column:1/-1;margin:-2px 0 0;font-size:13px}
+.sgp details{grid-column:1/-1;font-size:14px}
+.sgp details summary{cursor:pointer;color:var(--soft,#6b5d52)}
+.sgcl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.sgcl li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1.5px dashed currentColor;border-radius:10px;padding:6px 10px}
+.sgcl li b{flex:1 1 180px;font-weight:700}.sgcl .near{background:#b7f0c8;border-radius:99px;padding:1px 8px;font-size:12px;color:#1b1410}
 .sgp+.sgp{margin-top:6px}
 .sgp .x{min-width:40px}
 .sgi{display:grid;gap:4px}.sgi b{font-size:16px}
 .sgi .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
-@media(max-width:700px){.sgp{grid-template-columns:1fr auto}.sgp input[type=url],.sgp input.u{grid-column:1/-1;grid-row:2}}
+@media(max-width:700px){.sgp{grid-template-columns:1fr auto}.sgp input[type=url],.sgp input.u{grid-column:1/-1;grid-row:2}.sgp input.c{grid-column:1/-1;grid-row:3}}
 
 .lkgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;margin:14px 0}.lkctl{display:grid;gap:14px;align-content:start}.lkside{position:sticky;top:76px;align-self:start}
 @media (max-width:860px){.lkgrid{grid-template-columns:1fr}.lkside{position:static}}
@@ -436,7 +442,7 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
       <datalist id="sgl"></datalist>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn p" type="button" id="sgnew">＋ 新增這首歌</button><button class="btn" type="button" id="sgbulkb">📋 一次貼上很多首</button></div>
       <div id="sgbulk" hidden style="margin-top:10px">
-        <label>一行一首，格式「歌名 - 原唱」（原唱可以不填）。也可以直接貼 VOD 時間軸「01:12:30 歌名」，會自動產生跳到那一秒的連結<textarea id="sgbt" placeholder="唯一 - 告五人&#10;怪物 - YOASOBI&#10;小幸運 - 田馥甄"></textarea></label>
+        <label>一行一首，格式「歌名 - 原唱」（原唱可以不填）。也可以直接貼 VOD 時間軸「01:12:30 歌名」，會自動產生跳到那一秒的連結；行尾貼一個網址（例如「小幸運 - 田馥甄 https://youtu.be/…」）就當作那首的精華<textarea id="sgbt" placeholder="唯一 - 告五人&#10;怪物 - YOASOBI&#10;小幸運 - 田馥甄"></textarea></label>
         <div class="rvf" style="grid-template-columns:1fr 1fr;align-items:end">
           <label>這些歌的演唱日期（不填就只建立歌名）<input type="date" id="sgbd"></label>
           <label>直播或 VOD 連結（選填）<input id="sgbu" placeholder="https://"></label>
@@ -2243,6 +2249,7 @@ function startAll(){
   db.doc('cfg/audience').onSnapshot(s=>{AUD=s.exists?{...s.data()}:{};if(!$('audForm').contains(document.activeElement))renderAud()},err);
   db.doc('cfg/fans').onSnapshot(s=>{FAN=s.exists?{...s.data()}:{};if(!$('fanForm').contains(document.activeElement))renderFan()},err);
   db.collection('songs').onSnapshot(s=>{SGS={};s.docs.forEach(d=>SGS[d.id]=d.data());renderSg();queueAct()},err);
+  db.collection('songclips').onSnapshot(s=>{SGC={};s.docs.forEach(d=>SGC[d.id]=d.data());if($('sgPerf')){sgSync();$('sgPerf').innerHTML=sgPerfRows()}},()=>{});
   db.collection('reviews').onSnapshot(s=>{RVS={};s.docs.forEach(d=>RVS[d.id]=d.data());renderRv();queueAct()},err);
   db.collection('projects').onSnapshot(s=>{PJ=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order??99)-(b.order??99));renderPj();queueAct()},err);
   db.collection('mail').orderBy('date','desc').limit(60).onSnapshot(s=>{MAILS=s.docs.map(d=>({id:d.id,...d.data()}));renderMail();queueAct()},mailDenied);
@@ -2310,14 +2317,15 @@ $('rvList').addEventListener('click',e=>{const b=e.target.closest('[data-open]')
 
 /* ---------- 歌回圖鑑 ---------- */
 const SGL=['中文','日文','英文','韓文','台語','粵語','其他'];
-let SGS={},sgCur=null,sgFilter='',sgPerf=[];
+let SGS={},SGC={},sgCur=null,sgFilter='',sgPerf=[];
 const tpeDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());
 const sgLast=r=>(r.perf||[]).map(x=>x.d||'').sort().pop()||'';
 const sgId=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const okUrl=u=>/^https:\/\/\S+$/.test(u||'');
 const sgFind=t=>{t=t.trim().toLowerCase();return Object.keys(SGS).find(k=>(SGS[k].t||'').trim().toLowerCase()===t)};
-function sgPerfRows(){return sgPerf.map((x,i)=>`<div class="sgp" data-i="${i}"><input type="date" data-f="d" value="${esc(x.d)}" aria-label="演唱日期"><input class="u" data-f="u" value="${esc(x.u)}" placeholder="${x.tm?esc(x.tm)+' 唱・':''}直播或 VOD 連結（選填，https://）" aria-label="連結"><button class="btn x" type="button" data-rmp="${i}" aria-label="刪除這次演唱">✕</button></div>`).join('')||'<p class="note" style="margin:0">還沒有演唱紀錄。</p>'}
-function openSg(id,preset){sgCur=id||null;const r=(id&&SGS[id])||{t:preset||'',pub:true};sgPerf=(r.perf||[]).map(x=>({d:x.d||'',u:x.u||'',tm:x.tm||''})).sort((a,b)=>b.d.localeCompare(a.d));
+const sgClips=x=>{const g=SGC[x.d];if(!g||!(g.clips||[]).length)return [];const vs={};(g.vods||[]).forEach(v=>vs[v.id]=Date.parse(v.start));const m=/^\d{2}:\d{2}$/.test(x.tm||'')?Date.parse(`${x.d}T${x.tm}:00+08:00`):NaN;return g.clips.map(c=>{const t=vs[c.vod]+(+c.off||0)*1000;return{...c,near:isFinite(m)&&isFinite(t)&&c.off!=null&&t>=m-9*6e4&&t<=m+2*6e4,hm:isFinite(t)?new Date(t).toLocaleTimeString('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit'}):''}}).sort((a,b)=>(b.near-a.near)||(b.views-a.views))};
+function sgPerfRows(){return sgPerf.map((x,i)=>{const cl=sgClips(x);const nt=[x.ua&&x.u?'🤖 VOD 是 Twitch 自動帶入的':'',x.ca&&x.c?'🤖 精華是自動配對的剪輯（標題有歌名）':'',x.gone?'⚠️ 這個 VOD 已經被 Twitch 刪掉，網站不會顯示，請補精華（剪輯或 YouTube）':''].filter(Boolean);return `<div class="sgp" data-i="${i}"><input type="date" data-f="d" value="${esc(x.d)}" aria-label="演唱日期"><input class="u" data-f="u" value="${esc(x.u)}" placeholder="${x.tm?esc(x.tm)+' 唱・':''}VOD 連結（選填，https://）" aria-label="VOD 連結"><input class="c" data-f="c" value="${esc(x.c||'')}" placeholder="🎬 精華連結（YouTube 或 Twitch 剪輯）" aria-label="精華連結"><button class="btn x" type="button" data-rmp="${i}" aria-label="刪除這次演唱">✕</button>${nt.length?`<p class="note sgn">${nt.join('　')}</p>`:''}${cl.length?`<details${!x.c&&cl.some(c=>c.near)?' open':''}><summary>🎞 這天的 Twitch 剪輯（${cl.length}）${cl.some(c=>c.near)?'・有時間吻合的':''}</summary><ul class="sgcl">${cl.slice(0,30).map(c=>`<li>${c.near?'<span class="near">⏱ 時間吻合</span>':''}<b>${esc(c.title||'（沒有標題）')}</b><small>${c.hm?esc(c.hm)+'・':''}${+c.views||0} 次觀看・${+c.sec||0} 秒</small><a href="${esc(c.url)}" target="_blank" rel="noopener">看</a><button class="btn" type="button" data-usec="${i}" data-url="${esc(c.url)}">用這支當精華</button></li>`).join('')}</ul></details>`:''}</div>`}).join('')||'<p class="note" style="margin:0">還沒有演唱紀錄。</p>'}
+function openSg(id,preset){sgCur=id||null;const r=(id&&SGS[id])||{t:preset||'',pub:true};sgPerf=(r.perf||[]).map(x=>({...x,d:x.d||'',u:x.u||'',c:x.c||'',tm:x.tm||''})).sort((a,b)=>b.d.localeCompare(a.d));
   const mine=(PEOPLE[myId]||{}).k||'';const who=r.who||(MEM.find(m=>m.k==='n')?'n':mine)||(MEM[0]||{}).k||'';
   $('sgEdit').innerHTML=`<form class="card" id="sgForm"><div class="rvh"><h3>${id?'編輯歌曲':'新增歌曲'}</h3><span class="note" style="margin:0">${r.at?'上次修改 '+fmtT(r.at):''}</span></div>
     <div class="rvf">
@@ -2327,7 +2335,7 @@ function openSg(id,preset){sgCur=id||null;const r=(id&&SGS[id])||{t:preset||'',p
       <label>語言<select name="l">${SGL.map(x=>`<option${(r.l||'中文')===x?' selected':''}>${x}</option>`).join('')}</select></label>
       <label>演唱者<select name="who">${MEM.map(m=>`<option value="${esc(m.k)}"${m.k===who?' selected':''}>${esc(m.name)}</option>`).join('')}<option value="w"${who==='w'?' selected':''}>伍輪全員</option></select></label>
       <label class="full">標籤（用逗號分隔，例如：抒情, 動漫, 合唱）<input name="g" maxlength="120" value="${esc((r.g||[]).join(', '))}"></label>
-      <div class="full"><b style="font-size:14px">演唱紀錄（${sgPerf.length} 次）</b><div id="sgPerf" style="margin-top:6px">${sgPerfRows()}</div>
+      <div class="full"><b style="font-size:14px">演唱紀錄（${sgPerf.length} 次）</b><span class="note" style="margin:0 0 0 8px">VOD 和精華都選填，網站會優先放精華。Twitch VOD 會過期，想永久留的請補精華。每天早上 6 點會自動補 VOD、列出當天的 Twitch 剪輯。</span><div id="sgPerf" style="margin-top:6px">${sgPerfRows()}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" type="button" data-addp="today">🎤 今天又唱了一次</button><button class="btn" type="button" data-addp="">＋ 新增一次（自己填日期）</button></div></div>
       <label class="full">備註（只在後台看得到）<textarea name="note" maxlength="600" style="min-height:70px" placeholder="例如：要降兩個 key">${esc(r.note||'')}</textarea></label>
       <div class="full act" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -2335,17 +2343,18 @@ function openSg(id,preset){sgCur=id||null;const r=(id&&SGS[id])||{t:preset||'',p
         <button class="btn p">存檔</button><button class="btn" type="button" data-pv="sg">👀 預覽前台</button><button class="btn" type="button" data-cancel>收起</button>${id?'<button class="btn d" type="button" data-del>刪除這首歌</button>':''}
       </div></div></form>`;
   $('sgEdit').scrollIntoView({behavior:'smooth',block:'start'});}
-const sgSync=()=>{$('sgEdit').querySelectorAll('.sgp').forEach(r=>{const i=+r.dataset.i;sgPerf[i]={...sgPerf[i],d:r.querySelector('[data-f=d]').value,u:r.querySelector('[data-f=u]').value.trim()}})};
+const sgSync=()=>{$('sgEdit').querySelectorAll('.sgp').forEach(r=>{const i=+r.dataset.i,o=sgPerf[i]||{},u=r.querySelector('[data-f=u]').value.trim(),c=r.querySelector('[data-f=c]').value.trim();const x={...o,d:r.querySelector('[data-f=d]').value,u,c};if(u!==(o.u||'')){delete x.ua;delete x.gone}if(c!==(o.c||''))delete x.ca;sgPerf[i]=x})};
 $('sgEdit').addEventListener('click',async e=>{
   if(e.target.closest('[data-cancel]')){$('sgEdit').innerHTML='';return}
-  const ap=e.target.closest('[data-addp]');if(ap){sgSync();sgPerf.unshift({d:ap.dataset.addp==='today'?tpeDay():'',u:''});$('sgPerf').innerHTML=sgPerfRows();return}
+  const uc=e.target.closest('[data-usec]');if(uc){const r=$('sgEdit').querySelector(`.sgp[data-i="${+uc.dataset.usec}"] [data-f=c]`);if(r){r.value=uc.dataset.url;sgSync();toast('已填進精華，記得按存檔')}return}
+  const ap=e.target.closest('[data-addp]');if(ap){sgSync();sgPerf.unshift({d:ap.dataset.addp==='today'?tpeDay():'',u:'',c:''});$('sgPerf').innerHTML=sgPerfRows();return}
   const rm=e.target.closest('[data-rmp]');if(rm){sgSync();sgPerf.splice(+rm.dataset.rmp,1);$('sgPerf').innerHTML=sgPerfRows();return}
   const b=e.target.closest('[data-del]');if(!b||!sgCur)return;if(!twoStep(b,'再按一次確定刪除'))return;
   try{await (async r=>{await FW.tm?.snap(r,'刪除');return r.delete()})(db.doc('songs/'+sgCur));toast('已刪除');$('sgEdit').innerHTML=''}catch(x){toast('刪除失敗：你可能沒有權限')}});
 $('sgEdit').addEventListener('submit',async e=>{e.preventDefault();sgSync();const v=Object.fromEntries(new FormData(e.target));const t=v.t.trim();if(!t)return;
   const dup=sgFind(t);if(dup&&dup!==sgCur){toast('歌單裡已經有這首，已幫你打開它');openSg(dup);return}
-  const bad=sgPerf.find(x=>x.u&&!okUrl(x.u));if(bad){toast('連結要是 https:// 開頭');return}
-  const perf=sgPerf.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.d)).map(x=>({d:x.d,...(x.u?{u:x.u}:{}),...(x.tm?{tm:x.tm}:{})})).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,300);
+  const bad=sgPerf.find(x=>(x.u&&!okUrl(x.u))||(x.c&&!okUrl(x.c)));if(bad){toast('連結要是 https:// 開頭');return}
+  const perf=sgPerf.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.d)).map(({u,c,tm,...o})=>({...o,...(u?{u}:{}),...(c?{c}:{}),...(tm?{tm}:{})})).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,300);
   const id=sgCur||sgId();
   const ok=await save(db.doc('songs/'+id),{id,t,a:v.a.trim(),l:v.l,who:v.who,g:v.g.split(/[,，、]/).map(x=>x.trim()).filter(Boolean).slice(0,8),perf,note:v.note.trim(),romaji:String(v.romaji||'').trim().slice(0,120),pub:!!v.pub},v.pub?'已存檔，約 1～2 分鐘後就會出現在網站':'已存成草稿（不公開）');
   if(ok)$('sgEdit').innerHTML=''});
@@ -2356,9 +2365,9 @@ $('sgbulkb').addEventListener('click',()=>{$('sgbulk').hidden=!$('sgbulk').hidde
 $('sgbgo').addEventListener('click',async()=>{const lines=$('sgbt').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,100);const d=$('sgbd').value,u=$('sgbu').value.trim();
   if(!lines.length){toast('先貼上歌名');return}if(u&&!okUrl(u)){toast('連結要是 https:// 開頭');return}
   const mine=(PEOPLE[myId]||{}).k||'';const who=MEM.find(m=>m.k==='n')?'n':mine;let n=0,upd=0;$('sgbgo').disabled=true;
-  for(const ln0 of lines){const ts=FW.parseTs(ln0),ln=ts.rest,lu=ts.sec!=null&&u?FW.vodAt(u,ts.sec):u;const m=ln.split(/\s+[-－–—／/]\s+|\s*[－–—／]\s*/);const t=(m[0]||'').trim().slice(0,80),a=(m.slice(1).join(' - ')||'').trim().slice(0,80);if(!t)continue;
-    const ex=sgFind(t);const p=d?[{...(lu?{u:lu}:{}),d}]:[];
-    try{if(ex){const r=SGS[ex];if(!d)continue;const perf=[...(r.perf||[]),...p].filter((x,i,arr)=>arr.findIndex(y=>y.d===x.d&&(y.u||'')===(x.u||''))===i).sort((a,b)=>b.d.localeCompare(a.d));await db.doc('songs/'+ex).set({...r,perf,by:myId,at:Date.now()});upd++}
+  for(const ln1 of lines){const cm=ln1.match(/\s+(https:\/\/\S+)\s*$/),cu=cm?cm[1]:'',ln0=cm?ln1.slice(0,cm.index):ln1;const ts=FW.parseTs(ln0),ln=ts.rest,lu=ts.sec!=null&&u?FW.vodAt(u,ts.sec):u;const m=ln.split(/\s+[-－–—／/]\s+|\s*[－–—／]\s*/);const t=(m[0]||'').trim().slice(0,80),a=(m.slice(1).join(' - ')||'').trim().slice(0,80);if(!t)continue;
+    const ex=sgFind(t);const p=d?[{...(lu?{u:lu}:{}),...(cu?{c:cu}:{}),d}]:[];
+    try{if(ex){const r=SGS[ex];if(!d)continue;const perf=[...(r.perf||[]),...p].filter((x,i,arr)=>arr.findIndex(y=>y.d===x.d&&(y.u||'')===(x.u||'')&&(y.c||'')===(x.c||''))===i).sort((a,b)=>b.d.localeCompare(a.d));await db.doc('songs/'+ex).set({...r,perf,by:myId,at:Date.now()});upd++}
       else{const id=sgId();await db.doc('songs/'+id).set({id,t,a,l:/[ぁ-んァ-ン]/.test(t)?'日文':/^[\x00-\x7F]+$/.test(t)?'英文':/[가-힣]/.test(t)?'韓文':'中文',who,g:[],perf:p,note:'',pub:$('sgbp').checked,by:myId,at:Date.now()});n++}}catch(x){toast('有幾首存檔失敗：你可能沒有編輯權限');break}}
   $('sgbgo').disabled=false;$('sgbmsg').textContent=`新增 ${n} 首${upd?`，${upd} 首舊歌加上這次演唱`:''}`;if(n||upd)$('sgbt').value=''});
 async function renderSg(){const all=Object.entries(SGS).map(([k,r])=>({...r,_k:k})).sort((a,b)=>sgLast(b).localeCompare(sgLast(a))||(a.t||'').localeCompare(b.t||''));
@@ -2366,14 +2375,14 @@ async function renderSg(){const all=Object.entries(SGS).map(([k,r])=>({...r,_k:k
   const times=all.reduce((n,r)=>n+(r.perf||[]).length,0);$('sgc').textContent=all.length?`（${all.length} 首，總共唱了 ${times} 次，公開 ${all.filter(r=>r.pub!==false).length} 首）`:'';
   const cnt={};all.forEach(r=>cnt[r.l||'其他']=(cnt[r.l||'其他']||0)+1);
   $('sgf').innerHTML=`<button type="button" data-f="" aria-pressed="${!sgFilter}">全部</button>`+SGL.filter(x=>cnt[x]).map(x=>`<button type="button" data-f="${x}" aria-pressed="${sgFilter===x}">${x}（${cnt[x]}）</button>`).join('');
-  const vodCut=new Date(Date.now()-60*864e5).toISOString().slice(0,10),noVod=r=>(r.perf||[]).filter(x=>x&&!x.u&&(x.d||'')>=vodCut),nVod=all.filter(r=>noVod(r).length).length;
-  if(nVod||sgFilter==='__vod')$('sgf').insertAdjacentHTML('beforeend',`<button type="button" data-f="__vod" aria-pressed="${sgFilter==='__vod'}">🎬 待補 VOD（${nVod}）</button>`);
+  const vodCut=new Date(Date.now()-60*864e5).toISOString().slice(0,10),noVod=r=>(r.perf||[]).filter(x=>x&&!x.c&&(!x.u||x.gone)&&(x.d||'')>=vodCut),nVod=all.filter(r=>noVod(r).length).length;
+  if(nVod||sgFilter==='__vod')$('sgf').insertAdjacentHTML('beforeend',`<button type="button" data-f="__vod" aria-pressed="${sgFilter==='__vod'}">🎬 待補連結（${nVod}）</button>`);
   const list=sgFilter==='__vod'?all.filter(r=>noVod(r).length):sgFilter?all.filter(r=>(r.l||'其他')===sgFilter):all;const box=$('sgList');
   if(!all.length){box.innerHTML='<p class="msg">歌單還是空的。在上面輸入歌名新增，或用「一次貼上很多首」快速建立。</p>';return}
   const ps=await names(list.map(r=>r.by));const wn=k=>k==='w'?'伍輪全員':((MEM.find(m=>m.k===k)||{}).name||'');
   box.innerHTML=list.map(r=>`<div class="card sgi"><div class="rvh"><b data-n></b><span class="badge${r.pub!==false?' adm':''}">${r.pub!==false?'公開':'草稿'}</span></div>
     <span>${r.a?esc(r.a)+'・':''}${esc(r.l||'')}・${esc(wn(r.who))}${(r.g||[]).length?'・'+esc(r.g.join('、')):''}</span>
-    ${noVod(r).length?`<span class="note" style="margin:0">🎬 待補 VOD：${noVod(r).slice(0,4).map(x=>esc(x.d.slice(5).replace('-','/'))+(x.tm?' '+esc(x.tm):'')).join('、')}</span>`:''}<span class="note">唱過 ${(r.perf||[]).length} 次${sgLast(r)?'・最近 '+esc(sgLast(r)):''}　${esc((ps[r.by]||{}).name||'某位成員')} 更新於 ${fmtT(r.at)}</span>
+    ${noVod(r).length?`<span class="note" style="margin:0">🎬 待補精華／VOD：${noVod(r).slice(0,4).map(x=>esc(x.d.slice(5).replace('-','/'))+(x.tm?' '+esc(x.tm):'')).join('、')}</span>`:''}<span class="note">唱過 ${(r.perf||[]).length} 次${sgLast(r)?'・最近 '+esc(sgLast(r)):''}　${esc((ps[r.by]||{}).name||'某位成員')} 更新於 ${fmtT(r.at)}</span>
     <div class="acts"><button class="btn" type="button" data-open="${esc(r._k)}">編輯</button><button class="btn" type="button" data-again="${esc(r._k)}">🎤 今天又唱了</button></div></div>`).join('');
   box.querySelectorAll('[data-n]').forEach((x,i)=>x.textContent=list[i].t||'（沒有歌名）');}
 $('sgf').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;sgFilter=b.dataset.f;renderSg()});

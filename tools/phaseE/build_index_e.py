@@ -374,4 +374,7 @@ rep('<section class="band page" id="spotify">', '''<section class="band page" id
 rep('<a href="#wrapped">🎞 年度回顧</a></div></div>', '<a href="#wrapped">🎞 年度回顧</a><a href="#thanks">💝 特別感謝</a></div></div>')
 rep('</head>', '<style id="fw-thanks">\n' + open(os.path.join(here, 'fw-thanks.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-tydata">\nconst TY=[];\n</script>\n<script id="fw-thanksjs">\n' + open(os.path.join(here, 'fw-thanks.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-19：歌回每場加精華連結（fw_sglink.py）
+sys.path.insert(0, here); from fw_sglink import FRONT as _SGL
+for a, b in _SGL: rep(a, b)
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
