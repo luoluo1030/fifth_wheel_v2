@@ -3,8 +3,8 @@
      id n(書名) au(作者) press(出版社) isbn st(reading 在讀／done 讀完／want 想讀) who(l/n/b) sd(開始) ed(讀完) YYYY、YYYY-MM 或 YYYY-MM-DD
      rate(0.5～5) one(一句心得) note(心得) quote(金句) tags[] link(https) img
      私人筆記 priv 本來就不匯出
-   - 版面：書脊書架。書側立只露出書脊（顏色、高度、樣式由書名決定，心得越長越厚），分三層：正在讀（露出書籤緞帶）、讀完、想讀（斜靠著）；誰讀的＋標籤篩選
-   - 點一本會從書架抽出來，翻開成一本書：左頁封面與資料、右頁一句心得、金句、心得、標籤
+   - 版面：木頭書架，封面立在層板上；三個頁籤（在讀／讀完／想讀）＋誰讀的篩選＋標籤篩選
+   - 點一本打開檢視窗：封面、作者、日期、★評分、一句心得、金句、心得、標籤
    - 同一份資料另外寫成 books/bk.json，給博物館遊戲 2F 藏書閣讀
    - ?mock=true 或 ?bdemo=1 且沒有資料時，用內建示範資料 */
 (()=>{
@@ -28,53 +28,49 @@
     .map(b=>({...b,st:ST[b.st]?b.st:'done',tags:Array.isArray(b.tags)?b.tags.filter(Boolean):[],img:fx(b.img)}));
   if(!ALL.length){box.innerHTML='<p class="small">藏書閣整理中，書很快就會上架！</p>';return}
 
-  // 每本書的書脊：用書名算固定的顏色、高度和樣式；心得越長書越厚
-  const HS=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
-  const spineOf=b=>{const h=HS(b.n+(b.au||''));const len=(b.note||'').length+(b.quote||'').length*2+(b.one||'').length;
-    return {hue:h%360,sat:28+(h>>3)%30,lit:26+(h>>6)%18,ht:150+(h>>9)%64,wd:Math.min(64,34+Math.round(len/45)+(h>>12)%8),sty:['cloth','leather','paper'][(h>>15)%3]}};
+  // 書脊顏色：用書名算一個固定的顏色，沒有封面的書也有自己的樣子
+  const HUE=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
   const dTxt=d=>{const m=/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(d||'');if(!m)return '';return m[1]+' 年'+(m[2]?` ${+m[2]} 月`:'')+(m[3]?` ${+m[3]} 日`:'')};
   const days=(a,b)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(a||'')||!/^\d{4}-\d{2}-\d{2}$/.test(b||''))return 0;const n=Math.round((new Date(b)-new Date(a))/864e5)+1;return n>0?n:0};
   const stars=r=>{if(!(r>0))return '';const f=Math.floor(r),h=r-f>=.5;return `<span class="bk-stars" role="img" aria-label="${r} 顆星">${'★'.repeat(f)}${h?'<i>★</i>':''}${'☆'.repeat(5-f-(h?1:0))}</span>`};
-  const blank=b=>{const k=spineOf(b);return `<span class="bk-blank" style="--h:${k.hue};--s:${k.sat}%;--l:${k.lit}%"><b>${E(b.n)}</b>${b.au?`<small>${E(b.au)}</small>`:''}</span>`};
+  const cover=(b,sz)=>b.img?`<img ${IMGA(E(b.img),sz)} alt="" loading="lazy" decoding="async">`
+    :`<span class="bk-blank" style="--h:${HUE(b.n)}"><b>${E(b.n)}</b>${b.au?`<small>${E(b.au)}</small>`:''}</span>`;
+  const cnt=st=>ALL.filter(b=>b.st===st).length;
 
   // ---------- 篩選 ----------
-  const F={who:'',tag:''};
+  const F={st:cnt('reading')?'reading':cnt('done')?'done':'want',who:'',tag:''};
   const WHOS=[...new Set(ALL.map(b=>b.who).filter(w=>WN[w]))];
-  const TAGS=[...new Set(ALL.flatMap(b=>b.tags))];
-  box.innerHTML=`<div class="bk-bar">${WHOS.length>1?`<div class="cdchips" role="group" aria-label="誰讀的"><button type="button" class="chip" data-bc="who" data-v="" aria-pressed="true">全部</button>${WHOS.map(w=>`<button type="button" class="chip" data-bc="who" data-v="${w}" aria-pressed="false">${WN[w]}</button>`).join('')}</div>`:''}
-      ${TAGS.length>1?`<div class="cdchips" role="group" aria-label="標籤"><button type="button" class="chip" data-bc="tag" data-v="" aria-pressed="true">全部標籤</button>${TAGS.map(t=>`<button type="button" class="chip" data-bc="tag" data-v="${E(t)}" aria-pressed="false">#${E(t)}</button>`).join('')}</div>`:''}</div>
-    <div id="bkbody" class="bk-lib"></div>
-    <dialog class="bk-dlg" id="bkdlg" aria-label="翻開的書"><div id="bkview"></div></dialog>`;
-  const body=box.querySelector('#bkbody'),dlg=box.querySelector('#bkdlg'),view=box.querySelector('#bkview');
-  const ok=b=>(!F.who||!b.who||b.who===F.who||b.who==='b')&&(!F.tag||b.tags.includes(F.tag));
-  // 一本書的書脊：直排書名、作者、上下裝飾；在讀的書上面露出書籤緞帶，想讀的書斜靠著
-  const spine=(b,i)=>{const k=spineOf(b),fs=Math.max(10,Math.min(15,Math.floor((k.ht-(b.au?70:30))/[...b.n].length)));  // 書名字數多就縮小字，盡量一行排完
-    return `<button type="button" class="bk-sp bk-${k.sty} bk-${b.st}" data-b="${E(b.id)}" style="--h:${k.hue};--s:${k.sat}%;--l:${k.lit}%;--ht:${k.ht}px;--wd:${k.wd}px;--fs:${fs}px;--i:${i}"
-      aria-label="${E(`${b.n}${b.au?'，'+b.au:''}，${ST[b.st][1]}${b.rate?`，${b.rate} 顆星`:''}`)}" title="${E(b.n+(b.au?'／'+b.au:''))}">
-      <span class="bk-sp-t">${E(b.n)}</span>${b.au?`<span class="bk-sp-a">${E(b.au.split(/[、,，]/)[0])}</span>`:''}${b.rate>=4.5?'<span class="bk-sp-s" aria-hidden="true">★</span>':''}</button>`};
-  const shelf=st=>{const L=ALL.filter(b=>b.st===st&&ok(b));if(!L.length)return '';
-    return `<section class="bk-shelf bk-sh-${st}"><h4><span aria-hidden="true">${ST[st][0]}</span> ${st==='reading'?'正在讀':st==='done'?'讀完的書':'想讀清單'} <small>${L.length} 本</small></h4>
-      <div class="bk-row">${L.map(spine).join('')}</div></section>`};
-  const render=()=>{const h=SO.map(shelf).join('');body.innerHTML=h||'<p class="small bk-none">沒有符合條件的書。</p>'};
-  box.addEventListener('click',e=>{const c=e.target.closest('[data-bc]');if(c){F[c.dataset.bc]=c.dataset.v;box.querySelectorAll(`[data-bc="${c.dataset.bc}"]`).forEach(x=>x.setAttribute('aria-pressed',x===c));render();return}
-    const b=e.target.closest('#bkbody [data-b]');if(b)pull(b)});
+  box.innerHTML=`<div class="bk-tabs" role="tablist" aria-label="藏書閣分類">${SO.map(s=>`<button type="button" role="tab" data-bt="${s}" aria-selected="${F.st===s}">${ST[s][0]} ${ST[s][1]} <small>${cnt(s)}</small></button>`).join('')}</div>
+    <div class="bk-bar">${WHOS.length>1?`<div class="cdchips" role="group" aria-label="誰讀的"><button type="button" class="chip" data-bc="who" data-v="" aria-pressed="true">全部</button>${WHOS.map(w=>`<button type="button" class="chip" data-bc="who" data-v="${w}" aria-pressed="false">${WN[w]}</button>`).join('')}</div>`:''}
+      <div class="cdchips bk-tags" role="group" aria-label="標籤"></div></div>
+    <div id="bkbody"></div>
+    <dialog class="bk-dlg" id="bkdlg" aria-label="書籍檢視"><div id="bkview"></div></dialog>`;
+  const body=box.querySelector('#bkbody'),dlg=box.querySelector('#bkdlg'),view=box.querySelector('#bkview'),tagBox=box.querySelector('.bk-tags');
+  const okWho=b=>!F.who||!b.who||b.who===F.who||b.who==='b';
+  const list=()=>ALL.filter(b=>b.st===F.st&&okWho(b)&&(!F.tag||b.tags.includes(F.tag)));
+  const book=b=>`<button type="button" class="bk-book bk-${b.st}" style="--r:${(HUE(b.n)%5-2)*.8}deg" data-b="${E(b.id)}" aria-label="${E(b.n+(b.au?'，'+b.au:''))}"><span class="bk-cv">${cover(b,'(max-width:760px) 30vw, 140px')}</span>
+    <span class="bk-cap"><b>${E(b.n)}</b>${b.au?`<span>${E(b.au)}</span>`:''}${b.rate?stars(b.rate):''}</span></button>`;
+  const render=()=>{
+    const tags=[...new Set(ALL.filter(b=>b.st===F.st&&okWho(b)).flatMap(b=>b.tags))];
+    if(F.tag&&!tags.includes(F.tag))F.tag='';
+    tagBox.innerHTML=tags.length>1?`<button type="button" class="chip" data-bc="tag" data-v="" aria-pressed="${!F.tag}">全部標籤</button>${tags.map(t=>`<button type="button" class="chip" data-bc="tag" data-v="${E(t)}" aria-pressed="${F.tag===t}">#${E(t)}</button>`).join('')}`:'';
+    const L=list();
+    body.innerHTML=L.length?`<div class="bk-case">${L.map(book).join('')}</div>`:`<p class="small bk-none">${F.st==='reading'?'現在沒有在讀的書，去「讀完」看看吧！':'這一格還是空的。'}</p>`;
+    box.querySelectorAll('[data-bt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.bt===F.st))};
+  box.addEventListener('click',e=>{const t=e.target.closest('[data-bt]');if(t){F.st=t.dataset.bt;render();return}
+    const c=e.target.closest('[data-bc]');if(c){F[c.dataset.bc]=c.dataset.v;if(c.dataset.bc==='who')box.querySelectorAll('[data-bc="who"]').forEach(x=>x.setAttribute('aria-pressed',x===c));render();return}
+    const b=e.target.closest('#bkbody [data-b]');if(b)open(b.dataset.b)});
   render();
 
-  // ---------- 抽出來、翻開 ----------
-  const RM=matchMedia('(prefers-reduced-motion:reduce)');
-  const pull=el=>{if(RM.matches){open(el.dataset.b);return}el.classList.add('out');setTimeout(()=>{open(el.dataset.b);el.classList.remove('out')},260)};
-  const open=id=>{const b=ALL.find(x=>x.id===id);if(!b)return;const n=days(b.sd,b.ed),k=spineOf(b);
-    const dl=[['作者',b.au],['出版社',b.press],['誰讀的',WN[b.who]],['開始讀',dTxt(b.sd)],['讀完',b.ed&&dTxt(b.ed)+(n?`（${n} 天）`:'')],['ISBN',b.isbn]].filter(x=>x[1]);
-    const cov=b.img?`<img src="${E(IMG(b.img,'f'))}" alt="${E(b.n)} 封面" decoding="async">`:blank(b);
-    view.innerHTML=`<div class="bk-open" style="--h:${k.hue};--s:${k.sat}%;--l:${k.lit}%">
-      <div class="bk-pg bk-pl"><div class="bk-cov">${b.img?`<a href="${E(IMG(b.img,'f'))}" target="_blank" rel="noopener">${cov}</a>`:cov}</div>
-        <p class="bk-st">${ST[b.st][0]} ${ST[b.st][1]}</p><h3>${E(b.n)}</h3>${b.rate?`<p class="bk-rate">${stars(b.rate)} <small>${b.rate} / 5</small></p>`:''}
-        <dl>${dl.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl></div>
-      <div class="bk-pg bk-pr">${b.one?`<p class="bk-one">${E(b.one)}</p>`:''}${b.quote?`<blockquote class="bk-q">${E(b.quote)}</blockquote>`:''}
-        ${b.note?`<p class="bk-note">${E(b.note)}</p>`:(!b.one&&!b.quote?`<p class="bk-note bk-empty">${b.st==='want'?'還沒開始讀，這一頁先空著。':'心得還在醞釀中……'}</p>`:'')}
-        ${b.tags.length?`<p class="bk-tg">${b.tags.map(t=>`<span>#${E(t)}</span>`).join('')}</p>`:''}
-        <div class="bk-ctl">${b.link&&/^https:\/\//.test(b.link)?`<a class="btn" href="${E(b.link)}" target="_blank" rel="noopener">書籍介紹 ↗</a>`:''}<button class="btn" type="button" data-bx>闔上書</button></div></div>
-      <div class="bk-flap" aria-hidden="true">${cov}</div></div>`;
+  // ---------- 檢視窗 ----------
+  const open=id=>{const b=ALL.find(x=>x.id===id);if(!b)return;const n=days(b.sd,b.ed);
+    const dl=[['作者',b.au],['出版社',b.press],['誰讀的',WN[b.who]],['開始讀',dTxt(b.sd)],['讀完',b.ed&&dTxt(b.ed)+(n?`（讀了 ${n} 天）`:'')],['ISBN',b.isbn]].filter(x=>x[1]);
+    view.innerHTML=`<div class="bk-v"><div class="bk-big">${b.img?`<a href="${E(IMG(b.img,'f'))}" target="_blank" rel="noopener"><img src="${E(IMG(b.img,'f'))}" alt="${E(b.n)} 封面" decoding="async"></a>`:cover(b)}</div>
+      <div class="bk-vi"><p class="bk-st">${ST[b.st][0]} ${ST[b.st][1]}</p><h3>${E(b.n)}</h3>${b.rate?`<p class="bk-rate">${stars(b.rate)} <small>${b.rate} / 5</small></p>`:''}
+      ${b.one?`<p class="bk-one">${E(b.one)}</p>`:''}<dl>${dl.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>
+      ${b.quote?`<blockquote class="bk-q">${E(b.quote)}</blockquote>`:''}${b.note?`<p class="bk-note">${E(b.note)}</p>`:''}
+      ${b.tags.length?`<p class="bk-tg">${b.tags.map(t=>`<span>#${E(t)}</span>`).join('')}</p>`:''}
+      <div class="bk-ctl">${b.link&&/^https:\/\//.test(b.link)?`<a class="btn" href="${E(b.link)}" target="_blank" rel="noopener">看這本書的介紹 ↗</a>`:''}<button class="btn" type="button" data-bx>關閉</button></div></div></div>`;
     if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}window.FW?.sfx?.('slide')};
   view.addEventListener('click',e=>{if(e.target.closest('[data-bx]'))dlg.close()});
   dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
