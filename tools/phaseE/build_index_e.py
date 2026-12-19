@@ -358,4 +358,8 @@ rep('<a href="#fanart">🎨 異想創意館</a><a href="#pets">🐾 小夥伴起
 rep("'fanart','pets']};", "'fanart','timeline','pets']};")
 rep('</head>', '<style id="fw-timeline">\n' + open(os.path.join(here, 'fw-timeline.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-tldata">\nconst TL=[];\n</script>\n<script id="fw-timelinejs">\n' + open(os.path.join(here, 'fw-timeline.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-19：Spotify 正在聽更即時：在 #spotify 頁每 15 秒更新、不吃瀏覽器快取（後端另有 10 秒快取）
+rep("window.__fwSp=fetch(SPW)", "window.__fwSp=fetch(SPW,{cache:'no-store'})")
+rep("??await fetch(SPW);const d=await r.json();", "??await fetch(SPW,{cache:'no-store'});const d=await r.json();")
+rep("setInterval(load,60000);load();", "setInterval(load,15000);load();")
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

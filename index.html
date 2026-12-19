@@ -3228,7 +3228,7 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
     vinyl:()=>img(VN.map(v=>v?.f)),
     pets:()=>img(PETS.map(p=>p?.cover).filter(u=>/^pets\//.test(u||''))),
     museum:()=>pf('museum/index.html'),
-    spotify:()=>{if(!window.__fwSp)window.__fwSp=fetch(SPW).catch(()=>null)}};
+    spotify:()=>{if(!window.__fwSp)window.__fwSp=fetch(SPW,{cache:'no-store'}).catch(()=>null)}};
   let t=null;
   const arm=e=>{const a=e.target.closest?.('a[href^="#"]');if(!a)return;const k=a.getAttribute('href').slice(1);if(!JOB[k]||done.has(k))return;
     clearTimeout(t);t=setTimeout(()=>{done.add(k);try{JOB[k]()}catch(x){}},150)};
@@ -3670,8 +3670,8 @@ FW.picks.bar();
   const card=p=>`<div class="spc"><h4>${esc(p.who)}</h4>${!p.ok?'<p class="small">還沒連上 Spotify。</p>':`
     ${p.now?`<div class="spn">${img(p.now)}<div><span class="small"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>正在聽</span>${lk(p.now,`<b>${esc(p.now.name)}</b>`)}<span class="small">${esc(p.now.artist)}</span></div></div>`:'<p class="small">現在沒在聽，可能在打糞作 🦍</p>'}
     ${(p.recent||[]).length?`<h5 style="margin:6px 0 8px">最近聽過</h5><ul class="spr">${p.recent.map(x=>`<li>${img(x)}<span>${lk(x,esc(x.name))}<br><small>${esc(x.artist)}</small></span><small>${esc(ago(x.at))}</small></li>`).join('')}</ul>`:''}`}</div>`;
-  const load=async()=>{if(location.hash!=='#spotify'||document.hidden)return;try{const r=(window.__fwSp?await window.__fwSp.finally(()=>{window.__fwSp=null}):null)??await fetch(SPW);const d=await r.json();g.innerHTML=(d.people||[]).map(card).join('')+(window.FWspFallback?.(d)??'')}catch(e){g.innerHTML='<p class="small">Spotify 連線準備中，先聽聽伍輪精選：</p>'+(window.FWspFallback?.({})??'')}};
-  addEventListener('hashchange',load);document.addEventListener('visibilitychange',load);setInterval(load,60000);load();
+  const load=async()=>{if(location.hash!=='#spotify'||document.hidden)return;try{const r=(window.__fwSp?await window.__fwSp.finally(()=>{window.__fwSp=null}):null)??await fetch(SPW,{cache:'no-store'});const d=await r.json();g.innerHTML=(d.people||[]).map(card).join('')+(window.FWspFallback?.(d)??'')}catch(e){g.innerHTML='<p class="small">Spotify 連線準備中，先聽聽伍輪精選：</p>'+(window.FWspFallback?.({})??'')}};
+  addEventListener('hashchange',load);document.addEventListener('visibilitychange',load);setInterval(load,15000);load();
 })();
 }
 </script>
