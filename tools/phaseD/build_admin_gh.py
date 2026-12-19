@@ -287,6 +287,17 @@ rep('startTimeline();', 'startTimeline();startThanks();')
 # 2026-12-19：歌回每場加精華連結＋Twitch 自動帶入的剪輯候選（fw_sglink_admin.py）
 sys.path.insert(0, here); from fw_sglink_admin import ADMIN as _SGL
 for a, b in _SGL: rep(a, b)
+# 29. 🧋 私房藏寶庫（2026-12-19，fw-treasure-admin.js；eats 集合 → 網站 #treasure 黑板菜單）
+TYBTN = '<button role="tab" aria-selected="false" data-p="ty">💝 特別感謝<small>片尾名單與訂閱者</small></button>'
+rep(TYBTN, TYBTN + '<button role="tab" aria-selected="false" data-p="ea">🧋 私房藏寶庫<small>飲料、美食、餐廳推薦</small></button>')
+rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-ea" role="tabpanel">
+    <div class="bar"><h2>🧋 私房藏寶庫</h2><span class="note" style="margin:0">網站「博物館 → 私房藏寶庫」的黑板菜單：飲料、美食、餐廳推薦。只寫店家本身的所在地，不寫住家附近。存檔後約 1～2 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
+    <div style="margin-bottom:12px"><button class="btn p" type="button" id="eaNew">＋ 新增推薦</button></div>
+    <div id="eaEdit"></div><div id="eaList"></div>
+  </section>
+  <section class="panel" id="p-pet" role="tabpanel">''')
+rep('function startPets(){', open(os.path.join(here, 'fw-treasure-admin.js'), encoding='utf-8').read() + 'function startPets(){')
+rep('startThanks();', 'startThanks();startTreasure();')
 os.makedirs(out, exist_ok=True)
 # 前台連結、預覽與分享圖上的網址都指向新網站（舊的 /fifth_wheel/ 已不再更新）
 s, k = re.subn(r'github\.io/fifth_wheel(?![\w])', 'github.io/fifth_wheel_v2', s)

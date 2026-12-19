@@ -377,4 +377,18 @@ rep('</body>', '<script id="fw-tydata">\nconst TY=[];\n</script>\n<script id="fw
 # 2026-12-19：歌回每場加精華連結（fw_sglink.py）
 sys.path.insert(0, here); from fw_sglink import FRONT as _SGL
 for a, b in _SGL: rep(a, b)
+# 2026-12-19：🧋 私房藏寶庫（#treasure，fw-treasure.js／fw-treasure.css）。資料 repo 匯出 EA（eats 集合），照片在 eats/<id>.jpg
+rep('<section class="band page" id="spotify">', '''<section class="band page" id="treasure"><div class="wrap">
+  <h2>博物館</h2>
+  <hr class="mdiv">
+  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">私房藏寶庫</h3>
+  <p class="lede">珞珞和諾琳私心推薦的飲料、美食和餐廳，寫在咖啡廳的黑板菜單上。點一道看便利貼：怎麼點、好吃在哪、店在哪一區。</p>
+  <div id="trroom"></div>
+</div></section>
+<section class="band page" id="spotify">''')
+rep('<a href="#timeline">⏳ 時光標本室</a><a href="#pets">🐾 小夥伴起居室</a></nav>', '<a href="#timeline">⏳ 時光標本室</a><a href="#treasure">🧋 私房藏寶庫</a><a href="#pets">🐾 小夥伴起居室</a></nav>')
+rep('<a href="#timeline">⏳ 時光標本室</a><a href="#pets">🐾 小夥伴起居室</a></div>', '<a href="#timeline">⏳ 時光標本室</a><a href="#treasure">🧋 私房藏寶庫</a><a href="#pets">🐾 小夥伴起居室</a></div>')
+rep("'timeline','pets']};", "'timeline','treasure','pets']};")
+rep('</head>', '<style id="fw-treasure">\n' + open(os.path.join(here, 'fw-treasure.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-eadata">\nconst EA=[];\n</script>\n<script id="fw-treasurejs">\n' + open(os.path.join(here, 'fw-treasure.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
