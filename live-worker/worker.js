@@ -12,7 +12,7 @@
 // 匿名提問箱：GET/POST /api/ask（公開：看開放中的箱子、投稿）、GET /api/ask/air（OBS 用：目前上直播的那則）
 //   POST /api/ask/admin（要密碼：收件匣、回覆、上直播、箱子設定；DeepL 翻譯也在這裡）
 //   選填秘密 DEEPL_API_KEY（DeepL 免費版金鑰，結尾是 :fx）；沒設的話翻譯按鈕會說還沒設定
-//   投稿不存 IP：只用雜湊後的值在 Cloudflare 快取裡計數（10 分鐘 3 則），沒有寫進 KV
+//   投稿不存 IP：只用雜湊後的值在 KV 計數（rl:，10 分鐘 3 則，時間到自動消失）
 // 🎨 像素塗鴉板：GET/POST /api/doodle（公開：觀眾創作牆、投稿進待審）、POST /api/doodle/admin（管理員：list／ok／no／del）
 // 這裡只放公開資訊（休假模式、計數器、賓果盤）；序號、報價、工商內容一律不要放進來
 
@@ -221,16 +221,15 @@ async function sha(s) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
   return [...new Uint8Array(d)].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join('');
 }
-// 限流：用 Cloudflare 快取計數（不佔 KV 寫入額度，也不存 IP）
+// 限流：10 分鐘一格，用 KV 計數（key 是 IP 雜湊，10 分鐘後自動消失，不存 IP）。
+// 2026-12-19 以前用 Cloudflare 快取計數，但 workers.dev 網域上 Cache API 不會存東西，等於沒擋，所以改成 KV。
 async function limited(req, env, kind = 'askrl', max = 3) {
   const ip = req.headers.get('CF-Connecting-IP') || req.headers.get('X-Forwarded-For') || 'x';
   const slot = Math.floor(Date.now() / 600e3);
-  const key = new Request('https://fw-cache.internal/' + kind + '/' + (await sha(ip + '|' + slot + '|' + (env.ADMIN_TOKEN || 'fw'))));
-  const cache = caches.default;
-  const hit = await cache.match(key);
-  const n = hit ? parseInt(await hit.text()) || 0 : 0;
+  const k = 'rl:' + kind + ':' + (await sha(ip + '|' + slot + '|' + (env.ADMIN_TOKEN || 'fw')));
+  const n = parseInt(await env.LIVE.get(k)) || 0;
   if (n >= max) return true;
-  await cache.put(key, new Response(String(n + 1), { headers: { 'Cache-Control': 'max-age=600' } }));
+  await env.LIVE.put(k, String(n + 1), { expirationTtl: 660 });
   return false;
 }
 async function deepl(env, text, to) {
