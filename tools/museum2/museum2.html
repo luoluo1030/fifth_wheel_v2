@@ -516,7 +516,7 @@ function drawActor(a,t){
   const w=im.width*CK,h=im.height*CK;let bob=0,rot=0,sq=1;
   if(!RM){if(a.moving){const ph=a.walkT/110;bob=Math.abs(Math.sin(ph))*7;rot=Math.sin(ph)*.05}else sq=1+Math.sin(t/500+a.x)*.012}
   cx.save();cx.translate(a.x,a.y-bob);cx.rotate(rot);cx.scale(1,sq);cx.drawImage(im,-w/2,-h+6,w,h);cx.restore()}
-function drawOcc(o){cx.save();cx.beginPath();o.p.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.closePath();cx.clip();cx.drawImage(BG,0,0,W,H);cx.restore()}
+function drawOcc(o){cx.save();cx.beginPath();o.p.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.closePath();cx.clip();cx.globalAlpha=.75;cx.drawImage(BG,0,0,W,H);cx.restore()}
 const DARR={N:[1,-.55],W:[-1,-.55],E:[1,.55],S:[-1,.55]};
 function drawDoor(d,o,t){const [ux,uy]=DARR[d];const n=Math.hypot(ux,uy),vx=ux/n,vy=uy/n;const pulse=RM?0:Math.sin(t/300)*.5+.5;
   cx.save();cx.translate(o.x,o.y);cx.globalAlpha=.4+.3*pulse;
@@ -610,7 +610,7 @@ function renderQuick(){$('quick').innerHTML='';for(const [n,r] of QUICK){const a
 $('quick').addEventListener('click',e=>{const a=e.target.closest('[data-r]');if(a&&goSite(a.dataset.r))e.preventDefault()});
 await enter('lobby',ROOMS.lobby.center[0],ROOMS.lobby.center[1]+140,'up');renderQuick();
 banner('博物館大廳','1F');
-window.__fw={doorCheck(){const out=[];for(const [k,r] of Object.entries(ROOMS)){const keep=R;R=r;buildGrid();const starts=[['c',...r.center],...Object.entries(r.doors).map(([d,o])=>[d,o.sx,o.sy]),...r.hot.filter(h=>/elev/.test(h.id)).map(h=>['elev',h.ax,h.ay+30])];for(const [d,o] of Object.entries(r.doors))for(const [sn,sx,sy] of starts){const pth=findPath(sx,sy,o.x,o.y);const e=pth&&pth.length?pth[pth.length-1]:[sx,sy];const miss=Math.hypot(e[0]-o.x,e[1]-o.y);if(!pth||miss>30)out.push([k,'from',sn,'to',d,pth?'miss '+(miss|0):'NOPATH'])}R=keep;buildGrid()}return out},get TR(){return TR},setJoy:v=>{JOY=v},P,get NPC(){return NPC},get R(){return R},get RID(){return RID},okAt,canStand,findPath,walkTo,interact,useDoor,ride,enter,get cam(){return [camX,camY,VW,VH]},get SV(){return SV},get fading(){return fading}};
+window.__fw={doorCheck(){const out=[];for(const [k,r] of Object.entries(ROOMS)){const keep=R;R=r;buildGrid();const starts=[['c',...r.center],...Object.entries(r.doors).map(([d,o])=>[d,o.sx,o.sy]),...r.hot.filter(h=>/elev/.test(h.id)).map(h=>['elev',h.ax,h.ay+30])];for(const [d,o] of Object.entries(r.doors))for(const [sn,sx,sy] of starts){const pth=findPath(sx,sy,o.x,o.y);const e=pth&&pth.length?pth[pth.length-1]:[sx,sy];const miss=Math.hypot(e[0]-o.x,e[1]-o.y);if(!pth||miss>30)out.push([k,'from',sn,'to',d,pth?'miss '+(miss|0):'NOPATH'])}R=keep;buildGrid()}return out},get TR(){return TR},setJoy:v=>{JOY=v},P,get NPC(){return NPC},get P(){return P},get R(){return R},get RID(){return RID},okAt,canStand,findPath,walkTo,interact,useDoor,ride,enter,get cam(){return [camX,camY,VW,VH]},get SV(){return SV},get fading(){return fading}};
 if(!SV.ach.includes('初來乍到'))setTimeout(()=>{ach('初來乍到');setTimeout(()=>talkLuoluo(),900)},600);
 if(HOUR>=0&&HOUR<4)setTimeout(()=>ach('博物館驚魂夜'),4000);
 requestAnimationFrame(frame);

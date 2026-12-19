@@ -17,6 +17,8 @@ from rooms_cfg import ROOMS, GRID, NO_DOOR, DEF, FX
 from cut_sprites import unwhite, split
 from screens import screen_poly
 from relight import furn_mask, relight
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'compose'))
+from foot import footprint
 
 HERE = os.path.dirname(__file__)
 ROOT = os.path.join(HERE, '..', '..')
@@ -29,6 +31,21 @@ def poly_mask(polys):
     m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m)
     for p in polys: d.polygon([(x / K, y / K) for x, y in p], fill=255)
     return np.array(m) > 0
+
+
+def block_mask(cfg):
+    """手畫的擋路多邊形：預設只擋它的腳底範圍（等角視角下踩在地上的那塊）；solidblock=1（全部）或 [編號…] 的整塊都擋"""
+    polys = cfg.get('block', [])
+    sb = cfg.get('solidblock', [])
+    if sb == 1: sb = range(len(polys))
+    out = np.zeros((1000, 1500), bool)
+    for i, p in enumerate(polys):
+        if i in sb:
+            m = Image.new('L', (1500, 1000), 0); ImageDraw.Draw(m).polygon([tuple(q) for q in p], fill=255); out |= np.array(m) > 0; continue
+        m = Image.new('L', (1500, 1000), 0); ImageDraw.Draw(m).polygon([tuple(q) for q in p], fill=255)
+        fp, _ = footprint(np.array(m) / 255.)
+        if fp is not None: out |= fp
+    return np.array(Image.fromarray(out.astype(np.uint8) * 255).resize((W, H), Image.BILINEAR)) > 60
 
 
 def hsv_floor(im, newart):
@@ -89,7 +106,7 @@ def floor_mask(im, cfg, furn=None, base=None):
         m |= poly_mask(cfg.get('walk', []))
         m = ndimage.binary_closing(m, iterations=2)
         m = ndimage.binary_opening(m, iterations=2)
-    m &= ~poly_mask(cfg.get('block', []))
+    m &= ~block_mask(cfg)
     m = largest(m)
     hol = ndimage.binary_fill_holes(m) & ~m; hl, hn = ndimage.label(hol)
     if hn:
@@ -113,6 +130,18 @@ def base_quad(base):
     ys, xs = np.nonzero(base_floor(base)); px, py = xs * K + K / 2, ys * K + K / 2
     pick = lambda sel: [int(np.median(px[sel])), int(np.median(py[sel]))]
     return [pick(py <= py.min() + 6), pick(px >= px.max() - 6), pick(py >= py.max() - 6), pick(px <= px.min() + 6)]
+
+
+def auto_occ(raw, tag, me):
+    """compose/export.py 算好的遮擋：只留角色真的走得到它後面的那幾塊"""
+    path = os.path.join(raw, 'occ_%s.json' % tag)
+    if not os.path.exists(path): return []
+    out = []
+    for o in json.load(open(path)):
+        p = np.array(o['p']); x0, y0 = p.min(0); x1 = p.max(0)[0]
+        ys, xs = np.nonzero(me[int(max(0, y0) // K):int(o['y'] // K), int(max(0, x0 - 30) // K):int((x1 + 30) // K) + 1])
+        if len(ys): out.append(dict(p=o['p'], y=o['y']))
+    return out
 
 
 def rle(m):
@@ -217,10 +246,14 @@ def main(raw):
                     # m_ 是會擋路的家具（地毯不算）
                     alpha = np.array(Image.open(apath).convert('L')).astype(np.float32) / 255
                     fm = np.array(Image.open(os.path.join(raw, 'm_%s.png' % tag)).convert('L')) > 128
+                    fpath = os.path.join(raw, 'f_%s.png' % tag)
+                    fc = np.array(Image.open(fpath).convert('L')) > 128 if os.path.exists(fpath) else fm
                 else:
-                    alpha = None; fm = furn_mask(C, D)
+                    alpha = None; fm = fc = furn_mask(C, D)
                 # 家具範圍含陰影、邊緣會偏大，縮 2 格讓走道不要被擠斷
-                furn = ndimage.binary_erosion(np.array(Image.fromarray(fm.astype(np.uint8) * 255).resize((W, H), Image.BILINEAR)) > 100, iterations=cfg.get('ashrink', 1) if alpha is not None else cfg.get('shrink', 2))
+                furn = np.array(Image.fromarray(fc.astype(np.uint8) * 255).resize((W, H), Image.BILINEAR))
+                # 腳底範圍本來就貼著物體，不再縮；整個剪影的舊做法縮 1～2 格
+                furn = furn > 60 if fc is not fm else ndimage.binary_erosion(furn > 100, iterations=cfg.get('ashrink', 1) if alpha is not None else cfg.get('shrink', 2))
                 if cfg['img'] not in done_img: times = [C] + [relight(C, D, T, fm, alpha) for T in Tb]
             elif cfg['img'] not in done_img:
                 # 對不上（格局改過）：只用這間底圖的整體色調
@@ -259,14 +292,16 @@ def main(raw):
                 else:
                     p = edge_point(me, (1, .55) if d == 'E' else (-1, .55))
             doors[d] = dict(to=to, x=p[0], y=p[1], sx=toward(me, p, cen, 110)[0], sy=toward(me, p, cen, 110)[1])
+        # 熱點站位離邊緣再遠一點，尋路格子才走得到（家具後面的窄縫不算）
+        mh = largest(ndimage.binary_erosion(me, iterations=2)); mh = mh if mh.any() else me
         hot = []
         for hid, x, y, lab in cfg.get('hot', []):
-            ax, ay = nearest(me, x, y)
+            ax, ay = nearest(mh, x, y)
             hot.append(dict(id=hid, x=x, y=y, ax=ax, ay=ay, lab=lab))
         out[rid] = dict(name=cfg['name'], img='img/rooms/' + cfg['img'][2:] + '.webp', bg='#%02x%02x%02x' % tuple(bg),
                         floor=NB[rid]['floor'], row=NB[rid]['row'], col=NB[rid]['col'], reserved=cfg.get('reserved', 0),
                         mask=rle(m), quad=cfg.get('quad', DEF), fx=[dict(f, poly=f.get('poly') or screen_poly(im, f['r'])) if f['t'] in ('tv', 'film', 'arcade', 'scope') else f for f in FX.get(rid, [])], doors=doors, hot=hot, center=[int(cen[0]), int(cen[1])],
-                        occ=[dict(p=p, y=y) for p, y in cfg.get('occ', [])],
+                        occ=[dict(p=p, y=y) for p, y in cfg.get('occ', [])] + auto_occ(raw, tag, me),
                         npc=[dict(id=i, x=nearest(me, x, y)[0], y=nearest(me, x, y)[1], dir=d) for i, x, y, d in cfg.get('npc', [])],
                         pets=[dict(name=n, spr=s, x=nearest(me, x, y)[0], y=nearest(me, x, y)[1]) for n, s, x, y in cfg.get('pets', [])])
         # 預覽圖（檢查用，不進 repo）
