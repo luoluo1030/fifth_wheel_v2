@@ -864,11 +864,21 @@ main{min-height:calc(100svh - 140px)}
 .ts-modes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
 .ts-modes button{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid #6b5330;background:transparent;color:#e9d9b4;cursor:pointer}
 .ts-modes button[aria-pressed="true"]{background:var(--ts-gold);color:#2b1a08;border-color:var(--ts-gold);font-weight:700}
-.ts-spin,.ts-tilt{width:100%;height:100%;display:grid;place-items:center;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.ts-spin:active,.ts-tilt:active{cursor:grabbing}
-.ts-spin{position:relative}
-.ts-deg{position:absolute;right:12%;bottom:6%;font:700 11px/1 ui-monospace,Consolas,monospace;padding:3px 6px;border-radius:4px;background:rgba(0,0,0,.5);color:#9fe3ff}
-.ts-spin img{max-width:92%;max-height:92%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 14px 14px rgba(0,0,0,.55))}
+.ts-tilt{width:100%;height:100%;display:grid;place-items:center}
+/* 多角度：◀ ▶ 換面，舊照片轉開淡出、新照片從另一邊轉進來 */
+.ts-turn{position:relative;width:100%;height:100%;perspective:900px;overflow:hidden}
+.ts-turn img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 14px 14px rgba(0,0,0,.55));
+  transition:transform .6s cubic-bezier(.45,.05,.25,1),opacity .6s ease;transform:none;opacity:1;user-select:none;-webkit-user-select:none}
+.ts-turn img.in.r{transform:translateX(38%) rotateY(-75deg) scale(.86);opacity:0;transition:none}
+.ts-turn img.in.l{transform:translateX(-38%) rotateY(75deg) scale(.86);opacity:0;transition:none}
+.ts-turn img.out.l{transform:translateX(-38%) rotateY(75deg) scale(.86);opacity:0}
+.ts-turn img.out.r{transform:translateX(38%) rotateY(-75deg) scale(.86);opacity:0}
+.ts-rotbar{display:inline-flex;align-items:center;gap:12px}
+.ts-rot{width:44px;height:44px;border-radius:50%;border:1px solid #8a6a36;background:radial-gradient(circle at 50% 35%,#3b2a1c,#1a1013);color:var(--ts-gold2);font-size:16px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.ts-rot:hover{border-color:var(--ts-gold);color:#fff}.ts-rot:active{transform:scale(.94)}
+.ts-rot:focus-visible{outline:2px solid #ffd86b;outline-offset:2px}
+.ts-face{min-width:7em;text-align:center;font-size:14px;color:var(--ts-gold2);letter-spacing:.08em}
+@media (prefers-reduced-motion:reduce){.ts-turn img{transition:opacity .2s ease}}
 .ts-tilt{perspective:900px}
 .ts-obj{position:relative;width:78%;height:78%;display:grid;place-items:center;transform-style:preserve-3d;will-change:transform}
 .ts-obj img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;border-radius:6px;filter:drop-shadow(0 16px 16px rgba(0,0,0,.55))}
@@ -1905,7 +1915,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
   <h2>博物館</h2>
   <hr class="mdiv">
   <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">微奢收藏櫃</h3>
-  <p class="lede">伍輪收藏的盒玩、模型和扭蛋，一層櫃子一個系列。點一件放上玻璃罩展示台，按住拖動就能轉著看。</p>
+  <p class="lede">伍輪收藏的盒玩、模型和扭蛋，一層櫃子一個系列。點一件放上玻璃罩展示台，按左右按鈕就能轉著看。</p>
   <div id="toyroom"></div>
 </div></section>
 <section class="band page" id="spotify"><div class="wrap">
@@ -5260,9 +5270,10 @@ const TS=[];
      id n(名稱) k(blind 盒玩／fig 模型／gacha 扭蛋) ser(系列) br(品牌) no(款號) sec(隱藏款) sc(比例) sz(尺寸) who(l/n/b)
      got(入手 YYYY-MM 或 YYYY-MM-DD) story img(主照片) spin(360° 環拍照片，照順序)
    - 版面：精品櫥窗。黑絲絨層架＋每格一盞聚光燈，一層一個系列，層架可以左右滑；隱藏款發金光、銅牌是黑金色
-   - 點一件打開「玻璃罩展示台」：可以按住拖動轉展品
-       有環拍照片：左右拖換角度，像轉台一樣轉一圈，放開會順勢再轉一下
-       只有一張照片：拖動會讓展品在台上傾斜轉動，放開會彈回
+   - 點一件打開「玻璃罩展示台」：按 ◀ ▶ 轉展品
+       有環拍照片：按 ◀ ▶ 換角度（2026-12-20 起不用拖動）。4 張就是正面／右側／背面／左側，換面有轉台動畫；
+         一圈 24～36 張的，每按一下連播 1/4 圈
+       只有一張照片：在台上輕輕擺動
      2026-12-20 起不放 3D 模型檔（.glb 能被下載去 3D 列印，盒玩有版權疑慮），改用環拍
    - ?toy=<id> 直接打開那一件；價格、店家本來就不匯出
    - ?mock=true 或 ?tdemo=1 且沒有資料時，用內建示範資料（其他展品用圖示代替照片；小熊有 24 張示範環拍 toys/demo-spin/） */
@@ -5278,8 +5289,8 @@ const TS=[];
     {id:'d1',k:'blind',ser:'森林小動物',br:'示範品牌',no:'No.1',n:'兔兔',e:'🐰',who:'l',got:'2026-10',story:'第一盒就開到最想要的兔兔，耳朵還會動。'},
     {id:'d2',k:'blind',ser:'森林小動物',br:'示範品牌',no:'No.2',n:'狐狸',e:'🦊',who:'l',got:'2026-10'},
     {id:'d3',k:'blind',ser:'森林小動物',br:'示範品牌',no:'隱藏款',n:'獨角獸',e:'🦄',sec:true,who:'l',got:'2026-11',story:'第三盒就中隱藏款，那天手氣爆發，開台的時候大家一起尖叫。'},
-    {id:'d4',k:'blind',ser:'森林小動物',br:'示範品牌',no:'No.4',n:'熊熊',e:'🐻',who:'n',got:'2026-11'},
-    {id:'d5',k:'fig',ser:'伍輪原創',n:'伍輪小熊（環拍示範）',e:'🧸',sc:'Q 版',sz:'約 8 cm',who:'b',got:'2026-12-19',img:'./toys/demo-spin/00.jpg',spin:Array.from({length:24},(x,i)=>`./toys/demo-spin/${String(i).padStart(2,'0')}.jpg`),story:'示範環拍：按住左右拖動可以轉一圈。把公仔放在轉盤上，每轉 15 度拍一張、拍滿一圈 24 張，上傳到後台就會像這樣展示。'},
+    {id:'d4',k:'blind',ser:'森林小動物',br:'示範品牌',no:'No.4',n:'熊熊（四面示範）',e:'🐻',who:'n',got:'2026-11',img:'./toys/demo-spin/00.jpg',spin:['00','18','12','06'].map(x=>`./toys/demo-spin/${x}.jpg`),story:'示範四面展示：照正面、右側、背面、左側的順序上傳 4 張照片，按 ◀ ▶ 就會像在轉台上轉 90 度。'},
+    {id:'d5',k:'fig',ser:'伍輪原創',n:'伍輪小熊（24 張環拍示範）',e:'🧸',sc:'Q 版',sz:'約 8 cm',who:'b',got:'2026-12-19',img:'./toys/demo-spin/00.jpg',spin:Array.from({length:24},(x,i)=>`./toys/demo-spin/${String(i).padStart(2,'0')}.jpg`),story:'示範一圈 24 張的環拍：每按一下 ◀ ▶ 會連播轉 1/4 圈。只想拍 4 張也可以，請看「熊熊」。'},
     {id:'d6',k:'fig',ser:'機甲系列',br:'示範品牌',n:'機甲 01',e:'🤖',sc:'1/100',sz:'18 cm',who:'n',got:'2026-08',story:'組了三個晚上，最後的貼紙貼到眼睛快脫窗。'},
     {id:'d7',k:'fig',ser:'精靈之森',n:'精靈少女',e:'🧝‍♀️',sc:'1/7',sz:'24 cm',who:'n',got:'2026-05'},
     {id:'d8',k:'gacha',ser:'迷你食物',n:'飯糰',e:'🍙',who:'l',got:'2026-09'},
@@ -5330,38 +5341,39 @@ const TS=[];
 
   // ---------- 玻璃罩展示台 ----------
   let cur=null,stop=()=>{};
-  const modes=t=>[t.spin.length>1&&['spin','🔄 環拍 360°'],['ph','📷 照片']].filter(Boolean);
+  const modes=t=>[t.spin.length>1&&['spin','🔄 多角度'],['ph','📷 照片']].filter(Boolean);
   const stage=(t,m)=>{stop();stop=()=>{};const st=view.querySelector('.ts-in'),hint=view.querySelector('.ts-hint');
     view.querySelectorAll('[data-tm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tm===m));
-    if(m==='spin'){const S=t.spin;let i=0,auto=true,drag=null,v=0,acc=0,raf=0;hint.textContent='按住左右拖動，轉一圈看看';
-      st.innerHTML=`<div class="ts-spin" role="img" aria-label="${E(t.n)} 環拍 ${S.length} 張"><img src="${E(IMG(S[0],'f'))}" alt="" draggable="false" decoding="async"><span class="ts-deg" aria-hidden="true"></span></div>`;
-      const im=st.querySelector('img'),sp=st.querySelector('.ts-spin'),dg=st.querySelector('.ts-deg');
+    if(m==='spin'){const S=t.spin,N=S.length,few=N<=8;let i=0,busy=false,raf=0;
+      // 2026-12-20：不用拖動，改成 ◀ ▶ 按鈕。張數少（≤8，例如正面／右側／背面／左側 4 張）用轉台動畫換面；
+      // 張數多（一圈 24～36 張）就把中間的角度快速連播，像真的轉了 1/4 圈
+      const NAME=N===4?['正面','右側','背面','左側']:null;
+      const lab=k=>NAME?NAME[k]:few?`第 ${k+1} / ${N} 面`:Math.round(k*360/N)+'°';
+      hint.innerHTML=`<span class="ts-rotbar"><button type="button" class="ts-rot" data-rot="-1" aria-label="往左轉">◀</button><b class="ts-face" aria-live="polite"></b><button type="button" class="ts-rot" data-rot="1" aria-label="往右轉">▶</button></span>`;
+      st.innerHTML=`<div class="ts-turn" role="img" aria-label="${E(t.n)} 的 ${N} 個角度"><img class="cur" src="${E(IMG(S[0],'f'))}" alt="" draggable="false" decoding="async"></div>`;
+      const box=st.querySelector('.ts-turn'),face=hint.querySelector('.ts-face');
       const pre=S.map(u=>{const x=new Image();x.decoding='async';x.src=IMG(u,'f');return x});
-      const show=n=>{i=(n%S.length+S.length)%S.length;dg.textContent=Math.round(i*360/S.length)+'°';
-        if(pre[i].complete&&pre[i].naturalWidth||i===0)im.src=pre[i].src};show(0);  // 還沒下載好的角度先跳過，避免轉的時候閃白
-      const step=()=>Math.max(5,sp.clientWidth/S.length/1.1);  // 拖多少像素換一張
-      let last=0;const loop=now=>{const dt=Math.min(64,now-(last||now));last=now;
-        if(!drag){if(auto)acc+=dt/(S.length>=16?110:260);else if(Math.abs(v)>.002){acc+=v*dt;v*=Math.pow(.94,dt/16)}else v=0;  // 放開後順勢轉，慢慢停
-          if(Math.abs(acc)>=1){const k=Math.trunc(acc);acc-=k;show(i+k)}}
-        raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
-      let px=0,pt=0;
-      sp.addEventListener('pointerdown',e=>{auto=false;v=0;acc=0;drag={x:e.clientX,i};px=e.clientX;pt=performance.now();sp.setPointerCapture(e.pointerId)});
-      sp.addEventListener('pointermove',e=>{if(!drag)return;const now=performance.now();if(now>pt){v=-(e.clientX-px)/step()/(now-pt)*.9;px=e.clientX;pt=now}
-        show(drag.i-Math.round((e.clientX-drag.x)/step()))});
-      const up=()=>{if(drag&&performance.now()-pt>90)v=0;drag=null};sp.addEventListener('pointerup',up);sp.addEventListener('pointercancel',up);
+      const setFace=()=>{face.textContent=lab(i)};setFace();
+      const turn=d=>{if(busy)return;busy=true;
+        if(few){const nx=(i+d+N)%N,old=box.querySelector('img.cur'),im=document.createElement('img');
+          im.src=pre[nx].src;im.alt='';im.draggable=false;im.className='in '+(d>0?'r':'l');box.append(im);
+          old.className='out '+(d>0?'l':'r');i=nx;setFace();
+          requestAnimationFrame(()=>requestAnimationFrame(()=>{im.className='cur'}));
+          setTimeout(()=>{old.remove();busy=false},620);return}
+        const steps=Math.max(1,Math.round(N/4)),im=box.querySelector('img.cur');let k=0,t0=0;
+        const run=now=>{t0=t0||now;const want=Math.min(steps,Math.floor((now-t0)/(520/steps))+1);
+          while(k<want){k++;i=(i+d+N)%N;if(pre[i].complete&&pre[i].naturalWidth)im.src=pre[i].src}
+          setFace();if(k<steps)raf=requestAnimationFrame(run);else busy=false};
+        raf=requestAnimationFrame(run)};
+      hint.addEventListener('click',e=>{const b=e.target.closest('[data-rot]');if(b)turn(+b.dataset.rot)});
       stop=()=>cancelAnimationFrame(raf);return}
-    // 只有一張照片（或圖示）：在台上傾斜轉動，有反光，放開彈回
-    hint.textContent='按住拖動，讓展品在台上轉一轉';
+    // 只有一張照片（或圖示）：在台上輕輕擺動
+    hint.textContent='';
     st.innerHTML=`<div class="ts-tilt"><div class="ts-obj">${t.img?`<img src="${E(IMG(t.img,'f'))}" alt="${E(t.n)}" draggable="false" decoding="async">`:`<span class="ts-ic" aria-hidden="true">${icon(t)}</span>`}</div></div>`;
-    const tl=st.querySelector('.ts-tilt'),ob=st.querySelector('.ts-obj');let rx=0,ry=0,vx=0,vy=0,drag=null,raf=0,t0=performance.now();
-    const loop=now=>{if(!drag){vx+=(-rx)*.06;vy+=(-ry)*.06;vx*=.86;vy*=.86;rx+=vx;ry+=vy;
-        const idle=Math.sin((now-t0)/1400)*6;ob.style.transform=`rotateX(${rx}deg) rotateY(${ry+idle}deg)`}
-      raf=requestAnimationFrame(loop)};
-    tl.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,rx,ry};tl.setPointerCapture(e.pointerId)});
-    tl.addEventListener('pointermove',e=>{if(!drag)return;ry=Math.max(-55,Math.min(55,drag.ry+(e.clientX-drag.x)*.45));rx=Math.max(-25,Math.min(25,drag.rx-(e.clientY-drag.y)*.3));
-      ob.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`});
-    const up=()=>{drag=null;t0=performance.now()};tl.addEventListener('pointerup',up);tl.addEventListener('pointercancel',up);
-    raf=requestAnimationFrame(loop);stop=()=>cancelAnimationFrame(raf)};
+    const ob=st.querySelector('.ts-obj');let raf=0;const t0=performance.now();
+    const loop=now=>{ob.style.transform=`rotateY(${Math.sin((now-t0)/1600)*8}deg)`;raf=requestAnimationFrame(loop)};
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)raf=requestAnimationFrame(loop);
+    stop=()=>cancelAnimationFrame(raf)};
   const open=id=>{const t=SHOWN.find(x=>x.id===id)||ALL.find(x=>x.id===id);if(!t)return;cur=t;
     const M=modes(t),L=SHOWN.includes(t)?SHOWN:ALL,ix=L.indexOf(t);
     const dl=[['類型',KIND[t.k][1]],['系列',t.ser],['款號',t.no],['品牌',t.br],['比例',t.sc],['尺寸',t.sz],['收藏人',WN[t.who]],['入手',gotTxt(t.got)]].filter(x=>x[1]);

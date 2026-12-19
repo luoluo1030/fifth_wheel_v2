@@ -379,7 +379,7 @@ rep('<section class="band page" id="spotify">', '''<section class="band page" id
   <h2>博物館</h2>
   <hr class="mdiv">
   <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">微奢收藏櫃</h3>
-  <p class="lede">伍輪收藏的盒玩、模型和扭蛋，一層櫃子一個系列。點一件放上玻璃罩展示台，按住拖動就能轉著看。</p>
+  <p class="lede">伍輪收藏的盒玩、模型和扭蛋，一層櫃子一個系列。點一件放上玻璃罩展示台，按左右按鈕就能轉著看。</p>
   <div id="toyroom"></div>
 </div></section>
 <section class="band page" id="spotify">''')

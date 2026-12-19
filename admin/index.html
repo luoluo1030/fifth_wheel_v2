@@ -575,7 +575,7 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
     <div id="tyEdit"></div><div id="tyList"></div>
   </section>
   <section class="panel" id="p-ts" role="tabpanel">
-    <div class="bar"><h2>🧸 微奢收藏櫃</h2><span class="note" style="margin:0">網站「博物館 → 微奢收藏櫃」。同系列的展品會放在同一層櫃子；可以加環拍照片，網站上就能拖著轉。存檔後約 1～2 分鐘自動更新；🔒 價格、店家不會上網站。</span></div>
+    <div class="bar"><h2>🧸 微奢收藏櫃</h2><span class="note" style="margin:0">網站「博物館 → 微奢收藏櫃」。同系列的展品會放在同一層櫃子；可以加多角度照片（正面、右側、背面、左側），網站上按 ◀ ▶ 就能轉著看。存檔後約 1～2 分鐘自動更新；🔒 價格、店家不會上網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="tsNew">＋ 新增展品</button></div>
     <div id="tsEdit"></div><div id="tsList"></div>
   </section>
@@ -3373,12 +3373,12 @@ function toyForm(t){t=t||{id:'',pub:true,k:'blind',spin:[]};const spin=Array.isA
     <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px">
       <label class="pthumb" style="display:grid;gap:6px;cursor:pointer;width:140px"><div class="ph" ${bg(t.img)} style="aspect-ratio:1;border:2px solid var(--line);border-radius:10px;background:var(--bg) center/cover no-repeat;display:grid;place-items:center">${t.img?'':'📷'}</div><span class="note" style="margin:0">主照片（裁成正方形；櫥窗上顯示這張）</span><input type="file" accept="image/*" data-tsimg hidden></label><input type="hidden" name="img" value="${esc(t.img||'')}">
       <div style="flex:1;min-width:240px;display:grid;gap:10px">
-        <div><b>🔄 環拍照片</b> <span class="note" style="margin:0">網站上可以左右拖著轉一圈。一次全選上傳，會照檔名排序（手機連拍的檔名就是順序）。</span>
+        <div><b>🔄 多角度照片</b> <span class="note" style="margin:0">最簡單：照<b>正面 → 右側 → 背面 → 左側</b>的順序上傳 4 張，網站上按 ◀ ▶ 就會像轉台轉 90 度換面。想更順也可以用轉盤拍一圈 24～36 張，每按一下會連播轉 1/4 圈。一次全選上傳會照檔名排序，分次上傳就照上傳順序。</span>
           <details style="margin:4px 0"><summary class="note" style="margin:0;cursor:pointer">📸 拍攝小提示</summary><ul class="note" style="margin:4px 0 0;padding-left:18px;line-height:1.7">
             <li>展品放在轉盤（或旋轉餐盤、轉台）正中央，背景用素色紙或布。</li><li>手機固定不動（腳架或靠著書），高度和展品差不多或略高。</li>
-            <li>光源固定、不要開閃光燈；每轉 10～15 度拍一張，一圈 24～36 張最順。</li><li>轉的方向保持一樣（建議逆時針），最後一張不要和第一張重複。</li></ul></details>
+            <li>光源固定、不要開閃光燈；4 張的話每轉 90 度拍一張，拍一圈的話每轉 10～15 度拍一張。</li><li>轉的方向保持一樣：展品往左轉（逆時針），拍到的順序就是正面、右側、背面、左側；最後一張不要和第一張重複。</li></ul></details>
           <div id="tsSpin" style="display:flex;flex-wrap:wrap;gap:4px;margin:6px 0">${spin.map((a,i)=>`<span style="position:relative"><span style="display:block;width:44px;height:44px;border-radius:6px;background:var(--bg) center/cover no-repeat;background-image:url('${blob(a)}')"></span><button type="button" class="btn" data-tsdel="${i}" title="移除這張" style="position:absolute;top:-6px;right:-6px;padding:0 5px;min-height:0;font-size:11px">✕</button></span>`).join('')}</div>
-          <label class="btn" style="cursor:pointer">＋ 上傳環拍照片<input type="file" accept="image/*" multiple data-tsspin hidden></label>${spin.length?' <button class="btn" type="button" id="tsSpinClr">清空環拍</button>':''}</div>
+          <label class="btn" style="cursor:pointer">＋ 上傳多角度照片<input type="file" accept="image/*" multiple data-tsspin hidden></label>${spin.length?' <button class="btn" type="button" id="tsSpinClr">清空多角度</button>':''}</div>
       </div></div>
     <input type="hidden" name="spin" value="${esc(spin.join(','))}">
     <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">${TSF.map(fld).join('')}</div>
