@@ -623,313 +623,6 @@
 "ok": false
 },
 {
-"room": "旅途館",
-"file": "旅途館/2.png",
-"box": [
-1711,
-462,
-305,
-448
-],
-"label": 1,
-"dil": 9,
-"inl": 0,
-"ok": false
-},
-{
-"room": "旅途館",
-"file": "旅途館/2.png",
-"box": [
-1019,
-467,
-266,
-421
-],
-"label": 2,
-"dil": 9,
-"inl": 0,
-"ok": false
-},
-{
-"room": "旅途館",
-"file": "旅途館/2.png",
-"box": [
-186,
-468,
-542,
-423
-],
-"label": 3,
-"dil": 9,
-"inl": 6,
-"sc": 0.0,
-"rot": 0.0,
-"tx": 1471.7310791015625,
-"ty": 672.9236450195312,
-"ok": false
-},
-{
-"room": "旅途館",
-"file": "旅途館/2.png",
-"box": [
-1711,
-812,
-286,
-456
-],
-"label": 4,
-"dil": 9,
-"inl": 2,
-"sc": 0.5113690636184813,
-"rot": 25.828501542431567,
-"tx": 391.15834873334484,
-"ty": 463.94311596005855,
-"ok": false
-},
-{
-"room": "旅途館",
-"file": "旅途館/2.png",
-"box": [
-1019,
-814,
-266,
-438
-],
-"label": 5,
-"dil": 9,
-"inl": 0,
-"ok": false
-},
-{
-"room": "旅途館",
-"file": "旅途館/2.png",
-"box": [
-360,
-871,
-233,
-387
-],
-"label": 6,
-"dil": 9,
-"inl": 0,
-"ok": false
-},
-{
-"room": "旅途館",
-"file": "旅途館/Gemini_Generated_Image (1).png",
-"box": [
-102,
-375,
-997,
-1057
-],
-"label": 1,
-"dil": 9,
-"inl": 42,
-"sc": 0.2503039631668605,
-"rot": 1.0749182710838177,
-"tx": 255.03057420234137,
-"ty": 511.04028300307436,
-"ok": true,
-"src": "own"
-},
-{
-"room": "旅途館",
-"file": "旅途館/Gemini_Generated_Image (1).png",
-"box": [
-1236,
-388,
-968,
-1048
-],
-"label": 2,
-"dil": 9,
-"inl": 3,
-"sc": 0.159461054290451,
-"rot": -144.30315096509833,
-"tx": 626.4821296947351,
-"ty": 353.9497401477819,
-"ok": false
-},
-{
-"room": "旅途館",
-"file": "旅途館/Gemini_Generated_Image (2).png",
-"box": [
-671,
-78,
-823,
-537
-],
-"label": 1,
-"dil": 9,
-"inl": 7,
-"sc": 0.0,
-"rot": 0.0,
-"tx": 495.0849304199219,
-"ty": 254.2542266845703,
-"ok": false
-},
-{
-"room": "旅途館",
-"file": "旅途館/Gemini_Generated_Image (2).png",
-"box": [
-632,
-353,
-1068,
-1269
-],
-"label": 2,
-"dil": 9,
-"inl": 32,
-"sc": 0.2382308439820853,
-"rot": 0.1310413864482072,
-"tx": 444.300491806213,
-"ty": 154.1166164543777,
-"ok": true,
-"src": "own"
-},
-{
-"room": "旅途館",
-"file": "旅途館/Gemini_Generated_Image (2).png",
-"box": [
-1430,
-399,
-77,
-143
-],
-"label": 3,
-"dil": 9,
-"inl": 0,
-"ok": false
-},
-{
-"room": "旅途館",
-"file": "旅途館/Gemini_Generated_Image (3).png",
-"box": [
-670,
-58,
-81,
-133
-],
-"label": 1,
-"dil": 9,
-"inl": 0,
-"ok": false
-},
-{
-"room": "旅途館",
-"file": "旅途館/Gemini_Generated_Image (3).png",
-"box": [
-766,
-100,
-66,
-120
-],
-"label": 2,
-"dil": 9,
-"inl": 0,
-"ok": false
-},
-{
-"room": "旅途館",
-"file": "旅途館/Gemini_Generated_Image (3).png",
-"box": [
-837,
-133,
-99,
-128
-],
-"label": 3,
-"dil": 9,
-"inl": 0,
-"ok": false
-},
-{
-"room": "旅途館",
-"file": "旅途館/Gemini_Generated_Image (3).png",
-"box": [
-563,
-185,
-1203,
-1489
-],
-"label": 4,
-"dil": 9,
-"inl": 45,
-"sc": 0.2528795007252582,
-"rot": 1.6937075047005647,
-"tx": 672.6771134270417,
-"ty": 103.18260899590376,
-"ok": true,
-"src": "own"
-},
-{
-"room": "旅途館",
-"file": "旅途館/Gemini_Generated_Image (3).png",
-"box": [
-1259,
-301,
-96,
-121
-],
-"label": 5,
-"dil": 9,
-"inl": 0,
-"ok": false
-},
-{
-"room": "旅途館",
-"file": "旅途館/Gemini_Generated_Image (3).png",
-"box": [
-1370,
-340,
-167,
-152
-],
-"label": 6,
-"dil": 9,
-"inl": 0,
-"ok": false
-},
-{
-"room": "旅途館",
-"file": "旅途館/Gemini_Generated_Image (4).png",
-"box": [
-406,
-95,
-1488,
-1594
-],
-"label": 1,
-"dil": 9,
-"inl": 68,
-"sc": 0.20780757305923736,
-"rot": 0.3789556038104806,
-"tx": 1128.7007062069601,
-"ty": 358.0973524703745,
-"ok": true,
-"src": "own"
-},
-{
-"room": "旅途館",
-"file": "旅途館/Gemini_Generated_Image.png",
-"box": [
-27,
-354,
-2239,
-1234
-],
-"label": 1,
-"dil": 9,
-"inl": 157,
-"sc": 0.2736412934751467,
-"rot": -0.04384873292587324,
-"tx": 433.16217553777057,
-"ty": 447.71011713662836,
-"ok": true,
-"src": "own"
-},
-{
 "room": "影音館",
 "file": "影音館/Gemini_Generated_Image (1).png",
 "box": [
@@ -1898,6 +1591,327 @@
 "rot": -0.7767418276502644,
 "tx": 301.1315036874316,
 "ty": 155.9078551582782,
+"ok": true,
+"src": "own"
+},
+{
+"room": "旅途館",
+"file": "旅途館/2.png",
+"box": [
+1711,
+462,
+305,
+448
+],
+"label": 1,
+"dil": 9,
+"inl": 0,
+"ok": false,
+"src": null
+},
+{
+"room": "旅途館",
+"file": "旅途館/2.png",
+"box": [
+1019,
+467,
+266,
+421
+],
+"label": 2,
+"dil": 9,
+"inl": 0,
+"ok": false,
+"src": null
+},
+{
+"room": "旅途館",
+"file": "旅途館/2.png",
+"box": [
+186,
+468,
+542,
+423
+],
+"label": 3,
+"dil": 9,
+"inl": 6,
+"sc": 0.0,
+"rot": 0.0,
+"tx": 1471.7310791015625,
+"ty": 672.9236450195312,
+"ok": false,
+"src": null
+},
+{
+"room": "旅途館",
+"file": "旅途館/2.png",
+"box": [
+1711,
+812,
+286,
+456
+],
+"label": 4,
+"dil": 9,
+"inl": 2,
+"sc": 0.5113690636184813,
+"rot": 25.828501542431567,
+"tx": 391.15834873334484,
+"ty": 463.94311596005855,
+"ok": false,
+"src": null
+},
+{
+"room": "旅途館",
+"file": "旅途館/2.png",
+"box": [
+1019,
+814,
+266,
+438
+],
+"label": 5,
+"dil": 9,
+"inl": 0,
+"ok": false,
+"src": null
+},
+{
+"room": "旅途館",
+"file": "旅途館/2.png",
+"box": [
+360,
+871,
+233,
+387
+],
+"label": 6,
+"dil": 9,
+"inl": 0,
+"ok": false,
+"src": null
+},
+{
+"room": "旅途館",
+"file": "旅途館/Gemini_Generated_Image (1).png",
+"box": [
+1178,
+372,
+1009,
+1080
+],
+"label": 1,
+"dil": 9,
+"inl": 32,
+"sc": 0.2456917673000908,
+"rot": 0.07676424835307095,
+"tx": 253.21998149755314,
+"ty": 512.7015578109531,
+"ok": true,
+"src": "own"
+},
+{
+"room": "旅途館",
+"file": "旅途館/Gemini_Generated_Image (1).png",
+"box": [
+125,
+438,
+863,
+907
+],
+"label": 2,
+"dil": 9,
+"inl": 17,
+"sc": 0.2285486514944325,
+"rot": 0.4729782220148504,
+"tx": 69.51979461423153,
+"ty": 418.6720578376281,
+"ok": true,
+"src": "own"
+},
+{
+"room": "旅途館",
+"file": "旅途館/Gemini_Generated_Image (2).png",
+"box": [
+671,
+78,
+823,
+537
+],
+"label": 1,
+"dil": 9,
+"inl": 7,
+"sc": 0.0,
+"rot": 0.0,
+"tx": 495.0849304199219,
+"ty": 254.2542266845703,
+"ok": false,
+"src": null
+},
+{
+"room": "旅途館",
+"file": "旅途館/Gemini_Generated_Image (2).png",
+"box": [
+632,
+353,
+1068,
+1269
+],
+"label": 2,
+"dil": 9,
+"inl": 32,
+"sc": 0.2382308439820853,
+"rot": 0.1310413864482072,
+"tx": 444.300491806213,
+"ty": 154.1166164543777,
+"ok": true,
+"src": "own"
+},
+{
+"room": "旅途館",
+"file": "旅途館/Gemini_Generated_Image (2).png",
+"box": [
+1430,
+399,
+77,
+143
+],
+"label": 3,
+"dil": 9,
+"inl": 0,
+"ok": false,
+"src": null
+},
+{
+"room": "旅途館",
+"file": "旅途館/Gemini_Generated_Image (3).png",
+"box": [
+670,
+58,
+81,
+133
+],
+"label": 1,
+"dil": 9,
+"inl": 0,
+"ok": false,
+"src": null
+},
+{
+"room": "旅途館",
+"file": "旅途館/Gemini_Generated_Image (3).png",
+"box": [
+766,
+100,
+66,
+120
+],
+"label": 2,
+"dil": 9,
+"inl": 0,
+"ok": false,
+"src": null
+},
+{
+"room": "旅途館",
+"file": "旅途館/Gemini_Generated_Image (3).png",
+"box": [
+837,
+133,
+99,
+128
+],
+"label": 3,
+"dil": 9,
+"inl": 0,
+"ok": false,
+"src": null
+},
+{
+"room": "旅途館",
+"file": "旅途館/Gemini_Generated_Image (3).png",
+"box": [
+563,
+185,
+1203,
+1489
+],
+"label": 4,
+"dil": 9,
+"inl": 45,
+"sc": 0.2528795007252582,
+"rot": 1.6937075047005647,
+"tx": 672.6771134270417,
+"ty": 103.18260899590376,
+"ok": true,
+"src": "own"
+},
+{
+"room": "旅途館",
+"file": "旅途館/Gemini_Generated_Image (3).png",
+"box": [
+1259,
+301,
+96,
+121
+],
+"label": 5,
+"dil": 9,
+"inl": 0,
+"ok": false,
+"src": null
+},
+{
+"room": "旅途館",
+"file": "旅途館/Gemini_Generated_Image (3).png",
+"box": [
+1370,
+340,
+167,
+152
+],
+"label": 6,
+"dil": 9,
+"inl": 0,
+"ok": false,
+"src": null
+},
+{
+"room": "旅途館",
+"file": "旅途館/Gemini_Generated_Image (4).png",
+"box": [
+406,
+95,
+1488,
+1594
+],
+"label": 1,
+"dil": 9,
+"inl": 68,
+"sc": 0.20780757305923736,
+"rot": 0.3789556038104806,
+"tx": 1128.7007062069601,
+"ty": 358.0973524703745,
+"ok": true,
+"src": "own"
+},
+{
+"room": "旅途館",
+"file": "旅途館/Gemini_Generated_Image.png",
+"box": [
+27,
+354,
+2239,
+1234
+],
+"label": 1,
+"dil": 9,
+"inl": 157,
+"sc": 0.2736412934751467,
+"rot": -0.04384873292587324,
+"tx": 433.16217553777057,
+"ty": 447.71011713662836,
 "ok": true,
 "src": "own"
 }
