@@ -249,6 +249,17 @@ rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="pan
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-films-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startGear();', 'startGear();startFilms();')
+# 26. 🎨 異想創意館（2026-12-19，fw-fanart-admin.js；fanart 集合 → 網站 #fanart）。上傳時縮圖＋燒進浮水印
+BKBTN = '<button role="tab" aria-selected="false" data-p="book">📚 藏書閣<small>近期閱讀的書</small></button>'
+rep(BKBTN, BKBTN + '<button role="tab" aria-selected="false" data-p="art">🎨 創意館<small>觀眾二創與委託</small></button>')
+rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-art" role="tabpanel">
+    <div class="bar"><h2>🎨 異想創意館</h2><span class="note" style="margin:0">網站「博物館 → 異想創意館」。上傳時圖會縮小並燒進淺浮水印；要勾「已取得作者同意展出」才會上網站。存檔後約 1～2 分鐘自動更新；🔒 私人筆記不會上網站。</span></div>
+    <div style="margin-bottom:12px"><button class="btn p" type="button" id="faNew">＋ 新增作品</button></div>
+    <div id="faEdit"></div><div id="faList"></div>
+  </section>
+  <section class="panel" id="p-pet" role="tabpanel">''')
+rep('function startPets(){', open(os.path.join(here, 'fw-fanart-admin.js'), encoding='utf-8').read() + 'function startPets(){')
+rep('startBooks();', 'startBooks();startFanart();')
 os.makedirs(out, exist_ok=True)
 # 前台連結、預覽與分享圖上的網址都指向新網站（舊的 /fifth_wheel/ 已不再更新）
 s, k = re.subn(r'github\.io/fifth_wheel(?![\w])', 'github.io/fifth_wheel_v2', s)

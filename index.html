@@ -83,13 +83,13 @@ main{min-height:calc(100svh - 140px)}
 </script>
 <style id="fw-sst">.sst{display:inline-block;margin:0 6px 0 0;padding:1px 8px;border-radius:999px;background:#fff3c4;color:#6b4e00;font-size:.8em;font-weight:700;text-decoration:none;vertical-align:middle}.sst.cx{background:#ffd9d9;color:#8a1c1c}.cxl .t,.cxl b{text-decoration:line-through;text-decoration-thickness:2px;color:#9a8b7c}.cxl .sst{text-decoration:none}</style>
 <script id="fw-imgjs">
-/* 黑膠、毛孩、卡牌、穿搭、裝備、書封、影片海報改用 webp 版本（2026-12-17；cards/、outfits/、gear/、books/、films/ 2026-12-19 加入）
-   網站的 vinyl/、pets/、cards/、outfits/、gear/、books/、films/ 每張 jpg 旁邊都有 optimize_images.py 產生的
+/* 黑膠、毛孩、卡牌、穿搭、裝備、書封、影片海報、創意館作品改用 webp 版本（2026-12-17；cards/、outfits/、gear/、books/、films/、fanart/ 2026-12-19 加入）
+   網站的 vinyl/、pets/、cards/、outfits/、gear/、books/、films/、fanart/ 每張 jpg 旁邊都有 optimize_images.py 產生的
    {檔名}_thumb_400w.webp（列表）與 {檔名}_full_1200w.webp（大圖）；資料 repo 匯出新照片時也會一起產生。
    fwImg(路徑,'t'|'f') 回傳對應 webp；不是這兩個資料夾的 jpg/png 就原樣回傳。
    fwImgA(路徑,sizes) 回傳 <img> 的 src／srcset／sizes／onerror 屬性：webp 載不到就退回原圖。 */
 (function(){
-  var RE=/^(.*?)((?:vinyl|pets|cards|outfits|gear|books|films)\/[\w-]+)\.(jpe?g|png)$/i;
+  var RE=/^(.*?)((?:vinyl|pets|cards|outfits|gear|books|films|fanart)\/[\w-]+)\.(jpe?g|png)$/i;
   window.fwImg=function(u,k){
     if(typeof u!=='string')return u;var m=RE.exec(u);if(!m)return u;
     return m[1]+m[2]+(k==='f'?'_full_1200w.webp':'_thumb_400w.webp');
@@ -525,6 +525,109 @@ main{min-height:calc(100svh - 140px)}
 }
 @media (prefers-reduced-motion:reduce){.fm-board::before,.fm-ym.now::before{animation:none}.fm-fr{transition:none}.fm-fr:hover{transform:none}}
 </style>
+<style id="fw-fanart">
+/* 🎨 異想創意館（#fanart，fw-fanart.js）：美術館沙龍掛畫牆＋聚光燈＋展品說明牌 */
+#fanart{--fa-wall:#2f4a43;--fa-wall2:#264039;--fa-gold:#d6b25e;--fa-gold2:#8a6a24;--fa-brass:#c9a45a;--fa-wood:#6b4423}
+/* 入口名牌＋篩選 */
+.fa-lobby{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin:0 0 16px}
+.fa-plaque{display:grid;gap:2px;padding:12px 22px;border-radius:6px;text-align:center;color:#2b1d07;font-family:Georgia,"Noto Serif TC","PMingLiU",serif;
+  background:linear-gradient(160deg,#f3dc9b,#c9a45a 45%,#f0d48a 60%,#a7832f);box-shadow:4px 4px 0 var(--line),inset 0 0 0 2px #fff6,inset 0 0 0 4px #7a5a1c55}
+.fa-plaque small{font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.35em;opacity:.75}
+.fa-plaque b{font-size:24px;letter-spacing:.2em}
+.fa-plaque span{font-size:13px;opacity:.85}
+.fa-ctl{display:grid;gap:10px;flex:1 1 320px}
+.fa-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.fa-tabs [role=tab]{font:inherit;font-weight:800;font-size:16px;min-height:44px;padding:6px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer}
+.fa-tabs [role=tab] small{font-weight:600;color:var(--soft);font-size:13px}
+.fa-tabs [aria-selected=true]{background:var(--ban);color:var(--banI);box-shadow:3px 3px 0 var(--line)}
+.fa-tabs [aria-selected=true] small{color:inherit;opacity:.8}
+.fa-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.fa-sel{display:flex;gap:6px;align-items:center;font-weight:700;font-size:15px}
+.fa-sel select{font:inherit;min-height:42px;padding:4px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);max-width:60vw}
+/* 牆：壁紙花紋＋下方護牆板 */
+.fa-wall{--mx:50%;--my:-400px;position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:56px 46px;padding:70px 28px 120px;border-radius:14px;overflow:hidden;
+  background:
+    linear-gradient(transparent calc(100% - 64px),#3b2414 calc(100% - 64px),#3b2414 calc(100% - 58px),#5a3a22 calc(100% - 58px)),
+    radial-gradient(circle at 50% 50%,#ffffff10 0 7px,transparent 8px) 0 0/44px 44px,
+    radial-gradient(ellipse 9px 18px at 50% 50%,#00000022 0 100%,transparent) 22px 22px/44px 44px,
+    linear-gradient(90deg,var(--fa-wall),var(--fa-wall2) 50%,var(--fa-wall));
+  box-shadow:6px 6px 0 var(--line),inset 0 18px 30px #0007;isolation:isolate}
+/* 聚光燈：有滑鼠時牆變暗，滑鼠所在處亮起來（蓋在作品上面但不擋點擊） */
+.fa-wall.fa-spot::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;transition:background .15s;
+  background:radial-gradient(circle 300px at var(--mx) var(--my),#fff3d10f 0,transparent 55%,#0b0604a6 100%)}
+.fa-none{color:#f5ecd9;padding:40px 0}
+/* 一件作品 */
+.fa-pc{--h:230px;position:relative;margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;transform:translateY(var(--dy)) rotate(var(--rot));max-width:100%}
+.fa-s{--h:170px}.fa-m{--h:230px}.fa-l{--h:310px}
+/* 畫燈：一支黃銅桿，往下打一道暖光 */
+.fa-lamp{position:absolute;top:-30px;left:50%;width:58px;height:12px;margin-left:-29px;border-radius:0 0 30px 30px;background:linear-gradient(#e8c977,#8a6a24);box-shadow:0 2px 0 #0005;z-index:2}
+.fa-lamp::before{content:'';position:absolute;left:50%;top:-14px;width:4px;height:16px;margin-left:-2px;background:#8a6a24}
+.fa-lamp::after{content:'';position:absolute;left:50%;top:10px;width:calc(var(--h)*var(--ar)*1.1 + 40px);height:calc(var(--h)*.75);transform:translateX(-50%);pointer-events:none;
+  background:radial-gradient(ellipse at 50% 0,#fff2c255,transparent 70%);mix-blend-mode:screen}
+/* 畫框按鈕 */
+.fa-frame{all:unset;box-sizing:border-box;display:block;cursor:zoom-in;position:relative;max-width:100%;transition:transform .25s,box-shadow .25s}
+.fa-frame:hover,.fa-frame:focus-visible{transform:translateY(-4px) scale(1.02)}
+.fa-frame:focus-visible{outline:3px solid var(--fa-gold);outline-offset:6px}
+.fa-mat{display:block;padding:12px;background:#f6f1e4;box-shadow:inset 0 0 0 1px #0002,inset 2px 2px 6px #0003}
+.fa-art{position:relative;display:block;height:var(--h);aspect-ratio:var(--ar);max-width:min(78vw,640px);overflow:hidden;background:#111;
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.fa-art img,.fa-big img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
+/* 透明遮罩：右鍵、長按點到的是這層，不是圖 */
+.fa-art::after,.fa-big::after{content:'';position:absolute;inset:0;background:transparent}
+/* 畫框樣式 */
+.fa-f-gold{padding:16px;background:linear-gradient(135deg,#f6dc8c,#b08a32 30%,#f3d27a 50%,#8a6a24 75%,#e7c66e);
+  box-shadow:0 14px 24px #0008,inset 0 0 0 3px #fff4,inset 0 0 0 6px #6b4f1555,inset 0 0 0 9px #f3d27a88}
+.fa-f-black{padding:9px;background:#141414;box-shadow:0 12px 22px #0008,inset 0 0 0 1px #444}
+.fa-f-black .fa-mat{padding:22px;background:#fbfaf6}
+.fa-f-wood{padding:14px;background:repeating-linear-gradient(100deg,#7a4e2a 0 6px,#6b4423 6px 11px,#83552e 11px 15px);box-shadow:0 12px 22px #0008,inset 0 0 0 2px #0004,inset 0 0 0 5px #a06b3c55}
+.fa-f-white{padding:10px;background:#f4f1ea;box-shadow:0 12px 22px #0007,inset 0 0 0 1px #0002}
+.fa-f-white .fa-mat{padding:6px;background:#e8e2d3}
+.fa-f-oval{padding:14px;border-radius:50%;background:linear-gradient(135deg,#f6dc8c,#b08a32 35%,#f3d27a 55%,#8a6a24);box-shadow:0 14px 24px #0008,inset 0 0 0 4px #fff4}
+.fa-f-oval .fa-mat{border-radius:50%;padding:10px}.fa-f-oval .fa-art{border-radius:50%}
+/* 銅色名牌 */
+.fa-plate{display:grid;gap:1px;max-width:min(240px,80vw);padding:5px 14px;border-radius:3px;text-align:center;color:#2b1d07;font-family:Georgia,"Noto Serif TC","PMingLiU",serif;
+  background:linear-gradient(160deg,#ecd290,#b8924a 55%,#dcbc6c);box-shadow:0 3px 6px #0007,inset 0 0 0 1px #fff6}
+.fa-plate b{font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fa-plate span{font-size:12px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fa-legal{margin:10px 0 0;text-align:center}
+.fa-tip{position:fixed;z-index:9999;padding:8px 14px;border-radius:10px;background:#1b130c;color:#f7e7c4;font-size:14px;font-weight:700;box-shadow:3px 3px 0 #0006;pointer-events:none}
+/* 展品說明牌 */
+.fa-dlg{width:min(1040px,96vw);max-width:none;max-height:94dvh;overflow:auto;border:0;border-radius:12px;padding:0;background:#1a2622;color:var(--ink);box-shadow:8px 8px 0 var(--line)}
+.fa-dlg::backdrop{background:rgba(8,6,4,.85);backdrop-filter:blur(3px)}
+.fa-v{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:0;min-height:min(70dvh,640px)}
+.fa-stage{position:relative;display:grid;place-items:center;padding:34px;background:radial-gradient(ellipse at 50% 30%,#3a5a51,#16211d 75%)}
+.fa-big{position:relative;aspect-ratio:var(--ar);max-height:72dvh;max-width:100%;width:auto;height:min(72dvh,640px);padding:14px;
+  background:linear-gradient(135deg,#f6dc8c,#b08a32 30%,#f3d27a 50%,#8a6a24 75%,#e7c66e);box-shadow:0 20px 40px #000a;
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.fa-big img{background:#111}.fa-big::after{inset:14px}
+.fa-nv{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:2px solid #f3d27a;background:#0009;color:#f3d27a;font-size:28px;line-height:1;cursor:pointer}
+.fa-prev{left:10px}.fa-next{right:10px}
+.fa-nv:hover,.fa-nv:focus-visible{background:#f3d27a;color:#1a120a}
+.fa-label{padding:26px 24px;background:#fbf8f1;color:#2a231b;display:flex;flex-direction:column;gap:8px;font-family:Georgia,"Noto Serif TC","PMingLiU",serif}
+.fa-no{margin:0;font:700 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.2em;color:#8a7a62}
+.fa-label h3{margin:0;font-size:clamp(22px,2.6vw,30px);font-style:italic;line-height:1.25}
+.fa-by{margin:0;font-weight:700}.fa-by a{font-weight:600;font-size:14px;margin-left:6px;color:#7a4e14}
+.fa-label dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:6px 0 0;font-family:inherit}.fa-label dt{color:#8a7a62}.fa-label dd{margin:0}
+.fa-label small{display:block;font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.1em;color:#8a7a62}
+.fa-one{margin:8px 0 0;padding:10px 14px;border-left:4px solid var(--fa-brass);background:#f3ecdb;white-space:pre-line}
+.fa-note{margin:4px 0 0;white-space:pre-line}
+.fa-tg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0}.fa-tg span{font:13px/1.6 system-ui,sans-serif;padding:1px 10px;border-radius:999px;border:1px solid #c9b98f}
+.fa-cr{margin:auto 0 0;padding-top:12px;border-top:1px dashed #c9b98f;font:12px/1.6 system-ui,sans-serif;color:#7d6e57}
+.fa-x{display:flex;justify-content:flex-end}
+@media (max-width:760px){
+  .fa-wall{gap:44px 18px;padding:56px 10px 96px}
+  .fa-s{--h:120px}.fa-m{--h:150px}.fa-l{--h:200px}
+  .fa-pc{transform:translateY(calc(var(--dy)*.4)) rotate(var(--rot))}
+  .fa-art{max-width:80vw}
+  .fa-f-gold,.fa-f-wood,.fa-f-oval{padding:9px}.fa-mat{padding:7px}.fa-f-black .fa-mat{padding:12px}
+  .fa-v{grid-template-columns:minmax(0,1fr)}
+  .fa-stage{padding:22px 12px}.fa-big{height:auto;width:min(100%,calc(60dvh*var(--ar)));max-height:60dvh;padding:9px}.fa-big::after{inset:9px}
+  .fa-dlg{width:100vw;max-height:100dvh}
+  .fa-plaque b{font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){.fa-frame,.fa-wall.fa-spot::after{transition:none}.fa-frame:hover{transform:none}}
+@media print{.fa-wall img,.fa-big img{visibility:hidden}}
+</style>
 </head>
 <body>
 
@@ -842,7 +945,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 </style>
 <header class="nav"><div class="wrap">
   <a class="logo lat" href="#home">FIFTH WHEEL <span class="fw-logozh" data-noi18n style="font-family:'Noto Sans TC',sans-serif;font-weight:900">伍輪</span></a>
-  <nav id="mainnav" aria-label="主選單"><div class="fw-mtools"><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml2" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml2"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div></div><a href="#home">首頁</a><div class="dd"><a href="#schedule" id="navlive">實況中心</a><button type="button" aria-expanded="false" aria-controls="ddm2" aria-label="實況中心子選單">▾</button><div class="sub" id="ddm2"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></div></div><div class="dd"><a href="#museum">博物館</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="博物館子選單">▾</button><div class="sub" id="ddm3"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#films">🎬 光影放映室</a><a href="#pets">🐾 小夥伴起居室</a></div></div><a href="#spotify">音樂動態</a><div class="dd"><a href="#fans">粉絲互動</a><button type="button" aria-expanded="false" aria-controls="ddm5" aria-label="粉絲互動子選單">▾</button><div class="sub" id="ddm5"><a href="#fans">🎟 粉絲專區</a><a href="#ask">💌 匿名提問箱</a><a href="#wishform">🎮 推薦糞作</a><a href="#songform">🎤 我想聽這首</a><a href="#wrapped">🎞 年度回顧</a></div></div><div class="dd"><a href="#crew">關於與專案</a><button type="button" aria-expanded="false" aria-controls="ddm4" aria-label="關於與專案子選單">▾</button><div class="sub" id="ddm4"><a href="#crew">🦍🐺 關於伍輪</a><a href="#projects">🛠 專案與伺服器</a></div></div><div class="dd"><a href="#biz">商務與連結</a><button type="button" id="ddb" aria-expanded="false" aria-controls="ddm" aria-label="商務與連結子選單">▾</button><div class="sub" id="ddm"><a href="#biz">🤝 合作</a><a href="#links">🔗 連結</a></div></div><a class="adm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></nav>
+  <nav id="mainnav" aria-label="主選單"><div class="fw-mtools"><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml2" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml2"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div></div><a href="#home">首頁</a><div class="dd"><a href="#schedule" id="navlive">實況中心</a><button type="button" aria-expanded="false" aria-controls="ddm2" aria-label="實況中心子選單">▾</button><div class="sub" id="ddm2"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></div></div><div class="dd"><a href="#museum">博物館</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="博物館子選單">▾</button><div class="sub" id="ddm3"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#pets">🐾 小夥伴起居室</a></div></div><a href="#spotify">音樂動態</a><div class="dd"><a href="#fans">粉絲互動</a><button type="button" aria-expanded="false" aria-controls="ddm5" aria-label="粉絲互動子選單">▾</button><div class="sub" id="ddm5"><a href="#fans">🎟 粉絲專區</a><a href="#ask">💌 匿名提問箱</a><a href="#wishform">🎮 推薦糞作</a><a href="#songform">🎤 我想聽這首</a><a href="#wrapped">🎞 年度回顧</a></div></div><div class="dd"><a href="#crew">關於與專案</a><button type="button" aria-expanded="false" aria-controls="ddm4" aria-label="關於與專案子選單">▾</button><div class="sub" id="ddm4"><a href="#crew">🦍🐺 關於伍輪</a><a href="#projects">🛠 專案與伺服器</a></div></div><div class="dd"><a href="#biz">商務與連結</a><button type="button" id="ddb" aria-expanded="false" aria-controls="ddm" aria-label="商務與連結子選單">▾</button><div class="sub" id="ddm"><a href="#biz">🤝 合作</a><a href="#links">🔗 連結</a></div></div><a class="adm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></nav>
   <div class="fw-tools"><button class="fw-snd" type="button" data-fwk title="全站搜尋（Ctrl+K）" aria-label="全站搜尋">🔍</button><button class="fw-snd" type="button" data-sfx aria-pressed="false" title="開啟介面音效">🔇</button><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div><a class="adm2" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></div>
   <button class="navt" type="button" id="navt" aria-expanded="false" aria-controls="mainnav">☰ 選單</button>
 </div></header>
@@ -1288,7 +1391,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 <section class="band page" id="museum"><div class="wrap">
   <h2>博物館</h2>
   <hr class="mdiv">
-  <nav class="ptabs" aria-label="博物館分頁"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#films">🎬 光影放映室</a><a href="#pets">🐾 小夥伴起居室</a></nav>
+  <nav class="ptabs" aria-label="博物館分頁"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#pets">🐾 小夥伴起居室</a></nav>
   <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">伍輪奇物博物館</h3>
   <p class="musl">走進大廳逛逛：跟館長珞珞、諾琳聊天，調查展品，摸摸小夥伴（豆包很難摸到）。走到門前就能進入四個展館，四館都逛過可以集滿參觀護照。</p>
   <div class="musf"><iframe id="musif" title="伍輪奇物博物館（像素 RPG）" data-src="museum/index.html?embed=1" loading="lazy" allow="fullscreen"></iframe><p class="musw" id="musw">博物館載入中……</p></div>
@@ -1519,6 +1622,13 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
   <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">光影放映室</h3>
   <p class="lede">伍輪看過的動畫、電影、影集和綜藝。片單捲成一捲膠卷，越往右越早看的；點海報看評分和心得，有雷的會先摺起來。</p>
   <div id="filmroom"></div>
+</div></section>
+<section class="band page" id="fanart"><div class="wrap">
+  <h2>博物館</h2>
+  <hr class="mdiv">
+  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">異想創意館</h3>
+  <p class="lede">觀眾送給伍輪的二創，還有委託繪師畫的作品，一幅一幅掛上牆。點畫框看作者的話；作品版權都屬於原作者。</p>
+  <div id="artroom"></div>
 </div></section>
 <section class="band page" id="spotify"><div class="wrap">
   <h2>音樂動態</h2>
@@ -2998,7 +3108,7 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
 })();
 /* Phase 1：手機底部選單（目前位置、開台紅點、快速搜尋） */
 (()=>{const bar=document.getElementById('fwtab');if(!bar)return;
-  const GRP={home:['home','','annsec','intro','wkblk','biz','links','crew','projects','buddies','about'],live:['schedule','live','multi','clips'],dex:['museum','games','games-done','games-roll','kuso','songs','vinyl','cards','closet','gear','books','films','pets']};
+  const GRP={home:['home','','annsec','intro','wkblk','biz','links','crew','projects','buddies','about'],live:['schedule','live','multi','clips'],dex:['museum','games','games-done','games-roll','kuso','songs','vinyl','cards','closet','gear','books','films','fanart','pets']};
   const cur=()=>{const h=location.hash.slice(1);const k=h.startsWith('pet/')?'dex':Object.keys(GRP).find(k=>GRP[k].includes(h))??'';
     bar.querySelectorAll('a').forEach(a=>a.dataset.tab===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
   addEventListener('hashchange',cur);cur();
@@ -4545,6 +4655,119 @@ const FM=[];
   let did=false;const deep=()=>{if(did||location.hash!=='#films')return;const id=new URLSearchParams(location.search).get('film');if(id){did=true;setTimeout(()=>open(id),80)}};
   addEventListener('hashchange',deep);deep();
   window.FWfilms={list:()=>ALL.slice(),open};
+})();
+</script>
+<script id="fw-fadata">
+const FA=[];
+</script>
+<script id="fw-fanartjs">
+/* fw-fanart：博物館「🎨 異想創意館」（#fanart，2026-12-19）
+   - 資料：資料 repo 的 fanart 集合 → 匯出成 const FA=[...]（圖在網站 fanart/<id>.jpg，旁邊有 _thumb_400w／_full_1200w.webp）
+     id n(作品名) ar(作者署名) al(作者連結 https) k(fan 觀眾二創／com 委託) who(l/n/b 畫的是誰) dt(日期) one(作者的話) note(伍輪的感想) tags[] img w h(圖的寬高)
+     沒勾作者同意 ok 的、私人筆記 priv 本來就不匯出
+   - 版面：美術館「沙龍掛畫牆」。壁紙牆上錯落掛著大小、畫框都不一樣的作品，每幅上面有一盞畫燈、下面有銅色名牌；
+     有滑鼠的裝置，牆面暗下來，聚光燈跟著滑鼠走。點作品打開「展品說明牌」檢視窗，可以左右翻上一件／下一件
+   - 防下載（網頁沒辦法真的防止，只能嚇阻）：圖在後台上傳時就縮小並燒進浮水印；網站上圖片上面蓋一層透明遮罩、
+     禁止右鍵、拖曳、iOS 長按選單；不提供原圖連結。截圖擋不了
+   - ?art=<id>#fanart 直接打開一件
+   - ?mock=true 或 ?adem=1 且沒有資料時，用內建示範資料（SVG 色塊畫） */
+(()=>{
+  const box=document.getElementById('artroom');if(!box)return;
+  const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const IMG=(u,k)=>typeof window.fwImg==='function'?window.fwImg(u,k):u;
+  const IMGA=(u,s)=>typeof window.fwImgA==='function'?window.fwImgA(u,s):`src="${u}"`;
+  const GHV='https://luoluo1030.github.io/fifth_wheel_v2/',fx=p=>typeof p==='string'&&p.startsWith('fanart/')?GHV+p:p;
+  const WN={l:'珞珞',n:'諾琳',b:'珞珞與諾琳'};
+  const K={fan:['💌','觀眾二創'],com:['🖌','委託作品']};
+  const HASH=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
+  const svg=(w,h,a,b,c)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#g)"/><circle cx="${w*.62}" cy="${h*.38}" r="${Math.min(w,h)*.22}" fill="${c}" opacity=".85"/><path d="M0 ${h*.8} Q ${w*.3} ${h*.6} ${w*.55} ${h*.78} T ${w} ${h*.7} V ${h} H 0Z" fill="#0003"/></svg>`);
+  const demo=()=>[
+    {id:'a1',n:'雪夜的伍輪',ar:'小雪繪工房',al:'https://x.com/',k:'fan',who:'b',dt:'2026-12-10',w:900,h:1200,img:svg(900,1200,'#1d3557','#a8dadc','#f1faee'),one:'看了聖誕節的那場直播，想畫兩個人在雪地裡比賽堆雪人！',note:'收到的時候真的超感動，諾琳的圍巾顏色完全對！',tags:['聖誕','Q版']},
+    {id:'a2',n:'珞珞的生日蛋糕',ar:'阿綠',k:'fan',who:'l',dt:'2026-11-03',w:1200,h:900,img:svg(1200,900,'#ffb4a2','#e5989b','#fff3b0'),one:'生日快樂！把直播時許的願望畫成蛋糕上的蠟燭。',tags:['生日']},
+    {id:'a3',n:'新衣裝立繪',ar:'Mochi',al:'https://www.pixiv.net/',k:'com',who:'n',dt:'2026-10-20',w:800,h:1400,img:svg(800,1400,'#3d405b','#81b29a','#f2cc8f'),one:'這次的設計主題是「秋天的森林圖書館」。',note:'諾琳的新衣裝立繪，已經在開台畫面用上了。',tags:['立繪','委託']},
+    {id:'a4',n:'糞作輪盤之夜',ar:'路人甲',k:'fan',who:'b',dt:'2026-09-14',w:1200,h:1200,img:svg(1200,1200,'#6a4c93','#1982c4','#ffca3a'),one:'輪盤轉到那款遊戲的瞬間，聊天室笑翻。',tags:['迷因','直播回顧']},
+    {id:'a5',n:'貓咪店長',ar:'Kumo',k:'fan',who:'l',dt:'2026-08-01',w:1000,h:800,img:svg(1000,800,'#f4a261','#2a9d8f','#e9c46a'),tags:['小夥伴']},
+    {id:'a6',n:'伍輪 Logo 動態圖',ar:'Pixel 小舖',al:'https://www.instagram.com/',k:'com',who:'b',dt:'2026-06-18',w:1400,h:800,img:svg(1400,800,'#264653','#e76f51','#e9c46a'),one:'把 Logo 做成像素風，開台前的倒數畫面會用到。',tags:['Logo','像素']},
+    {id:'a7',n:'一起打電動',ar:'阿綠',k:'fan',who:'b',dt:'2026-05-05',w:900,h:900,img:svg(900,900,'#90be6d','#277da1','#f9c74f'),tags:['日常']}];
+  const SRC=(typeof FA!=='undefined'&&Array.isArray(FA))?FA:[];
+  const ALL=(SRC.length?SRC:(/[?&](mock=true|adem=1)\b/.test(location.search)?demo():[])).filter(a=>a&&a.img&&a.ar)
+    .map(a=>({...a,n:a.n||'無題',k:K[a.k]?a.k:'fan',tags:Array.isArray(a.tags)?a.tags.filter(Boolean):[],img:fx(a.img),ar_:(+a.w>0&&+a.h>0)?Math.max(.45,Math.min(2.2,a.w/a.h)):.8}));
+  if(!ALL.length){box.innerHTML='<p class="small">異想創意館佈展中，作品很快就會掛上牆！</p>';return}
+
+  const dTxt=d=>{const m=/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(d||'');if(!m)return '';return m[1]+' 年'+(m[2]?` ${+m[2]} 月`:'')+(m[3]?` ${+m[3]} 日`:'')};
+  // 每件作品的畫框、大小、歪斜角度依 id 固定，重新整理也不會亂跳
+  const FR=['gold','black','wood','white','gold','oval'];
+  const look=(a,i)=>{const h=HASH(a.id);let fr=FR[h%FR.length];if(fr==='oval'&&(a.ar_>1.3||a.ar_<.6))fr='gold';
+    const sz=i===0?'l':['m','s','m','l','s','m'][(h>>3)%6];return {fr,sz,rot:(((h>>6)%7)-3)*.35,dy:(((h>>9)%5)-2)*10}};
+  // 篩選
+  const F={k:'',ar:'',who:''};
+  const ARS=[...new Map(ALL.map(a=>[a.ar,0])).keys()].map(n=>[n,ALL.filter(a=>a.ar===n).length]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  const WHOS=['l','n','b'].filter(w=>ALL.some(a=>a.who===w));
+  const cnt=k=>ALL.filter(a=>!k||a.k===k).length;
+  box.innerHTML=`<div class="fa-lobby"><div class="fa-plaque"><small>FIFTH WHEEL MUSEUM</small><b>異想創意館</b><span>本館收藏 ${ALL.length} 件・${ARS.length} 位創作者</span></div>
+      <div class="fa-ctl"><div class="fa-tabs" role="tablist" aria-label="展區"><button type="button" role="tab" data-ak="" aria-selected="true">🖼 全部展品 <small>${cnt('')}</small></button>${Object.keys(K).filter(cnt).map(k=>`<button type="button" role="tab" data-ak="${k}" aria-selected="false">${K[k][0]} ${K[k][1]} <small>${cnt(k)}</small></button>`).join('')}</div>
+      <div class="fa-bar">${ARS.length>1?`<label class="fa-sel"><span>創作者</span><select data-as="ar"><option value="">全部</option>${ARS.map(([n,c])=>`<option value="${E(n)}">${E(n)}（${c}）</option>`).join('')}</select></label>`:''}
+      ${WHOS.length>1?`<div class="cdchips" role="group" aria-label="畫的是誰"><button type="button" class="chip" data-aw="" aria-pressed="true">全部</button>${WHOS.map(w=>`<button type="button" class="chip" data-aw="${w}" aria-pressed="false">${E(w==='b'?'兩個人':WN[w])}</button>`).join('')}</div>`:''}</div></div></div>
+    <div class="fa-wall" id="fawall" aria-live="polite"></div>
+    <p class="small fa-legal">🎨 每件作品的著作權都屬於原作者，經作者同意後展出。圖片有浮水印，僅供欣賞，請勿下載、轉載或商業使用。</p>
+    <dialog class="fa-dlg" id="fadlg" aria-label="展品說明"><div id="faview"></div></dialog>`;
+  const wall=box.querySelector('#fawall'),dlg=box.querySelector('#fadlg'),view=box.querySelector('#faview');
+  const list=()=>ALL.filter(a=>(!F.k||a.k===F.k)&&(!F.ar||a.ar===F.ar)&&(!F.who||a.who===F.who||a.who==='b'));
+  let cur=[];
+  const piece=(a,i)=>{const L=look(a,i);
+    return `<figure class="fa-pc fa-${L.sz}" style="--rot:${L.rot}deg;--dy:${L.dy}px;--ar:${a.ar_}"><span class="fa-lamp" aria-hidden="true"></span>
+      <button type="button" class="fa-frame fa-f-${L.fr}" data-a="${E(a.id)}" aria-label="${E(a.n+'，作者 '+a.ar+'，'+K[a.k][1])}"><span class="fa-mat"><span class="fa-art">
+      <img ${IMGA(E(a.img),'(max-width:760px) 45vw, 360px')} alt="" loading="lazy" decoding="async" draggable="false"></span></span></button>
+      <figcaption class="fa-plate"><b>${E(a.n)}</b><span>© ${E(a.ar)}</span></figcaption></figure>`};
+  const render=()=>{cur=list();
+    wall.innerHTML=cur.length?cur.map(piece).join(''):'<p class="small fa-none">這個展區還沒有作品，換個篩選看看。</p>';
+    box.querySelectorAll('[data-ak]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ak===F.k))};
+  render();
+
+  // 聚光燈跟著滑鼠走（只在有滑鼠的裝置；觸控裝置整面牆都亮）
+  const fine=matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(fine){wall.classList.add('fa-spot');let raf=0;
+    wall.addEventListener('pointermove',e=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const r=wall.getBoundingClientRect();wall.style.setProperty('--mx',(e.clientX-r.left)+'px');wall.style.setProperty('--my',(e.clientY-r.top)+'px')})});
+    wall.addEventListener('pointerleave',()=>{wall.style.setProperty('--mx','50%');wall.style.setProperty('--my','-400px')})}
+
+  box.addEventListener('click',e=>{const t=e.target.closest('[data-ak]');if(t){F.k=t.dataset.ak;render();return}
+    const w=e.target.closest('[data-aw]');if(w){F.who=w.dataset.aw;box.querySelectorAll('[data-aw]').forEach(x=>x.setAttribute('aria-pressed',x===w));render();return}
+    const a=e.target.closest('[data-a]');if(a&&!dlg.contains(a))open(a.dataset.a)});
+  box.addEventListener('input',e=>{const s=e.target.closest('[data-as]');if(!s)return;F[s.dataset.as]=s.value;render()});
+
+  // ---------- 防下載（嚇阻用）：右鍵、拖曳、長按都擋掉，並提醒一下 ----------
+  let tip=null;const warn=(x,y)=>{tip?.remove();tip=document.createElement('div');tip.className='fa-tip';tip.setAttribute('role','status');
+    tip.textContent='🎨 作品版權屬於作者，請勿下載或轉載';tip.style.left=Math.min(x,innerWidth-260)+'px';tip.style.top=(y+12)+'px';document.body.append(tip);
+    const t=tip;setTimeout(()=>t.remove(),1800)};
+  const art=e=>e.target.closest&&e.target.closest('.fa-art,.fa-big');
+  box.addEventListener('contextmenu',e=>{if(art(e)){e.preventDefault();warn(e.clientX,e.clientY)}});
+  box.addEventListener('dragstart',e=>{if(art(e))e.preventDefault()});
+  box.addEventListener('selectstart',e=>{if(art(e))e.preventDefault()});
+
+  // ---------- 展品說明牌（檢視窗） ----------
+  let at=-1;
+  const open=id=>{let i=cur.findIndex(x=>x.id===id),L=cur;if(i<0){L=ALL;i=ALL.findIndex(x=>x.id===id)}if(i<0)return;cur=L;at=i;const a=L[i];
+    const dl=[['類型',K[a.k][0]+' '+K[a.k][1]],['主角',WN[a.who]],['日期',dTxt(a.dt)]].filter(x=>x[1]);
+    view.innerHTML=`<div class="fa-v"><div class="fa-stage"><div class="fa-big" style="--ar:${a.ar_}"><img src="${E(IMG(a.img,'f'))}" alt="${E(a.n+'，作者 '+a.ar)}" decoding="async" draggable="false"></div>
+      ${L.length>1?`<button type="button" class="fa-nv fa-prev" data-an="-1" aria-label="上一件">‹</button><button type="button" class="fa-nv fa-next" data-an="1" aria-label="下一件">›</button>`:''}</div>
+      <div class="fa-label"><p class="fa-no">No. ${String(i+1).padStart(3,'0')} / ${String(L.length).padStart(3,'0')}</p><h3>${E(a.n)}</h3>
+        <p class="fa-by">© ${E(a.ar)}${a.al&&/^https:\/\//.test(a.al)?` <a href="${E(a.al)}" target="_blank" rel="noopener">前往作者頁面 ↗</a>`:''}</p>
+        <dl>${dl.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>
+        ${a.one?`<blockquote class="fa-one"><small>作者的話</small>${E(a.one)}</blockquote>`:''}
+        ${a.note?`<p class="fa-note"><small>伍輪的感想</small>${E(a.note)}</p>`:''}
+        ${a.tags.length?`<p class="fa-tg">${a.tags.map(t=>`<span>#${E(t)}</span>`).join('')}</p>`:''}
+        <p class="fa-cr">本作品著作權屬於 ${E(a.ar)}，經作者同意展出。僅供欣賞，請勿下載、轉載或商業使用。</p>
+        <div class="fa-x"><button class="btn" type="button" data-ax>關閉</button></div></div></div>`;
+    if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}window.FW?.sfx?.('slide')}};
+  const step=d=>{if(cur.length<2)return;open(cur[(at+d+cur.length)%cur.length].id)};
+  view.addEventListener('click',e=>{if(e.target.closest('[data-ax]')){dlg.close();return}const n=e.target.closest('[data-an]');if(n)step(+n.dataset.an)});
+  dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1)});
+  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+  dlg.addEventListener('close',()=>{view.innerHTML=''});
+  // ?art=<id>#fanart 可以直接打開某一件
+  let did=false;const deep=()=>{if(did||location.hash!=='#fanart')return;const id=new URLSearchParams(location.search).get('art');if(id){did=true;setTimeout(()=>open(id),80)}};
+  addEventListener('hashchange',deep);deep();
+  window.FWart={list:()=>ALL.slice(),open};
 })();
 </script>
 </body>
