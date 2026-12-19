@@ -1,4 +1,4 @@
-/* fw-films：博物館「🎬 時光映畫館」（#films，2026-12-19）
+/* fw-films：博物館「🎬 光影放映室」（#films，2026-12-19）
    - 資料：資料 repo 的 films 集合 → 匯出成 const FM=[...]（海報在網站 films/<id>.jpg，2:3，旁邊有 _thumb_400w／_full_1200w.webp）
      id n(片名) on(原文名) k(anime 動畫／movie 電影／drama 影集／variety 綜藝) yr(上映年) sea(季數／集數，例如 第二季)
      st(done 看完／watching 追劇中) ed(看完日期 YYYY、YYYY-MM 或 YYYY-MM-DD) who(l/n/b) rate(0.5～5) plat(在哪看)
@@ -29,7 +29,7 @@
   const SRC=(typeof FM!=='undefined'&&Array.isArray(FM))?FM:[];
   const ALL=(SRC.length?SRC:(/[?&](mock=true|fdemo=1)\b/.test(location.search)?demo():[])).filter(f=>f&&f.n)
     .map(f=>({...f,k:K[f.k]?f.k:'movie',st:f.st==='watching'?'watching':'done',tags:Array.isArray(f.tags)?f.tags.filter(Boolean):[],img:fx(f.img)}));
-  if(!ALL.length){box.innerHTML='<p class="small">映畫館的片單整理中，很快就開演！</p>';return}
+  if(!ALL.length){box.innerHTML='<p class="small">放映室的片單整理中，很快就開演！</p>';return}
 
   // 沒有海報時用片名畫一張色塊海報（同一部片顏色固定）
   const HUE=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
@@ -56,7 +56,7 @@
   const WHOS=[...new Set(ALL.map(f=>f.who).filter(w=>WN[w]))];
   const YRS=[...new Set(done.map(f=>String(f.ed||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort().reverse();
   const cnt=k=>ALL.filter(f=>!k||f.k===k).length;
-  box.innerHTML=board()+`<div class="fm-tabs" role="tablist" aria-label="映畫館分類"><button type="button" role="tab" data-ft="" aria-selected="true">🎞 全部 <small>${cnt('')}</small></button>${KO.filter(k=>cnt(k)).map(k=>`<button type="button" role="tab" data-ft="${k}" aria-selected="false">${K[k][0]} ${K[k][1]} <small>${cnt(k)}</small></button>`).join('')}</div>
+  box.innerHTML=board()+`<div class="fm-tabs" role="tablist" aria-label="放映室分類"><button type="button" role="tab" data-ft="" aria-selected="true">🎞 全部 <small>${cnt('')}</small></button>${KO.filter(k=>cnt(k)).map(k=>`<button type="button" role="tab" data-ft="${k}" aria-selected="false">${K[k][0]} ${K[k][1]} <small>${cnt(k)}</small></button>`).join('')}</div>
     <div class="fm-bar">${WHOS.length>1?`<div class="cdchips" role="group" aria-label="誰看的"><button type="button" class="chip" data-fc="who" data-v="" aria-pressed="true">全部</button>${WHOS.map(w=>`<button type="button" class="chip" data-fc="who" data-v="${w}" aria-pressed="false">${WN[w]}</button>`).join('')}</div>`:''}
       ${YRS.length>1?`<label class="fm-sel"><span>看完年份</span><select data-fs="yr"><option value="">全部</option>${YRS.map(y=>`<option value="${y}">${y}</option>`).join('')}</select></label>`:''}
       <label class="fm-sel"><span>評分</span><select data-fs="rate"><option value="0">全部</option><option value="5">★5 神作</option><option value="4">★4 以上</option><option value="3">★3 以上</option></select></label>
