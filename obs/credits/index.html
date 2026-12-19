@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>伍輪 OBS：片尾名單</title>
+<!-- OBS 瀏覽器來源用（透明背景）：下播前掛上去，特別感謝＋Twitch 訂閱者名單像電影片尾一樣往上捲。建議尺寸 1920×1080。
+     參數：?who=l（只放珞珞頻道）或 ?who=n（只放諾琳頻道），預設兩個都放
+           ?speed=60（每秒捲幾像素，預設 60）、?once=1（捲完一次就停在最後，預設會重播）
+           ?manual=0（不放手動感謝名單）、?bg=1（黑色底，不透明）、?scale=1.2、?mock=true（範例內容）
+     名單每 5 分鐘更新一次（換下一輪捲動時才換上新名單）。後台「💝 特別感謝」的不公開名單在這裡也不會出現。 -->
+<style>
+html,body{background:transparent;margin:0;height:100vh;overflow:hidden;font-family:"Noto Serif TC","Songti TC",Georgia,serif;color:#fff}
+body.bg{background:#0b0a09}
+.roll{position:absolute;left:0;right:0;top:0;text-align:center;will-change:transform;transform-origin:top center}
+.roll *{text-shadow:0 2px 6px #000,0 0 2px #000}
+.open{padding:0 0 22vh}
+.open small{display:block;letter-spacing:.4em;font:700 22px "Noto Sans TC",sans-serif;opacity:.85}
+.open h1{margin:16px 0 6px;font-size:110px;font-weight:900;letter-spacing:.14em}
+.open p{margin:0;font:italic 700 34px Georgia,serif;color:#ffd97a;letter-spacing:.2em}
+.blk{padding:0 0 18vh}
+h2{margin:0 0 28px;font:900 26px "Noto Sans TC",sans-serif;letter-spacing:.42em;color:#ffd97a}
+h2 em{display:block;margin-top:8px;font:italic 600 22px Georgia,serif;letter-spacing:.12em;color:#f0e6d2}
+h3{margin:40px 0 16px;font:800 22px "Noto Sans TC",sans-serif;letter-spacing:.3em;color:#f0e6d2}
+h3 i{font-style:normal;color:#ffd97a}
+.pairs{list-style:none;margin:0 auto;padding:0;display:grid;gap:18px;max-width:1200px}
+.pairs li{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:baseline}
+.pairs li span{text-align:right;font-size:28px;color:#f0e6d2}
+.pairs li b{text-align:left;font-size:38px}
+.pairs li.solo{grid-template-columns:1fr}.pairs li.solo b{text-align:center}
+.names{list-style:none;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 54px;max-width:1500px}
+.names li{font-size:34px;line-height:1.45}
+.names.t3 li{font-size:46px;font-weight:900;color:#fff3cf}
+.names.t2 li{font-size:40px;font-weight:700}
+.names small{font:800 24px "Noto Sans TC",sans-serif;color:#ffd97a;margin-left:6px}
+.note{margin:16px 0 0;font-size:26px;color:#f0e6d2}
+.end p{margin:0 0 14px;font-size:40px}
+.end .big{font-size:64px;font-weight:900;margin:34px 0}
+.end .see{margin-top:16vh;font:italic 700 36px Georgia,serif;color:#ffd97a;letter-spacing:.25em}
+</style></head><body>
+<div class="roll" id="r"></div>
+<script>
+(()=>{
+  const W='https://fw-live.cheryl-hsieh-1030.workers.dev';const q=new URLSearchParams(location.search);
+  const MOCK=q.get('mock')==='true',ONCE=q.get('once')==='1',MAN=q.get('manual')!=='0';
+  const who=['l','n'].includes(q.get('who'))?[q.get('who')]:['l','n'];
+  const spd=Math.min(400,Math.max(10,parseFloat(q.get('speed'))||60));
+  const sc=parseFloat(q.get('scale'));const S=sc>0.3&&sc<3?sc:1;
+  if(q.get('bg')==='1')document.body.classList.add('bg');
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const WN={l:'珞珞',n:'諾琳',b:'珞珞＆諾琳'};
+  const r=document.getElementById('r');r.style.transform='scale('+S+')';
+  let subs=null,ty=[],off=0,last=0,next=null;
+  const demo=()=>({ch:{l:{ok:true,n:6,t:{3:['阿土伯'],2:['NightOwl'],1:['Alice','小籠包','momo_tw','Zed']},g:[{n:'阿土伯',c:3}],anon:1},n:{ok:true,n:3,t:{3:[],2:['花椰菜'],1:['Bob','蘑菇']},g:[],anon:0}}});
+  // 手動感謝名單：從網站首頁讀 const TY=[...] 那一行
+  async function loadTY(){if(!MAN)return[];if(MOCK)return[{n:'小明',r:'Mod',x:'每天幫忙顧聊天室'},{n:'阿繪',r:'繪師',x:'伍輪的頭像與表符'}];
+    try{const h=await (await fetch('../../index.html',{cache:'no-store'})).text();const m=h.match(/^const TY=(.*);$/m);return m?JSON.parse(m[1]):[]}catch(e){return ty}}
+  async function loadSubs(){if(MOCK)return demo();try{const x=await fetch(W+'/api/subs',{cache:'no-store'});return x.ok?await x.json():subs}catch(e){return subs}}
+  const names=(l,c)=>l&&l.length?`<ul class="names ${c}">${l.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'';
+  function html(){const G=new Map();ty.forEach(x=>{const k=x.r||'特別感謝';if(!G.has(k))G.set(k,[]);G.get(k).push(x)});
+    const man=[...G].map(([k,l])=>`<div class="blk"><h2>${esc(k)}</h2><ul class="pairs">${l.map(x=>`<li class="${x.x?'':'solo'}">${x.x?`<span>${esc(x.x)}</span>`:''}<b>${esc(x.n)}</b></li>`).join('')}</ul></div>`).join('');
+    const ch=who.map(w=>{const c=subs?.ch?.[w];if(!c||!c.n)return'';const T=c.t||{};
+      const tier=(k,st,lb)=>(T[k]||[]).length?`<h3><i>${st}</i>　${lb}</h3>${names(T[k],'t'+k)}`:'';
+      const g=(c.g||[]).length?`<h3>🎁 贈訂天使</h3><ul class="names">${c.g.map(x=>`<li>${esc(x.n)}${x.c>1?`<small>× ${x.c}</small>`:''}</li>`).join('')}</ul>`:'';
+      return `<div class="blk"><h2>${WN[w]}頻道・訂閱者<em>${c.n} 位 Twitch 訂閱者</em></h2>${tier(3,'★★★','Tier 3')}${tier(2,'★★','Tier 2')}${tier(1,'★','Tier 1')}${g}${c.anon?`<p class="note">還有 ${c.anon} 份匿名贈訂</p>`:''}</div>`}).join('');
+    return `<div class="open"><small>伍輪 FIFTH WHEEL presents</small><h1>特別感謝</h1><p>Special Thanks</p></div>${man}${ch}
+      <div class="end"><p>以及每一位來看台、聊天、剪精華、</p><p>默默開著台陪我們的你</p><p class="big">謝謝你們讓伍輪一直轉下去</p><p class="see">— 下次開台見 —</p></div>`}
+  async function fetchAll(){const [a,b]=await Promise.all([loadSubs(),loadTY()]);next={subs:a,ty:b}}
+  function swap(){if(next){subs=next.subs;ty=next.ty;next=null}r.innerHTML=html();off=0}
+  const H=()=>innerHeight;
+  function tick(t){const rh=r.scrollHeight*S,h=H();
+    if(last)off+=Math.min(t-last,100)/1000*spd;last=t;
+    if(ONCE)off=Math.min(off,rh+h*0.25);  // 只捲一次：最後一段停在畫面下方
+    else if(off>rh+h)swap();  // 一輪捲完：換上最新名單再從頭
+    r.style.transform=`translateY(${(h-off).toFixed(1)}px) scale(${S})`;requestAnimationFrame(tick)}
+  fetchAll().then(()=>{swap();requestAnimationFrame(tick)});
+  setInterval(fetchAll,300e3);
+})();
+</script></body></html>

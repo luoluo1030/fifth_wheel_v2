@@ -31,6 +31,8 @@ jobs:
     env:
       CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      TW_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+      TW_SEC: ${{ secrets.TWITCH_CLIENT_SECRET }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,6 +70,15 @@ jobs:
               -F "worker.js=@$F;filename=worker.js;type=application/javascript+module")
             echo "$R" | python3 -c "import json,sys;d=json.load(sys.stdin);print('✅' if d.get('success') else '❌', '$W', '' if d.get('success') else d.get('errors'));sys.exit(0 if d.get('success') else 1)"
             if [ -n "$U" ]; then sleep 5; curl -fsS "$U" -o /dev/null && echo "✅ $U 正常" || { echo "❌ $U 打不開"; exit 1; }; fi
+          done
+      - name: 同步 Twitch 金鑰到 fw-live（特別感謝的訂閱者名單用）
+        if: contains(steps.pick.outputs.list, 'fw-live') && env.TW_ID != '' && env.TW_SEC != ''
+        run: |
+          for K in TWITCH_CLIENT_ID TWITCH_CLIENT_SECRET; do
+            B=$(K=$K python3 -c "import json,os;k=os.environ['K'];print(json.dumps({'name':k,'text':os.environ['TW_ID' if k=='TWITCH_CLIENT_ID' else 'TW_SEC'],'type':'secret_text'}))")
+            R=$(curl -sS -X PUT "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/workers/scripts/fw-live/secrets" \
+              -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" --data "$B")
+            echo "$R" | python3 -c "import json,sys;d=json.load(sys.stdin);print('✅' if d.get('success') else '⚠️', '$K', '' if d.get('success') else d.get('errors'))"
           done
       - name: Cloudflare token 剩幾天
         if: steps.cfg.outputs.ok == 'true'

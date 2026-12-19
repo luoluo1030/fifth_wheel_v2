@@ -271,6 +271,19 @@ rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="pan
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-timeline-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startFanart();', 'startFanart();startTimeline();')
+# 28. 💝 特別感謝（2026-12-19，fw-thanks-admin.js；thanks 集合 → 網站 #thanks 片尾名單；Twitch 訂閱者狀態與不公開名單在 fw-live Worker）
+TLBTN = '<button role="tab" aria-selected="false" data-p="tl">⏳ 時光標本室<small>網站與頻道年表</small></button>'
+rep(TLBTN, TLBTN + '<button role="tab" aria-selected="false" data-p="ty">💝 特別感謝<small>片尾名單與訂閱者</small></button>')
+rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-ty" role="tabpanel">
+    <div class="bar"><h2>💝 特別感謝</h2><span class="note" style="margin:0">網站「粉絲互動 → 特別感謝」的片尾名單：上面是 Twitch 訂閱者（自動更新），下面是手動新增的感謝名單。</span></div>
+    <h3 style="margin:6px 0 8px">📺 Twitch 訂閱者</h3><div id="tySub" style="margin-bottom:18px"><p class="note">讀取中…</p></div>
+    <h3 style="margin:6px 0 8px">✍️ 手動感謝名單</h3>
+    <div style="margin-bottom:12px"><button class="btn p" type="button" id="tyNew">＋ 新增感謝</button></div>
+    <div id="tyEdit"></div><div id="tyList"></div>
+  </section>
+  <section class="panel" id="p-pet" role="tabpanel">''')
+rep('function startPets(){', open(os.path.join(here, 'fw-thanks-admin.js'), encoding='utf-8').read() + 'function startPets(){')
+rep('startTimeline();', 'startTimeline();startThanks();')
 os.makedirs(out, exist_ok=True)
 # 前台連結、預覽與分享圖上的網址都指向新網站（舊的 /fifth_wheel/ 已不再更新）
 s, k = re.subn(r'github\.io/fifth_wheel(?![\w])', 'github.io/fifth_wheel_v2', s)
