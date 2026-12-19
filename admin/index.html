@@ -324,7 +324,7 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
     </div></div>
     <div class="grp" data-g="life"><button type="button" class="gt" aria-expanded="false" aria-haspopup="true">🎵 生活與收藏 <i>▾</i></button><div class="menu" role="group" aria-label="🎵 生活與收藏">
       <button role="tab" aria-selected="false" data-p="song">歌回圖鑑<small>唱過的歌與演唱紀錄</small></button>
-      <button role="tab" aria-selected="false" data-p="vin">黑膠收藏<small>博物館的黑膠收藏室</small></button><button role="tab" aria-selected="false" data-p="card">🃏 卡牌收藏<small>博物館的卡牌收藏櫃</small></button><button role="tab" aria-selected="false" data-p="outfit">👗 穿搭大衣櫃<small>ChatGPT 每日穿搭</small></button><button role="tab" aria-selected="false" data-p="gear">🎙 實況裝備<small>器材與電腦配備</small></button><button role="tab" aria-selected="false" data-p="film">🎬 光影放映室<small>動畫、電影、影集、綜藝</small></button><button role="tab" aria-selected="false" data-p="book">📚 藏書閣<small>近期閱讀的書</small></button>
+      <button role="tab" aria-selected="false" data-p="vin">黑膠收藏<small>博物館的黑膠收藏室</small></button><button role="tab" aria-selected="false" data-p="card">🃏 卡牌收藏<small>博物館的卡牌收藏櫃</small></button><button role="tab" aria-selected="false" data-p="outfit">👗 穿搭大衣櫃<small>ChatGPT 每日穿搭</small></button><button role="tab" aria-selected="false" data-p="gear">🎙 實況裝備<small>器材與電腦配備</small></button><button role="tab" aria-selected="false" data-p="film">🎬 光影放映室<small>動畫、電影、影集、綜藝</small></button><button role="tab" aria-selected="false" data-p="book">📚 藏書閣<small>近期閱讀的書</small></button><button role="tab" aria-selected="false" data-p="art">🎨 創意館<small>觀眾二創與委託</small></button>
       <button role="tab" aria-selected="false" data-p="pet">動物夥伴<small>圖鑑、相片牆、日記</small></button>
     </div></div>
     <div class="grp" data-g="crm"><button type="button" class="gt" aria-expanded="false" aria-haspopup="true">🤝 粉絲與商務 <i>▾</i></button><div class="menu" role="group" aria-label="🤝 粉絲與商務">
@@ -546,6 +546,11 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
     <div class="bar"><h2>🎬 光影放映室</h2><span class="note" style="margin:0">網站「博物館 → 光影放映室」，博物館遊戲 1F 影音館的電視也會播最近看的片。存檔後約 1～2 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="fmNew">＋ 新增影片</button></div>
     <div id="fmEdit"></div><div id="fmList"></div>
+  </section>
+  <section class="panel" id="p-art" role="tabpanel">
+    <div class="bar"><h2>🎨 異想創意館</h2><span class="note" style="margin:0">網站「博物館 → 異想創意館」。上傳時圖會縮小並燒進淺浮水印；要勾「已取得作者同意展出」才會上網站。存檔後約 1～2 分鐘自動更新；🔒 私人筆記不會上網站。</span></div>
+    <div style="margin-bottom:12px"><button class="btn p" type="button" id="faNew">＋ 新增作品</button></div>
+    <div id="faEdit"></div><div id="faList"></div>
   </section>
   <section class="panel" id="p-pet" role="tabpanel">
     <div class="bar"><h2>動物夥伴</h2><span class="note" style="margin:0">網站「博物館 → 動物夥伴圖鑑」。先建立夥伴資料，再上傳照片、寫日記；照片在相片牆按「設為封面」「設為滑過照片」。照片會自動縮小再上傳。</span></div>
@@ -2218,7 +2223,7 @@ function startAll(){
   db.collection('sched').onSnapshot(s=>{SCH={};s.docs.forEach(d=>SCH[d.id]=d.data());FW.schw?.overlay(SCH);renderSch();queueAct()},err);
   db.collection('progress').onSnapshot(s=>{GPS={};s.docs.forEach(d=>GPS[d.id]=d.data());renderGp();queueAct()},err);
   db.doc('cfg/wish').onSnapshot(s=>{WCFG=s.exists?{...s.data()}:{};if(!$('wishCfg').contains(document.activeElement))renderWishCfg()},err);
-  startPets();startVinyl();startCards();startOutfits();startGear();startFilms();startBooks();
+  startPets();startVinyl();startCards();startOutfits();startGear();startFilms();startBooks();startFanart();
   ['hl','ann','cases','wish','req'].forEach(c=>db.collection(c).onSnapshot(s=>{DATA[c]={};s.docs.forEach(d=>DATA[c][d.id]=d.data());renderList(c);queueAct()},err));
   if(ADMIN){document.querySelectorAll('nav [data-adm]').forEach(b=>b.hidden=false);
     ['keys','deals'].forEach(c=>db.collection(c).onSnapshot(s=>{DATA[c]={};s.docs.forEach(d=>DATA[c][d.id]=d.data());renderList(c)},e=>console.warn(e)));
@@ -3085,6 +3090,97 @@ function startFilms(){if(!$('fmList'))return;db.collection('films').onSnapshot(s
     if(d.link&&!/^https:\/\//.test(d.link)){$('fmMsg').textContent='預告片連結請用 https:// 開頭';return}
     if(d.spo&&!d.note)d.spo=false;
     if(await save(db.doc('films/'+d.id),d,'影片已存檔，約 1～2 分鐘後會更新到網站'))$('fmEdit').innerHTML=''})}
+/* 🎨 異想創意館（2026-12-19）：資料在 fanart 集合，網站「博物館 → 異想創意館」（#fanart）
+   build_admin_gh.py 把這段放進後台主程式（跟卡牌同一層），所以可以直接用 db、save、getAssets、blob、bg、esc、toast、twoStep、newId、err。
+   k：fan 觀眾二創／com 委託作品。ar 作者署名、al 作者連結（不能叫 by，by 是後台編輯者）。
+   上傳時在瀏覽器裡把圖縮到長邊 1200px，並把淺浮水印「© 作者・FIFTH WHEEL 伍輪」燒進圖裡，只上傳這張；原圖不會離開這台電腦。
+   ok＝已取得作者同意展出，沒勾的不會上網站。priv 私人筆記（委託金額、聯絡方式）只留在後台，資料匯出不會放到網站。 */
+let FANART={};
+const FAK=[['fan','💌 觀眾二創'],['com','🖌 委託作品']];
+const FAKN=Object.fromEntries(FAK);
+const FAF=[{k:'n',label:'作品名稱（選填，沒填顯示「無題」）',max:80,ph:'例如：雪夜裡的伍輪'},
+  {k:'ar',label:'作者署名（必填，會燒進浮水印）',max:60,ph:'例如：繪師小明'},
+  {k:'al',label:'作者連結（https 開頭，選填）',max:300,ph:'例如作者的 X、IG 或作品集網址'},
+  {k:'k',label:'類型',list:FAK},{k:'who',label:'畫的是誰',list:[['','不填'],['l','珞珞'],['n','諾琳'],['b','兩個人']]},
+  {k:'dt',label:'收到／完成日期',type:'date'},
+  {k:'tags',label:'標籤（用「、」或空格隔開）',max:120,ph:'例如：生日、Q版、聖誕'},
+  {k:'one',label:'作者的話（說明牌上會顯示）',type:'textarea',full:1,max:300,ph:'作者想說的話，或這張圖的故事'},
+  {k:'note',label:'伍輪的感想（選填）',type:'textarea',full:1,max:1500,ph:'收到時的心情…'},
+  {k:'priv',label:'🔒 私人筆記（委託金額、聯絡方式；不會上網站）',type:'textarea',full:1,max:2000},
+  {k:'order',label:'排序（數字小的在前，0 就照日期）',type:'number'},
+  {k:'ok',label:'✅ 已取得作者同意展出（沒勾不會上網站）',type:'check',def:false},
+  {k:'pub',label:'公開到網站',type:'check'}];
+const faSort=(a,b)=>(+a.order||0)-(+b.order||0)||String(b.dt||'').localeCompare(String(a.dt||''))||String(a.id).localeCompare(String(b.id));
+/* 浮水印：pos=tile 斜向平鋪／br 右下角／c 置中；a=透明度 0.05～0.35 */
+function faMark(ctx,W,H,text,a,pos){const fs=Math.max(14,Math.round(Math.min(W,H)*(pos==='tile'?.032:.04)));
+  ctx.save();ctx.font=`700 ${fs}px system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif`;ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=Math.max(2,fs/7);
+  const put=(x,y,al)=>{ctx.textAlign=al||'center';ctx.strokeStyle=`rgba(0,0,0,${a*.55})`;ctx.strokeText(text,x,y);ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fillText(text,x,y)};
+  if(pos==='tile'){const tw=ctx.measureText(text).width,gx=tw+fs*3,gy=fs*5.5,D=Math.hypot(W,H);ctx.translate(W/2,H/2);ctx.rotate(-Math.PI/7);
+    for(let y=-D/2,r=0;y<D/2;y+=gy,r++)for(let x=-D/2-(r%2?gx/2:0);x<D/2;x+=gx)put(x,y)}
+  else if(pos==='c')put(W/2,H/2);
+  else put(W-fs*.8,H-fs*1.2,'right');
+  ctx.restore()}
+/* 選好圖後開預覽窗：調浮水印透明度和位置，按「套用並上傳」才把縮好、燒好浮水印的 jpg 交出去 */
+function faStamp(file,ar){return new Promise(async(res,rej)=>{let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){rej(new Error('讀不到這張圖'));return}
+  const r=Math.min(1,1200/Math.max(bmp.width,bmp.height)),W=Math.round(bmp.width*r),H=Math.round(bmp.height*r);
+  const P=JSON.parse(localStorage.getItem('fw-fa-wm')||'{}');let a=+P.a||.14,pos=['tile','br','c'].includes(P.pos)?P.pos:'tile';
+  const text=`© ${ar}・FIFTH WHEEL 伍輪`;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');
+  const draw=()=>{ctx.drawImage(bmp,0,0,W,H);faMark(ctx,W,H,text,a,pos)};
+  const d=document.createElement('dialog');d.className='card';d.style.cssText='max-width:min(760px,96vw);width:100%;padding:16px;border:2px solid var(--line);border-radius:14px';
+  d.innerHTML=`<h3 style="margin:0 0 8px">🎨 浮水印預覽</h3><p class="note" style="margin:0 0 10px">會縮到長邊 ${Math.max(W,H)}px，浮水印直接燒進圖裡；網站上只有這張，原圖不會上傳。</p>
+    <div style="max-height:56vh;overflow:auto;text-align:center;background:var(--bg);border-radius:10px"></div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:12px 0">
+      <label style="display:flex;gap:6px;align-items:center">位置<select data-wp><option value="tile">斜向平鋪（最難去掉）</option><option value="br">右下角</option><option value="c">正中間</option></select></label>
+      <label style="display:flex;gap:6px;align-items:center;flex:1 1 220px">深淺<input type="range" min="5" max="35" step="1" data-wa style="flex:1"><output></output></label></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" value="0">取消</button><button class="btn p" type="button" value="1">套用並上傳</button></div>`;
+  d.querySelector('div').append(c);c.style.cssText='max-width:100%;height:auto;display:block;margin:auto';
+  const sel=d.querySelector('[data-wp]'),rg=d.querySelector('[data-wa]'),out=d.querySelector('output');
+  sel.value=pos;rg.value=Math.round(a*100);out.textContent=rg.value+'%';
+  sel.onchange=()=>{pos=sel.value;draw()};rg.oninput=()=>{a=rg.value/100;out.textContent=rg.value+'%';draw()};
+  const end=v=>{d.close();d.remove();if(!v){const e=new Error('已取消');e.fwCancel=true;rej(e);return}
+    localStorage.setItem('fw-fa-wm',JSON.stringify({a,pos}));c.toBlob(b=>b?res({blob:b,w:W,h:H}):rej(new Error('圖片轉檔失敗')),'image/jpeg',.9)};
+  d.querySelector('[value="0"]').onclick=()=>end(false);d.querySelector('[value="1"]').onclick=()=>end(true);
+  d.addEventListener('cancel',e=>{e.preventDefault();end(false)});
+  document.body.append(d);d.showModal();draw()})}
+function renderFanart(){const A=Object.values(FANART).sort(faSort);
+  const tile=f=>`<button class="card petc" type="button" data-fa="${esc(f.id)}"><div class="ph" ${bg(f.img)} style="aspect-ratio:${f.w&&f.h?f.w+'/'+f.h:'4/5'};background-size:contain">${f.img?'':'🎨'}</div><b>${esc(f.n||'無題')}</b><span>${esc([f.ar&&'© '+f.ar,(FAKN[f.k]||'').replace(/^\S+ /,''),f.dt||''].filter(Boolean).join('・'))}${f.ok!==true?'・⚠️ 未勾作者同意':''}${f.pub===false?'・不公開':''}</span></button>`;
+  $('faList').innerHTML=FAK.map(([k,n])=>{const L=A.filter(f=>(f.k==='com'?'com':'fan')===k);return `<h3 style="margin:16px 0 8px">${n} <small class="note">${L.length} 件</small></h3><div class="pphg">${L.map(tile).join('')||'<p class="note">還沒有作品，按「＋ 新增作品」開始。</p>'}</div>`}).join('')}
+function fanartForm(f){f=f||{id:'',pub:true,k:'fan',ok:false};
+  const fld=x=>{let val=f[x.k]??'';if(x.k==='tags'&&Array.isArray(val))val=val.join('、');const lab=`<span>${esc(x.label)}</span>`;
+    if(x.type==='check'){const on=x.def===false?val===true:val!==false;return `<label class="ck"><input type="checkbox" name="${x.k}"${on?' checked':''}> ${esc(x.label)}</label>`}
+    if(x.type==='textarea')return `<label class="full">${lab}<textarea name="${x.k}" maxlength="${x.max}"${x.ph?` placeholder="${esc(x.ph)}"`:''}>${esc(val)}</textarea></label>`;
+    if(x.list)return `<label>${lab}<select name="${x.k}">${x.list.map(([k,n])=>`<option value="${k}"${String(val)===k?' selected':''}>${n}</option>`).join('')}</select></label>`;
+    return `<label${x.full?' class="full"':''}>${lab}<input name="${x.k}" type="${x.type||'text'}"${x.max?` maxlength="${x.max}"`:''}${x.ph?` placeholder="${esc(x.ph)}"`:''} value="${esc(val)}"></label>`};
+  $('faEdit').innerHTML=`<form class="card" id="faF" data-id="${esc(f.id)}" style="margin-bottom:14px"><h3 style="margin:0 0 10px">${f.id?'編輯':'新增'}作品</h3>
+    <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px"><label class="pthumb" style="display:grid;gap:6px;cursor:pointer;width:160px"><div class="ph" ${bg(f.img)} style="aspect-ratio:${f.w&&f.h?f.w+'/'+f.h:'4/5'};max-height:220px;border:2px solid var(--line);border-radius:8px;background:var(--bg) center/contain no-repeat;display:grid;place-items:center">${f.img?'':'🎨'}</div><span class="note" style="margin:0">作品圖（會燒進浮水印）</span><input type="file" accept="image/*" data-faimg hidden></label>
+    <input type="hidden" name="img" value="${esc(f.img||'')}"><input type="hidden" name="w" value="${esc(f.w||'')}"><input type="hidden" name="h" value="${esc(f.h||'')}">
+    <p class="note" style="margin:0;flex:1;min-width:200px">先填「作者署名」再選圖：浮水印會寫「© 作者・FIFTH WHEEL 伍輪」。換了作者名字要重新上傳圖，浮水印才會跟著改。<br>網頁沒辦法真的防止下載（截圖一定擋得了），所以網站只放這張縮小、有浮水印的版本，再加上禁止右鍵和拖曳來嚇阻。<br>一定要先問過作者、勾「已取得作者同意展出」才會上網站。🔒 欄位只存在後台。</p></div>
+    <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">${FAF.map(fld).join('')}</div>
+    <p class="note" id="faMsg"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" type="submit">存檔</button><button class="btn" type="button" id="faX">取消</button>${f.id?'<button class="btn" type="button" id="faDel">刪除</button>':''}</div></form>`;
+  $('faF').scrollIntoView({block:'start',behavior:'smooth'})}
+function startFanart(){if(!$('faList'))return;db.collection('fanart').onSnapshot(s=>{FANART={};s.docs.forEach(d=>FANART[d.id]=d.data());renderFanart()},err);
+  $('faNew').addEventListener('click',()=>fanartForm());
+  $('faList').addEventListener('click',e=>{const b=e.target.closest('[data-fa]');if(b)fanartForm(FANART[b.dataset.fa])});
+  $('faEdit').addEventListener('change',async e=>{
+    if(!e.target.matches('[data-faimg]')||!e.target.files[0])return;const F=$('faF'),file=e.target.files[0];e.target.value='';
+    const ar=F.querySelector('[name="ar"]').value.trim();if(!ar){$('faMsg').textContent='請先填「作者署名」，浮水印會用到';F.querySelector('[name="ar"]').focus();return}
+    const A=await getAssets();if(!A){toast('這個帳號不能上傳照片（需要編輯權限）');return}
+    try{const r=await faStamp(file,ar);$('faMsg').textContent='上傳中…';const up=await A.upload(FW.fileOf(r.blob,'fanart'));
+      F.querySelector('[name="img"]').value=up.id;F.querySelector('[name="w"]').value=r.w;F.querySelector('[name="h"]').value=r.h;
+      const ph=F.querySelector('.pthumb .ph');ph.style.backgroundImage=`url('${blob(up.id)}')`;ph.style.aspectRatio=r.w+'/'+r.h;ph.textContent='';$('faMsg').textContent='已上傳（含浮水印），記得按存檔'}
+    catch(x){console.warn(x);$('faMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}});
+  $('faEdit').addEventListener('click',async e=>{if(e.target.id==='faX'){$('faEdit').innerHTML='';return}
+    if(e.target.id==='faDel'){if(!twoStep(e.target,'確定刪除這件作品？'))return;
+      try{const r=db.doc('fanart/'+$('faF').dataset.id);await FW.tm?.snap(r,'刪除');await r.delete();$('faEdit').innerHTML='';toast('已刪除')}catch(x){toast('刪除失敗')}}});
+  $('faEdit').addEventListener('submit',async e=>{e.preventDefault();const F=new FormData(e.target);const d={id:e.target.dataset.id||newId('fa')};
+    for(const x of FAF){if(x.type==='check')d[x.k]=F.has(x.k);else if(x.type==='number')d[x.k]=+F.get(x.k)||0;else d[x.k]=String(F.get(x.k)||'').trim()}
+    d.img=String(F.get('img')||'');d.w=Math.round(+F.get('w')||0);d.h=Math.round(+F.get('h')||0);d.tags=d.tags.split(/[、，,#\s]+/).map(t=>t.trim()).filter(Boolean).slice(0,8);
+    if(!d.ar){$('faMsg').textContent='請填作者署名';return}
+    if(!d.img){$('faMsg').textContent='請上傳作品圖';return}
+    if(d.al&&!/^https:\/\//.test(d.al)){$('faMsg').textContent='作者連結請用 https:// 開頭';return}
+    const old=FANART[d.id],stale=old&&old.img===d.img&&old.ar&&old.ar!==d.ar;
+    if(await save(db.doc('fanart/'+d.id),d,stale?'已存檔，但圖上的浮水印還是舊的作者名字，請重新上傳圖':d.ok?'作品已存檔，約 1～2 分鐘後會更新到網站':'已存檔；還沒勾作者同意，所以不會上網站'))$('faEdit').innerHTML=''})}
 function startPets(){db.collection('pets').onSnapshot(s=>{PETS={};s.docs.forEach(d=>PETS[d.id]=d.data());renderPets();queueAct()},err);
   db.collection('petph').onSnapshot(s=>{PPH={};s.docs.forEach(d=>PPH[d.id]=d.data());renderPets()},err);
   db.collection('petdiary').onSnapshot(s=>{PDI={};s.docs.forEach(d=>PDI[d.id]=d.data());renderPets();queueAct()},err)}

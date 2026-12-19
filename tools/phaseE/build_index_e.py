@@ -330,4 +330,18 @@ rep('</head>', '<style id="fw-films">\n' + open(os.path.join(here, 'fw-films.css
 rep('</body>', '<script id="fw-fmdata">\nconst FM=[];\n</script>\n<script id="fw-filmsjs">\n' + open(os.path.join(here, 'fw-films.js'), encoding='utf-8').read() + '</script>\n</body>')
 # 博物館遊戲（內嵌時）點 1F 影音館的電視：postMessage 帶 film id，切到 #films 後直接打開那一部
 rep("location.hash=d.hash;scrollTo({top:0})}", "location.hash=d.hash;scrollTo({top:0});if(d.hash==='#films'&&typeof d.film==='string'&&/^[\\w-]{1,40}$/.test(d.film))setTimeout(()=>window.FWfilms?.open(d.film),120)}")
+# 2026-12-19：🎨 異想創意館（#fanart，fw-fanart.js／fw-fanart.css）。資料 repo 匯出 FA（fanart 集合），圖在 fanart/<id>.jpg（上傳時已燒進浮水印）
+rep('<section class="band page" id="spotify">', '''<section class="band page" id="fanart"><div class="wrap">
+  <h2>博物館</h2>
+  <hr class="mdiv">
+  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">異想創意館</h3>
+  <p class="lede">觀眾送給伍輪的二創，還有委託繪師畫的作品，一幅一幅掛上牆。點畫框看作者的話；作品版權都屬於原作者。</p>
+  <div id="artroom"></div>
+</div></section>
+<section class="band page" id="spotify">''')
+rep('<a href="#films">🎬 光影放映室</a><a href="#pets">🐾 小夥伴起居室</a></nav>', '<a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#pets">🐾 小夥伴起居室</a></nav>')
+rep('<a href="#films">🎬 光影放映室</a><a href="#pets">🐾 小夥伴起居室</a></div>', '<a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#pets">🐾 小夥伴起居室</a></div>')
+rep("'films','pets']};", "'films','fanart','pets']};")
+rep('</head>', '<style id="fw-fanart">\n' + open(os.path.join(here, 'fw-fanart.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-fadata">\nconst FA=[];\n</script>\n<script id="fw-fanartjs">\n' + open(os.path.join(here, 'fw-fanart.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
