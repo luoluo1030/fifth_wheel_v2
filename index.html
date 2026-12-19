@@ -725,6 +725,79 @@ main{min-height:calc(100svh - 140px)}
 }
 @media (prefers-reduced-motion:reduce){.tl-jar,.tl-jar:hover,.tl-jar:focus-visible{transition:none;transform:none}}
 </style>
+<style id="fw-thanks">
+#thanks{--ty-bg:#0b0a09;--ty-ink:#f4ecdc;--ty-gold:#e9c46a;--ty-soft:#b9ad98}
+/* 放映銀幕：黑底、四周暗角、淡淡的底片顆粒與閃爍 */
+.ty-screen{position:relative;height:clamp(400px,72vh,760px);overflow:hidden;border:3px solid var(--line);border-radius:18px;box-shadow:6px 6px 0 var(--line);
+  background:radial-gradient(ellipse at 50% 45%,#1d1915 0,var(--ty-bg) 70%);color:var(--ty-ink);touch-action:pan-x;cursor:grab;user-select:none;
+  font-family:"Noto Serif TC","Songti TC",Georgia,serif}
+.ty-screen.drag{cursor:grabbing}
+.ty-screen::before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(var(--ty-bg),#0b0a0900 16%,#0b0a0900 84%,var(--ty-bg)),radial-gradient(ellipse at center,#0000 55%,#000a 100%)}
+.ty-screen::after{content:'';position:absolute;inset:-50%;z-index:3;pointer-events:none;opacity:.03;
+  background:repeating-radial-gradient(circle at 17% 31%,#fff 0 1px,#0000 1px 3px),repeating-radial-gradient(circle at 73% 64%,#fff 0 1px,#0000 1px 4px);
+  animation:ty-grain 1.2s steps(6) infinite}
+@keyframes ty-grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}}
+.ty-roll{position:absolute;left:0;right:0;top:0;z-index:1;padding:0 6%;text-align:center;will-change:transform}
+/* 片頭 */
+.ty-open{padding:6vh 0 9vh}
+.ty-open small{display:block;letter-spacing:.35em;font-size:13px;color:var(--ty-soft);text-transform:uppercase}
+.ty-open h3{margin:14px 0 4px;font-size:clamp(40px,7vw,76px);font-weight:900;letter-spacing:.12em;color:#fff;text-shadow:0 0 24px #e9c46a55}
+.ty-open p{margin:0;font:italic 600 20px Georgia,serif;color:var(--ty-gold);letter-spacing:.2em}
+/* 每一段名單 */
+.ty-blk{padding:0 0 12vh}
+.ty-blk h4{margin:0 0 18px;font:800 14px "Noto Sans TC",sans-serif;letter-spacing:.42em;color:var(--ty-gold);text-transform:uppercase}
+.ty-blk h4 em{display:block;margin-top:6px;font:italic 500 13px Georgia,serif;letter-spacing:.15em;color:var(--ty-soft)}
+.ty-blk h5{margin:30px 0 12px;font:700 13px "Noto Sans TC",sans-serif;letter-spacing:.3em;color:var(--ty-soft)}
+/* 手動感謝：左邊說明、右邊名字（電影片尾的雙欄排法） */
+.ty-pairs{list-style:none;margin:0 auto;padding:0;display:grid;gap:12px;max-width:720px}
+.ty-pairs li{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:baseline}
+.ty-pairs li>span{text-align:right;font-size:15px;color:var(--ty-soft);line-height:1.5}
+.ty-pairs li>b{text-align:left;font-size:22px;font-weight:700}
+.ty-pairs li>b small{font:600 12px "Noto Sans TC",sans-serif;color:var(--ty-soft);margin-left:6px}
+.ty-pairs li>b a{color:inherit;text-decoration:none;border-bottom:1px dotted #f4ecdc66}
+.ty-pairs li.solo{grid-template-columns:1fr}
+.ty-pairs li.solo>b{text-align:center}
+/* 訂閱者：名字置中流動排列，Tier 越高字越大 */
+.ty-tier{margin:26px 0 12px;font:700 12px "Noto Sans TC",sans-serif;letter-spacing:.3em;color:var(--ty-soft)}
+.ty-tier i{font-style:normal;color:var(--ty-gold);letter-spacing:.1em}
+.ty-names{list-style:none;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 30px;max-width:860px}
+.ty-names li{font-size:19px;line-height:1.5}
+.ty-names.t3 li{font-size:26px;font-weight:800;color:#fff3cf;text-shadow:0 0 14px #e9c46a66}
+.ty-names.t2 li{font-size:22px;font-weight:700}
+.ty-names.gift li b{font-weight:700}
+.ty-names.gift li small{color:var(--ty-gold);font:700 14px "Noto Sans TC",sans-serif;margin-left:4px}
+.ty-note{margin:10px 0 0;font-size:14px;color:var(--ty-soft)}
+.ty-wait{font-size:16px;color:var(--ty-soft)}
+/* 片尾 */
+.ty-end{padding:4vh 0 0}
+.ty-end p{margin:0 0 10px;font-size:22px;line-height:1.6}
+.ty-end .big{font-size:clamp(26px,4vw,38px);font-weight:900;color:#fff;margin:20px 0}
+.ty-end .see{margin-top:9vh;font:italic 600 18px Georgia,serif;color:var(--ty-gold);letter-spacing:.25em}
+.ty-end .fine{margin-top:6vh;font:500 13px/1.7 "Noto Sans TC",sans-serif;color:var(--ty-soft)}
+/* 找到自己的名字 */
+.ty-roll li.hit{animation:ty-hit 1.6s ease-in-out 3;border-radius:8px}
+@keyframes ty-hit{50%{background:#e9c46a33;box-shadow:0 0 0 6px #e9c46a33;color:#fff}}
+/* 控制列 */
+.ty-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 12px}
+.ty-bar .ty-q{display:flex;gap:6px;align-items:center;flex:1 1 220px;min-width:0}
+.ty-bar input{flex:1;min-width:0;min-height:40px;padding:6px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.ty-msg{min-height:1.5em;margin:6px 2px 0;font-weight:700;color:var(--soft)}
+.ty-stat{margin:10px 2px 0;font-size:13px;color:var(--soft)}
+/* 攤開名單（不捲動，也給不喜歡動畫的人） */
+.ty-screen.flat{height:auto;cursor:auto;user-select:text;touch-action:auto}
+.ty-screen.flat .ty-roll{position:static;transform:none!important;padding-top:20px;padding-bottom:30px}
+.ty-screen.flat::before{background:radial-gradient(ellipse at center,#0000 60%,#0006 100%)}
+.ty-screen.flat .ty-open{padding:2vh 0 6vh}
+.ty-screen.flat .ty-blk{padding-bottom:7vh}
+.ty-screen.flat .ty-end .see,.ty-screen.flat .ty-end .fine{margin-top:4vh}
+@media(max-width:640px){
+  .ty-pairs li{grid-template-columns:1fr;gap:2px}
+  .ty-pairs li>span,.ty-pairs li>b{text-align:center}
+  .ty-names{gap:6px 18px}.ty-names li{font-size:17px}.ty-names.t3 li{font-size:22px}.ty-names.t2 li{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){.ty-screen::after{animation:none}.ty-roll li.hit{animation:none;background:#e9c46a33}}
+</style>
 </head>
 <body>
 
@@ -1042,7 +1115,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 </style>
 <header class="nav"><div class="wrap">
   <a class="logo lat" href="#home">FIFTH WHEEL <span class="fw-logozh" data-noi18n style="font-family:'Noto Sans TC',sans-serif;font-weight:900">伍輪</span></a>
-  <nav id="mainnav" aria-label="主選單"><div class="fw-mtools"><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml2" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml2"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div></div><a href="#home">首頁</a><div class="dd"><a href="#schedule" id="navlive">實況中心</a><button type="button" aria-expanded="false" aria-controls="ddm2" aria-label="實況中心子選單">▾</button><div class="sub" id="ddm2"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></div></div><div class="dd"><a href="#museum">博物館</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="博物館子選單">▾</button><div class="sub" id="ddm3"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#timeline">⏳ 時光標本室</a><a href="#pets">🐾 小夥伴起居室</a></div></div><a href="#spotify">音樂動態</a><div class="dd"><a href="#fans">粉絲互動</a><button type="button" aria-expanded="false" aria-controls="ddm5" aria-label="粉絲互動子選單">▾</button><div class="sub" id="ddm5"><a href="#fans">🎟 粉絲專區</a><a href="#ask">💌 匿名提問箱</a><a href="#wishform">🎮 推薦糞作</a><a href="#songform">🎤 我想聽這首</a><a href="#wrapped">🎞 年度回顧</a></div></div><div class="dd"><a href="#crew">關於與專案</a><button type="button" aria-expanded="false" aria-controls="ddm4" aria-label="關於與專案子選單">▾</button><div class="sub" id="ddm4"><a href="#crew">🦍🐺 關於伍輪</a><a href="#projects">🛠 專案與伺服器</a></div></div><div class="dd"><a href="#biz">商務與連結</a><button type="button" id="ddb" aria-expanded="false" aria-controls="ddm" aria-label="商務與連結子選單">▾</button><div class="sub" id="ddm"><a href="#biz">🤝 合作</a><a href="#links">🔗 連結</a></div></div><a class="adm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></nav>
+  <nav id="mainnav" aria-label="主選單"><div class="fw-mtools"><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml2" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml2"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div></div><a href="#home">首頁</a><div class="dd"><a href="#schedule" id="navlive">實況中心</a><button type="button" aria-expanded="false" aria-controls="ddm2" aria-label="實況中心子選單">▾</button><div class="sub" id="ddm2"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></div></div><div class="dd"><a href="#museum">博物館</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="博物館子選單">▾</button><div class="sub" id="ddm3"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#timeline">⏳ 時光標本室</a><a href="#pets">🐾 小夥伴起居室</a></div></div><a href="#spotify">音樂動態</a><div class="dd"><a href="#fans">粉絲互動</a><button type="button" aria-expanded="false" aria-controls="ddm5" aria-label="粉絲互動子選單">▾</button><div class="sub" id="ddm5"><a href="#fans">🎟 粉絲專區</a><a href="#ask">💌 匿名提問箱</a><a href="#wishform">🎮 推薦糞作</a><a href="#songform">🎤 我想聽這首</a><a href="#wrapped">🎞 年度回顧</a><a href="#thanks">💝 特別感謝</a></div></div><div class="dd"><a href="#crew">關於與專案</a><button type="button" aria-expanded="false" aria-controls="ddm4" aria-label="關於與專案子選單">▾</button><div class="sub" id="ddm4"><a href="#crew">🦍🐺 關於伍輪</a><a href="#projects">🛠 專案與伺服器</a></div></div><div class="dd"><a href="#biz">商務與連結</a><button type="button" id="ddb" aria-expanded="false" aria-controls="ddm" aria-label="商務與連結子選單">▾</button><div class="sub" id="ddm"><a href="#biz">🤝 合作</a><a href="#links">🔗 連結</a></div></div><a class="adm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></nav>
   <div class="fw-tools"><button class="fw-snd" type="button" data-fwk title="全站搜尋（Ctrl+K）" aria-label="全站搜尋">🔍</button><button class="fw-snd" type="button" data-sfx aria-pressed="false" title="開啟介面音效">🔇</button><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div><a class="adm2" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></div>
   <button class="navt" type="button" id="navt" aria-expanded="false" aria-controls="mainnav">☰ 選單</button>
 </div></header>
@@ -1733,6 +1806,13 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
   <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">時光標本室</h3>
   <p class="lede">伍輪的網站和頻道年表。每個里程碑都封進一個標本瓶，依年份埋在不同的地層裡；往下捲就是往過去挖，點瓶子看標本卡。</p>
   <div id="tlroom"></div>
+</div></section>
+<section class="band page" id="thanks"><div class="wrap">
+  <h2>粉絲互動</h2>
+  <hr class="mdiv">
+  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">特別感謝</h3>
+  <p class="lede">伍輪的片尾名單。謝謝每一位幫忙的夥伴、Mod、繪師，還有 Twitch 訂閱者（每 5 分鐘自動更新）。可以暫停、拖曳快轉，也可以找找你的名字。</p>
+  <div id="tyroom"></div>
 </div></section>
 <section class="band page" id="spotify"><div class="wrap">
   <h2>音樂動態</h2>
@@ -4972,6 +5052,109 @@ const TL=[{"id":"tlseed19","d":"2026-12-19","t":"六間新展館同時開幕","k
   let did=false;const deep=()=>{if(did||location.hash!=='#timeline')return;const id=new URLSearchParams(location.search).get('tl');if(id){did=true;setTimeout(()=>open(id),80)}};
   addEventListener('hashchange',deep);deep();
   window.FWtl={list:()=>ALL.slice(),open};
+})();
+</script>
+<script id="fw-tydata">
+const TY=[];
+</script>
+<script id="fw-thanksjs">
+/* fw-thanks：粉絲互動「💝 特別感謝」（#thanks，2026-12-19）——電影片尾名單
+   - 資料兩個來源：
+     1. 後台手動新增的感謝名單：資料 repo 的 thanks 集合 → 匯出成 const TY=[{id,n(名字),r(分類),x(一句感謝),who(l/n/b),link}]
+     2. Twitch 訂閱者：fw-live Worker GET /api/subs（每 5 分鐘更新；只有顯示名稱、Tier、贈訂者；後台的「不公開名單」已先濾掉）
+        { at, off, ch:{ l:{ok,n,t:{3:[],2:[],1:[]},g:[{n,c}],anon}, n:{...} } }
+   - 版面：不用格子，做成黑色銀幕上的片尾字幕，自動往上捲。可以暫停、調速度、用滑鼠滾輪或手指拖曳快轉／倒帶，
+     可以只看珞珞或諾琳頻道，也可以搜尋自己的名字（找到會停在那裡並發光）。「📜 攤開名單」改成一般頁面（減少動態效果的設定也會預設攤開）。
+   - ?mock=true 或 ?tydemo=1 用內建示範名單 */
+(()=>{
+  const box=document.getElementById('tyroom');if(!box)return;
+  const W='https://fw-live.cheryl-hsieh-1030.workers.dev';
+  const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const WN={l:'珞珞',n:'諾琳',b:'珞珞＆諾琳'};
+  const qs=new URLSearchParams(location.search),DEMO=qs.get('mock')==='true'||qs.has('tydemo');
+  const demoSubs=()=>({at:Date.now(),ch:{
+    l:{ok:true,n:9,t:{3:['阿土伯'],2:['NightOwl','布丁'],1:['Alice','小籠包','momo_tw','Zed','起司貓','路過的']},g:[{n:'阿土伯',c:5},{n:'Kevin',c:1}],anon:2},
+    n:{ok:true,n:5,t:{3:[],2:['花椰菜'],1:['Bob','蘑菇','sunny_day','老王']},g:[{n:'花椰菜',c:2}],anon:0}}});
+  const demoTY=()=>[{id:'d1',n:'小明',r:'Mod',x:'每天幫忙顧聊天室'},{id:'d2',n:'阿繪',r:'繪師',x:'伍輪的頭像與表符',who:'b'},{id:'d3',n:'某某工作室',r:'合作夥伴',x:'2026 聯動企劃'},{id:'d4',n:'每一位剪精華的觀眾',r:'特別感謝'}];
+  const tyData=()=>{const L=typeof TY!=='undefined'&&Array.isArray(TY)?TY:[];return L.length?L:(DEMO?demoTY():[])};
+  let S=null,who='',flat=matchMedia('(prefers-reduced-motion: reduce)').matches,play=!flat,spd=1,off=0,last=0,raf=0,built=false,loading=false;
+
+  const t2=ms=>ms?new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(ms)):'';
+  const names=(l,cls)=>l.length?`<ul class="ty-names ${cls}" data-noi18n>${l.map(n=>`<li>${E(n)}</li>`).join('')}</ul>`:'';
+  function manual(){const L=tyData(),G=new Map();
+    L.forEach(x=>{const r=x.r||'特別感謝';if(!G.has(r))G.set(r,[]);G.get(r).push(x)});
+    return [...G].map(([r,l])=>`<section class="ty-blk"><h4>${E(r)}</h4><ul class="ty-pairs">${l.map(x=>{
+      const nm=x.link&&/^https:\/\//.test(x.link)?`<a href="${E(x.link)}" target="_blank" rel="noopener">${E(x.n)}</a>`:E(x.n);
+      return `<li class="${x.x?'':'solo'}">${x.x?`<span>${E(x.x)}</span>`:''}<b><span data-noi18n>${nm}</span>${x.who?`<small>${WN[x.who]||''}</small>`:''}</b></li>`}).join('')}</ul></section>`).join('')}
+  function chan(w){const c=S?.ch?.[w];const nm=WN[w];
+    if(!c||(!c.ok&&!c.n))return S&&!S.off?`<section class="ty-blk"><h4>${nm}頻道・訂閱者</h4><p class="ty-wait">名單準備中，晚點再來看看 🎞</p></section>`:'';
+    const T=c.t||{};const tier=(k,stars,lbl)=>(T[k]||[]).length?`<p class="ty-tier"><i>${stars}</i>　${lbl}・${T[k].length} 位</p>${names(T[k],'t'+k)}`:'';
+    const g=(c.g||[]).length||c.anon?`<h5>🎁 贈訂天使</h5>${(c.g||[]).length?`<ul class="ty-names gift" data-noi18n>${c.g.map(x=>`<li><b>${E(x.n)}</b>${x.c>1?`<small>× ${x.c}</small>`:''}</li>`).join('')}</ul>`:''}${c.anon?`<p class="ty-note">還有 ${c.anon} 份匿名贈訂，謝謝不留名的你</p>`:''}`:'';
+    return `<section class="ty-blk"><h4>${nm}頻道・訂閱者<em>${c.n} 位 Twitch 訂閱者</em></h4>${tier(3,'★★★','Tier 3')}${tier(2,'★★','Tier 2')}${tier(1,'★','Tier 1')}${c.n?'':'<p class="ty-wait">目前還沒有訂閱者，你可以當第一位 💜</p>'}${g}</section>`}
+  function rollHTML(){const ws=who?[who]:['l','n'];
+    return `<div class="ty-open"><small>伍輪 FIFTH WHEEL presents</small><h3>特別感謝</h3><p>Special Thanks</p></div>
+      ${manual()}${ws.map(chan).join('')}
+      <div class="ty-end"><p>以及每一位來看台、聊天、剪精華、</p><p>默默開著台陪我們的你</p><p class="big">謝謝你們讓伍輪一直轉下去</p>
+      <p class="see">— 下次開台見 —</p>
+      <p class="fine">${S&&S.at?`訂閱名單每 5 分鐘自動更新・最後更新 ${t2(S.at)}<br>`:''}不想出現在名單上？在聊天室或私訊告訴我們，馬上幫你拿掉。</p></div>`}
+
+  function shell(){box.innerHTML=`<div class="ty-bar">
+      <button type="button" class="btn" data-ty="play"></button>
+      <button type="button" class="chip" data-ty="spd" title="捲動速度"></button>
+      <div class="cdchips" role="group" aria-label="看誰的頻道"><button type="button" class="chip" data-tw="" aria-pressed="true">兩個人</button><button type="button" class="chip" data-tw="l" aria-pressed="false">珞珞</button><button type="button" class="chip" data-tw="n" aria-pressed="false">諾琳</button></div>
+      <button type="button" class="chip" data-ty="flat" aria-pressed="false">📜 攤開名單</button>
+      <form class="ty-q" role="search"><input type="search" placeholder="找找你的名字" aria-label="在名單裡找名字" maxlength="40"><button class="btn" type="submit">🔎</button></form></div>
+    <div class="ty-screen" tabindex="0" aria-label="特別感謝名單（空白鍵暫停／播放，上下鍵快轉）"><div class="ty-roll" aria-live="off"></div></div>
+    <p class="ty-msg" role="status"></p>`;
+    built=true;sync()}
+  const scr=()=>box.querySelector('.ty-screen'),roll=()=>box.querySelector('.ty-roll'),msg=t=>{box.querySelector('.ty-msg').textContent=t||''};
+  function sync(){if(!built)return;const p=box.querySelector('[data-ty="play"]');p.textContent=play?'⏸ 暫停':'▶ 播放';p.hidden=flat;
+    box.querySelector('[data-ty="spd"]').textContent='速度 '+spd+'×';box.querySelector('[data-ty="spd"]').hidden=flat;
+    const f=box.querySelector('[data-ty="flat"]');f.setAttribute('aria-pressed',flat);f.textContent=flat?'🎞 回到片尾捲動':'📜 攤開名單';
+    box.querySelectorAll('[data-tw]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tw===who));
+    scr().classList.toggle('flat',flat);place();loop()}
+  function draw(){const first=!built||!roll().childElementCount;if(!built)shell();roll().innerHTML=rollHTML();if(first)off=H()*0.62;place()}  // 一打開就看得到片頭標題
+  // off＝已經往上捲了多少；off=0 時第一行剛好在銀幕最下面
+  const H=()=>scr().clientHeight,RH=()=>roll().scrollHeight;
+  function place(){if(flat){roll().style.transform='';return}const h=H(),rh=RH();
+    if(off>rh+h)off=0;if(off<0)off=rh+h+off;roll().style.transform=`translateY(${(h-off).toFixed(1)}px)`}
+  const vis=()=>built&&location.hash==='#thanks'&&!document.hidden;
+  function loop(){cancelAnimationFrame(raf);if(flat||!play||!vis())return;last=0;
+    const f=t=>{if(!play||flat||!vis())return;if(last)off+=Math.min(t-last,100)*0.035*spd;last=t;place();raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+  // 找名字：停在那一行並讓它發光
+  function find(q){q=q.trim().toLowerCase();box.querySelectorAll('.hit').forEach(x=>x.classList.remove('hit'));if(!q){msg('');return}
+    const hit=[...roll().querySelectorAll('li')].find(li=>li.textContent.toLowerCase().includes(q));
+    if(!hit){msg('名單上沒有找到「'+q+'」。剛訂閱的話，最多等 5 分鐘就會出現；如果設定成不公開也不會顯示。');return}
+    hit.classList.add('hit');msg('找到了！謝謝你 💜');
+    if(flat){hit.scrollIntoView({block:'center',behavior:'smooth'});return}
+    play=false;const r0=roll().getBoundingClientRect(),r1=hit.getBoundingClientRect();off=(r1.top-r0.top)+r1.height/2+H()/2;sync()}
+
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!box.contains(b))return;
+    if(b.dataset.ty==='play'){play=!play;sync()}
+    else if(b.dataset.ty==='spd'){spd=spd===1?2:spd===2?0.5:1;sync()}
+    else if(b.dataset.ty==='flat'){flat=!flat;if(!flat){play=true;off=H()*0.62}sync()}
+    else if('tw' in b.dataset){who=b.dataset.tw;off=H()*0.62;draw();sync()}});
+  box.addEventListener('submit',e=>{e.preventDefault();find(box.querySelector('.ty-q input').value)});
+  // 滾輪、拖曳、方向鍵：快轉／倒帶（攤開模式就是一般捲動）
+  box.addEventListener('wheel',e=>{if(flat||!e.target.closest('.ty-screen'))return;e.preventDefault();off+=e.deltaY*(e.deltaMode===1?30:1);place()},{passive:false});
+  let dy=null;
+  box.addEventListener('pointerdown',e=>{const s=e.target.closest('.ty-screen');if(!s||flat||e.target.closest('a'))return;dy=e.clientY;s.classList.add('drag');s.setPointerCapture(e.pointerId)});
+  box.addEventListener('pointermove',e=>{if(dy==null)return;off-=e.clientY-dy;dy=e.clientY;place()});
+  const up=()=>{if(dy==null)return;dy=null;scr()?.classList.remove('drag')};box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+  box.addEventListener('keydown',e=>{if(!e.target.closest('.ty-screen')||flat)return;
+    if(e.key===' '){play=!play;sync();e.preventDefault()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){off+=e.key==='ArrowDown'?120:-120;place();e.preventDefault()}});
+  addEventListener('resize',()=>built&&place());
+  document.addEventListener('visibilitychange',()=>vis()&&loop());
+
+  async function load(){if(loading)return;loading=true;
+    try{if(DEMO)S=demoSubs();else{const r=await fetch(W+'/api/subs',{cache:'no-store'});S=r.ok?await r.json():S}}catch(e){}
+    loading=false;const q=built&&box.querySelector('.ty-q input')?.value;draw();if(q)find(q)}
+  let timer=0;
+  const on=()=>{if(location.hash!=='#thanks'){clearInterval(timer);timer=0;return}
+    if(!built){draw();load()}else{place();loop()}
+    if(!timer&&!DEMO)timer=setInterval(load,300e3)};
+  addEventListener('hashchange',on);on();
+  window.FWty={reload:load};
 })();
 </script>
 </body>

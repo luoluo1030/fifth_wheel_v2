@@ -7,6 +7,8 @@
 // 後台「用 GitHub 登入」：GET /gh/cfg、GET /gh/cb（GitHub 登入後回來）、POST /gh/refresh（續期）
 //   需要變數 GH_CLIENT_ID 和秘密 GH_CLIENT_SECRET（GitHub App 的 Client ID／Client secret）；沒設就不會出現登入按鈕
 // 每月投票：GET/POST /api/vote（公開：看目前的投票、投票／改票）、POST /api/vote/admin（管理員：設定、結算）
+// 💝 特別感謝：GET /api/subs（公開訂閱者名單）、GET /tw/login?who=l|n（成員連結 Twitch）、POST /api/subs/admin（不公開名單、狀態）
+//   需要秘密 TWITCH_CLIENT_ID、TWITCH_CLIENT_SECRET（deploy-workers Action 會從 GitHub secrets 自動同步）
 // 匿名提問箱：GET/POST /api/ask（公開：看開放中的箱子、投稿）、GET /api/ask/air（OBS 用：目前上直播的那則）
 //   POST /api/ask/admin（要密碼：收件匣、回覆、上直播、箱子設定；DeepL 翻譯也在這裡）
 //   選填秘密 DEEPL_API_KEY（DeepL 免費版金鑰，結尾是 :fx）；沒設的話翻譯按鈕會說還沒設定
@@ -451,10 +453,156 @@ async function vote(req, env, u) {
   return json({ error: 'unknown op' }, 400);
 }
 
+/* ---------- 💝 特別感謝：Twitch 訂閱者名單 ----------
+   需要秘密 TWITCH_CLIENT_ID、TWITCH_CLIENT_SECRET（Twitch 開發者應用程式；OAuth 重新導向網址要加 <這支 Worker>/tw/cb）。
+   兩位成員各自打開 /tw/login?who=l（珞珞）或 ?who=n（諾琳）登入一次，授權「channel:read:subscriptions」，
+   Worker 把續期憑證存在 KV「subtok:<l|n>」（不用再貼到 Cloudflare）。
+   公開：GET /api/subs（訂閱者顯示名稱、Tier、贈訂者；每 5 分鐘最多向 Twitch 抓一次，名單有變才寫 KV「subs」）
+   管理：POST /api/subs/admin（GitHub 登入或 ADMIN_TOKEN）op=status｜hide（不公開名單）｜refresh
+   不公開名單（KV「subhide」）：觀眾說不想上榜，就把他的 Twitch 帳號（login）或顯示名稱加進去，前台和 OBS 都不會出現。 */
+const TW_CH = { l: 'luoluo1030', n: 'noreen_cani' };
+const TW_WHO = w => ({ luo: 'l', nor: 'n', l: 'l', n: 'n' })[String(w || '').toLowerCase()] || '';
+const SUB_TTL = 300e3;
+const twMem = { tok: {}, subs: null, at: 0, p: null };
+const html = (t, b, s = 200) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t}</title><body style="font:18px/1.7 system-ui,sans-serif;max-width:560px;margin:40px auto;padding:0 18px"><h1 style="font-size:24px">${t}</h1>${b}</body>`, { status: s, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+const hEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+async function twToken(env, params) {
+  const r = await fetch('https://id.twitch.tv/oauth2/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: env.TWITCH_CLIENT_ID, client_secret: env.TWITCH_CLIENT_SECRET, ...params }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) throw new Error(j.message || ('Twitch 換憑證失敗（' + r.status + '）'));
+  return j;
+}
+const helix = async (path, tok, env) => {
+  const r = await fetch('https://api.twitch.tv/helix/' + path, { headers: { Authorization: 'Bearer ' + tok, 'Client-Id': env.TWITCH_CLIENT_ID } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.message || ('Twitch API ' + r.status)); e.status = r.status; throw e; }
+  return j;
+};
+// 拿某一位的 access token：記憶體有就用，沒有就用 KV 的續期憑證換新的（續期憑證有變才寫回 KV）
+async function twAccess(env, w, force) {
+  const m = twMem.tok[w];
+  if (!force && m && m.exp > Date.now() + 60e3) return m;
+  const s = await env.LIVE.get('subtok:' + w, 'json');
+  if (!s || !s.r) throw new Error('還沒連結 Twitch');
+  let j;
+  try { j = await twToken(env, { grant_type: 'refresh_token', refresh_token: s.r }); }
+  catch (e) { throw new Error('Twitch 授權失效，請重新連結（' + e.message + '）'); }
+  if (j.refresh_token && j.refresh_token !== s.r) await env.LIVE.put('subtok:' + w, JSON.stringify({ ...s, r: j.refresh_token }));
+  return (twMem.tok[w] = { a: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: s.uid, login: s.login });
+}
+async function twSubs(env, w) {
+  let t = await twAccess(env, w);
+  const all = []; let after = '';
+  for (let i = 0; i < 30; i++) {
+    let j;
+    try { j = await helix('subscriptions?first=100&broadcaster_id=' + t.uid + (after ? '&after=' + encodeURIComponent(after) : ''), t.a, env); }
+    catch (e) { if (e.status === 401 && i === 0) { t = await twAccess(env, w, true); i--; continue; } throw e; }
+    all.push(...(j.data || []));
+    after = j.pagination?.cursor || '';
+    if (!after || !(j.data || []).length) break;
+  }
+  return { t, all };
+}
+async function subHide(env) {
+  const l = await env.LIVE.get('subhide', 'json');
+  return Array.isArray(l) ? l.filter(x => typeof x === 'string' && x).slice(0, 500) : [];
+}
+// 整理成公開名單：只放顯示名稱、Tier、贈訂者；排除頻道主自己和不公開名單
+function subPack(all, t, hide) {
+  const H = new Set(hide.map(x => x.toLowerCase().replace(/^@/, '')));
+  const hid = x => H.has(String(x.user_login || '').toLowerCase()) || H.has(String(x.user_name || '').toLowerCase());
+  const T = { 3: [], 2: [], 1: [] }, G = {}; let anon = 0;
+  for (const x of all) {
+    if (x.user_id === t.uid) continue;
+    if (!hid(x)) T[({ '3000': 3, '2000': 2 })[x.tier] || 1].push(str(x.user_name || x.user_login, 40));
+    if (x.is_gift && x.gifter_id && x.gifter_id !== t.uid) {
+      const gl = String(x.gifter_login || '').toLowerCase();
+      if (gl === 'ananonymousgifter') anon++;
+      else if (!H.has(gl) && !H.has(String(x.gifter_name || '').toLowerCase())) { const k = str(x.gifter_name || x.gifter_login, 40); G[k] = (G[k] || 0) + 1; }
+    }
+  }
+  const cmp = (a, b) => a.localeCompare(b, 'zh-Hant', { sensitivity: 'base' });
+  for (const k in T) T[k].sort(cmp);
+  return { ok: true, n: T[3].length + T[2].length + T[1].length, t: T, g: Object.entries(G).map(([n, c]) => ({ n, c })).sort((a, b) => b.c - a.c || cmp(a.n, b.n)), anon };
+}
+async function subsFresh(env) {
+  const hide = await subHide(env);
+  const old = (await env.LIVE.get('subs', 'json')) || { ch: {} };
+  const out = { at: Date.now(), ch: {} };
+  for (const w of Object.keys(TW_CH)) {
+    try { const { t, all } = await twSubs(env, w); out.ch[w] = subPack(all, t, hide); }
+    catch (e) {
+      // 抓不到就沿用上次成功的名單，另外標記錯誤（後台看得到）
+      out.ch[w] = old.ch?.[w]?.ok ? { ...old.ch[w], stale: true } : { ok: false, n: 0, t: { 3: [], 2: [], 1: [] }, g: [], anon: 0 };
+      out.ch[w].err = str(e.message, 200);
+    }
+  }
+  const sig = JSON.stringify(out.ch);
+  if (sig !== JSON.stringify(old.ch) || Date.now() - (old.at || 0) > 6 * 3600e3) await env.LIVE.put('subs', JSON.stringify(out));
+  else out.at = Date.now();
+  return out;
+}
+async function subsGet(env, force) {
+  if (!env.TWITCH_CLIENT_ID || !env.TWITCH_CLIENT_SECRET) return { at: 0, off: true, ch: {} };
+  if (!force && twMem.subs && Date.now() - twMem.at < SUB_TTL) return twMem.subs;
+  if (!twMem.p) twMem.p = subsFresh(env).then(r => { twMem.subs = r; twMem.at = Date.now(); return r; }).finally(() => { twMem.p = null; });
+  try { return await twMem.p; }
+  catch (e) { return (await env.LIVE.get('subs', 'json')) || { at: 0, ch: {} }; }
+}
+const pubSubs = s => ({ at: s.at || 0, off: !!s.off, ch: Object.fromEntries(Object.entries(s.ch || {}).map(([w, c]) => [w, { ok: !!c.ok, n: c.n || 0, t: c.t, g: c.g || [], anon: c.anon || 0 }])) });
+async function subs(req, env, u) {
+  const base = u.origin, cb = base + '/tw/cb';
+  if (u.pathname === '/tw/login') {
+    const w = TW_WHO(u.searchParams.get('who'));
+    if (!env.TWITCH_CLIENT_ID || !env.TWITCH_CLIENT_SECRET) return html('還沒設定 Twitch', '<p>Worker 還沒有 TWITCH_CLIENT_ID／TWITCH_CLIENT_SECRET。</p>', 500);
+    if (!w) return html('要連結誰的頻道？', `<p><a href="?who=l">珞珞（${TW_CH.l}）</a>　｜　<a href="?who=n">諾琳（${TW_CH.n}）</a></p>`);
+    const st = w + '.' + crypto.randomUUID().replace(/-/g, '');
+    await env.LIVE.put('twst:' + st, '1', { expirationTtl: 600 });
+    const q = new URLSearchParams({ response_type: 'code', client_id: env.TWITCH_CLIENT_ID, redirect_uri: cb, scope: 'channel:read:subscriptions', state: st, force_verify: 'true' });
+    return Response.redirect('https://id.twitch.tv/oauth2/authorize?' + q, 302);
+  }
+  if (u.pathname === '/tw/cb') {
+    const st = u.searchParams.get('state') || '', code = u.searchParams.get('code') || '';
+    const w = TW_WHO(st.split('.')[0]);
+    if (u.searchParams.get('error')) return html('沒有完成授權', '<p>你在 Twitch 按了取消，名單不會更新。需要的話再打開一次連結就好。</p>', 400);
+    if (!w || !code || !(await env.LIVE.get('twst:' + st))) return html('連結過期了', '<p>請重新打開連結網址再試一次。</p>', 400);
+    await env.LIVE.delete('twst:' + st);
+    try {
+      const j = await twToken(env, { grant_type: 'authorization_code', code, redirect_uri: cb });
+      const me = (await helix('users', j.access_token, env)).data?.[0] || {};
+      if (String(me.login || '').toLowerCase() !== TW_CH[w])
+        return html('登入的帳號不對', `<p>你現在登入的是 <b>${hEsc(me.login)}</b>，這個連結要用 <b>${TW_CH[w]}</b> 登入。</p><p>請先到 twitch.tv 登出，或換一個瀏覽器，再打開一次連結。</p>`, 400);
+      await env.LIVE.put('subtok:' + w, JSON.stringify({ r: j.refresh_token, uid: me.id, login: me.login, at: Date.now() }));
+      twMem.tok[w] = { a: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: me.id, login: me.login };
+      twMem.at = 0;
+      return html('✅ 已連結 ' + hEsc(me.display_name || me.login), '<p>網站「💝 特別感謝」的訂閱名單會在幾分鐘內出現，之後每 5 分鐘自動更新。這個分頁可以關掉了。</p>');
+    } catch (e) { return html('連結失敗', '<p>' + hEsc(e.message) + '</p><p>請確認 Twitch 開發者後台的 OAuth 重新導向網址有加上：<br><code>' + hEsc(cb) + '</code></p>', 500); }
+  }
+  if (u.pathname === '/api/subs' && req.method === 'GET') return json(pubSubs(await subsGet(env)), 200, { 'Cache-Control': 'max-age=60' });
+  if (u.pathname === '/api/subs/admin' && req.method === 'POST') {
+    if ((await roleOf(req, env)) !== 'admin') return json({ error: 'unauthorized' }, 401);
+    let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
+    if (b.op === 'hide') {
+      const l = [...new Set((Array.isArray(b.list) ? b.list : []).map(x => str(x, 40).trim().replace(/^@/, '')).filter(Boolean))].slice(0, 500);
+      await env.LIVE.put('subhide', JSON.stringify(l));
+    }
+    const s = await subsGet(env, b.op === 'hide' || b.op === 'refresh');
+    const st = {};
+    for (const w of Object.keys(TW_CH)) {
+      const k = await env.LIVE.get('subtok:' + w, 'json'); const c = s.ch?.[w] || {};
+      st[w] = { ch: TW_CH[w], linked: !!k?.r, login: k?.login || '', since: k?.at || 0, n: c.n || 0, err: c.err || '', stale: !!c.stale, url: base + '/tw/login?who=' + w };
+    }
+    return json({ off: !!s.off, at: s.at || 0, cb, st, hide: await subHide(env) });
+  }
+  return json({ error: 'not found' }, 404);
+}
+
 export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
     if (u.pathname.startsWith('/gh/')) { const r = await ghAuth(req, env, u); if (r) return r; }
+    if (u.pathname.startsWith('/tw/') && req.method === 'GET') return subs(req, env, u);
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     if (u.pathname.startsWith('/go/') && req.method === 'GET') return go(req, env, ctx, slug(u.pathname.slice(4).replace(/\/$/, '').toLowerCase()));
     if (u.pathname === '/api/steam' && req.method === 'GET') {
@@ -465,6 +613,7 @@ export default {
     }
     if (u.pathname.startsWith('/api/ask')) return ask(req, env, u);
     if (u.pathname.startsWith('/api/vote')) return vote(req, env, u);
+    if (u.pathname.startsWith('/api/subs')) return subs(req, env, u);
     if (u.pathname === '/api/err') return errs(req, env);
     if (u.pathname === '/api/go') {
       if ((await roleOf(req, env)) !== 'admin') return json({ error: 'unauthorized' }, 401);

@@ -362,4 +362,16 @@ rep('</body>', '<script id="fw-tldata">\nconst TL=[];\n</script>\n<script id="fw
 rep("window.__fwSp=fetch(SPW)", "window.__fwSp=fetch(SPW,{cache:'no-store'})")
 rep("??await fetch(SPW);const d=await r.json();", "??await fetch(SPW,{cache:'no-store'});const d=await r.json();")
 rep("setInterval(load,60000);load();", "setInterval(load,15000);load();")
+# 2026-12-19：💝 特別感謝（#thanks，fw-thanks.js／fw-thanks.css）。資料 repo 匯出 TY（thanks 集合）；Twitch 訂閱者由 fw-live Worker /api/subs 即時提供
+rep('<section class="band page" id="spotify">', '''<section class="band page" id="thanks"><div class="wrap">
+  <h2>粉絲互動</h2>
+  <hr class="mdiv">
+  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">特別感謝</h3>
+  <p class="lede">伍輪的片尾名單。謝謝每一位幫忙的夥伴、Mod、繪師，還有 Twitch 訂閱者（每 5 分鐘自動更新）。可以暫停、拖曳快轉，也可以找找你的名字。</p>
+  <div id="tyroom"></div>
+</div></section>
+<section class="band page" id="spotify">''')
+rep('<a href="#wrapped">🎞 年度回顧</a></div></div>', '<a href="#wrapped">🎞 年度回顧</a><a href="#thanks">💝 特別感謝</a></div></div>')
+rep('</head>', '<style id="fw-thanks">\n' + open(os.path.join(here, 'fw-thanks.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-tydata">\nconst TY=[];\n</script>\n<script id="fw-thanksjs">\n' + open(os.path.join(here, 'fw-thanks.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
