@@ -272,4 +272,18 @@ rep('<a href="#vinyl">💿 黑膠收藏間</a><a href="#pets">🐾 小夥伴起�
 rep("'songs','vinyl','pets']};", "'songs','vinyl','cards','pets']};")
 rep('</head>', '<style id="fw-cards">\n' + open(os.path.join(here, 'fw-cards.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-cddata">\nconst CD=[];\n</script>\n<script id="fw-cardsjs">\n' + open(os.path.join(here, 'fw-cards.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-19：👗 穿搭大衣櫃（#closet，fw-closet.js／fw-closet.css）。資料 repo 匯出 OF（outfits 集合），照片在 outfits/<id>.jpg
+rep('<section class="band page" id="spotify">', '''<section class="band page" id="closet"><div class="wrap">
+  <h2>博物館</h2>
+  <hr class="mdiv">
+  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">穿搭大衣櫃</h3>
+  <p class="lede">ChatGPT 每天幫珞珞搭一套衣服，都掛在這個衣櫃裡。點一套打開來看，每件單品都附上品名，有連結的可以直接去看。</p>
+  <div id="ofroom"></div>
+</div></section>
+<section class="band page" id="spotify">''')
+rep('<a href="#cards">🃏 卡牌收藏櫃</a><a href="#pets">🐾 小夥伴起居室</a></nav>', '<a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#pets">🐾 小夥伴起居室</a></nav>')
+rep('<a href="#cards">🃏 卡牌收藏櫃</a><a href="#pets">🐾 小夥伴起居室</a></div>', '<a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#pets">🐾 小夥伴起居室</a></div>')
+rep("'songs','vinyl','cards','pets']};", "'songs','vinyl','cards','closet','pets']};")
+rep('</head>', '<style id="fw-closet">\n' + open(os.path.join(here, 'fw-closet.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-ofdata">\nconst OF=[];\n</script>\n<script id="fw-closetjs">\n' + open(os.path.join(here, 'fw-closet.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
