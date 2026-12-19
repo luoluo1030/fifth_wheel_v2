@@ -194,6 +194,17 @@ s = s[:i] + '''<section class="panel" id="p-hud" role="tabpanel">
       <p>登入和後台共用；序號和工商內容只在登入後從私人 repo 讀取，不會同步到網站或 OBS。</p>
       <p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn p" href="./hud/" target="_blank" rel="noopener">🎛 打開場控 HUD</a><a class="btn" href="https://luoluo1030.github.io/fifth_wheel/obs/control/" target="_blank" rel="noopener">網站上的場控遙控器</a></p></div>
   </section>''' + s[j:]
+# 22. 🃏 卡牌收藏（2026-12-19，fw-cards-admin.js；cards 集合 → 網站 #cards）
+rep('<button role="tab" aria-selected="false" data-p="vin">黑膠收藏<small>博物館的黑膠收藏室</small></button>',
+    '<button role="tab" aria-selected="false" data-p="vin">黑膠收藏<small>博物館的黑膠收藏室</small></button><button role="tab" aria-selected="false" data-p="card">🃏 卡牌收藏<small>博物館的卡牌收藏櫃</small></button>')
+rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-card" role="tabpanel">
+    <div class="bar"><h2>🃏 卡牌收藏</h2><span class="note" style="margin:0">網站「博物館 → 卡牌收藏櫃」。存檔後約 1～2 分鐘自動更新網站；🔒 價格、店家不會上網站。</span></div>
+    <div style="margin-bottom:12px"><button class="btn p" type="button" id="cdNew">＋ 新增卡牌</button></div>
+    <div id="cdEdit"></div><div class="pphg" id="cdList"></div>
+  </section>
+  <section class="panel" id="p-pet" role="tabpanel">''')
+rep('function startPets(){', open(os.path.join(here, 'fw-cards-admin.js'), encoding='utf-8').read() + 'function startPets(){')
+rep('startPets();startVinyl();', 'startPets();startVinyl();startCards();')
 os.makedirs(out, exist_ok=True)
 # 前台連結、預覽與分享圖上的網址都指向新網站（舊的 /fifth_wheel/ 已不再更新）
 s, k = re.subn(r'github\.io/fifth_wheel(?![\w])', 'github.io/fifth_wheel_v2', s)

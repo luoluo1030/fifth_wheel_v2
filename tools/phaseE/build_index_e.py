@@ -258,4 +258,18 @@ rep("if(['unpub','off'].includes(SCHST.st))SCH.splice(0,SCH.length,", "\nconst S
     "window.FWS=()=>({SCH,SCHB,SCH30,SCHST,MEMS,mon,tp})}\n"
     "if(['unpub','off'].includes(SCHST.st))SCH.splice(0,SCH.length,")
 rep('</body>', '<script id="fw-sch30js">\n' + open(os.path.join(here, 'fw-sch30.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-19：🃏 卡牌收藏櫃（#cards，fw-cards.js／fw-cards.css）。資料 repo 匯出 CD（cards 集合），照片在 cards/<id>.jpg
+rep('<section class="band page" id="spotify">', '''<section class="band page" id="cards"><div class="wrap">
+  <h2>博物館</h2>
+  <hr class="mdiv">
+  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">卡牌收藏櫃</h3>
+  <p class="lede">伍輪收藏的集換式卡牌。點一張卡拿出來看：移動滑鼠、用手指拖曳或傾斜手機，閃卡會跟著反光；按「↻ 翻面」看背面。</p>
+  <div id="cdroom"></div>
+</div></section>
+<section class="band page" id="spotify">''')
+rep('<a href="#vinyl">💿 黑膠收藏間</a><a href="#pets">🐾 小夥伴起居室</a></nav>', '<a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#pets">🐾 小夥伴起居室</a></nav>')
+rep('<a href="#vinyl">💿 黑膠收藏間</a><a href="#pets">🐾 小夥伴起居室</a></div>', '<a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#pets">🐾 小夥伴起居室</a></div>')
+rep("'songs','vinyl','pets']};", "'songs','vinyl','cards','pets']};")
+rep('</head>', '<style id="fw-cards">\n' + open(os.path.join(here, 'fw-cards.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-cddata">\nconst CD=[];\n</script>\n<script id="fw-cardsjs">\n' + open(os.path.join(here, 'fw-cards.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
