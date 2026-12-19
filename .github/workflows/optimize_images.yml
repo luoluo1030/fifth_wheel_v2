@@ -3,7 +3,7 @@ name: 圖片壓縮（WebP 縮圖＋大圖）
 on:
   push:
     branches: [main]
-    paths: ['covers/**', 'vinyl/**', 'pets/**', 'cards/**', 'outfits/**', 'gear/**', 'tools/optimize_images.py']
+    paths: ['covers/**', 'vinyl/**', 'pets/**', 'cards/**', 'outfits/**', 'gear/**', 'films/**', 'tools/optimize_images.py']
   workflow_dispatch:
 
 permissions:
@@ -25,7 +25,7 @@ jobs:
       - run: python tools/optimize_images.py
       - name: 有新檔就 commit 回 repo
         run: |
-          git add -A covers vinyl pets $(test -d cards && echo cards) $(test -d outfits && echo outfits) $(test -d gear && echo gear)
+          git add -A covers vinyl pets $(test -d cards && echo cards) $(test -d outfits && echo outfits) $(test -d gear && echo gear) $(test -d films && echo films)
           if git diff --cached --quiet; then echo "沒有新的圖片"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
