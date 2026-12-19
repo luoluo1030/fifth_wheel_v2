@@ -89,7 +89,7 @@ main{min-height:calc(100svh - 140px)}
    fwImg(路徑,'t'|'f') 回傳對應 webp；不是這兩個資料夾的 jpg/png 就原樣回傳。
    fwImgA(路徑,sizes) 回傳 <img> 的 src／srcset／sizes／onerror 屬性：webp 載不到就退回原圖。 */
 (function(){
-  var RE=/^(.*?)((?:vinyl|pets|cards|outfits|gear|books|films|fanart|timeline)\/[\w-]+)\.(jpe?g|png)$/i;
+  var RE=/^(.*?)((?:vinyl|pets|cards|outfits|gear|books|films|fanart|timeline|toys)\/[\w-]+)\.(jpe?g|png)$/i;
   window.fwImg=function(u,k){
     if(typeof u!=='string')return u;var m=RE.exec(u);if(!m)return u;
     return m[1]+m[2]+(k==='f'?'_full_1200w.webp':'_thumb_400w.webp');
@@ -798,6 +798,91 @@ main{min-height:calc(100svh - 140px)}
 }
 @media(prefers-reduced-motion:reduce){.ty-screen::after{animation:none}.ty-roll li.hit{animation:none;background:#e9c46a33}}
 </style>
+<style id="fw-toys">
+/* 🧸 微奢收藏櫃（#toys，fw-toys.js）：精品櫥窗＝黑絲絨層架＋聚光燈＋銅牌；展示台＝玻璃罩＋旋轉台座 */
+#toys{--ts-vel:#1a1013;--ts-vel2:#2c1a1f;--ts-gold:#d6b25e;--ts-gold2:#f3dfae;--ts-wood:#5a1f2a}
+.ts-room{position:relative;border-radius:18px;padding:26px clamp(12px,3vw,28px) 30px;color:#f1e6d0;overflow:hidden;
+  background:radial-gradient(ellipse 120% 60% at 50% -10%,#4a3036,transparent 60%),repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 2px,transparent 2px 5px),linear-gradient(var(--ts-vel2),var(--ts-vel));
+  border:3px solid #2a1a12;box-shadow:inset 0 0 0 6px #3b2418,inset 0 0 0 8px var(--ts-gold),inset 0 0 60px rgba(0,0,0,.6)}
+.ts-sign{text-align:center;margin:0 0 16px}
+.ts-brand{display:block;font:600 12px/1 ui-serif,Georgia,serif;letter-spacing:.42em;color:var(--ts-gold)}
+.ts-sign b{display:block;font-size:clamp(22px,3.4vw,30px);letter-spacing:.22em;color:var(--ts-gold2);margin:6px 0 4px;text-shadow:0 2px 12px rgba(214,178,94,.35)}
+.ts-sum{font-size:13px;color:#cdb88c}
+.ts-sum em{font-style:normal;color:#ffd86b}
+.ts-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;margin:0 0 6px}
+.ts-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ts-chips button{font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid #6b5330;background:rgba(0,0,0,.25);color:#e9d9b4;cursor:pointer}
+.ts-chips button[aria-pressed="true"]{background:var(--ts-gold);border-color:var(--ts-gold);color:#2b1a08;font-weight:700}
+.ts-chips button:focus-visible,.ts-it:focus-visible,.ts-nav:focus-visible{outline:2px solid #ffd86b;outline-offset:2px}
+.ts-none{text-align:center;color:#cdb88c}
+/* 一層櫃子 */
+.ts-shelf{position:relative;margin:22px 0 0}
+.ts-shelf h4{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 2px 4px;font-size:15px;color:var(--ts-gold2);font-weight:700}
+.ts-shelf h4 small{font-size:12px;color:#b59a68;font-weight:400}
+.ts-k{font-size:11px;letter-spacing:.08em;padding:1px 7px;border:1px solid #8a6a36;border-radius:3px;color:var(--ts-gold)}
+.ts-rw{position:relative}
+.ts-row{display:flex;gap:clamp(8px,2vw,22px);overflow-x:auto;scroll-snap-type:x proximity;padding:34px 8px 0;scrollbar-width:none;position:relative;z-index:1}
+.ts-row::-webkit-scrollbar{display:none}
+.ts-board{height:18px;margin-top:-4px;border-radius:2px;background:linear-gradient(#6d2633,var(--ts-wood) 40%,#260a11);border-top:2px solid var(--ts-gold);box-shadow:0 10px 18px rgba(0,0,0,.55)}
+.ts-nav{position:absolute;top:50%;z-index:3;width:34px;height:46px;margin-top:-14px;border:1px solid #8a6a36;border-radius:8px;background:rgba(20,10,12,.82);color:var(--ts-gold2);font-size:24px;line-height:1;cursor:pointer}
+.ts-nav.l{left:-4px}.ts-nav.r{right:-4px}
+/* 一件展品：聚光燈＋銅牌 */
+.ts-it{position:relative;flex:0 0 auto;width:clamp(104px,15vw,150px);display:flex;flex-direction:column;align-items:center;scroll-snap-align:center;
+  border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0 0 6px}
+.ts-it::before{content:"";position:absolute;left:-18%;right:-18%;top:-34px;bottom:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse 50% 72% at 50% 100%,rgba(255,236,180,.30),rgba(255,236,180,.08) 55%,transparent 72%),
+             linear-gradient(90deg,transparent 30%,rgba(255,240,200,.07) 50%,transparent 70%)}
+.ts-ph{width:100%;aspect-ratio:1;display:grid;place-items:end center;transition:transform .35s cubic-bezier(.2,.8,.3,1.3)}
+.ts-ph img{width:100%;height:100%;object-fit:contain;
+  -webkit-mask-image:radial-gradient(ellipse 62% 64% at 50% 52%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 62% 64% at 50% 52%,#000 60%,transparent 100%);
+  filter:drop-shadow(0 8px 10px rgba(0,0,0,.6)) saturate(1.05)}
+.ts-ic{font-size:clamp(48px,7vw,68px);line-height:1.1;filter:drop-shadow(0 8px 8px rgba(0,0,0,.65))}
+.ts-it:hover .ts-ph,.ts-it:focus-visible .ts-ph{transform:translateY(-6px) scale(1.05)}
+.ts-pl{margin-top:4px;max-width:100%;padding:2px 8px;border-radius:2px;font-size:11.5px;line-height:1.35;color:#2b1a08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:linear-gradient(#e8c977,#b88c3a);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 4px rgba(0,0,0,.5)}
+.ts-m{position:absolute;top:2px;right:4px;font:700 10px/1 ui-monospace,Consolas,monospace;padding:3px 5px;border-radius:4px;background:rgba(0,0,0,.55);color:#9fe3ff;border:1px solid rgba(159,227,255,.45)}
+.ts-it.sec .ts-ph img,.ts-it.sec .ts-ic{filter:drop-shadow(0 0 12px rgba(255,216,107,.85)) drop-shadow(0 8px 8px rgba(0,0,0,.6))}
+.ts-it.sec::before{background:radial-gradient(ellipse 52% 75% at 50% 100%,rgba(255,216,107,.45),rgba(255,216,107,.1) 55%,transparent 72%)}
+.ts-it.sec .ts-pl{background:#151012;color:#ffd86b;border:1px solid #ffd86b}
+@media (prefers-reduced-motion:no-preference){.ts-it.sec .ts-pl{animation:tsShine 2.8s ease-in-out infinite}}
+@keyframes tsShine{50%{box-shadow:0 0 10px rgba(255,216,107,.7)}}
+/* 展示台（檢視窗） */
+.ts-dlg{width:min(980px,96vw);max-height:94vh;padding:0;border:0;border-radius:16px;background:#120a0d;color:#f1e6d0;overflow:auto}
+.ts-dlg::backdrop{background:rgba(6,3,4,.78);backdrop-filter:blur(3px)}
+.ts-v{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:min(560px,88vh)}
+.ts-stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 14px 16px;
+  background:radial-gradient(ellipse 45% 70% at 50% 0,rgba(255,236,180,.22),transparent 70%),radial-gradient(ellipse at 50% 85%,#3a2129,#120a0d 70%)}
+.ts-v.sec .ts-stage{background:radial-gradient(ellipse 45% 70% at 50% 0,rgba(255,216,107,.32),transparent 70%),radial-gradient(ellipse at 50% 85%,#3d2a17,#120a0d 70%)}
+.ts-dome{position:relative;width:min(100%,400px);aspect-ratio:4/4.6;border-radius:48% 48% 6px 6px/38% 38% 6px 6px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 100%,rgba(255,255,255,.06),transparent 60%);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 0 30px rgba(255,255,255,.06)}
+.ts-glass{position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(105deg,transparent 18%,rgba(255,255,255,.16) 22%,transparent 30%),linear-gradient(255deg,transparent 12%,rgba(255,255,255,.08) 15%,transparent 19%)}
+.ts-in{position:absolute;inset:0;display:grid;place-items:center}
+.ts-in model-viewer{width:100%;height:100%;background:transparent;--poster-color:transparent}
+.ts-load{color:#cdb88c;font-size:14px;padding:0 20px;text-align:center}
+.ts-ped{width:min(92%,430px);height:30px;margin-top:-6px;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#e8c977,#9a7230 55%,#4a3312);box-shadow:0 14px 24px rgba(0,0,0,.6)}
+.ts-hint{margin:12px 0 0;font-size:12.5px;color:#cdb88c}
+.ts-modes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.ts-modes button{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid #6b5330;background:transparent;color:#e9d9b4;cursor:pointer}
+.ts-modes button[aria-pressed="true"]{background:var(--ts-gold);color:#2b1a08;border-color:var(--ts-gold);font-weight:700}
+.ts-spin,.ts-tilt{width:100%;height:100%;display:grid;place-items:center;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ts-spin:active,.ts-tilt:active{cursor:grabbing}
+.ts-spin img{max-width:92%;max-height:92%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 14px 14px rgba(0,0,0,.55))}
+.ts-tilt{perspective:900px}
+.ts-obj{position:relative;width:78%;height:78%;display:grid;place-items:center;transform-style:preserve-3d;will-change:transform}
+.ts-obj img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;border-radius:6px;filter:drop-shadow(0 16px 16px rgba(0,0,0,.55))}
+.ts-obj .ts-ic{font-size:clamp(110px,20vw,170px)}
+.ts-card{padding:26px 24px 20px;background:linear-gradient(#20141a,#170e12);border-left:1px solid #3b2a1c;display:flex;flex-direction:column}
+.ts-cat{margin:0;font-size:12.5px;color:var(--ts-gold);letter-spacing:.06em}
+.ts-card h3{margin:6px 0 8px;font-size:clamp(22px,2.6vw,28px);color:var(--ts-gold2)}
+.ts-secb{display:inline-block;align-self:flex-start;margin:0 0 10px;padding:2px 10px;border:1px solid #ffd86b;color:#ffd86b;font-size:12.5px;border-radius:3px;background:#151012}
+.ts-card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:6px 0 0;padding:12px 14px;border-radius:4px;font-size:14px;color:#2b1a08;
+  background:linear-gradient(#ecd08a,#c79a45);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.2),0 4px 10px rgba(0,0,0,.5)}
+.ts-card dt{font-weight:700;opacity:.75}.ts-card dd{margin:0}
+.ts-story{margin:14px 0 0;line-height:1.75;font-size:14.5px;color:#eadcc0;white-space:pre-wrap}
+.ts-ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:18px}
+@media (max-width:760px){.ts-v{grid-template-columns:1fr;min-height:0}.ts-dome{width:min(78%,270px)}.ts-stage{padding:16px 12px 12px}.ts-card{border-left:0;border-top:1px solid #3b2a1c;padding:18px 16px}}
+</style>
 </head>
 <body>
 
@@ -1115,7 +1200,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 </style>
 <header class="nav"><div class="wrap">
   <a class="logo lat" href="#home">FIFTH WHEEL <span class="fw-logozh" data-noi18n style="font-family:'Noto Sans TC',sans-serif;font-weight:900">伍輪</span></a>
-  <nav id="mainnav" aria-label="主選單"><div class="fw-mtools"><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml2" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml2"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div></div><a href="#home">首頁</a><div class="dd"><a href="#schedule" id="navlive">實況中心</a><button type="button" aria-expanded="false" aria-controls="ddm2" aria-label="實況中心子選單">▾</button><div class="sub" id="ddm2"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></div></div><div class="dd"><a href="#museum">博物館</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="博物館子選單">▾</button><div class="sub" id="ddm3"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#timeline">⏳ 時光標本室</a><a href="#pets">🐾 小夥伴起居室</a></div></div><a href="#spotify">音樂動態</a><div class="dd"><a href="#fans">粉絲互動</a><button type="button" aria-expanded="false" aria-controls="ddm5" aria-label="粉絲互動子選單">▾</button><div class="sub" id="ddm5"><a href="#fans">🎟 粉絲專區</a><a href="#ask">💌 匿名提問箱</a><a href="#wishform">🎮 推薦糞作</a><a href="#songform">🎤 我想聽這首</a><a href="#wrapped">🎞 年度回顧</a><a href="#thanks">💝 特別感謝</a></div></div><div class="dd"><a href="#crew">關於與專案</a><button type="button" aria-expanded="false" aria-controls="ddm4" aria-label="關於與專案子選單">▾</button><div class="sub" id="ddm4"><a href="#crew">🦍🐺 關於伍輪</a><a href="#projects">🛠 專案與伺服器</a></div></div><div class="dd"><a href="#biz">商務與連結</a><button type="button" id="ddb" aria-expanded="false" aria-controls="ddm" aria-label="商務與連結子選單">▾</button><div class="sub" id="ddm"><a href="#biz">🤝 合作</a><a href="#links">🔗 連結</a></div></div><a class="adm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></nav>
+  <nav id="mainnav" aria-label="主選單"><div class="fw-mtools"><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml2" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml2"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div></div><a href="#home">首頁</a><div class="dd"><a href="#schedule" id="navlive">實況中心</a><button type="button" aria-expanded="false" aria-controls="ddm2" aria-label="實況中心子選單">▾</button><div class="sub" id="ddm2"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></div></div><div class="dd"><a href="#museum">博物館</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="博物館子選單">▾</button><div class="sub" id="ddm3"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#timeline">⏳ 時光標本室</a><a href="#toys">🧸 微奢收藏櫃</a><a href="#pets">🐾 小夥伴起居室</a></div></div><a href="#spotify">音樂動態</a><div class="dd"><a href="#fans">粉絲互動</a><button type="button" aria-expanded="false" aria-controls="ddm5" aria-label="粉絲互動子選單">▾</button><div class="sub" id="ddm5"><a href="#fans">🎟 粉絲專區</a><a href="#ask">💌 匿名提問箱</a><a href="#wishform">🎮 推薦糞作</a><a href="#songform">🎤 我想聽這首</a><a href="#wrapped">🎞 年度回顧</a><a href="#thanks">💝 特別感謝</a></div></div><div class="dd"><a href="#crew">關於與專案</a><button type="button" aria-expanded="false" aria-controls="ddm4" aria-label="關於與專案子選單">▾</button><div class="sub" id="ddm4"><a href="#crew">🦍🐺 關於伍輪</a><a href="#projects">🛠 專案與伺服器</a></div></div><div class="dd"><a href="#biz">商務與連結</a><button type="button" id="ddb" aria-expanded="false" aria-controls="ddm" aria-label="商務與連結子選單">▾</button><div class="sub" id="ddm"><a href="#biz">🤝 合作</a><a href="#links">🔗 連結</a></div></div><a class="adm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></nav>
   <div class="fw-tools"><button class="fw-snd" type="button" data-fwk title="全站搜尋（Ctrl+K）" aria-label="全站搜尋">🔍</button><button class="fw-snd" type="button" data-sfx aria-pressed="false" title="開啟介面音效">🔇</button><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div><a class="adm2" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></div>
   <button class="navt" type="button" id="navt" aria-expanded="false" aria-controls="mainnav">☰ 選單</button>
 </div></header>
@@ -1561,7 +1646,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 <section class="band page" id="museum"><div class="wrap">
   <h2>博物館</h2>
   <hr class="mdiv">
-  <nav class="ptabs" aria-label="博物館分頁"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#timeline">⏳ 時光標本室</a><a href="#pets">🐾 小夥伴起居室</a></nav>
+  <nav class="ptabs" aria-label="博物館分頁"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#timeline">⏳ 時光標本室</a><a href="#toys">🧸 微奢收藏櫃</a><a href="#pets">🐾 小夥伴起居室</a></nav>
   <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">伍輪奇物博物館</h3>
   <p class="musl">走進大廳逛逛：跟館長珞珞、諾琳聊天，調查展品，摸摸小夥伴（豆包很難摸到）。走到門前就能進入四個展館，四館都逛過可以集滿參觀護照。</p>
   <div class="musf"><iframe id="musif" title="伍輪奇物博物館（像素 RPG）" data-src="museum/index.html?embed=1" loading="lazy" allow="fullscreen"></iframe><p class="musw" id="musw">博物館載入中……</p></div>
@@ -1814,6 +1899,13 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
   <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">特別感謝</h3>
   <p class="lede">伍輪的片尾名單。謝謝每一位幫忙的夥伴、Mod、繪師，還有 Twitch 訂閱者（每 5 分鐘自動更新）。可以暫停、拖曳快轉，也可以找找你的名字。</p>
   <div id="tyroom"></div>
+</div></section>
+<section class="band page" id="toys"><div class="wrap">
+  <h2>博物館</h2>
+  <hr class="mdiv">
+  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">微奢收藏櫃</h3>
+  <p class="lede">伍輪收藏的盒玩、模型和扭蛋，一層櫃子一個系列。點一件放上玻璃罩展示台，按住拖動就能轉著看。</p>
+  <div id="toyroom"></div>
 </div></section>
 <section class="band page" id="spotify"><div class="wrap">
   <h2>音樂動態</h2>
@@ -3293,7 +3385,7 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
 })();
 /* Phase 1：手機底部選單（目前位置、開台紅點、快速搜尋） */
 (()=>{const bar=document.getElementById('fwtab');if(!bar)return;
-  const GRP={home:['home','','annsec','intro','wkblk','biz','links','crew','projects','buddies','about'],live:['schedule','live','multi','clips'],dex:['museum','games','games-done','games-roll','kuso','songs','vinyl','cards','closet','gear','books','films','fanart','timeline','pets']};
+  const GRP={home:['home','','annsec','intro','wkblk','biz','links','crew','projects','buddies','about'],live:['schedule','live','multi','clips'],dex:['museum','games','games-done','games-roll','kuso','songs','vinyl','cards','closet','gear','books','films','fanart','timeline','toys','pets']};
   const cur=()=>{const h=location.hash.slice(1);const k=h.startsWith('pet/')?'dex':Object.keys(GRP).find(k=>GRP[k].includes(h))??'';
     bar.querySelectorAll('a').forEach(a=>a.dataset.tab===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
   addEventListener('hashchange',cur);cur();
@@ -5156,6 +5248,139 @@ const TY=[];
     if(!timer&&!DEMO)timer=setInterval(load,300e3)};
   addEventListener('hashchange',on);on();
   window.FWty={reload:load};
+})();
+</script>
+<script id="fw-tsdata">
+const TS=[];
+</script>
+<script id="fw-toysjs">
+/* fw-toys：博物館「🧸 微奢收藏櫃」（#toys，2026-12-19）
+   - 資料：資料 repo 的 toys 集合 → 匯出成 const TS=[...]（照片 toys/<id>.jpg，旁邊有 _thumb_400w／_full_1200w.webp；3D 模型 toys/<id>.glb）
+     id n(名稱) k(blind 盒玩／fig 模型／gacha 扭蛋) ser(系列) br(品牌) no(款號) sec(隱藏款) sc(比例) sz(尺寸) who(l/n/b)
+     got(入手 YYYY-MM 或 YYYY-MM-DD) story img(主照片) spin(360° 環拍照片，照順序) glb(3D 模型)
+   - 版面：精品櫥窗。黑絲絨層架＋每格一盞聚光燈，一層一個系列，層架可以左右滑；隱藏款發金光、銅牌是黑金色
+   - 點一件打開「玻璃罩展示台」：可以按住拖動轉展品
+       有 3D 模型：用 <model-viewer>（Google 的開源元件，第一次打開才載入）真的 3D 轉、可以縮放
+       有環拍照片：左右拖換角度，像轉台一樣轉一圈
+       只有一張照片：拖動會讓展品在台上傾斜轉動（有反光），放開會彈回
+   - ?toy=<id> 直接打開那一件；價格、店家本來就不匯出
+   - ?mock=true 或 ?tdemo=1 且沒有資料時，用內建示範資料（沒有照片，用圖示代替；小熊有示範 3D 模型） */
+(()=>{
+  const box=document.getElementById('toyroom');if(!box)return;
+  const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const IMG=(u,k)=>typeof window.fwImg==='function'?window.fwImg(u,k):u;
+  const IMGA=(u,s)=>typeof window.fwImgA==='function'?window.fwImgA(u,s):`src="${u}"`;
+  const GHV='https://luoluo1030.github.io/fifth_wheel_v2/',fx=p=>typeof p==='string'&&p.startsWith('toys/')?GHV+p:p;
+  const MV='https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js';
+  const WN={l:'珞珞',n:'諾琳',b:'兩人一起'};
+  const KIND={blind:['🎁','盒玩'],fig:['🗿','模型'],gacha:['🥚','扭蛋']},KO=Object.keys(KIND);
+  const demo=()=>[
+    {id:'d1',k:'blind',ser:'森林小動物',br:'示範品牌',no:'No.1',n:'兔兔',e:'🐰',who:'l',got:'2026-10',story:'第一盒就開到最想要的兔兔，耳朵還會動。'},
+    {id:'d2',k:'blind',ser:'森林小動物',br:'示範品牌',no:'No.2',n:'狐狸',e:'🦊',who:'l',got:'2026-10'},
+    {id:'d3',k:'blind',ser:'森林小動物',br:'示範品牌',no:'隱藏款',n:'獨角獸',e:'🦄',sec:true,who:'l',got:'2026-11',story:'第三盒就中隱藏款，那天手氣爆發，開台的時候大家一起尖叫。'},
+    {id:'d4',k:'blind',ser:'森林小動物',br:'示範品牌',no:'No.4',n:'熊熊',e:'🐻',who:'n',got:'2026-11'},
+    {id:'d5',k:'fig',ser:'伍輪原創',n:'伍輪小熊（3D 示範）',e:'🧸',sc:'Q 版',sz:'約 8 cm',who:'b',got:'2026-12-19',glb:'./toys/demo-bear.glb',story:'示範 3D 模型：按住拖動可以轉一圈，滾輪或兩指可以放大縮小。用手機 3D 掃描 App 拍自己的公仔，匯出 .glb 上傳到後台，就會像這樣展示。'},
+    {id:'d6',k:'fig',ser:'機甲系列',br:'示範品牌',n:'機甲 01',e:'🤖',sc:'1/100',sz:'18 cm',who:'n',got:'2026-08',story:'組了三個晚上，最後的貼紙貼到眼睛快脫窗。'},
+    {id:'d7',k:'fig',ser:'精靈之森',n:'精靈少女',e:'🧝‍♀️',sc:'1/7',sz:'24 cm',who:'n',got:'2026-05'},
+    {id:'d8',k:'gacha',ser:'迷你食物',n:'飯糰',e:'🍙',who:'l',got:'2026-09'},
+    {id:'d9',k:'gacha',ser:'迷你食物',n:'炸蝦',e:'🍤',who:'l',got:'2026-09',story:'跟飯糰一起抽到，剛好湊一份便當。'},
+    {id:'d10',k:'gacha',ser:'迷你食物',n:'布丁',e:'🍮',sec:true,no:'稀有色',who:'n',got:'2026-09'}];
+  const SRC=(typeof TS!=='undefined'&&Array.isArray(TS))?TS:[];
+  const ALL=(SRC.length?SRC:(/[?&](mock=true|tdemo=1)\b/.test(location.search)?demo():[])).filter(t=>t&&t.n)
+    .map(t=>({...t,k:KIND[t.k]?t.k:'blind',img:fx(t.img),spin:(Array.isArray(t.spin)?t.spin:[]).map(fx),glb:fx(t.glb)}));
+  if(!ALL.length){box.innerHTML='<p class="small">收藏櫃佈置中，展品很快就會進場！</p>';return}
+  const icon=t=>t.e||KIND[t.k][0];
+  const gotTxt=g=>{const m=/^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(g||'');return m?`${m[1]} 年 ${+m[2]} 月${m[3]?` ${+m[3]} 日`:''}`:''};
+  const mode=t=>t.glb?'3D':t.spin.length>1?'360°':'';
+
+  // ---------- 櫥窗：一層一個系列 ----------
+  const F={k:'',who:''};
+  const WHOS=[...new Set(ALL.map(t=>t.who).filter(w=>w==='l'||w==='n'))];
+  const nSer=new Set(ALL.map(t=>t.k+'|'+(t.ser||''))).size,nSec=ALL.filter(t=>t.sec).length;
+  box.innerHTML=`<div class="ts-room">
+    <header class="ts-sign"><span class="ts-brand">FIFTH WHEEL</span><b>微 奢 收 藏 櫃</b>
+      <span class="ts-sum">${ALL.length} 件展品・${nSer} 個系列${nSec?`・<em>${nSec} 件隱藏款</em>`:''}</span></header>
+    <div class="ts-bar"><div class="ts-chips" role="group" aria-label="類型"><button type="button" data-tf="k" data-v="" aria-pressed="true">全部</button>${KO.filter(k=>ALL.some(t=>t.k===k)).map(k=>`<button type="button" data-tf="k" data-v="${k}" aria-pressed="false">${KIND[k][0]} ${KIND[k][1]}</button>`).join('')}</div>
+      ${WHOS.length>1?`<div class="ts-chips" role="group" aria-label="收藏人"><button type="button" data-tf="who" data-v="" aria-pressed="true">全部</button>${WHOS.map(w=>`<button type="button" data-tf="who" data-v="${w}" aria-pressed="false">${WN[w]}</button>`).join('')}</div>`:''}</div>
+    <div id="tsbody"></div></div>
+    <dialog class="ts-dlg" id="tsdlg" aria-label="展品展示台"><div id="tsview"></div></dialog>`;
+  const body=box.querySelector('#tsbody'),dlg=box.querySelector('#tsdlg'),view=box.querySelector('#tsview');
+  let SHOWN=[];
+  const item=t=>{const m=mode(t);return `<button type="button" class="ts-it${t.sec?' sec':''}" data-t="${E(t.id)}" aria-label="${E(t.n)}${t.sec?'（隱藏款）':''}">
+      <span class="ts-ph">${t.img?`<img ${IMGA(E(t.img),'(max-width:760px) 34vw, 170px')} alt="" loading="lazy" decoding="async">`:`<span class="ts-ic" aria-hidden="true">${icon(t)}</span>`}</span>
+      ${m?`<span class="ts-m">${m}</span>`:''}<span class="ts-pl">${t.sec?'★ ':''}${E(t.no&&t.k!=='fig'?t.no+' '+t.n:t.n)}</span></button>`};
+  const render=()=>{
+    const L=ALL.filter(t=>(!F.k||t.k===F.k)&&(!F.who||t.who===F.who||t.who==='b'));SHOWN=L;
+    if(!L.length){body.innerHTML='<p class="small ts-none">這個條件下沒有展品。</p>';return}
+    const G=new Map();
+    for(const k of KO)for(const t of L.filter(t=>t.k===k)){const key=k+'|'+(t.ser||'');if(!G.has(key))G.set(key,[]);G.get(key).push(t)}
+    SHOWN=[...G.values()].flat();
+    body.innerHTML=[...G.entries()].map(([key,T])=>{const k=key.split('|')[0],ser=key.slice(k.length+1),brs=[...new Set(T.map(t=>t.br).filter(Boolean))];
+      return `<section class="ts-shelf"><h4><span class="ts-k">${KIND[k][0]} ${KIND[k][1]}</span>${E(ser||(k==='fig'?'單品':'未分系列'))}${brs.length===1?`<small>${E(brs[0])}</small>`:''}<small>${T.length} 件${T.some(t=>t.sec)?'・含隱藏款':''}</small></h4>
+        <div class="ts-rw"><button type="button" class="ts-nav l" data-sc="-1" aria-label="往左看" hidden>‹</button><div class="ts-row">${T.map(item).join('')}</div><button type="button" class="ts-nav r" data-sc="1" aria-label="往右看" hidden>›</button></div>
+        <div class="ts-board" aria-hidden="true"></div></section>`}).join('');
+    arrows()};
+  const arrows=()=>body.querySelectorAll('.ts-rw').forEach(w=>{const r=w.querySelector('.ts-row');
+    w.querySelector('.l').hidden=r.scrollLeft<4;w.querySelector('.r').hidden=r.scrollLeft+r.clientWidth>=r.scrollWidth-4});
+  body.addEventListener('scroll',arrows,true);addEventListener('resize',arrows);
+  box.addEventListener('click',e=>{const f=e.target.closest('[data-tf]');if(f){F[f.dataset.tf]=f.dataset.v;box.querySelectorAll(`[data-tf="${f.dataset.tf}"]`).forEach(x=>x.setAttribute('aria-pressed',x===f));render();return}
+    const s=e.target.closest('[data-sc]');if(s){const r=s.parentNode.querySelector('.ts-row');r.scrollBy({left:+s.dataset.sc*r.clientWidth*.8,behavior:'smooth'});return}
+    const t=e.target.closest('#tsbody [data-t]');if(t)open(t.dataset.t)});
+  render();
+
+  // ---------- 玻璃罩展示台 ----------
+  let cur=null,stop=()=>{};
+  const loadMV=()=>window.customElements?.get('model-viewer')?Promise.resolve():(window.__fwMV||(window.__fwMV=new Promise((ok,no)=>{
+    const s=document.createElement('script');s.type='module';s.src=MV;s.onload=()=>customElements.whenDefined('model-viewer').then(ok);s.onerror=()=>{window.__fwMV=null;no()};document.head.append(s)})));
+  const modes=t=>[t.glb&&['3d','🧊 3D 模型'],t.spin.length>1&&['spin','🔄 環拍 360°'],(t.img||!t.glb)&&['ph','📷 照片']].filter(Boolean);
+  const stage=(t,m)=>{stop();stop=()=>{};const st=view.querySelector('.ts-in'),hint=view.querySelector('.ts-hint');
+    view.querySelectorAll('[data-tm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tm===m));
+    if(m==='3d'){st.innerHTML='<p class="ts-load">展品搬進來中…</p>';hint.textContent='按住拖動轉一圈・滾輪或兩指縮放';
+      loadMV().then(()=>{if(cur!==t)return;st.innerHTML=`<model-viewer src="${E(t.glb)}" alt="${E(t.n)} 的 3D 模型" camera-controls auto-rotate auto-rotate-delay="2500" rotation-per-second="24deg" interaction-prompt="none" touch-action="pan-y" shadow-intensity="1.1" shadow-softness=".8" exposure="1.05" environment-image="neutral" camera-orbit="0deg 78deg auto" min-camera-orbit="auto 20deg auto" max-camera-orbit="auto 100deg auto"></model-viewer>`;
+        st.querySelector('model-viewer').addEventListener('error',()=>{st.innerHTML='<p class="ts-load">3D 模型載入失敗，先看照片吧。</p>'})})
+      .catch(()=>{if(cur===t){st.innerHTML='<p class="ts-load">3D 展示台暫時打不開（可能是網路擋住了），先看照片吧。</p>'}});return}
+    if(m==='spin'){const S=t.spin;let i=0,auto=true,drag=null;hint.textContent='按住左右拖動，轉一圈看看';
+      st.innerHTML=`<div class="ts-spin" role="img" aria-label="${E(t.n)} 環拍 ${S.length} 張"><img src="${E(IMG(S[0],'f'))}" alt="" draggable="false" decoding="async"></div>`;
+      const im=st.querySelector('img'),sp=st.querySelector('.ts-spin');
+      S.forEach(u=>{const x=new Image();x.src=IMG(u,'f')});
+      const show=n=>{i=(n%S.length+S.length)%S.length;im.src=IMG(S[i],'f')};
+      const tm=setInterval(()=>{if(auto)show(i+1)},S.length>=16?110:260);
+      sp.addEventListener('pointerdown',e=>{auto=false;drag={x:e.clientX,i};sp.setPointerCapture(e.pointerId)});
+      sp.addEventListener('pointermove',e=>{if(drag)show(drag.i-Math.round((e.clientX-drag.x)/Math.max(6,sp.clientWidth/S.length/1.2)))});
+      sp.addEventListener('pointerup',()=>{drag=null});sp.addEventListener('pointercancel',()=>{drag=null});
+      stop=()=>clearInterval(tm);return}
+    // 只有一張照片（或圖示）：在台上傾斜轉動，有反光，放開彈回
+    hint.textContent='按住拖動，讓展品在台上轉一轉';
+    st.innerHTML=`<div class="ts-tilt"><div class="ts-obj">${t.img?`<img src="${E(IMG(t.img,'f'))}" alt="${E(t.n)}" draggable="false" decoding="async">`:`<span class="ts-ic" aria-hidden="true">${icon(t)}</span>`}</div></div>`;
+    const tl=st.querySelector('.ts-tilt'),ob=st.querySelector('.ts-obj');let rx=0,ry=0,vx=0,vy=0,drag=null,raf=0,t0=performance.now();
+    const loop=now=>{if(!drag){vx+=(-rx)*.06;vy+=(-ry)*.06;vx*=.86;vy*=.86;rx+=vx;ry+=vy;
+        const idle=Math.sin((now-t0)/1400)*6;ob.style.transform=`rotateX(${rx}deg) rotateY(${ry+idle}deg)`}
+      raf=requestAnimationFrame(loop)};
+    tl.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,rx,ry};tl.setPointerCapture(e.pointerId)});
+    tl.addEventListener('pointermove',e=>{if(!drag)return;ry=Math.max(-55,Math.min(55,drag.ry+(e.clientX-drag.x)*.45));rx=Math.max(-25,Math.min(25,drag.rx-(e.clientY-drag.y)*.3));
+      ob.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`});
+    const up=()=>{drag=null;t0=performance.now()};tl.addEventListener('pointerup',up);tl.addEventListener('pointercancel',up);
+    raf=requestAnimationFrame(loop);stop=()=>cancelAnimationFrame(raf)};
+  const open=id=>{const t=SHOWN.find(x=>x.id===id)||ALL.find(x=>x.id===id);if(!t)return;cur=t;
+    const M=modes(t),L=SHOWN.includes(t)?SHOWN:ALL,ix=L.indexOf(t);
+    const dl=[['類型',KIND[t.k][1]],['系列',t.ser],['款號',t.no],['品牌',t.br],['比例',t.sc],['尺寸',t.sz],['收藏人',WN[t.who]],['入手',gotTxt(t.got)]].filter(x=>x[1]);
+    view.innerHTML=`<div class="ts-v${t.sec?' sec':''}">
+      <div class="ts-stage"><div class="ts-dome"><div class="ts-in"></div><i class="ts-glass" aria-hidden="true"></i></div><div class="ts-ped" aria-hidden="true"></div>
+        <p class="ts-hint"></p>${M.length>1?`<div class="ts-modes" role="group" aria-label="展示方式">${M.map(([k,n])=>`<button type="button" data-tm="${k}" aria-pressed="false">${n}</button>`).join('')}</div>`:''}</div>
+      <div class="ts-card"><p class="ts-cat">${KIND[t.k][0]} ${KIND[t.k][1]}${t.ser?`・${E(t.ser)}`:''}</p><h3>${E(t.n)}</h3>${t.sec?'<p class="ts-secb">★ 隱藏款</p>':''}
+        <dl>${dl.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${t.story?`<p class="ts-story">${E(t.story)}</p>`:''}
+        <div class="ts-ctl"><button class="btn" type="button" data-tn="-1"${ix<1?' disabled':''}>‹ 上一件</button><button class="btn" type="button" data-tn="1"${ix>=L.length-1?' disabled':''}>下一件 ›</button><button class="btn" type="button" data-tx>關閉</button></div></div></div>`;
+    view.dataset.ix=ix;view._L=L;
+    if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
+    stage(t,M[0][0]);dlg.scrollTop=0;setTimeout(()=>{dlg.scrollTop=0},60);window.FW?.sfx?.('slide')};
+  view.addEventListener('click',e=>{const m=e.target.closest('[data-tm]');if(m&&cur){stage(cur,m.dataset.tm);return}
+    const n=e.target.closest('[data-tn]');if(n){const L=view._L||ALL,t=L[+view.dataset.ix+ +n.dataset.tn];if(t)open(t.id);return}
+    if(e.target.closest('[data-tx]'))dlg.close()});
+  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+  dlg.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){if(e.target.closest('model-viewer'))return;view.querySelector(`[data-tn="${e.key==='ArrowRight'?1:-1}"]:not([disabled])`)?.click()}});
+  dlg.addEventListener('close',()=>{stop();stop=()=>{};cur=null;view.innerHTML=''});
+  const q=new URLSearchParams(location.search).get('toy');if(q)setTimeout(()=>open(q),300);
+  window.FWtoys={list:()=>ALL.slice(),open};
 })();
 </script>
 </body>

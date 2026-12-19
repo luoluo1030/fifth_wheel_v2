@@ -374,6 +374,20 @@ rep('<section class="band page" id="spotify">', '''<section class="band page" id
 rep('<a href="#wrapped">🎞 年度回顧</a></div></div>', '<a href="#wrapped">🎞 年度回顧</a><a href="#thanks">💝 特別感謝</a></div></div>')
 rep('</head>', '<style id="fw-thanks">\n' + open(os.path.join(here, 'fw-thanks.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-tydata">\nconst TY=[];\n</script>\n<script id="fw-thanksjs">\n' + open(os.path.join(here, 'fw-thanks.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-19：🧸 微奢收藏櫃（#toys，fw-toys.js／fw-toys.css）。資料 repo 匯出 TS（toys 集合），照片 toys/<id>.jpg、3D 模型 toys/<id>.glb
+rep('<section class="band page" id="spotify">', '''<section class="band page" id="toys"><div class="wrap">
+  <h2>博物館</h2>
+  <hr class="mdiv">
+  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">微奢收藏櫃</h3>
+  <p class="lede">伍輪收藏的盒玩、模型和扭蛋，一層櫃子一個系列。點一件放上玻璃罩展示台，按住拖動就能轉著看。</p>
+  <div id="toyroom"></div>
+</div></section>
+<section class="band page" id="spotify">''')
+rep('<a href="#timeline">⏳ 時光標本室</a><a href="#pets">🐾 小夥伴起居室</a></nav>', '<a href="#timeline">⏳ 時光標本室</a><a href="#toys">🧸 微奢收藏櫃</a><a href="#pets">🐾 小夥伴起居室</a></nav>')
+rep('<a href="#timeline">⏳ 時光標本室</a><a href="#pets">🐾 小夥伴起居室</a></div>', '<a href="#timeline">⏳ 時光標本室</a><a href="#toys">🧸 微奢收藏櫃</a><a href="#pets">🐾 小夥伴起居室</a></div>')
+rep("'timeline','pets']};", "'timeline','toys','pets']};")
+rep('</head>', '<style id="fw-toys">\n' + open(os.path.join(here, 'fw-toys.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-tsdata">\nconst TS=[];\n</script>\n<script id="fw-toysjs">\n' + open(os.path.join(here, 'fw-toys.js'), encoding='utf-8').read() + '</script>\n</body>')
 # 2026-12-19：歌回每場加精華連結（fw_sglink.py）
 sys.path.insert(0, here); from fw_sglink import FRONT as _SGL
 for a, b in _SGL: rep(a, b)
