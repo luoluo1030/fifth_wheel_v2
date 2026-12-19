@@ -13,6 +13,7 @@
 //   POST /api/ask/admin（要密碼：收件匣、回覆、上直播、箱子設定；DeepL 翻譯也在這裡）
 //   選填秘密 DEEPL_API_KEY（DeepL 免費版金鑰，結尾是 :fx）；沒設的話翻譯按鈕會說還沒設定
 //   投稿不存 IP：只用雜湊後的值在 Cloudflare 快取裡計數（10 分鐘 3 則），沒有寫進 KV
+// 🎨 像素塗鴉板：GET/POST /api/doodle（公開：觀眾創作牆、投稿進待審）、POST /api/doodle/admin（管理員：list／ok／no／del）
 // 這裡只放公開資訊（休假模式、計數器、賓果盤）；序號、報價、工商內容一律不要放進來
 
 const cors = {
@@ -453,6 +454,75 @@ async function vote(req, env, u) {
   return json({ error: 'unknown op' }, 400);
 }
 
+// ---------- 2026-12-19 🎨 像素塗鴉板（博物館遊戲 2F 創作工坊）：GET/POST /api/doodle（公開）、POST /api/doodle/admin（管理員審核） ----------
+// 投稿先存成「待審」ddp:<id>（不公開，60 天沒審自動消失），管理員核准後才搬進觀眾創作牆「ddwall」（最多 60 張，新的在前）。
+// 圖只存色票編號：16×16 或 32×32 格，每格一個 0～f 的字元，對應 DD_PAL；不存 IP。
+// 防洗版：同一台裝置（瀏覽器隨機代號）10 分鐘 1 張、同一 IP 10 分鐘 3 張、每天 10 張；待審滿 200 張就先暫停收件。
+const DD_PAL = ['#f4f4f4', '#1a1c2c', '#5d275d', '#b13e53', '#ef7d57', '#ffcd75', '#a7f070', '#38b764',
+  '#257179', '#29366f', '#3b5dc9', '#41a6f6', '#73eff7', '#94b0c2', '#566c86', '#333c57'];
+const DD_MAX_WALL = 60, DD_MAX_PEND = 200;
+const ddId = v => /^[a-z0-9]{6,20}$/.test(v || '') ? v : '';
+const ddTxt = (v, n) => str(String(v ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim(), n);
+async function ddLimit(env, kind, key, max, sec) {
+  const slot = Math.floor(Date.now() / (sec * 1e3));
+  const k = new Request('https://fw-cache.internal/' + kind + '/' + (await sha(key + '|' + slot + '|' + (env.ADMIN_TOKEN || 'fw'))));
+  const hit = await caches.default.match(k);
+  const n = hit ? parseInt(await hit.text()) || 0 : 0;
+  if (n >= max) return true;
+  await caches.default.put(k, new Response(String(n + 1), { headers: { 'Cache-Control': 'max-age=' + sec } }));
+  return false;
+}
+async function ddPending(env) {
+  const out = []; let cursor;
+  for (let i = 0; i < 5; i++) {
+    const l = await env.LIVE.list({ prefix: 'ddp:', cursor });
+    for (const k of l.keys) { const v = await env.LIVE.get(k.name, 'json'); if (v) out.push(v); }
+    if (l.list_complete) break; cursor = l.cursor;
+  }
+  return out.sort((a, b) => b.at - a.at);
+}
+async function doodle(req, env, u) {
+  const wall = (await env.LIVE.get('ddwall', 'json')) || [];
+  if (u.pathname === '/api/doodle' && req.method === 'GET')
+    return json({ pal: DD_PAL, wall }, 200, { 'Cache-Control': 'max-age=30' });
+  if (u.pathname === '/api/doodle' && req.method === 'POST') {
+    let b; try { b = await req.json(); } catch (e) { return json({ error: '格式不對' }, 400); }
+    if (String(b.website || '').trim()) return json({ ok: true });
+    const w = b.w === 32 ? 32 : b.w === 16 ? 16 : 0;
+    const px = String(b.px || '');
+    if (!w || !new RegExp('^[0-9a-f]{' + (w * w) + '}$').test(px)) return json({ error: '畫布格式不對' }, 400);
+    if (px.replace(/0/g, '').length < 6) return json({ error: '再多畫幾筆吧！' }, 400);
+    const ip = req.headers.get('CF-Connecting-IP') || 'x';
+    const dev = /^[a-z0-9]{16,40}$/.test(b.v || '') ? b.v : 'ip:' + ip;
+    if (await ddLimit(env, 'dddev', dev, 1, 600)) return json({ error: '每 10 分鐘可以投一張，休息一下再來' }, 429);
+    if (await ddLimit(env, 'ddip', ip, 3, 600)) return json({ error: '投稿太快了，10 分鐘後再試' }, 429);
+    if (await ddLimit(env, 'ddday', ip, 10, 86400)) return json({ error: '今天已經投了很多張，明天再來' }, 429);
+    const l = await env.LIVE.list({ prefix: 'ddp:', limit: DD_MAX_PEND });
+    if (l.keys.length >= DD_MAX_PEND) return json({ error: '待審的作品太多了，館員審完再開放投稿' }, 503);
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const it = { id, w, px, nick: ddTxt(b.nick, 12) || '匿名訪客', t: ddTxt(b.t, 20), at: Date.now() };
+    await env.LIVE.put('ddp:' + id, JSON.stringify(it), { expirationTtl: 86400 * 60 });
+    return json({ ok: true, id });
+  }
+  if (u.pathname !== '/api/doodle/admin' || req.method !== 'POST') return json({ error: 'not found' }, 404);
+  if ((await roleOf(req, env)) !== 'admin') return json({ error: 'unauthorized' }, 401);
+  let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
+  const id = ddId(b.id);
+  if (b.op === 'ok' || b.op === 'no') {
+    const k = 'ddp:' + id, it = id && await env.LIVE.get(k, 'json');
+    if (!it) return json({ error: '找不到這張（可能已經審過了）' }, 404);
+    if (b.op === 'ok') {
+      const nw = [{ ...it, nick: ddTxt(b.nick ?? it.nick, 12) || '匿名訪客', t: ddTxt(b.t ?? it.t, 20), ok: Date.now() }, ...wall.filter(x => x.id !== id)].slice(0, DD_MAX_WALL);
+      await env.LIVE.put('ddwall', JSON.stringify(nw));
+    }
+    await env.LIVE.delete(k);
+  } else if (b.op === 'del') {
+    if (!wall.some(x => x.id === id)) return json({ error: '牆上沒有這張' }, 404);
+    await env.LIVE.put('ddwall', JSON.stringify(wall.filter(x => x.id !== id)));
+  } else if (b.op !== 'list') return json({ error: 'unknown op' }, 400);
+  return json({ pal: DD_PAL, pend: await ddPending(env), wall: (await env.LIVE.get('ddwall', 'json')) || [] });
+}
+
 /* ---------- 💝 特別感謝：Twitch 訂閱者名單 ----------
    需要秘密 TWITCH_CLIENT_ID、TWITCH_CLIENT_SECRET（Twitch 開發者應用程式；OAuth 重新導向網址要加 <這支 Worker>/tw/cb）。
    兩位成員各自打開 /tw/login?who=l（珞珞）或 ?who=n（諾琳）登入一次，授權「channel:read:subscriptions」，
@@ -613,6 +683,7 @@ export default {
     }
     if (u.pathname.startsWith('/api/ask')) return ask(req, env, u);
     if (u.pathname.startsWith('/api/vote')) return vote(req, env, u);
+    if (u.pathname.startsWith('/api/doodle')) return doodle(req, env, u);
     if (u.pathname.startsWith('/api/subs')) return subs(req, env, u);
     if (u.pathname === '/api/err') return errs(req, env);
     if (u.pathname === '/api/go') {

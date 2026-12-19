@@ -287,6 +287,16 @@ rep('startTimeline();', 'startTimeline();startThanks();')
 # 2026-12-19：歌回每場加精華連結＋Twitch 自動帶入的剪輯候選（fw_sglink_admin.py）
 sys.path.insert(0, here); from fw_sglink_admin import ADMIN as _SGL
 for a, b in _SGL: rep(a, b)
+# 29. 🎨 塗鴉審核（2026-12-19，tools/phaseE/doodle-admin.js；博物館遊戲 2F 像素塗鴉板的投稿，資料在 fw-live Worker，權限和提問箱共用）
+VTBTN = '<button role="tab" aria-selected="false" data-p="vote">🗳 每月投票<small>從許願池挑遊戲讓觀眾投</small></button>'
+rep(VTBTN, VTBTN + '<button role="tab" aria-selected="false" data-p="dd">🎨 塗鴉審核<small>博物館像素塗鴉板投稿</small></button>')
+rep('<section class="panel" id="p-wish" role="tabpanel">', '''<section class="panel" id="p-dd" role="tabpanel">
+    <div class="bar"><h2>🎨 塗鴉審核</h2><span class="note" style="margin:0" id="ddCnt">觀眾在博物館遊戲 2F 創作工坊的畫架投稿，核准後才會掛上「觀眾創作牆」。</span></div>
+    <div id="ddBox"></div>
+  </section>
+  <section class="panel" id="p-wish" role="tabpanel">''')
+dd = open(os.path.join(here, '..', 'phaseE', 'doodle-admin.js'), encoding='utf-8').read()
+i = s.rindex('</body>'); s = s[:i] + '<script id="fw-ddadm">\n' + dd + '</script>\n' + s[i:]
 os.makedirs(out, exist_ok=True)
 # 前台連結、預覽與分享圖上的網址都指向新網站（舊的 /fifth_wheel/ 已不再更新）
 s, k = re.subn(r'github\.io/fifth_wheel(?![\w])', 'github.io/fifth_wheel_v2', s)
