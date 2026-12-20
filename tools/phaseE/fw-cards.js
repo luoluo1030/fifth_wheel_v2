@@ -57,7 +57,10 @@
   // ---------- 篩選 ----------
   const IN=s=>L.filter(c=>secOf(c)===s);
   const SECS=SEC.filter(s=>IN(s).length);
-  const F={sec:SECS[0].k,set:'',rar:'',kind:'',who:'',sort:'shelf',q:''};
+  const F={sec:SECS[0].k,set:'',rar:'',kind:'',who:'',cnt:'',sort:'shelf',q:''};
+  // 卡框依框內張數分類（框內卡片一行一張；四張含以上）
+  const ncnt=c=>Math.min(incs(c).length,4);const CNTN=['','單張','兩張','三張','四張'];
+  const cntChips=A=>`<div class="cdchips" role="group" aria-label="框內張數"><button type="button" class="chip" data-cc="cnt" data-v="" aria-pressed="true">全部張數</button>${[1,2,3,4].map(k=>{const n=A.filter(c=>ncnt(c)===k).length;return `<button type="button" class="chip" data-cc="cnt" data-v="${k}" aria-pressed="false"${n?'':' disabled'}>${CNTN[k]}<small> ${n}</small></button>`}).join('')}</div>`;
   const cur$=()=>SEC.find(s=>s.k===F.sec);
   const uniq=(A,k)=>[...new Set(A.map(c=>c[k]).filter(Boolean))];
   // 名稱搜尋：卡名／系列／卡號，不分大小寫、全形半形
@@ -79,16 +82,16 @@
   box.querySelector('[data-cq]').addEventListener('input',e=>{F.q=nq(e.target.value);render()});
   // 換分頁時重畫這個分頁自己的篩選（類型、收藏者、系列、稀有度）
   const flt=box.querySelector('.cdflt'),qi=box.querySelector('[data-cq]');
-  const bar=()=>{const A=IN(cur$());Object.assign(F,{set:'',rar:'',kind:'',who:''});
-    flt.innerHTML=`${F.sec==='card'?chips('kind','類型',uniq(A,'kind'),KN):''}${chips('who','收藏者',uniq(A,'who'),WN)}<div class="cdsels">${sel('set','系列',uniq(A,'set'))}${F.sec==='card'||F.sec==='slab'?sel('rar','稀有度',uniq(A,'rar')):''}</div>`;
+  const bar=()=>{const A=IN(cur$());Object.assign(F,{set:'',rar:'',kind:'',who:'',cnt:''});
+    flt.innerHTML=`${F.sec==='card'?chips('kind','類型',uniq(A,'kind'),KN):''}${F.sec==='frame'?cntChips(A):''}${chips('who','收藏者',uniq(A,'who'),WN)}<div class="cdsels">${sel('set','系列',uniq(A,'set'))}${F.sec==='card'||F.sec==='slab'?sel('rar','稀有度',uniq(A,'rar')):''}</div>`;
     grid.classList.toggle('fr',F.sec==='frame');
     qi.placeholder=F.sec==='frame'?'搜尋卡框或框裡的卡名':F.sec==='pack'?'搜尋卡包名稱或系列':'搜尋卡名、系列或卡號'};
   const render=()=>{
-    shown=IN(cur$()).filter(c=>(!F.set||c.set===F.set)&&(!F.rar||c.rar===F.rar)&&(!F.kind||c.kind===F.kind)&&(!F.who||c.who===F.who)&&hit(c));
+    shown=IN(cur$()).filter(c=>(!F.set||c.set===F.set)&&(!F.rar||c.rar===F.rar)&&(!F.kind||c.kind===F.kind)&&(!F.who||c.who===F.who)&&(!F.cnt||ncnt(c)===+F.cnt)&&hit(c));
     if(F.sort==='new')shown.sort((a,b)=>String(b.got||'').localeCompare(String(a.got||'')));
     else if(F.sort==='old')shown.sort((a,b)=>String(a.got||'9999').localeCompare(String(b.got||'9999')));
     else if(F.sort==='name')shown.sort((a,b)=>String(a.n).localeCompare(String(b.n),'zh-Hant'));
-    grid.innerHTML=shown.length?shown.map((c,i)=>`<button type="button" class="cdcell" data-i="${i}" aria-label="${E(c.n)}${c.rar?'，'+E(c.rar):''}${grade(c)?'，'+E(grade(c)):''}">${cardHTML(c,0)}<span class="cdcap"><b>${E(c.n)}${qty(c)>1?' ×'+qty(c):''}</b><span>${(c.kind==='frame'?[incs(c).length?incs(c).length+' 張卡':'',c.set]:c.kind==='pack'?[c.set,c.lang]:[c.rar,grade(c)||(c.kind==='promo'?'特典':'')]).filter(Boolean).map(E).join('・')}</span></span></button>`).join('')
+    grid.innerHTML=shown.length?shown.map((c,i)=>`<button type="button" class="cdcell${c.kind==='frame'&&incs(c).length>1?' wide':''}" data-i="${i}" aria-label="${E(c.n)}${c.rar?'，'+E(c.rar):''}${grade(c)?'，'+E(grade(c)):''}">${cardHTML(c,0)}<span class="cdcap"><b>${E(c.n)}${qty(c)>1?' ×'+qty(c):''}</b><span>${(c.kind==='frame'?[incs(c).length?incs(c).length+' 張卡':'',c.set]:c.kind==='pack'?[c.set,c.lang]:[c.rar,grade(c)||(c.kind==='promo'?'特典':'')]).filter(Boolean).map(E).join('・')}</span></span></button>`).join('')
       :`<p class="small cdnone">${F.q?'找不到名稱符合的收藏，換個關鍵字試試看。':'沒有符合條件的收藏，換個篩選試試看。'}</p>`;
     sumQ.textContent=F.q?`・找到 ${count(shown)} ${cur$().u}（${shown.length} 款）`:''};
   box.querySelector('.cdtabs')?.addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b||b.dataset.sec===F.sec)return;F.sec=b.dataset.sec;
