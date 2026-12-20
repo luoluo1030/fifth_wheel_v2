@@ -3344,11 +3344,12 @@ function startThanks(){if(!$('tyList'))return;db.collection('thanks').onSnapshot
 /* 🧸 微奢收藏櫃（2026-12-19）：資料在 toys 集合，網站「博物館 → 微奢收藏櫃」（#toys）
    build_admin_gh.py 把這段放進後台主程式（跟卡牌同一層），所以可以直接用 db、save、shrink、getAssets、blob、bg、esc、toast、twoStep、newId。
    一筆＝一件展品：n 名稱 k(blind 盒玩／fig 模型／gacha 扭蛋) ser 系列 br 品牌 no 款號 sec 隱藏款 sc 比例 sz 尺寸 who got story order pub
-   照片：img 主照片（裁 1:1）；spin 環拍照片（繞著展品一圈拍的照片，照檔名順序，最多 36 張，不裁切）；glb 3D 模型（.glb，上限 15MB）。
+   照片：img 主照片（裁 1:1）；spin 多視角 4 格 [正面,右側,背面,左側]（空格 ''，不裁切）；glb 3D 模型（.glb，上限 15MB）。
    網站展示台：有 3D 就拖著轉，有環拍就按 ◀ ▶ 換角度，只有主照片就輕輕擺動。
    2026-12-20 先拿掉 3D（怕被下載去列印），同一天晚上使用者決定恢復，所以提醒上傳減面的展示版。
    pr 入手價格、shop 購入店家只留在後台，資料匯出不會放到網站（資料 repo 的 leak_check 也會擋）。 */
 let TOYS={};
+const TSFACE=['正面','右側','背面','左側'];  // 多視角固定 4 格（2026-12-20），spin=[正面,右側,背面,左側]，空格存 ''
 const TSK=[['blind','🎁 盒玩'],['fig','🗿 模型'],['gacha','🥚 扭蛋']];
 const TSKN=Object.fromEntries(TSK);
 const TSF=[{k:'n',label:'名稱',max:80,ph:'例如：獨角獸、機甲 01'},{k:'k',label:'類型',list:TSK},
@@ -3361,11 +3362,12 @@ const TSF=[{k:'n',label:'名稱',max:80,ph:'例如：獨角獸、機甲 01'},{k:
 const tsSort=(a,b)=>(+a.order||0)-(+b.order||0)||String(a.n).localeCompare(String(b.n));
 function renderToys(){const A=Object.values(TOYS),G=new Map();
   for(const [k] of TSK)A.filter(t=>(t.k||'blind')===k).sort((a,b)=>String(a.ser||'').localeCompare(String(b.ser||''))||tsSort(a,b)).forEach(t=>{const key=k+'|'+(t.ser||'');if(!G.has(key))G.set(key,[]);G.get(key).push(t)});
-  const tile=t=>`<button class="card petc" type="button" data-ts="${esc(t.id)}"><div class="ph" ${bg(t.img)} style="aspect-ratio:1">${t.img?'':(TSKN[t.k]||'🎁').split(' ')[0]}</div><b>${t.sec?'★ ':''}${esc(t.n||'未命名')}</b><span>${esc([t.no,t.glb?'3D':'',(t.spin||[]).length>1?`環拍 ${t.spin.length}`:''].filter(Boolean).join('・'))}${t.pub===false?'・不公開':''}</span></button>`;
+  const tile=t=>`<button class="card petc" type="button" data-ts="${esc(t.id)}"><div class="ph" ${bg(t.img)} style="aspect-ratio:1">${t.img?'':(TSKN[t.k]||'🎁').split(' ')[0]}</div><b>${t.sec?'★ ':''}${esc(t.n||'未命名')}</b><span>${esc([t.no,t.glb?'3D':'',tsSpin4(t.spin).filter(Boolean).length>1?`多視角 ${tsSpin4(t.spin).filter(Boolean).length} 面`:''].filter(Boolean).join('・'))}${t.pub===false?'・不公開':''}</span></button>`;
   $('tsList').innerHTML=G.size?[...G.entries()].map(([key,T])=>{const k=key.split('|')[0],ser=key.slice(k.length+1);
     return `<h3 style="margin:16px 0 8px">${TSKN[k]}・${esc(ser||'未分系列')} <small class="note">${T.length} 件</small></h3><div class="pphg">${T.map(tile).join('')}</div>`}).join('')
     :'<p class="note">還沒有展品，按「＋ 新增展品」開始。</p>'}
-function toyForm(t){t=t||{id:'',pub:true,k:'blind',spin:[]};const spin=Array.isArray(t.spin)?t.spin:[];
+const tsSpin4=a=>{const r=(Array.isArray(a)?a:[]).slice(0,4).map(x=>typeof x==='string'?x:'');while(r.length<4)r.push('');return r};
+function toyForm(t){t=t||{id:'',pub:true,k:'blind',spin:[]};const spin=tsSpin4(t.spin);
   const fld=f=>{const val=t[f.k]??'';const lab=`<span>${esc(f.label)}</span>`;
     if(f.type==='check'){const on=f.def===false?val===true:val!==false;return `<label class="ck"><input type="checkbox" name="${f.k}"${on?' checked':''}> ${esc(f.label)}</label>`}
     if(f.type==='textarea')return `<label class="full">${lab}<textarea name="${f.k}" maxlength="${f.max}" placeholder="怎麼入手的、開箱的心情、小故事…">${esc(val)}</textarea></label>`;
@@ -3375,12 +3377,11 @@ function toyForm(t){t=t||{id:'',pub:true,k:'blind',spin:[]};const spin=Array.isA
     <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px">
       <label class="pthumb" style="display:grid;gap:6px;cursor:pointer;width:140px"><div class="ph" ${bg(t.img)} style="aspect-ratio:1;border:2px solid var(--line);border-radius:10px;background:var(--bg) center/cover no-repeat;display:grid;place-items:center">${t.img?'':'📷'}</div><span class="note" style="margin:0">主照片（裁成正方形；櫥窗上顯示這張）</span><input type="file" accept="image/*" data-tsimg hidden></label><input type="hidden" name="img" value="${esc(t.img||'')}">
       <div style="flex:1;min-width:240px;display:grid;gap:10px">
-        <div><b>🔄 多角度照片</b> <span class="note" style="margin:0">最簡單：照<b>正面 → 右側 → 背面 → 左側</b>的順序上傳 4 張，網站上按 ◀ ▶ 就會像轉台轉 90 度換面。想更順也可以用轉盤拍一圈 24～36 張，每按一下會連播轉 1/4 圈。一次全選上傳會照檔名排序，分次上傳就照上傳順序。</span>
+        <div><b>🔄 多視角照片</b> <span class="note" style="margin:0">固定 4 格：正面、右側、背面、左側，每格放一張（不裁切，去背照片也可以）。至少放 2 格，網站上才會出現「多角度」，按 ◀ ▶ 換面；沒放的那面會跳過。</span>
           <details style="margin:4px 0"><summary class="note" style="margin:0;cursor:pointer">📸 拍攝小提示</summary><ul class="note" style="margin:4px 0 0;padding-left:18px;line-height:1.7">
-            <li>展品放在轉盤（或旋轉餐盤、轉台）正中央，背景用素色紙或布。</li><li>手機固定不動（腳架或靠著書），高度和展品差不多或略高。</li>
-            <li>光源固定、不要開閃光燈；4 張的話每轉 90 度拍一張，拍一圈的話每轉 10～15 度拍一張。</li><li>轉的方向保持一樣：展品往左轉（逆時針），拍到的順序就是正面、右側、背面、左側；最後一張不要和第一張重複。</li></ul></details>
-          <div id="tsSpin" style="display:flex;flex-wrap:wrap;gap:4px;margin:6px 0">${spin.map((a,i)=>`<span style="position:relative"><span style="display:block;width:44px;height:44px;border-radius:6px;background:var(--bg) center/cover no-repeat;background-image:url('${blob(a)}')"></span><button type="button" class="btn" data-tsdel="${i}" title="移除這張" style="position:absolute;top:-6px;right:-6px;padding:0 5px;min-height:0;font-size:11px">✕</button></span>`).join('')}</div>
-          <label class="btn" style="cursor:pointer">＋ 上傳多角度照片<input type="file" accept="image/*" multiple data-tsspin hidden></label>${spin.length?' <button class="btn" type="button" id="tsSpinClr">清空多角度</button>':''}</div>
+            <li>展品放在轉盤（或旋轉餐盤）正中央，背景用素色紙或布，之後比較好去背。</li><li>手機固定不動（腳架或靠著書），高度和展品差不多或略高，4 張的距離和高度保持一樣。</li>
+            <li>每拍一張就把展品往左轉 90 度（逆時針），依序就是正面、右側、背面、左側。</li></ul></details>
+          <div id="tsSpin" style="display:grid;grid-template-columns:repeat(4,minmax(64px,92px));gap:8px;margin:6px 0">${TSFACE.map((nm,i)=>`<div style="display:grid;gap:4px;justify-items:center"><label style="cursor:pointer;width:100%"><div class="ph" style="aspect-ratio:1;width:100%;border:2px ${spin[i]?'solid':'dashed'} var(--line);border-radius:8px;background:var(--bg) center/contain no-repeat;${spin[i]?`background-image:url('${blob(spin[i])}');`:''}display:grid;place-items:center;font-size:20px">${spin[i]?'':'＋'}</div><input type="file" accept="image/*" data-tsspin="${i}" hidden></label><span class="note" style="margin:0">${nm}</span>${spin[i]?`<button type="button" class="btn" data-tsdel="${i}" style="padding:0 8px;min-height:0;font-size:12px">移除</button>`:''}</div>`).join('')}</div></div>
         <div><b>🧊 3D 模型</b> <span class="note" style="margin:0">用手機 3D 掃描 App（例如 Polycam、KIRI Engine、Luma）掃展品，匯出 <b>.glb</b> 上傳（上限 15MB）。網站上可以拖著轉、放大縮小。</span>
           <p class="note" style="margin:4px 0 0">⚠️ 建議匯出時選「低畫質／減面」的展示版，不要放原始精細檔。網站不給下載、也擋了右鍵和長按，但懂技術的人還是能抓到檔案。</p>
           <div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="btn" style="cursor:pointer">${t.glb?'更換':'＋ 上傳'} .glb<input type="file" accept=".glb,model/gltf-binary" data-tsglb hidden></label><span class="note" style="margin:0">${t.glb?'✅ 已有 3D 模型':'還沒有'}</span>${t.glb?'<button class="btn" type="button" id="tsGlbClr">移除模型</button>':''}</div></div>
@@ -3392,7 +3393,7 @@ function toyForm(t){t=t||{id:'',pub:true,k:'blind',spin:[]};const spin=Array.isA
 function startToys(){if(!$('tsList'))return;db.collection('toys').onSnapshot(s=>{TOYS={};s.docs.forEach(d=>TOYS[d.id]=d.data());renderToys()},err);
   $('tsNew').addEventListener('click',()=>toyForm());
   $('tsList').addEventListener('click',e=>{const b=e.target.closest('[data-ts]');if(b)toyForm(TOYS[b.dataset.ts])});
-  const cur=()=>{const f=$('tsF'),F=new FormData(f),o={id:f.dataset.id,img:String(F.get('img')||''),glb:String(F.get('glb')||''),spin:String(F.get('spin')||'').split(',').filter(Boolean)};
+  const cur=()=>{const f=$('tsF'),F=new FormData(f),o={id:f.dataset.id,img:String(F.get('img')||''),glb:String(F.get('glb')||''),spin:tsSpin4(String(F.get('spin')||'').split(','))};
     for(const x of TSF)o[x.k]=x.type==='check'?F.has(x.k):String(F.get(x.k)||'');return o};  // 換照片時重畫表單，先保住已填的欄位
   const msg=t=>{$('tsMsg').textContent=t};
   $('tsEdit').addEventListener('change',async e=>{const fs=[...(e.target.files||[])];if(!fs.length)return;
@@ -3401,21 +3402,18 @@ function startToys(){if(!$('tsList'))return;db.collection('toys').onSnapshot(s=>
     try{
       if(e.target.matches('[data-tsimg]')){msg('上傳中…');const b=await shrink(fs[0],{ratio:1,max:1200,title:'裁切展品照片（正方形）'});const up=await A.upload(FW.fileOf(b,'toy'));
         $('tsF').querySelector('[name="img"]').value=up.id;const ph=e.target.closest('label').querySelector('.ph');ph.style.backgroundImage=`url('${blob(up.id)}')`;ph.textContent='';msg('已上傳，記得按存檔')}
-      else if(e.target.matches('[data-tsspin]')){const o=cur();fs.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
-        const room=36-o.spin.length;if(room<=0){msg('環拍最多 36 張，先移除一些');return}
-        const L=fs.slice(0,room);for(let i=0;i<L.length;i++){msg(`環拍上傳中… ${i+1}/${L.length}`);const b=await shrink(L[i],{max:1000});o.spin.push((await A.upload(FW.fileOf(b,'spin'))).id)}
-        toyForm(o);msg(`已上傳 ${L.length} 張${fs.length>room?`（超過 36 張，後面 ${fs.length-room} 張沒傳）`:''}，記得按存檔`)}
+      else if(e.target.matches('[data-tsspin]')){const o=cur(),i=+e.target.dataset.tsspin;msg(`${TSFACE[i]}上傳中…`);
+        const b=await shrink(fs[0],{max:1000});o.spin[i]=(await A.upload(FW.fileOf(b,'spin'))).id;toyForm(o);msg(`${TSFACE[i]}已上傳，記得按存檔`)}
       else{const f=fs[0];if(!/\.glb$/i.test(f.name)){msg('請選 .glb 檔（掃描 App 匯出時選 GLB／glTF Binary）');return}
         const head=new Uint8Array(await f.slice(0,4).arrayBuffer());if(String.fromCharCode(...head)!=='glTF'){msg('這個檔案不是有效的 .glb');return}
         const o=cur();msg(`3D 模型上傳中…（${(f.size/1e6).toFixed(1)} MB）`);o.glb=(await A.upload(f)).id;toyForm(o);msg('3D 模型已上傳，記得按存檔')}}
     catch(x){console.warn(x);msg(x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||''))}e.target.value=''});
   $('tsEdit').addEventListener('click',async e=>{if(e.target.id==='tsX'){$('tsEdit').innerHTML='';return}
-    const d=e.target.closest('[data-tsdel]');if(d){const o=cur();o.spin.splice(+d.dataset.tsdel,1);toyForm(o);msg('已移除，記得按存檔');return}
+    const d=e.target.closest('[data-tsdel]');if(d){const o=cur();o.spin[+d.dataset.tsdel]='';toyForm(o);msg('已移除，記得按存檔');return}
     if(e.target.id==='tsGlbClr'){const o=cur();o.glb='';toyForm(o);msg('3D 模型已移除，記得按存檔');return}
-    if(e.target.id==='tsSpinClr'){const o=cur();o.spin=[];toyForm(o);msg('環拍已清空，記得按存檔');return}
     if(e.target.id==='tsDel'){if(!twoStep(e.target,'確定刪除這件展品？'))return;
       try{const r=db.doc('toys/'+$('tsF').dataset.id);await FW.tm?.snap(r,'刪除');await r.delete();$('tsEdit').innerHTML='';toast('已刪除')}catch(x){toast('刪除失敗')}}});
-  $('tsEdit').addEventListener('submit',async e=>{e.preventDefault();const o=cur();const d={id:o.id||newId('ts'),img:o.img,glb:o.glb,spin:o.spin};
+  $('tsEdit').addEventListener('submit',async e=>{e.preventDefault();const o=cur();const d={id:o.id||newId('ts'),img:o.img,glb:o.glb,spin:o.spin.some(Boolean)?o.spin:[]};
     for(const f of TSF){if(f.type==='check')d[f.k]=o[f.k];else if(f.type==='number')d[f.k]=+o[f.k]||0;else d[f.k]=String(o[f.k]||'').trim()}
     if(!d.n){msg('請填名稱');return}
     if(d.got&&!/^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$/.test(d.got)){msg('入手請填 2026-11 或 2026-11-05 這種格式');return}
