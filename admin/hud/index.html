@@ -338,9 +338,10 @@ details{margin-top:10px}summary{cursor:pointer;color:#b9bcc6}
 
   /* ---------- 圖片上傳：放到 assets/<id> ---------- */
   const b64=async blob=>{const u8=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
-  const assetsNS={upload:async file=>{if(file.size>4e6)throw new Error('照片太大（上限 4MB）');
+  const assetsNS={upload:async file=>{const glb=/\.glb$/i.test(file.name||'');  // 微奢收藏櫃的 3D 模型 .glb 上限 15MB，照片 4MB
+    if(file.size>(glb?15e6:4e6))throw new Error(glb?'3D 模型太大（上限 15MB，可以在掃描 App 匯出時選低一點的畫質或減面）':'照片太大（上限 4MB）');
     const id='gh'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-    await gh(R('/contents/assets/'+id),{method:'PUT',body:{message:'後台：上傳照片 '+id,content:await b64(file),branch:BR}});
+    await gh(R('/contents/assets/'+id),{method:'PUT',body:{message:(glb?'後台：上傳 3D 模型 ':'後台：上傳照片 ')+id,content:await b64(file),branch:BR}});
     HEAD=null;pull.etag='';return{id,url:FW.blobBase+id}}};
 
   /* ---------- 下載：直接用瀏覽器下載 ---------- */
