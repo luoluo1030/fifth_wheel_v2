@@ -44,7 +44,7 @@
 .cdk.frame .cdwin{border-radius:1.2cqw}
 .cdgrid.fr{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
 .cdview:has(.frame){grid-template-columns:minmax(0,1fr)}
-.cdt:has(.frame){width:min(84vw,760px)}
+.cdt:has(.frame){width:min(84vw,760px,calc(var(--ar,2) * 68vh))}
 /* 未開封卡包：直立包裝，上下是熱封壓紋，照片照原樣 */
 .cdk.pack{aspect-ratio:3/5}
 .cdk.pack .cdwin{border-radius:1.6cqw}

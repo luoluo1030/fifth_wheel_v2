@@ -157,7 +157,7 @@ main{min-height:calc(100svh - 140px)}
 .cdk.frame .cdwin{border-radius:1.2cqw}
 .cdgrid.fr{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
 .cdview:has(.frame){grid-template-columns:minmax(0,1fr)}
-.cdt:has(.frame){width:min(84vw,760px)}
+.cdt:has(.frame){width:min(84vw,760px,calc(var(--ar,2) * 68vh))}
 /* 未開封卡包：直立包裝，上下是熱封壓紋，照片照原樣 */
 .cdk.pack{aspect-ratio:3/5}
 .cdk.pack .cdwin{border-radius:1.6cqw}
@@ -4618,6 +4618,7 @@ const CD=[{"id":"cdmxw0n051ei49","n":"Double Blaze（ダブルブレイズ）擴
         <dl>${dl(c).map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${c.story?`<p class="cdstory">${E(c.story)}</p>`:''}
         ${c.x?`<a class="cdx" href="${E(IMG(c.x,'f'))}" target="_blank" rel="noopener"><img ${IMGA(E(c.x),'120px')} alt="" loading="lazy">實拍照（另開視窗）</a>`:''}</div>
       <div class="cdctl"><button class="btn" type="button" data-cd="prev" aria-label="上一張">‹</button>${canFlip(c)?'<button class="btn" type="button" data-cd="flip">↻ 翻面</button>':''}${'DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches?`<button class="btn" type="button" data-cd="gyro" aria-pressed="${!!gyro}">📱 傾斜手機看反光</button>`:''}<button class="btn" type="button" data-cd="next" aria-label="下一張">›</button><button class="btn" type="button" data-cd="x">關閉</button></div>`;
+    if(c.kind==='frame'){const fi=view.querySelector('#cdt .cdface:not(.bk) img');const ar=()=>{if(fi.naturalWidth)T().style.setProperty('--ar',(fi.naturalWidth/fi.naturalHeight).toFixed(3))};if(fi){fi.complete?ar():fi.addEventListener('load',ar,{once:true})}}
     if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
     window.FW?.sfx?.('slide');reset()};
   const T=()=>view.querySelector('#cdt');
