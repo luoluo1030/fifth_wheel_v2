@@ -37,7 +37,13 @@
   const grade=c=>c.kind==='slab'?[c.gco,c.gr].filter(Boolean).join(' '):'';
   const label=(c,side)=>c.kind!=='slab'?'':`<div class="cdlab"><div><b>${E(c.gco||'鑑定')}</b><small>${E(side?'CERTIFIED':[c.set,c.no].filter(Boolean).join('・'))}</small><span>${E(c.n)}</span></div>${c.gr?`<em>${E(c.gr)}</em>`:''}</div>`;
   const face=(c,side,big)=>`<div class="cdface${side?' bk':''}">${label(c,side)}<div class="cdwin">${side?back(c):front(c,big)}${side?'':'<i class="cdfoil"></i>'}<i class="cdglare"></i></div></div>`;
-  const cardHTML=(c,big)=>`<div class="cdk${c.kind==='slab'?' slab':''} h-${c.holo}"><div class="cdin">${face(c,0,big)}${big?face(c,1,big):''}</div></div>`;
+  // 依卡牌識別碼選擇實拍校準材質；沒有個別設定的收藏維持通用閃卡。
+  const FOIL_FX=Object.freeze({
+    cd_pokemon_jp_m6a_160_103:'fx-pkmn',
+    cd_ws_jp_sfn_s136_074r:'fx-ws-rrr'
+  });
+  const foilFX=c=>c.f&&c.holo!=='none'&&Object.prototype.hasOwnProperty.call(FOIL_FX,c.id)?' '+FOIL_FX[c.id]:'';
+  const cardHTML=(c,big)=>`<div class="cdk${c.kind==='slab'?' slab':''} h-${c.holo}${foilFX(c)}"><div class="cdin">${face(c,0,big)}${big?face(c,1,big):''}</div></div>`;
 
   // ---------- 篩選 ----------
   const uniq=k=>[...new Set(L.map(c=>c[k]).filter(Boolean))];

@@ -162,6 +162,56 @@ main{min-height:calc(100svh - 140px)}
 .h-holo .cdfoil,.h-rev .cdfoil,.h-full .cdfoil{display:block}
 .h-rev .cdfoil{--fo:.38}
 .h-full .cdfoil{--fo:.85;background-image:radial-gradient(circle at 20% 30%,rgba(255,255,255,.9) 0 1px,transparent 2px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.9) 0 1px,transparent 2px),repeating-linear-gradient(115deg,hsl(0 90% 70%) 0%,hsl(50 95% 65%) 5%,hsl(120 80% 65%) 10%,hsl(185 90% 65%) 15%,hsl(240 90% 72%) 20%,hsl(300 85% 70%) 25%,hsl(360 90% 70%) 30%);background-size:23px 23px,31px 31px,400% 400%}
+/* 依實拍校準的個別箔材：只作用於正面，其他卡牌保留通用 holo。 */
+.fx-pkmn .cdface:not(.bk) .cdfoil{
+  --fo:.92;display:block;filter:none;mix-blend-mode:screen;
+  /* 不同尺度與色彩的微小光粒，不使用大面積彩虹。 */
+  background-image:
+    radial-gradient(circle at 17% 31%,rgba(255,246,190,.95) 0 .19cqw,transparent .38cqw),
+    radial-gradient(circle at 61% 73%,rgba(158,230,255,.86) 0 .16cqw,transparent .32cqw),
+    radial-gradient(circle at 77% 19%,rgba(255,136,229,.82) 0 .14cqw,transparent .31cqw),
+    radial-gradient(circle at 34% 82%,rgba(194,255,198,.82) 0 .18cqw,transparent .34cqw),
+    radial-gradient(circle at 86% 56%,rgba(255,255,255,.85) 0 .12cqw,transparent .26cqw);
+  background-size:3.1cqw 4.7cqw,4.3cqw 3.7cqw,5.1cqw 4.1cqw,3.7cqw 5.3cqw,2.6cqw 3.3cqw;
+  background-position:0 0,1.1cqw .5cqw,.4cqw 1.7cqw,2cqw .9cqw,1.3cqw .3cqw;
+  /* 角色中央較不閃；外圍、背景與下方的細粒較強。 */
+  -webkit-mask-image:radial-gradient(ellipse 37% 33% at 40% 36%,rgba(0,0,0,.16) 10%,rgba(0,0,0,.3) 54%,#000 100%);
+  mask-image:radial-gradient(ellipse 37% 33% at 40% 36%,rgba(0,0,0,.16) 10%,rgba(0,0,0,.3) 54%,#000 100%);
+}
+.fx-pkmn .cdface:not(.bk) .cdfoil::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;padding:1.4cqw;box-sizing:border-box;
+  background:linear-gradient(125deg,#b87900 0%,#ffee7d 18%,#fff9dd 28%,#f5b900 45%,#9a5500 60%,#ffda42 78%,#fff4ac 90%,#b87900 100%);
+  background-size:240% 240%;background-position:var(--mx,50%) var(--my,50%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;
+}
+.fx-pkmn .cdface:not(.bk) .cdfoil::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;
+  background:radial-gradient(ellipse 52% 26% at var(--mx,50%) var(--my,50%),rgba(255,250,224,.64),rgba(255,204,136,.14) 42%,transparent 77%);
+}
+.fx-pkmn .cdface:not(.bk) .cdglare{
+  background:radial-gradient(ellipse 60% 35% at var(--mx,50%) var(--my,50%),rgba(255,255,255,.78),rgba(255,246,225,.24) 43%,transparent 78%);
+  mix-blend-mode:screen;opacity:calc(var(--gl,0)*.63);
+}
+/* WS RRR：斜向髮絲紋、連續的色散光帶、柔和金銀鏡面光。 */
+.fx-ws-rrr .cdface:not(.bk) .cdfoil{
+  display:block;--fo:.83;filter:none;mix-blend-mode:screen;
+  background-image:linear-gradient(163deg,transparent 6%,rgba(246,64,156,.22) 18%,rgba(255,60,77,.64) 29%,rgba(255,219,78,.76) 39%,rgba(141,241,118,.67) 48%,rgba(72,211,249,.68) 57%,rgba(99,93,255,.66) 66%,rgba(218,113,241,.43) 77%,transparent 91%);
+  background-size:200% 215%;background-position:var(--mx,50%) var(--my,50%);
+}
+.fx-ws-rrr .cdface:not(.bk) .cdfoil::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;
+  background:repeating-linear-gradient(45deg,transparent 0 .21cqw,rgba(255,249,234,.43) .21cqw .29cqw,rgba(54,29,82,.13) .29cqw .36cqw,transparent .36cqw .51cqw);
+  mix-blend-mode:overlay;
+}
+.fx-ws-rrr .cdface:not(.bk) .cdglare{
+  background:
+    repeating-linear-gradient(45deg,transparent 0 .21cqw,rgba(255,255,255,.17) .21cqw .29cqw,transparent .29cqw .51cqw),
+    linear-gradient(164deg,transparent 23%,rgba(255,244,219,.10) 34%,rgba(255,251,235,.82) 47%,rgba(255,248,230,.38) 53%,transparent 67%);
+  background-size:100% 100%,180% 230%;background-position:0 0,var(--mx,50%) var(--my,50%);
+  mix-blend-mode:screen;opacity:calc(var(--gl,0)*.68);
+}
 /* 檢視窗 */
 .cddlg{width:min(900px,96vw);max-width:none;max-height:94dvh;overflow:auto;border:2px solid var(--line);border-radius:18px;padding:18px;background:var(--card);color:var(--ink);box-shadow:6px 6px 0 var(--line)}
 .cddlg::backdrop{background:rgba(18,12,7,.78);backdrop-filter:blur(3px)}
@@ -4463,7 +4513,13 @@ const CD=[{"id":"cd_pokemon_jp_m6a_160_103","n":"皮卡丘＆捷克羅姆 GX","f
   const grade=c=>c.kind==='slab'?[c.gco,c.gr].filter(Boolean).join(' '):'';
   const label=(c,side)=>c.kind!=='slab'?'':`<div class="cdlab"><div><b>${E(c.gco||'鑑定')}</b><small>${E(side?'CERTIFIED':[c.set,c.no].filter(Boolean).join('・'))}</small><span>${E(c.n)}</span></div>${c.gr?`<em>${E(c.gr)}</em>`:''}</div>`;
   const face=(c,side,big)=>`<div class="cdface${side?' bk':''}">${label(c,side)}<div class="cdwin">${side?back(c):front(c,big)}${side?'':'<i class="cdfoil"></i>'}<i class="cdglare"></i></div></div>`;
-  const cardHTML=(c,big)=>`<div class="cdk${c.kind==='slab'?' slab':''} h-${c.holo}"><div class="cdin">${face(c,0,big)}${big?face(c,1,big):''}</div></div>`;
+  // 依卡牌識別碼選擇實拍校準材質；沒有個別設定的收藏維持通用閃卡。
+  const FOIL_FX=Object.freeze({
+    cd_pokemon_jp_m6a_160_103:'fx-pkmn',
+    cd_ws_jp_sfn_s136_074r:'fx-ws-rrr'
+  });
+  const foilFX=c=>c.f&&c.holo!=='none'&&Object.prototype.hasOwnProperty.call(FOIL_FX,c.id)?' '+FOIL_FX[c.id]:'';
+  const cardHTML=(c,big)=>`<div class="cdk${c.kind==='slab'?' slab':''} h-${c.holo}${foilFX(c)}"><div class="cdin">${face(c,0,big)}${big?face(c,1,big):''}</div></div>`;
 
   // ---------- 篩選 ----------
   const uniq=k=>[...new Set(L.map(c=>c[k]).filter(Boolean))];
