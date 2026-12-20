@@ -1,9 +1,9 @@
 /* 🧸 微奢收藏櫃（2026-12-19）：資料在 toys 集合，網站「博物館 → 微奢收藏櫃」（#toys）
    build_admin_gh.py 把這段放進後台主程式（跟卡牌同一層），所以可以直接用 db、save、shrink、getAssets、blob、bg、esc、toast、twoStep、newId。
    一筆＝一件展品：n 名稱 k(blind 盒玩／fig 模型／gacha 扭蛋) ser 系列 br 品牌 no 款號 sec 隱藏款 sc 比例 sz 尺寸 who got story order pub
-   照片：img 主照片（裁 1:1）；spin 環拍照片（繞著展品一圈拍的照片，照檔名順序，最多 36 張，不裁切）。
-   網站展示台：有環拍就左右拖換角度，只有主照片就傾斜轉動。
-   2026-12-20 拿掉 3D 模型（.glb）上傳：模型檔能被下載去 3D 列印，盒玩有版權疑慮。
+   照片：img 主照片（裁 1:1）；spin 環拍照片（繞著展品一圈拍的照片，照檔名順序，最多 36 張，不裁切）；glb 3D 模型（.glb，上限 15MB）。
+   網站展示台：有 3D 就拖著轉，有環拍就按 ◀ ▶ 換角度，只有主照片就輕輕擺動。
+   2026-12-20 先拿掉 3D（怕被下載去列印），同一天晚上使用者決定恢復，所以提醒上傳減面的展示版。
    pr 入手價格、shop 購入店家只留在後台，資料匯出不會放到網站（資料 repo 的 leak_check 也會擋）。 */
 let TOYS={};
 const TSK=[['blind','🎁 盒玩'],['fig','🗿 模型'],['gacha','🥚 扭蛋']];
@@ -18,7 +18,7 @@ const TSF=[{k:'n',label:'名稱',max:80,ph:'例如：獨角獸、機甲 01'},{k:
 const tsSort=(a,b)=>(+a.order||0)-(+b.order||0)||String(a.n).localeCompare(String(b.n));
 function renderToys(){const A=Object.values(TOYS),G=new Map();
   for(const [k] of TSK)A.filter(t=>(t.k||'blind')===k).sort((a,b)=>String(a.ser||'').localeCompare(String(b.ser||''))||tsSort(a,b)).forEach(t=>{const key=k+'|'+(t.ser||'');if(!G.has(key))G.set(key,[]);G.get(key).push(t)});
-  const tile=t=>`<button class="card petc" type="button" data-ts="${esc(t.id)}"><div class="ph" ${bg(t.img)} style="aspect-ratio:1">${t.img?'':(TSKN[t.k]||'🎁').split(' ')[0]}</div><b>${t.sec?'★ ':''}${esc(t.n||'未命名')}</b><span>${esc([t.no,(t.spin||[]).length>1?`環拍 ${t.spin.length}`:''].filter(Boolean).join('・'))}${t.pub===false?'・不公開':''}</span></button>`;
+  const tile=t=>`<button class="card petc" type="button" data-ts="${esc(t.id)}"><div class="ph" ${bg(t.img)} style="aspect-ratio:1">${t.img?'':(TSKN[t.k]||'🎁').split(' ')[0]}</div><b>${t.sec?'★ ':''}${esc(t.n||'未命名')}</b><span>${esc([t.no,t.glb?'3D':'',(t.spin||[]).length>1?`環拍 ${t.spin.length}`:''].filter(Boolean).join('・'))}${t.pub===false?'・不公開':''}</span></button>`;
   $('tsList').innerHTML=G.size?[...G.entries()].map(([key,T])=>{const k=key.split('|')[0],ser=key.slice(k.length+1);
     return `<h3 style="margin:16px 0 8px">${TSKN[k]}・${esc(ser||'未分系列')} <small class="note">${T.length} 件</small></h3><div class="pphg">${T.map(tile).join('')}</div>`}).join('')
     :'<p class="note">還沒有展品，按「＋ 新增展品」開始。</p>'}
@@ -38,19 +38,22 @@ function toyForm(t){t=t||{id:'',pub:true,k:'blind',spin:[]};const spin=Array.isA
             <li>光源固定、不要開閃光燈；4 張的話每轉 90 度拍一張，拍一圈的話每轉 10～15 度拍一張。</li><li>轉的方向保持一樣：展品往左轉（逆時針），拍到的順序就是正面、右側、背面、左側；最後一張不要和第一張重複。</li></ul></details>
           <div id="tsSpin" style="display:flex;flex-wrap:wrap;gap:4px;margin:6px 0">${spin.map((a,i)=>`<span style="position:relative"><span style="display:block;width:44px;height:44px;border-radius:6px;background:var(--bg) center/cover no-repeat;background-image:url('${blob(a)}')"></span><button type="button" class="btn" data-tsdel="${i}" title="移除這張" style="position:absolute;top:-6px;right:-6px;padding:0 5px;min-height:0;font-size:11px">✕</button></span>`).join('')}</div>
           <label class="btn" style="cursor:pointer">＋ 上傳多角度照片<input type="file" accept="image/*" multiple data-tsspin hidden></label>${spin.length?' <button class="btn" type="button" id="tsSpinClr">清空多角度</button>':''}</div>
+        <div><b>🧊 3D 模型</b> <span class="note" style="margin:0">用手機 3D 掃描 App（例如 Polycam、KIRI Engine、Luma）掃展品，匯出 <b>.glb</b> 上傳（上限 15MB）。網站上可以拖著轉、放大縮小。</span>
+          <p class="note" style="margin:4px 0 0">⚠️ 建議匯出時選「低畫質／減面」的展示版，不要放原始精細檔。網站不給下載、也擋了右鍵和長按，但懂技術的人還是能抓到檔案。</p>
+          <div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="btn" style="cursor:pointer">${t.glb?'更換':'＋ 上傳'} .glb<input type="file" accept=".glb,model/gltf-binary" data-tsglb hidden></label><span class="note" style="margin:0">${t.glb?'✅ 已有 3D 模型':'還沒有'}</span>${t.glb?'<button class="btn" type="button" id="tsGlbClr">移除模型</button>':''}</div></div>
       </div></div>
-    <input type="hidden" name="spin" value="${esc(spin.join(','))}">
+    <input type="hidden" name="glb" value="${esc(t.glb||'')}"><input type="hidden" name="spin" value="${esc(spin.join(','))}">
     <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">${TSF.map(fld).join('')}</div>
     <p class="note" id="tsMsg"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" type="submit">存檔</button><button class="btn" type="button" id="tsX">取消</button>${t.id?'<button class="btn" type="button" id="tsDel">刪除</button>':''}</div></form>`;
   $('tsF').scrollIntoView({block:'start',behavior:'smooth'})}
 function startToys(){if(!$('tsList'))return;db.collection('toys').onSnapshot(s=>{TOYS={};s.docs.forEach(d=>TOYS[d.id]=d.data());renderToys()},err);
   $('tsNew').addEventListener('click',()=>toyForm());
   $('tsList').addEventListener('click',e=>{const b=e.target.closest('[data-ts]');if(b)toyForm(TOYS[b.dataset.ts])});
-  const cur=()=>{const f=$('tsF'),F=new FormData(f),o={id:f.dataset.id,img:String(F.get('img')||''),spin:String(F.get('spin')||'').split(',').filter(Boolean)};
+  const cur=()=>{const f=$('tsF'),F=new FormData(f),o={id:f.dataset.id,img:String(F.get('img')||''),glb:String(F.get('glb')||''),spin:String(F.get('spin')||'').split(',').filter(Boolean)};
     for(const x of TSF)o[x.k]=x.type==='check'?F.has(x.k):String(F.get(x.k)||'');return o};  // 換照片時重畫表單，先保住已填的欄位
   const msg=t=>{$('tsMsg').textContent=t};
   $('tsEdit').addEventListener('change',async e=>{const fs=[...(e.target.files||[])];if(!fs.length)return;
-    if(!e.target.matches('[data-tsimg],[data-tsspin]'))return;
+    if(!e.target.matches('[data-tsimg],[data-tsspin],[data-tsglb]'))return;
     const A=await getAssets();if(!A){toast('這個帳號不能上傳（需要編輯權限）');return}
     try{
       if(e.target.matches('[data-tsimg]')){msg('上傳中…');const b=await shrink(fs[0],{ratio:1,max:1200,title:'裁切展品照片（正方形）'});const up=await A.upload(FW.fileOf(b,'toy'));
@@ -59,14 +62,17 @@ function startToys(){if(!$('tsList'))return;db.collection('toys').onSnapshot(s=>
         const room=36-o.spin.length;if(room<=0){msg('環拍最多 36 張，先移除一些');return}
         const L=fs.slice(0,room);for(let i=0;i<L.length;i++){msg(`環拍上傳中… ${i+1}/${L.length}`);const b=await shrink(L[i],{max:1000});o.spin.push((await A.upload(FW.fileOf(b,'spin'))).id)}
         toyForm(o);msg(`已上傳 ${L.length} 張${fs.length>room?`（超過 36 張，後面 ${fs.length-room} 張沒傳）`:''}，記得按存檔`)}
-      }
+      else{const f=fs[0];if(!/\.glb$/i.test(f.name)){msg('請選 .glb 檔（掃描 App 匯出時選 GLB／glTF Binary）');return}
+        const head=new Uint8Array(await f.slice(0,4).arrayBuffer());if(String.fromCharCode(...head)!=='glTF'){msg('這個檔案不是有效的 .glb');return}
+        const o=cur();msg(`3D 模型上傳中…（${(f.size/1e6).toFixed(1)} MB）`);o.glb=(await A.upload(f)).id;toyForm(o);msg('3D 模型已上傳，記得按存檔')}}
     catch(x){console.warn(x);msg(x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||''))}e.target.value=''});
   $('tsEdit').addEventListener('click',async e=>{if(e.target.id==='tsX'){$('tsEdit').innerHTML='';return}
     const d=e.target.closest('[data-tsdel]');if(d){const o=cur();o.spin.splice(+d.dataset.tsdel,1);toyForm(o);msg('已移除，記得按存檔');return}
+    if(e.target.id==='tsGlbClr'){const o=cur();o.glb='';toyForm(o);msg('3D 模型已移除，記得按存檔');return}
     if(e.target.id==='tsSpinClr'){const o=cur();o.spin=[];toyForm(o);msg('環拍已清空，記得按存檔');return}
     if(e.target.id==='tsDel'){if(!twoStep(e.target,'確定刪除這件展品？'))return;
       try{const r=db.doc('toys/'+$('tsF').dataset.id);await FW.tm?.snap(r,'刪除');await r.delete();$('tsEdit').innerHTML='';toast('已刪除')}catch(x){toast('刪除失敗')}}});
-  $('tsEdit').addEventListener('submit',async e=>{e.preventDefault();const o=cur();const d={id:o.id||newId('ts'),img:o.img,spin:o.spin};
+  $('tsEdit').addEventListener('submit',async e=>{e.preventDefault();const o=cur();const d={id:o.id||newId('ts'),img:o.img,glb:o.glb,spin:o.spin};
     for(const f of TSF){if(f.type==='check')d[f.k]=o[f.k];else if(f.type==='number')d[f.k]=+o[f.k]||0;else d[f.k]=String(o[f.k]||'').trim()}
     if(!d.n){msg('請填名稱');return}
     if(d.got&&!/^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$/.test(d.got)){msg('入手請填 2026-11 或 2026-11-05 這種格式');return}
