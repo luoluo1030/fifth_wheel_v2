@@ -33,8 +33,14 @@
 /* 卡片本體 */
 .cdk{position:relative;width:100%;aspect-ratio:63/88;container-type:inline-size}
 .cdk.slab{aspect-ratio:63/106}
-/* 卡框展示組：整組實拍照 2:1 橫幅，照片原樣（含壓克力框），不加箔 */
-.cdk.frame{aspect-ratio:2/1}
+/* 卡框展示組：整組實拍照照原比例橫幅，照片原樣（含壓克力框），不加箔 */
+/* 照片多寬多高就照原比例顯示（正面撐出高度，背面照疊上去、等比縮放不變形） */
+.cdk.frame{aspect-ratio:auto}
+.cdk.frame .cdin{height:auto}
+.cdk.frame .cdface:not(.bk){position:relative}
+.cdk.frame .cdface:not(.bk) .cdwin>img{height:auto}
+.cdk.frame .cdface.bk .cdwin{background:transparent}.cdk.frame .cdface.bk .cdwin>img{object-fit:contain}
+.cdk.frame .cdph{aspect-ratio:2/1}
 .cdk.frame .cdwin{border-radius:1.2cqw}
 .cdgrid.fr{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
 .cdview:has(.frame){grid-template-columns:minmax(0,1fr)}

@@ -2689,7 +2689,7 @@ function startVinyl(){db.collection('vinyl').onSnapshot(s=>{VIN={};s.docs.forEac
    build_admin_gh.py 把這段放進後台主程式（跟黑膠同一層），所以可以直接用 db、save、shrink、getAssets、blob、bg、esc、toast、twoStep、newId。
    照片：f 正面、b 背面（裁成卡片比例 63:88，貼齊卡片邊緣）、x 實拍照（鑑定盒或特典包裝，不裁）。
    類型 pack（未開封卡包，2026-12-20）：照片裁 3:5 直立包裝，張數改成包數，不用卡號／稀有度／反光／鑑定欄位。
-   類型 frame（卡框展示組，2026-12-20）：整組照片裁 2:1 橫幅，inc 填框裡的卡（一行一張）；背面照上的價格要先遮掉。
+   類型 frame（卡框展示組，2026-12-20）：整組照片不裁、照原比例（請先自己裁到貼齊卡框），inc 填框裡的卡（一行一張）；背面照上的價格要先遮掉。
    pr 入手價格、shop 購入店家只留在後台，資料匯出不會放到網站（資料 repo 的 leak_check 也會擋）。 */
 let CARDS={};
 const CDF=[{k:'n',label:'卡名',max:80,ph:'例如：皮卡丘 ex'},{k:'set',label:'系列／彈數',max:80,ph:'例如：SV9 對戰搭檔'},{k:'no',label:'卡號',max:30,ph:'例如：132/100'},{k:'qty',label:'持有張數',type:'number',min:1,step:1},
@@ -2702,13 +2702,13 @@ const CDF=[{k:'n',label:'卡名',max:80,ph:'例如：皮卡丘 ex'},{k:'set',lab
 const CDIMG=[['f','正面',63/88,'裁切卡片正面（貼齊卡片邊緣）'],['b','背面（選填）',63/88,'裁切卡片背面'],['x','實拍照（選填，鑑定盒或包裝）',0,'']];
 const CDK={raw:'一般',slab:'鑑定',promo:'特典',pack:'卡包',frame:'卡框'};
 // 卡包：照片比例、隱藏欄位、欄位改名
-const CDPK=3/5,cdR=kind=>kind==='pack'?CDPK:kind==='frame'?2:63/88,cdAR=kind=>kind==='pack'?'3/5':kind==='frame'?'2/1':'63/88';
+const CDPK=3/5,cdR=kind=>kind==='pack'?CDPK:kind==='frame'?0:63/88,cdAR=kind=>kind==='pack'?'3/5':kind==='frame'?'2/1':'63/88';
 const CDHIDE={pack:['no','rar','holo','gco','gr','src','inc'],frame:['holo','gco','gr','src']},CDLAB={pack:{n:'卡包名稱',qty:'持有包數'},frame:{n:'卡框名稱',qty:'持有組數',no:'卡號（選填）'}};
 const cdHideBase=k=>k==='frame'?[]:['inc'];
 function cdSync(){const f=$('cdF');if(!f)return;const k=f.querySelector('[name="kind"]').value,H=(CDHIDE[k]||[]).concat(cdHideBase(k)),N=CDLAB[k]||{};
   f.querySelectorAll('[data-f]').forEach(l=>{const n=l.dataset.f;l.hidden=H.includes(n);const sp=l.querySelector('span');const base=CDF.find(x=>x.k===n);if(sp&&base&&l.className!=='ck')sp.textContent=N[n]||base.label});
   f.querySelectorAll('.pthumb[data-r] .ph').forEach(ph=>ph.style.aspectRatio=cdAR(k));
-  f.querySelector('.cdtip').textContent=k==='frame'?'卡框正面、背面各拍一張整組照，裁成 2:1 橫幅（含整個壓克力框）。⚠️ 背面若貼有價格標籤或印著價格，請先遮掉再上傳，網站會照原樣顯示照片。🔒 欄位只存在後台。':k==='pack'?'卡包正面、背面請從正上方拍，裁切時貼齊包裝邊緣（含上下壓紋）。網站會照原比例直立展示；沒有背面照就不翻面。🔒 欄位只存在後台。':'正面、背面請從正上方拍，裁切時貼齊卡片邊緣（鑑定卡也是只框卡片本身，網站會自動畫出透明鑑定盒和標籤）。照片會照原樣顯示；沒有背面照時網站用伍輪自己的卡背。🔒 欄位只存在後台。'}
+  f.querySelector('.cdtip').textContent=k==='frame'?'卡框正面、背面各拍一張整組照，請先自己裁到邊緣貼齊卡框再上傳，網站會照照片原比例顯示、不會再裁。⚠️ 背面若貼有價格標籤或印著價格，請先遮掉再上傳，網站會照原樣顯示照片。🔒 欄位只存在後台。':k==='pack'?'卡包正面、背面請從正上方拍，裁切時貼齊包裝邊緣（含上下壓紋）。網站會照原比例直立展示；沒有背面照就不翻面。🔒 欄位只存在後台。':'正面、背面請從正上方拍，裁切時貼齊卡片邊緣（鑑定卡也是只框卡片本身，網站會自動畫出透明鑑定盒和標籤）。照片會照原樣顯示；沒有背面照時網站用伍輪自己的卡背。🔒 欄位只存在後台。'}
 function renderCards(){const L=Object.values(CARDS).sort((a,b)=>(+a.order||0)-(+b.order||0)||String(a.n).localeCompare(String(b.n)));
   const G=[['🃏 卡片',c=>!['slab','pack','frame'].includes(c.kind)],['🏅 鑑定卡',c=>c.kind==='slab'],['📦 未開封卡包',c=>c.kind==='pack'],['🖼 卡框展示組',c=>c.kind==='frame']];
   const one=c=>`<button class="card petc" type="button" data-cd="${esc(c.id)}"><div class="ph" ${bg(c.f)} style="aspect-ratio:${cdAR(c.kind)}">${c.f?'':c.kind==='pack'?'📦':c.kind==='frame'?'🖼':'🃏'}</div><b>${esc(c.n||'未命名')}</b><span>${esc([c.rar,c.kind==='slab'?[c.gco,c.gr].filter(Boolean).join(' '):CDK[c.kind]].filter(Boolean).join('・'))}${(+c.qty||1)>1?'・×'+Math.min(9999,Math.trunc(+c.qty)) : ''}${c.pub===false?'・不公開':''}</span></button>`;
