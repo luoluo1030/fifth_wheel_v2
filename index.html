@@ -118,6 +118,9 @@ main{min-height:calc(100svh - 140px)}
 .cdchips{display:flex;flex-wrap:wrap;gap:6px}.cdchips .chip{cursor:pointer;font:inherit;font-weight:700;min-height:40px}
 .cdchips .chip[aria-pressed=true]{background:var(--ban);color:var(--banI);box-shadow:inset 0 0 0 2px var(--line)}
 .cdsels{display:flex;flex-wrap:wrap;gap:8px 12px}
+.cdq{display:flex;align-items:center;gap:6px;flex:1 1 100%;max-width:420px;min-height:42px;padding:0 12px;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink)}
+.cdq input{flex:1;min-width:0;font:inherit;border:0;background:transparent;color:inherit;padding:8px 0;outline:none}
+.cdq:focus-within{box-shadow:0 0 0 3px var(--ban)}
 .cdsel{display:inline-flex;align-items:center;gap:6px;font-weight:700}.cdsel span{font-size:14px;color:var(--soft)}
 .cdsel select{font:inherit;min-height:40px;padding:4px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);max-width:52vw}
 .cdcab{border:14px solid var(--bark);border-radius:16px;background:var(--cd-in);padding:22px 18px 10px;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--bark) 55%,#000),inset 0 18px 40px rgba(0,0,0,.45),6px 6px 0 var(--line);
@@ -4524,23 +4527,29 @@ const CD=[{"id":"cd_pokemon_jp_m6a_160_103","n":"皮卡丘＆捷克羅姆 GX","f
   // ---------- 篩選 ----------
   const uniq=k=>[...new Set(L.map(c=>c[k]).filter(Boolean))];
   const SETS=uniq('set'),RARS=uniq('rar'),KINDS=uniq('kind'),WHOS=uniq('who');
-  const F={set:'',rar:'',kind:'',who:'',sort:'shelf'};
+  const F={set:'',rar:'',kind:'',who:'',sort:'shelf',q:''};
+  // 名稱搜尋：卡名／系列／卡號，不分大小寫、全形半形
+  const nq=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+  const hit=c=>!F.q||[c.n,c.set,c.no].some(v=>nq(v).includes(F.q));
   const sel=(k,lab,opts)=>opts.length>1?`<label class="cdsel"><span>${lab}</span><select data-cf="${k}"><option value="">全部</option>${opts.map(o=>`<option value="${E(o)}">${E(o)}</option>`).join('')}</select></label>`:'';
   const chips=(k,lab,opts,nm)=>opts.length>1?`<div class="cdchips" role="group" aria-label="${lab}"><button type="button" class="chip" data-cc="${k}" data-v="" aria-pressed="true">全部${lab}</button>${opts.map(o=>`<button type="button" class="chip" data-cc="${k}" data-v="${E(o)}" aria-pressed="false">${E(nm[o]||o)}</button>`).join('')}</div>`:'';
   const nSlab=L.filter(c=>c.kind==='slab').length,nPromo=L.filter(c=>c.kind==='promo').length;
   box.innerHTML=`<p class="cdsum">共 <b>${L.length}</b> 張${nSlab?`・鑑定 <b>${nSlab}</b> 張`:''}${nPromo?`・特典 <b>${nPromo}</b> 張`:''}</p>
-    <div class="cdbar">${chips('kind','類型',KINDS,KN)}${chips('who','收藏者',WHOS,WN)}<div class="cdsels">${sel('set','系列',SETS)}${sel('rar','稀有度',RARS)}<label class="cdsel"><span>排序</span><select data-cf="sort"><option value="shelf">櫃子順序</option><option value="new">最新入手</option><option value="old">最早入手</option><option value="name">卡名</option></select></label></div></div>
+    <div class="cdbar"><label class="cdq"><span aria-hidden="true">🔎</span><input type="search" data-cq placeholder="搜尋卡名、系列或卡號" aria-label="搜尋卡名" autocomplete="off" enterkeyhint="search"></label>${chips('kind','類型',KINDS,KN)}${chips('who','收藏者',WHOS,WN)}<div class="cdsels">${sel('set','系列',SETS)}${sel('rar','稀有度',RARS)}<label class="cdsel"><span>排序</span><select data-cf="sort"><option value="shelf">櫃子順序</option><option value="new">最新入手</option><option value="old">最早入手</option><option value="name">卡名</option></select></label></div></div>
     <div class="cdcab"><div class="cdgrid" id="cdgrid"></div></div>
     <dialog class="cddlg" id="cddlg" aria-label="卡牌檢視"><div class="cdview" id="cdview"></div></dialog>`;
   const grid=box.querySelector('#cdgrid'),dlg=box.querySelector('#cddlg'),view=box.querySelector('#cdview');
   let shown=[];
+  const sumQ=box.querySelector('.cdsum').appendChild(document.createElement('span'));
+  box.querySelector('[data-cq]').addEventListener('input',e=>{F.q=nq(e.target.value);render()});
   const render=()=>{
-    shown=L.filter(c=>(!F.set||c.set===F.set)&&(!F.rar||c.rar===F.rar)&&(!F.kind||c.kind===F.kind)&&(!F.who||c.who===F.who));
+    shown=L.filter(c=>(!F.set||c.set===F.set)&&(!F.rar||c.rar===F.rar)&&(!F.kind||c.kind===F.kind)&&(!F.who||c.who===F.who)&&hit(c));
     if(F.sort==='new')shown.sort((a,b)=>String(b.got||'').localeCompare(String(a.got||'')));
     else if(F.sort==='old')shown.sort((a,b)=>String(a.got||'9999').localeCompare(String(b.got||'9999')));
     else if(F.sort==='name')shown.sort((a,b)=>String(a.n).localeCompare(String(b.n),'zh-Hant'));
     grid.innerHTML=shown.length?shown.map((c,i)=>`<button type="button" class="cdcell" data-i="${i}" aria-label="${E(c.n)}${c.rar?'，'+E(c.rar):''}${grade(c)?'，'+E(grade(c)):''}">${cardHTML(c,0)}<span class="cdcap"><b>${E(c.n)}</b><span>${[c.rar,grade(c)||(c.kind==='promo'?'特典':'')].filter(Boolean).map(E).join('・')}</span></span></button>`).join('')
-      :'<p class="small cdnone">沒有符合條件的卡，換個篩選試試看。</p>'};
+      :`<p class="small cdnone">${F.q?'找不到名稱符合的卡，換個關鍵字試試看。':'沒有符合條件的卡，換個篩選試試看。'}</p>`;
+    sumQ.textContent=F.q?`・找到 ${shown.length} 張`:''};
   box.querySelector('.cdbar').addEventListener('change',e=>{const s=e.target.closest('[data-cf]');if(!s)return;F[s.dataset.cf]=s.value;render()});
   box.querySelector('.cdbar').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(!b)return;F[b.dataset.cc]=b.dataset.v;
     box.querySelectorAll(`[data-cc="${b.dataset.cc}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
