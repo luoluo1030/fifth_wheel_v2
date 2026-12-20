@@ -42,7 +42,8 @@
 .cdk.frame .cdface.bk .cdwin{background:transparent}.cdk.frame .cdface.bk .cdwin>img{object-fit:contain}
 .cdk.frame .cdph{aspect-ratio:2/1}
 .cdk.frame .cdwin{border-radius:1.2cqw}
-.cdgrid.fr{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.cdgrid.fr{grid-template-columns:repeat(auto-fill,minmax(min(46%,170px),1fr));grid-auto-flow:dense}.cdgrid.fr .cdcell.wide{grid-column:span 2}
+.cdchips .chip:disabled{opacity:.4;cursor:not-allowed}.cdchips .chip small{font-weight:600;opacity:.75}
 .cdview:has(.frame){grid-template-columns:minmax(0,1fr)}
 .cdt:has(.frame){width:min(84vw,760px,calc(var(--ar,2) * 68vh))}
 /* 未開封卡包：直立包裝，上下是熱封壓紋，照片照原樣 */
