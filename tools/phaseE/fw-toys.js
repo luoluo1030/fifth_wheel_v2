@@ -1,16 +1,15 @@
 /* fw-toys：博物館「🧸 微奢收藏櫃」（#toys，2026-12-19）
    - 資料：資料 repo 的 toys 集合 → 匯出成 const TS=[...]（照片 toys/<id>.jpg，旁邊有 _thumb_400w／_full_1200w.webp）
      id n(名稱) k(blind 盒玩／fig 模型／gacha 扭蛋) ser(系列) br(品牌) no(款號) sec(隱藏款) sc(比例) sz(尺寸) who(l/n/b)
-     got(入手 YYYY-MM 或 YYYY-MM-DD) story img(主照片；去背照片匯出成 .png，櫥窗上不加邊緣淡出，直接站在層架上) spin(360° 環拍照片，照順序) glb(3D 模型 toys/<id>.glb)
+     got(入手 YYYY-MM 或 YYYY-MM-DD) story img(主照片；去背照片匯出成 .png，櫥窗上不加邊緣淡出，直接站在層架上) spin(多視角固定 4 格 [正面,右側,背面,左側]，空格是 null；2026-12-20 起不再支援一圈 24～36 張) glb(3D 模型 toys/<id>.glb)
    - 版面：精品櫥窗。黑絲絨層架＋每格一盞聚光燈，一層一個系列，層架可以左右滑；隱藏款發金光、銅牌是黑金色
    - 點一件打開「玻璃罩展示台」：按 ◀ ▶ 轉展品
-       有環拍照片：按 ◀ ▶ 換角度（2026-12-20 起不用拖動）。4 張就是正面／右側／背面／左側，換面有轉台動畫；
-         一圈 24～36 張的，每按一下連播 1/4 圈
+       有多視角照片：按 ◀ ▶ 換面（正面／右側／背面／左側，沒放的面跳過），換面有轉台動畫
        只有一張照片：在台上輕輕擺動
        有 3D 模型（2026-12-20 晚上恢復）：<model-viewer>（Google 開源元件，第一次打開才載入）滑鼠或手指拖著轉、可縮放，◀ ▶ 一次轉 90 度
         降低被抓檔：不給下載、擋右鍵與長按選單；但網頁上的檔案懂技術的人還是抓得到，後台會提醒上傳減面的展示版
    - ?toy=<id> 直接打開那一件；價格、店家本來就不匯出
-   - ?mock=true 或 ?tdemo=1 且沒有資料時，用內建示範資料（其他展品用圖示代替照片；小熊有 24 張示範環拍 toys/demo-spin/ 和示範 3D 模型 toys/demo-bear.glb） */
+   - ?mock=true 或 ?tdemo=1 且沒有資料時，用內建示範資料（其他展品用圖示代替照片；熊熊和小熊有示範多視角 toys/demo-spin/，小熊另有示範 3D 模型 toys/demo-bear.glb） */
 (()=>{
   const box=document.getElementById('toyroom');if(!box)return;
   const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -25,7 +24,7 @@
     {id:'d2',k:'blind',ser:'森林小動物',br:'示範品牌',no:'No.2',n:'狐狸',e:'🦊',who:'l',got:'2026-10'},
     {id:'d3',k:'blind',ser:'森林小動物',br:'示範品牌',no:'隱藏款',n:'獨角獸',e:'🦄',sec:true,who:'l',got:'2026-11',story:'第三盒就中隱藏款，那天手氣爆發，開台的時候大家一起尖叫。'},
     {id:'d4',k:'blind',ser:'森林小動物',br:'示範品牌',no:'No.4',n:'熊熊（四面示範）',e:'🐻',who:'n',got:'2026-11',img:'./toys/demo-spin/00.jpg',spin:['00','18','12','06'].map(x=>`./toys/demo-spin/${x}.jpg`),story:'示範四面展示：照正面、右側、背面、左側的順序上傳 4 張照片，按 ◀ ▶ 就會像在轉台上轉 90 度。'},
-    {id:'d5',k:'fig',ser:'伍輪原創',n:'伍輪小熊（3D＋環拍示範）',glb:'./toys/demo-bear.glb',e:'🧸',sc:'Q 版',sz:'約 8 cm',who:'b',got:'2026-12-19',img:'./toys/demo-spin/00.jpg',spin:Array.from({length:24},(x,i)=>`./toys/demo-spin/${String(i).padStart(2,'0')}.jpg`),story:'示範 3D 模型：拖著轉、滾輪或兩指縮放，◀ ▶ 一次轉 90 度。切到「多角度」是一圈 24 張的環拍，每按一下連播轉 1/4 圈。只想拍 4 張也可以，請看「熊熊」。'},
+    {id:'d5',k:'fig',ser:'伍輪原創',n:'伍輪小熊（3D＋多視角示範）',glb:'./toys/demo-bear.glb',e:'🧸',sc:'Q 版',sz:'約 8 cm',who:'b',got:'2026-12-19',img:'./toys/demo-spin/00.jpg',spin:['./toys/demo-spin/00.jpg',null,'./toys/demo-spin/12.jpg',null],story:'示範 3D 模型：拖著轉、滾輪或兩指縮放，◀ ▶ 一次轉 90 度。切到「多角度」只放了正面和背面，沒放的側面會跳過。'},
     {id:'d6',k:'fig',ser:'機甲系列',br:'示範品牌',n:'機甲 01',e:'🤖',sc:'1/100',sz:'18 cm',who:'n',got:'2026-08',story:'組了三個晚上，最後的貼紙貼到眼睛快脫窗。'},
     {id:'d7',k:'fig',ser:'精靈之森',n:'精靈少女',e:'🧝‍♀️',sc:'1/7',sz:'24 cm',who:'n',got:'2026-05'},
     {id:'d8',k:'gacha',ser:'迷你食物',n:'飯糰',e:'🍙',who:'l',got:'2026-09'},
@@ -33,8 +32,9 @@
     {id:'d10',k:'gacha',ser:'迷你食物',n:'布丁',e:'🍮',sec:true,no:'稀有色',who:'n',got:'2026-09'}];
   const SRC=(typeof TS!=='undefined'&&Array.isArray(TS))?TS:[];
   const ALL=(SRC.length?SRC:(/[?&](mock=true|tdemo=1)\b/.test(location.search)?demo():[])).filter(t=>t&&t.n)
-    .map(t=>({...t,k:KIND[t.k]?t.k:'blind',img:fx(t.img),spin:(Array.isArray(t.spin)?t.spin:[]).map(fx),glb:fx(t.glb)}));
+    .map(t=>({...t,k:KIND[t.k]?t.k:'blind',img:fx(t.img),...faces(t.spin),glb:fx(t.glb)}));
   if(!ALL.length){box.innerHTML='<p class="small">收藏櫃佈置中，展品很快就會進場！</p>';return}
+  function faces(a){const FACE=['正面','右側','背面','左側'],s=[],sf=[];(Array.isArray(a)?a:[]).slice(0,4).forEach((u,i)=>{if(typeof u==='string'&&u){s.push(fx(u));sf.push(FACE[i])}});return{spin:s,sf}}  // 空格跳過
   const icon=t=>t.e||KIND[t.k][0];
   const gotTxt=g=>{const m=/^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(g||'');return m?`${m[1]} 年 ${+m[2]} 月${m[3]?` ${+m[3]} 日`:''}`:''};
   const mode=t=>t.glb?'3D':t.spin.length>1?'360°':'';
@@ -89,29 +89,21 @@
         mv.addEventListener('error',()=>{st.innerHTML='<p class="ts-load">3D 模型載入失敗，先看照片吧。</p>'});
         rot=d=>{try{th=mv.getCameraOrbit().theta*180/Math.PI}catch(x){}th-=d*90;mv.cameraOrbit=`${th}deg 78deg auto`}})
       .catch(()=>{if(cur===t){st.innerHTML='<p class="ts-load">3D 展示台暫時打不開（可能是網路擋住了），先看照片吧。</p>'}});return}
-    if(m==='spin'){const S=t.spin,N=S.length,few=N<=8;let i=0,busy=false,raf=0;
-      // 2026-12-20：不用拖動，改成 ◀ ▶ 按鈕。張數少（≤8，例如正面／右側／背面／左側 4 張）用轉台動畫換面；
-      // 張數多（一圈 24～36 張）就把中間的角度快速連播，像真的轉了 1/4 圈
-      const NAME=N===4?['正面','右側','背面','左側']:null;
-      const lab=k=>NAME?NAME[k]:few?`第 ${k+1} / ${N} 面`:Math.round(k*360/N)+'°';
+    if(m==='spin'){const S=t.spin,N=S.length;let i=0,busy=false;
+      // 2026-12-20：◀ ▶ 換面，用轉台動畫。多視角固定前後左右 4 格，沒放的面跳過
+      const lab=k=>t.sf[k];
       hint.innerHTML=rotbar;
       st.innerHTML=`<div class="ts-turn" role="img" aria-label="${E(t.n)} 的 ${N} 個角度"><img class="cur" src="${E(IMG(S[0],'f'))}" alt="" draggable="false" decoding="async"></div>`;
       const box=st.querySelector('.ts-turn'),face=hint.querySelector('.ts-face');
       const pre=S.map(u=>{const x=new Image();x.decoding='async';x.src=IMG(u,'f');return x});
       const setFace=()=>{face.textContent=lab(i)};setFace();
       const turn=d=>{if(busy)return;busy=true;
-        if(few){const nx=(i+d+N)%N,old=box.querySelector('img.cur'),im=document.createElement('img');
+        {const nx=(i+d+N)%N,old=box.querySelector('img.cur'),im=document.createElement('img');
           im.src=pre[nx].src;im.alt='';im.draggable=false;im.className='in '+(d>0?'r':'l');box.append(im);
           old.className='out '+(d>0?'l':'r');i=nx;setFace();
           requestAnimationFrame(()=>requestAnimationFrame(()=>{im.className='cur'}));
-          setTimeout(()=>{old.remove();busy=false},620);return}
-        const steps=Math.max(1,Math.round(N/4)),im=box.querySelector('img.cur');let k=0,t0=0;
-        const run=now=>{t0=t0||now;const want=Math.min(steps,Math.floor((now-t0)/(520/steps))+1);
-          while(k<want){k++;i=(i+d+N)%N;if(pre[i].complete&&pre[i].naturalWidth)im.src=pre[i].src}
-          setFace();if(k<steps)raf=requestAnimationFrame(run);else busy=false};
-        raf=requestAnimationFrame(run)};
-      rot=turn;
-      stop=()=>cancelAnimationFrame(raf);return}
+          setTimeout(()=>{old.remove();busy=false},620)}};
+      rot=turn;return}
     // 只有一張照片（或圖示）：在台上輕輕擺動
     hint.textContent='';
     st.innerHTML=`<div class="ts-tilt"><div class="ts-obj">${t.img?`<img src="${E(IMG(t.img,'f'))}" alt="${E(t.n)}" draggable="false" decoding="async">`:`<span class="ts-ic" aria-hidden="true">${icon(t)}</span>`}</div></div>`;
