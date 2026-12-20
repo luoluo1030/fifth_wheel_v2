@@ -1,7 +1,7 @@
 /* fw-toys：博物館「🧸 微奢收藏櫃」（#toys，2026-12-19）
    - 資料：資料 repo 的 toys 集合 → 匯出成 const TS=[...]（照片 toys/<id>.jpg，旁邊有 _thumb_400w／_full_1200w.webp）
      id n(名稱) k(blind 盒玩／fig 模型／gacha 扭蛋) ser(系列) br(品牌) no(款號) sec(隱藏款) sc(比例) sz(尺寸) who(l/n/b)
-     got(入手 YYYY-MM 或 YYYY-MM-DD) story img(主照片) spin(360° 環拍照片，照順序) glb(3D 模型 toys/<id>.glb)
+     got(入手 YYYY-MM 或 YYYY-MM-DD) story img(主照片；去背照片匯出成 .png，櫥窗上不加邊緣淡出，直接站在層架上) spin(360° 環拍照片，照順序) glb(3D 模型 toys/<id>.glb)
    - 版面：精品櫥窗。黑絲絨層架＋每格一盞聚光燈，一層一個系列，層架可以左右滑；隱藏款發金光、銅牌是黑金色
    - 點一件打開「玻璃罩展示台」：按 ◀ ▶ 轉展品
        有環拍照片：按 ◀ ▶ 換角度（2026-12-20 起不用拖動）。4 張就是正面／右側／背面／左側，換面有轉台動畫；
@@ -52,7 +52,7 @@
     <dialog class="ts-dlg" id="tsdlg" aria-label="展品展示台"><div id="tsview"></div></dialog>`;
   const body=box.querySelector('#tsbody'),dlg=box.querySelector('#tsdlg'),view=box.querySelector('#tsview');
   let SHOWN=[];
-  const item=t=>{const m=mode(t);return `<button type="button" class="ts-it${t.sec?' sec':''}" data-t="${E(t.id)}" aria-label="${E(t.n)}${t.sec?'（隱藏款）':''}">
+  const item=t=>{const m=mode(t);return `<button type="button" class="ts-it${t.sec?' sec':''}${/\.png$/i.test(t.img||'')?' cut':''}" data-t="${E(t.id)}" aria-label="${E(t.n)}${t.sec?'（隱藏款）':''}">
       <span class="ts-ph">${t.img?`<img ${IMGA(E(t.img),'(max-width:760px) 34vw, 170px')} alt="" loading="lazy" decoding="async">`:`<span class="ts-ic" aria-hidden="true">${icon(t)}</span>`}</span>
       ${m?`<span class="ts-m">${m}</span>`:''}<span class="ts-pl">${t.sec?'★ ':''}${E(t.no&&t.k!=='fig'?t.no+' '+t.n:t.n)}</span></button>`};
   const render=()=>{

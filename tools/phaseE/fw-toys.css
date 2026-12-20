@@ -35,6 +35,7 @@
 .ts-ph img{width:100%;height:100%;object-fit:contain;
   -webkit-mask-image:radial-gradient(ellipse 62% 64% at 50% 52%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 62% 64% at 50% 52%,#000 60%,transparent 100%);
   filter:drop-shadow(0 8px 10px rgba(0,0,0,.6)) saturate(1.05)}
+.ts-it.cut .ts-ph img{-webkit-mask-image:none;mask-image:none;filter:drop-shadow(0 10px 6px rgba(0,0,0,.7)) saturate(1.05)}  /* 去背照片（.png）：不淡出邊緣，陰影貼著輪廓 */
 .ts-ic{font-size:clamp(48px,7vw,68px);line-height:1.1;filter:drop-shadow(0 8px 8px rgba(0,0,0,.65))}
 .ts-it:hover .ts-ph,.ts-it:focus-visible .ts-ph{transform:translateY(-6px) scale(1.05)}
 .ts-pl{margin-top:4px;max-width:100%;padding:2px 8px;border-radius:2px;font-size:11.5px;line-height:1.35;color:#2b1a08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
