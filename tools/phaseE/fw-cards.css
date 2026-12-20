@@ -5,6 +5,14 @@
 .cdchips{display:flex;flex-wrap:wrap;gap:6px}.cdchips .chip{cursor:pointer;font:inherit;font-weight:700;min-height:40px}
 .cdchips .chip[aria-pressed=true]{background:var(--ban);color:var(--banI);box-shadow:inset 0 0 0 2px var(--line)}
 .cdsels{display:flex;flex-wrap:wrap;gap:8px 12px}
+.cdflt{display:contents}
+/* 分頁：卡片／鑑定卡／卡包（像櫃子上方的木頭標籤） */
+.cdtabs{display:flex;gap:6px;margin:0 0 -2px;padding:0 6px;overflow-x:auto;scrollbar-width:none;position:relative;z-index:1}
+.cdtab{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:baseline;gap:6px;cursor:pointer;min-height:44px;padding:10px 16px 8px;border:2px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:var(--card);color:var(--ink);font-weight:900}
+.cdtab small{font-weight:700;font-size:12px;color:var(--soft)}
+.cdtab[aria-selected=true]{background:var(--bark);color:#f6eedd}.cdtab[aria-selected=true] small{color:#f6eedd;opacity:.8}
+.cdtab:focus-visible{outline:3px solid var(--ban);outline-offset:-3px}
+.cdtabs+.cdbar{padding-top:14px}
 .cdq{display:flex;align-items:center;gap:6px;flex:1 1 100%;max-width:420px;min-height:42px;padding:0 12px;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink)}
 .cdq input{flex:1;min-width:0;font:inherit;border:0;background:transparent;color:inherit;padding:8px 0;outline:none}
 .cdq:focus-within{box-shadow:0 0 0 3px var(--ban)}
@@ -25,6 +33,13 @@
 /* 卡片本體 */
 .cdk{position:relative;width:100%;aspect-ratio:63/88;container-type:inline-size}
 .cdk.slab{aspect-ratio:63/106}
+/* 未開封卡包：直立包裝，上下是熱封壓紋，照片照原樣 */
+.cdk.pack{aspect-ratio:3/5}
+.cdk.pack .cdwin{border-radius:1.6cqw}
+.cdk.pack .cdwin::before,.cdk.pack .cdwin::after{content:'';position:absolute;left:0;right:0;height:5.5%;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 1.4cqw,rgba(0,0,0,.2) 1.4cqw 2.8cqw)}
+.cdk.pack .cdwin::before{top:0;border-bottom:1px solid rgba(0,0,0,.18)}.cdk.pack .cdwin::after{bottom:0;border-top:1px solid rgba(0,0,0,.18)}
+.cdk.pack .cdglare{background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.55) calc(var(--mx,50%) - 8%),transparent calc(var(--mx,50%) + 14%)),radial-gradient(farthest-corner circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.5),transparent 45%)}
 .cdin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.3,1)}
 .cdk.fl .cdin{transform:rotateY(180deg)}
 .cdface{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column}
