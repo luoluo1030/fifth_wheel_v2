@@ -534,8 +534,8 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
   </section>
   <section class="panel" id="p-card" role="tabpanel">
     <div class="bar"><h2>🃏 卡牌收藏</h2><span class="note" style="margin:0">網站「博物館 → 卡牌收藏櫃」。存檔後約 1～2 分鐘自動更新網站；🔒 價格、店家不會上網站。</span></div>
-    <div style="margin-bottom:12px"><button class="btn p" type="button" id="cdNew">＋ 新增卡牌</button></div>
-    <div id="cdEdit"></div><div class="pphg" id="cdList"></div>
+    <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" type="button" id="cdNew">＋ 新增卡牌</button><button class="btn" type="button" data-cdtool="imp">⬆ 批量匯入</button><button class="btn" type="button" data-cdtool="exp">⬇ 匯出</button><button class="btn" type="button" data-cdtool="img">🖼 批量上傳照片</button><button class="btn" type="button" data-cdtool="dup">🔍 檢查重複</button><button class="btn" type="button" data-cdtool="mgr" data-cdowner hidden>🔐 卡牌管理權限</button></div>
+    <div id="cdTool"></div><div id="cdEdit"></div><div class="pphg" id="cdList"></div>
   </section>
   <section class="panel" id="p-outfit" role="tabpanel">
     <div class="bar"><h2>👗 穿搭大衣櫃</h2><span class="note" style="margin:0">網站「博物館 → 穿搭大衣櫃」。一天一套，存檔後約 1～2 分鐘自動更新網站。</span></div>
@@ -2726,6 +2726,7 @@ function cardForm(c){c=c||{id:'',pub:true,kind:'raw',holo:'none',lang:'日文'};
   cdSync();$('cdF').scrollIntoView({block:'start',behavior:'smooth'})}
 function startCards(){if(!$('cdList'))return;db.collection('cards').onSnapshot(s=>{CARDS={};s.docs.forEach(d=>CARDS[d.id]=d.data());renderCards()},err);
   $('cdNew').addEventListener('click',()=>cardForm());
+  if(typeof cdBulkStart==='function')cdBulkStart();
   $('cdList').addEventListener('click',e=>{const b=e.target.closest('[data-cd]');if(b)cardForm(CARDS[b.dataset.cd])});
   $('cdEdit').addEventListener('change',async e=>{if(e.target.name==='kind'){cdSync();return}const k=e.target.dataset.cdimg;if(!k||!e.target.files[0])return;const A=await getAssets();if(!A){toast('這個帳號不能上傳照片（需要編輯權限）');return}
     const spec=CDIMG.find(x=>x[0]===k),kd=$('cdF').querySelector('[name="kind"]').value,ratio=spec[2]?cdR(kd):0,ttl=!spec[2]?spec[3]:kd==='pack'?spec[3].replace('卡片','卡包'):kd==='frame'?spec[3].replace('卡片','整個卡框'):spec[3];$('cdMsg').textContent='上傳中…';
@@ -2733,6 +2734,9 @@ function startCards(){if(!$('cdList'))return;db.collection('cards').onSnapshot(s
       $('cdF').querySelector(`[name="${k}"]`).value=up.id;const ph=e.target.closest('label').querySelector('.ph');ph.style.backgroundImage=`url('${blob(up.id)}')`;ph.textContent='';$('cdMsg').textContent='已上傳，記得按存檔'}
     catch(x){console.warn(x);$('cdMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}e.target.value=''});
   $('cdEdit').addEventListener('click',async e=>{if(e.target.id==='cdX'){$('cdEdit').innerHTML='';return}
+    if(e.target.id==='cdDupNew'){const f=$('cdF');f.dataset.force='1';f.requestSubmit();return}
+    if(e.target.id==='cdDupAdd'){const c=CARDS[e.target.dataset.to],n=+$('cdF').querySelector('[name="qty"]').value||1;if(!c)return;
+      if(await save(db.doc('cards/'+c.id),{...c,qty:Math.min(9999,(+c.qty||1)+n)},'已加到現有那張卡的張數'))$('cdEdit').innerHTML='';return}
     if(e.target.id==='cdDel'){if(!twoStep(e.target,'確定刪除？'))return;try{const r=db.doc('cards/'+$('cdF').dataset.id);await FW.tm?.snap(r,'刪除');await r.delete();$('cdEdit').innerHTML='';toast('已刪除')}catch(x){toast('刪除失敗')}}});
   $('cdEdit').addEventListener('submit',async e=>{e.preventDefault();const F=new FormData(e.target);const d={id:e.target.dataset.id||newId('cd')};
     for(const f of CDF){if(f.type==='check')d[f.k]=F.has(f.k);else if(f.type==='number')d[f.k]=+F.get(f.k)||0;else d[f.k]=String(F.get(f.k)||'').trim()}
@@ -2743,7 +2747,235 @@ function startCards(){if(!$('cdList'))return;db.collection('cards').onSnapshot(s
     if(d.kind!=='slab'){d.gco='';d.gr=''}
     if(pk||d.kind==='frame')d.holo='none';
     if(d.kind!=='frame')d.inc='';
+    // 新增時比對重複（卡名＋卡號＋系列＋語言＋類型），已經有就問要不要改成張數相加（fw-cards-bulk.js）
+    if(!e.target.dataset.id&&!e.target.dataset.force&&typeof cdFindDup==='function'){const hit=cdFindDup(d);if(hit){
+      $('cdMsg').innerHTML=`⚠️ 已經有這張卡：<b>${esc(cdLabel(hit))}</b>（×${+hit.qty||1}）。<button class="btn" type="button" id="cdDupAdd" data-to="${esc(hit.id)}">改成張數 +${d.qty}</button> <button class="btn" type="button" id="cdDupNew">仍然新增一筆</button>`;return}}
     if(await save(db.doc('cards/'+d.id),d,'卡牌已存檔，約 1～2 分鐘後會更新到網站'))$('cdEdit').innerHTML=''})}
+/* 🃏 卡牌批量工具（2026-12-21）：接在 fw-cards-admin.js 後面（同一層，可以用 CARDS、CDF、CDIMG、cdR、db、myId、OWNER、esc、toast、twoStep、newId、getAssets、bg、blob）
+   - 匯出：CSV（Excel 可直接開）或 JSON，可選要不要含 🔒 價格／店家（檔案只下載到自己電腦，不會上網站）
+   - 批量匯入：貼上或選 CSV／JSON → 預覽（新增／更新／重複／有錯）→ 按確認才一次存檔（同一個 commit）
+   - 重複比對：卡名＋卡號＋系列＋語言＋類型（鑑定卡再加鑑定公司＋分數），全半形、大小寫、空白、斜線不分
+   - 批量上傳圖片：檔名對 id／卡號／卡名，_f 正面、_b 背面、_x 實拍照，自動配對，配不到的手動選
+   - 卡牌管理權限：cfg/cardmgr {list:[GitHub 帳號]}，名單上的人登入後只看到卡牌分頁（介面限制；越權由資料 repo 的通知中心每天檢查） */
+const CDTXT=f=>f.label.replace(/^🔒\s*/,'').replace(/（[^）]*）/g,'').trim();
+const CDCOLS=['id',...CDF.map(f=>f.k),'f','b','x'];
+const CDHEAD=Object.fromEntries([['id','id'],...CDF.map(f=>[f.k,CDTXT(f)]),['f','正面照'],['b','背面照'],['x','實拍照']]);
+const CDPRIV=['pr','shop'];
+const cdN=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[\s・·\-_/／.]+/g,'');
+const cdKey=c=>c&&c.n?[cdN(c.n),cdN(c.no),cdN(c.set),c.lang||'',c.kind||'raw',c.kind==='slab'?cdN(c.gco)+'@'+cdN(c.gr):''].join('|'):'';
+const cdFindDup=(c,skip)=>{const k=cdKey(c);return k?Object.values(CARDS).find(x=>x.id!==skip&&cdKey(x)===k):null};
+const cdLabel=c=>[c.n||'未命名',c.set,c.no,c.kind&&c.kind!=='raw'?CDK[c.kind]:''].filter(Boolean).join('・');
+const cdDefaults=()=>{const d={};for(const f of CDF)d[f.k]=f.type==='check'?true:f.k==='qty'?1:f.type==='number'?0:f.list?f.list[0][0]:'';
+  Object.assign(d,{kind:'raw',holo:'none',lang:'日文'});for(const[k]of CDIMG)d[k]='';return d};
+function cdClean(d){if(d.kind!=='slab'){d.gco='';d.gr=''}if(d.kind==='pack'||d.kind==='frame')d.holo='none';if(d.kind!=='frame')d.inc='';return d}
+const cdDay=()=>new Date(Date.now()+8*36e5).toISOString().slice(0,10).replace(/-/g,'');
+async function cdDownload(name,data,type){const b=new Blob([data],{type});try{const D=await FW.use('downloads');if(D){await D.save({filename:name,data:b});return}}catch(e){}
+  const u=URL.createObjectURL(b);const a=Object.assign(document.createElement('a'),{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+
+/* ---------- CSV ---------- */
+const cdCsvCell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s; // 防止 Excel 把內容當公式；匯入時會拿掉
+  return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+function cdParseCSV(t){t=String(t).replace(/^\uFEFF/,'');const first=t.split(/\r?\n/,1)[0]||'';const del=first.split('\t').length>first.split(',').length?'\t':',';
+  const rows=[];let row=[],cell='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){cell+='"';i++}else q=false}else cell+=ch}
+    else if(ch==='"'&&cell==='')q=true;
+    else if(ch===del){row.push(cell);cell=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}
+    else cell+=ch}
+  if(cell!==''||row.length){row.push(cell);rows.push(row)}
+  return rows.filter(r=>r.some(c=>String(c).trim()!==''))}
+// 表頭：欄位代號（n、set…）或中文名稱（卡名、系列／彈數…）都認得
+const CDHMAP=(()=>{const m={};for(const k of CDCOLS){m[cdN(k)]=k;m[cdN(CDHEAD[k])]=k}m[cdN('卡包名稱')]='n';m[cdN('卡框名稱')]='n';m[cdN('持有包數')]='qty';m[cdN('持有組數')]='qty';for(const[a,k]of[['張數','qty'],['數量','qty'],['系列','set'],['彈數','set'],['名稱','n'],['卡片名稱','n'],['價格','pr'],['店家','shop'],['公開','pub'],['故事','story'],['日期','got'],['反光','holo'],['持有人','who']])m[cdN(a)]=k;return m})();
+function cdExportText(fmt,priv){
+  const cols=CDCOLS.filter(k=>priv||!CDPRIV.includes(k));
+  const L=Object.values(CARDS).sort((a,b)=>(+a.order||0)-(+b.order||0)||String(a.n).localeCompare(String(b.n)));
+  if(fmt==='json')return JSON.stringify(L.map(c=>Object.fromEntries(cols.map(k=>[k,c[k]??(k==='pub'?true:'')]))),null,2);
+  const lab=(k,v)=>{const f=CDF.find(x=>x.k===k);if(!f)return v??'';if(f.type==='check')return v===false?'否':'是';if(f.list){const o=f.list.find(([a])=>a===v);return o?o[1]:(v??'')}return v??''};
+  return '\uFEFF'+[cols.map(k=>CDHEAD[k]).join(','),...L.map(c=>cols.map(k=>cdCsvCell(lab(k,c[k]))).join(','))].join('\r\n')+'\r\n'}
+
+/* ---------- 一列資料 → 卡片欄位（空白＝不改；新卡用預設值） ---------- */
+function cdRow(src){ // src：{欄位代號: 文字}
+  const d={},errs=[],warns=[];
+  for(const[k,raw]of Object.entries(src)){let v=String(raw??'').trim();if(/^'[=+\-@]/.test(v))v=v.slice(1);if(v==='')continue;
+    if(k==='id'){if(!/^[\w-]{1,40}$/.test(v))errs.push('id 格式不對（只能英數、_、-）');else d.id=v;continue}
+    if(k==='f'||k==='b'||k==='x'){if(!/^[\w.-]{1,100}$/.test(v))errs.push(CDHEAD[k]+'要填後台照片檔名');else d[k]=v;continue}
+    const f=CDF.find(x=>x.k===k);if(!f)continue;
+    if(f.type==='check'){const t=cdN(v);if(['是','y','yes','true','1','公開','v','o','✓'].includes(t))d[k]=true;else if(['否','n','no','false','0','不公開','x'].includes(t))d[k]=false;else errs.push(`「${CDHEAD[k]}」要填 是／否`);continue}
+    if(f.list){const t=cdN(v);const o=f.list.find(([a,b])=>cdN(a)===t||cdN(b)===t||cdN(b.replace(/（[^）]*）/g,''))===t);if(o)d[k]=o[0];else errs.push(`「${CDHEAD[k]}」不認得：${v.slice(0,20)}（可以填：${f.list.map(x=>x[1].replace(/（[^）]*）/g,'')).join('、')}）`);continue}
+    if(k==='qty'){const n=+v.replace(/[,，張包組]/g,'');if(!Number.isSafeInteger(n)||n<1||n>9999)errs.push('張數要是 1～9999 的整數');else d.qty=n;continue}
+    if(f.type==='number'){const n=+v;if(!isFinite(n))errs.push(`「${CDHEAD[k]}」要填數字`);else d[k]=n;continue}
+    if(f.type==='date'){const m=v.normalize('NFKC').match(/^(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})日?$/);const dt=m&&new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));
+      if(!dt||dt.getUTCMonth()!==+m[2]-1)errs.push('入手日期格式要像 2026-12-20');else d[k]=dt.toISOString().slice(0,10);continue}
+    if(f.max&&v.length>f.max){warns.push(`「${CDHEAD[k]}」太長，只保留前 ${f.max} 字`);v=v.slice(0,f.max)}
+    d[k]=v}
+  return{d,errs,warns}}
+function cdRowsFrom(text){const t=String(text||'').trim();if(!t)throw new Error('沒有內容');
+  if(/^[[{]/.test(t)){let j;try{j=JSON.parse(t)}catch(e){throw new Error('JSON 格式不對：'+e.message)}
+    const arr=Array.isArray(j)?j:Object.entries(j).map(([id,v])=>({id,...(v&&typeof v==='object'?v:{})}));
+    return arr.filter(x=>x&&typeof x==='object').map(o=>{const s={};for(const[k,v]of Object.entries(o)){const kk=CDHMAP[cdN(k)];if(kk)s[kk]=typeof v==='boolean'?(v?'是':'否'):v==null?'':typeof v==='object'?'':String(v)}return s})}
+  const R=cdParseCSV(t);if(R.length<2)throw new Error('至少要有一行表頭和一行資料');
+  const H=R[0].map(h=>CDHMAP[cdN(String(h).replace(/^🔒/,'').replace(/（[^）]*）/g,''))]||null);
+  if(!H.includes('n')&&!H.includes('id'))throw new Error('第一行要是表頭，而且要有「卡名」欄（可以先下載範本）');
+  return R.slice(1).map(r=>{const s={};H.forEach((k,i)=>{if(k)s[k]=r[i]??''});return s})}
+
+/* ---------- 匯入預覽 ---------- */
+let CDIMP=[];
+function cdPlan(text){const src=cdRowsFrom(text);if(src.length>2000)throw new Error('一次最多 2000 筆，請分批匯入');const seen=new Map();
+  CDIMP=src.map((s,i)=>{const{d,errs,warns}=cdRow(s);const r={i:i+2,d,errs,warns,act:'new',to:''};
+    if(!errs.length&&!d.id&&!d.n)errs.push('沒有卡名');
+    if(errs.length){r.st='err';r.act='skip';return r}
+    if(d.id&&CARDS[d.id]){r.st='upd';r.act='upd';r.to=d.id;return r}
+    const probe=cdClean({...cdDefaults(),...d});const k=cdKey(probe);
+    const hit=cdFindDup(probe);if(hit){r.st='dup';r.act='skip';r.to=hit.id;return r}
+    if(k&&seen.has(k)){r.st='dupf';r.act='skip';r.dupOf=seen.get(k);return r}
+    if(k)seen.set(k,r.i);r.st='new';return r});
+  cdImpDraw()}
+const CDACT={new:'新增',upd:'更新這張',merge:'張數相加',skip:'略過'};
+function cdImpDraw(){const box=$('cdImpP');if(!box)return;
+  const cnt=a=>CDIMP.filter(r=>r.act===a).length;
+  const st={new:'🆕 新增',upd:'✏️ 更新',dup:'⚠️ 已經有',dupf:'⚠️ 檔案內重複',err:'❌ 有錯'};
+  const acts=r=>r.st==='err'?['skip']:r.st==='upd'?['upd','skip']:r.st==='dup'?['skip','merge','upd','new']:r.st==='dupf'?['skip','new']:['new','skip'];
+  const diff=r=>{if(r.st!=='upd'&&!(r.st==='dup'&&r.act==='upd'))return'';const o=CARDS[r.to]||{};const ch=Object.keys(r.d).filter(k=>k!=='id'&&String(o[k]??'')!==String(r.d[k]));return ch.length?'改：'+ch.map(k=>CDHEAD[k]).join('、'):'沒有變動'};
+  const note=r=>[...r.errs,...r.warns,r.st==='dup'?'網站上已有：'+cdLabel(CARDS[r.to]||{}):'',r.st==='dupf'?`跟第 ${r.dupOf} 行重複`:'',r.act==='merge'?`張數 ${+(CARDS[r.to]||{}).qty||1} → ${Math.min(9999,(+(CARDS[r.to]||{}).qty||1)+(r.d.qty||1))}`:'',diff(r)].filter(Boolean).map(esc).join('<br>');
+  const dups=CDIMP.filter(r=>r.st==='dup').length;
+  box.innerHTML=`<p class="note" style="margin:8px 0">共 ${CDIMP.length} 行：新增 ${cnt('new')}、更新 ${cnt('upd')}、張數相加 ${cnt('merge')}、略過 ${cnt('skip')}。空白的格子＝保留原本的內容。</p>
+    ${dups?`<p style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px"><span class="note" style="margin:0">⚠️ 已經有的 ${dups} 張全部：</span>${['skip','merge','upd'].map(a=>`<button class="btn" type="button" data-cdall="${a}">${CDACT[a]}</button>`).join('')}</p>`:''}
+    <div class="cdb-tw"><table class="cdb-t"><thead><tr><th>行</th><th>狀態</th><th>卡</th><th>張數</th><th>要怎麼做</th><th>說明</th></tr></thead><tbody>${CDIMP.map((r,j)=>`<tr class="cdb-${r.st}"><td>${r.i}</td><td>${st[r.st]}</td><td>${esc(cdLabel(r.st==='upd'?{...CARDS[r.to],...r.d}:r.d))}</td><td>${r.d.qty??''}</td>
+      <td><select data-cdj="${j}"${r.st==='err'?' disabled':''}>${acts(r).map(a=>`<option value="${a}"${r.act===a?' selected':''}>${a==='new'&&r.st!=='new'?'仍然新增一筆':CDACT[a]}</option>`).join('')}</select></td><td class="note">${note(r)}</td></tr>`).join('')}</tbody></table></div>
+    <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" type="button" id="cdImpGo"${cnt('new')+cnt('upd')+cnt('merge')?'':' disabled'}>✅ 確認匯入 ${cnt('new')+cnt('upd')+cnt('merge')} 筆</button><button class="btn" type="button" data-cdclose>取消</button></p>`}
+async function cdImpApply(btn){const out=new Map(),now=Date.now();const take=id=>out.get(id)||{...CARDS[id]};
+  for(const r of CDIMP){if(r.act==='skip')continue;
+    if(r.act==='new'){const id=r.d.id&&!CARDS[r.d.id]&&!out.has(r.d.id)?r.d.id:newId('cd');out.set(id,{...cdDefaults(),...r.d,id})}
+    else if(r.act==='upd'){out.set(r.to,{...take(r.to),...r.d,id:r.to})}
+    else if(r.act==='merge'){const c=take(r.to);const add={};for(const[k,v]of Object.entries(r.d))if(k!=='qty'&&k!=='id'&&(c[k]===''||c[k]==null))add[k]=v;
+      out.set(r.to,{...c,...add,qty:Math.min(9999,(+c.qty||1)+(r.d.qty||1)),id:r.to})}}
+  if(!out.size)return;btn.disabled=true;btn.textContent='存檔中…';
+  try{await Promise.all([...out.values()].map(c=>db.doc('cards/'+c.id).set({...cdClean(c),by:myId,at:now})));
+    toast(`已匯入 ${out.size} 筆卡牌，約 1～2 分鐘後會更新到網站`);cdTool('')}
+  catch(e){console.warn(e);btn.disabled=false;btn.textContent='✅ 再試一次';toast('匯入失敗：'+(e.message||'請再試一次'))}}
+
+/* ---------- 重複檢查（現有的卡） ---------- */
+function cdDupGroups(){const m=new Map();for(const c of Object.values(CARDS)){const k=cdKey(c);if(!k)continue;if(!m.has(k))m.set(k,[]);m.get(k).push(c)}return[...m.values()].filter(g=>g.length>1)}
+function cdDupDraw(){const G=cdDupGroups();
+  return G.length?`<p class="note">找到 ${G.length} 組可能重複的卡（卡名、卡號、系列、語言、類型都一樣）。「合併」會留下有照片的那一筆，張數相加、空白欄位用另一筆補上，其他筆刪掉（可以在操作紀錄的時光機還原）。</p>`+G.map((g,i)=>`<div class="card" style="margin:8px 0;padding:10px"><b>${esc(cdLabel(g[0]))}</b><ul style="margin:6px 0">${g.map(c=>`<li>${esc(c.id)}：×${+c.qty||1}${c.f?'・有照片':''}${c.pub===false?'・不公開':''} <button class="btn" type="button" data-cd="${esc(c.id)}" style="padding:2px 8px">打開</button></li>`).join('')}</ul><button class="btn" type="button" data-cdmerge="${i}">合併成一筆（共 ${g.reduce((s,c)=>s+(+c.qty||1),0)} 張）</button></div>`).join(''):'<p class="note">✅ 沒有找到重複的卡。</p>'}
+async function cdMerge(g){const keep=[...g].sort((a,b)=>(!!b.f-!!a.f)||((+a.order||0)-(+b.order||0)))[0];const c={...keep};
+  for(const o of g){if(o===keep)continue;for(const[k,v]of Object.entries(o))if(!['id','by','at','qty'].includes(k)&&(c[k]===''||c[k]==null)&&v!==''&&v!=null)c[k]=v;
+    if(o.story&&o.story!==c.story&&!String(c.story||'').includes(o.story))c.story=[c.story,o.story].filter(Boolean).join('\n').slice(0,800)}
+  c.qty=Math.min(9999,g.reduce((s,x)=>s+(+x.qty||1),0));
+  await Promise.all([db.doc('cards/'+c.id).set({...c,by:myId,at:Date.now()}),...g.filter(x=>x!==keep).map(x=>db.doc('cards/'+x.id).delete())]);toast('已合併')}
+
+/* ---------- 批量上傳圖片 ---------- */
+let CDIMG_Q=[];
+function cdImgGuess(name){let s=String(name).replace(/\.[^.]+$/,'').normalize('NFKC').trim(),face='f',m;
+  if((m=s.match(/^(.*?)[\s_.\-]+(f|front|b|back|x|slab|photo)$/i))){s=m[1];const t=m[2].toLowerCase();face=t==='b'||t==='back'?'b':t==='f'||t==='front'?'f':'x'}
+  else if((m=s.match(/^(.*?)[\s_.\-]*(正面|背面|實拍照?|盒照)$/))){s=m[1];face=m[2]==='背面'?'b':m[2]==='正面'?'f':'x'}
+  s=s.replace(/[\s_.\-]*[(（]\d+[)）]$/,'');const k=cdN(s);if(!k)return{face,ids:[]};
+  const L=Object.values(CARDS);let ids=L.filter(c=>c.id===s||cdN(c.id)===k).map(c=>c.id);
+  if(!ids.length)ids=L.filter(c=>c.no&&cdN(c.no)===k).map(c=>c.id);
+  if(!ids.length)ids=L.filter(c=>c.no&&(cdN(c.n+c.no)===k||cdN(c.set+c.no)===k||cdN(c.no+c.n)===k)).map(c=>c.id);
+  if(!ids.length)ids=L.filter(c=>cdN(c.n)===k).map(c=>c.id);
+  return{face,ids}}
+function cdImgAdd(files){for(const file of files){if(!/^image\//.test(file.type))continue;const g=cdImgGuess(file.name);CDIMG_Q.push({file,url:URL.createObjectURL(file),face:g.face,id:g.ids.length===1?g.ids[0]:'',n:g.ids.length})}cdImgDraw()}
+function cdImgDraw(){const box=$('cdImgP');if(!box)return;
+  const opts=Object.values(CARDS).sort((a,b)=>cdLabel(a).localeCompare(cdLabel(b)));
+  const taken=new Map();CDIMG_Q.forEach((q,j)=>{if(q.id){const k=q.id+'|'+q.face;taken.set(k,(taken.get(k)||0)+1)}});
+  const ok=CDIMG_Q.filter(q=>q.id).length;
+  box.innerHTML=CDIMG_Q.length?`<p class="note" style="margin:8px 0">${CDIMG_Q.length} 張照片，配對好 ${ok} 張。配不到的請手動選卡，不要的選「略過」。</p>
+    <div class="cdb-tw"><table class="cdb-t"><thead><tr><th>照片</th><th>檔名</th><th>放到哪張卡</th><th>哪一面</th><th>說明</th></tr></thead><tbody>${CDIMG_Q.map((q,j)=>{const c=CARDS[q.id];
+      const warn=[!q.id?(q.n>1?`有 ${q.n} 張卡符合，請選一張`:'配不到，請手動選'):'',c&&c[q.face]?'⚠️ 會換掉這張卡現在的照片':'',taken.get(q.id+'|'+q.face)>1?'⚠️ 同一張卡的同一面選了不只一張照片':''].filter(Boolean).join('<br>');
+      return `<tr class="${q.id?'':'cdb-err'}"><td><img src="${q.url}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:6px"></td><td>${esc(q.file.name)}</td>
+      <td><select data-cdq="${j}" data-k="id"><option value="">— 略過 —</option>${opts.map(o=>`<option value="${esc(o.id)}"${o.id===q.id?' selected':''}>${esc(cdLabel(o))}</option>`).join('')}</select></td>
+      <td><select data-cdq="${j}" data-k="face">${CDIMG.map(([k,n])=>`<option value="${k}"${k===q.face?' selected':''}>${esc(n.replace(/（[^）]*）/g,''))}</option>`).join('')}</select></td><td class="note">${warn}</td></tr>`}).join('')}</tbody></table></div>
+    <p style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:10px"><label style="display:flex;gap:6px;align-items:center"><input type="radio" name="cdcrop" value="auto" checked> 自動置中裁切（照片已經拍正、裁好）</label><label style="display:flex;gap:6px;align-items:center"><input type="radio" name="cdcrop" value="hand"> 每張自己裁切</label></p>
+    <p class="note" style="margin:4px 0">正面、背面會照卡的類型裁成 63:88（卡包 3:5、卡框照原比例）；實拍照不裁。⚠️ 照片上的價格標籤請先遮掉再上傳。</p>
+    <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn p" type="button" id="cdImgGo"${ok?'':' disabled'}>⬆ 上傳 ${ok} 張</button><button class="btn" type="button" data-cdclose>取消</button><span class="note" id="cdImgMsg" style="margin:0"></span></p>`:''}
+async function cdAutoCrop(file,ratio){const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
+  let w=bmp.width,h=bmp.height;if(ratio&&Math.abs(w/h-ratio)/ratio>.01){if(w/h>ratio)w=h*ratio;else h=w/ratio}
+  const M=ratio?1200:1600,r=Math.min(1,M/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*r);c.height=Math.round(h*r);
+  c.getContext('2d').drawImage(bmp,(bmp.width-w)/2,(bmp.height-h)/2,w,h,0,0,c.width,c.height);
+  const tb=(t,q)=>new Promise(res=>c.toBlob(res,t,q));const wb=await tb('image/webp',.85);return wb&&wb.type==='image/webp'?wb:await tb('image/jpeg',.85)}
+async function cdImgApply(btn){const A=await getAssets();if(!A){toast('這個帳號不能上傳照片（需要編輯權限）');return}
+  const hand=document.querySelector('[name="cdcrop"]:checked')?.value==='hand';const todo=CDIMG_Q.filter(q=>q.id&&CARDS[q.id]);const msg=$('cdImgMsg');
+  btn.disabled=true;const up=new Map();let n=0,fail=0,skip=0;
+  for(const q of todo){n++;msg.textContent=`上傳中 ${n}/${todo.length}…`;const c=CARDS[q.id];if(!c){skip++;continue}
+    const ratio=q.face==='x'?0:cdR(c.kind);
+    try{const b=hand&&ratio?await FW.cropShrink(q.file,{ratio,max:1200,title:`裁切「${cdLabel(c)}」的${q.face==='b'?'背面':'正面'}`}):await cdAutoCrop(q.file,ratio);
+      const r=await A.upload(FW.fileOf(b,'card'));const o=up.get(q.id)||{};o[q.face]=r.id;up.set(q.id,o)}
+    catch(x){if(x&&x.fwCancel)skip++;else{fail++;console.warn(x)}}}
+  if(up.size){msg.textContent='存檔中…';const now=Date.now();
+    try{await Promise.all([...up].map(([id,o])=>db.doc('cards/'+id).set({...CARDS[id],...o,by:myId,at:now})))}catch(e){console.warn(e);fail++}}
+  toast(`已上傳 ${[...up.values()].reduce((s,o)=>s+Object.keys(o).length,0)} 張照片${skip?`，略過 ${skip} 張`:''}${fail?`，${fail} 張失敗`:''}`);
+  CDIMG_Q.forEach(q=>URL.revokeObjectURL(q.url));CDIMG_Q=[];cdTool('')}
+
+/* ---------- 卡牌管理權限 ---------- */
+let CDMGR=[];
+const cdMgrOn=()=>{const me=String(FW.gh?.me?.login||'').toLowerCase();return !OWNER&&!!me&&CDMGR.includes(me)};
+function cdMgrApply(){const on=cdMgrOn();document.body.classList.toggle('fw-cardonly',on);
+  if(on){const b=document.querySelector('nav button[role=tab][data-p="card"]');if(b&&b.getAttribute('aria-selected')!=='true')b.click();
+    const s=$('me')?.querySelector('span');if(s&&!/卡牌管理員/.test(s.textContent))s.textContent=s.textContent.replace(/管理員$|成員$/,'')+'卡牌管理員'}}
+addEventListener('keydown',e=>{if(document.body.classList.contains('fw-cardonly')&&(e.ctrlKey||e.metaKey)&&/^k$/i.test(e.key)){e.preventDefault();e.stopImmediatePropagation()}},true);
+function cdMgrDraw(){return `<p class="note">名單上的 GitHub 帳號登入後台時，<b>只會看到 🃏 卡牌收藏這一頁</b>（看得到、也能改 🔒 價格和店家）。</p>
+  <ol class="note"><li>先到 fifth_wheel_data 的 Settings → Collaborators 把他加成協作者（Write）。</li><li>再把他的 GitHub 帳號填到下面。</li></ol>
+  <p class="note">⚠️ 這是後台畫面上的限制：GitHub 沒辦法只開放卡牌這一個檔案，懂技術的人還是能直接改私人 repo 的其他資料。所以每天 09:00 通知中心會檢查他前一天的存檔，改到卡牌以外的資料就發到 Discord 提醒你。</p>
+  <ul style="margin:6px 0">${CDMGR.length?CDMGR.map(l=>`<li><b>${esc(l)}</b> <button class="btn" type="button" data-cdmgrdel="${esc(l)}" style="padding:2px 8px">移除</button></li>`).join(''):'<li class="note">目前沒有人。</li>'}</ul>
+  <form id="cdMgrF" style="display:flex;gap:8px;flex-wrap:wrap"><input name="l" placeholder="GitHub 帳號，例如 octocat" maxlength="39" autocomplete="off" spellcheck="false" style="flex:1;min-width:180px"><button class="btn p">＋ 加入</button></form>`}
+async function cdMgrSave(L){await db.doc('cfg/cardmgr').set({list:L,by:myId,at:Date.now()});toast('已更新卡牌管理權限')}
+
+/* ---------- 工具列 ---------- */
+function cdTool(which){const box=$('cdTool');if(!box)return;box.dataset.on=which;
+  document.querySelectorAll('[data-cdtool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cdtool===which));
+  if(!which){box.innerHTML='';CDIMP=[];return}
+  const head=t=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">${t}</h3><button class="btn" type="button" data-cdclose>✕ 關閉</button></div>`;
+  if(which==='exp')box.innerHTML=head('⬇ 匯出卡牌資料')+`<p class="note">下載目前全部 ${Object.keys(CARDS).length} 筆卡牌（含不公開的）。CSV 可以用 Excel／Google 試算表打開，改完存成 CSV 再用「批量匯入」匯回來（有 id 的那行會更新原本的卡）。</p>
+    <p style="display:flex;gap:16px;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="cdExpP"> 包含 🔒 入手價格、購入店家</label></p>
+    <p class="note" id="cdExpW" hidden>⚠️ 檔案裡會有價格，請不要傳給別人或上傳到公開的地方。</p>
+    <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" type="button" data-cdexp="csv">下載 CSV</button><button class="btn" type="button" data-cdexp="json">下載 JSON</button></p>`;
+  if(which==='imp')box.innerHTML=head('⬆ 批量匯入卡牌')+`<p class="note">貼上 CSV（從 Excel／Google 試算表直接複製整塊也可以）或 JSON，或選檔案。第一行要是表頭，欄位名稱跟範本一樣；有 id 的行會更新那張卡，沒有 id 的會新增。按「預覽」先看結果，確認後才會存檔。</p>
+    <p style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn" style="cursor:pointer">📄 選檔案<input type="file" id="cdImpF" accept=".csv,.tsv,.txt,.json,text/csv,application/json" hidden></label><button class="btn" type="button" id="cdTpl">下載範本</button></p>
+    <textarea id="cdImpT" rows="6" style="width:100%;font-family:ui-monospace,monospace;font-size:13px" placeholder="卡名,系列／彈數,卡號,持有張數,語言,類型&#10;皮卡丘 ex,SV9 對戰搭檔,132/100,1,日文,一般"></textarea>
+    <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" type="button" id="cdImpGo0">🔍 預覽</button><span class="note" id="cdImpE" style="margin:0"></span></p><div id="cdImpP"></div>`;
+  if(which==='img'){CDIMG_Q=[];box.innerHTML=head('🖼 批量上傳正面／背面照片')+`<p class="note">一次選多張照片，會照檔名自動配對：檔名用卡的 <b>id</b>、<b>卡號</b>或<b>卡名</b>，後面加 <code>_f</code> 正面、<code>_b</code> 背面、<code>_x</code> 實拍照（沒加就當正面）。例如 <code>132-100_f.jpg</code>、<code>132-100_b.jpg</code>、<code>皮卡丘ex_背面.jpg</code>。卡號裡的「/」請改成「-」。</p>
+    <p><label class="btn p" style="cursor:pointer">📷 選照片（可多選）<input type="file" id="cdImgF" accept="image/*" multiple hidden></label></p><div id="cdImgP"></div>`}
+  if(which==='dup')box.innerHTML=head('🔍 檢查重複的卡')+cdDupDraw();
+  if(which==='mgr')box.innerHTML=head('🔐 卡牌管理權限')+cdMgrDraw();
+  box.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function cdBulkStart(){const box=$('cdTool');if(!box)return;
+  if(!document.getElementById('fw-cdb-css'))document.head.append(Object.assign(document.createElement('style'),{id:'fw-cdb-css',textContent:`
+#cdTool:not(:empty){border:2px solid var(--line);border-radius:12px;padding:12px;margin:0 0 14px;background:var(--card,transparent)}
+#cdTool textarea,#cdTool input:not([type=checkbox]):not([type=radio]),#cdTool select{font:inherit}
+.cdb-tw{overflow:auto;max-height:60vh;border:1px solid var(--line);border-radius:8px}
+.cdb-t{border-collapse:collapse;width:100%;font-size:14px}.cdb-t th,.cdb-t td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cdb-t th{position:sticky;top:0;background:var(--bg);z-index:1}.cdb-t td.note{margin:0;font-size:12px}
+.cdb-err td{opacity:.75}.cdb-dup,.cdb-dupf{background:rgb(255 200 0 / .08)}
+[data-cdtool][aria-pressed=true]{outline:2px solid currentColor}
+body.fw-cardonly nav button[role=tab]:not([data-p=card]),body.fw-cardonly .panel:not(#p-card),body.fw-cardonly #fw-pins,body.fw-cardonly #now,body.fw-cardonly nav .grp,body.fw-cardonly .fw-sbtn,body.fw-cardonly #actBox,body.fw-cardonly .fw-mb,body.fw-cardonly [data-cdowner]{display:none!important}`}));
+  document.querySelectorAll('[data-cdowner]').forEach(b=>b.hidden=!OWNER);
+  db.doc('cfg/cardmgr').onSnapshot(s=>{CDMGR=((s.exists&&s.data().list)||[]).map(x=>String(x).toLowerCase());cdMgrApply();if(box.dataset.on==='mgr')cdTool('mgr')},()=>{});
+  $('p-card')?.addEventListener('click',e=>{const t=e.target.closest('[data-cdtool]');if(t)cdTool(box.dataset.on===t.dataset.cdtool?'':t.dataset.cdtool)});
+  box.addEventListener('click',async e=>{const t=e.target;
+    if(t.closest('[data-cdclose]')){cdTool('');return}
+    const ex=t.closest('[data-cdexp]');if(ex){const f=ex.dataset.cdexp,p=$('cdExpP').checked;await cdDownload(`伍輪卡牌${p?'_含價格':''}_${cdDay()}.${f}`,cdExportText(f,p),f==='json'?'application/json':'text/csv;charset=utf-8');return}
+    if(t.id==='cdTpl'){const ex1={n:'皮卡丘 ex',set:'SV9 對戰搭檔',no:'132/100',qty:'1',lang:'日文',rar:'SAR',kind:'一般',holo:'全圖閃／特殊亮面',who:'珞珞',got:'2026-12-20',pub:'是'};
+      const cols=CDCOLS.filter(k=>!['f','b','x'].includes(k));await cdDownload('伍輪卡牌_匯入範本.csv','\uFEFF'+cols.map(k=>CDHEAD[k]).join(',')+'\r\n'+cols.map(k=>cdCsvCell(ex1[k]||'')).join(',')+'\r\n','text/csv;charset=utf-8');return}
+    if(t.id==='cdImpGo0'){$('cdImpE').textContent='';try{cdPlan($('cdImpT').value)}catch(x){$('cdImpE').textContent='❌ '+x.message;$('cdImpP').innerHTML=''}return}
+    const all=t.closest('[data-cdall]');if(all){CDIMP.forEach(r=>{if(r.st==='dup')r.act=all.dataset.cdall});cdImpDraw();return}
+    if(t.id==='cdImpGo'){cdImpApply(t);return}
+    if(t.id==='cdImgGo'){cdImgApply(t);return}
+    const mg=t.closest('[data-cdmerge]');if(mg){if(!twoStep(mg,'確定合併？'))return;const g=cdDupGroups()[+mg.dataset.cdmerge];if(g){try{await cdMerge(g)}catch(x){toast('合併失敗')}}cdTool('dup');return}
+    const op=t.closest('[data-cd]');if(op){cardForm(CARDS[op.dataset.cd]);return}
+    const del=t.closest('[data-cdmgrdel]');if(del&&OWNER){if(!twoStep(del,'確定移除？'))return;try{await cdMgrSave(CDMGR.filter(x=>x!==del.dataset.cdmgrdel))}catch(x){toast('存檔失敗')}}});
+  box.addEventListener('change',async e=>{const t=e.target;
+    if(t.id==='cdExpP'){$('cdExpW').hidden=!t.checked;return}
+    if(t.id==='cdImpF'&&t.files[0]){const f=t.files[0];if(f.size>5e6){toast('檔案太大（上限 5MB）');return}$('cdImpT').value=await f.text();t.value='';$('cdImpGo0').click();return}
+    if(t.dataset.cdj!==undefined){CDIMP[+t.dataset.cdj].act=t.value;cdImpDraw();return}
+    if(t.id==='cdImgF'){cdImgAdd([...t.files]);t.value='';return}
+    if(t.dataset.cdq!==undefined){CDIMG_Q[+t.dataset.cdq][t.dataset.k]=t.value;cdImgDraw()}});
+  box.addEventListener('submit',async e=>{if(e.target.id!=='cdMgrF')return;e.preventDefault();if(!OWNER)return;const l=String(e.target.l.value).trim().replace(/^@/,'').toLowerCase();
+    if(!/^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/.test(l)){toast('GitHub 帳號格式不對');return}
+    if(l===String(FW.gh?.owner||'').toLowerCase()){toast('擁有者本來就能管理全部');return}
+    if(CDMGR.includes(l)){toast('已經在名單裡了');return}
+    try{await cdMgrSave([...CDMGR,l])}catch(x){toast('存檔失敗')}})}
 /* 📄 每日穿搭 PDF 匯入（2026-12-19）：讀 ChatGPT 產生的「每日穿搭 LUOLUO / STYLE JOURNAL」三頁 PDF，
    回傳穿搭欄位＋主圖、對照圖、美感練習示意圖（Blob），給後台穿搭表單自動填入。
    - 第 1 頁：日期、LOOK 編號、主題、副標、引言、配色練習（色名＋顏色＋說明）、妝髮搭配、3 個細節重點（從主圖裁切的位置）、AI 聲明

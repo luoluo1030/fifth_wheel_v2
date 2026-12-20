@@ -39,6 +39,7 @@ function cardForm(c){c=c||{id:'',pub:true,kind:'raw',holo:'none',lang:'日文'};
   cdSync();$('cdF').scrollIntoView({block:'start',behavior:'smooth'})}
 function startCards(){if(!$('cdList'))return;db.collection('cards').onSnapshot(s=>{CARDS={};s.docs.forEach(d=>CARDS[d.id]=d.data());renderCards()},err);
   $('cdNew').addEventListener('click',()=>cardForm());
+  if(typeof cdBulkStart==='function')cdBulkStart();
   $('cdList').addEventListener('click',e=>{const b=e.target.closest('[data-cd]');if(b)cardForm(CARDS[b.dataset.cd])});
   $('cdEdit').addEventListener('change',async e=>{if(e.target.name==='kind'){cdSync();return}const k=e.target.dataset.cdimg;if(!k||!e.target.files[0])return;const A=await getAssets();if(!A){toast('這個帳號不能上傳照片（需要編輯權限）');return}
     const spec=CDIMG.find(x=>x[0]===k),kd=$('cdF').querySelector('[name="kind"]').value,ratio=spec[2]?cdR(kd):0,ttl=!spec[2]?spec[3]:kd==='pack'?spec[3].replace('卡片','卡包'):kd==='frame'?spec[3].replace('卡片','整個卡框'):spec[3];$('cdMsg').textContent='上傳中…';
@@ -46,6 +47,9 @@ function startCards(){if(!$('cdList'))return;db.collection('cards').onSnapshot(s
       $('cdF').querySelector(`[name="${k}"]`).value=up.id;const ph=e.target.closest('label').querySelector('.ph');ph.style.backgroundImage=`url('${blob(up.id)}')`;ph.textContent='';$('cdMsg').textContent='已上傳，記得按存檔'}
     catch(x){console.warn(x);$('cdMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}e.target.value=''});
   $('cdEdit').addEventListener('click',async e=>{if(e.target.id==='cdX'){$('cdEdit').innerHTML='';return}
+    if(e.target.id==='cdDupNew'){const f=$('cdF');f.dataset.force='1';f.requestSubmit();return}
+    if(e.target.id==='cdDupAdd'){const c=CARDS[e.target.dataset.to],n=+$('cdF').querySelector('[name="qty"]').value||1;if(!c)return;
+      if(await save(db.doc('cards/'+c.id),{...c,qty:Math.min(9999,(+c.qty||1)+n)},'已加到現有那張卡的張數'))$('cdEdit').innerHTML='';return}
     if(e.target.id==='cdDel'){if(!twoStep(e.target,'確定刪除？'))return;try{const r=db.doc('cards/'+$('cdF').dataset.id);await FW.tm?.snap(r,'刪除');await r.delete();$('cdEdit').innerHTML='';toast('已刪除')}catch(x){toast('刪除失敗')}}});
   $('cdEdit').addEventListener('submit',async e=>{e.preventDefault();const F=new FormData(e.target);const d={id:e.target.dataset.id||newId('cd')};
     for(const f of CDF){if(f.type==='check')d[f.k]=F.has(f.k);else if(f.type==='number')d[f.k]=+F.get(f.k)||0;else d[f.k]=String(F.get(f.k)||'').trim()}
@@ -56,4 +60,7 @@ function startCards(){if(!$('cdList'))return;db.collection('cards').onSnapshot(s
     if(d.kind!=='slab'){d.gco='';d.gr=''}
     if(pk||d.kind==='frame')d.holo='none';
     if(d.kind!=='frame')d.inc='';
+    // 新增時比對重複（卡名＋卡號＋系列＋語言＋類型），已經有就問要不要改成張數相加（fw-cards-bulk.js）
+    if(!e.target.dataset.id&&!e.target.dataset.force&&typeof cdFindDup==='function'){const hit=cdFindDup(d);if(hit){
+      $('cdMsg').innerHTML=`⚠️ 已經有這張卡：<b>${esc(cdLabel(hit))}</b>（×${+hit.qty||1}）。<button class="btn" type="button" id="cdDupAdd" data-to="${esc(hit.id)}">改成張數 +${d.qty}</button> <button class="btn" type="button" id="cdDupNew">仍然新增一筆</button>`;return}}
     if(await save(db.doc('cards/'+d.id),d,'卡牌已存檔，約 1～2 分鐘後會更新到網站'))$('cdEdit').innerHTML=''})}

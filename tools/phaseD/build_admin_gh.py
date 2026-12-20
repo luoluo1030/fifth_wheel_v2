@@ -199,11 +199,11 @@ rep('<button role="tab" aria-selected="false" data-p="vin">黑膠收藏<small>�
     '<button role="tab" aria-selected="false" data-p="vin">黑膠收藏<small>博物館的黑膠收藏室</small></button><button role="tab" aria-selected="false" data-p="card">🃏 卡牌收藏<small>博物館的卡牌收藏櫃</small></button>')
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-card" role="tabpanel">
     <div class="bar"><h2>🃏 卡牌收藏</h2><span class="note" style="margin:0">網站「博物館 → 卡牌收藏櫃」。存檔後約 1～2 分鐘自動更新網站；🔒 價格、店家不會上網站。</span></div>
-    <div style="margin-bottom:12px"><button class="btn p" type="button" id="cdNew">＋ 新增卡牌</button></div>
-    <div id="cdEdit"></div><div class="pphg" id="cdList"></div>
+    <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" type="button" id="cdNew">＋ 新增卡牌</button><button class="btn" type="button" data-cdtool="imp">⬆ 批量匯入</button><button class="btn" type="button" data-cdtool="exp">⬇ 匯出</button><button class="btn" type="button" data-cdtool="img">🖼 批量上傳照片</button><button class="btn" type="button" data-cdtool="dup">🔍 檢查重複</button><button class="btn" type="button" data-cdtool="mgr" data-cdowner hidden>🔐 卡牌管理權限</button></div>
+    <div id="cdTool"></div><div id="cdEdit"></div><div class="pphg" id="cdList"></div>
   </section>
   <section class="panel" id="p-pet" role="tabpanel">''')
-rep('function startPets(){', open(os.path.join(here, 'fw-cards-admin.js'), encoding='utf-8').read() + 'function startPets(){')
+rep('function startPets(){', open(os.path.join(here, 'fw-cards-admin.js'), encoding='utf-8').read() + open(os.path.join(here, 'fw-cards-bulk.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startPets();startVinyl();', 'startPets();startVinyl();startCards();')
 # 23. 👗 穿搭大衣櫃（2026-12-19，fw-closet-admin.js；outfits 集合 → 網站 #closet）
 rep('<button role="tab" aria-selected="false" data-p="card">🃏 卡牌收藏<small>博物館的卡牌收藏櫃</small></button>',
