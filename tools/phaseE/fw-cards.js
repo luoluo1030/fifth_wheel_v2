@@ -43,7 +43,8 @@
     :`<div class="cdph"><b>${E(c.n)}</b><span>照片準備中</span></div>`;
   const grade=c=>c.kind==='slab'?[c.gco,c.gr].filter(Boolean).join(' '):'';
   const label=(c,side)=>c.kind!=='slab'?'':`<div class="cdlab"><div><b>${E(c.gco||'鑑定')}</b><small>${E(side?'CERTIFIED':[c.set,c.no].filter(Boolean).join('・'))}</small><span>${E(c.n)}</span></div>${c.gr?`<em>${E(c.gr)}</em>`:''}</div>`;
-  const face=(c,side,big)=>`<div class="cdface${side?' bk':''}">${label(c,side)}<div class="cdwin">${side?back(c):front(c,big)}${side?'':'<i class="cdfoil"></i>'}<i class="cdglare"></i></div></div>`;
+  // 格子小卡不放反光／彩虹箔圖層：近千張卡每張都疊混色圖層，iPhone 會因記憶體不足關掉分頁（2026-12-21）
+  const face=(c,side,big)=>`<div class="cdface${side?' bk':''}">${label(c,side)}<div class="cdwin">${side?back(c):front(c,big)}${big&&!side?'<i class="cdfoil"></i>':''}${big?'<i class="cdglare"></i>':''}</div></div>`;
   // 依卡牌識別碼選擇實拍校準材質；沒有個別設定的收藏維持通用閃卡。
   const FOIL_FX=Object.freeze({
     cd_pokemon_jp_m6a_160_103:'fx-pkmn',
@@ -91,9 +92,19 @@
     if(F.sort==='new')shown.sort((a,b)=>String(b.got||'').localeCompare(String(a.got||'')));
     else if(F.sort==='old')shown.sort((a,b)=>String(a.got||'9999').localeCompare(String(b.got||'9999')));
     else if(F.sort==='name')shown.sort((a,b)=>String(a.n).localeCompare(String(b.n),'zh-Hant'));
-    grid.innerHTML=shown.length?shown.map((c,i)=>`<button type="button" class="cdcell${c.kind==='frame'&&incs(c).length>1?' wide':''}" data-i="${i}" aria-label="${E(c.n)}${c.rar?'，'+E(c.rar):''}${grade(c)?'，'+E(grade(c)):''}">${cardHTML(c,0)}<span class="cdcap"><b>${E(c.n)}${qty(c)>1?' ×'+qty(c):''}</b><span>${(c.kind==='frame'?[incs(c).length?incs(c).length+' 張卡':'',c.set]:c.kind==='pack'?[c.set,c.lang]:[c.rar,grade(c)||(c.kind==='promo'?'特典':'')]).filter(Boolean).map(E).join('・')}</span></span></button>`).join('')
-      :`<p class="small cdnone">${F.q?'找不到名稱符合的收藏，換個關鍵字試試看。':'沒有符合條件的收藏，換個篩選試試看。'}</p>`;
+    // 分批畫格子：先畫 PAGE 張，捲到底再補（全部一次畫，iPhone 會記憶體不足）
+    lim=PAGE;drawn=0;grid.innerHTML=shown.length?'':`<p class="small cdnone">${F.q?'找不到名稱符合的收藏，換個關鍵字試試看。':'沒有符合條件的收藏，換個篩選試試看。'}</p>`;more();
     sumQ.textContent=F.q?`・找到 ${count(shown)} ${cur$().u}（${shown.length} 款）`:''};
+  const cell=(c,i)=>`<button type="button" class="cdcell${c.kind==='frame'&&incs(c).length>1?' wide':''}" data-i="${i}" aria-label="${E(c.n)}${c.rar?'，'+E(c.rar):''}${grade(c)?'，'+E(grade(c)):''}">${cardHTML(c,0)}<span class="cdcap"><b>${E(c.n)}${qty(c)>1?' ×'+qty(c):''}</b><span>${(c.kind==='frame'?[incs(c).length?incs(c).length+' 張卡':'',c.set]:c.kind==='pack'?[c.set,c.lang]:[c.rar,grade(c)||(c.kind==='promo'?'特典':'')]).filter(Boolean).map(E).join('・')}</span></span></button>`;
+  const PAGE=48;let lim=0,drawn=0;
+  const tail=box.querySelector('.cdcab').appendChild(document.createElement('div'));tail.className='cdmore';
+  function more(){
+    const to=Math.min(shown.length,Math.max(lim,drawn));
+    if(to>drawn){grid.insertAdjacentHTML('beforeend',shown.slice(drawn,to).map((c,k)=>cell(c,drawn+k)).join(''));drawn=to}
+    tail.innerHTML=drawn<shown.length?`<button type="button" class="btn" data-more>再顯示 ${Math.min(PAGE,shown.length-drawn)} 張（還有 ${shown.length-drawn}）</button>`:''}
+  const grow=()=>{if(drawn<shown.length){lim=drawn+PAGE;more()}};
+  tail.addEventListener('click',e=>{if(e.target.closest('[data-more]'))grow()});
+  if('IntersectionObserver' in window)new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting))grow()},{rootMargin:'600px 0px'}).observe(tail);
   box.querySelector('.cdtabs')?.addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b||b.dataset.sec===F.sec)return;F.sec=b.dataset.sec;
     box.querySelectorAll('[data-sec]').forEach(x=>x.setAttribute('aria-selected',x===b));bar();render();window.FW?.sfx?.('tick')});
   box.querySelector('.cdbar').addEventListener('change',e=>{const s=e.target.closest('[data-cf]');if(!s)return;F[s.dataset.cf]=s.value;render()});
