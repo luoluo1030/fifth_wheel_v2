@@ -146,6 +146,12 @@ main{min-height:calc(100svh - 140px)}
 /* 卡片本體 */
 .cdk{position:relative;width:100%;aspect-ratio:63/88;container-type:inline-size}
 .cdk.slab{aspect-ratio:63/106}
+/* 卡框展示組：整組實拍照 2:1 橫幅，照片原樣（含壓克力框），不加箔 */
+.cdk.frame{aspect-ratio:2/1}
+.cdk.frame .cdwin{border-radius:1.2cqw}
+.cdgrid.fr{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.cdview:has(.frame){grid-template-columns:minmax(0,1fr)}
+.cdt:has(.frame){width:min(84vw,760px)}
 /* 未開封卡包：直立包裝，上下是熱封壓紋，照片照原樣 */
 .cdk.pack{aspect-ratio:3/5}
 .cdk.pack .cdwin{border-radius:1.6cqw}
@@ -4498,11 +4504,11 @@ const CD=[{"id":"cd_pokemon_jp_m6a_160_103","n":"皮卡丘＆捷克羅姆 GX","f
 /* fw-cards：博物館「🃏 卡牌收藏櫃」（#cards，2026-12-19）
    - 資料：資料 repo 的 cards 集合 → 匯出成 const CD=[...]（照片在網站 cards/<id>.jpg，旁邊有 _thumb_400w／_full_1200w.webp）
      欄位：id n(卡名) f/b(正面/背面照) x(實拍照，選填) set(系列) no(卡號) lang(語言) rar(稀有度)
-           kind(raw 一般／slab 鑑定／promo 特典／pack 未開封卡包) holo(none／holo 閃卡／rev 反閃／full 全圖) gco/gr(鑑定公司／分數)
+           kind(raw 一般／slab 鑑定／promo 特典／pack 未開封卡包／frame 卡框展示組) inc(卡框裡的卡，一行一張) holo(none／holo 閃卡／rev 反閃／full 全圖) gco/gr(鑑定公司／分數)
            src(特典來源) who(l/n/b) got(入手日) story
    - 版面：木框玻璃展示櫃格子；點一張卡打開檢視窗，滑鼠移動、手指拖曳或手機陀螺儀讓卡片傾斜反光，↻ 翻面看背面
    - 展示櫃與卡背都是伍輪自己的樣式，不模仿任何卡牌遊戲的官方外觀；卡片照片照原樣顯示
-   - 上方三個分頁：🃏 卡片（一般＋特典）／🏅 鑑定卡／📦 卡包，篩選和搜尋只作用在目前分頁（2026-12-20）
+   - 上方三個分頁：🃏 卡片（一般＋特典）／🏅 鑑定卡／📦 卡包／🖼 卡框展示組（整組實拍 2:1 橫幅，可翻面），篩選和搜尋只作用在目前分頁（2026-12-20）
    - ?mock=true 或 ?cdemo=1 且沒有資料時，用內建示範卡 */
 (()=>{
   const box=document.getElementById('cdroom');if(!box)return;
@@ -4513,9 +4519,10 @@ const CD=[{"id":"cd_pokemon_jp_m6a_160_103","n":"皮卡丘＆捷克羅姆 GX","f
   const GHV='https://luoluo1030.github.io/fifth_wheel_v2/',fx=p=>typeof p==='string'&&p.startsWith('cards/')?GHV+p:p;
   const RM=matchMedia('(prefers-reduced-motion:reduce)');
   const WN={l:'珞珞',n:'諾琳',b:'珞珞＆諾琳'};
-  const KN={raw:'一般',slab:'鑑定',promo:'特典',pack:'卡包'};
+  const KN={raw:'一般',slab:'鑑定',promo:'特典',pack:'卡包',frame:'卡框'};
   // 分頁：每個分頁收哪些類型、計數單位
-  const SEC=[{k:'card',n:'🃏 卡片',ks:['raw','promo'],u:'張'},{k:'slab',n:'🏅 鑑定卡',ks:['slab'],u:'張'},{k:'pack',n:'📦 卡包',ks:['pack'],u:'包'}];
+  const SEC=[{k:'card',n:'🃏 卡片',ks:['raw','promo'],u:'張'},{k:'slab',n:'🏅 鑑定卡',ks:['slab'],u:'張'},{k:'pack',n:'📦 卡包',ks:['pack'],u:'包'},{k:'frame',n:'🖼 卡框展示組',ks:['frame'],u:'組'}];
+  const incs=c=>String(c.inc||'').split('\n').map(x=>x.trim()).filter(Boolean);
   const secOf=c=>SEC.find(s=>s.ks.includes(c.kind));
   const HN={none:'',holo:'閃卡',rev:'反閃',full:'全圖閃'};
   const demo=()=>{const svg=(a,b,t)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 880"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="630" height="880" rx="30" fill="#f3ead8"/><rect x="34" y="34" width="562" height="812" rx="18" fill="url(#g)"/><rect x="64" y="120" width="502" height="380" rx="10" fill="#fff" opacity=".35"/><circle cx="315" cy="310" r="120" fill="#fff" opacity=".55"/><text x="64" y="96" font-family="sans-serif" font-size="44" font-weight="700" fill="#1b1410">${t}</text><rect x="64" y="540" width="502" height="250" rx="10" fill="#fff" opacity=".5"/><text x="315" y="680" text-anchor="middle" font-family="sans-serif" font-size="34" fill="#1b1410" opacity=".6">DEMO CARD</text></svg>`);
@@ -4529,7 +4536,7 @@ const CD=[{"id":"cd_pokemon_jp_m6a_160_103","n":"皮卡丘＆捷克羅姆 GX","f
       {id:'cd7',n:'示範擴充包',f:svg('#ffd6f0','#a33ea1','示範擴充包'),set:'示範系列 第 3 彈',lang:'日文',kind:'pack',qty:3,who:'b',got:'2026-12-10',story:'捨不得拆，留著當紀念。'},
       {id:'cd8',n:'示範特典包',f:svg('#d8f5ff','#2f7ac0','示範特典包'),set:'活動特典',lang:'中文',kind:'pack',who:'l',got:'2026-11-20'}]};
   const SRC=(typeof CD!=='undefined'&&Array.isArray(CD))?CD:[];
-  const L=(SRC.length?SRC:(/[?&](mock=true|cdemo=1)\b/.test(location.search)?demo():[])).filter(c=>c&&c.n).map(c=>({...c,f:fx(c.f),b:fx(c.b),x:fx(c.x),kind:KN[c.kind]?c.kind:'raw',holo:c.kind!=='pack'&&c.holo in HN?c.holo:'none'}));
+  const L=(SRC.length?SRC:(/[?&](mock=true|cdemo=1)\b/.test(location.search)?demo():[])).filter(c=>c&&c.n).map(c=>({...c,f:fx(c.f),b:fx(c.b),x:fx(c.x),kind:KN[c.kind]?c.kind:'raw',holo:c.kind!=='pack'&&c.kind!=='frame'&&c.holo in HN?c.holo:'none'}));
   if(!L.length){box.innerHTML='<p class="small">卡牌櫃整理中，第一批收藏很快就會上架！</p>';return}
 
   // ---------- 一張卡（格子小卡和檢視窗大卡共用） ----------
@@ -4547,8 +4554,8 @@ const CD=[{"id":"cd_pokemon_jp_m6a_160_103","n":"皮卡丘＆捷克羅姆 GX","f
   });
   const foilFX=c=>c.f&&c.holo!=='none'&&Object.prototype.hasOwnProperty.call(FOIL_FX,c.id)?' '+FOIL_FX[c.id]:'';
   // 卡包沒有背面照就不翻面
-  const canFlip=c=>c.kind!=='pack'||!!c.b;
-  const cardHTML=(c,big)=>`<div class="cdk${c.kind==='slab'?' slab':c.kind==='pack'?' pack':''} h-${c.holo}${foilFX(c)}"><div class="cdin">${face(c,0,big)}${big&&canFlip(c)?face(c,1,big):''}</div></div>`;
+  const canFlip=c=>(c.kind!=='pack'&&c.kind!=='frame')||!!c.b;
+  const cardHTML=(c,big)=>`<div class="cdk${c.kind==='slab'?' slab':c.kind==='pack'?' pack':c.kind==='frame'?' frame':''} h-${c.holo}${foilFX(c)}"><div class="cdin">${face(c,0,big)}${big&&canFlip(c)?face(c,1,big):''}</div></div>`;
 
   // ---------- 篩選 ----------
   const IN=s=>L.filter(c=>secOf(c)===s);
@@ -4558,7 +4565,7 @@ const CD=[{"id":"cd_pokemon_jp_m6a_160_103","n":"皮卡丘＆捷克羅姆 GX","f
   const uniq=(A,k)=>[...new Set(A.map(c=>c[k]).filter(Boolean))];
   // 名稱搜尋：卡名／系列／卡號，不分大小寫、全形半形
   const nq=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/\s+/g,'');
-  const hit=c=>!F.q||[c.n,c.set,c.no].some(v=>nq(v).includes(F.q));
+  const hit=c=>!F.q||[c.n,c.set,c.no,c.inc].some(v=>nq(v).includes(F.q));
   const sel=(k,lab,opts)=>opts.length>1?`<label class="cdsel"><span>${lab}</span><select data-cf="${k}"><option value="">全部</option>${opts.map(o=>`<option value="${E(o)}">${E(o)}</option>`).join('')}</select></label>`:'';
   const chips=(k,lab,opts,nm)=>opts.length>1?`<div class="cdchips" role="group" aria-label="${lab}"><button type="button" class="chip" data-cc="${k}" data-v="" aria-pressed="true">全部${lab}</button>${opts.map(o=>`<button type="button" class="chip" data-cc="${k}" data-v="${E(o)}" aria-pressed="false">${E(nm[o]||o)}</button>`).join('')}</div>`:'';
   const qty=c=>Number.isSafeInteger(+c.qty)&&+c.qty>=1?Math.min(+c.qty,9999):1;
@@ -4576,14 +4583,15 @@ const CD=[{"id":"cd_pokemon_jp_m6a_160_103","n":"皮卡丘＆捷克羅姆 GX","f
   // 換分頁時重畫這個分頁自己的篩選（類型、收藏者、系列、稀有度）
   const flt=box.querySelector('.cdflt'),qi=box.querySelector('[data-cq]');
   const bar=()=>{const A=IN(cur$());Object.assign(F,{set:'',rar:'',kind:'',who:''});
-    flt.innerHTML=`${F.sec==='card'?chips('kind','類型',uniq(A,'kind'),KN):''}${chips('who','收藏者',uniq(A,'who'),WN)}<div class="cdsels">${sel('set','系列',uniq(A,'set'))}${F.sec!=='pack'?sel('rar','稀有度',uniq(A,'rar')):''}</div>`;
-    qi.placeholder=F.sec==='pack'?'搜尋卡包名稱或系列':'搜尋卡名、系列或卡號'};
+    flt.innerHTML=`${F.sec==='card'?chips('kind','類型',uniq(A,'kind'),KN):''}${chips('who','收藏者',uniq(A,'who'),WN)}<div class="cdsels">${sel('set','系列',uniq(A,'set'))}${F.sec==='card'||F.sec==='slab'?sel('rar','稀有度',uniq(A,'rar')):''}</div>`;
+    grid.classList.toggle('fr',F.sec==='frame');
+    qi.placeholder=F.sec==='frame'?'搜尋卡框或框裡的卡名':F.sec==='pack'?'搜尋卡包名稱或系列':'搜尋卡名、系列或卡號'};
   const render=()=>{
     shown=IN(cur$()).filter(c=>(!F.set||c.set===F.set)&&(!F.rar||c.rar===F.rar)&&(!F.kind||c.kind===F.kind)&&(!F.who||c.who===F.who)&&hit(c));
     if(F.sort==='new')shown.sort((a,b)=>String(b.got||'').localeCompare(String(a.got||'')));
     else if(F.sort==='old')shown.sort((a,b)=>String(a.got||'9999').localeCompare(String(b.got||'9999')));
     else if(F.sort==='name')shown.sort((a,b)=>String(a.n).localeCompare(String(b.n),'zh-Hant'));
-    grid.innerHTML=shown.length?shown.map((c,i)=>`<button type="button" class="cdcell" data-i="${i}" aria-label="${E(c.n)}${c.rar?'，'+E(c.rar):''}${grade(c)?'，'+E(grade(c)):''}">${cardHTML(c,0)}<span class="cdcap"><b>${E(c.n)}${qty(c)>1?' ×'+qty(c):''}</b><span>${(c.kind==='pack'?[c.set,c.lang]:[c.rar,grade(c)||(c.kind==='promo'?'特典':'')]).filter(Boolean).map(E).join('・')}</span></span></button>`).join('')
+    grid.innerHTML=shown.length?shown.map((c,i)=>`<button type="button" class="cdcell" data-i="${i}" aria-label="${E(c.n)}${c.rar?'，'+E(c.rar):''}${grade(c)?'，'+E(grade(c)):''}">${cardHTML(c,0)}<span class="cdcap"><b>${E(c.n)}${qty(c)>1?' ×'+qty(c):''}</b><span>${(c.kind==='frame'?[incs(c).length?incs(c).length+' 張卡':'',c.set]:c.kind==='pack'?[c.set,c.lang]:[c.rar,grade(c)||(c.kind==='promo'?'特典':'')]).filter(Boolean).map(E).join('・')}</span></span></button>`).join('')
       :`<p class="small cdnone">${F.q?'找不到名稱符合的收藏，換個關鍵字試試看。':'沒有符合條件的收藏，換個篩選試試看。'}</p>`;
     sumQ.textContent=F.q?`・找到 ${count(shown)} ${cur$().u}（${shown.length} 款）`:''};
   box.querySelector('.cdtabs')?.addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b||b.dataset.sec===F.sec)return;F.sec=b.dataset.sec;
@@ -4595,7 +4603,8 @@ const CD=[{"id":"cd_pokemon_jp_m6a_160_103","n":"皮卡丘＆捷克羅姆 GX","f
 
   // ---------- 檢視窗：傾斜、反光、翻面 ----------
   let cur=0,flip=false,gyro=null;
-  const dl=c=>c.kind==='pack'?[['系列',c.set],['語言',c.lang],['持有包數',qty(c)+' 包'],['類型','未開封卡包'],['收藏者',WN[c.who]],['入手日',c.got]].filter(x=>x[1])
+  const dl=c=>c.kind==='frame'?[['框內卡片',incs(c).join('、')],['系列',c.set],['卡號',c.no],['語言',c.lang],['稀有度',c.rar],['持有組數',qty(c)>1?qty(c)+' 組':''],['收藏者',WN[c.who]],['入手日',c.got]].filter(x=>x[1])
+    :c.kind==='pack'?[['系列',c.set],['語言',c.lang],['持有包數',qty(c)+' 包'],['類型','未開封卡包'],['收藏者',WN[c.who]],['入手日',c.got]].filter(x=>x[1])
     :[['系列',c.set],['卡號',c.no],['語言',c.lang],['稀有度',c.rar],['持有張數',qty(c)+' 張'],['類型',KN[c.kind]+(HN[c.holo]?'・'+HN[c.holo]:'')],['鑑定',grade(c)],['特典來源',c.src],['收藏者',WN[c.who]],['入手日',c.got]].filter(x=>x[1]);
   const open=i=>{cur=(i+shown.length)%shown.length;flip=false;const c=shown[cur];
     view.innerHTML=`<div class="cdstage" id="cdstage"><div class="cdt" id="cdt">${cardHTML(c,1)}</div></div>
