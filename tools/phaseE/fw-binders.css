@@ -74,12 +74,6 @@
 .cbph{position:absolute;inset:0;display:grid;place-items:center;padding:6px;text-align:center;font-size:12px;background:#3a2c22}
 .cbpn{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;opacity:.5}
 /* 翻頁：整本輕輕一動；第一次打開：封面往左翻開 */
-.cbbk.tr .cbpg{animation:cbtr .35s ease-out}.cbbk.tl .cbpg{animation:cbtl .35s ease-out}
-@keyframes cbtr{from{opacity:.3;transform:translateX(18px)}}@keyframes cbtl{from{opacity:.3;transform:translateX(-18px)}}
-.cbflap{position:absolute;top:0;bottom:0;right:0;width:100%;border-radius:12px;overflow:hidden;background:var(--c);transform-origin:left center;transition:transform .8s cubic-bezier(.4,.1,.2,1),opacity .8s;z-index:2;backface-visibility:hidden}
-.cbbk.two .cbflap{width:50%}
-.cbflap img{width:100%;height:100%;object-fit:contain}
-.cbflap.go{transform:rotateY(-178deg);opacity:0;pointer-events:none}
 .cbctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}.cbctl .small{opacity:.7;color:#f6eedd}
 /* 手機：清單變成上方橫排，書櫃左右滑 */
 @media (max-width:760px){
@@ -93,7 +87,7 @@
   .cbbook.out{transform:translateY(-40px) rotate(-2deg)}
   .cbpg{padding:10px 10px 26px}.cbgr{gap:6px}
 }
-@media (prefers-reduced-motion:reduce){.cbbook,.cbcv,.cbflap{transition:none}.cbbk .cbpg{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.cbbook,.cbcv{transition:none}}
 /* 翻開的卡冊要整本塞進螢幕高度（手機不能蓋到下方按鈕） */
 .cbdlg{max-height:100dvh;overflow:auto;overscroll-behavior:contain}
 .cbbk{max-width:min(520px,calc((100dvh - 160px)*.68))}
@@ -110,11 +104,6 @@
 /* 點清單提示；翻開動畫：書從書櫃飛到眼前轉成封面 */
 .cbhint{margin:-4px 0 8px;font-size:12px;opacity:.7}
 .cbhead h3 small{display:block;font-size:12px;font-weight:400;opacity:.7;margin-top:2px}
-.cbfly{position:fixed;z-index:5;margin:0;border-radius:6px 12px 12px 6px;overflow:hidden;background:var(--c);transform-origin:left center;pointer-events:none;
-  box-shadow:0 24px 50px rgba(0,0,0,.6);will-change:transform,left,top,width,height}
-.cbfly img{width:100%;height:100%;object-fit:fill;display:block}
-.cbfly .cbcv-art{position:absolute;inset:0}
-.cbfly-sp{position:absolute;left:0;top:0;bottom:0;width:14%;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,0));pointer-events:none}
 
 /* 透明內頁：PP 透明頁＋透明卡袋（看得到卡冊底色），卡片在袋子裡，點了往上抽出來 */
 .cbpg{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 40%,rgba(255,255,255,.09) 75%,rgba(255,255,255,.03)),rgba(14,11,9,.38);
@@ -155,3 +144,29 @@
   .cbsh-info{width:100%;transform:translateY(12px)}
 }
 @media (prefers-reduced-motion:reduce){.cbsh-card.holo::after{animation:none}.cbsh-info,.cbshow{transition:none}.cbpk img{transition:none}}
+
+/* 書飛到眼前（只用 transform 動畫） */
+.cbfly{position:fixed;z-index:5;margin:0;border-radius:12px;overflow:hidden;background:var(--c);transform-origin:0 50%;pointer-events:none;will-change:transform}
+.cbfly.half{border-radius:0 12px 12px 0}
+.cbfly img{width:100%;height:100%;object-fit:contain;display:block}
+.cbfly .cbcv-art,.cbcvf .cbcv-art{position:absolute;inset:0}
+.cbopen.land .cbhead,.cbopen.land .cbctl{animation:cbfade .45s .5s both}
+@keyframes cbfade{from{opacity:0}}
+.cbdlg{overflow-x:hidden}
+/* 翻頁：一片頁繞書脊轉，正反兩面 */
+.cbbk{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.cbbk.opening{background:linear-gradient(90deg,transparent 50%,var(--c) 50%);box-shadow:none}
+.cbbk.opening>.cbpg:first-child{visibility:hidden}
+.cbleaf{position:absolute;z-index:3;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;pointer-events:none}
+.cbstrip{position:absolute;top:0;height:100%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transform-origin:0 50%;will-change:transform}
+.cbleaf.l .cbstrip{transform-origin:100% 50%}
+.cbin{position:absolute;top:0;height:100%}
+.cblf{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cblf.b{transform:rotateY(180deg)}
+.cbin>.cbpg{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 40%,rgba(255,255,255,.09) 75%,rgba(255,255,255,.03)),linear-gradient(rgba(14,11,9,.38),rgba(14,11,9,.38)),var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.35),0 4px 14px rgba(0,0,0,.35)}
+.cbin>*::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:var(--sh,0);background:rgba(0,0,0,.6);z-index:4}
+.cbcvf{position:absolute;inset:0;background:var(--c);border-radius:0 12px 12px 0;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(0,0,0,.3)}
+.cbcvf img{width:100%;height:100%;object-fit:contain;display:block}
+.cbcvb{position:absolute;inset:0;background:var(--c);border-radius:12px 0 0 12px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 0 40px rgba(0,0,0,.35)}
+.cbleaf.w .cbcvf,.cbleaf.w .cbcvb{border-radius:12px}
+.cbpg-back{position:absolute;inset:14px;border-radius:4px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 40%,rgba(255,255,255,.09) 75%,rgba(255,255,255,.03)),linear-gradient(rgba(14,11,9,.38),rgba(14,11,9,.38)),var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
