@@ -110,3 +110,5 @@
 .cbbook.ph,.cbbook.ph:nth-child(n){width:auto}
 .cbbook.ph img{position:static;display:block;height:100%;width:auto;min-width:24px;object-fit:fill}
 .cbbook.ph::after{background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(255,255,255,.1) 20%,transparent 45%,rgba(0,0,0,.18))}
+/* 封面照：照照片比例（每本卡冊尺寸不同），透明圓角保留 */
+.cbcv.im{aspect-ratio:auto;background:transparent;box-shadow:none;filter:drop-shadow(8px 10px 12px rgba(0,0,0,.55))}.cbcv.im img{height:auto}

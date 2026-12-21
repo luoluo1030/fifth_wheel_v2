@@ -68,7 +68,7 @@
     root.querySelectorAll('.cbli').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.b===i));
     root.querySelectorAll('.cbbook').forEach(x=>{x.classList.toggle('out',+x.dataset.b===i);x.setAttribute('aria-pressed',+x.dataset.b===i)});
     const bk=root.querySelector(`.cbbook[data-b="${i}"]`);if(user&&bk)bk.scrollIntoView({block:'nearest',inline:'center',behavior:RM.matches?'auto':'smooth'});
-    root.querySelector('.cbpull').innerHTML=`<div class="cbpc"><button type="button" class="cbcv" data-cbopen style="--c:${E(b.c)}" aria-label="翻開 ${E(b.n)}">${cover(b)}</button>
+    root.querySelector('.cbpull').innerHTML=`<div class="cbpc"><button type="button" class="cbcv${b.cv?' im':''}" data-cbopen style="--c:${E(b.c)}" aria-label="翻開 ${E(b.n)}">${cover(b)}</button>
       <div class="cbinfo"><h3>${E(b.n)}</h3><dl>${[['型號',b.br],['收卡',`${nIn(b)} 張（${b.pg} 頁、每頁 ${b.pk} 格）`],['收藏者',WN[b.who]]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>
         ${b.story?`<p class="cbstory">${E(b.story)}</p>`:''}<button type="button" class="btn p" data-cbopen>📖 翻開卡冊</button></div></div>`;
     if(user)window.FW?.sfx?.('tick')}
