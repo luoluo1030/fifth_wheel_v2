@@ -5,6 +5,8 @@
   const J=(...a)=>a.filter(Boolean).join('・');
   const KIND={slab:'鑑定卡',pack:'卡包',frame:'卡框',promo:'特典'};
   (window.FWSX=window.FWSX||[]).push(add=>{
+    // 卡牌資料改成用到才下載：第一次搜尋時先抓，抓完重建索引、重畫目前的結果（只試一次，避免失敗時一直重抓）
+    if(!A('CD').length&&window.FWcardsLoad&&!window.FWsxCD){window.FWsxCD=1;window.FWcardsLoad().then(a=>{if(!a||!a.length)return;window.FW?.palette?.build?.();const q=document.getElementById('fwkq');if(q?.value)q.dispatchEvent(new Event('input'))})}
     A('CD').forEach(c=>c&&add('卡牌',c.n,J(KIND[c.kind],c.set,c.no),go('#cards',()=>window.FWcards?.open(c.id))));
     A('TS').forEach(t=>t&&add('盒玩',t.n,J(t.ser,t.br),go('#toys',()=>window.FWtoys?.open(t.id))));
     A('OF').forEach(o=>o&&add('穿搭',o.t||o.d,J(o.d!==o.t&&o.d,o.sub),go('#closet',()=>window.FWcloset?.open(o.id))));
