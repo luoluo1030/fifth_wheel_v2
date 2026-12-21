@@ -202,7 +202,12 @@
     if(pre.length)setTimeout(()=>predecode(pre.join(''),0),60)}
   const pocket=(b,p,s)=>{const id=b.sl[`${p}-${s}`],c=id&&cardsById.get(id);
     return c?`<button type="button" class="cbpk" data-id="${E(c.id)}" data-k="${p}-${s}" aria-label="${E(c.n)}${c.rar?'，'+E(c.rar):''}">${c.f?`<img ${IMGA(E(c.f),'(max-width:880px) 30vw, 120px')} alt="" decoding="async">`:`<span class="cbph">${E(c.n)}</span>`}</button>`
-      :'<span class="cbpk e" aria-hidden="true"></span>'};
+      :(t=>`<span class="cbpk e${t?' thru':''}" aria-hidden="true">${t}</span>`)(thru(b,p,s))};
+  // 同一張內頁的正反兩面：封面背後是第 1 頁，之後第 2・3 頁、第 4・5 頁……各是同一張的兩面。
+  // 這面的空格會透出背面同位置那張卡的卡背；從正面看背面，左右相反（左上對到背面的右上）
+  const thru=(b,p,s)=>{const q=p%2?p-1:p+1;if(q<1||q>b.pg)return '';const cols=COLS[b.pk],r=Math.floor(s/cols),k=s%cols;
+    const id=b.sl[`${q}-${r*cols+cols-1-k}`],c=id&&cardsById.get(id);if(!c)return '';
+    return `<i class="cbthru">${c.b?`<img ${IMGA(E(c.b),'(max-width:880px) 30vw, 120px')} alt="" decoding="async">`:'<span class="cdbk"><b>FIFTH<br>WHEEL</b><span>伍輪收藏</span></span>'}</i>`}
   const pageHTML=(b,p)=>p>b.pg?'<section class="cbpg blank" aria-hidden="true"></section>'
     :`<section class="cbpg" aria-label="第 ${p} 頁" style="--cols:${COLS[b.pk]}"><div class="cbgr">${Array.from({length:b.pk},(_,s)=>pocket(b,p,s)).join('')}</div><span class="cbpn">${p}</span></section>`;
   function draw(){const b=load()[sel],n=per(),box=root.querySelector('.cbopen');
