@@ -141,37 +141,43 @@
   const putAt=(html,r,dx,cols)=>html.replace('<section class="cbpg',`<section style="--cols:${cols};position:absolute;margin:0;left:${r.x-dx}px;top:${r.y}px;width:${r.w}px;height:${r.h}px" class="cbpg`);
   const pagesOf=bk=>[...bk.children].filter(x=>x.classList.contains('cbpg'));
   // kind：r＝右半頁（繞左邊的書脊轉）、l＝左半頁（繞右邊轉）、w＝單頁模式整頁（繞左邊轉）
-  // 塑膠內頁是軟的：把一頁切成 K 條相連的細條，每條接在前一條上再多轉一點，翻的時候整頁彎成弧形
-  // 每條的正、背面各放一份整頁內容，用位移只露出自己那一段
-  function mkLeaf(bk,kind,extra,fh,bh,K=1){const W=bk.clientWidth,H=bk.clientHeight,L=kind==='w'?W:W/2,sw=L/K,R=kind==='l',el=document.createElement('div');
+  // 塑膠內頁是軟的：卡片本身是硬的，頁面只會在兩欄卡片中間的空隙彎折，
+  // 所以照卡袋的欄切成幾條相連的面（9 格＝3 條），每條接在前一條上再多轉一點，翻的時候整頁彎成弧形。
+  // cuts＝切線位置（翻頁片自己的座標，由書脊往外）；每條的正、背面各放一份整頁內容，用位移只露出自己那一段
+  function mkLeaf(bk,kind,extra,fh,bh,cuts=[]){const W=bk.clientWidth,H=bk.clientHeight,L=kind==='w'?W:W/2,R=kind==='l',el=document.createElement('div');
     el.className=`cbleaf ${kind}${extra?' '+extra:''}`;
     Object.assign(el.style,{left:(kind==='r'?W/2:0)+'px',top:'0px',width:L+'px',height:H+'px'});
-    let h='';
-    for(let i=K-1;i>=0;i--){const fo=R?-(L-(i+1)*sw):-i*sw,bo=R?-(i*sw):-(L-(i+1)*sw);
-      const pos=i===0?(R?L-sw:0):(R?-sw:sw),ov=K>1?.8:0;
-      h=`<div class="cbstrip" style="left:${(pos-(R&&ov?ov:0)).toFixed(2)}px;width:${(sw+ov).toFixed(2)}px"><div class="cblf f"><div class="cbin" style="left:${(fo+(R&&ov?ov:0)).toFixed(2)}px;width:${L}px">${fh}</div></div><div class="cblf b"><div class="cbin" style="left:${bo.toFixed(2)}px;width:${L}px">${bh}</div></div>${h}</div>`}
+    const xs=[0,...cuts.filter(x=>x>0&&x<L).sort((a,b)=>a-b),L];let seg=xs.slice(1).map((x,i)=>[xs[i],x]);if(R)seg.reverse();
+    const ov=seg.length>1?.6:0;let h='';
+    for(let i=seg.length-1;i>=0;i--){const [a,b]=seg[i],w=b-a,pos=i===0?a:(R?-w:seg[i-1][1]-seg[i-1][0]);
+      h=`<div class="cbstrip" style="left:${(pos-(R?ov:0)).toFixed(2)}px;width:${(w+ov).toFixed(2)}px"><div class="cblf f"><div class="cbin" style="left:${(-a+(R?ov:0)).toFixed(2)}px;width:${L}px">${fh}</div></div><div class="cblf b"><div class="cbin" style="left:${(-(L-b)).toFixed(2)}px;width:${L}px">${bh}</div></div>${h}</div>`}
     el.innerHTML=h;bk.appendChild(el);el._s=[...el.querySelectorAll('.cbstrip')];return el}
+  // 一頁裡兩欄卡片中間空隙的位置（書本座標）
+  function gaps(sec,cols){const pk=[...sec.querySelectorAll('.cbgr>.cbpk')].slice(0,cols),r=[];
+    for(let i=0;i+1<pk.length;i++)r.push(sec.offsetLeft+(pk[i].offsetLeft+pk[i].offsetWidth+pk[i+1].offsetLeft)/2);return r}
   function startOpen(){const b=load()[sel],bk=root.querySelector('.cbbk'),S=pagesOf(bk);let el;
     if(per()===2){bk.classList.add('opening');el=mkLeaf(bk,'r','cover',`<div class="cbcvf">${cover(b)}</div>`,`<div class="cbcvb"></div>${putAt(pageHTML(b,page),box4(S[0]),0,COLS[b.pk])}`)}
     else el=mkLeaf(bk,'w','cover',`<div class="cbcvf">${cover(b)}</div>`,'<div class="cbcvb"></div>');
     flip={el,a0:0,a1:-180,p:0,to:page,d:1,open:true,single:per()===1};setP(0);return flip}
   function startTurn(d){if(flip)return null;const b=load()[sel],n=per(),max=Math.ceil(b.pg/n)*n-n+1,to=Math.max(1,Math.min(max,page+d*n));if(to===page)return null;
     const bk=root.querySelector('.cbbk');if(!bk)return null;
-    const S=pagesOf(bk),R=S.map(box4),W=bk.clientWidth,cols=COLS[b.pk],pl=(p,r,dx)=>putAt(pageHTML(b,p),r,dx,cols),K=n===2?5:6;
+    const S=pagesOf(bk),R=S.map(box4),W=bk.clientWidth,cols=COLS[b.pk],pl=(p,r,dx)=>putAt(pageHTML(b,p),r,dx,cols);
     let f;
     if(n===2){
-      if(d>0){f={el:mkLeaf(bk,'r','',pl(page+1,R[1],W/2),pl(to,R[0],0),K),a0:0,a1:-180,ok:[0,to],no:[1,page+1]};S[1].outerHTML=pageHTML(b,to+1)}
-      else{f={el:mkLeaf(bk,'l','',pl(page,R[0],0),pl(to+1,R[1],W/2),K),a0:0,a1:180,ok:[1,to+1],no:[0,page]};S[0].outerHTML=pageHTML(b,to)}
+      if(d>0){f={el:mkLeaf(bk,'r','',pl(page+1,R[1],W/2),pl(to,R[0],0),gaps(S[1],cols).map(x=>x-W/2)),a0:0,a1:-180,ok:[0,to],no:[1,page+1]};S[1].outerHTML=pageHTML(b,to+1)}
+      else{f={el:mkLeaf(bk,'l','',pl(page,R[0],0),pl(to+1,R[1],W/2),gaps(S[0],cols)),a0:0,a1:180,ok:[1,to+1],no:[0,page]};S[0].outerHTML=pageHTML(b,to)}
     }else{
       const back='<div class="cbpg-back"></div>';
-      if(d>0){f={el:mkLeaf(bk,'w','',pl(page,R[0],0),back,K),a0:0,a1:-180,ok:null,no:[0,page]};S[0].outerHTML=pageHTML(b,to)}
-      else f={el:mkLeaf(bk,'w','',pl(to,R[0],0),back,K),a0:-180,a1:0,ok:[0,to],no:null};
+      if(d>0){f={el:mkLeaf(bk,'w','',pl(page,R[0],0),back,gaps(S[0],cols)),a0:0,a1:-180,ok:null,no:[0,page]};S[0].outerHTML=pageHTML(b,to)}
+      else f={el:mkLeaf(bk,'w','',pl(to,R[0],0),back,gaps(S[0],cols)),a0:-180,a1:0,ok:[0,to],no:null};
     }
     flip=Object.assign(f,{p:0,to,d,single:n===1});setP(0);window.FW?.sfx?.('tick');return flip}
   // 頁的角度：越靠外緣的細條轉得越多（外緣領先），翻到一半彎最多，平放時是直的
   function setP(p){const f=flip;if(!f)return;f.p=p;const a=f.a0+(f.a1-f.a0)*p,sg=a<0?-1:1,m=Math.abs(a),S=f.el._s,K=S.length;
-    const B=K>1?50*Math.sin(m*Math.PI/180):0;let prev=0;
-    for(let i=0;i<K;i++){const t=K>1?i/(K-1):0,phi=Math.max(0,Math.min(180,m+B*(t*t-.3)));
+    // 塑膠頁中間會因為重量往下垂：在起點這側外緣被提起、領先；翻過書脊後靠書脊那段先倒向書面、外緣落後翹著，
+    // 兩邊都是中間低、外緣高（∪ 形）；立起來時是直的，攤平時也是直的
+    const r=m*Math.PI/180,B=95*Math.sin(r)*Math.cos(r);let prev=0;
+    for(let i=0;i<K;i++){const t=K>1?i/(K-1):0,phi=K>1?Math.max(0,Math.min(180,m+B*(t*t-.3))):m;
       S[i].style.transform=`rotateY(${(sg*(phi-prev)).toFixed(2)}deg)`;S[i].style.setProperty('--sh',(Math.sin(phi*Math.PI/180)*.42).toFixed(3));prev=phi}
     if(f.single)f.el.style.opacity=Math.max(0,Math.min(1,(180-m)/45)).toFixed(3)}
   const EASE={io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,out:t=>1-Math.pow(1-t,3)};
