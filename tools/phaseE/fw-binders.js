@@ -33,7 +33,7 @@
   // 卡冊裡的卡照頁、格排好：[["頁-格", 卡片 id], ...]
   const order=b=>Object.entries(b.sl).map(([k,v])=>{const m=SL.exec(k);return [(+m[1])*1000+(+m[2]),k,v]}).sort((a,b)=>a[0]-b[0]).map(x=>[x[1],x[2]]);
   // 書背：有照片用照片，沒有就畫顏色＋直書冊名
-  const spine=b=>b.sp?`<img src="${E(b.sp)}" alt="" decoding="async" loading="lazy">`
+  const spine=b=>b.sp?`<img src="${E(b.sp)}" alt="" decoding="async">`
     :`<span class="cbsp-band"></span><span class="cbsp-lab" aria-hidden="true">${[...String(b.n)].slice(0,14).map(ch=>ch.trim()?`<i>${E(ch)}</i>`:'<i class="sp"></i>').join('')}</span><span class="cbsp-band b2"></span><span class="cbsp-ring"></span>`;
   const cover=b=>b.cv?`<img ${IMGA(E(b.cv),'420px')} alt="${E(b.n)} 封面" decoding="async">`
     :`<div class="cbcv-art"><span class="cbcv-emb">FIFTH WHEEL</span><b>${E(b.n)}</b>${b.br?`<small>${E(b.br)}</small>`:''}<i></i></div>`;
