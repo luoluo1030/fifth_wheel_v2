@@ -6,6 +6,8 @@
    - 版面：木框玻璃展示櫃格子；點一張卡打開檢視窗，滑鼠移動、手指拖曳或手機陀螺儀讓卡片傾斜反光，↻ 翻面看背面
    - 展示櫃與卡背都是伍輪自己的樣式，不模仿任何卡牌遊戲的官方外觀；卡片照片照原樣顯示
    - 上方三個分頁：🃏 卡片（一般＋特典）／🏅 鑑定卡／📦 卡包／🖼 卡框展示組（整組實拍照原比例，可翻面），篩選和搜尋只作用在目前分頁（2026-12-20）
+   - 📒 卡冊分頁（2026-12-21）：const CB 有卡冊時多一個分頁，畫面由 fw-binders.js（FWbinders.show）負責；
+     切到卡冊時 #cdroom 加 cb-on，藏起篩選列和展示櫃
    - ?mock=true 或 ?cdemo=1 且沒有資料時，用內建示範卡 */
 (()=>{
   const box=document.getElementById('cdroom');if(!box)return;
@@ -72,7 +74,9 @@
   const qty=c=>Number.isSafeInteger(+c.qty)&&+c.qty>=1?Math.min(+c.qty,9999):1;
   const count=cards=>cards.reduce((s,c)=>s+qty(c),0);
   const nPromo=count(L.filter(c=>c.kind==='promo'));
-  const tabs=SECS.length>1?`<div class="cdtabs" role="tablist" aria-label="收藏分類">${SECS.map(s=>`<button type="button" role="tab" class="cdtab" data-sec="${s.k}" aria-selected="${s.k===F.sec}">${s.n}<small>${count(IN(s))} ${s.u}</small></button>`).join('')}</div>`:'';
+  // 卡冊數（資料行 CB 在 CD 前面；示範模式有三本示範卡冊）
+  const NB=(typeof CB!=='undefined'&&Array.isArray(CB)?CB.filter(b=>b&&b.n).length:0)||(!SRC.length&&L.length?3:0);
+  const tabs=SECS.length>1||NB?`<div class="cdtabs" role="tablist" aria-label="收藏分類">${SECS.map(s=>`<button type="button" role="tab" class="cdtab" data-sec="${s.k}" aria-selected="${s.k===F.sec}">${s.n}<small>${count(IN(s))} ${s.u}</small></button>`).join('')}${NB?`<button type="button" role="tab" class="cdtab" data-cbtab aria-selected="false">📒 卡冊<small>${NB} 本</small></button>`:''}</div>`:'';
   box.innerHTML=`<p class="cdsum">${SECS.map(s=>`${s.n.split(' ')[1]} <b>${count(IN(s))}</b> ${s.u}`).join('・')}${nPromo?`（含特典 <b>${nPromo}</b> 張）`:''}</p>${tabs}
     <div class="cdbar"><label class="cdq"><span aria-hidden="true">🔎</span><input type="search" data-cq placeholder="搜尋卡名、系列或卡號" aria-label="搜尋名稱" autocomplete="off" enterkeyhint="search"></label><div class="cdflt"></div><div class="cdsels"><label class="cdsel"><span>排序</span><select data-cf="sort"><option value="shelf">櫃子順序</option><option value="new">最新入手</option><option value="old">最早入手</option><option value="name">名稱</option></select></label></div></div>
     <div class="cdcab"><div class="cdgrid" id="cdgrid"></div></div>
@@ -105,8 +109,15 @@
   const grow=()=>{if(drawn<shown.length){lim=drawn+PAGE;more()}};
   tail.addEventListener('click',e=>{if(e.target.closest('[data-more]'))grow()});
   if('IntersectionObserver' in window)new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting))grow()},{rootMargin:'600px 0px'}).observe(tail);
-  box.querySelector('.cdtabs')?.addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b||b.dataset.sec===F.sec)return;F.sec=b.dataset.sec;
-    box.querySelectorAll('[data-sec]').forEach(x=>x.setAttribute('aria-selected',x===b));bar();render();window.FW?.sfx?.('tick')});
+  const cbOn=()=>box.classList.contains('cb-on');
+  box.querySelector('.cdtabs')?.addEventListener('click',e=>{
+    if(e.target.closest('[data-cbtab]')){if(cbOn())return;box.classList.add('cb-on');box.querySelectorAll('.cdtab').forEach(x=>x.setAttribute('aria-selected',x.hasAttribute('data-cbtab')));
+      if(dlg.open)dlg.close();window.FWbinders?.show(box);window.FW?.sfx?.('tick');return}
+    const b=e.target.closest('[data-sec]');if(!b||(b.dataset.sec===F.sec&&!cbOn()))return;
+    // 從卡冊回來：卡冊用過的檢視窗清單（openIn）要換回格子的清單，所以一定重畫
+    if(cbOn()){box.classList.remove('cb-on');window.FWbinders?.hide()}
+    const ch=b.dataset.sec!==F.sec;F.sec=b.dataset.sec;
+    box.querySelectorAll('.cdtab').forEach(x=>x.setAttribute('aria-selected',x===b));if(ch)bar();render();window.FW?.sfx?.('tick')});
   box.querySelector('.cdbar').addEventListener('change',e=>{const s=e.target.closest('[data-cf]');if(!s)return;F[s.dataset.cf]=s.value;render()});
   box.querySelector('.cdbar').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(!b)return;F[b.dataset.cc]=b.dataset.v;
     box.querySelectorAll(`[data-cc="${b.dataset.cc}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
@@ -154,7 +165,11 @@
   grid.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const k=e.target.closest('.cdcell .cdk');if(!k)return;const r=k.getBoundingClientRect();
     k.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');k.style.setProperty('--my',((e.clientY-r.top)/r.height*100).toFixed(1)+'%');k.style.setProperty('--gl','.6')});
   grid.addEventListener('pointerout',e=>{const k=e.target.closest('.cdcell .cdk');if(k&&!e.relatedTarget?.closest?.('.cdcell .cdk'))k.style.setProperty('--gl','0')});
-  window.FWcards={list:()=>L.slice(),open:id=>{let i=shown.findIndex(c=>c.id===id);
+  window.FWcards={list:()=>L.slice(),
+    // 卡冊：用卡冊裡的順序當檢視窗的上一張／下一張（格子在卡冊分頁時是藏起來的，回到其他分頁會重畫）
+    openIn:(ids,id,at)=>{const M=new Map(L.map(c=>[c.id,c])),A=ids.map(x=>M.get(x)).filter(Boolean);const i=A[at]?.id===id?at:A.findIndex(c=>c.id===id);if(i<0)return;shown=A;open(i)},
+    open:id=>{let i=shown.findIndex(c=>c.id===id);
+    if(i<0&&cbOn()){box.querySelector('.cdtabs [data-sec]')?.click()}i=shown.findIndex(c=>c.id===id);
     if(i<0){const c=L.find(x=>x.id===id),s=c&&secOf(c);if(!s||!SECS.includes(s))return;F.sec=s.k;box.querySelectorAll('[data-sec]').forEach(x=>x.setAttribute('aria-selected',x.dataset.sec===s.k));qi.value='';F.q='';bar();render();i=shown.findIndex(x=>x.id===id)}
     if(i>=0)open(i)}};
 })();
