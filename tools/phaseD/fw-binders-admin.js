@@ -12,9 +12,10 @@ const CBCOLORS=['#7a3b2e','#2f4f6f','#3f6b4a','#6a4a7a','#8a6a2a','#22303a','#b0
 const cbOkCard=c=>c&&(!c.kind||c.kind==='raw'||c.kind==='promo');
 const cbCur=()=>BINDERS[CBW.id];
 const cbSl=()=>CBW.sl||{};
-// 一張卡已經放了幾次（目前這本用還沒存檔的版本，其他本用已存檔的）
-function cbUsed(){const m={};for(const b of Object.values(BINDERS)){if(b.id===CBW.id)continue;for(const v of Object.values(b.sl||{}))m[v]=(m[v]||0)+1}
-  for(const v of Object.values(cbSl()))m[v]=(m[v]||0)+1;return m}
+// 一張卡在「這本」放了幾次：同一張卡可以放進不同卡冊，只在同一本裡照持有張數限制
+function cbUsed(){const m={};for(const v of Object.values(cbSl()))m[v]=(m[v]||0)+1;return m}
+// 一張卡也放在哪些其他卡冊（已存檔的）
+function cbElse(id){const r=[];for(const b of Object.values(BINDERS))if(b.id!==CBW.id&&Object.values(b.sl||{}).includes(id))r.push(b.n||'未命名卡冊');return r}
 const cbQty=c=>Number.isSafeInteger(+c.qty)&&+c.qty>=1?Math.min(+c.qty,9999):1;
 const cbN=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/\s+/g,'');
 // 卡片縮圖：先用網站上的小圖（已公開的卡），沒有再讀後台照片
@@ -34,6 +35,7 @@ function cbCss(){if(document.getElementById('fw-cbw-css'))return;document.head.a
 .cbw-c img,.cbw-pk img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .cbw-c span.t,.cbw-pk span.t{position:absolute;inset:0;display:grid;place-items:center;padding:4px;font-size:11px;text-align:center;color:#f6eedd}
 .cbw-c em{position:absolute;right:2px;bottom:2px;font:700 11px/1 sans-serif;padding:3px 5px;border-radius:6px;background:rgba(0,0,0,.75);color:#fff;font-style:normal}
+.cbw-c em.o{right:auto;left:2px;background:rgba(60,40,120,.85)}
 .cbw-c.used{opacity:.45}.cbw-c.hold,.cbw-pk.hold{outline:3px solid #ffcc33;outline-offset:1px}
 .cbw-c:focus-visible,.cbw-pk:focus-visible{outline:3px solid #ffcc33}
 .cbw-book{min-width:0}
@@ -72,7 +74,7 @@ function cbwDraw(){const box=$('cbBox');if(!box)return;const L=Object.values(BIN
     <div id="cbwForm"></div>
     ${b?`<div class="cbw-main"><aside class="cbw-pool" aria-label="卡片">
         <input type="search" id="cbwQ" placeholder="🔎 搜尋卡名、系列、卡號" value="${esc(CBW.q)}" autocomplete="off">
-        <select id="cbwOnly"><option value="free"${CBW.only==='free'?' selected':''}>還沒放進卡冊的卡</option><option value="all"${CBW.only==='all'?' selected':''}>全部卡片</option><option value="here"${CBW.only==='here'?' selected':''}>這本裡的卡</option></select>
+        <select id="cbwOnly"><option value="free"${CBW.only==='free'?' selected':''}>還沒放進這本的卡</option><option value="all"${CBW.only==='all'?' selected':''}>全部卡片</option><option value="here"${CBW.only==='here'?' selected':''}>這本裡的卡</option></select>
         <div class="cbw-pg" id="cbwPool" data-cbwpool></div><p class="note cbw-tip" id="cbwHold"></p></aside>
       <section class="cbw-book"><div class="cbw-nav"><button class="btn" type="button" data-cbwnav="-1">‹ 上一頁</button><b id="cbwPgN"></b><button class="btn" type="button" data-cbwnav="1">下一頁 ›</button>
         <button class="btn" type="button" id="cbwFill">⤵ 把左邊的卡依序塞進空格</button><button class="btn" type="button" id="cbwClr">清空目前這幾頁</button></div>
@@ -85,10 +87,10 @@ function cbwPool(){const el=$('cbwPool');if(!el)return;const U=cbUsed(),here=new
     .filter(c=>CBW.only==='all'||(CBW.only==='here'?here.has(c.id):(U[c.id]||0)<cbQty(c)))
     .sort((a,b)=>(+a.order||0)-(+b.order||0)||String(a.n).localeCompare(String(b.n)));
   CBW.pool=A.map(c=>c.id);
-  el.innerHTML=A.slice(0,CBW.lim).map(c=>{const left=cbQty(c)-(U[c.id]||0);
-    return `<button type="button" class="cbw-c${left<=0?' used':''}${CBW.hold&&CBW.hold.id===c.id&&!CBW.hold.from?' hold':''}" data-cbwc="${esc(c.id)}" title="${esc([c.n,c.set,c.no].filter(Boolean).join('・'))}${left<=0?'（已經都放進卡冊）':''}">${cbThumb(c.f)||`<span class="t">${esc(c.n||'未命名')}</span>`}${cbQty(c)>1||left<=0?`<em>${left<=0?'已放':'剩 '+left}</em>`:''}</button>`}).join('')
+  el.innerHTML=A.slice(0,CBW.lim).map(c=>{const left=cbQty(c)-(U[c.id]||0),oth=cbElse(c.id);
+    return `<button type="button" class="cbw-c${left<=0?' used':''}${CBW.hold&&CBW.hold.id===c.id&&!CBW.hold.from?' hold':''}" data-cbwc="${esc(c.id)}" title="${esc([c.n,c.set,c.no].filter(Boolean).join('・'))}${left<=0?'（這本已經放了）':''}${oth.length?esc('\n也在：'+oth.join('、')):''}">${cbThumb(c.f)||`<span class="t">${esc(c.n||'未命名')}</span>`}${cbQty(c)>1||left<=0?`<em>${left<=0?'這本已放':'剩 '+left}</em>`:''}${oth.length?`<em class="o">📒${oth.length}</em>`:''}</button>`}).join('')
     +(A.length>CBW.lim?`<button class="btn" type="button" id="cbwMore" style="grid-column:1/-1">再顯示（還有 ${A.length-CBW.lim} 張）</button>`:'')
-    +(A.length?'':`<p class="note" style="grid-column:1/-1">${CBW.only==='free'?'所有卡都放進卡冊了 🎉（可以改成「全部卡片」）':'沒有符合的卡'}</p>`);
+    +(A.length?'':`<p class="note" style="grid-column:1/-1">${CBW.only==='free'?'這本已經放了所有卡 🎉（可以改成「全部卡片」）':'沒有符合的卡'}</p>`);
   const h=$('cbwHold');if(h){const c=CBW.hold&&CARDS[CBW.hold.id];h.textContent=c?`✋ 拿著：${c.n}，點一個卡袋放進去（再點一次這張卡就放下）`:''}}
 const cbwPer=()=>matchMedia('(max-width:760px)').matches?1:2;
 function cbwBook(){const b=cbCur(),el=$('cbwSp');if(!b||!el)return;const pk=CBCOL[b.pk]?+b.pk:9,pg=Math.max(1,Math.min(200,+b.pg||10)),n=cbwPer();
@@ -112,7 +114,7 @@ function cbwDrop(src,to){const S=CBW.sl;if(!S||!src)return;
   if(src.from){const there=S[to];S[to]=src.id;if(there)S[src.from]=there;else delete S[src.from];cbwChanged();return}
   const c=CARDS[src.id];if(!cbOkCard(c))return;
   const left=cbQty(c)-(cbUsed()[src.id]||0)+(S[to]===src.id?1:0);
-  if(left<=0){toast(`「${c.n}」持有 ${cbQty(c)} 張，已經都放進卡冊了`);return}
+  if(left<=0){toast(`「${c.n}」持有 ${cbQty(c)} 張，這本已經放了 ${cbQty(c)} 張`);return}
   S[to]=src.id;cbwChanged()}
 function cbwFill(){const b=cbCur();if(!b)return;const pk=+b.pk||9,pg=+b.pg||10,S=CBW.sl;const U=cbUsed();let n=0;
   const free=[];for(let p=CBW.page;p<=pg;p++)for(let s=0;s<pk;s++)if(!S[p+'-'+s])free.push(p+'-'+s);

@@ -1025,8 +1025,6 @@ main{min-height:calc(100svh - 140px)}
 .cbbook.out{transform:translateY(-54px) rotate(-2deg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),0 18px 26px rgba(0,0,0,.6),0 0 0 3px var(--ban);z-index:1}
 .cbbook:focus-visible{outline:3px solid var(--ban);outline-offset:2px}
 /* 抽出來的那本：封面＋介紹 */
-.cbpull{margin-top:18px}
-.cbpc{display:grid;grid-template-columns:minmax(150px,210px) 1fr;gap:18px;align-items:start;animation:cbin .4s ease-out}
 @keyframes cbin{from{opacity:0;transform:translateY(-12px)}}
 .cbcv{all:unset;box-sizing:border-box;cursor:pointer;display:block;aspect-ratio:265/315;border-radius:6px 10px 10px 6px;overflow:hidden;position:relative;background:var(--c);
   box-shadow:inset 10px 0 0 rgba(0,0,0,.25),inset 12px 0 0 rgba(255,255,255,.12),8px 10px 18px rgba(0,0,0,.55);transition:transform .25s}
@@ -1037,9 +1035,6 @@ main{min-height:calc(100svh - 140px)}
 .cbcv-art b{font-size:18px;line-height:1.3}.cbcv-art small{opacity:.8;font-size:12px}
 .cbcv-emb{font-size:10px;letter-spacing:.3em;opacity:.7;border:1px solid rgba(246,238,221,.5);padding:3px 8px;border-radius:3px}
 .cbcv-art i{position:absolute;right:-6px;top:50%;width:26px;height:46px;margin-top:-23px;border-radius:8px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px rgba(255,236,190,.35)}
-.cbinfo h3{margin:0 0 6px;color:var(--cd-tx)}
-.cbinfo dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 10px}.cbinfo dt{opacity:.7}.cbinfo dd{margin:0}
-.cbstory{margin:0 0 12px;line-height:1.6;opacity:.9;white-space:pre-line}
 /* 翻開的卡冊 */
 .cbdlg{border:0;padding:0;background:transparent;max-width:min(1100px,96vw);width:100%;color:#f6eedd}
 .cbdlg::backdrop{background:rgba(10,6,3,.78)}
@@ -1081,10 +1076,9 @@ main{min-height:calc(100svh - 140px)}
   .cbshelf{padding-top:50px}
   .cbbook{width:48px;height:230px}.cbbook:nth-child(3n+2){height:222px}.cbbook:nth-child(4n+3){width:52px}
   .cbbook.out{transform:translateY(-40px) rotate(-2deg)}
-  .cbpc{grid-template-columns:120px 1fr;gap:12px}
   .cbpg{padding:10px 10px 26px}.cbgr{gap:6px}
 }
-@media (prefers-reduced-motion:reduce){.cbbook,.cbcv,.cbflap{transition:none}.cbpc,.cbbk .cbpg{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.cbbook,.cbcv,.cbflap{transition:none}.cbbk .cbpg{animation:none!important}}
 /* 翻開的卡冊要整本塞進螢幕高度（手機不能蓋到下方按鈕） */
 .cbdlg{max-height:100dvh;overflow:auto;overscroll-behavior:contain}
 .cbbk{max-width:min(520px,calc((100dvh - 160px)*.68))}
@@ -1097,6 +1091,55 @@ main{min-height:calc(100svh - 140px)}
 .cbbook.ph::after{background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(255,255,255,.1) 20%,transparent 45%,rgba(0,0,0,.18))}
 /* 封面照：照照片比例（每本卡冊尺寸不同），透明圓角保留 */
 .cbcv.im{aspect-ratio:auto;background:transparent;box-shadow:none;filter:drop-shadow(8px 10px 12px rgba(0,0,0,.55))}.cbcv.im img{height:auto}
+
+/* 點清單提示；翻開動畫：書從書櫃飛到眼前轉成封面 */
+.cbhint{margin:-4px 0 8px;font-size:12px;opacity:.7}
+.cbhead h3 small{display:block;font-size:12px;font-weight:400;opacity:.7;margin-top:2px}
+.cbfly{position:fixed;z-index:5;margin:0;border-radius:6px 12px 12px 6px;overflow:hidden;background:var(--c);transform-origin:left center;pointer-events:none;
+  box-shadow:0 24px 50px rgba(0,0,0,.6);will-change:transform,left,top,width,height}
+.cbfly img{width:100%;height:100%;object-fit:fill;display:block}
+.cbfly .cbcv-art{position:absolute;inset:0}
+.cbfly-sp{position:absolute;left:0;top:0;bottom:0;width:14%;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,0));pointer-events:none}
+
+/* 透明內頁：PP 透明頁＋透明卡袋（看得到卡冊底色），卡片在袋子裡，點了往上抽出來 */
+.cbpg{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 40%,rgba(255,255,255,.09) 75%,rgba(255,255,255,.03)),rgba(14,11,9,.38);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.35),0 2px 10px rgba(0,0,0,.35)}
+.cbpg.blank{background:rgba(14,11,9,.3);opacity:.7}
+.cbpk{overflow:visible;padding:3px;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04) 30%,rgba(255,255,255,.07));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.15)}
+.cbpk::before{content:'';position:absolute;left:0;right:0;top:0;height:7%;border-bottom:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);border-radius:4px 4px 0 0;z-index:2;pointer-events:none}
+.cbpk img,.cbpk .cbph{position:relative;width:100%;height:100%;border-radius:3px;transition:transform .25s ease,opacity .2s}
+.cbpk .cbph{position:absolute;inset:3px;width:auto;height:auto}
+.cbpk[data-id]::after{inset:0;z-index:3;border-radius:4px;background:linear-gradient(115deg,rgba(255,255,255,0) 25%,rgba(255,255,255,.28) 40%,rgba(255,255,255,0) 52%,rgba(255,255,255,0) 70%,rgba(255,255,255,.12) 80%,rgba(255,255,255,0) 88%)}
+.cbpk[data-id]:hover{transform:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+.cbpk[data-id]:hover img{transform:translateY(-9%)}
+.cbpk.out img,.cbpk.out .cbph{opacity:0}
+/* 抽出來的展示：左邊大卡，右邊資料 */
+.cbfly2{position:fixed;z-index:7;margin:0;border-radius:8px;object-fit:cover;pointer-events:none;box-shadow:0 22px 40px rgba(0,0,0,.6)}
+.cbshow{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:rgba(8,5,3,0);transition:background .35s;overflow:auto}
+.cbshow.on{background:rgba(8,5,3,.72)}
+.cbsh-in{display:grid;grid-template-columns:minmax(180px,340px) minmax(220px,380px);gap:28px;align-items:center;max-width:820px;width:100%}
+.cbsh-card{position:relative;aspect-ratio:63/88;border-radius:12px;overflow:hidden;box-shadow:0 26px 50px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.15)}
+.cbsh-card img{width:100%;height:100%;object-fit:cover;display:block}
+.cbsh-card.wait{visibility:hidden}
+.cbsh-card.holo::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.3) 45%,transparent 60%);background-size:250% 100%;animation:cbshine 3.5s ease-in-out infinite;mix-blend-mode:screen;pointer-events:none}
+@keyframes cbshine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.cbsh-info{color:#f6eedd;opacity:0;transform:translateX(16px);transition:opacity .35s .2s,transform .35s .2s}
+.cbshow.on .cbsh-info{opacity:1;transform:none}
+.cbsh-in.sw .cbsh-card,.cbsh-in.sw .cbsh-info{animation:cbin .3s ease-out}
+.cbsh-at{margin:0 0 4px;font-size:12px;opacity:.7}
+.cbsh-info h3{margin:0 0 10px;font-size:22px;color:#fff}
+.cbsh-info dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0 0 12px}.cbsh-info dt{opacity:.65}.cbsh-info dd{margin:0}
+.cbsh-story{margin:0 0 14px;line-height:1.6;white-space:pre-line;opacity:.92}
+.cbsh-btn{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (max-width:760px){
+  .cbshow{place-items:start center;padding:14px 12px}
+  .cbsh-in{grid-template-columns:1fr;gap:14px;justify-items:center}
+  .cbsh-card{width:min(54vw,calc((100dvh - 400px)*.716))}
+  .cbsh-info h3{font-size:19px;margin-bottom:6px}.cbsh-info dl{grid-template-columns:auto 1fr auto 1fr;gap:3px 10px;font-size:14px}
+  .cbsh-info{width:100%;transform:translateY(12px)}
+}
+@media (prefers-reduced-motion:reduce){.cbsh-card.holo::after{animation:none}.cbsh-info,.cbshow{transition:none}.cbpk img{transition:none}}
 </style>
 </head>
 <body>
@@ -5725,41 +5768,69 @@ const TS=[{"id":"tsmxuo1682q7za","n":"伊布","k":"blind","ser":"寶可夢《冒
     root=document.createElement('div');root.className='cbroom';host.appendChild(root);
     if(!L.length){root.innerHTML='<p class="small cbempty">卡冊整理中，卡冊書櫃很快就會擺上第一本！</p>';return}
     root.innerHTML=`<div class="cbwrap">
-      <nav class="cblist" aria-label="卡冊清單"><h4>📒 卡冊清單 <small>${L.length} 本</small></h4><div class="cblis">${L.map((b,i)=>`<button type="button" class="cbli" data-b="${i}" aria-pressed="false"><i style="background:${E(b.c)}"></i><span><b>${E(b.n)}</b><small>${nIn(b)} 張${b.who?'・'+E(WN[b.who]||''):''}</small></span></button>`).join('')}</div></nav>
-      <div class="cbcase"><div class="cbshelf" role="group" aria-label="書櫃中並排的卡冊"><div class="cbrow">${L.map((b,i)=>`<button type="button" class="cbbook${b.sp?' ph':''}" data-b="${i}" style="--c:${E(b.c)}" aria-label="${E(b.n)}，${nIn(b)} 張卡">${spine(b)}</button>`).join('')}</div></div>
-        <div class="cbpull" aria-live="polite"></div></div></div>
+      <nav class="cblist" aria-label="卡冊清單"><h4>📒 卡冊清單 <small>${L.length} 本</small></h4><p class="cbhint">點一下抽出，雙擊翻開</p><div class="cblis">${L.map((b,i)=>`<button type="button" class="cbli" data-b="${i}" aria-pressed="false"><i style="background:${E(b.c)}"></i><span><b>${E(b.n)}</b><small>${nIn(b)} 張${b.who?'・'+E(WN[b.who]||''):''}</small></span></button>`).join('')}</div></nav>
+      <div class="cbcase"><div class="cbshelf" role="group" aria-label="書櫃中並排的卡冊"><div class="cbrow">${L.map((b,i)=>`<button type="button" class="cbbook${b.sp?' ph':''}" data-b="${i}" style="--c:${E(b.c)}" aria-label="${E(b.n)}，${nIn(b)} 張卡">${spine(b)}</button>`).join('')}</div></div></div></div>
       <dialog class="cbdlg" aria-label="翻開的卡冊"><div class="cbopen"></div></dialog>`;
-    root.addEventListener('click',e=>{const t=e.target.closest('[data-b]');if(t){const i=+t.dataset.b;if(t.classList.contains('cbbook')&&i===sel&&root.querySelector('.cbbook.out'))openBinder(i);else pick(i,true);return}
-      if(e.target.closest('[data-cbopen]'))openBinder(sel)});
+    // 點一下抽出；雙擊（或再點一下已抽出的那本）就抽出後翻開
+    root.addEventListener('click',e=>{const t=e.target.closest('[data-b]');if(!t)return;const i=+t.dataset.b;
+      if(i===sel&&root.querySelector('.cbbook.out'))openBinder(i);else pick(i,true)});
     const dlg=root.querySelector('.cbdlg');
     dlg.addEventListener('click',e=>{if(e.target===dlg){dlg.close();return}const k=e.target.closest('[data-cbk]')?.dataset.cbk;
       if(k==='prev')turn(-1);else if(k==='next')turn(1);else if(k==='x')dlg.close();
-      const p=e.target.closest('.cbpk[data-id]');if(p){const O=order(L[sel]);window.FWcards?.openIn?.(O.map(x=>x[1]),p.dataset.id,O.findIndex(x=>x[0]===p.dataset.k));window.FW?.sfx?.('slide')}});
-    dlg.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){turn(1);e.preventDefault()}else if(e.key==='ArrowLeft'){turn(-1);e.preventDefault()}});
-    dlg.addEventListener('close',()=>{dlg.querySelector('.cbopen').innerHTML=''});
+      const s=e.target.closest('[data-cbs]')?.dataset.cbs;
+      if(s==='back'||e.target.classList.contains('cbshow')){putBack();return}
+      if(s==='prev'||s==='next'){showStep(s==='next'?1:-1);return}
+      if(s==='zoom'&&cur){const O=order(L[sel]);window.FWcards?.openIn?.(O.map(x=>x[1]),cur.id,O.findIndex(x=>x[0]===cur.k));return}
+      const p=e.target.closest('.cbpk[data-id]');if(p)pullOut(p)});
+    dlg.addEventListener('keydown',e=>{const f=cur?showStep:turn;if(e.key==='ArrowRight'){f(1);e.preventDefault()}else if(e.key==='ArrowLeft'){f(-1);e.preventDefault()}});
+    // Esc：先把拿出來的卡放回去，再按一次才闔上卡冊
+    dlg.addEventListener('cancel',e=>{if(cur){e.preventDefault();putBack()}});
+    dlg.addEventListener('close',()=>{cur=null;dlg.querySelector('.cbopen').innerHTML='';dlg.querySelector('.cbshow')?.remove()});
     // 手機左右滑翻頁
     let sx=null;dlg.addEventListener('touchstart',e=>{sx=e.touches.length===1?e.touches[0].clientX:null},{passive:true});
-    dlg.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)turn(dx<0?1:-1)},{passive:true});
+    dlg.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)(cur?showStep:turn)(dx<0?1:-1)},{passive:true});
     WIDE.addEventListener?.('change',()=>{if(dlg.open)draw()});
-    pick(0,false)}
+    }
 
-  // 從書櫃抽出一本：清單和書背同步標示，下面顯示封面和介紹
-  function pick(i,user){const L=load();sel=i;const b=L[i];
+  // 從書櫃抽出一本：清單和書背同步標示
+  let pickedAt=0;
+  function pick(i,user){sel=i;pickedAt=performance.now();
     root.querySelectorAll('.cbli').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.b===i));
     root.querySelectorAll('.cbbook').forEach(x=>{x.classList.toggle('out',+x.dataset.b===i);x.setAttribute('aria-pressed',+x.dataset.b===i)});
     const bk=root.querySelector(`.cbbook[data-b="${i}"]`);if(user&&bk)bk.scrollIntoView({block:'nearest',inline:'center',behavior:RM.matches?'auto':'smooth'});
-    root.querySelector('.cbpull').innerHTML=`<div class="cbpc"><button type="button" class="cbcv${b.cv?' im':''}" data-cbopen style="--c:${E(b.c)}" aria-label="翻開 ${E(b.n)}">${cover(b)}</button>
-      <div class="cbinfo"><h3>${E(b.n)}</h3><dl>${[['型號',b.br],['收卡',`${nIn(b)} 張（${b.pg} 頁、每頁 ${b.pk} 格）`],['收藏者',WN[b.who]]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>
-        ${b.story?`<p class="cbstory">${E(b.story)}</p>`:''}<button type="button" class="btn p" data-cbopen>📖 翻開卡冊</button></div></div>`;
     if(user)window.FW?.sfx?.('tick')}
 
   // ---------- 翻開的卡冊 ----------
   let page=1;
   const per=()=>WIDE.matches?2:1;
   const lastPage=b=>{let m=0;for(const k in b.sl)m=Math.max(m,+SL.exec(k)[1]);return Math.max(1,Math.min(b.pg,m||1))};
-  function openBinder(i){const L=load();sel=i;page=1;const dlg=root.querySelector('.cbdlg');
-    if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
-    draw(true);window.FW?.sfx?.('slide')}
+  let busy=false;
+  function openBinder(i){if(busy)return;const b=load()[i],dlg=root.querySelector('.cbdlg');if(!b||dlg.open)return;
+    if(sel!==i||!root.querySelector('.cbbook.out'))pick(i,true);
+    sel=i;page=1;const bk=root.querySelector(`.cbbook[data-b="${i}"]`);
+    const show=()=>{try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}};
+    if(RM.matches||!bk||!bk.animate){show();draw(true);window.FW?.sfx?.('slide');return}
+    busy=true;
+    // 先讓書從書櫃抽出來，再飛到眼前轉成封面，最後封面翻開
+    setTimeout(()=>{
+      const r0=bk.getBoundingClientRect();
+      show();draw(true,true);
+      const box=dlg.querySelector('.cbopen'),flap=box.querySelector('.cbflap'),r1=(flap||box.querySelector('.cbbk')).getBoundingClientRect();
+      box.style.visibility='hidden';
+      const fly=document.createElement('div');fly.className='cbfly';fly.style.setProperty('--c',b.c);fly.innerHTML=cover(b)+'<i class="cbfly-sp"></i>';
+      dlg.appendChild(fly);window.FW?.sfx?.('slide');
+      const at=(r,t)=>({left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',transform:t});
+      const mid={left:(r0.left+r1.left)/2,top:Math.max(8,Math.min(r0.top,r1.top)-20),width:(r0.width+r1.width)/2,height:(r0.height+r1.height)/2};
+      const a=fly.animate([
+        {...at(r0,'perspective(1200px) rotateY(82deg)'),opacity:.9,offset:0},
+        {...at({left:r0.left,top:r0.top-40,width:r0.width,height:r0.height},'perspective(1200px) rotateY(80deg)'),opacity:1,offset:.22},
+        {...at(mid,'perspective(1200px) rotateY(38deg)'),offset:.62},
+        {...at(r1,'perspective(1200px) rotateY(0deg)'),offset:1}
+      ],{duration:820,easing:'cubic-bezier(.45,.05,.25,1)',fill:'forwards'});
+      const done=()=>{fly.remove();box.style.visibility='';busy=false;
+        const f=box.querySelector('.cbflap');if(f)requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.add('go')))};
+      a.onfinish=done;a.oncancel=done;
+    },Math.max(0,380-(performance.now()-pickedAt)))}
   function turn(d){const b=load()[sel],n=per(),max=Math.ceil(b.pg/n)*n-n+1;const to=Math.max(1,Math.min(max,page+d*n));if(to===page)return;
     const book=root.querySelector('.cbbk');page=to;
     if(book&&!RM.matches){book.classList.remove('tl','tr');void book.offsetWidth;book.classList.add(d>0?'tr':'tl')}
@@ -5769,16 +5840,61 @@ const TS=[{"id":"tsmxuo1682q7za","n":"伊布","k":"blind","ser":"寶可夢《冒
       :'<span class="cbpk e" aria-hidden="true"></span>'};
   const pageHTML=(b,p)=>p>b.pg?'<section class="cbpg blank" aria-hidden="true"></section>'
     :`<section class="cbpg" aria-label="第 ${p} 頁" style="--cols:${COLS[b.pk]}"><div class="cbgr">${Array.from({length:b.pk},(_,s)=>pocket(b,p,s)).join('')}</div><span class="cbpn">${p}</span></section>`;
-  function draw(first){const b=load()[sel],n=per(),box=root.querySelector('.cbopen');
+  function draw(first,hold){const b=load()[sel],n=per(),box=root.querySelector('.cbopen');
     if(page>b.pg)page=Math.max(1,b.pg-(b.pg-1)%n);if(n===2&&page%2===0)page--;
     const pages=[];for(let k=0;k<n;k++)pages.push(page+k);
     const last=lastPage(b);
-    box.innerHTML=`<div class="cbhead"><h3>${E(b.n)}</h3><span>${n===2&&page+1<=b.pg?`第 ${page}–${page+1} 頁`:`第 ${page} 頁`}／共 ${b.pg} 頁・${nIn(b)} 張</span></div>
+    box.innerHTML=`<div class="cbhead"><h3>${E(b.n)}${b.br?`<small>${E(b.br)}</small>`:''}</h3><span>${n===2&&page+1<=b.pg?`第 ${page}–${page+1} 頁`:`第 ${page} 頁`}／共 ${b.pg} 頁・${nIn(b)} 張</span></div>
       <div class="cbbk${n===2?' two':''}" style="--c:${E(b.c)}">${pages.map(p=>pageHTML(b,p)).join('')}${first&&!RM.matches?`<div class="cbflap">${cover(b)}</div>`:''}</div>
       <div class="cbctl"><button class="btn" type="button" data-cbk="prev" aria-label="上一頁"${page<=1?' disabled':''}>‹ 上一頁</button>
         <span class="small">${last<b.pg?`卡片放到第 ${last} 頁`:''}</span>
         <button class="btn" type="button" data-cbk="next" aria-label="下一頁"${page+n>b.pg?' disabled':''}>下一頁 ›</button><button class="btn" type="button" data-cbk="x">闔上</button></div>`;
-    const flap=box.querySelector('.cbflap');if(flap)requestAnimationFrame(()=>requestAnimationFrame(()=>flap.classList.add('go')))}
+    const flap=box.querySelector('.cbflap');if(flap&&!hold)requestAnimationFrame(()=>requestAnimationFrame(()=>flap.classList.add('go')))}
+
+  // ---------- 從卡袋抽出一張卡：卡往上滑出卡袋，飛到左邊展示，右邊顯示資料 ----------
+  const KN={raw:'一般',slab:'鑑定',promo:'特典',pack:'卡包',frame:'卡框'},HN={none:'',holo:'閃卡',rev:'反閃',full:'全圖閃'};
+  let cur=null;// {k:'頁-格', id}
+  const rows=c=>[['系列',c.set],['卡號',c.no],['語言',c.lang],['稀有度',c.rar],['類型',(KN[c.kind]||'')+(HN[c.holo]?'・'+HN[c.holo]:'')],
+    ['鑑定',c.kind==='slab'?[c.gco,c.gr].filter(Boolean).join(' '):''],['特典來源',c.src],['收藏者',WN[c.who]],['入手日',c.got]].filter(x=>x[1]);
+  const where=k=>{const m=SL.exec(k);return `第 ${m[1]} 頁・第 ${+m[2]+1} 格`};
+  function showHTML(c,k){const O=order(load()[sel]),i=O.findIndex(x=>x[0]===k);
+    return `<div class="cbsh-card${c.holo&&c.holo!=='none'?' holo':''}">${c.f?`<img ${IMGA(E(c.f),'(max-width:760px) 70vw, 360px')} alt="${E(c.n)}" decoding="async">`:`<span class="cbph">${E(c.n)}</span>`}</div>
+      <div class="cbsh-info"><p class="cbsh-at">📒 ${where(k)}</p><h3>${E(c.n)}</h3>
+        <dl>${rows(c).map(([a,v])=>`<dt>${a}</dt><dd>${E(v)}</dd>`).join('')}</dl>${c.story?`<p class="cbsh-story">${E(c.story)}</p>`:''}
+        <div class="cbsh-btn"><button class="btn" type="button" data-cbs="prev"${i<=0?' disabled':''} aria-label="上一張">‹</button><span class="small">${i+1} / ${O.length}</span><button class="btn" type="button" data-cbs="next"${i>=O.length-1?' disabled':''} aria-label="下一張">›</button>
+          <button class="btn" type="button" data-cbs="zoom">🔍 反光・翻面</button><button class="btn p" type="button" data-cbs="back">放回卡冊</button></div></div>`}
+  const rectOf=r=>({left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+  function pullOut(p){if(cur)return;const c=cardsById.get(p.dataset.id),dlg=root.querySelector('.cbdlg');if(!c)return;
+    cur={k:p.dataset.k,id:c.id};
+    const ov=document.createElement('div');ov.className='cbshow';ov.setAttribute('role','group');ov.setAttribute('aria-label',c.n);
+    ov.innerHTML=`<div class="cbsh-in">${showHTML(c,cur.k)}</div>`;dlg.appendChild(ov);window.FW?.sfx?.('slide');
+    const im=p.querySelector('img'),slot=ov.querySelector('.cbsh-card');
+    if(RM.matches||!im||!im.animate){ov.classList.add('on');ov.querySelector('[data-cbs="back"]').focus({preventScroll:true});return}
+    const r0=im.getBoundingClientRect(),r1=slot.getBoundingClientRect();
+    const fly=im.cloneNode();fly.removeAttribute('loading');fly.className='cbfly2';dlg.appendChild(fly);
+    p.classList.add('out');slot.classList.add('wait');requestAnimationFrame(()=>ov.classList.add('on'));
+    const up={left:r0.left,top:r0.top-r0.height*.62,width:r0.width,height:r0.height};
+    const a=fly.animate([{...rectOf(r0),transform:'rotate(0)'},{...rectOf(up),transform:'rotate(-3deg)',offset:.35},{...rectOf(r1),transform:'rotate(0)'}],
+      {duration:700,easing:'cubic-bezier(.4,.05,.2,1)',fill:'forwards'});
+    const done=()=>{fly.remove();slot.classList.remove('wait');ov.querySelector('[data-cbs="back"]')?.focus({preventScroll:true})};a.onfinish=done;a.oncancel=done}
+  function putBack(){if(!cur)return;const dlg=root.querySelector('.cbdlg'),ov=dlg.querySelector('.cbshow'),k=cur.k;cur=null;
+    const p=dlg.querySelector(`.cbpk[data-k="${k}"]`),im=p&&p.querySelector('img'),slot=ov&&ov.querySelector('.cbsh-card img');
+    const end=()=>{ov?.remove();p?.classList.remove('out');p?.focus({preventScroll:true})};
+    if(!ov)return end();
+    if(RM.matches||!p||!im||!slot||!slot.animate){end();return}
+    const r0=slot.getBoundingClientRect(),r1=im.getBoundingClientRect();
+    const fly=slot.cloneNode();fly.className='cbfly2';dlg.appendChild(fly);slot.parentNode.style.visibility='hidden';ov.classList.remove('on');
+    const up={left:r1.left,top:r1.top-r1.height*.62,width:r1.width,height:r1.height};
+    const a=fly.animate([{...rectOf(r0)},{...rectOf(up),offset:.65},{...rectOf(r1)}],{duration:560,easing:'cubic-bezier(.4,.05,.2,1)',fill:'forwards'});
+    const done=()=>{fly.remove();end()};a.onfinish=done;a.oncancel=done;window.FW?.sfx?.('tick')}
+  // 展示中換上一張／下一張：卡冊跟著翻到那一頁，卡袋標成空的
+  function showStep(d){if(!cur)return;const O=order(load()[sel]),i=O.findIndex(x=>x[0]===cur.k),nx=O[i+d];if(!nx)return;
+    const dlg=root.querySelector('.cbdlg');dlg.querySelector(`.cbpk[data-k="${cur.k}"]`)?.classList.remove('out');
+    cur={k:nx[0],id:nx[1]};const pg=+SL.exec(nx[0])[1],n=per(),want=n===2?pg-((pg-1)%2):pg;
+    if(want!==page){page=want;draw()}
+    dlg.querySelector(`.cbpk[data-k="${cur.k}"]`)?.classList.add('out');
+    const ov=dlg.querySelector('.cbshow .cbsh-in');ov.innerHTML=showHTML(cardsById.get(nx[1]),nx[0]);
+    ov.classList.remove('sw');void ov.offsetWidth;ov.classList.add('sw');window.FW?.sfx?.('tick')}
 
   window.FWbinders={show,hide:()=>{if(root)root.hidden=true},count:()=>load().length,list:()=>load().slice()};
 })();
