@@ -3228,8 +3228,8 @@ DDS.forEach(d=>{const b=d.querySelector(':scope>button'),m=d.querySelector('.sub
   m.addEventListener('click',e=>{dset(null,false);const l=e.target.closest('a');if(l&&l.getAttribute('href')===location.hash)go()})});
 document.addEventListener('click',e=>{if(!e.target.closest('.dd'))dset(null,false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')dset(null,false)});
-const MK={date:'2026-12-14',x:33937,xShown:'3.4萬',ig:5188,twitch:1375,dcard:1305,yt:153};
-const MK2={date:'2026-12-14',twitch:507,yt:193,x:423};
+const MK={date:'2026-12-21',x:33957,xShown:'3.4萬',ig:5179,twitch:1374,dcard:1305,yt:153};
+const MK2={date:'2026-12-21',twitch:507,yt:193,x:423};
 FWG.D={HL,SG,MK,MK2};{const n=v=>v.toLocaleString('en-US');const wan=v=>v>=10000?`約 ${(v/10000).toFixed(1)} 萬`:n(v);
   const R=[['X',MK.xShown],['Instagram',n(MK.ig)],['Twitch',n(MK.twitch)],['Dcard',n(MK.dcard)],['YouTube',n(MK.yt)]];const tot=MK.x+MK.ig+MK.twitch+MK.dcard+MK.yt;
   document.getElementById('mk').innerHTML=`<div class="tot"><span>珞珞・${R.length} 個平台合計</span><b>${wan(tot)}</b></div>`+R.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
