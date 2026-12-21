@@ -8,8 +8,10 @@
    - 上方三個分頁：🃏 卡片（一般＋特典）／🏅 鑑定卡／📦 卡包／🖼 卡框展示組（整組實拍照原比例，可翻面），篩選和搜尋只作用在目前分頁（2026-12-20）
    - 📒 卡冊分頁（2026-12-21）：const CB 有卡冊時多一個分頁，畫面由 fw-binders.js（FWbinders.show）負責；
      切到卡冊時 #cdroom 加 cb-on，藏起篩選列和展示櫃
-   - ?mock=true 或 ?cdemo=1 且沒有資料時，用內建示範卡 */
-(()=>{
+   - ?mock=true 或 ?cdemo=1 且沒有資料時，用內建示範卡
+   - 2026-12-22：卡牌資料從首頁搬到 cards/cd.json（首頁的 const CD 是空的），打開 #cards、帶 ?card=、或搜尋時才下載。
+     首頁的 const CD 有資料時（舊版匯出）照舊直接用 */
+const FWcardsInit=()=>{
   const box=document.getElementById('cdroom');if(!box)return;
   const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const IMG=(u,k)=>typeof window.fwImg==='function'?window.fwImg(u,k):u;
@@ -176,4 +178,16 @@
     if(i>=0)open(i)}};
   // 分享網址 ?card=<id>#cards：直接打開那一張
   {const q=new URLSearchParams(location.search).get('card');if(q&&L.some(c=>c.id===q))setTimeout(()=>{if(location.hash!=='#cards')location.hash='#cards';setTimeout(()=>window.FWcards.open(q),150)},200)}
-})();
+};
+{let done=false,p=null;const run=()=>{if(done)return;done=true;FWcardsInit()};
+  const has=typeof CD!=='undefined'&&Array.isArray(CD)&&CD.length;
+  if(has||/[?&](mock=true|cdemo=1)\b/.test(location.search)){window.FWcardsLoad=()=>Promise.resolve(typeof CD!=='undefined'?CD:[]);run()}
+  else{
+    // 第一次需要卡牌時才下載 cards/cd.json（約 400 KB），下載完才畫卡牌櫃；失敗時顯示可以重試的訊息
+    window.FWcardsLoad=()=>p||(p=fetch('cards/cd.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+      .then(a=>{if(Array.isArray(a)&&typeof CD!=='undefined'&&!CD.length)CD.push(...a);run();return CD})
+      .catch(()=>{p=null;const b=document.getElementById('cdroom');if(b)b.innerHTML='<p class="small">卡牌資料載入失敗，<button type="button" class="btn" data-cdretry>再試一次</button></p>';return []}));
+    document.getElementById('cdroom')?.addEventListener('click',e=>{if(e.target.closest('[data-cdretry]'))window.FWcardsLoad()});
+    const need=()=>location.hash==='#cards'||new URLSearchParams(location.search).has('card');
+    const box=document.getElementById('cdroom');if(box&&!box.innerHTML.trim())box.innerHTML='<p class="small">卡牌收藏櫃載入中……</p>';
+    if(need())window.FWcardsLoad();addEventListener('hashchange',()=>{if(need())window.FWcardsLoad()})}}
