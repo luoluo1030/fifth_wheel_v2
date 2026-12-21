@@ -25,7 +25,11 @@
   background:linear-gradient(135deg,var(--cd-glass),rgba(255,255,255,.02) 45%,rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.16);border-bottom:0;position:relative}
 .cdcell::after{content:'';display:block;height:11px;margin:0 -11px;border-radius:2px;background:linear-gradient(color-mix(in srgb,var(--bark) 85%,#fff),var(--bark) 40%,color-mix(in srgb,var(--bark) 55%,#000));box-shadow:0 6px 10px rgba(0,0,0,.45)}
 .cdcell:focus-visible{outline:3px solid var(--ban);outline-offset:2px}
-.cdcell .cdk{transition:transform .25s,filter .25s;filter:drop-shadow(0 8px 8px rgba(0,0,0,.5))}
+.cdcell .cdk{transition:transform .25s}
+/* 格子小卡省記憶體（2026-12-21）：不用 drop-shadow 濾鏡、不建 3D 層 */
+.cdcell .cdwin{box-shadow:0 8px 10px rgba(0,0,0,.45)}
+.cdcell .cdin{transform-style:flat}
+.cdmore{display:flex;justify-content:center;padding:4px 0 12px}.cdmore:empty{display:none}
 .cdcell:hover .cdk,.cdcell:focus-visible .cdk{transform:translateY(-6px) rotate(-1.2deg)}
 .cdcap{display:grid;gap:1px;color:var(--cd-tx);text-align:center;font-size:13px;line-height:1.35}
 .cdcap b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cdcap span{opacity:.75;font-size:12px;min-height:1.35em}
