@@ -13,7 +13,7 @@
   const https=u=>/^https:\/\/\S+$/.test(u||'');
   const yt=u=>{const m=String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|live\/|embed\/))([\w-]{11})/);return m?m[1]:''};
   let streams=null;
-  const loadStreams=()=>streams||(streams=fetch('streams.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>Array.isArray(a)?a:[]).catch(()=>[]));
+  const loadStreams=()=>streams||(streams=fetch('streams.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>Array.isArray(a)?a:Array.isArray(a?.list)?a.list:[]).catch(()=>[]));
   const crew=document.getElementById('crew');if(!crew)return;
   const card=k=>crew.querySelector(`.pc[data-ch="${M[k].ch}"]`);
   const st=document.createElement('style');st.textContent=`.mbp .mbh{display:grid;grid-template-columns:auto 1fr;gap:18px 24px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:6px 6px 0 var(--line);padding:22px;border-top:14px solid var(--c)}

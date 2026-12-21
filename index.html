@@ -3117,6 +3117,7 @@ const SCHST={"st":""};
 
 const SCH30=[];
 {const tp=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());const wd=x=>new Date(x+'T00:00:00Z').getUTCDay();const add=(x,n)=>{const d=new Date(x+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};const mon=add(tp,-((wd(tp)+6)%7)),sun=add(mon,6);if(SCHST.until&&tp>SCHST.until)SCHST.st='';const SCHB=SCH.slice();const W=(Array.isArray(SCH30)?SCH30:[]).filter(r=>r&&r.date>=mon&&r.date<=sun);if(W.length){const rows=[];[1,2,3,4,5,6,0].forEach(d=>{const L=W.filter(r=>wd(r.date)===d);if(L.length)L.forEach(r=>{const o={...r,d};delete o.date;rows.push(o)});else rows.push(...SCH.filter(r=>+r.d===d))});SCH.splice(0,SCH.length,...rows)}window.FWS=()=>({SCH,SCHB,SCH30,SCHST,MEMS,mon,tp})}
+if(!SCHST.st&&!SCH.some(r=>r.who))SCHST.st='unpub';
 if(['unpub','off'].includes(SCHST.st))SCH.splice(0,SCH.length,...[1,2,3,4,5,6,0].map(d=>({d,who:'',t:'',g:SCHST.st==='off'?'這週休假':'週表還沒公布'})));
 const MEMS=[{"k":"l","name":"珞珞・猩猩，糞作與模擬器擔當","color":"#b7b8ff","s":"珞"},{"k":"n","name":"諾琳・大狼，伍輪歌唱擔當","color":"#ffb0b0","s":"諾"}];
 const mem=k=>k==='w'?{k:'w',name:'伍輪全員',color:'#9fe3b0',s:'伍'}:(MEMS.find(m=>m.k===k)||{k,name:'',color:'#dddddd',s:'?'});
@@ -3147,7 +3148,7 @@ const renderWeek=()=>{const order=[];SCH.forEach(r=>{if(!order.includes(r.d))ord
   wt.innerHTML=`<button class="chip" type="button" data-k="" aria-pressed="true">伍輪</button>`+MEMS.map(m=>`<button class="chip" type="button" data-k="${esc(m.k)}" aria-pressed="false">${esc(whoName(m.k))}</button>`).join('');
   wt.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wf=b.dataset.k;renderWeek()})}
 renderWeek();
-{const days=[];SCH.forEach(r=>{let g=days.find(x=>x.d===r.d);if(!g){g={d:r.d,rs:[]};days.push(g)}g.rs.push(r)});document.getElementById('mw').innerHTML=days.map(g=>{const x=dateOf(g.d);const on=g.rs.some(r=>r.who);const rs=on?g.rs.filter(r=>r.who):g.rs;return `<div class="${on?'':'off'} ${g.d===wd?'today':''}"><span class="d">週${DN[g.d]}<span class="small"> ${x.getUTCMonth()+1}/${x.getUTCDate()}</span></span><span class="sls">${rs.map(r=>`<span class="sl${r.who&&r.st==='cancel'?' cxl':''}"><span class="t lat">${r.who?stT(r):'休'}</span><b>${r.who?whoTag(r.who):''}${r.who?stB(r):''}${esc(r.g)}</b></span>`).join('')}</span></div>`}).join('')}
+{const days=[];SCH.forEach(r=>{let g=days.find(x=>x.d===r.d);if(!g){g={d:r.d,rs:[]};days.push(g)}g.rs.push(r)});document.getElementById('mw').innerHTML=days.map(g=>{const x=dateOf(g.d);const on=g.rs.some(r=>r.who);const rs=on?g.rs.filter(r=>r.who):g.rs;return `<div class="${on?'':'off'} ${g.d===wd?'today':''}"><span class="d">週${DN[g.d]}<span class="small"> ${x.getUTCMonth()+1}/${x.getUTCDate()}</span></span><span class="sls">${rs.map(r=>`<span class="sl${r.who&&r.st==='cancel'?' cxl':''}"><span class="t lat">${r.who?stT(r):SCHST.st==='unpub'?'未定':'休'}</span><b>${r.who?whoTag(r.who):''}${r.who?stB(r):''}${esc(r.g)}</b></span>`).join('')}</span></div>`}).join('')}
 const mins=(+now.hour)*60+(+now.minute);
 const tmin=t=>{const a=String(t||'20:00').split(':');return (+a[0])*60+(+a[1]||0)};
 let nx=null;for(let k=0;k<8&&!nx;k++){const d=(wd+k)%7;const rs=SCH.filter(s=>s.d===d&&s.who&&s.st!=='cancel').sort((a,b)=>tmin(a.t)-tmin(b.t));const r=k===0?rs.find(s=>mins<tmin(s.t)+180):rs[0];if(r)nx={r,k}}
@@ -3430,7 +3431,7 @@ FWG.D={HL,SG,MK,MK2};{const n=v=>v.toLocaleString('en-US');const wan=v=>v>=10000
   const [yy,mm,dd]=MK.date.split('-');document.getElementById('mkd').textContent=`數據截至 ${yy}/${+mm}/${+dd}，每週更新一次。珞珞的 X 依平台顯示為約略數字。合計是各平台追蹤數相加，不是不重複人數。`}
 const cpm=document.getElementById('cpm');cpm.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('cheryl.hsieh.1030@gmail.com');cpm.textContent='已複製'}catch(e){cpm.textContent='請手動複製'}setTimeout(()=>cpm.textContent='複製信箱',2000)});
 (()=>{const f=document.getElementById('musif');if(!f)return;const load=()=>{if(location.hash==='#museum'&&!f.src){f.src=f.dataset.src}};f.addEventListener('load',()=>{const w=document.getElementById('musw');if(w)w.remove()});addEventListener('hashchange',load);load();
-  addEventListener('message',e=>{if(e.source!==f.contentWindow||!e.data)return;const d=e.data;if(d.fw==='museum-h'&&d.h>200)f.style.height=Math.ceil(d.h)+'px';if(d.fw==='museum-go'&&/^#[a-z]+$/.test(d.hash)){location.hash=d.hash;scrollTo({top:0});if(d.hash==='#films'&&typeof d.film==='string'&&/^[\w-]{1,40}$/.test(d.film))setTimeout(()=>window.FWfilms?.open(d.film),120)}})})();
+  addEventListener('message',e=>{if(e.source!==f.contentWindow||!e.data)return;const d=e.data;if(d.fw==='museum-h'&&d.h>200)f.style.height=Math.ceil(d.h)+'px';if(d.fw==='museum-go'&&/^#[a-z][a-z0-9-]{0,30}$/.test(d.hash)){location.hash=d.hash;scrollTo({top:0});if(d.hash==='#films'&&typeof d.film==='string'&&/^[\w-]{1,40}$/.test(d.film))setTimeout(()=>window.FWfilms?.open(d.film),120)}})})();
 (()=>{const box=document.getElementById('dayban');if(!box)return;
   const t=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Taipei'}));const md=String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');const key='fw-dayban-'+t.getFullYear()+md;
   try{if(localStorage.getItem(key))return}catch(e){}
@@ -4525,7 +4526,7 @@ const WQ={};
   const https=u=>/^https:\/\/\S+$/.test(u||'');
   const yt=u=>{const m=String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|live\/|embed\/))([\w-]{11})/);return m?m[1]:''};
   let streams=null;
-  const loadStreams=()=>streams||(streams=fetch('streams.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>Array.isArray(a)?a:[]).catch(()=>[]));
+  const loadStreams=()=>streams||(streams=fetch('streams.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>Array.isArray(a)?a:Array.isArray(a?.list)?a.list:[]).catch(()=>[]));
   const crew=document.getElementById('crew');if(!crew)return;
   const card=k=>crew.querySelector(`.pc[data-ch="${M[k].ch}"]`);
   const st=document.createElement('style');st.textContent=`.mbp .mbh{display:grid;grid-template-columns:auto 1fr;gap:18px 24px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:6px 6px 0 var(--line);padding:22px;border-top:14px solid var(--c)}
@@ -4625,7 +4626,7 @@ const WQ={};
   async function draw(){
     const box=sec.querySelector('[data-mk]');
     if(!streams)streams=await fetch('streams.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]);
-    const S=Array.isArray(streams)?streams:[];
+    const S=Array.isArray(streams)?streams:Array.isArray(streams?.list)?streams.list:[];
     const GC=SRC.GC||[];const hrs=Math.round(GC.reduce((s,g)=>s+(g.hl||0)+(g.hn||0),0)/60);
     const sg=(D.SG||[]).filter(r=>r&&r.t);const rv=(window.FWR||[]).length;
     const hl=(D.HL||[]).filter(h=>h&&h.title&&https(h.url));const top=[...hl.filter(h=>h.home),...hl.filter(h=>!h.home)].slice(0,3);

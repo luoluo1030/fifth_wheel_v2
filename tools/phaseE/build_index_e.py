@@ -396,4 +396,10 @@ rep('</body>', '<script id="fw-bindersjs">\n' + open(os.path.join(here, 'fw-bind
 # 2026-12-19：歌回每場加精華連結（fw_sglink.py）
 sys.path.insert(0, here); from fw_sglink import FRONT as _SGL
 for a, b in _SGL: rep(a, b)
+# 2026-12-21：Gemini／ChatGPT 健檢修正
+# 新版博物館嵌在 #museum，館內按鈕會要首頁跳到 #games-done、#games-roll 這類有連字號的頁
+rep("d.fw==='museum-go'&&/^#[a-z]+$/.test(d.hash)", "d.fw==='museum-go'&&/^#[a-z][a-z0-9-]{0,30}$/.test(d.hash)")
+# 這週整週都沒排、後台也沒設狀態 → 當成「週表還沒公布」，不要每天顯示「休」讓人以為整週休假
+rep("if(['unpub','off'].includes(SCHST.st))SCH.splice(", "if(!SCHST.st&&!SCH.some(r=>r.who))SCHST.st='unpub';\nif(['unpub','off'].includes(SCHST.st))SCH.splice(")
+rep("${r.who?stT(r):'休'}", "${r.who?stT(r):SCHST.st==='unpub'?'未定':'休'}")
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

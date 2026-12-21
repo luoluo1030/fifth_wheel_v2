@@ -4,7 +4,8 @@
 set -e
 cd "$(dirname "$0")/.."
 python3 tools/phaseD/keep_data.py save /tmp/fw-keep-data.json
-git show 0770be6:index.html > index.html
+# 基底是 2.0 剛複製時的首頁（commit 0770be6），存成檔案，淺層 clone 或搬 repo 也能重建
+cp tools/base/index.base.html index.html
 python3 tools/phase0/build_index.py index.html
 python3 tools/phase1/build_index_p1.py index.html
 python3 tools/phase2/build_index_p2.py index.html

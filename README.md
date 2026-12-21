@@ -1,8 +1,28 @@
-# 伍輪 Fifth Wheel 2.0
+# 伍輪 Fifth Wheel 官網
 
-伍輪網頁 2.0 實驗版，複製自 luoluo1030/fifth_wheel（2026-12-15）。
+伍輪（珞珞、諾琳）的正式官網：https://luoluo1030.github.io/fifth_wheel_v2/
+2026-12-15 從 luoluo1030/fifth_wheel 複製出來改版，現在是正式運作的版本；舊的 fifth_wheel 網站已不再更新。
 
-- 後台：https://luoluo1030.github.io/fifth_wheel_v2/admin/（資料在私人 repo luoluo1030/fifth_wheel_data，存檔後約 1～2 分鐘自動更新網站）
+- 後台：https://luoluo1030.github.io/fifth_wheel_v2/admin/（用 GitHub 登入，存檔後約 1～2 分鐘自動更新網站）
 - AI 小編：https://claude.ai/artifact/Er8vmnKYUEDUCvK4ZqU4wK（原始檔 tools/phaseD/ai-page.html）
+- 博物館小遊戲：https://luoluo1030.github.io/fifth_wheel_v2/museum/（原始碼在 luoluo1030/fifth_wheel_museum，舊版在 museum/classic/）
 - 舊的 Claude 版後台（伍輪後台、伍輪後台 2.0）已停用
-- 網址類設定（canonical、og、黑膠圖片、日曆訂閱、到線上版的連結）都指向這個網站 /fifth_wheel_v2/。重建 index.html 時由 `tools/phaseD/site_url.py` 自動換掉舊網址；舊的 fifth_wheel repo 不受影響。
+
+## 三個 repo 與資料流向
+
+```
+後台 admin/ ──存檔──▶ fifth_wheel_data（私人：全部資料與原始照片）
+                          │ export Action：只匯出公開欄位、檢查有沒有外洩
+                          ▼
+                     fifth_wheel_v2（這個 repo：網站、公開資料、壓縮後的圖片）
+                          ▲            │ 博物館讀 outfits/、books/、films/ 的公開 JSON
+fifth_wheel_museum ──────┘ sync-museum Action 每 6 小時複製到 museum/
+（博物館遊戲原始碼）
+
+Cloudflare Workers（live-worker/、spotify-worker/）：開台狀態、提問箱、投票、塗鴉、Spotify 正在聽；
+  worker 程式有改時由 deploy-workers Action 自動部署。
+```
+
+- 網站資料（index.html 裡的 `const` 資料行、*.json）只能從後台 → 資料 repo 匯出更新；PR 改到資料行會被 CI 擋下。
+- 重建首頁：`sh tools/build_all.sh`（基底是 tools/base/index.base.html，依序套用 phase0 → phaseE 的修改，最後放回現有資料）。
+- 網址類設定（canonical、og、黑膠圖片、日曆訂閱）都指向 /fifth_wheel_v2/，重建時由 `tools/phaseD/site_url.py` 自動處理。
