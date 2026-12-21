@@ -181,3 +181,9 @@
 .cbbk{box-shadow:inset 0 0 0 3px var(--c),inset 0 0 0 4px rgba(0,0,0,.4),inset 0 0 40px rgba(0,0,0,.5),0 20px 40px rgba(0,0,0,.6)}
 .cbbk.opening{box-shadow:none}
 .cbcvb{box-shadow:inset 0 0 0 3px var(--c),inset 0 0 0 4px rgba(0,0,0,.4),inset 0 0 40px rgba(0,0,0,.5)}
+/* 空格透出同一張內頁背面那張卡的卡背（隔著一層 PP，淡一點、沒有反光） */
+.cbpk.thru{container-type:inline-size}
+.cbthru{position:absolute;inset:3px;border-radius:3px;overflow:hidden;opacity:.55;pointer-events:none}
+.cbthru img{width:100%;height:100%;object-fit:cover;display:block}
+.cbthru .cdbk{border-radius:3px}
+.cbthru::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,14,.25),rgba(10,10,14,.4))}
