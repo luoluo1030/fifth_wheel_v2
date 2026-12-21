@@ -174,12 +174,11 @@
     flip=Object.assign(f,{p:0,to,d,single:n===1});setP(0);window.FW?.sfx?.('tick');return flip}
   // 頁的角度：越靠外緣的細條轉得越多（外緣領先），翻到一半彎最多，平放時是直的
   function setP(p){const f=flip;if(!f)return;f.p=p;const a=f.a0+(f.a1-f.a0)*p,sg=a<0?-1:1,m=Math.abs(a),S=f.el._s,K=S.length;
-    // 還在起點這側：外緣被提起、領先，頁面微微往上兜；翻過書脊後：靠書脊的部分先倒下、外緣垂下來貼向書面（凹向下）
-    const sn=Math.sin(m*Math.PI/180),w=Math.max(0,Math.min(1,(m-60)/60)),Bu=50*sn,Bd=72*sn;let prev=0;
-    for(let i=0;i<K;i++){const t=K>1?i/(K-1):0;
-      const up=m+Bu*(t*t-.3),dn=m-.25*Bd+1.3*Bd*Math.pow(t,1.5);
-      const phi=K>1?Math.max(0,Math.min(215,up*(1-w)+dn*w)):m;
-      S[i].style.transform=`rotateY(${(sg*(phi-prev)).toFixed(2)}deg)`;S[i].style.setProperty('--sh',(Math.abs(Math.sin(phi*Math.PI/180))*.42).toFixed(3));prev=phi}
+    // 塑膠頁中間會因為重量往下垂：在起點這側外緣被提起、領先；翻過書脊後靠書脊那段先倒向書面、外緣落後翹著，
+    // 兩邊都是中間低、外緣高（∪ 形）；立起來時是直的，攤平時也是直的
+    const r=m*Math.PI/180,B=95*Math.sin(r)*Math.cos(r);let prev=0;
+    for(let i=0;i<K;i++){const t=K>1?i/(K-1):0,phi=K>1?Math.max(0,Math.min(180,m+B*(t*t-.3))):m;
+      S[i].style.transform=`rotateY(${(sg*(phi-prev)).toFixed(2)}deg)`;S[i].style.setProperty('--sh',(Math.sin(phi*Math.PI/180)*.42).toFixed(3));prev=phi}
     if(f.single)f.el.style.opacity=Math.max(0,Math.min(1,(180-m)/45)).toFixed(3)}
   const EASE={io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,out:t=>1-Math.pow(1-t,3)};
   function run(to,dur,ease,cb){const f=flip;if(!f)return;cancelAnimationFrame(f.raf);const p0=f.p,t0=performance.now(),E2=EASE[ease]||EASE.io;
