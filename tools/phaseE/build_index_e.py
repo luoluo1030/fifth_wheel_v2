@@ -402,4 +402,10 @@ rep("d.fw==='museum-go'&&/^#[a-z]+$/.test(d.hash)", "d.fw==='museum-go'&&/^#[a-z
 # 這週整週都沒排、後台也沒設狀態 → 當成「週表還沒公布」，不要每天顯示「休」讓人以為整週休假
 rep("if(['unpub','off'].includes(SCHST.st))SCH.splice(", "if(!SCHST.st&&!SCH.some(r=>r.who))SCHST.st='unpub';\nif(['unpub','off'].includes(SCHST.st))SCH.splice(")
 rep("${r.who?stT(r):'休'}", "${r.who?stT(r):SCHST.st==='unpub'?'未定':'休'}")
+# 全站搜尋加入收藏庫（fw-sx.js）：build() 最後跑 window.FWSX 裡的函式加條目；卡牌太多時由 FWSXpost 收成「看全部」
+rep("    return L};\n  const IC={'頁面':'🧭',", "    (window.FWSX||[]).forEach(f=>{try{f(add)}catch(e){}});\n    return L};\n  const IC={'卡牌':'🃏','盒玩':'🧸','穿搭':'👗','藏書':'📚','放映室':'🎞','裝備':'🎙','二創':'🎨','年表':'⏳','頁面':'🧭',")
+rep(".filter(r=>r.s>=0).sort((a,b)=>b.s-a.s).slice(0,30).map(r=>r.x):", ".filter(r=>r.s>=0).sort((a,b)=>b.s-a.s).map(r=>r.x):")
+rep("IDX.filter(x=>x.k==='頁面').slice(0,12);sel=0;", "IDX.filter(x=>x.k==='頁面').slice(0,12);if(q)res=window.FWSXpost?window.FWSXpost(res,$('fwkq').value.trim()):res.slice(0,30);sel=0;")
+rep('placeholder="搜尋遊戲、黑膠、歌、精華、動物、頁面…"', 'placeholder="搜尋遊戲、卡牌、收藏、黑膠、歌、精華、頁面…"')
+rep('</body>', '<script id="fw-sxjs">\n' + open(os.path.join(here, 'fw-sx.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

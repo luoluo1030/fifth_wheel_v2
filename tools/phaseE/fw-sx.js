@@ -1,0 +1,23 @@
+{/* 2026-12-21：全站搜尋（🔍／Ctrl+K）加入收藏庫：卡牌、盒玩、穿搭、藏書、放映室、裝備、二創、年表。點了直接打開那一件。
+   各館的資料是頁面上的 const（CD、TS、OF…），打開的方法用各館掛在 window 上的 open。 */
+  const A=n=>{try{const v=Function('return typeof '+n+'!=="undefined"?'+n+':[]')();return Array.isArray(v)?v:[]}catch(e){return []}};
+  const go=(h,fn)=>()=>{if(location.hash!==h)location.hash=h;setTimeout(fn,150)};
+  const J=(...a)=>a.filter(Boolean).join('・');
+  const KIND={slab:'鑑定卡',pack:'卡包',frame:'卡框',promo:'特典'};
+  (window.FWSX=window.FWSX||[]).push(add=>{
+    A('CD').forEach(c=>c&&add('卡牌',c.n,J(KIND[c.kind],c.set,c.no),go('#cards',()=>window.FWcards?.open(c.id))));
+    A('TS').forEach(t=>t&&add('盒玩',t.n,J(t.ser,t.br),go('#toys',()=>window.FWtoys?.open(t.id))));
+    A('OF').forEach(o=>o&&add('穿搭',o.t||o.d,J(o.d!==o.t&&o.d,o.sub),go('#closet',()=>window.FWcloset?.open(o.id))));
+    A('BK').forEach(b=>b&&add('藏書',b.n,J(b.au,b.k),go('#books',()=>window.FWbooks?.open(b.id))));
+    A('FM').forEach(f=>f&&add('放映室',f.n,J(f.on,f.yr),go('#films',()=>window.FWfilms?.open(f.id))));
+    A('GR').forEach(g=>g&&add('裝備',g.n,J(g.mdl,g.cat),go('#gear',()=>window.FWgear?.open(g.id))));
+    A('FA').forEach(a=>a&&add('二創',a.n,a.ar?'作者 '+a.ar:'',go('#fanart',()=>window.FWart?.open(a.id))));
+    A('TL').forEach(x=>x&&add('年表',x.t,x.d,go('#timeline',()=>window.FWtl?.open(x.id))));
+  });
+  /* 同一個字（例如「伊布」）可能對到幾十張卡：卡牌只列前 6 張，後面放一列「到卡牌櫃看全部」，其他分類才不會被擠掉 */
+  window.FWSXpost=(res,raw)=>{const C=res.filter(r=>r.k==='卡牌');if(C.length<=6)return res.slice(0,30);
+    const keep=new Set(C.slice(0,6));const out=[];let put=false;
+    res.forEach(r=>{if(r.k!=='卡牌'){out.push(r);return}if(keep.has(r))out.push(r);else if(!put){put=true;
+      out.push({k:'卡牌',t:`看全部 ${C.length} 筆「${raw}」的卡牌`,sub:'到卡牌收藏櫃搜尋',go:go('#cards',()=>{const i=document.querySelector('#cards [data-cq]');if(i){i.value=raw;i.dispatchEvent(new Event('input',{bubbles:true}))}})})}});
+    return out.slice(0,30)};
+}

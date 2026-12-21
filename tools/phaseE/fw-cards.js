@@ -133,7 +133,7 @@
       <div class="cdinfo"><h3>${E(c.n)}</h3>${c.rar||grade(c)?`<p class="cdtags">${c.rar?`<span>${E(c.rar)}</span>`:''}${grade(c)?`<span class="g">${E(grade(c))}</span>`:''}${c.kind==='promo'?'<span>特典</span>':''}</p>`:''}
         <dl>${dl(c).map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${c.story?`<p class="cdstory">${E(c.story)}</p>`:''}
         ${c.x?`<a class="cdx" href="${E(IMG(c.x,'f'))}" target="_blank" rel="noopener"><img ${IMGA(E(c.x),'120px')} alt="" loading="lazy">實拍照（另開視窗）</a>`:''}</div>
-      <div class="cdctl"><button class="btn" type="button" data-cd="prev" aria-label="上一張">‹</button>${canFlip(c)?'<button class="btn" type="button" data-cd="flip">↻ 翻面</button>':''}${'DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches?`<button class="btn" type="button" data-cd="gyro" aria-pressed="${!!gyro}">📱 傾斜手機看反光</button>`:''}<button class="btn" type="button" data-cd="next" aria-label="下一張">›</button><button class="btn" type="button" data-cd="x">關閉</button></div>`;
+      <div class="cdctl"><button class="btn" type="button" data-cd="prev" aria-label="上一張">‹</button>${canFlip(c)?'<button class="btn" type="button" data-cd="flip">↻ 翻面</button>':''}${'DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches?`<button class="btn" type="button" data-cd="gyro" aria-pressed="${!!gyro}">📱 傾斜手機看反光</button>`:''}<button class="btn" type="button" data-cd="next" aria-label="下一張">›</button><button class="btn" type="button" data-cd="link" title="複製這張的網址，傳給朋友可以直接打開">🔗 分享</button><button class="btn" type="button" data-cd="x">關閉</button></div>`;
     if(c.kind==='frame'){const fi=view.querySelector('#cdt .cdface:not(.bk) img');const ar=()=>{if(fi.naturalWidth)T().style.setProperty('--ar',(fi.naturalWidth/fi.naturalHeight).toFixed(3))};if(fi){fi.complete?ar():fi.addEventListener('load',ar,{once:true})}}
     if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
     window.FW?.sfx?.('slide');reset()};
@@ -154,6 +154,8 @@
   const gyroOff=()=>{if(gyro){removeEventListener('deviceorientation',gyro);gyro=null}};
   view.addEventListener('click',async e=>{const b=e.target.closest('[data-cd]');if(!b)return;const k=b.dataset.cd;
     if(k==='prev')open(cur-1);else if(k==='next')open(cur+1);else if(k==='x')dlg.close();
+    else if(k==='link'){const c=shown[cur];if(!c)return;const u=new URL(location.href.split('#')[0].split('?')[0]);u.searchParams.set('card',c.id);u.hash='cards';const t=u.href;
+      try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:c.n+'｜伍輪卡牌收藏櫃',url:t});return}await navigator.clipboard.writeText(t);b.textContent='✅ 已複製';setTimeout(()=>{b.textContent='🔗 分享'},1800)}catch(x){if(x?.name!=='AbortError')prompt('請手動複製',t)}}
     else if(k==='flip'){flip=!flip;T()?.querySelector('.cdk')?.classList.toggle('fl',flip);reset();window.FW?.sfx?.('tick')}
     else if(k==='gyro'){if(gyro){gyroOff();reset()}else{try{if(typeof DeviceOrientationEvent.requestPermission==='function'&&await DeviceOrientationEvent.requestPermission()!=='granted')return}catch(x){return}
       gyro=onTilt;addEventListener('deviceorientation',gyro)}b.setAttribute('aria-pressed',!!gyro)}});
@@ -172,4 +174,6 @@
     if(i<0&&cbOn()){box.querySelector('.cdtabs [data-sec]')?.click()}i=shown.findIndex(c=>c.id===id);
     if(i<0){const c=L.find(x=>x.id===id),s=c&&secOf(c);if(!s||!SECS.includes(s))return;F.sec=s.k;box.querySelectorAll('[data-sec]').forEach(x=>x.setAttribute('aria-selected',x.dataset.sec===s.k));qi.value='';F.q='';bar();render();i=shown.findIndex(x=>x.id===id)}
     if(i>=0)open(i)}};
+  // 分享網址 ?card=<id>#cards：直接打開那一張
+  {const q=new URLSearchParams(location.search).get('card');if(q&&L.some(c=>c.id===q))setTimeout(()=>{if(location.hash!=='#cards')location.hash='#cards';setTimeout(()=>window.FWcards.open(q),150)},200)}
 })();

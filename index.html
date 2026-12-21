@@ -4062,13 +4062,14 @@ FW.picks.bar();
     arr(HL).forEach(c=>c&&c.title&&add('精華',c.title,c.ch||c.who||'',()=>after('#clips',()=>{const b=[...document.querySelectorAll('[data-cl]')].find(x=>(x.getAttribute('aria-label')||'').includes(c.title));b?b.click():0})));
     arr(PETS).forEach(p=>p&&add('動物',p.name,[p.title,p.sp].filter(Boolean).join('・'),()=>{location.hash='#pet/'+encodeURIComponent(p.id)}));
     const F=FAN&&typeof FAN==='object'?FAN:{};arr(F.memes).forEach(m=>m&&add('台內梗',m.w,m.d,()=>{location.hash='#fans'}));
+    (window.FWSX||[]).forEach(f=>{try{f(add)}catch(e){}});
     return L};
-  const IC={'頁面':'🧭','遊戲':'🎮','黑膠':'💿','歌回':'🎤','精華':'🎬','動物':'🐾','台內梗':'💬'};
+  const IC={'卡牌':'🃏','盒玩':'🧸','穿搭':'👗','藏書':'📚','放映室':'🎞','裝備':'🎙','二創':'🎨','年表':'⏳','頁面':'🧭','遊戲':'🎮','黑膠':'💿','歌回':'🎤','精華':'🎬','動物':'🐾','台內梗':'💬'};
   const dlg=document.createElement('dialog');dlg.id='fwk';dlg.className='fw-dlg fwk';dlg.setAttribute('aria-label','全站搜尋');
-  dlg.innerHTML='<input id="fwkq" type="search" placeholder="搜尋遊戲、黑膠、歌、精華、動物、頁面…" aria-label="全站搜尋" autocomplete="off" role="combobox" aria-controls="fwkl" aria-expanded="true"><ul id="fwkl" role="listbox"></ul><p class="small" style="margin:8px 0 0;color:var(--soft)">↑↓ 選擇・Enter 前往・Esc 關閉　｜　快捷鍵 Ctrl+K／⌘K</p>';
+  dlg.innerHTML='<input id="fwkq" type="search" placeholder="搜尋遊戲、卡牌、收藏、黑膠、歌、精華、頁面…" aria-label="全站搜尋" autocomplete="off" role="combobox" aria-controls="fwkl" aria-expanded="true"><ul id="fwkl" role="listbox"></ul><p class="small" style="margin:8px 0 0;color:var(--soft)">↑↓ 選擇・Enter 前往・Esc 關閉　｜　快捷鍵 Ctrl+K／⌘K</p>';
   document.body.append(dlg);let res=[],sel=0;
   const draw=()=>{const q=norm($('fwkq').value.trim());IDX=IDX||build();
-    res=q?IDX.map(x=>({x,s:Math.max(score(q,x.t),score(q,x.sub)-50)})).filter(r=>r.s>=0).sort((a,b)=>b.s-a.s).slice(0,30).map(r=>r.x):IDX.filter(x=>x.k==='頁面').slice(0,12);sel=0;
+    res=q?IDX.map(x=>({x,s:Math.max(score(q,x.t),score(q,x.sub)-50)})).filter(r=>r.s>=0).sort((a,b)=>b.s-a.s).map(r=>r.x):IDX.filter(x=>x.k==='頁面').slice(0,12);if(q)res=window.FWSXpost?window.FWSXpost(res,$('fwkq').value.trim()):res.slice(0,30);sel=0;
     $('fwkl').innerHTML=res.length?res.map((r,i)=>`<li role="option" id="fwko${i}" aria-selected="${i===sel}" data-k="${i}"><span>${IC[r.k]||'•'}</span><b>${esc(r.t)}</b><small>${esc(r.k)}${r.sub&&!r.sub.startsWith('#')?'・'+esc(r.sub):''}</small></li>`).join(''):'<li class="fwk0">找不到，換個關鍵字試試</li>';
     $('fwkq').setAttribute('aria-activedescendant',res.length?'fwko0':'')};
   const mark=()=>{$('fwkl').querySelectorAll('[data-k]').forEach(li=>li.setAttribute('aria-selected',+li.dataset.k===sel));$('fwkq').setAttribute('aria-activedescendant','fwko'+sel);$('fwko'+sel)?.scrollIntoView({block:'nearest'})};
@@ -4842,7 +4843,7 @@ const CD=[{"id":"cdmc2022ttm119","n":"Alex","f":"cards/ghmxwoo6wkijm2j.jpg","b":
       <div class="cdinfo"><h3>${E(c.n)}</h3>${c.rar||grade(c)?`<p class="cdtags">${c.rar?`<span>${E(c.rar)}</span>`:''}${grade(c)?`<span class="g">${E(grade(c))}</span>`:''}${c.kind==='promo'?'<span>特典</span>':''}</p>`:''}
         <dl>${dl(c).map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${c.story?`<p class="cdstory">${E(c.story)}</p>`:''}
         ${c.x?`<a class="cdx" href="${E(IMG(c.x,'f'))}" target="_blank" rel="noopener"><img ${IMGA(E(c.x),'120px')} alt="" loading="lazy">實拍照（另開視窗）</a>`:''}</div>
-      <div class="cdctl"><button class="btn" type="button" data-cd="prev" aria-label="上一張">‹</button>${canFlip(c)?'<button class="btn" type="button" data-cd="flip">↻ 翻面</button>':''}${'DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches?`<button class="btn" type="button" data-cd="gyro" aria-pressed="${!!gyro}">📱 傾斜手機看反光</button>`:''}<button class="btn" type="button" data-cd="next" aria-label="下一張">›</button><button class="btn" type="button" data-cd="x">關閉</button></div>`;
+      <div class="cdctl"><button class="btn" type="button" data-cd="prev" aria-label="上一張">‹</button>${canFlip(c)?'<button class="btn" type="button" data-cd="flip">↻ 翻面</button>':''}${'DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches?`<button class="btn" type="button" data-cd="gyro" aria-pressed="${!!gyro}">📱 傾斜手機看反光</button>`:''}<button class="btn" type="button" data-cd="next" aria-label="下一張">›</button><button class="btn" type="button" data-cd="link" title="複製這張的網址，傳給朋友可以直接打開">🔗 分享</button><button class="btn" type="button" data-cd="x">關閉</button></div>`;
     if(c.kind==='frame'){const fi=view.querySelector('#cdt .cdface:not(.bk) img');const ar=()=>{if(fi.naturalWidth)T().style.setProperty('--ar',(fi.naturalWidth/fi.naturalHeight).toFixed(3))};if(fi){fi.complete?ar():fi.addEventListener('load',ar,{once:true})}}
     if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
     window.FW?.sfx?.('slide');reset()};
@@ -4863,6 +4864,8 @@ const CD=[{"id":"cdmc2022ttm119","n":"Alex","f":"cards/ghmxwoo6wkijm2j.jpg","b":
   const gyroOff=()=>{if(gyro){removeEventListener('deviceorientation',gyro);gyro=null}};
   view.addEventListener('click',async e=>{const b=e.target.closest('[data-cd]');if(!b)return;const k=b.dataset.cd;
     if(k==='prev')open(cur-1);else if(k==='next')open(cur+1);else if(k==='x')dlg.close();
+    else if(k==='link'){const c=shown[cur];if(!c)return;const u=new URL(location.href.split('#')[0].split('?')[0]);u.searchParams.set('card',c.id);u.hash='cards';const t=u.href;
+      try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:c.n+'｜伍輪卡牌收藏櫃',url:t});return}await navigator.clipboard.writeText(t);b.textContent='✅ 已複製';setTimeout(()=>{b.textContent='🔗 分享'},1800)}catch(x){if(x?.name!=='AbortError')prompt('請手動複製',t)}}
     else if(k==='flip'){flip=!flip;T()?.querySelector('.cdk')?.classList.toggle('fl',flip);reset();window.FW?.sfx?.('tick')}
     else if(k==='gyro'){if(gyro){gyroOff();reset()}else{try{if(typeof DeviceOrientationEvent.requestPermission==='function'&&await DeviceOrientationEvent.requestPermission()!=='granted')return}catch(x){return}
       gyro=onTilt;addEventListener('deviceorientation',gyro)}b.setAttribute('aria-pressed',!!gyro)}});
@@ -4881,6 +4884,8 @@ const CD=[{"id":"cdmc2022ttm119","n":"Alex","f":"cards/ghmxwoo6wkijm2j.jpg","b":
     if(i<0&&cbOn()){box.querySelector('.cdtabs [data-sec]')?.click()}i=shown.findIndex(c=>c.id===id);
     if(i<0){const c=L.find(x=>x.id===id),s=c&&secOf(c);if(!s||!SECS.includes(s))return;F.sec=s.k;box.querySelectorAll('[data-sec]').forEach(x=>x.setAttribute('aria-selected',x.dataset.sec===s.k));qi.value='';F.q='';bar();render();i=shown.findIndex(x=>x.id===id)}
     if(i>=0)open(i)}};
+  // 分享網址 ?card=<id>#cards：直接打開那一張
+  {const q=new URLSearchParams(location.search).get('card');if(q&&L.some(c=>c.id===q))setTimeout(()=>{if(location.hash!=='#cards')location.hash='#cards';setTimeout(()=>window.FWcards.open(q),150)},200)}
 })();
 </script>
 <script id="fw-ofdata">
@@ -6024,6 +6029,31 @@ const TS=[{"id":"tsmxuo1682q7za","n":"伊布","k":"blind","ser":"寶可夢《冒
 
   window.FWbinders={show,hide:()=>{if(root)root.hidden=true},count:()=>load().length,list:()=>load().slice()};
 })();
+</script>
+<script id="fw-sxjs">
+{/* 2026-12-21：全站搜尋（🔍／Ctrl+K）加入收藏庫：卡牌、盒玩、穿搭、藏書、放映室、裝備、二創、年表。點了直接打開那一件。
+   各館的資料是頁面上的 const（CD、TS、OF…），打開的方法用各館掛在 window 上的 open。 */
+  const A=n=>{try{const v=Function('return typeof '+n+'!=="undefined"?'+n+':[]')();return Array.isArray(v)?v:[]}catch(e){return []}};
+  const go=(h,fn)=>()=>{if(location.hash!==h)location.hash=h;setTimeout(fn,150)};
+  const J=(...a)=>a.filter(Boolean).join('・');
+  const KIND={slab:'鑑定卡',pack:'卡包',frame:'卡框',promo:'特典'};
+  (window.FWSX=window.FWSX||[]).push(add=>{
+    A('CD').forEach(c=>c&&add('卡牌',c.n,J(KIND[c.kind],c.set,c.no),go('#cards',()=>window.FWcards?.open(c.id))));
+    A('TS').forEach(t=>t&&add('盒玩',t.n,J(t.ser,t.br),go('#toys',()=>window.FWtoys?.open(t.id))));
+    A('OF').forEach(o=>o&&add('穿搭',o.t||o.d,J(o.d!==o.t&&o.d,o.sub),go('#closet',()=>window.FWcloset?.open(o.id))));
+    A('BK').forEach(b=>b&&add('藏書',b.n,J(b.au,b.k),go('#books',()=>window.FWbooks?.open(b.id))));
+    A('FM').forEach(f=>f&&add('放映室',f.n,J(f.on,f.yr),go('#films',()=>window.FWfilms?.open(f.id))));
+    A('GR').forEach(g=>g&&add('裝備',g.n,J(g.mdl,g.cat),go('#gear',()=>window.FWgear?.open(g.id))));
+    A('FA').forEach(a=>a&&add('二創',a.n,a.ar?'作者 '+a.ar:'',go('#fanart',()=>window.FWart?.open(a.id))));
+    A('TL').forEach(x=>x&&add('年表',x.t,x.d,go('#timeline',()=>window.FWtl?.open(x.id))));
+  });
+  /* 同一個字（例如「伊布」）可能對到幾十張卡：卡牌只列前 6 張，後面放一列「到卡牌櫃看全部」，其他分類才不會被擠掉 */
+  window.FWSXpost=(res,raw)=>{const C=res.filter(r=>r.k==='卡牌');if(C.length<=6)return res.slice(0,30);
+    const keep=new Set(C.slice(0,6));const out=[];let put=false;
+    res.forEach(r=>{if(r.k!=='卡牌'){out.push(r);return}if(keep.has(r))out.push(r);else if(!put){put=true;
+      out.push({k:'卡牌',t:`看全部 ${C.length} 筆「${raw}」的卡牌`,sub:'到卡牌收藏櫃搜尋',go:go('#cards',()=>{const i=document.querySelector('#cards [data-cq]');if(i){i.value=raw;i.dispatchEvent(new Event('input',{bubbles:true}))}})})}});
+    return out.slice(0,30)};
+}
 </script>
 </body>
 </html>
