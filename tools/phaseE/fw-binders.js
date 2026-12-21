@@ -8,8 +8,7 @@
    - fw-cards.js 切到這個分頁時呼叫 FWbinders.show(容器) */
 (()=>{
   const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const IMG=(u,k)=>typeof window.fwImg==='function'?window.fwImg(u,k):u;
-  const IMGA=(u,s)=>typeof window.fwImgA==='function'?window.fwImgA(u,s):`src="${u}"`;
+    const IMGA=(u,s)=>typeof window.fwImgA==='function'?window.fwImgA(u,s):`src="${u}"`;
   const GHV='https://luoluo1030.github.io/fifth_wheel_v2/',fx=p=>typeof p==='string'&&p.startsWith('cards/')?GHV+p:p;
   const RM=matchMedia('(prefers-reduced-motion:reduce)'),WIDE=matchMedia('(min-width:880px)');
   const WN={l:'珞珞',n:'諾琳',b:'珞珞＆諾琳'};
@@ -35,8 +34,8 @@
   const order=b=>Object.entries(b.sl).map(([k,v])=>{const m=SL.exec(k);return [(+m[1])*1000+(+m[2]),k,v]}).sort((a,b)=>a[0]-b[0]).map(x=>[x[1],x[2]]);
   // 書背：有照片用照片，沒有就畫顏色＋直書冊名
   const spine=b=>b.sp?`<img src="${E(b.sp)}" alt="" decoding="async" loading="lazy">`
-    :`<span class="cbsp-band"></span><span class="cbsp-lab"><b>${E(b.n)}</b></span><span class="cbsp-band b2"></span><span class="cbsp-ring"></span>`;
-  const cover=b=>b.cv?`<img src="${E(IMG(b.cv,'f'))}" alt="${E(b.n)} 封面" decoding="async">`
+    :`<span class="cbsp-band"></span><span class="cbsp-lab" aria-hidden="true">${[...String(b.n)].slice(0,14).map(ch=>ch.trim()?`<i>${E(ch)}</i>`:'<i class="sp"></i>').join('')}</span><span class="cbsp-band b2"></span><span class="cbsp-ring"></span>`;
+  const cover=b=>b.cv?`<img ${IMGA(E(b.cv),'420px')} alt="${E(b.n)} 封面" decoding="async">`
     :`<div class="cbcv-art"><span class="cbcv-emb">FIFTH WHEEL</span><b>${E(b.n)}</b>${b.br?`<small>${E(b.br)}</small>`:''}<i></i></div>`;
 
   let root=null,sel=0;

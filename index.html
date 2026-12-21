@@ -1017,8 +1017,9 @@ main{min-height:calc(100svh - 140px)}
 .cbbook img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cbbook.ph::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(255,255,255,.12) 20%,transparent 45%,rgba(0,0,0,.25))}
 .cbsp-band{position:absolute;left:0;right:0;top:22px;height:6px;background:rgba(255,236,190,.55)}.cbsp-band.b2{top:auto;bottom:30px}
-.cbsp-lab{position:absolute;left:9px;right:9px;top:46px;bottom:62px;overflow:hidden;writing-mode:vertical-rl;text-align:center;padding:8px 0;background:#f6eedd;color:#2a1d14;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
-.cbsp-lab b{font-size:14px;letter-spacing:.08em;line-height:40px}
+/* 書背直書：一個字一行（不用 writing-mode，避免字型把直排字擠在一起） */
+.cbsp-lab{position:absolute;left:9px;right:9px;top:46px;bottom:62px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0;background:#f6eedd;color:#2a1d14;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.cbsp-lab i{font-style:normal;font-weight:900;font-size:14px;line-height:1.15;letter-spacing:0}.cbsp-lab i.sp{height:6px}
 .cbsp-ring{position:absolute;left:50%;bottom:10px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:2px solid rgba(255,236,190,.6);background:rgba(0,0,0,.35)}
 .cbbook:hover{transform:translateY(-8px)}
 .cbbook.out{transform:translateY(-54px) rotate(-2deg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),0 18px 26px rgba(0,0,0,.6),0 0 0 3px var(--ban);z-index:1}
@@ -1090,6 +1091,9 @@ main{min-height:calc(100svh - 140px)}
 .cbbk.two{max-width:min(1040px,calc((100dvh - 160px)*1.36))}
 .cbhead{justify-content:center}
 @media (max-width:760px){.cbctl .small{display:none}}
+/* 書背照：照照片比例（約 2:13）直立，不用固定寬度 */
+.cbbook.ph,.cbbook.ph:nth-child(n){width:auto;aspect-ratio:2/13}
+.cbbook.ph::after{background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(255,255,255,.1) 20%,transparent 45%,rgba(0,0,0,.18))}
 </style>
 </head>
 <body>
@@ -5681,8 +5685,7 @@ const TS=[{"id":"tsmxuo1682q7za","n":"伊布","k":"blind","ser":"寶可夢《冒
    - fw-cards.js 切到這個分頁時呼叫 FWbinders.show(容器) */
 (()=>{
   const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const IMG=(u,k)=>typeof window.fwImg==='function'?window.fwImg(u,k):u;
-  const IMGA=(u,s)=>typeof window.fwImgA==='function'?window.fwImgA(u,s):`src="${u}"`;
+    const IMGA=(u,s)=>typeof window.fwImgA==='function'?window.fwImgA(u,s):`src="${u}"`;
   const GHV='https://luoluo1030.github.io/fifth_wheel_v2/',fx=p=>typeof p==='string'&&p.startsWith('cards/')?GHV+p:p;
   const RM=matchMedia('(prefers-reduced-motion:reduce)'),WIDE=matchMedia('(min-width:880px)');
   const WN={l:'珞珞',n:'諾琳',b:'珞珞＆諾琳'};
@@ -5708,8 +5711,8 @@ const TS=[{"id":"tsmxuo1682q7za","n":"伊布","k":"blind","ser":"寶可夢《冒
   const order=b=>Object.entries(b.sl).map(([k,v])=>{const m=SL.exec(k);return [(+m[1])*1000+(+m[2]),k,v]}).sort((a,b)=>a[0]-b[0]).map(x=>[x[1],x[2]]);
   // 書背：有照片用照片，沒有就畫顏色＋直書冊名
   const spine=b=>b.sp?`<img src="${E(b.sp)}" alt="" decoding="async" loading="lazy">`
-    :`<span class="cbsp-band"></span><span class="cbsp-lab"><b>${E(b.n)}</b></span><span class="cbsp-band b2"></span><span class="cbsp-ring"></span>`;
-  const cover=b=>b.cv?`<img src="${E(IMG(b.cv,'f'))}" alt="${E(b.n)} 封面" decoding="async">`
+    :`<span class="cbsp-band"></span><span class="cbsp-lab" aria-hidden="true">${[...String(b.n)].slice(0,14).map(ch=>ch.trim()?`<i>${E(ch)}</i>`:'<i class="sp"></i>').join('')}</span><span class="cbsp-band b2"></span><span class="cbsp-ring"></span>`;
+  const cover=b=>b.cv?`<img ${IMGA(E(b.cv),'420px')} alt="${E(b.n)} 封面" decoding="async">`
     :`<div class="cbcv-art"><span class="cbcv-emb">FIFTH WHEEL</span><b>${E(b.n)}</b>${b.br?`<small>${E(b.br)}</small>`:''}<i></i></div>`;
 
   let root=null,sel=0;
