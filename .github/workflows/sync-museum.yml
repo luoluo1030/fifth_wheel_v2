@@ -1,0 +1,39 @@
+name: 同步博物館小遊戲
+
+# 博物館的原始碼在 luoluo1030/fifth_wheel_museum（公開 repo）。
+# 這支每 6 小時（或手動按 Run workflow）把它的 index.html、img/、classic/ 複製到這個網站的 museum/，
+# 有變動才 commit。museum repo 合併新 PR 後想馬上上線，就到 Actions 手動跑一次。
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-museum
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 抓博物館最新版
+        run: git clone -q --depth 1 https://github.com/luoluo1030/fifth_wheel_museum.git /tmp/museum
+      - name: 複製到 museum/
+        run: |
+          test -s /tmp/museum/index.html
+          mkdir -p museum/img museum/classic
+          cp /tmp/museum/index.html museum/index.html
+          rsync -a --delete /tmp/museum/img/ museum/img/
+          rsync -a --delete /tmp/museum/classic/ museum/classic/
+      - name: 有變動才 commit
+        run: |
+          git add -A museum
+          if git diff --cached --quiet; then echo "博物館沒有變動"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "博物館：同步 fifth_wheel_museum@$(git -C /tmp/museum rev-parse --short HEAD)"
+          for i in 1 2 3 4; do git pull --rebase && git push && exit 0; sleep $((i*5)); done; exit 1
