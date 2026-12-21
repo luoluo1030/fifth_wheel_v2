@@ -38,7 +38,7 @@
   async function draw(){
     const box=sec.querySelector('[data-mk]');
     if(!streams)streams=await fetch('streams.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]);
-    const S=Array.isArray(streams)?streams:[];
+    const S=Array.isArray(streams)?streams:Array.isArray(streams?.list)?streams.list:[];
     const GC=SRC.GC||[];const hrs=Math.round(GC.reduce((s,g)=>s+(g.hl||0)+(g.hn||0),0)/60);
     const sg=(D.SG||[]).filter(r=>r&&r.t);const rv=(window.FWR||[]).length;
     const hl=(D.HL||[]).filter(h=>h&&h.title&&https(h.url));const top=[...hl.filter(h=>h.home),...hl.filter(h=>!h.home)].slice(0,3);
