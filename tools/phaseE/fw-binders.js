@@ -54,12 +54,18 @@
     const dlg=root.querySelector('.cbdlg');
     dlg.addEventListener('click',e=>{if(e.target===dlg){dlg.close();return}const k=e.target.closest('[data-cbk]')?.dataset.cbk;
       if(k==='prev')turn(-1);else if(k==='next')turn(1);else if(k==='x')dlg.close();
-      const p=e.target.closest('.cbpk[data-id]');if(p){const O=order(L[sel]);window.FWcards?.openIn?.(O.map(x=>x[1]),p.dataset.id,O.findIndex(x=>x[0]===p.dataset.k));window.FW?.sfx?.('slide')}});
-    dlg.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){turn(1);e.preventDefault()}else if(e.key==='ArrowLeft'){turn(-1);e.preventDefault()}});
-    dlg.addEventListener('close',()=>{dlg.querySelector('.cbopen').innerHTML=''});
+      const s=e.target.closest('[data-cbs]')?.dataset.cbs;
+      if(s==='back'||e.target.classList.contains('cbshow')){putBack();return}
+      if(s==='prev'||s==='next'){showStep(s==='next'?1:-1);return}
+      if(s==='zoom'&&cur){const O=order(L[sel]);window.FWcards?.openIn?.(O.map(x=>x[1]),cur.id,O.findIndex(x=>x[0]===cur.k));return}
+      const p=e.target.closest('.cbpk[data-id]');if(p)pullOut(p)});
+    dlg.addEventListener('keydown',e=>{const f=cur?showStep:turn;if(e.key==='ArrowRight'){f(1);e.preventDefault()}else if(e.key==='ArrowLeft'){f(-1);e.preventDefault()}});
+    // Esc：先把拿出來的卡放回去，再按一次才闔上卡冊
+    dlg.addEventListener('cancel',e=>{if(cur){e.preventDefault();putBack()}});
+    dlg.addEventListener('close',()=>{cur=null;dlg.querySelector('.cbopen').innerHTML='';dlg.querySelector('.cbshow')?.remove()});
     // 手機左右滑翻頁
     let sx=null;dlg.addEventListener('touchstart',e=>{sx=e.touches.length===1?e.touches[0].clientX:null},{passive:true});
-    dlg.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)turn(dx<0?1:-1)},{passive:true});
+    dlg.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)(cur?showStep:turn)(dx<0?1:-1)},{passive:true});
     WIDE.addEventListener?.('change',()=>{if(dlg.open)draw()});
     }
 
@@ -121,6 +127,51 @@
         <span class="small">${last<b.pg?`卡片放到第 ${last} 頁`:''}</span>
         <button class="btn" type="button" data-cbk="next" aria-label="下一頁"${page+n>b.pg?' disabled':''}>下一頁 ›</button><button class="btn" type="button" data-cbk="x">闔上</button></div>`;
     const flap=box.querySelector('.cbflap');if(flap&&!hold)requestAnimationFrame(()=>requestAnimationFrame(()=>flap.classList.add('go')))}
+
+  // ---------- 從卡袋抽出一張卡：卡往上滑出卡袋，飛到左邊展示，右邊顯示資料 ----------
+  const KN={raw:'一般',slab:'鑑定',promo:'特典',pack:'卡包',frame:'卡框'},HN={none:'',holo:'閃卡',rev:'反閃',full:'全圖閃'};
+  let cur=null;// {k:'頁-格', id}
+  const rows=c=>[['系列',c.set],['卡號',c.no],['語言',c.lang],['稀有度',c.rar],['類型',(KN[c.kind]||'')+(HN[c.holo]?'・'+HN[c.holo]:'')],
+    ['鑑定',c.kind==='slab'?[c.gco,c.gr].filter(Boolean).join(' '):''],['特典來源',c.src],['收藏者',WN[c.who]],['入手日',c.got]].filter(x=>x[1]);
+  const where=k=>{const m=SL.exec(k);return `第 ${m[1]} 頁・第 ${+m[2]+1} 格`};
+  function showHTML(c,k){const O=order(load()[sel]),i=O.findIndex(x=>x[0]===k);
+    return `<div class="cbsh-card${c.holo&&c.holo!=='none'?' holo':''}">${c.f?`<img ${IMGA(E(c.f),'(max-width:760px) 70vw, 360px')} alt="${E(c.n)}" decoding="async">`:`<span class="cbph">${E(c.n)}</span>`}</div>
+      <div class="cbsh-info"><p class="cbsh-at">📒 ${where(k)}</p><h3>${E(c.n)}</h3>
+        <dl>${rows(c).map(([a,v])=>`<dt>${a}</dt><dd>${E(v)}</dd>`).join('')}</dl>${c.story?`<p class="cbsh-story">${E(c.story)}</p>`:''}
+        <div class="cbsh-btn"><button class="btn" type="button" data-cbs="prev"${i<=0?' disabled':''} aria-label="上一張">‹</button><span class="small">${i+1} / ${O.length}</span><button class="btn" type="button" data-cbs="next"${i>=O.length-1?' disabled':''} aria-label="下一張">›</button>
+          <button class="btn" type="button" data-cbs="zoom">🔍 反光・翻面</button><button class="btn p" type="button" data-cbs="back">放回卡冊</button></div></div>`}
+  const rectOf=r=>({left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+  function pullOut(p){if(cur)return;const c=cardsById.get(p.dataset.id),dlg=root.querySelector('.cbdlg');if(!c)return;
+    cur={k:p.dataset.k,id:c.id};
+    const ov=document.createElement('div');ov.className='cbshow';ov.setAttribute('role','group');ov.setAttribute('aria-label',c.n);
+    ov.innerHTML=`<div class="cbsh-in">${showHTML(c,cur.k)}</div>`;dlg.appendChild(ov);window.FW?.sfx?.('slide');
+    const im=p.querySelector('img'),slot=ov.querySelector('.cbsh-card');
+    if(RM.matches||!im||!im.animate){ov.classList.add('on');ov.querySelector('[data-cbs="back"]').focus({preventScroll:true});return}
+    const r0=im.getBoundingClientRect(),r1=slot.getBoundingClientRect();
+    const fly=im.cloneNode();fly.removeAttribute('loading');fly.className='cbfly2';dlg.appendChild(fly);
+    p.classList.add('out');slot.classList.add('wait');requestAnimationFrame(()=>ov.classList.add('on'));
+    const up={left:r0.left,top:r0.top-r0.height*.62,width:r0.width,height:r0.height};
+    const a=fly.animate([{...rectOf(r0),transform:'rotate(0)'},{...rectOf(up),transform:'rotate(-3deg)',offset:.35},{...rectOf(r1),transform:'rotate(0)'}],
+      {duration:700,easing:'cubic-bezier(.4,.05,.2,1)',fill:'forwards'});
+    const done=()=>{fly.remove();slot.classList.remove('wait');ov.querySelector('[data-cbs="back"]')?.focus({preventScroll:true})};a.onfinish=done;a.oncancel=done}
+  function putBack(){if(!cur)return;const dlg=root.querySelector('.cbdlg'),ov=dlg.querySelector('.cbshow'),k=cur.k;cur=null;
+    const p=dlg.querySelector(`.cbpk[data-k="${k}"]`),im=p&&p.querySelector('img'),slot=ov&&ov.querySelector('.cbsh-card img');
+    const end=()=>{ov?.remove();p?.classList.remove('out');p?.focus({preventScroll:true})};
+    if(!ov)return end();
+    if(RM.matches||!p||!im||!slot||!slot.animate){end();return}
+    const r0=slot.getBoundingClientRect(),r1=im.getBoundingClientRect();
+    const fly=slot.cloneNode();fly.className='cbfly2';dlg.appendChild(fly);slot.parentNode.style.visibility='hidden';ov.classList.remove('on');
+    const up={left:r1.left,top:r1.top-r1.height*.62,width:r1.width,height:r1.height};
+    const a=fly.animate([{...rectOf(r0)},{...rectOf(up),offset:.65},{...rectOf(r1)}],{duration:560,easing:'cubic-bezier(.4,.05,.2,1)',fill:'forwards'});
+    const done=()=>{fly.remove();end()};a.onfinish=done;a.oncancel=done;window.FW?.sfx?.('tick')}
+  // 展示中換上一張／下一張：卡冊跟著翻到那一頁，卡袋標成空的
+  function showStep(d){if(!cur)return;const O=order(load()[sel]),i=O.findIndex(x=>x[0]===cur.k),nx=O[i+d];if(!nx)return;
+    const dlg=root.querySelector('.cbdlg');dlg.querySelector(`.cbpk[data-k="${cur.k}"]`)?.classList.remove('out');
+    cur={k:nx[0],id:nx[1]};const pg=+SL.exec(nx[0])[1],n=per(),want=n===2?pg-((pg-1)%2):pg;
+    if(want!==page){page=want;draw()}
+    dlg.querySelector(`.cbpk[data-k="${cur.k}"]`)?.classList.add('out');
+    const ov=dlg.querySelector('.cbshow .cbsh-in');ov.innerHTML=showHTML(cardsById.get(nx[1]),nx[0]);
+    ov.classList.remove('sw');void ov.offsetWidth;ov.classList.add('sw');window.FW?.sfx?.('tick')}
 
   window.FWbinders={show,hide:()=>{if(root)root.hidden=true},count:()=>load().length,list:()=>load().slice()};
 })();
