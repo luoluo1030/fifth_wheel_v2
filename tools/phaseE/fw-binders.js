@@ -28,6 +28,10 @@
     B=src.filter(b=>b&&b.n).map((b,i)=>{const pk=COLS[b.pk]?+b.pk:9,pg=Number.isSafeInteger(+b.pg)&&+b.pg>=1?Math.min(+b.pg,200):10;
       const sl={};for(const [k,v] of Object.entries(b.sl||{})){const m=SL.exec(k);if(m&&+m[1]>=1&&+m[1]<=pg&&+m[2]<pk&&cardsById.has(v))sl[`${+m[1]}-${+m[2]}`]=v}
       return {...b,pk,pg,sl,c:HEX.test(b.c||'')?b.c:PAL[i%PAL.length],sp:fx(b.sp),cv:fx(b.cv)}});
+    // 假資料頁（?mock=true／?cdemo=1）：還沒放卡的卡冊先排滿 4 頁示範卡，方便看翻頁效果（不影響真的網站）
+    if(/[?&](mock=true|cdemo=1)\b/.test(location.search)){const ids=L.filter(c=>(c.kind==='raw'||c.kind==='promo')&&c.f).map(c=>c.id);
+      if(ids.length)B.forEach((b,j)=>{if(Object.keys(b.sl).length)return;const n=Math.min(4,b.pg)*b.pk;
+        for(let k=0;k<n;k++)b.sl[`${1+Math.floor(k/b.pk)}-${k%b.pk}`]=ids[(k+j*n)%ids.length]})}
     return B};
   const nIn=b=>Object.keys(b.sl).length;
   // 卡冊裡的卡照頁、格排好：[["頁-格", 卡片 id], ...]
