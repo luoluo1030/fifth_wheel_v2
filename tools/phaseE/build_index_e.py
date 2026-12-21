@@ -388,6 +388,11 @@ rep('<a href="#timeline">⏳ 時光標本室</a><a href="#pets">🐾 小夥伴�
 rep("'timeline','pets']};", "'timeline','toys','pets']};")
 rep('</head>', '<style id="fw-toys">\n' + open(os.path.join(here, 'fw-toys.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-tsdata">\nconst TS=[];\n</script>\n<script id="fw-toysjs">\n' + open(os.path.join(here, 'fw-toys.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-21：📒 卡冊（#cards 的卡冊分頁，fw-binders.js／fw-binders.css）。資料 repo 匯出 CB（binders 集合）；
+# CB 要放在 CD 前面，fw-cards.js 跑的時候才知道要不要加卡冊分頁
+rep('<script id="fw-cddata">', '<script id="fw-cbdata">\nconst CB=[];\n</script>\n<script id="fw-cddata">')
+rep('</head>', '<style id="fw-binders">\n' + open(os.path.join(here, 'fw-binders.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-bindersjs">\n' + open(os.path.join(here, 'fw-binders.js'), encoding='utf-8').read() + '</script>\n</body>')
 # 2026-12-19：歌回每場加精華連結（fw_sglink.py）
 sys.path.insert(0, here); from fw_sglink import FRONT as _SGL
 for a, b in _SGL: rep(a, b)
