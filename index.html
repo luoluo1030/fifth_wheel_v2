@@ -262,6 +262,7 @@ main{min-height:calc(100svh - 140px)}
 .cdinfo h3{margin:0 0 6px;font-size:clamp(22px,3vw,28px)}
 .cdtags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.cdtags span{padding:2px 10px;border:2px solid var(--line);border-radius:99px;font-weight:800;font-size:14px}.cdtags .g{background:var(--ban);color:var(--banI)}
 .cdinfo dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}.cdinfo dt{color:var(--soft);font-weight:700}.cdinfo dd{margin:0;overflow-wrap:anywhere}
+.cdmeta{margin:12px 0 0;font-size:15px;color:var(--soft);white-space:pre-line}
 .cdstory{margin:12px 0 0;padding:10px 12px;border-left:4px solid var(--ban);background:color-mix(in srgb,var(--ban) 14%,transparent);border-radius:0 10px 10px 0;white-space:pre-line}
 .cdx{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-weight:700}.cdx img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:2px solid var(--line)}
 .cdctl{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
@@ -848,14 +849,8 @@ main{min-height:calc(100svh - 140px)}
 .ty-pairs li.solo{grid-template-columns:1fr}
 .ty-pairs li.solo>b{text-align:center}
 /* 訂閱者：名字置中流動排列，Tier 越高字越大 */
-.ty-tier{margin:26px 0 12px;font:700 12px "Noto Sans TC",sans-serif;letter-spacing:.3em;color:var(--ty-soft)}
-.ty-tier i{font-style:normal;color:var(--ty-gold);letter-spacing:.1em}
 .ty-names{list-style:none;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 30px;max-width:860px}
 .ty-names li{font-size:19px;line-height:1.5}
-.ty-names.t3 li{font-size:26px;font-weight:800;color:#fff3cf;text-shadow:0 0 14px #e9c46a66}
-.ty-names.t2 li{font-size:22px;font-weight:700}
-.ty-names.gift li b{font-weight:700}
-.ty-names.gift li small{color:var(--ty-gold);font:700 14px "Noto Sans TC",sans-serif;margin-left:4px}
 .ty-note{margin:10px 0 0;font-size:14px;color:var(--ty-soft)}
 .ty-wait{font-size:16px;color:var(--ty-soft)}
 /* 片尾 */
@@ -868,6 +863,7 @@ main{min-height:calc(100svh - 140px)}
 .ty-roll li.hit{animation:ty-hit 1.6s ease-in-out 3;border-radius:8px}
 @keyframes ty-hit{50%{background:#e9c46a33;box-shadow:0 0 0 6px #e9c46a33;color:#fff}}
 /* 控制列 */
+.ty-hide{margin:0 0 12px;padding:10px 14px;border:2px dashed var(--line);border-radius:12px;font-size:15px}
 .ty-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 12px}
 .ty-bar .ty-q{display:flex;gap:6px;align-items:center;flex:1 1 220px;min-width:0}
 .ty-bar input{flex:1;min-width:0;min-height:40px;padding:6px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
@@ -883,7 +879,7 @@ main{min-height:calc(100svh - 140px)}
 @media(max-width:640px){
   .ty-pairs li{grid-template-columns:1fr;gap:2px}
   .ty-pairs li>span,.ty-pairs li>b{text-align:center}
-  .ty-names{gap:6px 18px}.ty-names li{font-size:17px}.ty-names.t3 li{font-size:22px}.ty-names.t2 li{font-size:19px}
+  .ty-names{gap:6px 18px}.ty-names li{font-size:17px}
 }
 @media(prefers-reduced-motion:reduce){.ty-screen::after{animation:none}.ty-roll li.hit{animation:none;background:#e9c46a33}}
 </style>
@@ -1187,6 +1183,7 @@ main{min-height:calc(100svh - 140px)}
 @media(max-width:374px){.nav .wrap{gap:8px;padding-left:12px;padding-right:12px}.nav .logo{font-size:17px}.nav .navt{padding:0 10px}}
 @media(max-width:339px){.nav .logo{font-size:15px}.nav .navt{font-size:14px}}
 .sc .sgd+*{padding-right:58px}
+.fwpv{margin:10px 0 0}
 .ff legend em,.ff label em{color:light-dark(#b3261e,#ff9a90)!important}
 .cdtab[aria-selected=true],.cdtab[aria-selected=true] small{color:light-dark(#f6eedd,#1b1410);opacity:1}
 .kc:nth-child(-n+3) .rk,.mbp .mbk .tot{color:#1b1410}
@@ -1645,7 +1642,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 <section class="band page-home" id="wkblk" aria-labelledby="mwt"><div class="wrap">
   <div class="mwh"><h2 id="mwt">這週什麼時候開台</h2><a class="btn" href="#schedule">看完整週表與加到日曆</a></div>
   <div class="mw" id="mw"></div>
-  <p class="small">週表由伍輪成員在後台維護，存檔後約 1～2 分鐘自動更新。</p>
+  <p class="small">週表由伍輪成員在後台維護，存檔後約 3 分鐘自動更新。</p>
 </div></section>
 
 <style>
@@ -1837,6 +1834,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
     <label>你的暱稱 <span>選填，開台時可能會唸出來</span><input name="nick" maxlength="40" autocomplete="nickname"></label>
     <label class="hpot" aria-hidden="true">網站<input name="website" tabindex="-1" autocomplete="off"></label>
     <div class="fact"><button class="btn p" type="submit">送出推薦</button><span class="fmsg" role="status"></span></div>
+  <p class="small fwpv"><span>送出前可以看</span> <a href="privacy/">隱私說明</a></p>
   </form>
 </div></section>
 <section class="band page" id="songform"><div class="wrap fw">
@@ -1851,6 +1849,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
     <label class="hpot" aria-hidden="true">網站<input name="website" tabindex="-1" autocomplete="off"></label>
     <div class="fact"><button class="btn p" type="submit" style="background:#ffb0b0;color:#1b1410">送出點歌</button><span class="fmsg" role="status"></span></div>
     <p class="small" id="sgrules" hidden></p>
+  <p class="small fwpv"><span>送出前可以看</span> <a href="privacy/">隱私說明</a></p>
   </form>
 </div></section>
 <section class="band page" id="ask"><div class="wrap fw">
@@ -1859,6 +1858,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
   <p class="lede">不用登入，也不會記錄你是誰。想問的、想說的、生日祝福都可以丟進來，開台時可能會被唸出來。</p>
   <div class="fw-askt" id="askt" role="tablist" aria-label="提問箱"></div>
   <div id="askb"></div>
+  <p class="small fwpv"><span>送出前可以看</span> <a href="privacy/">隱私說明</a></p>
 </div></section>
 <section class="band page" id="schedule"><div class="wrap" style="margin-bottom:22px">
   <h2>直播中心</h2>
@@ -1869,7 +1869,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
     <p class="lede">平日晚上 8 點開台，休假日也有正當理由，請看清楚。</p>
     <div class="wtabs" id="wtabs" aria-label="選擇要看誰的週表"></div>
     <ul class="week" id="week"></ul>
-    <p class="small">週表由伍輪成員在後台維護，存檔後約 1～2 分鐘自動更新。</p>
+    <p class="small">週表由伍輪成員在後台維護，存檔後約 3 分鐘自動更新。</p>
   </div>
   <aside class="legend">
     <h3 style="font-size:20px;margin-bottom:12px">誰在開台</h3>
@@ -2033,7 +2033,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
   </div>
   <div class="sgg" id="sgg"></div>
   <dialog class="rvd sgd" id="sgd" aria-labelledby="sgdt"><div id="sgdb"></div><button type="button" class="btn" id="sgdx">關閉</button></dialog>
-  <p class="small">歌單由伍輪成員在後台維護，存檔後約 1～2 分鐘自動更新。</p>
+  <p class="small">歌單由伍輪成員在後台維護，存檔後約 3 分鐘自動更新。</p>
 </div></section>
 
 <style>
@@ -2159,6 +2159,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
   <hr class="mdiv">
   <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">卡牌收藏櫃</h3>
   <p class="lede">伍輪收藏的集換式卡牌。點一張卡拿出來看：移動滑鼠、用手指拖曳或傾斜手機，閃卡會跟著反光；按「↻ 翻面」看背面。</p>
+  <p class="small">有些卡片用的是網路上的參考圖，不是我們那張卡的實拍。</p>
   <div id="cdroom"></div>
 </div></section>
 <section class="band page" id="closet"><div class="wrap">
@@ -2435,7 +2436,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
     <p class="fw-act"><button class="btn p" type="button" data-q5="mail">用 Email 寄出</button><button class="btn" type="button" data-q5="copy">複製詢問信</button></p>
   </form>
   <div>
-    <div class="fbox fw5faq"><h3>❓ 合作常見問題</h3><div id="fw5faq" data-noi18n></div></div>
+    <div class="fbox fw5faq"><h3>❓ 合作常見問題</h3><div id="fw5faq"></div></div>
     <form class="fbox" id="fw5indie" novalidate style="margin-top:18px">
       <h3>🎮 獨立遊戲開發者投遞</h3><p class="small" style="margin:0 0 10px">歡迎丟遊戲給我們！填完會寄到合作信箱，我們看過會回覆。</p>
       <label>遊戲名稱 <em>必填</em><input name="g" maxlength="80" required></label>
@@ -2493,7 +2494,7 @@ footer{padding:24px max(5vw,16px);font-size:13px;color:var(--soft);text-align:ce
   </div>
 </div></section>
 </main>
-<footer><span>© 珞珞・伍輪 Fifth Wheel　遊戲很爛不是我的錯</span> <a class="ftadm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></footer>
+<footer><span>© 珞珞・伍輪 Fifth Wheel　遊戲很爛不是我的錯</span> <a class="ftadm" href="privacy/">隱私說明</a><a class="ftadm" href="privacy/#credits">素材聲明與下架</a><a class="ftadm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></footer>
 
 <script id="fw-core">
 /* fw-core：Phase 0 共用資料層（前台 index.html 與後台 admin.html 內嵌同一份）
@@ -3040,15 +3041,164 @@ const d=await live.get();const k=JSON.stringify(d);if(k!==last){last=k;fn(d)}};
     '全部一起看':'Show all together',
     '🎙 設備與好物':'🎙 Our gear',
     '↑↓ 選擇・Enter 前往・Esc 關閉\u3000｜\u3000快捷鍵 Ctrl+K／⌘K':'↑↓ Select · Enter Open · Esc Close\u3000|\u3000Shortcut Ctrl+K / ⌘K',
-    '歌單由伍輪成員在後台維護，存檔後約 1～2 分鐘自動更新。':'Our song list is kept up to date by the Fifth Wheel team and goes live a minute or two after each change.',
-    '週表由伍輪成員在後台維護，存檔後約 1～2 分鐘自動更新。':'Our schedule is kept up to date by the Fifth Wheel team and goes live a minute or two after each change.',
+    '歌單由伍輪成員在後台維護，存檔後約 3 分鐘自動更新。':'Our song list is kept up to date by the Fifth Wheel team and goes live about 3 minutes after each change.',
+    '週表由伍輪成員在後台維護，存檔後約 3 分鐘自動更新。':'Our schedule is kept up to date by the Fifth Wheel team and goes live about 3 minutes after each change.',
     '全站搜尋':'Search','全站搜尋（Ctrl+K）':'Search (Ctrl+K)','切換主題':'Switch theme','必填':'required','選填':'optional','諾琳':'Noreen','還不確定':'Not sure yet','NT$10,000 以下':'Under NT$10,000','NT$60,000 以上':'Over NT$60,000','預覽':'Preview',
     '品牌與窗口 Brand & contact':'Brand & contact','合作內容（遊戲、產品或聯動）Scope':'Scope (game, product or collab)','希望檔期 Timeline':'Timeline','預算範圍 Budget range':'Budget range','交付需求（直播、短影音、貼文）Deliverables':'Deliverables (stream, short video, posts)',
     '我們接受遊戲業配、產品業配與聯動，不接活動出席。We accept sponsored streams and collabs; no event appearances.':'We accept sponsored streams and collabs; no event appearances.','🌐 中文':'🌐 中文','合作與委託常見問題':'FAQ'};
-  const RX=[[/^約 ([\d.]+) 萬$/,(m,a)=>'≈ '+Math.round(+a*10)+'K'],[/^(.+)・(\d+) 個平台合計$/,(m,a,b)=>`${D[a]||a} · ${b} platforms`],[/^數據截至 (\d{4}\/\d{1,2}\/\d{1,2})，每週更新一次。.*$/,(m,a)=>`Data as of ${a}, updated weekly.`],
+  /* 2026-12-22 固定譯名：首頁、關於、成員、粉絲區、Media Kit 改成人工翻譯（優先於 DeepL）。後台改了中文原文，這裡對不上就會自動改用 DeepL 的版本 */
+  Object.assign(D,{
+    "卡牌收藏櫃": "Trading card cabinet", "卡片": "Cards", "🃏 卡片": "🃏 Cards", "🏅 鑑定卡": "🏅 Graded", "📦 卡包": "📦 Sealed packs", "🖼 卡框展示組": "🖼 Framed sets", "📒 卡冊": "📒 Binders", "張・鑑定卡": " · Graded", "張・卡包": " · Sealed packs", "包・卡框展示組": " · Framed sets", "組（含特典": "(promos:", "張）": ")", "特典": "Promo", "全部類型": "All types", "測驗 6 分以上": "Score 6 or more on the quiz", "默契及格": "In sync", "唱片迷": "Record fan", "推坑新手": "Rookie recruiter", "推坑大師": "Master recruiter", "推坑設計師": "Grid designer",
+    "珞主播": "LuoLuo",
+    "猩主播": "Gorilla Streamer",
+    "大狼主播": "Big Wolf Streamer",
+    "阿猩": "Gorilla",
+    "諾小姐": "Miss Noreen",
+    "諾": "Nor",
+    "大狼": "Big Wolf",
+    "大梅子": "Big Plum",
+    "大梅": "Plum",
+    "西西": "Cici",
+    "有生之年實況": "Live, once in a lifetime",
+    "專業開箱各種糞作模擬器的猩猩。遊戲越爛，我玩得越認真。": "A gorilla who unboxes the worst simulator games out there. The worse the game, the harder I try.",
+    "今晚為你嚎一首": "Howling a song for you tonight",
+    "伍輪的歌唱擔當。唱歌、聯動、被骰子霸凌，大狼都全力以赴。": "The singer of Fifth Wheel. Singing, collabs, getting bullied by dice: Big Wolf goes all in every time.",
+    "排好會馬上更新，敬請期待！": "It will show up here as soon as it is ready!",
+    "到 Twitch 看直播": "Watch on Twitch",
+    "YouTube 精華": "YouTube clips",
+    "台北時間": "Taipei time",
+    "直播時間都以 GMT+8 為準": "All stream times are in Taipei time (GMT+8)",
+    "第一次來？": "New here?",
+    "入坑必看：30 秒認識伍輪": "Start here: get to know Fifth Wheel in 30 seconds",
+    "看更多精華": "More clips",
+    "【塞西莉亞】是誰該運動?": "[Cecilia] So who needs the workout?",
+    "「起飛！」": "\"Take off!\"",
+    "參與：珞珞、諾琳、CC、大梅": "With: LuoLuo, Noreen, CC, Plum",
+    "👥 參與：珞珞、諾琳、CC、大梅": "👥 With: LuoLuo, Noreen, CC, Plum",
+    "這週什麼時候開台": "When are we live this week?",
+    "看完整週表與加到日曆": "Full schedule and calendar",
+    "📄 完整 Media Kit（過往合作、受眾、素材包，可存成 PDF）→": "📄 Full media kit (past work, audience, brand assets, save as PDF) →",
+    "到處都找得到伍輪": "Find Fifth Wheel everywhere",
+    "伍輪 Fifth Wheel": "Fifth Wheel",
+    "諾琳的頻道": "Noreen's channel",
+    "🗂 媒體素材包": "🗂 Press kit",
+    "費用、內容、數據、授權、檔期": "Fees, content, stats, licensing, dates",
+    "合作費用怎麼算？": "How do you price a collaboration?",
+    "依合作形式、直播時長和交付內容個別報價。來信附上需求和預算範圍，我們三個工作天內回覆。": "We quote case by case, based on format, stream length and deliverables. Send us your needs and budget range and we will reply within 3 working days.",
+    "可以指定遊玩內容或台詞嗎？": "Can we specify gameplay or lines to say?",
+    "可以提供重點和必提資訊，我們會用自己的風格自然帶到，不照稿念。": "Send us your key points and must-mentions. We will work them in naturally in our own style, but we do not read from a script.",
+    "直播結束後會提供數據嗎？": "Do you share stats after the stream?",
+    "會。我們會整理觀看人數、最高同時觀看、聊天互動和精華連結，做成結案報告給你。": "Yes. You get a wrap-up report with viewer numbers, peak viewers, chat activity and links to clips.",
+    "精華片段可以授權給品牌使用嗎？": "Can our brand use the clips?",
+    "可以，授權範圍和期間在合作時談好就行。": "Yes. We agree on the scope and period when we set up the collaboration.",
+    "多久前要預約檔期？": "How far ahead should we book?",
+    "建議提前 3 到 4 週聯絡。上面的月份燈號會顯示目前檔期狀況。": "Please contact us 3 to 4 weeks ahead. The month indicators above show our current availability.",
+    "© 珞珞・伍輪 Fifth Wheel　遊戲很爛不是我的錯": "© LuoLuo · Fifth Wheel　It is not my fault the game is bad",
+    "隱私說明": "Privacy",
+    "素材聲明與下架": "Image credits and takedowns",
+    "嗨嗨！！這裡是任性無比的珞珞luoluo。\n我很平凡，\n但我依然在掙扎著成為平凡中的不平凡。\n\n什麼遊戲都玩，最愛模擬器類的糞作。風格是有趣加自嘲：遊戲很爛的時候，通常我比遊戲更爛。": "Hi hi!! This is LuoLuo, as wilful as they come.\nI am very ordinary,\nbut I am still struggling to be the extraordinary one among the ordinary.\n\nI play anything, and my favourites are terrible simulator games. My style is fun with a lot of self-mockery: when a game is bad, I am usually even worse at it.",
+    "嗨，我是諾琳，一個因意外從異世界穿越來的狼人。\n但我不會受月亮制約，所以你各位可以收起那個「期待我會因為月亮而忍不住爆衣」的想法了🙃\n我現在在這裡是。一個。TMD。辦公室社畜😍\n在聊天室不要皮，我脾氣很差🐺": "Hi, I am Noreen, a werewolf who got here from another world by accident.\nThe moon has no hold on me, so you can all drop the idea that a full moon will make me burst out of my clothes 🙃\nWhat I am here is. A. Damn. Office drone 😍\nBehave yourself in chat, I have a bad temper 🐺",
+    "1月6日爆誕，INFP\n很普通的一隻歹丸狼，住在難聊漁港和快樂森林之間\n喜歡吃飯、唱歌、打咚咚\n希望來這裡ㄉ大家都可以獲得幸福": "Born on January 6, INFP\nA very ordinary Taiwanese wolf living between Awkward Chat Harbour and Happy Forest\nLoves eating, singing and rhythm games\nHopes everyone who drops by finds some happiness",
+    "生日 ↣ 5/21🧁\n身高 ↣ 162 (●'◡'●)\n年齡 ↣ 200 (⊙x⊙;)\n粉絲 ↣ 毛球\n目前以畫圖與Live2D為主要內容，偶爾會開遊戲實況": "Birthday ↣ May 21 🧁\nHeight ↣ 162 cm (●'◡'●)\nAge ↣ 200 (⊙x⊙;)\nFans ↣ Furballs\nMostly drawing and Live2D, with the occasional game stream",
+    "看完整介紹 →": "Full profile →",
+    "普露梅莉亞．庫蕾森特": "Plumeria Crescent",
+    "專案與伺服器": "Projects and servers",
+    "長期企劃和聯動都記在這。": "Our long-running projects and collabs.",
+    "麻吉之夜": "Buddies Night",
+    "每周日 20:00": "Sundays at 20:00",
+    "← 回關於伍輪": "← Back to About us",
+    "📊 各平台追蹤數": "📊 Followers by platform",
+    "🎮 遊戲庫": "🎮 Game library",
+    "款遊戲": "games",
+    "款玩過": "played",
+    "小時": "hours",
+    "✍️ 最近的評論": "✍️ Latest reviews",
+    "去遊戲收藏館 →": "To the game gallery →",
+    "🎲 抽一款": "🎲 Pick one for me",
+    "去糞作鑑定所 →": "To the kusoge reviews →",
+    "📼 最近直播": "📼 Recent streams",
+    "下播後會自動出現在這裡。": "Streams show up here after they end.",
+    "去直播卡片 →": "To the live cards →",
+    "更多精華 →": "More clips →",
+    "🎤 歌回": "🎤 Karaoke streams",
+    "首歌": "songs",
+    "次演唱": "performances",
+    "去歌回典藏廳 →": "To the karaoke hall →",
+    "🎤 我想聽這首": "🎤 Request a song",
+    "我想聽這首": "Request a song",
+    "← 回合作與委託": "← Back to Work with us",
+    "伍輪 FIFTH WHEEL Media Kit": "FIFTH WHEEL Media Kit",
+    "🖨 列印／存成 PDF": "🖨 Print / save as PDF",
+    "🔗 複製這頁網址": "🔗 Copy link",
+    "🎮 內容與數據": "🎮 Content in numbers",
+    "小時遊戲時數": "hours played",
+    "則糞作評論": "kusoge reviews",
+    "首歌回曲目": "songs performed",
+    "場直播紀錄": "streams logged",
+    "合作類型": "What we do",
+    "🎬 代表精華": "🎬 Featured clips",
+    "📮 合作流程": "📮 How it works",
+    "聯絡信箱": "Email",
+    "🎨 媒體素材包": "🎨 Press kit",
+    "粉絲專區": "Fan zone",
+    "第一次來看台？先看這裡。伍輪的理念只有兩條：好玩最重要，拒絕任何情緒勒索。": "First time here? Start with this. We only have two rules: fun comes first, and no guilt-tripping.",
+    "聊天室公約": "Chat rules",
+    "好玩最重要": "Fun comes first",
+    "拒絕任何情緒勒索": "No guilt-tripping, ever",
+    "台內梗詞典": "Inside jokes, explained",
+    "蛋腸": "Egg sausage",
+    "基隆以外的鄉下人吃不到的人間美味": "Heavenly street food that country folk outside Keelung never get to taste",
+    "南部": "The South",
+    "基隆以南都是南部": "Anywhere south of Keelung counts as the South",
+    "遊戲許願池": "Game wishlist",
+    "想看我們玩什麼遊戲？丟過來！票數越高越快排進週表！": "What should we play? Send it over! More votes means it gets on the schedule sooner.",
+    "許願池還是空的，來當第一個推坑的人吧！": "The wishlist is empty. Be the first to drag us into something!",
+    "推薦一款糞作": "Suggest a kusoge",
+    "大狼點歌敲碗": "Song requests for Big Wolf",
+    "想聽大狼唱什麼？票數越高越有機會在歌回出現，唱過的歌都在": "What should Big Wolf sing? More votes means a better chance on a karaoke stream. Every song sung so far is in the",
+    "歌回圖鑑": "Karaoke log",
+    "還沒有人點歌，來當第一個敲碗的人吧！": "No requests yet. Be the first!",
+    "🔎 我的投稿進度": "🔎 Track my submission",
+    "推薦糞作、點歌送出後會拿到 6 碼查詢碼。表單匯入後台、網站更新要幾分鐘，狀態一有變化這裡就會跟著變。": "You get a 6-character code after you suggest a game or a song. It takes a few minutes to reach us, and any status change shows up here.",
+    "這台裝置還沒有投稿紀錄。": "No submissions from this device yet.",
+    "查詢": "Look up",
+    "🎞 看伍輪年度回顧": "🎞 Our year in review",
+    "💌 匿名提問箱": "💌 Anonymous questions",
+    "🧠 伍輪默契大考驗": "🧠 The Fifth Wheel quiz",
+    "開始測驗": "Start the quiz",
+    "🎫 粉絲護照": "🎫 Fan passport",
+    "護照號碼": "Passport no.",
+    "測驗最高": "Best quiz score",
+    "看過唱片": "Records viewed",
+    "推坑": "Suggestions sent",
+    "想聽大狼唱什麼？告訴我們歌名和原唱，敲碗越多越有機會在歌回出現。": "What should Big Wolf sing? Tell us the title and the original artist. The more requests a song gets, the better its chances on a karaoke stream.",
+    "推薦給誰": "Who should play it",
+    "伍輪全員": "All of Fifth Wheel",
+    "推薦理由": "Why this one?",
+    "你的暱稱": "Your nickname",
+    "選填，開台時可能會唸出來": "optional, may be read out on stream",
+    "送出推薦": "Send",
+    "歌名": "Song title",
+    "原唱": "Original artist",
+    "想聽的原因或留言": "Why this song, or a message for us",
+    "送出點歌": "Send request",
+    "特別感謝": "Special thanks",
+    "伍輪 FIFTH WHEEL presents": "FIFTH WHEEL presents",
+    "兩個人": "Both",
+    "📜 攤開名單": "📜 Show as a list",
+    "以及每一位來看台、聊天、剪精華、": "And everyone who watches, chats and cuts clips,",
+    "默默開著台陪我們的你": "and you, quietly keeping us company in the background",
+    "謝謝你們讓伍輪一直轉下去": "Thank you for keeping Fifth Wheel rolling",
+    "— 下次開台見 —": "— See you next stream —",
+    "🙈 不想出現在名單上？在聊天室或私訊告訴我們，馬上幫你拿掉。名單只放名字，不顯示訂閱等級。": "🙈 Would you rather not be listed? Tell us in chat or by DM and we will take you off right away. We only show names, never sub tiers.",
+    "也謝謝匿名贈訂、不留名的你": "And thank you to our anonymous gifters",
+    "送出前可以看": "Before you send, see our",
+    "有些卡片用的是網路上的參考圖，不是我們那張卡的實拍。": "Some cards show reference images from the web, not photos of our own copy."
+  });
+  const RX=[[/^(\d+) 個平台合計$/,(m,a)=>a+' platforms in total'],[/^玩最久的 (\d+) 款$/,(m,a)=>'Top '+a+' most played'],[/^資料日期 (\d{4}\/\d{1,2}\/\d{1,2})・(.+)$/,(m,a,b)=>'Data as of '+a+' · '+b],[/^(\d+) 分$/,(m,a)=>a+' pts'],[/^(\d+) [張包組本]$/,(m,a)=>a],[/^再顯示 (\d+) 張（還有 (\d+)）$/,(m,a,b)=>`Show ${a} more (${b} left)`],[/^約 ([\d.]+) 萬$/,(m,a)=>'≈ '+Math.round(+a*10)+'K'],[/^(.+)・(\d+) 個平台合計$/,(m,a,b)=>`${D[a]||a} · ${b} platforms`],[/^數據截至 (\d{4}\/\d{1,2}\/\d{1,2})，每週更新一次。.*$/,(m,a)=>`Data as of ${a}, updated weekly.`],
     [/^([\d.]+)萬$/,(m,a)=>Math.round(+a*10)+'K'],[/^(\d{4})年(\d{1,2})月$/,(m,y,mo)=>`${y}-${mo.padStart(2,'0')}`],[/^(\d{4})年(\d{1,2})月・(.+)$/,(m,y,mo,t)=>`${y}-${mo.padStart(2,'0')} · ${D[t]||t}`]];
   let C=null,cLoad=null;
-  const tr=t=>{const k=t.trim();if(!k||!/[㐀-鿿]/.test(k))return null;if(D[k])return t.replace(k,D[k]);if(C){if(typeof C[k]==='string')return t.replace(k,C[k]);const ns=[];let i=0;const tk=k.replace(/#/g,'＃').replace(/\d+(?:[.,:\/]\d+)*/g,m=>{ns.push(m);return'#'+i++});const e=ns.length&&C[tk];if(typeof e==='string')return t.replace(k,e.replace(/#(\d+)/g,(m,j)=>ns[+j]??m))}for(const[r,f]of RX){if(r.test(k))return t.replace(k,k.replace(r,f))}return null};
+  const tr=t=>{const k=t.trim();if(!k||!/[㐀-鿿]/.test(k))return null;if(D[k])return t.replace(k,D[k]);for(const[r,f]of RX){if(r.test(k))return t.replace(k,k.replace(r,f))}if(C){if(typeof C[k]==='string')return t.replace(k,C[k]);const ns=[];let i=0;const tk=k.replace(/#/g,'＃').replace(/\d+(?:[.,:\/]\d+)*/g,m=>{ns.push(m);return'#'+i++});const e=ns.length&&C[tk];if(typeof e==='string')return t.replace(k,e.replace(/#(\d+)/g,(m,j)=>ns[+j]??m))}return null};
   const ROOTS='body';const ATTR=['placeholder','aria-label','title'];
   let lang='zh',busy=false,mo=null;
   const walk=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement?.closest('script,style,textarea,[data-noi18n]')?2:1});let n;
@@ -4659,14 +4809,15 @@ const WQ={};
     const hl=(D.HL||[]).filter(h=>h&&h.title&&https(h.url));const top=[...hl.filter(h=>h.home),...hl.filter(h=>!h.home)].slice(0,3);
     const pcs=[...document.querySelectorAll('#crew .pcg:not(.pals .pcg) > .pc')].slice(0,2);
     const mail=(biz.querySelector('.mail')?.textContent.match(/[\w.+-]+@[\w-]+\.[\w.]+/)||[])[0]||'';
-    const today=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'numeric',day:'numeric'}).format(new Date());
+    // 更新日期＝追蹤數的資料日期（不是打開頁面的這一天）；數字太小的項目先不顯示，累積到 MIN 才出現
+    const asof=[D.MK?.date,D.MK2?.date].filter(Boolean).sort().pop()||'';const MIN=10;
     box.innerHTML=`<p class="fbk"><a href="#biz">← 回合作與委託</a></p>
-    <div class="mkh"><div><h2>伍輪 FIFTH WHEEL Media Kit</h2><p>${E(biz.querySelector('.lede')?.textContent||'')}</p><p class="small">更新日期 ${E(today)}・${E(SITE)}</p></div>
+    <div class="mkh"><div><h2>伍輪 FIFTH WHEEL Media Kit</h2><p>${E(biz.querySelector('.lede')?.textContent||'')}</p><p class="small">${asof?`資料日期 ${E(asof.replace(/-/g,'/'))}・`:''}${E(SITE)}</p></div>
       <div class="mka"><button class="btn p" type="button" data-mkp>🖨 列印／存成 PDF</button><a class="btn" href="${SITE}en/" hreflang="en" lang="en">🌐 English</a><button class="btn" type="button" data-mkc>🔗 複製這頁網址</button></div></div>
     <div class="mkm">${pcs.map(c=>`<div style="--c:${E(c.style.getPropertyValue('--c')||'#ffd23f')}">${c.querySelector('img.pcav')?.outerHTML||''}<div><b>${E(c.querySelector('h3')?.textContent||'')}</b><small>${E(c.querySelector('.enm')?.textContent||'')}${c.querySelector('.pcr')?'・'+E(c.querySelector('.pcr').textContent):''}</small><small>${E((c.querySelector('.intro')?.textContent||'').trim().split('\n').filter(Boolean).slice(-1)[0]||'')}</small></div></div>`).join('')}</div>
     <div class="mkg">
       <div class="fbox"><h3>📊 各平台追蹤數</h3>${clone('#mkall')}<h4 class="mkh0">🦍 珞珞</h4>${clone('#mk')}<h4>🐺 諾琳</h4>${clone('#mk2')}${clone('#mkd')}</div>
-      <div class="fbox"><h3>🎮 內容與數據</h3><div class="mks"><div><b>${GC.length}</b><span>款遊戲</span></div><div><b>${hrs.toLocaleString('en-US')}</b><span>小時遊戲時數</span></div>${rv?`<div><b>${rv}</b><span>則糞作評論</span></div>`:''}${sg.length?`<div><b>${sg.length}</b><span>首歌回曲目</span></div>`:''}${S.length?`<div><b>${S.length}</b><span>場直播紀錄</span></div>`:''}</div>
+      <div class="fbox"><h3>🎮 內容與數據</h3><div class="mks"><div><b>${GC.length}</b><span>款遊戲</span></div><div><b>${hrs.toLocaleString('en-US')}</b><span>小時遊戲時數</span></div>${rv>=MIN?`<div><b>${rv}</b><span>則糞作評論</span></div>`:''}${sg.length>=MIN?`<div><b>${sg.length}</b><span>首歌回曲目</span></div>`:''}${S.length>=MIN?`<div><b>${S.length}</b><span>場直播紀錄</span></div>`:''}</div>
         <h4>合作類型</h4>${clone('.types')}</div>
       ${top.length?`<div class="fbox"><h3>🎬 代表精華</h3><div class="mkt">${top.map(h=>`<a href="${E(h.url)}" target="_blank" rel="noopener">${yt(h.url)?`<img src="https://i.ytimg.com/vi/${yt(h.url)}/hqdefault.jpg" alt="" loading="lazy">`:''}<b>${E(h.title)}</b></a>`).join('')}</div></div>`:''}
       ${shown('#cases')?`<div class="fbox"><h3>🤝 過往合作</h3>${clone('#csg')}</div>`:''}
@@ -4738,7 +4889,7 @@ const CD=[];
    - 資料：資料 repo 的 cards 集合 → 匯出成 const CD=[...]（照片在網站 cards/<id>.jpg，旁邊有 _thumb_400w／_full_1200w.webp）
      欄位：id n(卡名) f/b(正面/背面照) x(實拍照，選填) set(系列) no(卡號) lang(語言) rar(稀有度)
            kind(raw 一般／slab 鑑定／promo 特典／pack 未開封卡包／frame 卡框展示組) inc(卡框裡的卡，一行一張) holo(none／holo 閃卡／rev 反閃／full 全圖) gco/gr(鑑定公司／分數)
-           src(特典來源) who(l/n/b) got(入手日) story
+           src(特典來源) who(l/n/b) got(入手日) info(卡片資訊：繪師、版本、標誌) story(收藏小故事)
    - 版面：木框玻璃展示櫃格子；點一張卡打開檢視窗，滑鼠移動、手指拖曳或手機陀螺儀讓卡片傾斜反光，↻ 翻面看背面
    - 展示櫃與卡背都是伍輪自己的樣式，不模仿任何卡牌遊戲的官方外觀；卡片照片照原樣顯示
    - 上方三個分頁：🃏 卡片（一般＋特典）／🏅 鑑定卡／📦 卡包／🖼 卡框展示組（整組實拍照原比例，可翻面），篩選和搜尋只作用在目前分頁（2026-12-20）
@@ -4764,7 +4915,7 @@ const FWcardsInit=()=>{
   const HN={none:'',holo:'閃卡',rev:'反閃',full:'全圖閃'};
   const demo=()=>{const svg=(a,b,t)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 880"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="630" height="880" rx="30" fill="#f3ead8"/><rect x="34" y="34" width="562" height="812" rx="18" fill="url(#g)"/><rect x="64" y="120" width="502" height="380" rx="10" fill="#fff" opacity=".35"/><circle cx="315" cy="310" r="120" fill="#fff" opacity=".55"/><text x="64" y="96" font-family="sans-serif" font-size="44" font-weight="700" fill="#1b1410">${t}</text><rect x="64" y="540" width="502" height="250" rx="10" fill="#fff" opacity=".5"/><text x="315" y="680" text-anchor="middle" font-family="sans-serif" font-size="34" fill="#1b1410" opacity=".6">DEMO CARD</text></svg>`);
     return [
-      {id:'cd1',n:'示範閃卡 A',f:svg('#ffd23f','#ff7a59','示範閃卡 A'),set:'示範系列 第 1 彈',no:'012/100',lang:'日文',rar:'SR',kind:'raw',holo:'holo',who:'l',got:'2026-11-02',story:'第一次開盒就開到的閃卡，拿到的時候尖叫了。'},
+      {id:'cd1',n:'示範閃卡 A',f:svg('#ffd23f','#ff7a59','示範閃卡 A'),set:'示範系列 第 1 彈',no:'012/100',lang:'日文',rar:'SR',kind:'raw',holo:'holo',who:'l',got:'2026-11-02',info:'繪師：示範繪師',story:'第一次開盒就開到的閃卡，拿到的時候尖叫了。'},
       {id:'cd2',n:'示範鑑定卡',f:svg('#9fe3b0','#2f7a8c','示範鑑定卡'),set:'示範系列 第 1 彈',no:'101/100',lang:'日文',rar:'SAR',kind:'slab',holo:'full',gco:'PSA',gr:'10',who:'n',got:'2026-10-18'},
       {id:'cd3',n:'示範特典卡',f:svg('#b7b8ff','#6a1fe0','示範特典卡'),set:'活動特典',no:'P-001',lang:'中文',rar:'PR',kind:'promo',holo:'rev',src:'2026 台北卡牌展入場禮',who:'b',got:'2026-09-30'},
       {id:'cd4',n:'示範普卡',f:svg('#ffb0b0','#c0563b','示範普卡'),set:'示範系列 第 2 彈',no:'033/090',lang:'英文',rar:'C',kind:'raw',holo:'none',who:'l',got:'2026-08-14'},
@@ -4780,7 +4931,7 @@ const FWcardsInit=()=>{
   const back=c=>c.b?`<img src="${E(IMG(c.b,'f'))}" alt="${E(c.n)} 背面" decoding="async">`
     :`<div class="cdbk" aria-label="卡背"><b>FIFTH<br>WHEEL</b><span>伍輪收藏</span></div>`;
   const front=(c,big)=>c.f?(big?`<img src="${E(IMG(c.f,'f'))}" alt="${E(c.n)}" decoding="async">`:`<img ${IMGA(E(c.f),'(max-width:760px) 30vw, 180px')} alt="${E(c.n)}" loading="lazy" decoding="async">`)
-    :`<div class="cdph"><b>${E(c.n)}</b><span>照片準備中</span></div>`;
+    :`<div class="cdph"><b data-noi18n>${E(c.n)}</b><span>照片準備中</span></div>`;
   const grade=c=>c.kind==='slab'?[c.gco,c.gr].filter(Boolean).join(' '):'';
   const label=(c,side)=>c.kind!=='slab'?'':`<div class="cdlab"><div><b>${E(c.gco||'鑑定')}</b><small>${E(side?'CERTIFIED':[c.set,c.no].filter(Boolean).join('・'))}</small><span>${E(c.n)}</span></div>${c.gr?`<em>${E(c.gr)}</em>`:''}</div>`;
   // 格子小卡不放反光／彩虹箔圖層：近千張卡每張都疊混色圖層，iPhone 會因記憶體不足關掉分頁（2026-12-21）
@@ -4845,7 +4996,7 @@ const FWcardsInit=()=>{
     if(F.ids){sumQ.textContent=`・所有分頁找到 ${shown.length} 筆`;return}
     const more$=F.q?L.filter(c=>secOf(c)&&secOf(c)!==cur$()&&hit(c)).length:0;
     sumQ.innerHTML=F.q?`・找到 ${count(shown)} ${cur$().u}（${shown.length} 款）${more$?`，其他分頁還有 ${more$} 筆 <button type="button" class="chip" data-call>全部一起看</button>`:''}`:''};
-  const cell=(c,i)=>`<button type="button" class="cdcell${c.kind==='frame'&&incs(c).length>1?' wide':''}" data-i="${i}" aria-label="${E(c.n)}${c.rar?'，'+E(c.rar):''}${grade(c)?'，'+E(grade(c)):''}">${cardHTML(c,0)}<span class="cdcap"><b>${E(c.n)}${qty(c)>1?' ×'+qty(c):''}</b><span>${(c.kind==='frame'?[incs(c).length?incs(c).length+' 張卡':'',c.set]:c.kind==='pack'?[c.set,c.lang]:[c.rar,grade(c)||(c.kind==='promo'?'特典':'')]).filter(Boolean).map(E).join('・')}</span></span></button>`;
+  const cell=(c,i)=>`<button type="button" class="cdcell${c.kind==='frame'&&incs(c).length>1?' wide':''}" data-i="${i}" aria-label="${E(c.n)}${c.rar?'，'+E(c.rar):''}${grade(c)?'，'+E(grade(c)):''}">${cardHTML(c,0)}<span class="cdcap"><b data-noi18n>${E(c.n)}${qty(c)>1?' ×'+qty(c):''}</b><span>${(c.kind==='frame'?[incs(c).length?incs(c).length+' 張卡':'',c.set]:c.kind==='pack'?[c.set,c.lang]:[c.rar,grade(c)||(c.kind==='promo'?'特典':'')]).filter(Boolean).map(E).join('・')}</span></span></button>`;
   const PAGE=48;let lim=0,drawn=0;
   const tail=box.querySelector('.cdcab').appendChild(document.createElement('div'));tail.className='cdmore';
   function more(){
@@ -4876,8 +5027,8 @@ const FWcardsInit=()=>{
     :[['系列',c.set],['卡號',c.no],['語言',c.lang],['稀有度',c.rar],['持有張數',qty(c)+' 張'],['類型',KN[c.kind]+(HN[c.holo]?'・'+HN[c.holo]:'')],['鑑定',grade(c)],['特典來源',c.src],['收藏者',WN[c.who]],['入手日',c.got]].filter(x=>x[1]);
   const open=i=>{cur=(i+shown.length)%shown.length;flip=false;const c=shown[cur];
     view.innerHTML=`<div class="cdstage" id="cdstage"><div class="cdt" id="cdt">${cardHTML(c,1)}</div></div>
-      <div class="cdinfo"><h3>${E(c.n)}</h3>${c.rar||grade(c)?`<p class="cdtags">${c.rar?`<span>${E(c.rar)}</span>`:''}${grade(c)?`<span class="g">${E(grade(c))}</span>`:''}${c.kind==='promo'?'<span>特典</span>':''}</p>`:''}
-        <dl>${dl(c).map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${c.story?`<p class="cdstory">${E(c.story)}</p>`:''}
+      <div class="cdinfo"><h3 data-noi18n>${E(c.n)}</h3>${c.rar||grade(c)?`<p class="cdtags">${c.rar?`<span>${E(c.rar)}</span>`:''}${grade(c)?`<span class="g">${E(grade(c))}</span>`:''}${c.kind==='promo'?'<span>特典</span>':''}</p>`:''}
+        <dl>${dl(c).map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${c.info?`<p class="cdmeta">${E(c.info)}</p>`:''}${c.story?`<p class="cdstory">${E(c.story)}</p>`:''}
         ${c.x?`<a class="cdx" href="${E(IMG(c.x,'f'))}" target="_blank" rel="noopener"><img ${IMGA(E(c.x),'120px')} alt="" loading="lazy">實拍照（另開視窗）</a>`:''}</div>
       <div class="cdctl"><button class="btn" type="button" data-cd="prev" aria-label="上一張">‹</button>${canFlip(c)?'<button class="btn" type="button" data-cd="flip">↻ 翻面</button>':''}${'DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches?`<button class="btn" type="button" data-cd="gyro" aria-pressed="${!!gyro}">📱 傾斜手機看反光</button>`:''}<button class="btn" type="button" data-cd="next" aria-label="下一張">›</button><button class="btn" type="button" data-cd="link" title="複製這張的網址，傳給朋友可以直接打開">🔗 分享</button><button class="btn" type="button" data-cd="x">關閉</button></div>`;
     if(c.kind==='frame'){const fi=view.querySelector('#cdt .cdface:not(.bk) img');const ar=()=>{if(fi.naturalWidth)T().style.setProperty('--ar',(fi.naturalWidth/fi.naturalHeight).toFixed(3))};if(fi){fi.complete?ar():fi.addEventListener('load',ar,{once:true})}}
@@ -5569,8 +5720,8 @@ const TY=[];
 /* fw-thanks：粉絲互動「💝 特別感謝」（#thanks，2026-12-19）——電影片尾名單
    - 資料兩個來源：
      1. 後台手動新增的感謝名單：資料 repo 的 thanks 集合 → 匯出成 const TY=[{id,n(名字),r(分類),x(一句感謝),who(l/n/b),link}]
-     2. Twitch 訂閱者：fw-live Worker GET /api/subs（每 5 分鐘更新；只有顯示名稱、Tier、贈訂者；後台的「不公開名單」已先濾掉）
-        { at, off, ch:{ l:{ok,n,t:{3:[],2:[],1:[]},g:[{n,c}],anon}, n:{...} } }
+     2. Twitch 訂閱者：fw-live Worker GET /api/subs（每 5 分鐘更新；只有名字，2026-12-22 起不公開訂閱等級和贈訂份數；後台的「不公開名單」已先濾掉）
+        { at, off, ch:{ l:{ok,n,l:[名字],g:[贈訂者名字],anon}, n:{...} } }
    - 版面：不用格子，做成黑色銀幕上的片尾字幕，自動往上捲。可以暫停、調速度、用滑鼠滾輪或手指拖曳快轉／倒帶，
      可以只看珞珞或諾琳頻道，也可以搜尋自己的名字（找到會停在那裡並發光）。「📜 攤開名單」改成一般頁面（減少動態效果的設定也會預設攤開）。
    - ?mock=true 或 ?tydemo=1 用內建示範名單 */
@@ -5581,8 +5732,8 @@ const TY=[];
   const WN={l:'珞珞',n:'諾琳',b:'珞珞＆諾琳'};
   const qs=new URLSearchParams(location.search),DEMO=qs.get('mock')==='true'||qs.has('tydemo');
   const demoSubs=()=>({at:Date.now(),ch:{
-    l:{ok:true,n:9,t:{3:['阿土伯'],2:['NightOwl','布丁'],1:['Alice','小籠包','momo_tw','Zed','起司貓','路過的']},g:[{n:'阿土伯',c:5},{n:'Kevin',c:1}],anon:2},
-    n:{ok:true,n:5,t:{3:[],2:['花椰菜'],1:['Bob','蘑菇','sunny_day','老王']},g:[{n:'花椰菜',c:2}],anon:0}}});
+    l:{ok:true,n:9,l:['Alice','momo_tw','NightOwl','Zed','小籠包','布丁','阿土伯','起司貓','路過的'],g:['Kevin','阿土伯'],anon:true},
+    n:{ok:true,n:5,l:['Bob','sunny_day','老王','花椰菜','蘑菇'],g:['花椰菜'],anon:false}}});
   const demoTY=()=>[{id:'d1',n:'小明',r:'Mod',x:'每天幫忙顧聊天室'},{id:'d2',n:'阿繪',r:'繪師',x:'伍輪的頭像與表符',who:'b'},{id:'d3',n:'某某工作室',r:'合作夥伴',x:'2026 聯動企劃'},{id:'d4',n:'每一位剪精華的觀眾',r:'特別感謝'}];
   const tyData=()=>{const L=typeof TY!=='undefined'&&Array.isArray(TY)?TY:[];return L.length?L:(DEMO?demoTY():[])};
   let S=null,who='',flat=matchMedia('(prefers-reduced-motion: reduce)').matches,play=!flat,spd=1,off=0,last=0,raf=0,built=false,loading=false;
@@ -5596,17 +5747,16 @@ const TY=[];
       return `<li class="${x.x?'':'solo'}">${x.x?`<span>${E(x.x)}</span>`:''}<b><span data-noi18n>${nm}</span>${x.who?`<small>${WN[x.who]||''}</small>`:''}</b></li>`}).join('')}</ul></section>`).join('')}
   function chan(w){const c=S?.ch?.[w];const nm=WN[w];
     if(!c||(!c.ok&&!c.n))return S&&!S.off?`<section class="ty-blk"><h4>${nm}頻道・訂閱者</h4><p class="ty-wait">名單準備中，晚點再來看看 🎞</p></section>`:'';
-    const T=c.t||{};const tier=(k,stars,lbl)=>(T[k]||[]).length?`<p class="ty-tier"><i>${stars}</i>　${lbl}・${T[k].length} 位</p>${names(T[k],'t'+k)}`:'';
-    const g=(c.g||[]).length||c.anon?`<h5>🎁 贈訂天使</h5>${(c.g||[]).length?`<ul class="ty-names gift" data-noi18n>${c.g.map(x=>`<li><b>${E(x.n)}</b>${x.c>1?`<small>× ${x.c}</small>`:''}</li>`).join('')}</ul>`:''}${c.anon?`<p class="ty-note">還有 ${c.anon} 份匿名贈訂，謝謝不留名的你</p>`:''}`:'';
-    return `<section class="ty-blk"><h4>${nm}頻道・訂閱者<em>${c.n} 位 Twitch 訂閱者</em></h4>${tier(3,'★★★','Tier 3')}${tier(2,'★★','Tier 2')}${tier(1,'★','Tier 1')}${c.n?'':'<p class="ty-wait">目前還沒有訂閱者，你可以當第一位 💜</p>'}${g}</section>`}
+    const g=(c.g||[]).length||c.anon?`<h5>🎁 贈訂天使</h5>${names((c.g||[]).map(x=>x.n||x),'gift')}${c.anon?`<p class="ty-note">也謝謝匿名贈訂、不留名的你</p>`:''}`:'';
+    return `<section class="ty-blk"><h4>${nm}頻道・訂閱者<em>${c.n} 位 Twitch 訂閱者</em></h4>${names(c.l||[],'')}${c.n?'':'<p class="ty-wait">目前還沒有訂閱者，你可以當第一位 💜</p>'}${g}</section>`}
   function rollHTML(){const ws=who?[who]:['l','n'];
     return `<div class="ty-open"><small>伍輪 FIFTH WHEEL presents</small><h3>特別感謝</h3><p>Special Thanks</p></div>
       ${manual()}${ws.map(chan).join('')}
       <div class="ty-end"><p>以及每一位來看台、聊天、剪精華、</p><p>默默開著台陪我們的你</p><p class="big">謝謝你們讓伍輪一直轉下去</p>
       <p class="see">— 下次開台見 —</p>
-      <p class="fine">${S&&S.at?`訂閱名單每 5 分鐘自動更新・最後更新 ${t2(S.at)}<br>`:''}不想出現在名單上？在聊天室或私訊告訴我們，馬上幫你拿掉。</p></div>`}
+      <p class="fine">${S&&S.at?`訂閱名單每 5 分鐘自動更新・最後更新 ${t2(S.at)}`:''}</p></div>`}
 
-  function shell(){box.innerHTML=`<div class="ty-bar">
+  function shell(){box.innerHTML=`<p class="ty-hide">🙈 不想出現在名單上？在聊天室或私訊告訴我們，馬上幫你拿掉。名單只放名字，不顯示訂閱等級。</p><div class="ty-bar">
       <button type="button" class="btn" data-ty="play"></button>
       <button type="button" class="chip" data-ty="spd" title="捲動速度"></button>
       <div class="cdchips" role="group" aria-label="看誰的頻道"><button type="button" class="chip" data-tw="" aria-pressed="true">兩個人</button><button type="button" class="chip" data-tw="l" aria-pressed="false">珞珞</button><button type="button" class="chip" data-tw="n" aria-pressed="false">諾琳</button></div>
@@ -6108,7 +6258,8 @@ const TS=[{"id":"tsmxuo1682q7za","n":"伊布","k":"blind","ser":"寶可夢《冒
 <script id="fw-tidyjs">
 /* fw-tidy（2026-12-22）：
    1. 還沒有展品的展廳先從博物館選單拿掉，收進大廳的「籌備中」；資料匯出後有展品就自動回到選單，舊連結一直能開
-   2. 打錯的網址（#不存在的頁）會說一聲，不再默默回到首頁 */
+   2. 打錯的網址（#不存在的頁）會說一聲，不再默默回到首頁
+   3. 每一頁有自己的標題（瀏覽器分頁、書籤、瀏覽紀錄、流量統計看得懂是哪一頁），中英文跟著切換 */
 {
   if(!/[?&](mock=true|[a-z]*demo=1)\b/.test(location.search)){
     const len=n=>{try{return Function('return typeof '+n+'!=="undefined"&&Array.isArray('+n+')?'+n+'.length:0')()}catch(e){return 1}};
@@ -6125,6 +6276,15 @@ const TS=[{"id":"tsmxuo1682q7za","n":"伊布","k":"blind","ser":"寶可夢《冒
     let b=document.querySelector('.fw-404');if(!b){b=document.createElement('div');b.className='fw-404';b.setAttribute('role','status');document.body.append(b)}
     b.textContent='找不到這一頁，先帶你回首頁。';clearTimeout(tm);tm=setTimeout(()=>b.remove(),6000)};
   addEventListener('hashchange',check);check();
+  const TT={'m-l':['珞珞','LuoLuo'],'m-n':['諾琳','Noreen'],crew:['關於伍輪','About us'],fans:['粉絲專區','Fan zone'],wrapped:['年度回顧','Year in review'],wishform:['推薦一款糞作','Suggest a game'],songform:['我想聽這首','Request a song'],
+    ask:['匿名提問箱','Anonymous questions'],vote:['每月投票','Monthly vote'],schedule:['週表與直播中心','Schedule and live'],live:['直播卡片','Live cards'],multi:['多視角','Multi-view'],clips:['精華','Clips'],
+    museum:['博物館大廳','Museum lobby'],games:['遊戲收藏館','Game gallery'],'games-roll':['糞作輪盤','Game roulette'],'games-done':['遊戲收藏館','Game gallery'],songs:['歌回典藏廳','Karaoke hall'],vinyl:['黑膠收藏間','Vinyl room'],pets:['小夥伴起居室',"Pets' lounge"],petp:['小夥伴起居室',"Pets' lounge"],
+    cards:['卡牌收藏櫃','Trading cards'],closet:['穿搭大衣櫃','Wardrobe'],gear:['實況裝備庫','Streaming gear'],books:['萬象藏書閣','Library'],films:['光影放映室','Film room'],fanart:['異想創意館','Fan art'],timeline:['時光標本室','Timeline'],toys:['微奢收藏櫃','Toys'],treasure:['私房藏寶庫','Food finds'],
+    spotify:['音樂動態','Music'],kuso:['糞作鑑定所','Kusoge reviews'],thanks:['特別感謝','Special thanks'],projects:['專案與伺服器','Projects'],biz:['合作與委託','Work with us'],mediakit:['Media Kit','Media Kit'],links:['社群連結','Links']};
+  const T0=document.title;
+  const title=()=>{let h=location.hash.slice(1);if(h.startsWith('pet/'))h='petp';const t=TT[h]||TT[FWG.AL[h]],en=document.documentElement.lang==='en';
+    document.title=t?(en?t[1]+' | FIFTH WHEEL':t[0]+'｜FIFTH WHEEL 伍輪'):en?'FIFTH WHEEL':T0};
+  addEventListener('hashchange',title);new MutationObserver(title).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});title();
 }
 </script>
 </body>

@@ -12,7 +12,10 @@ const OUT = path.join(ROOT, 'i18n/en.json');
 const KEY = process.env.DEEPL_API_KEY || '';
 const MAX = parseInt(process.env.MAX_CHARS || '150000');
 // 固定譯名：送 DeepL 前先換成不翻譯的標籤，名字才不會被亂翻
-const TERMS = [['諾琳．凱尼路普斯', 'Noreen Canilupus'], ['伍輪', 'Fifth Wheel'], ['珞珞', 'LuoLuo'], ['諾琳', 'Noreen'], ['糞作', 'kusoge'], ['猩猩', 'gorilla']];
+// 固定譯名，長的放前面（短的會吃掉長的）。改了譯名以後，舊翻譯裡沒用到新譯名的字串下次會自動重翻
+const TERMS = [['諾琳．凱尼路普斯', 'Noreen Canilupus'], ['伍輪 Fifth Wheel', 'Fifth Wheel'], ['伍輪 FIFTH WHEEL', 'FIFTH WHEEL'], ['伍輪', 'Fifth Wheel'],
+  ['珞主播', 'LuoLuo'], ['猩主播', 'Gorilla Streamer'], ['大狼主播', 'Big Wolf Streamer'], ['諾小姐', 'Miss Noreen'], ['珞珞', 'LuoLuo'], ['諾琳', 'Noreen'], ['阿猩', 'Gorilla'], ['大狼', 'Big Wolf'], ['大梅子', 'Big Plum'], ['大梅', 'Plum'], ['猩猩', 'gorilla'],
+  ['糞作', 'kusoge'], ['模擬器', 'simulator'], ['歌回', 'karaoke stream']];
 
 let pw;
 try { pw = await import('playwright-core'); } catch (e) { const { createRequire } = await import('node:module'); pw = createRequire(import.meta.url)('playwright'); }
@@ -61,7 +64,8 @@ await browser.close(); srv.close();
 if (process.env.DUMP) fs.writeFileSync(process.env.DUMP, [...seen].sort().join('\n'));
 const old = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : {};
 const all = [...seen].sort();
-const todo = all.filter(s => typeof old[s] !== 'string');
+const stale = s => { let t = s; return TERMS.some(([zh, en]) => { if (!t.includes(zh)) return false; t = t.split(zh).join(''); return !old[s].toLowerCase().includes(en.toLowerCase()); }); };
+const todo = all.filter(s => typeof old[s] !== 'string' || stale(s));
 const chars = todo.reduce((a, s) => a + s.length, 0);
 console.log(`畫面上的中文字串 ${all.length} 個；已有翻譯 ${all.length - todo.length} 個；要翻 ${todo.length} 個，共 ${chars} 字`);
 

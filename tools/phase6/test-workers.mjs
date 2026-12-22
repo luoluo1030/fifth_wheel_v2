@@ -19,6 +19,9 @@ for(const g of[true,false]){const n=g?'計數器':'備援（沒有計數器）';
   const r=await Promise.all(Array.from({length:20},()=>call(env,'/go/dc?s=yt')));ok(r.every(x=>x.status===302&&x.headers.get('location').startsWith('https://discord.gg/x')),'短網址照樣轉址');ok(!env.LIVE.writes.length,'短網址點擊不寫 KV');
   const j=await(await call(env,'/api/go',{headers:{Authorization:'Bearer adm'}})).json();ok(j.dc.stats.total===27&&j.dc.stats.src.yt===20&&j.dc.stats.src.x===7,'點擊統計接續舊的數字（7＋20＝'+j.dc.stats.total+'）');
   const g=env.GUARD.I.go;ok(g.st.m.size===1,'計數存在計數器裡')}
+{const env=mk(false,{subs:JSON.stringify({at:Date.now(),ch:{l:{ok:true,n:3,t:{3:['Zed'],2:[],1:['Bob','Amy']},g:[{n:'Zed',c:5},{n:'Amy',c:1}],anon:2}}})});env.TWITCH_CLIENT_ID='x';env.TWITCH_CLIENT_SECRET='y';
+  const f=globalThis.fetch;globalThis.fetch=async()=>{throw new Error('offline')};const t=await(await call(env,'/api/subs')).text(),c=JSON.parse(t).ch.l;globalThis.fetch=f;
+  ok(c.l.join()==='Amy,Bob,Zed'&&c.g.join()==='Amy,Zed'&&c.anon===true&&!('t' in c),'訂閱名單對外只有名字，沒有等級和贈訂份數（'+t.slice(0,160)+'）')}
 {const env=mk(false);await call(env,'/go/dc?s=yt');ok(env.LIVE.writes.join()==='goc:dc','沒有計數器時，點擊改回寫 KV，統計不會斷')}
 {const env=mk(true);env.GUARD.get=()=>{throw new Error('額度用完')};ok((await ask(env,'3.3.3.3')).status===200,'計數器故障時照樣可以投稿')}
 {const env=mk(true);await ask(env);const g=env.GUARD.I.rl;for(const v of g.st.m.values())v.exp=1;await g.alarm();ok(!g.st.m.size,'過期的計數會清掉')}
