@@ -4,8 +4,8 @@ const http=require('http'),fs=require('fs'),path=require('path'),crypto=require(
 const ROOT=path.join(__dirname,'../..');const MIME={'.html':'text/html','.js':'text/javascript','.json':'application/json','.webmanifest':'application/json','.png':'image/png','.webp':'image/webp'};
 const sha=t=>crypto.createHash('sha1').update('blob '+Buffer.byteLength(t)+'\0'+t).digest('hex');
 let fails=0;const ok=(c,n)=>{console.log((c?'✅ ':'❌ ')+n);if(!c)fails++};const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function repo(login,people){ // 最小的假 GitHub
-  const S={files:{'data/people.json':JSON.stringify(people),'data/cfg.json':JSON.stringify({members:{list:[{k:'l',name:'珞珞'},{k:'n',name:'諾琳'}]}}),'data/songs.json':'{}'},n:1,log:[],puts:0,trees:{}};
+function repo(login,people,more={},push=true){ // 最小的假 GitHub
+  const S={files:{'data/people.json':JSON.stringify(people),'data/cfg.json':JSON.stringify({members:{list:[{k:'l',name:'珞珞'},{k:'n',name:'諾琳'}]}}),'data/songs.json':'{}',...more},n:1,log:[],puts:0,trees:{}};
   const head=()=>'c'+S.n;
   S.handle=async route=>{const q=route.request(),u=new URL(q.url()),p=u.pathname.replace('/repos/luoluo1030/fifth_wheel_data',''),m=q.method();
     const H={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*','access-control-expose-headers':'ETag'};
@@ -13,7 +13,7 @@ function repo(login,people){ // 最小的假 GitHub
     if(m==='OPTIONS')return route.fulfill({status:204,headers:H});
     const b=q.postData()?JSON.parse(q.postData()):null;
     if(p==='/user')return j({login,name:login,avatar_url:''});
-    if(p==='')return j({private:true,permissions:{push:true}});
+    if(p==='')return j({private:true,permissions:{push}});
     if(p.startsWith('/commits/'))return j({sha:head(),commit:{tree:{sha:'t'}}});
     if(p==='/commits')return j([]);
     if(p==='/git/ref/heads/main')return j({object:{sha:head()}});
@@ -32,7 +32,7 @@ function repo(login,people){ // 最小的假 GitHub
 (async()=>{
   const srv=http.createServer((q,r)=>{let f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(0);
   const base='http://localhost:'+srv.address().port+'/';const br=await chromium.launch();
-  const open=async(login,people,file='admin/index.html')=>{const S=repo(login,people);const cx=await br.newContext({serviceWorkers:'block'});const pg=await cx.newPage();pg.csp=[];pg.errs=[];
+  const open=async(login,people,file='admin/index.html',more,push)=>{const S=repo(login,people,more,push);const cx=await br.newContext({serviceWorkers:'block'});const pg=await cx.newPage();pg.csp=[];pg.errs=[];
     pg.on('console',m=>{if(/Content Security Policy/i.test(m.text()))pg.csp.push(m.text())});pg.on('pageerror',e=>pg.errs.push(e.message));
     await cx.route(u=>!u.href.startsWith(base),r=>r.request().url().startsWith('https://api.github.com/')?S.handle(r):r.abort());
     await cx.addInitScript(()=>{if(!/^http/.test(location.href))return;if(!sessionStorage.t0){sessionStorage.t0=1;localStorage.setItem('fw-gh-token','github_pat_TESTTESTTEST')}
@@ -70,4 +70,20 @@ function repo(login,people){ // 最小的假 GitHub
   S.files['data/people.json']=JSON.stringify({[me('friend')]:{k:'n',at:1,active:false}});S.n++;await pg.evaluate(()=>FW.gh.db.pull(true));await wait(300);
   ok(/權限已停用/.test(await pg.evaluate(()=>document.body.innerText)),'使用到一半被停用，也會被擋下');await cx.close();
   ({S,pg,cx}=await open('luoluo1030',{[me('luoluo1030')]:{...on,active:false}}));ok(await pg.evaluate(()=>document.getElementById('gate').hidden),'站長不會把自己鎖在外面');await cx.close();
+  // 沒有寫入權限的帳號（例如只被加成讀者）：進不了後台，也沒有寫入任何東西
+  ({S,pg,cx}=await open('reader',{[me('luoluo1030')]:on},'admin/index.html',{},false));
+  ok(await pg.locator('#ghLogin').isVisible()&&/只能讀不能寫/.test(await pg.textContent('#ghLogin'))&&await pg.evaluate(()=>FW.gh.store?!FW.gh.store.size:true)&&!S.log.length&&!S.puts,'沒有寫入權限的 GitHub 帳號進不了後台');await cx.close();
+  // 🃏 卡牌：150 張分批顯示、搜尋、篩選
+  const C={};for(let i=1;i<=150;i++)C['cd'+i]={id:'cd'+i,n:i===7?'ピカチュウ ex':'測試卡 '+i,no:String(i).padStart(3,'0')+'/150',set:i%2?'甲彈':'乙彈',rar:i===7?'SAR':'R',kind:i>140?'pack':'raw',f:i===9?'':'x'+i,order:i,pub:true};
+  ({S,pg,cx}=await open('luoluo1030',{[me('luoluo1030')]:on},'admin/index.html',{'data/cards.json':JSON.stringify(C)}));
+  await pg.evaluate(()=>document.querySelector('nav [data-p=card]').click());
+  const n=()=>pg.locator('#cdList [data-cd]').count(),find=async(q,k='',m='')=>{await pg.fill('#cdQ',q);await pg.selectOption('#cdKd',k);await pg.selectOption('#cdMs',m);await wait(350);return pg.$$eval('#cdList [data-cd]',b=>b.map(x=>x.dataset.cd))};
+  ok(await n()===60&&/還有 90 張/.test(await pg.textContent('[data-cdmore]')),'卡牌一次只畫 60 張');
+  await pg.click('[data-cdmore]');await pg.click('[data-cdmore]');ok(await n()===150&&!await pg.locator('[data-cdmore]').count(),'按「再顯示」可以看到全部');
+  ok((await find('ピカチュウ sar')).join()==='cd7','卡牌搜尋：多個字都要符合，大小寫不分');ok((await find('００７/150')).join()==='cd7','卡牌搜尋：全形數字也找得到');
+  ok((await find('','pack')).length===10&&(await find('','','f')).join()==='cd9','卡牌篩選：類型、沒有正面照');ok(/找不到/.test((await find('不存在'),await pg.textContent('#cdList'))),'卡牌搜尋：沒有結果會說明');
+  await find('ピカチュウ');await pg.click('#cdList [data-cd=cd7]');await pg.fill('#cdF [name=info]','繪師測試');await pg.click('#cdF button[type=submit]');await wait(900);
+  ok(JSON.parse(S.files['data/cards.json']).cd7.info==='繪師測試'&&await n()===1&&await pg.inputValue('#cdQ')==='ピカチュウ','搜尋後可以直接編輯，存檔後搜尋條件還在');
+  await pg.evaluate(()=>{document.querySelector('nav [data-p=mus]').click();FW.muStat.draw({'2026-12-22':{open:10,play:4,mob:1,min:30,'room:lab':3}})});ok(/7\.5/.test(await pg.textContent('#muStB'))&&/實驗室/.test(await pg.textContent('#muStB')),'博物館統計畫得出來');
+  ok(!pg.errs.length,'卡牌和統計沒有程式錯誤 '+pg.errs.slice(0,2).join(' | '));await cx.close();
   await br.close();srv.close();console.log(fails?`${fails} 項沒過`:'全部通過');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});

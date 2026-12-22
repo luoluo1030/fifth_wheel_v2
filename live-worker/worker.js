@@ -16,6 +16,7 @@
 // 🧮 計數器 Guard（Durable Object，綁定名稱 GUARD；deploy-workers Action 會自動建立）：防洗版計數和短網址點擊都記在這裡，
 //   不佔用 KV 每天 1,000 次的免費寫入額度。沒綁定或暫時故障時，防洗版改用這台機器的記憶體計數、點擊改回寫 KV，功能不會停。
 // 🎨 像素塗鴉板：GET/POST /api/doodle（公開：觀眾創作牆、投稿進待審）、POST /api/doodle/admin（管理員：list／ok／no／del）
+// 🏛 博物館使用統計：POST /api/mu（公開：只收固定的事件名稱，沒有代號、不存 IP）、GET /api/mu（管理員：最近 90 天）
 // 這裡只放公開資訊（休假模式、計數器、賓果盤）；序號、報價、工商內容一律不要放進來
 
 const cors = {
@@ -55,6 +56,7 @@ const clean = s => {
   return e;
 };
 
+const MU_DAYS = 90; // 博物館統計留幾天
 // ---------- 🧮 計數器 Guard（2026-12-22） ----------
 // 免費額度：每天 10 萬次請求、10 萬列寫入（和 KV 分開算）。hit＝限流計數，click＝短網址點擊，stats＝讀點擊統計。
 export class Guard {
@@ -76,6 +78,17 @@ export class Guard {
       await this.line(async () => { await this.s.put('go:' + b.c, addClick(await this.clicks(b.c), b.src)); });
       return Response.json({ ok: true });
     }
+    if (b.op === 'mu') { // 博物館統計：一天一筆 mu:<台北日期>
+      await this.line(async () => {
+        const k = 'mu:' + b.d, o = await this.s.get(k), n = o || {};
+        for (const e of b.e) if (e in n || Object.keys(n).length < 60) n[e] = (n[e] || 0) + 1;
+        if (b.m) n.min = (n.min || 0) + b.m;
+        await this.s.put(k, n);
+        if (!o) { const old = [...(await this.s.list({ prefix: 'mu:' })).keys()].sort().slice(0, -MU_DAYS); if (old.length) await this.s.delete(old.slice(0, 128)); }
+      });
+      return Response.json({ ok: true });
+    }
+    if (b.op === 'mustats') return Response.json(Object.fromEntries([...(await this.s.list({ prefix: 'mu:' }))].map(([k, v]) => [k.slice(3), v])));
     const out = {};
     for (const c of (b.cs || []).slice(0, 100)) out[c] = await this.clicks(c);
     return Response.json(out);
@@ -715,6 +728,28 @@ async function subs(req, env, u) {
   return json({ error: 'not found' }, 404);
 }
 
+/* ---------- 🏛 博物館匿名使用統計（2026-12-22） ----------
+   遊戲離開或切到背景時送一次 {e:[事件], m:分鐘}（text/plain，不會多一次預檢請求）。只加總每天的次數，分不出是誰，也串不起同一個人的紀錄。
+   open 打開、play 走到第二間、mob 用手機玩、room:<房間>、chest 開寶箱、ticket 下載門票、doodle 投稿塗鴉、min 遊玩分鐘。
+   只存在 Guard；沒有 Guard 就不記，不寫 KV。 */
+const MU_EV = /^(open|play|mob|chest|ticket|doodle|room:[a-z][a-z0-9]{0,19})$/;
+async function museum(req, env) {
+  if (req.method === 'GET') {
+    if ((await roleOf(req, env)) !== 'admin') return json({ error: 'unauthorized' }, 401);
+    const day = await guard(env, 'mu', { op: 'mustats' });
+    return day ? json({ day }, 200, { 'Cache-Control': 'no-store' }) : json({ error: '計數器暫時讀不到' }, 503);
+  }
+  if (req.method !== 'POST') return json({ error: 'method' }, 405);
+  const t = await req.text(); if (t.length > 2000) return json({ error: 'too long' }, 413);
+  let b; try { b = JSON.parse(t); } catch (e) { return json({ error: 'bad json' }, 400); }
+  const e = [...new Set((Array.isArray(b?.e) ? b.e : []).filter(x => typeof x === 'string' && MU_EV.test(x)))].slice(0, 30);
+  const m = Math.max(0, Math.min(120, parseInt(b?.m) || 0));
+  if (!e.length && !m) return json({ error: 'empty' }, 400);
+  if (await limited(req, env, 'mu', 30)) return json({ ok: false }, 429);
+  await guard(env, 'mu', { op: 'mu', d: TPE(), e, m });
+  return json({ ok: true });
+}
+
 export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
@@ -733,6 +768,7 @@ export default {
     if (u.pathname.startsWith('/api/doodle')) return doodle(req, env, u);
     if (u.pathname.startsWith('/api/subs')) return subs(req, env, u);
     if (u.pathname === '/api/err') return errs(req, env);
+    if (u.pathname === '/api/mu') return museum(req, env);
     if (u.pathname === '/api/go') {
       if ((await roleOf(req, env)) !== 'admin') return json({ error: 'unauthorized' }, 401);
       const links = (await env.LIVE.get('go', 'json')) || {};

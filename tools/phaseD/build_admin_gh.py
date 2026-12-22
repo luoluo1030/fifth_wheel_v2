@@ -200,7 +200,9 @@ rep('<button role="tab" aria-selected="false" data-p="vin">黑膠收藏<small>�
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-card" role="tabpanel">
     <div class="bar"><h2>🃏 卡牌收藏</h2><span class="note" style="margin:0">網站「博物館 → 卡牌收藏櫃」。存檔後約 3 分鐘自動更新網站；🔒 價格、店家不會上網站。</span></div>
     <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" type="button" id="cdNew">＋ 新增卡牌</button><button class="btn" type="button" data-cdtool="imp">⬆ 批量匯入</button><button class="btn" type="button" data-cdtool="exp">⬇ 匯出</button><button class="btn" type="button" data-cdtool="img">🖼 批量上傳照片</button><button class="btn" type="button" data-cdtool="dup">🔍 檢查重複</button><button class="btn" type="button" data-cdtool="mgr" data-cdowner hidden>🔐 卡牌管理權限</button><button class="btn" type="button" data-cbw aria-pressed="false">📒 卡冊整理</button></div>
-    <div id="cbBox"></div><div id="cdTool"></div><div id="cdEdit"></div><div class="pphg" id="cdList"></div>
+    <div id="cbBox"></div><div id="cdTool"></div><div id="cdEdit"></div>
+    <div class="cdfind"><input type="search" id="cdQ" placeholder="搜尋卡名、卡號、系列、稀有度…" aria-label="搜尋卡牌" autocomplete="off"><select id="cdKd" aria-label="類型"><option value="">全部類型</option><option value="raw">一般</option><option value="slab">鑑定卡</option><option value="promo">特典卡</option><option value="pack">未開封卡包</option><option value="frame">卡框展示組</option></select><select id="cdMs" aria-label="狀態"><option value="">全部狀態</option><option value="f">沒有正面照</option><option value="b">沒有背面照</option><option value="info">沒寫卡片資訊</option><option value="story">沒寫小故事</option><option value="off">不公開</option></select><span class="note" id="cdCnt" role="status" style="margin:0"></span></div>
+    <div class="pphg" id="cdList"></div>
   </section>
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-cards-admin.js'), encoding='utf-8').read() + open(os.path.join(here, 'fw-cards-bulk.js'), encoding='utf-8').read() + open(os.path.join(here, 'fw-binders-admin.js'), encoding='utf-8').read() + 'function startPets(){')
@@ -313,6 +315,7 @@ DDBTN = '<button role="tab" aria-selected="false" data-p="dd">🎨 塗鴉審核<
 rep(DDBTN, DDBTN + '<button role="tab" aria-selected="false" data-p="mus">🏛 博物館編輯器<small>房間、人物、音樂、文字</small></button>')
 rep('<section class="panel" id="p-wish" role="tabpanel">', '''<section class="panel" id="p-mus" role="tabpanel">
     <div class="bar"><h2>🏛 博物館編輯器</h2><span class="note" style="margin:0">改完按右上角「💾 存到網站」就會直接更新博物館，大約 2～3 分鐘後生效。草稿會自動存在這台瀏覽器。</span><a class="btn" style="margin-left:auto" href="https://luoluo1030.github.io/fifth_wheel_museum/editor/" target="_blank" rel="noopener">在新分頁開啟</a></div>
+    <details id="muSt" class="card" style="margin-bottom:12px"><summary><b>📊 使用統計</b> <span class="note" style="margin:0">最近 90 天，匿名加總，分不出是誰</span></summary><div id="muStB"><p class="note">載入中…</p></div></details>
     <div id="musBox"><p class="note">載入中…</p></div>
   </section>
   <section class="panel" id="p-wish" role="tabpanel">''')
@@ -328,6 +331,18 @@ ACC = 'https://github.com/luoluo1030/fifth_wheel_data/settings/access'
 rep('''<h3 style="font-size:16px">已開通的成員</h3>${rowsOn''', '''<h3 style="font-size:16px">已開通的成員</h3><p class="note" style="margin:0 0 8px">按「停用」後，他下次打開後台就會被擋下，並清掉那台裝置記住的登入。要完全收回權限，還要到 <a href="''' + ACC + '''" target="_blank" rel="noopener">GitHub 協作者設定 ↗</a> 把他移除。只按「移除」不會收回權限，他再登入就會重新加入名單。</p>${rowsOn''')
 rep("await save(ref,{...PEOPLE[id],active:false},'已停用')", "await save(ref,{...PEOPLE[id],active:false},'已停用。要完全收回權限，請再到 GitHub 移除協作者')")
 rep("toast('已移除，記得也到 Claude 分享裡移除他')", "toast('已從名單移除。要收回權限，請到 GitHub 移除協作者')")
+# 35. 第四批（2026-12-22）：卡牌搜尋列、博物館統計的樣式；前台排版的區塊跟著新首頁（fanblk 來伍輪玩、biz 改成合作入口）；名稱統一
+rep('.panel{display:none}.panel.on{display:block}\n', """.panel{display:none}.panel.on{display:block}
+.cdfind{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.cdfind input{flex:1 1 260px;min-width:0}.cdfind select{width:auto}
+#muSt summary{cursor:pointer}.muk{display:flex;flex-wrap:wrap;gap:10px 28px;margin:12px 0}.muk b{display:block;font-size:24px;line-height:1.2}
+.mub{display:grid;grid-template-columns:7em minmax(0,1fr) 3.5em;gap:6px 10px;align-items:center;max-width:640px;font-size:14px}.mub i{display:block;height:10px;border-radius:5px;background:#9146ff}
+""")
+rep("o:['annsec','home','intro','wkblk','biz','links'],hide:[]}", "o:['annsec','home','wkblk','fanblk','intro','links','biz'],hide:[]}")
+rep("wkblk:'這週什麼時候開台',biz:'合作與委託',", "wkblk:'這週什麼時候開台',fanblk:'來伍輪玩（粉絲入口）',biz:'合作入口',")
+rep("""    biz:`<div class="pb"><div class="pw"><div class="pt">合作與委託</div><p>業配、聯動、Media Kit</p><span class="pbtn">寄信洽談</span></div></div>`,""",
+    """    fanblk:`<div class="pb"><div class="pw"><div class="pt">來伍輪玩</div><div class="pcards"><i></i><i></i><i></i></div></div></div>`,
+    biz:`<div class="pb"><div class="pw"><div class="pt">想找伍輪合作？</div><span class="pbtn">看合作方式</span></div></div>`,""")
+rep('首頁 · 直播中心 · 博物館', '首頁 · 實況中心 · 博物館')
 # 34. 後台只能連到必要的服務（CSP，2026-12-22）：就算混進惡意內容，也不能把登入憑證送到別的網站
 def csp(connect, script='', img='', frame=''):
     return ('<meta http-equiv="Content-Security-Policy" content="' + "; ".join([

@@ -9,8 +9,8 @@
 <meta property="og:image" content="https://luoluo1030.github.io/fifth_wheel_v2/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="FIFTH WHEEL 伍輪：珞珞與諾琳">
-<meta property="og:description" content="伍輪 Fifth Wheel：珞珞（猩猩）和諾琳（大狼）的 Twitch 實況團體。週表、直播中心與多視角、糞作遊戲圖鑑、歌回圖鑑、合作與 Media Kit 都在這裡。">
-<meta name="description" content="伍輪 Fifth Wheel：珞珞（猩猩）和諾琳（大狼）的 Twitch 實況團體。週表、直播中心與多視角、糞作遊戲圖鑑、歌回圖鑑、合作與 Media Kit 都在這裡。">
+<meta property="og:description" content="伍輪 Fifth Wheel：珞珞（猩猩）和諾琳（大狼）的 Twitch 實況團體。週表、實況中心與多視角、糞作遊戲圖鑑、歌回圖鑑、合作與 Media Kit 都在這裡。">
+<meta name="description" content="伍輪 Fifth Wheel：珞珞（猩猩）和諾琳（大狼）的 Twitch 實況團體。週表、實況中心與多視角、糞作遊戲圖鑑、歌回圖鑑、合作與 Media Kit 都在這裡。">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://luoluo1030.github.io/fifth_wheel_v2/og.png">
 <meta name="theme-color" content="#ffd23f">
@@ -1191,6 +1191,15 @@ main{min-height:calc(100svh - 140px)}
 .mussoon{margin:0 0 14px;font-size:14px;color:var(--soft)}.mussoon a{margin-left:10px;color:inherit}
 .fw-404{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;max-width:92vw;padding:12px 18px;border-radius:12px;background:#1b1410;color:#fffaf0;font-weight:700;box-shadow:0 4px 18px #0006}
 </style>
+<style id="fw-home4">
+.fbg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.fbg a{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;padding:16px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none}
+.fbg a:hover{box-shadow:4px 4px 0 var(--line)}.fbg span{grid-row:span 2;font-size:32px;line-height:1}.fbg b{font-size:18px;line-height:1.35}.fbg small{font-size:14px;line-height:1.45;color:var(--soft)}
+.bizgo{padding-block:28px;padding-inline:max(5vw,16px)}.bizgo .wrap{align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap}.bizgo.on .wrap{display:flex}
+.bizgo h2{font-size:24px;margin:0}.bizgo p{margin:4px 0 0}.bizgo .bga{display:flex;gap:10px;flex-wrap:wrap;margin:0}
+@media(max-width:900px){.fbg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.fbg{gap:10px}.fbg a{grid-template-columns:minmax(0,1fr);row-gap:4px;padding:14px;align-content:start}.fbg span{grid-row:auto;font-size:28px}}
+</style>
 </head>
 <body>
 
@@ -1514,8 +1523,8 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 </div></header>
 <nav class="fw-tabbar" id="fwtab" aria-label="快速選單">
   <a href="#home" data-tab="home"><span aria-hidden="true">🏠</span>首頁</a>
-  <a href="#schedule" data-tab="live"><span aria-hidden="true">📺</span>實況／週表<i class="fw-dot" hidden></i></a>
-  <a href="#museum" data-tab="dex"><span aria-hidden="true">📚</span>圖鑑庫</a>
+  <a href="#schedule" data-tab="live"><span aria-hidden="true">📺</span>實況中心<i class="fw-dot" hidden></i></a>
+  <a href="#museum" data-tab="dex"><span aria-hidden="true">📚</span>博物館</a>
   <a href="#games" data-tab="search" data-search><span aria-hidden="true">🔍</span>快速搜尋</a>
 </nav>
 
@@ -1635,16 +1644,23 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 </style>
 <section class="band page-home" id="fwto" hidden aria-label="正在直播"><div class="wrap"><div id="fwtoi"></div><div id="fwtoc"></div></div></section>
 <section class="band page-home" id="fwrc" hidden aria-label="休台公告"><div class="wrap" id="fwrcb"></div></section>
-<section class="band page-home" id="intro" hidden aria-labelledby="introt"><div class="wrap">
-  <div class="mwh"><div><p style="margin:0 0 4px;font-weight:700;color:var(--soft)">第一次來？</p><h2 id="introt">入坑必看：30 秒認識伍輪</h2></div><a class="btn" href="#clips">看更多精華</a></div>
-  <div class="clg" id="introg" style="margin-top:16px"></div>
-</div></section>
-
 <section class="band page-home" id="wkblk" aria-labelledby="mwt"><div class="wrap">
   <div class="mwh"><h2 id="mwt">這週什麼時候開台</h2><a class="btn" href="#schedule">看完整週表與加到日曆</a></div>
   <div class="mw" id="mw"></div>
   <p class="small">週表由伍輪成員在後台維護，存檔後約 3 分鐘自動更新。</p>
 </div></section>
+
+<section class="band page-home" id="fanblk" aria-labelledby="fanbt"><div class="wrap">
+  <h2 id="fanbt">來伍輪玩</h2>
+  <div class="fbg"><a href="#museum"><span aria-hidden="true">🏛</span><b>逛博物館</b><small>兩層樓的像素小遊戲，蓋章開寶箱</small></a><a href="#ask"><span aria-hidden="true">💌</span><b>匿名提問箱</b><small>想問什麼都可以，開台時回答</small></a><a href="#wishform"><span aria-hidden="true">🎮</span><b>推薦糞作</b><small>越爛越好，我們開台玩給你看</small></a><a href="#songform"><span aria-hidden="true">🎤</span><b>我想聽這首</b><small>點一首歌給歌回</small></a><a href="#games-roll"><span aria-hidden="true">🎲</span><b>糞作輪盤</b><small>不知道玩什麼就轉一下</small></a><a href="#fans"><span aria-hidden="true">🎟</span><b>粉絲專區</b><small>粉絲護照、默契測驗和小遊戲</small></a></div>
+</div></section>
+
+<section class="band page-home" id="intro" hidden aria-labelledby="introt"><div class="wrap">
+  <div class="mwh"><div><p style="margin:0 0 4px;font-weight:700;color:var(--soft)">第一次來？</p><h2 id="introt">入坑必看：30 秒認識伍輪</h2></div><a class="btn" href="#clips">看更多精華</a></div>
+  <div class="clg" id="introg" style="margin-top:16px"></div>
+</div></section>
+
+
 
 <style>
 .sched{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:start}
@@ -1863,7 +1879,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 </div></section>
 <section class="band page" id="schedule"><div class="wrap" style="margin-bottom:22px">
   <h2>直播中心</h2>
-  <nav class="ptabs" aria-label="直播中心分頁"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></nav>
+  <nav class="ptabs" aria-label="實況中心分頁"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></nav>
   </div><div class="wrap" id="fwrc2" hidden></div><div class="wrap sched">
   <div>
     <h3 style="font-size:clamp(24px,3vw,32px);margin:0 0 6px">本週實況週表</h3>
@@ -2324,7 +2340,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 </style>
 <section class="band page" id="live"><div class="wrap">
   <h2>直播中心</h2>
-  <nav class="ptabs" aria-label="直播中心分頁"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></nav>
+  <nav class="ptabs" aria-label="實況中心分頁"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></nav>
   <p class="lede">伍輪和實況夥伴誰正在開台，一頁全部看得到。開台的人會排在最前面，直接在這裡看，或打開聊天室一起聊。</p>
   <p class="lvn" id="lvn" hidden></p>
   <aside class="fw-lvw" id="fwlw" hidden aria-label="實況互動"></aside>
@@ -2368,7 +2384,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 </style>
 <section class="band page" id="multi"><div class="wrap">
   <h2>直播中心</h2>
-  <nav class="ptabs" aria-label="直播中心分頁"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></nav>
+  <nav class="ptabs" aria-label="實況中心分頁"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></nav>
   <p class="lede"><b>多視角</b>：連動的時候一次看好幾個視角。選要看哪幾台、挑排版，拖曳標題列或用箭頭換位置，⭐ 設成主畫面，🔊 決定要聽哪幾台的聲音（可以同時開好幾台，各自調音量）。你的設定會記在這台裝置上。</p>
   <p class="lvn" id="mvn" hidden></p>
   <div class="mvbar">
@@ -2385,14 +2401,14 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 
 <section class="band page" id="clips"><div class="wrap">
   <h2>直播中心</h2>
-  <nav class="ptabs" aria-label="直播中心分頁"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></nav>
+  <nav class="ptabs" aria-label="實況中心分頁"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></nav>
   <p class="lede"><b>精華</b>：錯過直播也沒關係，最崩潰、最好笑、最好聽的片段都在這裡。</p>
   <div class="chips" id="clf" style="margin-bottom:16px"></div>
   <div class="clg" id="clg"></div>
 </div></section>
 <dialog class="cld" id="cld" aria-labelledby="cldt"><div class="cldh"><b id="cldt"></b><span style="display:flex;gap:8px"><a class="btn" id="cldo" href="#">到原網站看</a><button class="btn" type="button" id="cldx">關閉</button></span></div><div class="fr" id="cldf"></div></dialog>
 
-<section class="band page-home" id="biz"><div class="wrap biz">
+<section class="band page" id="biz"><div class="wrap biz">
   <div>
     <h2>合作與委託</h2>
     <p class="lede">遊戲業配、產品業配、聯動都歡迎。猩猩什麼都能玩，只要不是太正常的遊戲。</p>
@@ -2493,6 +2509,11 @@ footer{padding:24px max(5vw,16px);font-size:13px;color:var(--soft);text-align:ce
     <a href="https://www.youtube.com/channel/UCZZYrcQKMyaSRGpHlkSLL8w">YouTube<span>諾琳的頻道</span></a>
     <a href="https://x.com/Noreen_Cani">X<span>@Noreen_Cani</span></a>
   </div>
+</div></section>
+
+<section class="page-home bizgo" id="bizgo" aria-labelledby="bizgot"><div class="wrap">
+  <div><h2 id="bizgot">想找伍輪合作？</h2><p>遊戲業配、產品業配、聯動都歡迎。</p></div>
+  <p class="bga"><a class="btn p" href="#biz">看合作方式</a><a class="btn" href="#mediakit">📄 Media Kit</a></p>
 </div></section>
 </main>
 <footer><span>© 珞珞・伍輪 Fifth Wheel　遊戲很爛不是我的錯</span> <a class="ftadm" href="privacy/">隱私說明</a><a class="ftadm" href="privacy/#credits">素材聲明與下架</a><a class="ftadm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></footer>
@@ -3194,7 +3215,22 @@ const d=await live.get();const k=JSON.stringify(d);if(k!==last){last=k;fn(d)}};
     "🙈 不想出現在名單上？在聊天室或私訊告訴我們，馬上幫你拿掉。名單只放名字，不顯示訂閱等級。": "🙈 Would you rather not be listed? Tell us in chat or by DM and we will take you off right away. We only show names, never sub tiers.",
     "也謝謝匿名贈訂、不留名的你": "And thank you to our anonymous gifters",
     "送出前可以看": "Before you send, see our",
-    "有些卡片用的是網路上的參考圖，不是我們那張卡的實拍。": "Some cards show reference images from the web, not photos of our own copy."
+    "有些卡片用的是網路上的參考圖，不是我們那張卡的實拍。": "Some cards show reference images from the web, not photos of our own copy.",
+    "來伍輪玩": "Come and play",
+    "匿名提問箱": "Anonymous question box",
+    "糞作輪盤": "Terrible game roulette",
+    "逛博物館": "Visit the museum",
+    "兩層樓的像素小遊戲，蓋章開寶箱": "A two-floor pixel game: collect stamps, open the chest",
+    "想問什麼都可以，開台時回答": "Ask us anything, we answer on stream",
+    "推薦糞作": "Suggest a terrible game",
+    "越爛越好，我們開台玩給你看": "The worse the better, we play it live",
+    "點一首歌給歌回": "Request a song for karaoke streams",
+    "不知道玩什麼就轉一下": "No idea what to play? Give it a spin",
+    "粉絲護照、默契測驗和小遊戲": "Fan passport, quizzes and mini games",
+    "想找伍輪合作？": "Want to work with Fifth Wheel?",
+    "遊戲業配、產品業配、聯動都歡迎。": "Sponsored games, products and collabs are all welcome.",
+    "看合作方式": "How it works",
+    "實況中心分頁": "Live tabs"
   });
   const RX=[[/^(\d+) 個平台合計$/,(m,a)=>a+' platforms in total'],[/^玩最久的 (\d+) 款$/,(m,a)=>'Top '+a+' most played'],[/^資料日期 (\d{4}\/\d{1,2}\/\d{1,2})・(.+)$/,(m,a,b)=>'Data as of '+a+' · '+b],[/^(\d+) 分$/,(m,a)=>a+' pts'],[/^(\d+) [張包組本]$/,(m,a)=>a],[/^再顯示 (\d+) 張（還有 (\d+)）$/,(m,a,b)=>`Show ${a} more (${b} left)`],[/^約 ([\d.]+) 萬$/,(m,a)=>'≈ '+Math.round(+a*10)+'K'],[/^(.+)・(\d+) 個平台合計$/,(m,a,b)=>`${D[a]||a} · ${b} platforms`],[/^數據截至 (\d{4}\/\d{1,2}\/\d{1,2})，每週更新一次。.*$/,(m,a)=>`Data as of ${a}, updated weekly.`],
     [/^([\d.]+)萬$/,(m,a)=>Math.round(+a*10)+'K'],[/^(\d{4})年(\d{1,2})月$/,(m,y,mo)=>`${y}-${mo.padStart(2,'0')}`],[/^(\d{4})年(\d{1,2})月・(.+)$/,(m,y,mo,t)=>`${y}-${mo.padStart(2,'0')} · ${D[t]||t}`]];
@@ -3524,10 +3560,10 @@ if(window.FW){if(FW.injectMock({RV,GP,SG,VN,WL,RQ})){for(const k in RVM)delete R
   if(num(f.h,80,135)&&f.h!==100){const k=f.h/100;css+=`h2{font-size:clamp(${(28*k).toFixed(1)}px,${(4*k).toFixed(2)}vw,${(40*k).toFixed(1)}px)}`}
   if(num(sp.band,50,160)&&sp.band!==100){const k=sp.band/100;css+=`.band{padding-block:clamp(${(36*k).toFixed(1)}px,${(5*k).toFixed(2)}vw,${(72*k).toFixed(1)}px)}`}
   if([1000,1240,1440].includes(sp.w)&&sp.w!==1240)css+=`.wrap{max-width:${sp.w}px}#multi .wrap{max-width:1800px}`;
-  const B=['annsec','home','intro','wkblk','biz','links'],hide=Array.isArray(T.hide)?T.hide.filter(x=>B.includes(x)):[];
+  const B=['annsec','home','wkblk','fanblk','intro','links','bizgo'],BM=a=>a.map(x=>x==='biz'?'bizgo':x).filter(x=>B.includes(x)),hide=Array.isArray(T.hide)?BM(T.hide):[];
   if(hide.length)css+=hide.map(id=>'#'+id).join(',')+'{display:none!important}';
   if(css){const st=document.createElement('style');st.id='themecss';st.textContent=css;document.head.appendChild(st)}
-  if(Array.isArray(T.o)){const ord=[...new Set(T.o.filter(x=>B.includes(x)))];B.forEach(x=>{if(!ord.includes(x))ord.push(x)});
+  if(Array.isArray(T.o)){const ord=[...new Set(BM(T.o))];B.forEach(x=>{if(!ord.includes(x))ord.push(x)});
     const els=ord.map(id=>document.getElementById(id)).filter(Boolean),first=B.map(id=>document.getElementById(id)).find(Boolean);
     if(first&&els.length){const mk=document.createComment('theme-order');first.parentNode.insertBefore(mk,first);els.forEach(el=>mk.parentNode.insertBefore(el,mk));mk.remove()}}
   if(pv){const b=document.createElement('div');b.setAttribute('role','status');b.textContent='排版預覽中：這個樣子還沒上線，只有開這個連結的人看得到';b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;background:#1b1410;color:#ffd23f;font-weight:700;padding:8px 16px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:14px;max-width:92vw;text-align:center';document.body.appendChild(b)}
@@ -5642,7 +5678,7 @@ const TL=[{"id":"tlseed19","d":"2026-12-19","t":"六間新展館同時開幕","k
     {id:'d3',d:'2022',t:'諾琳開始實況',k:'channel',who:'n',e:'🌷'},
     {id:'d4',d:'2023-02-22',t:'累計開台 1,000 小時',k:'channel',who:'l',e:'⏱',star:true},
     {id:'d5',d:'2024-10-30',t:'珞與諾的結婚紀念日',k:'life',who:'b',e:'💍',star:true},
-    {id:'d6',d:'2026-12-10',t:'伍輪官網誕生',k:'site',e:'🌐',star:true,x:'遊戲圖鑑、直播中心、人物卡和週表一起上線。'},
+    {id:'d6',d:'2026-12-10',t:'伍輪官網誕生',k:'site',e:'🌐',star:true,x:'遊戲圖鑑、實況中心、人物卡和週表一起上線。'},
     {id:'d7',d:'2026-12-11',t:'博物館開館',k:'site',e:'🏛',x:'遊戲圖鑑、歌回圖鑑、動物夥伴圖鑑開放參觀。'},
     {id:'d8',d:'2026-12-16',t:'伍輪 2.0 上線',k:'site',e:'🚀'}];
   const SRC=(typeof TL!=='undefined'&&Array.isArray(TL))?TL:[];
@@ -6278,7 +6314,7 @@ const TS=[{"id":"tsmxuo1682q7za","n":"伊布","k":"blind","ser":"寶可夢《冒
     b.textContent='找不到這一頁，先帶你回首頁。';clearTimeout(tm);tm=setTimeout(()=>b.remove(),6000)};
   addEventListener('hashchange',check);check();
   const TT={'m-l':['珞珞','LuoLuo'],'m-n':['諾琳','Noreen'],crew:['關於伍輪','About us'],fans:['粉絲專區','Fan zone'],wrapped:['年度回顧','Year in review'],wishform:['推薦一款糞作','Suggest a game'],songform:['我想聽這首','Request a song'],
-    ask:['匿名提問箱','Anonymous questions'],vote:['每月投票','Monthly vote'],schedule:['週表與直播中心','Schedule and live'],live:['直播卡片','Live cards'],multi:['多視角','Multi-view'],clips:['精華','Clips'],
+    ask:['匿名提問箱','Anonymous questions'],vote:['每月投票','Monthly vote'],schedule:['週表與實況中心','Schedule and live'],live:['直播卡片','Live cards'],multi:['多視角','Multi-view'],clips:['精華','Clips'],
     museum:['博物館大廳','Museum lobby'],games:['遊戲收藏館','Game gallery'],'games-roll':['糞作輪盤','Game roulette'],'games-done':['遊戲收藏館','Game gallery'],songs:['歌回典藏廳','Karaoke hall'],vinyl:['黑膠收藏間','Vinyl room'],pets:['小夥伴起居室',"Pets' lounge"],petp:['小夥伴起居室',"Pets' lounge"],
     cards:['卡牌收藏櫃','Trading cards'],closet:['穿搭大衣櫃','Wardrobe'],gear:['實況裝備庫','Streaming gear'],books:['萬象藏書閣','Library'],films:['光影放映室','Film room'],fanart:['異想創意館','Fan art'],timeline:['時光標本室','Timeline'],toys:['微奢收藏櫃','Toys'],treasure:['私房藏寶庫','Food finds'],
     spotify:['音樂動態','Music'],kuso:['糞作鑑定所','Kusoge reviews'],thanks:['特別感謝','Special thanks'],projects:['專案與伺服器','Projects'],biz:['合作與委託','Work with us'],mediakit:['Media Kit','Media Kit'],links:['社群連結','Links']};

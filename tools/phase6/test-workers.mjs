@@ -26,6 +26,49 @@ for(const g of[true,false]){const n=g?'計數器':'備援（沒有計數器）';
 {const env=mk(true);env.GUARD.get=()=>{throw new Error('額度用完')};ok((await ask(env,'3.3.3.3')).status===200,'計數器故障時照樣可以投稿')}
 {const env=mk(true);await ask(env);const g=env.GUARD.I.rl;for(const v of g.st.m.values())v.exp=1;await g.alarm();ok(!g.st.m.size,'過期的計數會清掉')}
 {const st=[];const env=mk(true);for(let i=0;i<12;i++)st.push((await call(env,'/api/err',{method:'POST',body:JSON.stringify({m:'boom',s:'a.js',l:1})})).status);ok(st.filter(x=>x===200).length===10,'錯誤回報：每人 10 分鐘最多 10 筆')}
+// ---- 權限：每個管理用的入口，沒登入、亂填、Mod 密碼、只有讀取權限的 GitHub 帳號都要被擋（2026-12-22）
+const P=(b,t,x={})=>({method:'POST',headers:t?{Authorization:'Bearer '+t}:{},body:typeof b==='string'?b:JSON.stringify(b),...x}),G=t=>({headers:t?{Authorization:'Bearer '+t}:{}});
+{const env=mk(true);env.MOD_TOKEN='mod';const F=globalThis.fetch,RO='github_pat_READONLY0000',RW='github_pat_WRITER000000';let gh=0;
+  globalThis.fetch=async(u,o)=>{if(String(u)!=='https://api.github.com/repos/luoluo1030/fifth_wheel_data')throw new Error('不該連到 '+u);gh++;const t=o.headers.Authorization.slice(7);return t===RW?Response.json({permissions:{push:true}}):t===RO?Response.json({permissions:{push:false}}):new Response('{}',{status:404})};
+  const E={'提問箱設定':['/api/ask/admin',t=>P({op:'cfg',boxes:[{id:'ask',title:'x'}]},t)],'提問箱違禁詞':['/api/ask/admin',t=>P({op:'cfg',block:['x']},t)],'投票':['/api/vote/admin',t=>P({op:'get'},t)],'塗鴉審核':['/api/doodle/admin',t=>P({op:'list'},t)],
+    '訂閱名單管理':['/api/subs/admin',t=>P({op:'hide',list:[]},t)],'短網址':['/api/go',t=>P({c:'x',to:'https://x.test'},t)],'錯誤紀錄':['/api/err',G],'博物館統計':['/api/mu',G],'場控設定':['/api/live',t=>P({op:'set',patch:{counters:[]}},t)]};
+  for(const[n,[p,o]]of Object.entries(E)){const st=[];for(const t of['','wrong',RO,'github_pat_UNKNOWN00000','mod'])st.push((await call(env,p,o(t))).status);
+    ok(st.every(x=>x===401||x===403),`${n}：沒有權限的人都進不去（${st}）`)}
+  ok(!env.LIVE.writes.length,'被擋下的請求沒有改到任何資料');
+  for(const t of['adm',RW])ok((await call(env,'/api/vote/admin',P({op:'get'},t))).status===200,(t==='adm'?'管理員密碼':'有寫入權限的 GitHub 帳號')+'可以用');
+  ok((await call(env,'/api/live',P({op:'inc',id:'lost'},'mod'))).status===200&&(await call(env,'/api/ask/admin',P({op:'list',box:'ask'},'mod'))).status===200,'Mod 密碼可以按計數器、看收件匣');
+  ok(gh>0,'GitHub 權限真的有去查');globalThis.fetch=F;
+  const o={GH_CLIENT_ID:'a',GH_CLIENT_SECRET:'b'},r=await call({...env,...o},'/gh/refresh',P({r:'ghr_AAAAAAAAAAAA'},'',{headers:{Origin:'https://evil.test'}}));ok(r.status===403&&r.headers.get('access-control-allow-origin')==='https://luoluo1030.github.io','別的網站不能拿來續期登入')}
+// ---- 互動功能的完整流程
+{const env=mk(true);const adm=b=>call(env,'/api/ask/admin',P(b,'adm')).then(r=>r.json()),pub=()=>call(env,'/api/ask').then(r=>r.json());
+  await adm({op:'cfg',block:['壞 話']});await ask(env,'5.0.0.1');await call(env,'/api/ask',{...P({box:'ask',t:'這是壞話'}),headers:{'CF-Connecting-IP':'5.0.0.2'}});await call(env,'/api/ask',{...P({box:'ask',t:'廣告',website:'x'}),headers:{'CF-Connecting-IP':'5.0.0.3'}});
+  const L=(await adm({op:'list',box:'ask'})).items,q=L.find(x=>x.t==='你好嗎'),w=L.find(x=>x.t==='這是壞話');
+  ok(L.length===2&&w.hide&&w.flag==='block'&&!q.hide,'提問：違禁詞自動隱藏，機器人填的不收');ok(!JSON.stringify(await pub()).includes('你好嗎'),'提問：還沒回覆的不會公開');
+  await adm({op:'upd',id:q.id,patch:{r:'很好',pub:true}});const W=(await pub()).wall.ask;ok(W.length===1&&W[0].r==='很好'&&!('flag'in W[0]),'提問：回覆並公開後才出現在牆上');
+  await adm({op:'upd',id:q.id,patch:{hide:true}});ok(!(await pub()).wall.ask.length,'提問：隱藏後從牆上消失');
+  ok((await ask(mk(true,{askcfg:JSON.stringify({boxes:[{id:'ask',title:'關了',open:false,show:true}]})}))).status===403,'提問：箱子關了就不收')}
+{const env=mk(true);const kv=env.LIVE,meta=new Map(),put=kv.put;kv.put=async(k,v,o)=>{if(o?.metadata)meta.set(k,o.metadata);return put(k,v)};kv.getWithMetadata=async k=>({value:kv.m.get(k)??null,metadata:meta.get(k)||null});kv.list=async({prefix})=>({keys:[...kv.m.keys()].filter(k=>k.startsWith(prefix)).map(name=>({name,metadata:meta.get(name)})),list_complete:true});
+  const v=(k,d,ip)=>call(env,'/api/vote',{...P({id:'t1',k,v:d.repeat(16)}),headers:{'CF-Connecting-IP':ip}});
+  ok((await v('a','x','6.0.0.1')).status===403,'投票：還沒開始不能投');
+  await call(env,'/api/vote/admin',P({op:'set',poll:{id:'t1',title:'測試',open:true,opts:[{k:'a',n:'A'},{k:'b',n:'B'}]}},'adm'));
+  await v('a','x','6.0.0.1');await v('a','x','6.0.0.1');await v('b','y','6.0.0.1');let r=await(await v('b','x','6.0.0.1')).json();
+  ok(r.changed&&r.poll.opts.map(o=>o.v).join()==='0,2','投票：一台裝置一票，可以改票（'+r.poll.opts.map(o=>o.v)+'）');ok((await v('zz','x','6.0.0.1')).status===400,'投票：沒有的選項不收');
+  r=await(await call(env,'/api/vote/admin',P({op:'close'},'adm'))).json();ok(r.hist[0].opts[1].v===2&&(await v('a','z','6.0.0.9')).status===403,'投票：結算後留下結果、不能再投')}
+{const env=mk(true);const d=(px,v,ip,x={})=>call(env,'/api/doodle',{...P({w:16,px,v:v.repeat(16),nick:'<b>小明</b>',...x}),headers:{'CF-Connecting-IP':ip}}),px='1'.repeat(256);
+  ok((await d('zz','a','7.0.0.1')).status===400&&(await d('0'.repeat(256),'a','7.0.0.1')).status===400,'塗鴉：格式不對或空白的不收');
+  const id=(await(await d(px,'a','7.0.0.1')).json()).id;ok((await d(px,'a','7.0.0.2')).status===429,'塗鴉：同一台裝置 10 分鐘一張');
+  const wall=async()=>(await(await call(env,'/api/doodle')).json()).wall;ok(!(await wall()).length,'塗鴉：審核前不公開');
+  await call(env,'/api/doodle/admin',P({op:'ok',id},'adm'));const w=await wall();ok(w.length===1&&!/[<>]/.test(w[0].nick),'塗鴉：核准後上牆，暱稱去掉標籤符號');
+  await call(env,'/api/doodle/admin',P({op:'del',id},'adm'));ok(!(await wall()).length,'塗鴉：可以從牆上拿掉')}
+// ---- 🏛 博物館匿名統計
+{const env=mk(true),mu=(b,ip='8.0.0.1')=>call(env,'/api/mu',{...P(b),headers:{'CF-Connecting-IP':ip}}).then(r=>r.status),get=async()=>(await(await call(env,'/api/mu',G('adm'))).json()).day;
+  const st=await Promise.all([mu({e:['open','play','room:lobby','room:lobby'],m:5}),mu({e:['open','<script>','room:../x','name:小明'],m:-3,id:'abc'})]);
+  const D=await get(),k=Object.keys(D);ok(st.join()==='200,200'&&k.length===1&&JSON.stringify(D[k[0]])===JSON.stringify({open:2,play:1,'room:lobby':1,min:5}),'博物館統計：同時送也加得對，名單外的事件和欄位都丟掉');
+  ok(await mu({e:['亂寫']})===400&&await mu('不是 JSON')===400&&await mu({e:['open'],x:'x'.repeat(3000)})===413,'博物館統計：格式不對的不收');
+  ok(!env.LIVE.writes.length&&!JSON.stringify([...env.GUARD.I.mu.st.m]).includes('8.0.0'),'博物館統計：不寫 KV、不存 IP');
+  let n=0;for(let i=0;i<40;i++)if(await mu({e:['open']},'8.0.0.2')===429)n++;ok(n===10,'博物館統計：同一個 IP 10 分鐘最多 30 次');
+  const g=env.GUARD.I.mu.st.m;g.clear();for(let i=0;i<95;i++)g.set('mu:2020-'+String(1+Math.floor(i/28)).padStart(2,'0')+'-'+String(1+i%28).padStart(2,'0'),{open:1});await mu({e:['open']},'8.0.0.3');ok(g.size===90,'博物館統計：只留 90 天（'+g.size+'）');
+  ok((await call(mk(false),'/api/mu',P({e:['open']}))).status===200,'博物館統計：沒有計數器時安靜略過')}
 const spc=(env,p)=>sp.default.fetch(new Request('https://s.test'+p),env,{});
 {const E={CLIENT_ID:'i',CLIENT_SECRET:'s'};ok((await spc(E,'/login?who=luo')).status===403&&(await spc(E,'/callback?code=1')).status===403,'Spotify 授權頁平常是關的');
   const r=await spc({...E,SETUP:'1'},'/login?who=nor');ok(r.status===302&&r.headers.get('location').includes('accounts.spotify.com'),'SETUP=1 時可以重新授權');
