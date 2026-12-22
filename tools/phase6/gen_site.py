@@ -1,4 +1,4 @@
-"""每次資料更新後執行：產生 sitemap.xml、robots.txt、分享預覽頁（share/）、tags_master.json、public_stats.json
+"""每次資料更新後執行：產生 sitemap.xml、robots.txt、分享預覽頁（share/）、tags_master.json、public_stats.json、rq.json
 用法：python3 tools/phase6/gen_site.py"""
 import json,os,re,html as H
 from sitedata import ROOT,html,const,site
@@ -14,6 +14,10 @@ for g in G:
     for t in arr(g.get('t')):
         if isinstance(t,str) and t.strip():cnt[t.strip()]=cnt.get(t.strip(),0)+1
 W('tags_master.json',json.dumps({'tags':[{'t':t,'n':n} for t,n in sorted(cnt.items(),key=lambda x:(-x[1],x[0]))]},ensure_ascii=False,indent=1)+'\n')
+
+# 點歌池前 5 名（給博物館遊戲 1F 音樂館的點唱機讀，2026-12-22）；RQ 匯出時已經照票數排好
+RQ=arr(const(s,'RQ'))
+W('rq.json',json.dumps({'date':MK.get('date') or MK2.get('date'),'top':[{k:q.get(k) for k in ('t','a','v') if q.get(k) not in (None,'')} for q in RQ[:5] if isinstance(q,dict) and q.get('t')]},ensure_ascii=False,indent=1)+'\n')
 
 # 公開統計（脫敏：只有公開追蹤數、平均觀看、已公開的合作案例標題）
 num=lambda d:sum(v for k,v in d.items() if isinstance(v,(int,float)) and k!='date')

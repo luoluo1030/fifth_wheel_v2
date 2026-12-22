@@ -58,7 +58,7 @@ jobs:
           SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
       - name: 有變動就 commit 回 repo
         run: |
-          git add -A sitemap.xml robots.txt share tags_master.json public_stats.json
+          git add -A sitemap.xml robots.txt share tags_master.json public_stats.json rq.json
           if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
