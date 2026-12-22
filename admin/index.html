@@ -3509,6 +3509,7 @@ const GRF=[{k:'n',label:'名稱',max:80,ph:'例如：主麥克風、珞珞的實
   {k:'cat',label:'分類',list:GRC,item:1},{k:'pc',label:'屬於哪台主機（電腦零件才選）',pcs:1,item:1},
   {k:'spec',label:'規格（一句話）',max:120,ph:'例如：12GB、16GB × 2、Ryzen 7 / RTX 4070 / 32GB'},{k:'yr',label:'入手年份',max:7,ph:'例如：2024 或 2024-03'},
   {k:'who',label:'誰在用',list:[['','不填'],['l','珞珞'],['n','諾琳'],['b','共用']]},{k:'st',label:'狀態',list:[['on','現役'],['off','退役']]},
+  {k:'tag',label:'一句吐槽（直接顯示在卡片上）',max:60,ph:'例如：完整收錄每一聲慘叫'},
   {k:'shop',label:'🔒 購入店家（不會上網站）',max:80},{k:'pr',label:'🔒 入手價格（不會上網站）',max:30,ph:'例如：NT$12,900'},
   {k:'note',label:'使用心得',type:'textarea',full:1,max:800},{k:'order',label:'排序（數字小的在前）',type:'number'},{k:'pub',label:'公開到網站',type:'check'}];
 const grSort=(a,b)=>(+a.order||0)-(+b.order||0)||String(a.n).localeCompare(String(b.n));
