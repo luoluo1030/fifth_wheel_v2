@@ -111,7 +111,7 @@
     // 操作紀錄（log/）不單獨 commit，跟著下一次存檔一起送；最晚 60 秒或關分頁前送出
     if(op.path.startsWith('log/')){if(!timer)timer=setTimeout(flush,60000);return Promise.resolve()}
     return new Promise((res,rej)=>{waiters.push({res,rej});clearTimeout(timer);timer=setTimeout(flush,500)})}
-  addEventListener('pagehide',()=>{if(pending.length)flush()});
+  addEventListener('pagehide',()=>{if(pending.length)flush();else if(due())putPub(true).catch(()=>{})});
   const label={set:'修改',del:'刪除'};
   async function flush(){
     clearTimeout(timer);timer=null;
@@ -128,19 +128,53 @@
           const tree=await gh(R('/git/trees'),{method:'POST',body:{base_tree:baseC.tree.sha,tree:Object.entries(files).map(([col,content])=>({path:`data/${col}.json`,mode:'100644',type:'blob',content}))}});
           const main=ops.filter(o=>!o.path.startsWith('log/'));
           const title=main.length?`後台：${label[main[0].del?'del':'set']} ${main[0].path}${main.length>1?` 等 ${main.length} 筆`:''}`:'後台：操作紀錄';
-          const msg=title+'\n\n'+ops.map(o=>`fw:${o.del?'del':'set'} ${o.path}${o.act?' '+o.act:''}`).join('\n');
+          const msg=title+'\n\n'+ops.map(o=>`fw:${o.del?'del':'set'} ${o.path}${o.act?' '+o.act:''}`).join('\n')+'\n\n'+NOCI;
           const cm=await gh(R('/git/commits'),{method:'POST',body:{message:msg,tree:tree.sha,parents:[base]}});
           await gh(R('/git/refs/heads/'+BR),{method:'PATCH',body:{sha:cm.sha,force:false}});
           HEAD=cm.sha;pull.etag='';
           // 自己算出檔案的 git sha，下次讀取不用重抓
           for(const[col,txt]of Object.entries(files)){const h=await gitSha(txt);TREE[col]=h;cache[h]=txt}ls.set(CK,JSON.stringify(cache));
-          setSync('已存檔 ✓');ws.forEach(w=>w.res());try{dispatchEvent(new CustomEvent('fw-saved',{detail:ops.filter(o=>!o.del).map(o=>o.path)}))}catch(e){}return
+          setSync('已存檔 ✓');ws.forEach(w=>w.res());if(ops.some(o=>isPub(o.path)))markDue();try{dispatchEvent(new CustomEvent('fw-saved',{detail:ops.filter(o=>!o.del).map(o=>o.path)}))}catch(e){}return
         }catch(e){
           if(e.status===422||e.status===409){await new Promise(r=>setTimeout(r,400*(tryN+1)));continue} // 別人剛好也推了：重讀後再試
           pending=ops.concat(pending);ws.forEach(w=>w.rej(e));setSync('存檔失敗：'+e.message,true);await pull(true).catch(()=>{});pending=pending.slice(ops.length);notify();return}
       }
       const e=new GhErr(409,'同時有其他人在存檔，請再按一次');ws.forEach(w=>w.rej(e));await pull(true).catch(()=>{});notify()})();
     try{await busy}finally{busy=null}}
+
+  /* ---------- 連續存檔合併成一次匯出（2026-12-22） ----------
+     每次匯出會用掉 1 分鐘 GitHub 自動化額度（免費 2,000 分／月）。所以存檔的 commit 都帶 [skip ci]（只存資料、不匯出），
+     停手 90 秒（連續存檔時最久 10 分鐘）才更新一次 publish.json，由它觸發資料 repo 的匯出。
+     關分頁時會馬上送出；沒送成的話，下次打開後台會補送，資料 repo 每天凌晨也會固定匯出一次。
+     不會上網站的資料（信件、序號、合作案…）不觸發匯出。清單要和資料 repo schema/collections.json 的 private 一致，漏列只會多匯出一次。 */
+  const NOCI='[skip ci]',PK='fw-gh-due',PUBF='publish.json',IDLE=FW._pubIdle||90e3,MAXW=600e3;
+  const PRIV=/^(people|join|keys|keylog|deals|vinpriv|mail|mailState|twstats|themeh|log|songclips)\/|^cfg\/(cardmgr|schtpl|syncReq)$/;
+  const isPub=p=>!PRIV.test(p);FW.gh.isPub=isPub;
+  let pubT=null,pubBusy=null,pubSha='',lastSave=0;
+  const due=()=>+ls.get(PK)||0;
+  const pubEv=(st,d={})=>{try{dispatchEvent(new CustomEvent('fw-publish',{detail:{st,...d}}))}catch(e){}};
+  function markDue(){lastSave=Date.now();if(!due())ls.set(PK,String(lastSave));arm()}
+  function arm(){clearTimeout(pubT);const at=Math.max(Date.now(),Math.min(lastSave+IDLE,due()+MAXW));pubT=setTimeout(()=>publish().catch(()=>{}),at-Date.now());pubEv('wait',{at})}
+  const pubBody=()=>{const j=JSON.stringify({at:Date.now(),by:ME?.login||''})+'\n';return{message:'後台：更新公開網站',content:btoa(j),branch:BR,...(pubSha?{sha:pubSha}:{})}};
+  // keep=true：關分頁時用，一個請求就送完
+  async function putPub(keep){
+    if(keep)return fetch(API+R('/contents/'+PUBF),{method:'PUT',keepalive:true,headers:{Authorization:'Bearer '+TOKEN,'X-GitHub-Api-Version':'2022-11-28',Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(pubBody())});
+    for(let i=0;;i++){
+      try{const r=await gh(R('/contents/'+PUBF),{method:'PUT',body:pubBody()});pubSha=r.content.sha;return}
+      catch(e){if(i>2||(e.status!==409&&e.status!==422))throw e; // 別人剛更新過：重讀檔案代號再送
+        await new Promise(r=>setTimeout(r,400*(i+1)));await readPub()}}}
+  async function readPub(){try{const f=await gh(R('/contents/'+PUBF+'?ref='+BR));pubSha=f.sha;return JSON.parse(atob(f.content.replace(/\s/g,'')))}catch(e){if(e.status===404){pubSha='';return{}}throw e}}
+  function publish(){
+    if(pubBusy)return pubBusy;clearTimeout(pubT);
+    return pubBusy=(async()=>{
+      if(pending.some(o=>!o.path.startsWith('log/')))await flush();
+      if(!due())return;const t=Date.now();pubEv('start',{at:t});
+      try{await putPub()}catch(e){pubEv('fail',{msg:e.message});pubT=setTimeout(()=>publish().catch(()=>{}),120e3);throw e}
+      if(lastSave>t){ls.set(PK,String(lastSave));setTimeout(arm,0)}else ls.del(PK);
+      pubEv('sent',{at:t})})().finally(()=>{pubBusy=null})}
+  FW.gh.publish=publish;FW.gh.pubDue=due;
+  // 開後台時：上次關掉前沒送成的，補送一次
+  async function resumePub(){const j=await readPub();const d=due();if(!d)return;if((+j.at||0)>=d)ls.del(PK);else{lastSave=lastSave||d;arm()}}
 
   const query=(col,ops=[])=>{
     const run=()=>{let docs=colDocs(col);
@@ -215,6 +249,15 @@
   navigator.serviceWorker.register('gh-sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{(r.active||navigator.serviceWorker.controller)?.postMessage({fwToken:t,owner:OWNER,repo:REPO,br:BR})}).catch(e=>console.warn('圖片功能沒有啟動',e))}
   navigator.serviceWorker?.addEventListener?.('message',e=>{if(e.data==='fw-need-token'&&TOKEN)sw(TOKEN)});
 
+  /* 被停用的成員（people/<id>.active=false）：清掉這台裝置記住的登入和資料，整頁擋住（後台和場控 HUD 都適用）。
+     這是畫面上的擋法；要讓他的 GitHub 帳號也讀不到資料，要到資料 repo 移除協作者（身分管理頁有連結）。站長本人不會被擋。 */
+  const isOff=()=>!!ME&&ME.login!==OWNER&&store.get('people/'+ME.id)?.active===false;
+  let isBlocked=false;
+  function blocked(){
+    if(isBlocked)return;isBlocked=true;subs.clear();store.clear();pending=[];waiters=[];clearTimeout(timer);clearTimeout(pubT);[TK,AK,CK,PK].forEach(ls.del);sw('');TOKEN='';SESS=null;
+    const d=document.createElement('div');d.id='ghLogin';d.className='gh-login';d.innerHTML='<div class="card" role="alert"><h2>🔒 後台權限已停用</h2><p>你的後台權限已被管理員停用，這台裝置記住的登入也清掉了。如果這是誤會，請聯絡珞珞。</p></div>';
+    document.body.replaceChildren(d)}
+
   // 開機失敗時把真正的原因寫在畫面上（不然只會看到「連不上後台資料庫」）
   function bootFail(t){const g=document.getElementById('gate');if(g){g.hidden=false;g.textContent=t+'。請按重新整理再試一次；一直失敗的話，按下面的按鈕重新登入。';const b=Object.assign(document.createElement('button'),{type:'button',className:'btn',textContent:'重新登入'});b.style.marginLeft='8px';b.onclick=()=>FW.gh.logout();g.append(b)}else alert(t)}
   async function ready(){
@@ -226,6 +269,8 @@
       await loginReady;
       setSync('讀取資料中…');
       try{await pull(true)}catch(e){FW.gh.waiting=false;bootFail('讀取 GitHub 上的資料失敗：'+e.message);throw e}
+      if(isOff()){blocked();return new Promise(()=>{})}
+      subs.add(()=>{if(isOff())blocked()});resumePub().catch(()=>{});
       FW.gh.waiting=false;setSync('已同步 GitHub ✓');
       const me=document.getElementById('me');if(me&&!document.getElementById('ghOut')){const b=Object.assign(document.createElement('button'),{id:'ghOut',type:'button',className:'btn gh-out',textContent:'登出'});b.title='清掉這台裝置記住的登入';b.onclick=()=>{if(confirm('要登出並清掉這台裝置記住的登入嗎？'))FW.gh.logout()};me.after(b)}
       return true})()}
@@ -244,7 +289,7 @@
   const assetsNS={upload:async file=>{const glb=/\.glb$/i.test(file.name||'');  // 微奢收藏櫃的 3D 模型 .glb 上限 15MB，照片 4MB
     if(file.size>(glb?15e6:4e6))throw new Error(glb?'3D 模型太大（上限 15MB，可以在掃描 App 匯出時選低一點的畫質或減面）':'照片太大（上限 4MB）');
     const id='gh'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-    await gh(R('/contents/assets/'+id),{method:'PUT',body:{message:(glb?'後台：上傳 3D 模型 ':'後台：上傳照片 ')+id,content:await b64(file),branch:BR}});
+    await gh(R('/contents/assets/'+id),{method:'PUT',body:{message:(glb?'後台：上傳 3D 模型 ':'後台：上傳照片 ')+id+'\n\n'+NOCI,content:await b64(file),branch:BR}});
     HEAD=null;pull.etag='';return{id,url:FW.blobBase+id}}};
 
   /* ---------- 下載：直接用瀏覽器下載 ---------- */

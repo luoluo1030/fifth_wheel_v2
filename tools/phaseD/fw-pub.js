@@ -1,5 +1,5 @@
 /* fw-pub：存檔後顯示「發布中 → 已上線／發布失敗」。
-   私人資料 repo 的匯出 Action 跑完會把結果寫回 cfg/ghlog（{at, ok, log}），這裡存檔後每 15 秒重讀一次，
+   私人資料 repo 的匯出 Action 跑完會把結果寫回 cfg/ghlog（{at, ok, log}），這裡通知發布後每 15 秒重讀一次，
    看到比存檔時間新的紀錄就顯示結果；8 分鐘都沒有就提示去看執行紀錄。 */
 (()=>{
   const FW=window.FW;if(!FW||!FW.gh)return;
@@ -26,10 +26,13 @@
       return}
     if(Date.now()-t0>8*60e3){stop();show('bad',`⚠️ <b>8 分鐘還沒收到發布結果</b><small>可能 GitHub 比較慢，資料已經存好了。<a href="${RUNS}" target="_blank" rel="noopener">看執行紀錄</a></small>`);return}
     timer=setTimeout(check,15000)};
-  addEventListener('fw-saved',e=>{
-    const L=(e.detail||[]).filter(p=>!/^log\//.test(p));if(!L.length)return; // 只有操作紀錄的存檔不用提示
-    if(!timer){since=Date.now();t0=Date.now()}
-    show('',`⏳ <b>發布中…</b><small>已存檔，正在更新公開網站（通常 1～2 分鐘）</small>`);
-    stop();timer=setTimeout(check,20000)});
+  // 存檔先合併，停手一會兒才一起發布（fw-gh.js 的 fw-publish 事件：wait → start → sent／fail）
+  const now=()=>FW.gh.publish().catch(()=>{});
+  addEventListener('fw-publish',e=>{const{st,at,msg}=e.detail||{};
+    if(st==='wait'){stop();const n=Math.max(1,Math.round((at-Date.now())/1000));
+      show('',`💾 <b>已存檔</b><small>停手約 ${n>=60?Math.round(n/30)/2+' 分鐘':n+' 秒'}後一起更新網站，可以繼續改。 <a href="#" data-pubnow>立即更新</a></small>`);
+      box.querySelector('[data-pubnow]').onclick=x=>{x.preventDefault();now()}}
+    else if(st==='start'||st==='sent'){since=at;t0=Date.now();show('',`⏳ <b>發布中…</b><small>正在更新公開網站（通常 1～2 分鐘）</small>`);stop();if(st==='sent')timer=setTimeout(check,40000)}
+    else if(st==='fail')show('bad',`⚠️ <b>資料存好了，但還沒通知網站更新</b><small>${esc(msg||'')}；2 分鐘後會自動再試。</small>`)});
   FW.pub={check,_state:()=>({since,running:!!timer})};
 })();

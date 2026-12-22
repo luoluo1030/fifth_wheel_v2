@@ -32,6 +32,12 @@
 前台只在「直播頁」每 10 秒、首頁每 2 分鐘讀一次；OBS 計數器每 3 秒讀一次。
 Cloudflare 免費方案每天 10 萬次請求、KV 每天 1000 次寫入（每按一次計數器算一次寫入），一般直播用量足夠。
 
+## 計數器 Guard（2026-12-22）
+
+防洗版計數（提問、投票、塗鴉、錯誤回報）和短網址點擊記在 Durable Object「Guard」，跟 KV 的每天 1,000 次寫入分開算
+（免費方案每天 10 萬次請求、10 萬列寫入）。綁定名稱是 `GUARD`，由 deploy-workers Action 的 `tools/phase6/bind_guard.py` 建立一次，不用手動設定。
+沒綁定或故障時會自動退回：限流改用單機記憶體計數，點擊改回寫 KV。測試：`node tools/phase6/test-workers.mjs`。
+
 ## 後台「用 GitHub 登入」（約 10 分鐘，只要做一次）
 
 後台的「🐙 用 GitHub 登入」靠這支 Worker 換登入憑證。Worker 只拿 Client secret 跟 GitHub 換憑證，自己不存任何憑證。
@@ -65,7 +71,7 @@ Worker 多了 `/api/ask`（前台投稿、回覆牆）、`/api/ask/air`（OBS �
 2. 把 `worker.js` 整份重新貼上 → 部署。
 3. 打開 `https://fw-live.cheryl-hsieh-1030.workers.dev/api/ask`，看到 `{"boxes":[{"id":"ask",…` 就完成了。
 
-- 投稿限流：同一台裝置 10 分鐘 3 則（用 Cloudflare 快取計數，不存 IP、不佔 KV 寫入額度）。
+- 投稿限流：同一個網路 10 分鐘 3 則（用計數器 Guard 記，不存 IP、不佔 KV 寫入額度，見下面「計數器」）。
 - KV 免費額度一天 1000 次寫入：每則投稿 1 次，後台每個動作 1～2 次，正常用量夠用。
 - Mod 密碼可以看收件匣、標星號／已讀、上直播；回覆、公開、刪除、箱子設定要管理員密碼。
 - 網站英文版另外由 GitHub Action（`.github/workflows/translate.yml`）用 fifth_wheel_v2 的 Secret `DEEPL_API_KEY` 預先翻好，和 Worker 這把是同一把金鑰的兩個副本。
