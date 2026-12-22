@@ -1,8 +1,8 @@
 /* fw-thanks：粉絲互動「💝 特別感謝」（#thanks，2026-12-19）——電影片尾名單
    - 資料兩個來源：
      1. 後台手動新增的感謝名單：資料 repo 的 thanks 集合 → 匯出成 const TY=[{id,n(名字),r(分類),x(一句感謝),who(l/n/b),link}]
-     2. Twitch 訂閱者：fw-live Worker GET /api/subs（每 5 分鐘更新；只有顯示名稱、Tier、贈訂者；後台的「不公開名單」已先濾掉）
-        { at, off, ch:{ l:{ok,n,t:{3:[],2:[],1:[]},g:[{n,c}],anon}, n:{...} } }
+     2. Twitch 訂閱者：fw-live Worker GET /api/subs（每 5 分鐘更新；只有名字，2026-12-22 起不公開訂閱等級和贈訂份數；後台的「不公開名單」已先濾掉）
+        { at, off, ch:{ l:{ok,n,l:[名字],g:[贈訂者名字],anon}, n:{...} } }
    - 版面：不用格子，做成黑色銀幕上的片尾字幕，自動往上捲。可以暫停、調速度、用滑鼠滾輪或手指拖曳快轉／倒帶，
      可以只看珞珞或諾琳頻道，也可以搜尋自己的名字（找到會停在那裡並發光）。「📜 攤開名單」改成一般頁面（減少動態效果的設定也會預設攤開）。
    - ?mock=true 或 ?tydemo=1 用內建示範名單 */
@@ -13,8 +13,8 @@
   const WN={l:'珞珞',n:'諾琳',b:'珞珞＆諾琳'};
   const qs=new URLSearchParams(location.search),DEMO=qs.get('mock')==='true'||qs.has('tydemo');
   const demoSubs=()=>({at:Date.now(),ch:{
-    l:{ok:true,n:9,t:{3:['阿土伯'],2:['NightOwl','布丁'],1:['Alice','小籠包','momo_tw','Zed','起司貓','路過的']},g:[{n:'阿土伯',c:5},{n:'Kevin',c:1}],anon:2},
-    n:{ok:true,n:5,t:{3:[],2:['花椰菜'],1:['Bob','蘑菇','sunny_day','老王']},g:[{n:'花椰菜',c:2}],anon:0}}});
+    l:{ok:true,n:9,l:['Alice','momo_tw','NightOwl','Zed','小籠包','布丁','阿土伯','起司貓','路過的'],g:['Kevin','阿土伯'],anon:true},
+    n:{ok:true,n:5,l:['Bob','sunny_day','老王','花椰菜','蘑菇'],g:['花椰菜'],anon:false}}});
   const demoTY=()=>[{id:'d1',n:'小明',r:'Mod',x:'每天幫忙顧聊天室'},{id:'d2',n:'阿繪',r:'繪師',x:'伍輪的頭像與表符',who:'b'},{id:'d3',n:'某某工作室',r:'合作夥伴',x:'2026 聯動企劃'},{id:'d4',n:'每一位剪精華的觀眾',r:'特別感謝'}];
   const tyData=()=>{const L=typeof TY!=='undefined'&&Array.isArray(TY)?TY:[];return L.length?L:(DEMO?demoTY():[])};
   let S=null,who='',flat=matchMedia('(prefers-reduced-motion: reduce)').matches,play=!flat,spd=1,off=0,last=0,raf=0,built=false,loading=false;
@@ -28,17 +28,16 @@
       return `<li class="${x.x?'':'solo'}">${x.x?`<span>${E(x.x)}</span>`:''}<b><span data-noi18n>${nm}</span>${x.who?`<small>${WN[x.who]||''}</small>`:''}</b></li>`}).join('')}</ul></section>`).join('')}
   function chan(w){const c=S?.ch?.[w];const nm=WN[w];
     if(!c||(!c.ok&&!c.n))return S&&!S.off?`<section class="ty-blk"><h4>${nm}頻道・訂閱者</h4><p class="ty-wait">名單準備中，晚點再來看看 🎞</p></section>`:'';
-    const T=c.t||{};const tier=(k,stars,lbl)=>(T[k]||[]).length?`<p class="ty-tier"><i>${stars}</i>　${lbl}・${T[k].length} 位</p>${names(T[k],'t'+k)}`:'';
-    const g=(c.g||[]).length||c.anon?`<h5>🎁 贈訂天使</h5>${(c.g||[]).length?`<ul class="ty-names gift" data-noi18n>${c.g.map(x=>`<li><b>${E(x.n)}</b>${x.c>1?`<small>× ${x.c}</small>`:''}</li>`).join('')}</ul>`:''}${c.anon?`<p class="ty-note">還有 ${c.anon} 份匿名贈訂，謝謝不留名的你</p>`:''}`:'';
-    return `<section class="ty-blk"><h4>${nm}頻道・訂閱者<em>${c.n} 位 Twitch 訂閱者</em></h4>${tier(3,'★★★','Tier 3')}${tier(2,'★★','Tier 2')}${tier(1,'★','Tier 1')}${c.n?'':'<p class="ty-wait">目前還沒有訂閱者，你可以當第一位 💜</p>'}${g}</section>`}
+    const g=(c.g||[]).length||c.anon?`<h5>🎁 贈訂天使</h5>${names((c.g||[]).map(x=>x.n||x),'gift')}${c.anon?`<p class="ty-note">也謝謝匿名贈訂、不留名的你</p>`:''}`:'';
+    return `<section class="ty-blk"><h4>${nm}頻道・訂閱者<em>${c.n} 位 Twitch 訂閱者</em></h4>${names(c.l||[],'')}${c.n?'':'<p class="ty-wait">目前還沒有訂閱者，你可以當第一位 💜</p>'}${g}</section>`}
   function rollHTML(){const ws=who?[who]:['l','n'];
     return `<div class="ty-open"><small>伍輪 FIFTH WHEEL presents</small><h3>特別感謝</h3><p>Special Thanks</p></div>
       ${manual()}${ws.map(chan).join('')}
       <div class="ty-end"><p>以及每一位來看台、聊天、剪精華、</p><p>默默開著台陪我們的你</p><p class="big">謝謝你們讓伍輪一直轉下去</p>
       <p class="see">— 下次開台見 —</p>
-      <p class="fine">${S&&S.at?`訂閱名單每 5 分鐘自動更新・最後更新 ${t2(S.at)}<br>`:''}不想出現在名單上？在聊天室或私訊告訴我們，馬上幫你拿掉。</p></div>`}
+      <p class="fine">${S&&S.at?`訂閱名單每 5 分鐘自動更新・最後更新 ${t2(S.at)}`:''}</p></div>`}
 
-  function shell(){box.innerHTML=`<div class="ty-bar">
+  function shell(){box.innerHTML=`<p class="ty-hide">🙈 不想出現在名單上？在聊天室或私訊告訴我們，馬上幫你拿掉。名單只放名字，不顯示訂閱等級。</p><div class="ty-bar">
       <button type="button" class="btn" data-ty="play"></button>
       <button type="button" class="chip" data-ty="spd" title="捲動速度"></button>
       <div class="cdchips" role="group" aria-label="看誰的頻道"><button type="button" class="chip" data-tw="" aria-pressed="true">兩個人</button><button type="button" class="chip" data-tw="l" aria-pressed="false">珞珞</button><button type="button" class="chip" data-tw="n" aria-pressed="false">諾琳</button></div>

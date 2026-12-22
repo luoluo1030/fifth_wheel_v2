@@ -623,7 +623,7 @@ async function subHide(env) {
   const l = await env.LIVE.get('subhide', 'json');
   return Array.isArray(l) ? l.filter(x => typeof x === 'string' && x).slice(0, 500) : [];
 }
-// 整理成公開名單：只放顯示名稱、Tier、贈訂者；排除頻道主自己和不公開名單
+// 整理名單存進 KV（等級和份數只留在這裡，對外由 pubSubs 拿掉）；排除頻道主自己和不公開名單
 function subPack(all, t, hide) {
   const H = new Set(hide.map(x => x.toLowerCase().replace(/^@/, '')));
   const hid = x => H.has(String(x.user_login || '').toLowerCase()) || H.has(String(x.user_name || '').toLowerCase());
@@ -665,7 +665,9 @@ async function subsGet(env, force) {
   try { return await twMem.p; }
   catch (e) { return (await env.LIVE.get('subs', 'json')) || { at: 0, ch: {} }; }
 }
-const pubSubs = s => ({ at: s.at || 0, off: !!s.off, ch: Object.fromEntries(Object.entries(s.ch || {}).map(([w, c]) => [w, { ok: !!c.ok, n: c.n || 0, t: c.t, g: c.g || [], anon: c.anon || 0 }])) });
+// 對外只給名字（2026-12-22）：訂閱等級、贈訂份數不公開；重新排成一份照筆畫的名單，看順序也猜不出等級
+const byName = (a, b) => a.localeCompare(b, 'zh-Hant', { sensitivity: 'base' });
+const pubSubs = s => ({ at: s.at || 0, off: !!s.off, ch: Object.fromEntries(Object.entries(s.ch || {}).map(([w, c]) => [w, { ok: !!c.ok, n: c.n || 0, l: Object.values(c.t || {}).flat().sort(byName), g: (c.g || []).map(x => x.n).sort(byName), anon: !!c.anon }])) });
 async function subs(req, env, u) {
   const base = u.origin, cb = base + '/tw/cb';
   if (u.pathname === '/tw/login') {

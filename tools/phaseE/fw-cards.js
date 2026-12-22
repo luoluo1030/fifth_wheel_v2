@@ -2,7 +2,7 @@
    - 資料：資料 repo 的 cards 集合 → 匯出成 const CD=[...]（照片在網站 cards/<id>.jpg，旁邊有 _thumb_400w／_full_1200w.webp）
      欄位：id n(卡名) f/b(正面/背面照) x(實拍照，選填) set(系列) no(卡號) lang(語言) rar(稀有度)
            kind(raw 一般／slab 鑑定／promo 特典／pack 未開封卡包／frame 卡框展示組) inc(卡框裡的卡，一行一張) holo(none／holo 閃卡／rev 反閃／full 全圖) gco/gr(鑑定公司／分數)
-           src(特典來源) who(l/n/b) got(入手日) story
+           src(特典來源) who(l/n/b) got(入手日) info(卡片資訊：繪師、版本、標誌) story(收藏小故事)
    - 版面：木框玻璃展示櫃格子；點一張卡打開檢視窗，滑鼠移動、手指拖曳或手機陀螺儀讓卡片傾斜反光，↻ 翻面看背面
    - 展示櫃與卡背都是伍輪自己的樣式，不模仿任何卡牌遊戲的官方外觀；卡片照片照原樣顯示
    - 上方三個分頁：🃏 卡片（一般＋特典）／🏅 鑑定卡／📦 卡包／🖼 卡框展示組（整組實拍照原比例，可翻面），篩選和搜尋只作用在目前分頁（2026-12-20）
@@ -28,7 +28,7 @@ const FWcardsInit=()=>{
   const HN={none:'',holo:'閃卡',rev:'反閃',full:'全圖閃'};
   const demo=()=>{const svg=(a,b,t)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 880"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="630" height="880" rx="30" fill="#f3ead8"/><rect x="34" y="34" width="562" height="812" rx="18" fill="url(#g)"/><rect x="64" y="120" width="502" height="380" rx="10" fill="#fff" opacity=".35"/><circle cx="315" cy="310" r="120" fill="#fff" opacity=".55"/><text x="64" y="96" font-family="sans-serif" font-size="44" font-weight="700" fill="#1b1410">${t}</text><rect x="64" y="540" width="502" height="250" rx="10" fill="#fff" opacity=".5"/><text x="315" y="680" text-anchor="middle" font-family="sans-serif" font-size="34" fill="#1b1410" opacity=".6">DEMO CARD</text></svg>`);
     return [
-      {id:'cd1',n:'示範閃卡 A',f:svg('#ffd23f','#ff7a59','示範閃卡 A'),set:'示範系列 第 1 彈',no:'012/100',lang:'日文',rar:'SR',kind:'raw',holo:'holo',who:'l',got:'2026-11-02',story:'第一次開盒就開到的閃卡，拿到的時候尖叫了。'},
+      {id:'cd1',n:'示範閃卡 A',f:svg('#ffd23f','#ff7a59','示範閃卡 A'),set:'示範系列 第 1 彈',no:'012/100',lang:'日文',rar:'SR',kind:'raw',holo:'holo',who:'l',got:'2026-11-02',info:'繪師：示範繪師',story:'第一次開盒就開到的閃卡，拿到的時候尖叫了。'},
       {id:'cd2',n:'示範鑑定卡',f:svg('#9fe3b0','#2f7a8c','示範鑑定卡'),set:'示範系列 第 1 彈',no:'101/100',lang:'日文',rar:'SAR',kind:'slab',holo:'full',gco:'PSA',gr:'10',who:'n',got:'2026-10-18'},
       {id:'cd3',n:'示範特典卡',f:svg('#b7b8ff','#6a1fe0','示範特典卡'),set:'活動特典',no:'P-001',lang:'中文',rar:'PR',kind:'promo',holo:'rev',src:'2026 台北卡牌展入場禮',who:'b',got:'2026-09-30'},
       {id:'cd4',n:'示範普卡',f:svg('#ffb0b0','#c0563b','示範普卡'),set:'示範系列 第 2 彈',no:'033/090',lang:'英文',rar:'C',kind:'raw',holo:'none',who:'l',got:'2026-08-14'},
@@ -44,7 +44,7 @@ const FWcardsInit=()=>{
   const back=c=>c.b?`<img src="${E(IMG(c.b,'f'))}" alt="${E(c.n)} 背面" decoding="async">`
     :`<div class="cdbk" aria-label="卡背"><b>FIFTH<br>WHEEL</b><span>伍輪收藏</span></div>`;
   const front=(c,big)=>c.f?(big?`<img src="${E(IMG(c.f,'f'))}" alt="${E(c.n)}" decoding="async">`:`<img ${IMGA(E(c.f),'(max-width:760px) 30vw, 180px')} alt="${E(c.n)}" loading="lazy" decoding="async">`)
-    :`<div class="cdph"><b>${E(c.n)}</b><span>照片準備中</span></div>`;
+    :`<div class="cdph"><b data-noi18n>${E(c.n)}</b><span>照片準備中</span></div>`;
   const grade=c=>c.kind==='slab'?[c.gco,c.gr].filter(Boolean).join(' '):'';
   const label=(c,side)=>c.kind!=='slab'?'':`<div class="cdlab"><div><b>${E(c.gco||'鑑定')}</b><small>${E(side?'CERTIFIED':[c.set,c.no].filter(Boolean).join('・'))}</small><span>${E(c.n)}</span></div>${c.gr?`<em>${E(c.gr)}</em>`:''}</div>`;
   // 格子小卡不放反光／彩虹箔圖層：近千張卡每張都疊混色圖層，iPhone 會因記憶體不足關掉分頁（2026-12-21）
@@ -109,7 +109,7 @@ const FWcardsInit=()=>{
     if(F.ids){sumQ.textContent=`・所有分頁找到 ${shown.length} 筆`;return}
     const more$=F.q?L.filter(c=>secOf(c)&&secOf(c)!==cur$()&&hit(c)).length:0;
     sumQ.innerHTML=F.q?`・找到 ${count(shown)} ${cur$().u}（${shown.length} 款）${more$?`，其他分頁還有 ${more$} 筆 <button type="button" class="chip" data-call>全部一起看</button>`:''}`:''};
-  const cell=(c,i)=>`<button type="button" class="cdcell${c.kind==='frame'&&incs(c).length>1?' wide':''}" data-i="${i}" aria-label="${E(c.n)}${c.rar?'，'+E(c.rar):''}${grade(c)?'，'+E(grade(c)):''}">${cardHTML(c,0)}<span class="cdcap"><b>${E(c.n)}${qty(c)>1?' ×'+qty(c):''}</b><span>${(c.kind==='frame'?[incs(c).length?incs(c).length+' 張卡':'',c.set]:c.kind==='pack'?[c.set,c.lang]:[c.rar,grade(c)||(c.kind==='promo'?'特典':'')]).filter(Boolean).map(E).join('・')}</span></span></button>`;
+  const cell=(c,i)=>`<button type="button" class="cdcell${c.kind==='frame'&&incs(c).length>1?' wide':''}" data-i="${i}" aria-label="${E(c.n)}${c.rar?'，'+E(c.rar):''}${grade(c)?'，'+E(grade(c)):''}">${cardHTML(c,0)}<span class="cdcap"><b data-noi18n>${E(c.n)}${qty(c)>1?' ×'+qty(c):''}</b><span>${(c.kind==='frame'?[incs(c).length?incs(c).length+' 張卡':'',c.set]:c.kind==='pack'?[c.set,c.lang]:[c.rar,grade(c)||(c.kind==='promo'?'特典':'')]).filter(Boolean).map(E).join('・')}</span></span></button>`;
   const PAGE=48;let lim=0,drawn=0;
   const tail=box.querySelector('.cdcab').appendChild(document.createElement('div'));tail.className='cdmore';
   function more(){
@@ -140,8 +140,8 @@ const FWcardsInit=()=>{
     :[['系列',c.set],['卡號',c.no],['語言',c.lang],['稀有度',c.rar],['持有張數',qty(c)+' 張'],['類型',KN[c.kind]+(HN[c.holo]?'・'+HN[c.holo]:'')],['鑑定',grade(c)],['特典來源',c.src],['收藏者',WN[c.who]],['入手日',c.got]].filter(x=>x[1]);
   const open=i=>{cur=(i+shown.length)%shown.length;flip=false;const c=shown[cur];
     view.innerHTML=`<div class="cdstage" id="cdstage"><div class="cdt" id="cdt">${cardHTML(c,1)}</div></div>
-      <div class="cdinfo"><h3>${E(c.n)}</h3>${c.rar||grade(c)?`<p class="cdtags">${c.rar?`<span>${E(c.rar)}</span>`:''}${grade(c)?`<span class="g">${E(grade(c))}</span>`:''}${c.kind==='promo'?'<span>特典</span>':''}</p>`:''}
-        <dl>${dl(c).map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${c.story?`<p class="cdstory">${E(c.story)}</p>`:''}
+      <div class="cdinfo"><h3 data-noi18n>${E(c.n)}</h3>${c.rar||grade(c)?`<p class="cdtags">${c.rar?`<span>${E(c.rar)}</span>`:''}${grade(c)?`<span class="g">${E(grade(c))}</span>`:''}${c.kind==='promo'?'<span>特典</span>':''}</p>`:''}
+        <dl>${dl(c).map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${c.info?`<p class="cdmeta">${E(c.info)}</p>`:''}${c.story?`<p class="cdstory">${E(c.story)}</p>`:''}
         ${c.x?`<a class="cdx" href="${E(IMG(c.x,'f'))}" target="_blank" rel="noopener"><img ${IMGA(E(c.x),'120px')} alt="" loading="lazy">實拍照（另開視窗）</a>`:''}</div>
       <div class="cdctl"><button class="btn" type="button" data-cd="prev" aria-label="上一張">‹</button>${canFlip(c)?'<button class="btn" type="button" data-cd="flip">↻ 翻面</button>':''}${'DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches?`<button class="btn" type="button" data-cd="gyro" aria-pressed="${!!gyro}">📱 傾斜手機看反光</button>`:''}<button class="btn" type="button" data-cd="next" aria-label="下一張">›</button><button class="btn" type="button" data-cd="link" title="複製這張的網址，傳給朋友可以直接打開">🔗 分享</button><button class="btn" type="button" data-cd="x">關閉</button></div>`;
     if(c.kind==='frame'){const fi=view.querySelector('#cdt .cdface:not(.bk) img');const ar=()=>{if(fi.naturalWidth)T().style.setProperty('--ar',(fi.naturalWidth/fi.naturalHeight).toFixed(3))};if(fi){fi.complete?ar():fi.addEventListener('load',ar,{once:true})}}

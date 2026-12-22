@@ -31,14 +31,8 @@
 .ty-pairs li.solo{grid-template-columns:1fr}
 .ty-pairs li.solo>b{text-align:center}
 /* 訂閱者：名字置中流動排列，Tier 越高字越大 */
-.ty-tier{margin:26px 0 12px;font:700 12px "Noto Sans TC",sans-serif;letter-spacing:.3em;color:var(--ty-soft)}
-.ty-tier i{font-style:normal;color:var(--ty-gold);letter-spacing:.1em}
 .ty-names{list-style:none;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 30px;max-width:860px}
 .ty-names li{font-size:19px;line-height:1.5}
-.ty-names.t3 li{font-size:26px;font-weight:800;color:#fff3cf;text-shadow:0 0 14px #e9c46a66}
-.ty-names.t2 li{font-size:22px;font-weight:700}
-.ty-names.gift li b{font-weight:700}
-.ty-names.gift li small{color:var(--ty-gold);font:700 14px "Noto Sans TC",sans-serif;margin-left:4px}
 .ty-note{margin:10px 0 0;font-size:14px;color:var(--ty-soft)}
 .ty-wait{font-size:16px;color:var(--ty-soft)}
 /* 片尾 */
@@ -51,6 +45,7 @@
 .ty-roll li.hit{animation:ty-hit 1.6s ease-in-out 3;border-radius:8px}
 @keyframes ty-hit{50%{background:#e9c46a33;box-shadow:0 0 0 6px #e9c46a33;color:#fff}}
 /* 控制列 */
+.ty-hide{margin:0 0 12px;padding:10px 14px;border:2px dashed var(--line);border-radius:12px;font-size:15px}
 .ty-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 12px}
 .ty-bar .ty-q{display:flex;gap:6px;align-items:center;flex:1 1 220px;min-width:0}
 .ty-bar input{flex:1;min-width:0;min-height:40px;padding:6px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
@@ -66,6 +61,6 @@
 @media(max-width:640px){
   .ty-pairs li{grid-template-columns:1fr;gap:2px}
   .ty-pairs li>span,.ty-pairs li>b{text-align:center}
-  .ty-names{gap:6px 18px}.ty-names li{font-size:17px}.ty-names.t3 li{font-size:22px}.ty-names.t2 li{font-size:19px}
+  .ty-names{gap:6px 18px}.ty-names li{font-size:17px}
 }
 @media(prefers-reduced-motion:reduce){.ty-screen::after{animation:none}.ty-roll li.hit{animation:none;background:#e9c46a33}}

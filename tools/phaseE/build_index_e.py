@@ -454,4 +454,19 @@ rep('</body>', '<script id="fw-tidyjs">\n' + open(os.path.join(here, 'fw-tidy.js
 # GoatCounter 改用固定版本＋檢查碼，內容被換掉瀏覽器就不執行（檢查碼：goatcounter.com/help/countjs-versions，並和 GitHub 原始檔算出來的一致）。
 # Twitch、Spotify、Cloudflare 的程式官方只有「永遠最新版」的網址，沒辦法固定。
 rep("s.src='https://gc.zgo.at/count.js';", "s.src='https://gc.zgo.at/count.v5.js';s.crossOrigin='anonymous';s.integrity='sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ';")
+# ===== 2026-12-22：第三批（內容與信任） =====
+# 1) 頁尾：隱私說明、素材聲明；表單旁邊也放連結（privacy/index.html 是手寫的靜態頁，中英文都在同一頁）
+rep('遊戲很爛不是我的錯</span> <a class="ftadm"', '遊戲很爛不是我的錯</span> <a class="ftadm" href="privacy/">隱私說明</a><a class="ftadm" href="privacy/#credits">素材聲明與下架</a><a class="ftadm"')
+PV = '<p class="small fwpv"><span>送出前可以看</span> <a href="privacy/">隱私說明</a></p>'
+for n in ('wish', 'song'):
+    i = s.index(f'<form class="fbox ff" data-form="{n}"'); j = s.index('</form>', i); s = s[:j] + PV + '\n  ' + s[j:]
+rep('  <div id="askb"></div>', '  <div id="askb"></div>\n  ' + PV)
+rep('.sc .sgd+*{padding-right:58px}', '.sc .sgd+*{padding-right:58px}\n.fwpv{margin:10px 0 0}')
+# 2) 卡牌收藏櫃：說明有些是參考圖
+rep('按「↻ 翻面」看背面。</p>\n  <div id="cdroom">', '按「↻ 翻面」看背面。</p>\n  <p class="small">有些卡片用的是網路上的參考圖，不是我們那張卡的實拍。</p>\n  <div id="cdroom">')
+# 3) 合作 FAQ 也要翻譯；存檔到上線的時間改成實際的約 3 分鐘
+rep('<div id="fw5faq" data-noi18n>', '<div id="fw5faq">')
+s = s.replace('存檔後約 1～2 分鐘自動更新', '存檔後約 3 分鐘自動更新')
+# 4) Google Search Console 的擁有權驗證（拿掉的話 Google 會取消驗證，請留著）
+rep('<title>FIFTH WHEEL 伍輪</title>', '<title>FIFTH WHEEL 伍輪</title>\n<meta name="google-site-verification" content="x2AUwu8Ue3c9V56Q00wptVfNNvtE0s_qiroFLtq5sWI">')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

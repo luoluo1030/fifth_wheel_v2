@@ -55,7 +55,7 @@ for a in PETS:
     p=f"share/p/{safe(a['id'])}.html";page(p,f"{a.get('name','')}｜{a.get('title','動物夥伴')}",'伍輪動物夥伴圖鑑',a.get('cover') or 'og.png','index.html#pet/'+safe(a['id']));urls.append(p)
 
 # sitemap、robots
-pages=['', 'en/', 'museum/']+[f'index.html#{h}' for h in ()]
+pages=['', 'en/', 'museum/', 'privacy/']+[f'index.html#{h}' for h in ()]
 W('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{H.escape(SITE+p)}</loc><changefreq>{"daily" if not p else "weekly"}</changefreq><priority>{"1.0" if not p else "0.7"}</priority></url>\n' for p in pages if os.path.exists(os.path.join(ROOT,p,'index.html')) or not p)+'</urlset>\n')
 W('robots.txt',f'User-agent: *\nAllow: {base}\nDisallow: {base}admin/\nDisallow: {base}obs/\nSitemap: {SITE}sitemap.xml\n')
 print('ok',SITE,'share pages',len(urls),'tags',len(cnt))

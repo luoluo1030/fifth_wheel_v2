@@ -44,14 +44,15 @@
     const hl=(D.HL||[]).filter(h=>h&&h.title&&https(h.url));const top=[...hl.filter(h=>h.home),...hl.filter(h=>!h.home)].slice(0,3);
     const pcs=[...document.querySelectorAll('#crew .pcg:not(.pals .pcg) > .pc')].slice(0,2);
     const mail=(biz.querySelector('.mail')?.textContent.match(/[\w.+-]+@[\w-]+\.[\w.]+/)||[])[0]||'';
-    const today=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'numeric',day:'numeric'}).format(new Date());
+    // 更新日期＝追蹤數的資料日期（不是打開頁面的這一天）；數字太小的項目先不顯示，累積到 MIN 才出現
+    const asof=[D.MK?.date,D.MK2?.date].filter(Boolean).sort().pop()||'';const MIN=10;
     box.innerHTML=`<p class="fbk"><a href="#biz">← 回合作與委託</a></p>
-    <div class="mkh"><div><h2>伍輪 FIFTH WHEEL Media Kit</h2><p>${E(biz.querySelector('.lede')?.textContent||'')}</p><p class="small">更新日期 ${E(today)}・${E(SITE)}</p></div>
+    <div class="mkh"><div><h2>伍輪 FIFTH WHEEL Media Kit</h2><p>${E(biz.querySelector('.lede')?.textContent||'')}</p><p class="small">${asof?`資料日期 ${E(asof.replace(/-/g,'/'))}・`:''}${E(SITE)}</p></div>
       <div class="mka"><button class="btn p" type="button" data-mkp>🖨 列印／存成 PDF</button><a class="btn" href="${SITE}en/" hreflang="en" lang="en">🌐 English</a><button class="btn" type="button" data-mkc>🔗 複製這頁網址</button></div></div>
     <div class="mkm">${pcs.map(c=>`<div style="--c:${E(c.style.getPropertyValue('--c')||'#ffd23f')}">${c.querySelector('img.pcav')?.outerHTML||''}<div><b>${E(c.querySelector('h3')?.textContent||'')}</b><small>${E(c.querySelector('.enm')?.textContent||'')}${c.querySelector('.pcr')?'・'+E(c.querySelector('.pcr').textContent):''}</small><small>${E((c.querySelector('.intro')?.textContent||'').trim().split('\n').filter(Boolean).slice(-1)[0]||'')}</small></div></div>`).join('')}</div>
     <div class="mkg">
       <div class="fbox"><h3>📊 各平台追蹤數</h3>${clone('#mkall')}<h4 class="mkh0">🦍 珞珞</h4>${clone('#mk')}<h4>🐺 諾琳</h4>${clone('#mk2')}${clone('#mkd')}</div>
-      <div class="fbox"><h3>🎮 內容與數據</h3><div class="mks"><div><b>${GC.length}</b><span>款遊戲</span></div><div><b>${hrs.toLocaleString('en-US')}</b><span>小時遊戲時數</span></div>${rv?`<div><b>${rv}</b><span>則糞作評論</span></div>`:''}${sg.length?`<div><b>${sg.length}</b><span>首歌回曲目</span></div>`:''}${S.length?`<div><b>${S.length}</b><span>場直播紀錄</span></div>`:''}</div>
+      <div class="fbox"><h3>🎮 內容與數據</h3><div class="mks"><div><b>${GC.length}</b><span>款遊戲</span></div><div><b>${hrs.toLocaleString('en-US')}</b><span>小時遊戲時數</span></div>${rv>=MIN?`<div><b>${rv}</b><span>則糞作評論</span></div>`:''}${sg.length>=MIN?`<div><b>${sg.length}</b><span>首歌回曲目</span></div>`:''}${S.length>=MIN?`<div><b>${S.length}</b><span>場直播紀錄</span></div>`:''}</div>
         <h4>合作類型</h4>${clone('.types')}</div>
       ${top.length?`<div class="fbox"><h3>🎬 代表精華</h3><div class="mkt">${top.map(h=>`<a href="${E(h.url)}" target="_blank" rel="noopener">${yt(h.url)?`<img src="https://i.ytimg.com/vi/${yt(h.url)}/hqdefault.jpg" alt="" loading="lazy">`:''}<b>${E(h.title)}</b></a>`).join('')}</div></div>`:''}
       ${shown('#cases')?`<div class="fbox"><h3>🤝 過往合作</h3>${clone('#csg')}</div>`:''}
