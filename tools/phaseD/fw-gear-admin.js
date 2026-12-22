@@ -30,7 +30,7 @@ function gearForm(g){g=g||{id:'',t:'item',pub:true,st:'on',cat:'mic'};const isPc
     if(f.list)return `<label>${lab}<select name="${f.k}">${f.list.map(([k,n])=>`<option value="${k}"${val===k?' selected':''}>${n}</option>`).join('')}</select></label>`;
     return `<label${f.full?' class="full"':''}>${lab}<input name="${f.k}" type="${f.type||'text'}"${f.max?` maxlength="${f.max}"`:''}${f.ph?` placeholder="${esc(f.ph)}"`:''} value="${esc(val)}"></label>`};
   $('grEdit').innerHTML=`<form class="card" id="grF" data-id="${esc(g.id)}" data-t="${isPc?'pc':'item'}" style="margin-bottom:14px"><h3 style="margin:0 0 10px">${g.id?'編輯':'新增'}${isPc?'主機':'裝備'}</h3>
-    <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px"><label class="pthumb" style="display:grid;gap:6px;cursor:pointer;width:140px"><div class="ph" ${bg(g.img)} style="aspect-ratio:1;border:2px solid var(--line);border-radius:10px;background:var(--bg) center/cover no-repeat;display:grid;place-items:center">${g.img?'':'📷'}</div><span class="note" style="margin:0">照片（裁成正方形）</span><input type="file" accept="image/*" data-grimg hidden></label><input type="hidden" name="img" value="${esc(g.img||'')}">
+    <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px"><label class="pthumb" style="display:grid;gap:6px;cursor:pointer;width:140px"><div class="ph" ${bg(g.img)} style="aspect-ratio:1;border:2px solid var(--line);border-radius:10px;background:var(--bg) center/cover no-repeat;display:grid;place-items:center">${g.img?'':'📷'}</div><span class="note" style="margin:0">照片（裁成正方形）</span><input type="file" accept="image/*" data-grimg hidden></label><input type="hidden" name="img" value="${esc(g.img||'')}"><input type="hidden" name="mov" value="${esc(g.mov||'')}">${g.mov?'<label class="ck"><input type="checkbox" name="movoff"> 移除動態版（只留照片）</label>':''}
     <p class="note" style="margin:0;flex:1;min-width:200px">${isPc?'主機先建好，再按「＋ 加零件」把 CPU、顯卡、記憶體…掛在底下，網站會排成一張規格單。':'電腦零件請選「屬於哪台主機」；麥克風、耳機這類實況器材不用選，會放在網站的器材架。'}🔒 欄位只存在後台。</p></div>
     <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">${GRF.map(fld).join('')}</div>
     <p class="note" id="grMsg"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" type="submit">存檔</button><button class="btn" type="button" id="grX">取消</button>${g.id?'<button class="btn" type="button" id="grDel">刪除</button>':''}</div></form>`;
@@ -51,7 +51,7 @@ function startGear(){if(!$('grList'))return;db.collection('gear').onSnapshot(s=>
       try{const r=db.doc('gear/'+id);await FW.tm?.snap(r,'刪除');await r.delete();$('grEdit').innerHTML='';toast('已刪除')}catch(x){toast('刪除失敗')}}});
   $('grEdit').addEventListener('submit',async e=>{e.preventDefault();const F=new FormData(e.target);const t=e.target.dataset.t;const d={id:e.target.dataset.id||newId('gr'),t};
     for(const f of GRF){if(f.item&&t==='pc')continue;if(f.type==='check')d[f.k]=F.has(f.k);else if(f.type==='number')d[f.k]=+F.get(f.k)||0;else d[f.k]=String(F.get(f.k)||'').trim()}
-    d.img=String(F.get('img')||'');
+    d.img=String(F.get('img')||'');if(F.get('mov')&&!F.has('movoff'))d.mov=String(F.get('mov'));
     if(!d.n){$('grMsg').textContent='請填名稱';return}
     if(d.yr&&!/^\d{4}(-(0[1-9]|1[0-2]))?$/.test(d.yr)){$('grMsg').textContent='入手年份請填 2024 或 2024-03 這種格式';return}
     if(await save(db.doc('gear/'+d.id),d,(t==='pc'?'主機':'裝備')+'已存檔，約 1～2 分鐘後會更新到網站'))$('grEdit').innerHTML=''})}

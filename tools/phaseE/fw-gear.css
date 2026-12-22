@@ -42,6 +42,9 @@
 @media (min-width:900px){.gr-pcs:has(>.has-img:only-child) .has-img{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
 .gr-pc.has-img .gr-pch{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:14px}
 .gr-pc.has-img .gr-pch .gr-ph{width:100%}
+.gr-pch .gr-ph{position:relative}
+.gr-ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}.gr-ph video.on{opacity:1}
+.gr-big video{width:100%;height:100%;object-fit:contain;display:block}
 #grbody .gr-pcs+.gr-rack{margin-top:22px}
 .gr-copy{margin:18px 0 0}
 p.gr-tag{margin:12px 0 0;font-size:16px}
