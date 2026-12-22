@@ -62,7 +62,8 @@ const FWcardsInit=()=>{
   // ---------- 篩選 ----------
   const IN=s=>L.filter(c=>secOf(c)===s);
   const SECS=SEC.filter(s=>IN(s).length);
-  const F={sec:SECS[0].k,set:'',rar:'',kind:'',who:'',cnt:'',sort:'shelf',q:''};
+  const F={sec:SECS[0].k,set:'',rar:'',kind:'',who:'',cnt:'',sort:'shelf',q:'',ids:null};
+  // ids：跨分頁的搜尋結果（全站搜尋的「看全部」、或分頁裡按「全部一起看」），有值時不管分頁和篩選
   // 卡框依框內張數分類（框內卡片一行一張；四張含以上）
   const ncnt=c=>Math.min(incs(c).length,4);const CNTN=['','單張','兩張','三張','四張'];
   const cntChips=A=>`<div class="cdchips" role="group" aria-label="框內張數"><button type="button" class="chip" data-cc="cnt" data-v="" aria-pressed="true">全部張數</button>${[1,2,3,4].map(k=>{const n=A.filter(c=>ncnt(c)===k).length;return `<button type="button" class="chip" data-cc="cnt" data-v="${k}" aria-pressed="false"${n?'':' disabled'}>${CNTN[k]}<small> ${n}</small></button>`}).join('')}</div>`;
@@ -80,27 +81,34 @@ const FWcardsInit=()=>{
   const NB=(typeof CB!=='undefined'&&Array.isArray(CB)?CB.filter(b=>b&&b.n).length:0)||(!SRC.length&&L.length?3:0);
   const tabs=SECS.length>1||NB?`<div class="cdtabs" role="tablist" aria-label="收藏分類">${SECS.map(s=>`<button type="button" role="tab" class="cdtab" data-sec="${s.k}" aria-selected="${s.k===F.sec}">${s.n}<small>${count(IN(s))} ${s.u}</small></button>`).join('')}${NB?`<button type="button" role="tab" class="cdtab" data-cbtab aria-selected="false">📒 卡冊<small>${NB} 本</small></button>`:''}</div>`:'';
   box.innerHTML=`<p class="cdsum">${SECS.map(s=>`${s.n.split(' ')[1]} <b>${count(IN(s))}</b> ${s.u}`).join('・')}${nPromo?`（含特典 <b>${nPromo}</b> 張）`:''}</p>${tabs}
-    <div class="cdbar"><label class="cdq"><span aria-hidden="true">🔎</span><input type="search" data-cq placeholder="搜尋卡名、系列或卡號" aria-label="搜尋名稱" autocomplete="off" enterkeyhint="search"></label><div class="cdflt"></div><div class="cdsels"><label class="cdsel"><span>排序</span><select data-cf="sort"><option value="shelf">櫃子順序</option><option value="new">最新入手</option><option value="old">最早入手</option><option value="name">名稱</option></select></label></div></div>
+    <div class="cdbar"><label class="cdq"><span aria-hidden="true">🔎</span><input type="search" data-cq placeholder="搜尋卡名、系列或卡號" aria-label="搜尋名稱" autocomplete="off" enterkeyhint="search"></label><div class="cdflt"></div><div class="cdsels"><label class="cdsel"><span>排序</span><select data-cf="sort"><option value="shelf">櫃子順序</option>${L.some(c=>c.got)?'<option value="new">最新入手</option><option value="old">最早入手</option>':''}<option value="name">名稱</option></select></label></div></div>
     <div class="cdcab"><div class="cdgrid" id="cdgrid"></div></div>
     <dialog class="cddlg" id="cddlg" aria-label="卡牌檢視"><div class="cdview" id="cdview"></div></dialog>`;
   const grid=box.querySelector('#cdgrid'),dlg=box.querySelector('#cddlg'),view=box.querySelector('#cdview');
   let shown=[];
   const sumQ=box.querySelector('.cdsum').appendChild(document.createElement('span'));
-  box.querySelector('[data-cq]').addEventListener('input',e=>{F.q=nq(e.target.value);render()});
+  box.querySelector('[data-cq]').addEventListener('input',e=>{F.q=nq(e.target.value);if(F.ids)leave();render()});
+  sumQ.addEventListener('click',e=>{if(e.target.closest('[data-call]'))showIds(L.filter(c=>secOf(c)&&hit(c)).map(c=>c.id),qi.value.trim())});
   // 換分頁時重畫這個分頁自己的篩選（類型、收藏者、系列、稀有度）
   const flt=box.querySelector('.cdflt'),qi=box.querySelector('[data-cq]');
   const bar=()=>{const A=IN(cur$());Object.assign(F,{set:'',rar:'',kind:'',who:'',cnt:''});
     flt.innerHTML=`${F.sec==='card'?chips('kind','類型',uniq(A,'kind'),KN):''}${F.sec==='frame'?cntChips(A):''}${chips('who','收藏者',uniq(A,'who'),WN)}<div class="cdsels">${sel('set','系列',uniq(A,'set'))}${F.sec==='card'||F.sec==='slab'?sel('rar','稀有度',uniq(A,'rar')):''}</div>`;
     grid.classList.toggle('fr',F.sec==='frame');
     qi.placeholder=F.sec==='frame'?'搜尋卡框或框裡的卡名':F.sec==='pack'?'搜尋卡包名稱或系列':'搜尋卡名、系列或卡號'};
+  const tabSel=()=>box.querySelectorAll('.cdtab').forEach(x=>x.setAttribute('aria-selected',!F.ids&&x.dataset.sec===F.sec));
+  const leave=()=>{F.ids=null;bar();tabSel()};
+  const showIds=(ids,raw)=>{if(cbOn()){box.classList.remove('cb-on');window.FWbinders?.hide()}
+    F.ids=new Set(ids);qi.value=raw||'';F.q=nq(raw);flt.innerHTML='';grid.classList.remove('fr');qi.placeholder='搜尋卡名、系列或卡號';tabSel();render()};
   const render=()=>{
-    shown=IN(cur$()).filter(c=>(!F.set||c.set===F.set)&&(!F.rar||c.rar===F.rar)&&(!F.kind||c.kind===F.kind)&&(!F.who||c.who===F.who)&&(!F.cnt||ncnt(c)===+F.cnt)&&hit(c));
+    shown=F.ids?L.filter(c=>F.ids.has(c.id)):IN(cur$()).filter(c=>(!F.set||c.set===F.set)&&(!F.rar||c.rar===F.rar)&&(!F.kind||c.kind===F.kind)&&(!F.who||c.who===F.who)&&(!F.cnt||ncnt(c)===+F.cnt)&&hit(c));
     if(F.sort==='new')shown.sort((a,b)=>String(b.got||'').localeCompare(String(a.got||'')));
     else if(F.sort==='old')shown.sort((a,b)=>String(a.got||'9999').localeCompare(String(b.got||'9999')));
     else if(F.sort==='name')shown.sort((a,b)=>String(a.n).localeCompare(String(b.n),'zh-Hant'));
     // 分批畫格子：先畫 PAGE 張，捲到底再補（全部一次畫，iPhone 會記憶體不足）
     lim=PAGE;drawn=0;grid.innerHTML=shown.length?'':`<p class="small cdnone">${F.q?'找不到名稱符合的收藏，換個關鍵字試試看。':'沒有符合條件的收藏，換個篩選試試看。'}</p>`;more();
-    sumQ.textContent=F.q?`・找到 ${count(shown)} ${cur$().u}（${shown.length} 款）`:''};
+    if(F.ids){sumQ.textContent=`・所有分頁找到 ${shown.length} 筆`;return}
+    const more$=F.q?L.filter(c=>secOf(c)&&secOf(c)!==cur$()&&hit(c)).length:0;
+    sumQ.innerHTML=F.q?`・找到 ${count(shown)} ${cur$().u}（${shown.length} 款）${more$?`，其他分頁還有 ${more$} 筆 <button type="button" class="chip" data-call>全部一起看</button>`:''}`:''};
   const cell=(c,i)=>`<button type="button" class="cdcell${c.kind==='frame'&&incs(c).length>1?' wide':''}" data-i="${i}" aria-label="${E(c.n)}${c.rar?'，'+E(c.rar):''}${grade(c)?'，'+E(grade(c)):''}">${cardHTML(c,0)}<span class="cdcap"><b>${E(c.n)}${qty(c)>1?' ×'+qty(c):''}</b><span>${(c.kind==='frame'?[incs(c).length?incs(c).length+' 張卡':'',c.set]:c.kind==='pack'?[c.set,c.lang]:[c.rar,grade(c)||(c.kind==='promo'?'特典':'')]).filter(Boolean).map(E).join('・')}</span></span></button>`;
   const PAGE=48;let lim=0,drawn=0;
   const tail=box.querySelector('.cdcab').appendChild(document.createElement('div'));tail.className='cdmore';
@@ -115,10 +123,10 @@ const FWcardsInit=()=>{
   box.querySelector('.cdtabs')?.addEventListener('click',e=>{
     if(e.target.closest('[data-cbtab]')){if(cbOn())return;box.classList.add('cb-on');box.querySelectorAll('.cdtab').forEach(x=>x.setAttribute('aria-selected',x.hasAttribute('data-cbtab')));
       if(dlg.open)dlg.close();window.FWbinders?.show(box);window.FW?.sfx?.('tick');return}
-    const b=e.target.closest('[data-sec]');if(!b||(b.dataset.sec===F.sec&&!cbOn()))return;
+    const b=e.target.closest('[data-sec]');if(!b||(b.dataset.sec===F.sec&&!cbOn()&&!F.ids))return;
     // 從卡冊回來：卡冊用過的檢視窗清單（openIn）要換回格子的清單，所以一定重畫
     if(cbOn()){box.classList.remove('cb-on');window.FWbinders?.hide()}
-    const ch=b.dataset.sec!==F.sec;F.sec=b.dataset.sec;
+    const ch=b.dataset.sec!==F.sec||!!F.ids;F.ids=null;F.sec=b.dataset.sec;
     box.querySelectorAll('.cdtab').forEach(x=>x.setAttribute('aria-selected',x===b));if(ch)bar();render();window.FW?.sfx?.('tick')});
   box.querySelector('.cdbar').addEventListener('change',e=>{const s=e.target.closest('[data-cf]');if(!s)return;F[s.dataset.cf]=s.value;render()});
   box.querySelector('.cdbar').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(!b)return;F[b.dataset.cc]=b.dataset.v;
@@ -169,12 +177,12 @@ const FWcardsInit=()=>{
   grid.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const k=e.target.closest('.cdcell .cdk');if(!k)return;const r=k.getBoundingClientRect();
     k.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');k.style.setProperty('--my',((e.clientY-r.top)/r.height*100).toFixed(1)+'%');k.style.setProperty('--gl','.6')});
   grid.addEventListener('pointerout',e=>{const k=e.target.closest('.cdcell .cdk');if(k&&!e.relatedTarget?.closest?.('.cdcell .cdk'))k.style.setProperty('--gl','0')});
-  window.FWcards={list:()=>L.slice(),
+  window.FWcards={list:()=>L.slice(),show:showIds,
     // 卡冊：用卡冊裡的順序當檢視窗的上一張／下一張（格子在卡冊分頁時是藏起來的，回到其他分頁會重畫）
     openIn:(ids,id,at)=>{const M=new Map(L.map(c=>[c.id,c])),A=ids.map(x=>M.get(x)).filter(Boolean);const i=A[at]?.id===id?at:A.findIndex(c=>c.id===id);if(i<0)return;shown=A;open(i)},
     open:id=>{let i=shown.findIndex(c=>c.id===id);
     if(i<0&&cbOn()){box.querySelector('.cdtabs [data-sec]')?.click()}i=shown.findIndex(c=>c.id===id);
-    if(i<0){const c=L.find(x=>x.id===id),s=c&&secOf(c);if(!s||!SECS.includes(s))return;F.sec=s.k;box.querySelectorAll('[data-sec]').forEach(x=>x.setAttribute('aria-selected',x.dataset.sec===s.k));qi.value='';F.q='';bar();render();i=shown.findIndex(x=>x.id===id)}
+    if(i<0){const c=L.find(x=>x.id===id),s=c&&secOf(c);if(!s||!SECS.includes(s))return;F.sec=s.k;box.querySelectorAll('[data-sec]').forEach(x=>x.setAttribute('aria-selected',x.dataset.sec===s.k));qi.value='';F.q='';F.ids=null;bar();render();i=shown.findIndex(x=>x.id===id)}
     if(i>=0)open(i)}};
   // 分享網址 ?card=<id>#cards：直接打開那一張
   {const q=new URLSearchParams(location.search).get('card');if(q&&L.some(c=>c.id===q))setTimeout(()=>{if(location.hash!=='#cards')location.hash='#cards';setTimeout(()=>window.FWcards.open(q),150)},200)}

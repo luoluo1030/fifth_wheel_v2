@@ -99,5 +99,5 @@
 
   /* ---------- 2.4 View Transitions（瀏覽器支援、使用者沒有關閉動態效果時才用） ---------- */
   const RM=matchMedia('(prefers-reduced-motion:reduce)');
-  FW.vt=fn=>{if(document.startViewTransition&&!RM.matches)document.startViewTransition(fn);else fn()};
+  FW.vt=fn=>{if(document.startViewTransition&&!RM.matches){const t=document.startViewTransition(fn);/* 換頁太快時瀏覽器會略過上一段動畫，不算錯誤 */t.ready.catch(()=>{});t.finished.catch(()=>{})}else fn()};
 })();

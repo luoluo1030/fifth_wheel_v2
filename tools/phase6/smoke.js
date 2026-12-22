@@ -1,6 +1,6 @@
 /* 冒煙測試：每個 PR 自動打開前台、後台（mock 假資料）、HUD（假資料庫）、OBS 頁，逐一點後台分頁，
    出現任何 JavaScript 錯誤（pageerror）就失敗。外部網路一律擋掉，結果只看本 repo 的檔案。
-   用法：node tools/phase6/smoke.js（需要 playwright；CI 會自動安裝） */
+   用法：node tools/phase6/smoke.js [只跑名稱含這個字的項目]（需要 playwright；CI 會自動安裝） */
 const {chromium,devices}=require('playwright');
 const path=require('path');const ROOT=path.resolve(__dirname,'..','..');
 const url=(p,q='')=>'file://'+path.join(ROOT,p)+q;
@@ -8,6 +8,7 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
 (async()=>{
   const br=await chromium.launch();const bad=[];let checked=0;
   async function page(name,p,q,fn,ctxOpt={}){
+    if(process.argv[2]&&!name.includes(process.argv[2]))return;
     const c=await br.newContext(ctxOpt);const pg=await c.newPage();const errs=[];
     pg.on('pageerror',e=>{if(!IGNORE.some(r=>r.test(e.message)))errs.push(e.message)});
     pg.on('dialog',d=>d.dismiss().catch(()=>{}));
@@ -22,6 +23,21 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       await pg.evaluate(()=>{document.querySelectorAll('.ddm5 > button, nav button[aria-haspopup], .fw-langdd button').forEach(b=>{try{b.click();b.click()}catch(e){}})})},o);
     await page(`前台英文（${n}）`,'index.html','?lang=en',scrollAll,o);
   }
+  // 深色模式：每一頁的字和背景對比都要 3 以上（只算底色是純色的字；2026-12-22 離線標籤、時光標本室篩選曾經是黑底黑字）
+  await page('深色模式文字對比','index.html','',async pg=>{const bad=[];
+    for(const h of await pg.evaluate(()=>FWG.PG)){await pg.evaluate(h=>{location.hash='#'+h},h);await pg.waitForTimeout(250);
+      bad.push(...(await pg.evaluate(()=>{const cv=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+        const px=c=>{cv.clearRect(0,0,1,1);cv.fillStyle=c;cv.fillRect(0,0,1,1);return [...cv.getImageData(0,0,1,1).data]};
+        const lum=c=>{const f=c.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*f[0]+.7152*f[1]+.0722*f[2]};
+        const out=new Set();document.querySelectorAll('.page.on *,.page-home.on *').forEach(e=>{
+          if(!e.offsetWidth||e.closest('dialog,[hidden]')||![...e.childNodes].some(n=>n.nodeType===3&&n.nodeValue.trim()))return;
+          let n=e,bg=null;while(n&&!bg){const s=getComputedStyle(n);if(s.backgroundImage!=='none')return;const c=px(s.backgroundColor);if(c[3]>250)bg=c;else if(c[3]>5)return;n=n.parentElement}
+          if(!bg)return;const a=lum(px(getComputedStyle(e).color)),b=lum(bg),r=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+          if(r<3)out.add(`${e.tagName.toLowerCase()}.${e.className}「${e.textContent.trim().slice(0,12)}」對比 ${r.toFixed(1)}`)});return [...out]})).map(x=>`#${h} ${x}`))}
+    if(bad.length)throw new Error('深色模式看不清楚的字：\n      '+bad.slice(0,20).join('\n      '))},{viewport:{width:1300,height:900},colorScheme:'dark'});
+  // 導覽列在小手機要維持一行，不能蓋住標題；歌回小唱片不能蓋到歌名
+  for(const w of [320,360,390])await page(`導覽列一行（${w}px）`,'index.html','',async pg=>{const h=await pg.evaluate(()=>document.querySelector('header.nav').offsetHeight);if(h>72)throw new Error('導覽列高 '+h+'px，折成兩行了')},{viewport:{width:w,height:780}});
+  await page('歌回唱片大小','index.html','',async pg=>{const w=await pg.evaluate(()=>{location.hash='#songs';return new Promise(r=>setTimeout(()=>r(document.querySelector('.sgd')?.offsetWidth||0),500))});if(w>80)throw new Error('唱片寬 '+w+'px，會蓋住歌名')});
   await page('英文媒體頁','en/index.html','',scrollAll);
   await page('博物館','museum/index.html','',scrollAll);
   for(const o of ['ask','bingo','control','counter','doodle','now-playing','roll','schedule-ticker','vote'])await page('OBS '+o,`obs/${o}/index.html`);

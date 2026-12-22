@@ -10,7 +10,8 @@
 .tl-sum{margin:0 0 12px;font-size:15px}
 .tl-sum b{font-size:20px}
 .tl-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-.tl-surface .chip{color:#1f2a1a}
+.tl-surface .chip{background:#fffaf0;color:#1f2a1a;border-color:#1f2a1a}
+.tl-surface .chip[aria-pressed=true]{background:#1f2a1a;color:#fffaf0}
 /* 挖掘區：左邊深度尺、右邊地層 */
 .tl-dig{display:grid;grid-template-columns:84px minmax(0,1fr);background:linear-gradient(90deg,#2a1e17 84px,transparent 84px);border:3px solid var(--line);border-top:0;border-radius:0 0 18px 18px;overflow:clip;box-shadow:6px 6px 0 var(--line);margin-bottom:10px}
 .tl-gauge{position:sticky;top:70px;align-self:start;display:grid;gap:2px;padding:14px 6px;color:#f3e2c4}
