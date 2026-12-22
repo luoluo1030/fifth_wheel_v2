@@ -469,4 +469,45 @@ rep('<div id="fw5faq" data-noi18n>', '<div id="fw5faq">')
 s = s.replace('存檔後約 1～2 分鐘自動更新', '存檔後約 3 分鐘自動更新')
 # 4) Google Search Console 的擁有權驗證（拿掉的話 Google 會取消驗證，請留著）
 rep('<title>FIFTH WHEEL 伍輪</title>', '<title>FIFTH WHEEL 伍輪</title>\n<meta name="google-site-verification" content="x2AUwu8Ue3c9V56Q00wptVfNNvtE0s_qiroFLtq5sWI">')
+# ===== 2026-12-22：第四批 =====
+# 1) 名稱統一：「實況中心」（不再叫直播中心、實況／週表）、「博物館」（不再叫圖鑑庫）
+s = s.replace('aria-label="直播中心分頁"', 'aria-label="實況中心分頁"').replace('週表、直播中心與多視角', '週表、實況中心與多視角').replace("x:'遊戲圖鑑、直播中心、", "x:'遊戲圖鑑、實況中心、")
+rep('</span>實況／週表<i', '</span>實況中心<i')
+rep('</span>圖鑑庫</a>', '</span>博物館</a>')
+# 2) 首頁粉絲優先：看板 → 週表 → 來伍輪玩 → 入坑必看 → 社群連結 → 一條合作入口。完整的合作內容搬到自己的頁（#biz，舊連結照常能開）
+def cut(sid):
+    global s
+    i = s.index(f'<section class="band page-home" id="{sid}"'); j = s.index('</section>', i) + len('</section>')
+    t = s[i:j]; s = s[:i] + s[j:]; return t
+WK = cut('wkblk')
+FANB = """<section class="band page-home" id="fanblk" aria-labelledby="fanbt"><div class="wrap">
+  <h2 id="fanbt">來伍輪玩</h2>
+  <div class="fbg">""" + ''.join(f'<a href="#{h}"><span aria-hidden="true">{e}</span><b>{t}</b><small>{x}</small></a>' for h, e, t, x in (
+    ('museum', '🏛', '逛博物館', '兩層樓的像素小遊戲，蓋章開寶箱'), ('ask', '💌', '匿名提問箱', '想問什麼都可以，開台時回答'),
+    ('wishform', '🎮', '推薦糞作', '越爛越好，我們開台玩給你看'), ('songform', '🎤', '我想聽這首', '點一首歌給歌回'),
+    ('games-roll', '🎲', '糞作輪盤', '不知道玩什麼就轉一下'), ('fans', '🎟', '粉絲專區', '粉絲護照、默契測驗和小遊戲'))) + """</div>
+</div></section>"""
+i = s.index('<section class="band page-home" id="intro"'); s = s[:i] + WK + '\n\n' + FANB + '\n\n' + s[i:]
+rep('<section class="band page-home" id="biz">', '<section class="band page" id="biz">')
+i = s.index('<section class="links band page-home" id="links">'); j = s.index('</section>', i) + len('</section>')
+s = s[:j] + """
+
+<section class="page-home bizgo" id="bizgo" aria-labelledby="bizgot"><div class="wrap">
+  <div><h2 id="bizgot">想找伍輪合作？</h2><p>遊戲業配、產品業配、聯動都歡迎。</p></div>
+  <p class="bga"><a class="btn p" href="#biz">看合作方式</a><a class="btn" href="#mediakit">📄 Media Kit</a></p>
+</div></section>""" + s[j:]
+# 後台「前台排版」的區塊順序：多了 fanblk；biz 現在指首頁那條合作入口（bizgo）
+rep("const B=['annsec','home','intro','wkblk','biz','links'],hide=Array.isArray(T.hide)?T.hide.filter(x=>B.includes(x)):[];",
+    "const B=['annsec','home','wkblk','fanblk','intro','links','bizgo'],BM=a=>a.map(x=>x==='biz'?'bizgo':x).filter(x=>B.includes(x)),hide=Array.isArray(T.hide)?BM(T.hide):[];")
+rep("new Set(T.o.filter(x=>B.includes(x)))", "new Set(BM(T.o))")
+rep('</head>', """<style id="fw-home4">
+.fbg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.fbg a{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;padding:16px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none}
+.fbg a:hover{box-shadow:4px 4px 0 var(--line)}.fbg span{grid-row:span 2;font-size:32px;line-height:1}.fbg b{font-size:18px;line-height:1.35}.fbg small{font-size:14px;line-height:1.45;color:var(--soft)}
+.bizgo{padding-block:28px;padding-inline:max(5vw,16px)}.bizgo .wrap{align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap}.bizgo.on .wrap{display:flex}
+.bizgo h2{font-size:24px;margin:0}.bizgo p{margin:4px 0 0}.bizgo .bga{display:flex;gap:10px;flex-wrap:wrap;margin:0}
+@media(max-width:900px){.fbg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.fbg{gap:10px}.fbg a{grid-template-columns:minmax(0,1fr);row-gap:4px;padding:14px;align-content:start}.fbg span{grid-row:auto;font-size:28px}}
+</style>
+</head>""")
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

@@ -24,10 +24,19 @@ function cdSync(){const f=$('cdF');if(!f)return;const k=f.querySelector('[name="
   f.querySelectorAll('[data-f]').forEach(l=>{const n=l.dataset.f;l.hidden=H.includes(n);const sp=l.querySelector('span');const base=CDF.find(x=>x.k===n);if(sp&&base&&l.className!=='ck')sp.textContent=N[n]||base.label});
   f.querySelectorAll('.pthumb[data-r] .ph').forEach(ph=>ph.style.aspectRatio=cdAR(k));
   f.querySelector('.cdtip').textContent=k==='frame'?'卡框正面、背面各拍一張整組照，請先自己裁到邊緣貼齊卡框再上傳，網站會照照片原比例顯示、不會再裁。⚠️ 背面若貼有價格標籤或印著價格，請先遮掉再上傳，網站會照原樣顯示照片。🔒 欄位只存在後台。':k==='pack'?'卡包正面、背面請從正上方拍，裁切時貼齊包裝邊緣（含上下壓紋）。網站會照原比例直立展示；沒有背面照就不翻面。🔒 欄位只存在後台。':'正面、背面請從正上方拍，裁切時貼齊卡片邊緣（鑑定卡也是只框卡片本身，網站會自動畫出透明鑑定盒和標籤）。照片會照原樣顯示；沒有背面照時網站用伍輪自己的卡背。🔒 欄位只存在後台。'}
-function renderCards(){const L=Object.values(CARDS).sort((a,b)=>(+a.order||0)-(+b.order||0)||String(a.n).localeCompare(String(b.n)));
+// 列表分批顯示（2026-12-22）：一千多張一次畫完會很慢，一次畫 60 張；搜尋比對卡名、系列、卡號、稀有度和 id，空格隔開的字都要符合
+const CDPG=60;let cdLim=CDPG;
+const cdHay=c=>[c.n,c.set,c.no,c.rar,c.lang,c.id,c.gco,c.gr,c.inc].join(' ').normalize('NFKC').toLowerCase();
+const cdFilter=()=>{const v=k=>$(k)?.value||'';return{q:v('cdQ').normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean),k:v('cdKd'),m:v('cdMs')}};
+const CDMS={f:c=>!c.f,b:c=>!c.b&&c.kind!=='pack',info:c=>!String(c.info||'').trim(),story:c=>!String(c.story||'').trim(),off:c=>c.pub===false};
+function cdMatch(){const F=cdFilter();return Object.values(CARDS).filter(c=>(!F.k||(c.kind||'raw')===F.k)&&(!CDMS[F.m]||CDMS[F.m](c))&&(!F.q.length||(h=>F.q.every(w=>h.includes(w)))(cdHay(c))))}
+function renderCards(){const all=Object.keys(CARDS).length,L=cdMatch().sort((a,b)=>(+a.order||0)-(+b.order||0)||String(a.n).localeCompare(String(b.n)));
   const G=[['🃏 卡片',c=>!['slab','pack','frame'].includes(c.kind)],['🏅 鑑定卡',c=>c.kind==='slab'],['📦 未開封卡包',c=>c.kind==='pack'],['🖼 卡框展示組',c=>c.kind==='frame']];
   const one=c=>`<button class="card petc" type="button" data-cd="${esc(c.id)}"><div class="ph" ${bg(c.f)} style="aspect-ratio:${cdAR(c.kind)}">${c.f?'':c.kind==='pack'?'📦':c.kind==='frame'?'🖼':'🃏'}</div><b>${esc(c.n||'未命名')}</b><span>${esc([c.rar,c.kind==='slab'?[c.gco,c.gr].filter(Boolean).join(' '):CDK[c.kind]].filter(Boolean).join('・'))}${(+c.qty||1)>1?'・×'+Math.min(9999,Math.trunc(+c.qty)) : ''}${c.pub===false?'・不公開':''}</span></button>`;
-  $('cdList').innerHTML=L.length?G.map(([h,t])=>{const A=L.filter(t);return A.length?`<h4 style="grid-column:1/-1;margin:10px 0 0">${h}（${A.length} 款）</h4>`+A.map(one).join(''):''}).join(''):'<p class="note">還沒有卡，按「＋ 新增卡牌」開始。</p>'}
+  let left=cdLim;const out=G.map(([h,t])=>{const A=L.filter(t),S=A.slice(0,left);left-=S.length;return S.length?`<h4 style="grid-column:1/-1;margin:10px 0 0">${h}（${A.length} 款）</h4>`+S.map(one).join(''):''}).join('');
+  const rest=L.length-Math.min(L.length,cdLim);
+  $('cdList').innerHTML=!all?'<p class="note">還沒有卡，按「＋ 新增卡牌」開始。</p>':!L.length?'<p class="note" style="grid-column:1/-1">找不到符合的卡，換個字或把篩選改回「全部」。</p>':out+(rest?`<p style="grid-column:1/-1;text-align:center;margin:12px 0"><button class="btn" type="button" data-cdmore>再顯示 ${Math.min(rest,CDPG)} 張（還有 ${rest} 張）</button></p>`:'');
+  if($('cdCnt'))$('cdCnt').textContent=L.length===all?`共 ${all} 款`:`符合 ${L.length}／${all} 款`}
 function cardForm(c){c=c||{id:'',pub:true,kind:'raw',holo:'none',lang:'日文'};const fld=f=>{const val=f.k==='qty'?(Number.isSafeInteger(+c.qty)&&+c.qty>=1?Math.min(+c.qty,9999):1):(c[f.k]??'');const lab=`<span>${esc(f.label)}</span>`;
     const df=` data-f="${f.k}"`;
     if(f.type==='check')return `<label class="ck"><input type="checkbox" name="${f.k}"${val!==false?' checked':''}> ${esc(f.label)}</label>`;
@@ -42,7 +51,8 @@ function cardForm(c){c=c||{id:'',pub:true,kind:'raw',holo:'none',lang:'日文'};
 function startCards(){if(!$('cdList'))return;db.collection('cards').onSnapshot(s=>{CARDS={};s.docs.forEach(d=>CARDS[d.id]=d.data());renderCards()},err);
   $('cdNew').addEventListener('click',()=>cardForm());
   if(typeof cdBulkStart==='function')cdBulkStart();
-  $('cdList').addEventListener('click',e=>{const b=e.target.closest('[data-cd]');if(b)cardForm(CARDS[b.dataset.cd])});
+  {let t;const again=()=>{cdLim=CDPG;renderCards()};$('cdQ')?.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(again,200)});for(const k of ['cdKd','cdMs'])$(k)?.addEventListener('change',again)}
+  $('cdList').addEventListener('click',e=>{if(e.target.closest('[data-cdmore]')){const n=$('cdList').querySelectorAll('[data-cd]').length;cdLim+=CDPG;renderCards();$('cdList').querySelectorAll('[data-cd]')[n]?.focus({preventScroll:true});return}const b=e.target.closest('[data-cd]');if(b)cardForm(CARDS[b.dataset.cd])});
   $('cdEdit').addEventListener('change',async e=>{if(e.target.name==='kind'){cdSync();return}const k=e.target.dataset.cdimg;if(!k||!e.target.files[0])return;const A=await getAssets();if(!A){toast('這個帳號不能上傳照片（需要編輯權限）');return}
     const spec=CDIMG.find(x=>x[0]===k),kd=$('cdF').querySelector('[name="kind"]').value,ratio=spec[2]?cdR(kd):0,ttl=!spec[2]?spec[3]:kd==='pack'?spec[3].replace('卡片','卡包'):kd==='frame'?spec[3].replace('卡片','整個卡框'):spec[3];$('cdMsg').textContent='上傳中…';
     try{const b=await shrink(e.target.files[0],ratio?{ratio,max:1200,title:ttl}:{max:1600});const up=await A.upload(FW.fileOf(b,'card'));

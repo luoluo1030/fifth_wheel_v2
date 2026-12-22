@@ -90,6 +90,9 @@ textarea{resize:vertical;min-height:64px}
 label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
 :focus-visible{outline:3px solid var(--pur);outline-offset:2px}
 .panel{display:none}.panel.on{display:block}
+.cdfind{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.cdfind input{flex:1 1 260px;min-width:0}.cdfind select{width:auto}
+#muSt summary{cursor:pointer}.muk{display:flex;flex-wrap:wrap;gap:10px 28px;margin:12px 0}.muk b{display:block;font-size:24px;line-height:1.2}
+.mub{display:grid;grid-template-columns:7em minmax(0,1fr) 3.5em;gap:6px 10px;align-items:center;max-width:640px;font-size:14px}.mub i{display:block;height:10px;border-radius:5px;background:#9146ff}
 #p-mus .bar{flex-wrap:wrap;gap:8px}.mus-frame{display:block;width:100%;height:calc(100vh - 150px);min-height:640px;border:1px solid #ddd;border-radius:12px;background:#1d201d}
 .msg{padding:14px;border:2px dashed var(--line);border-radius:14px;background:var(--card)}
 /* 週表 */
@@ -504,6 +507,7 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
   </section>
   <section class="panel" id="p-mus" role="tabpanel">
     <div class="bar"><h2>🏛 博物館編輯器</h2><span class="note" style="margin:0">改完按右上角「💾 存到網站」就會直接更新博物館，大約 2～3 分鐘後生效。草稿會自動存在這台瀏覽器。</span><a class="btn" style="margin-left:auto" href="https://luoluo1030.github.io/fifth_wheel_museum/editor/" target="_blank" rel="noopener">在新分頁開啟</a></div>
+    <details id="muSt" class="card" style="margin-bottom:12px"><summary><b>📊 使用統計</b> <span class="note" style="margin:0">最近 90 天，匿名加總，分不出是誰</span></summary><div id="muStB"><p class="note">載入中…</p></div></details>
     <div id="musBox"><p class="note">載入中…</p></div>
   </section>
   <section class="panel" id="p-wish" role="tabpanel">
@@ -541,7 +545,9 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
   <section class="panel" id="p-card" role="tabpanel">
     <div class="bar"><h2>🃏 卡牌收藏</h2><span class="note" style="margin:0">網站「博物館 → 卡牌收藏櫃」。存檔後約 3 分鐘自動更新網站；🔒 價格、店家不會上網站。</span></div>
     <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" type="button" id="cdNew">＋ 新增卡牌</button><button class="btn" type="button" data-cdtool="imp">⬆ 批量匯入</button><button class="btn" type="button" data-cdtool="exp">⬇ 匯出</button><button class="btn" type="button" data-cdtool="img">🖼 批量上傳照片</button><button class="btn" type="button" data-cdtool="dup">🔍 檢查重複</button><button class="btn" type="button" data-cdtool="mgr" data-cdowner hidden>🔐 卡牌管理權限</button><button class="btn" type="button" data-cbw aria-pressed="false">📒 卡冊整理</button></div>
-    <div id="cbBox"></div><div id="cdTool"></div><div id="cdEdit"></div><div class="pphg" id="cdList"></div>
+    <div id="cbBox"></div><div id="cdTool"></div><div id="cdEdit"></div>
+    <div class="cdfind"><input type="search" id="cdQ" placeholder="搜尋卡名、卡號、系列、稀有度…" aria-label="搜尋卡牌" autocomplete="off"><select id="cdKd" aria-label="類型"><option value="">全部類型</option><option value="raw">一般</option><option value="slab">鑑定卡</option><option value="promo">特典卡</option><option value="pack">未開封卡包</option><option value="frame">卡框展示組</option></select><select id="cdMs" aria-label="狀態"><option value="">全部狀態</option><option value="f">沒有正面照</option><option value="b">沒有背面照</option><option value="info">沒寫卡片資訊</option><option value="story">沒寫小故事</option><option value="off">不公開</option></select><span class="note" id="cdCnt" role="status" style="margin:0"></span></div>
+    <div class="pphg" id="cdList"></div>
   </section>
   <section class="panel" id="p-outfit" role="tabpanel">
     <div class="bar"><h2>👗 穿搭大衣櫃</h2><span class="note" style="margin:0">網站「博物館 → 穿搭大衣櫃」。一天一套，存檔後約 3 分鐘自動更新網站。</span></div>
@@ -2764,10 +2770,19 @@ function cdSync(){const f=$('cdF');if(!f)return;const k=f.querySelector('[name="
   f.querySelectorAll('[data-f]').forEach(l=>{const n=l.dataset.f;l.hidden=H.includes(n);const sp=l.querySelector('span');const base=CDF.find(x=>x.k===n);if(sp&&base&&l.className!=='ck')sp.textContent=N[n]||base.label});
   f.querySelectorAll('.pthumb[data-r] .ph').forEach(ph=>ph.style.aspectRatio=cdAR(k));
   f.querySelector('.cdtip').textContent=k==='frame'?'卡框正面、背面各拍一張整組照，請先自己裁到邊緣貼齊卡框再上傳，網站會照照片原比例顯示、不會再裁。⚠️ 背面若貼有價格標籤或印著價格，請先遮掉再上傳，網站會照原樣顯示照片。🔒 欄位只存在後台。':k==='pack'?'卡包正面、背面請從正上方拍，裁切時貼齊包裝邊緣（含上下壓紋）。網站會照原比例直立展示；沒有背面照就不翻面。🔒 欄位只存在後台。':'正面、背面請從正上方拍，裁切時貼齊卡片邊緣（鑑定卡也是只框卡片本身，網站會自動畫出透明鑑定盒和標籤）。照片會照原樣顯示；沒有背面照時網站用伍輪自己的卡背。🔒 欄位只存在後台。'}
-function renderCards(){const L=Object.values(CARDS).sort((a,b)=>(+a.order||0)-(+b.order||0)||String(a.n).localeCompare(String(b.n)));
+// 列表分批顯示（2026-12-22）：一千多張一次畫完會很慢，一次畫 60 張；搜尋比對卡名、系列、卡號、稀有度和 id，空格隔開的字都要符合
+const CDPG=60;let cdLim=CDPG;
+const cdHay=c=>[c.n,c.set,c.no,c.rar,c.lang,c.id,c.gco,c.gr,c.inc].join(' ').normalize('NFKC').toLowerCase();
+const cdFilter=()=>{const v=k=>$(k)?.value||'';return{q:v('cdQ').normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean),k:v('cdKd'),m:v('cdMs')}};
+const CDMS={f:c=>!c.f,b:c=>!c.b&&c.kind!=='pack',info:c=>!String(c.info||'').trim(),story:c=>!String(c.story||'').trim(),off:c=>c.pub===false};
+function cdMatch(){const F=cdFilter();return Object.values(CARDS).filter(c=>(!F.k||(c.kind||'raw')===F.k)&&(!CDMS[F.m]||CDMS[F.m](c))&&(!F.q.length||(h=>F.q.every(w=>h.includes(w)))(cdHay(c))))}
+function renderCards(){const all=Object.keys(CARDS).length,L=cdMatch().sort((a,b)=>(+a.order||0)-(+b.order||0)||String(a.n).localeCompare(String(b.n)));
   const G=[['🃏 卡片',c=>!['slab','pack','frame'].includes(c.kind)],['🏅 鑑定卡',c=>c.kind==='slab'],['📦 未開封卡包',c=>c.kind==='pack'],['🖼 卡框展示組',c=>c.kind==='frame']];
   const one=c=>`<button class="card petc" type="button" data-cd="${esc(c.id)}"><div class="ph" ${bg(c.f)} style="aspect-ratio:${cdAR(c.kind)}">${c.f?'':c.kind==='pack'?'📦':c.kind==='frame'?'🖼':'🃏'}</div><b>${esc(c.n||'未命名')}</b><span>${esc([c.rar,c.kind==='slab'?[c.gco,c.gr].filter(Boolean).join(' '):CDK[c.kind]].filter(Boolean).join('・'))}${(+c.qty||1)>1?'・×'+Math.min(9999,Math.trunc(+c.qty)) : ''}${c.pub===false?'・不公開':''}</span></button>`;
-  $('cdList').innerHTML=L.length?G.map(([h,t])=>{const A=L.filter(t);return A.length?`<h4 style="grid-column:1/-1;margin:10px 0 0">${h}（${A.length} 款）</h4>`+A.map(one).join(''):''}).join(''):'<p class="note">還沒有卡，按「＋ 新增卡牌」開始。</p>'}
+  let left=cdLim;const out=G.map(([h,t])=>{const A=L.filter(t),S=A.slice(0,left);left-=S.length;return S.length?`<h4 style="grid-column:1/-1;margin:10px 0 0">${h}（${A.length} 款）</h4>`+S.map(one).join(''):''}).join('');
+  const rest=L.length-Math.min(L.length,cdLim);
+  $('cdList').innerHTML=!all?'<p class="note">還沒有卡，按「＋ 新增卡牌」開始。</p>':!L.length?'<p class="note" style="grid-column:1/-1">找不到符合的卡，換個字或把篩選改回「全部」。</p>':out+(rest?`<p style="grid-column:1/-1;text-align:center;margin:12px 0"><button class="btn" type="button" data-cdmore>再顯示 ${Math.min(rest,CDPG)} 張（還有 ${rest} 張）</button></p>`:'');
+  if($('cdCnt'))$('cdCnt').textContent=L.length===all?`共 ${all} 款`:`符合 ${L.length}／${all} 款`}
 function cardForm(c){c=c||{id:'',pub:true,kind:'raw',holo:'none',lang:'日文'};const fld=f=>{const val=f.k==='qty'?(Number.isSafeInteger(+c.qty)&&+c.qty>=1?Math.min(+c.qty,9999):1):(c[f.k]??'');const lab=`<span>${esc(f.label)}</span>`;
     const df=` data-f="${f.k}"`;
     if(f.type==='check')return `<label class="ck"><input type="checkbox" name="${f.k}"${val!==false?' checked':''}> ${esc(f.label)}</label>`;
@@ -2782,7 +2797,8 @@ function cardForm(c){c=c||{id:'',pub:true,kind:'raw',holo:'none',lang:'日文'};
 function startCards(){if(!$('cdList'))return;db.collection('cards').onSnapshot(s=>{CARDS={};s.docs.forEach(d=>CARDS[d.id]=d.data());renderCards()},err);
   $('cdNew').addEventListener('click',()=>cardForm());
   if(typeof cdBulkStart==='function')cdBulkStart();
-  $('cdList').addEventListener('click',e=>{const b=e.target.closest('[data-cd]');if(b)cardForm(CARDS[b.dataset.cd])});
+  {let t;const again=()=>{cdLim=CDPG;renderCards()};$('cdQ')?.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(again,200)});for(const k of ['cdKd','cdMs'])$(k)?.addEventListener('change',again)}
+  $('cdList').addEventListener('click',e=>{if(e.target.closest('[data-cdmore]')){const n=$('cdList').querySelectorAll('[data-cd]').length;cdLim+=CDPG;renderCards();$('cdList').querySelectorAll('[data-cd]')[n]?.focus({preventScroll:true});return}const b=e.target.closest('[data-cd]');if(b)cardForm(CARDS[b.dataset.cd])});
   $('cdEdit').addEventListener('change',async e=>{if(e.target.name==='kind'){cdSync();return}const k=e.target.dataset.cdimg;if(!k||!e.target.files[0])return;const A=await getAssets();if(!A){toast('這個帳號不能上傳照片（需要編輯權限）');return}
     const spec=CDIMG.find(x=>x[0]===k),kd=$('cdF').querySelector('[name="kind"]').value,ratio=spec[2]?cdR(kd):0,ttl=!spec[2]?spec[3]:kd==='pack'?spec[3].replace('卡片','卡包'):kd==='frame'?spec[3].replace('卡片','整個卡框'):spec[3];$('cdMsg').textContent='上傳中…';
     try{const b=await shrink(e.target.files[0],ratio?{ratio,max:1200,title:ttl}:{max:1600});const up=await A.upload(FW.fileOf(b,'card'));
@@ -4070,8 +4086,8 @@ $('pplAdmin').addEventListener('click',async e=>{const r=e.target.closest('[data
 $('pplAdmin').addEventListener('change',async e=>{const sel=e.target.closest('[data-chg]');if(!sel)return;const id=sel.closest('[data-uid]').dataset.uid;
   await save(db.doc('people/'+id),{...PEOPLE[id],k:sel.value},'已更新成員身分')});
 /* ===== 前台排版 ===== */
-const LK_DEF={c:{ban:'#ffd23f',bg:'#fffaf0',card:'#ffffff',ink:'#1b1410',soft:'#5e5246',bark:'#6b4423',pur:'#9146ff'},f:{body:'sans',s:100,h:100},sp:{band:100,w:1240},o:['annsec','home','intro','wkblk','biz','links'],hide:[]};
-const LK_BLK={annsec:'公告列',home:'主播介紹大看板',intro:'入坑必看：30 秒認識伍輪',wkblk:'這週什麼時候開台',biz:'合作與委託',links:'到處都找得到伍輪'};
+const LK_DEF={c:{ban:'#ffd23f',bg:'#fffaf0',card:'#ffffff',ink:'#1b1410',soft:'#5e5246',bark:'#6b4423',pur:'#9146ff'},f:{body:'sans',s:100,h:100},sp:{band:100,w:1240},o:['annsec','home','wkblk','fanblk','intro','links','biz'],hide:[]};
+const LK_BLK={annsec:'公告列',home:'主播介紹大看板',intro:'入坑必看：30 秒認識伍輪',wkblk:'這週什麼時候開台',fanblk:'來伍輪玩（粉絲入口）',biz:'合作入口',links:'到處都找得到伍輪'};
 const LK_COL=[['ban','主色','頁首、大看板的底色'],['bg','背景','整個頁面的底色'],['card','卡片','卡片和輸入框底色'],['ink','文字','標題和內文'],['soft','次要文字','說明、小字'],['bark','棕色點綴','邊框裝飾'],['pur','強調色','主要按鈕、連結']];
 const LK_FONT=[['sans','黑體（預設）'],['serif','明體'],['kai','楷體（霞鶩文楷）'],['round','圓體（粉圓）']];
 const LK_FF={sans:'"Noto Sans TC",sans-serif',serif:'"Noto Serif TC",serif',kai:'"LXGW WenKai TC",serif',round:'"Huninn",sans-serif'};
@@ -4125,9 +4141,10 @@ function lkPreview(){const t=LK,p=$('lkPv');
     home:`<div class="pb pban"><div class="pw"><div><div class="pt">猩主播 有生之年實況</div><p>專業開箱各種糞作模擬器的猩猩。</p><span class="pbtn">到 Twitch 看直播</span></div><div class="ptv">📺</div></div></div>`,
     intro:`<div class="pb"><div class="pw"><div class="pt">入坑必看：30 秒認識伍輪</div><div class="pcards"><i></i><i></i><i></i></div></div></div>`,
     wkblk:`<div class="pb"><div class="pw"><div class="pt">這週什麼時候開台</div><div class="pweek">${'<i></i>'.repeat(7)}</div></div></div>`,
-    biz:`<div class="pb"><div class="pw"><div class="pt">合作與委託</div><p>業配、聯動、Media Kit</p><span class="pbtn">寄信洽談</span></div></div>`,
+    fanblk:`<div class="pb"><div class="pw"><div class="pt">來伍輪玩</div><div class="pcards"><i></i><i></i><i></i></div></div></div>`,
+    biz:`<div class="pb"><div class="pw"><div class="pt">想找伍輪合作？</div><span class="pbtn">看合作方式</span></div></div>`,
     links:`<div class="pb"><div class="pw"><div class="pt">到處都找得到伍輪</div><div class="pcards"><i></i><i></i><i></i><i></i></div></div></div>`};
-  p.innerHTML=`<div class="pnav"><b>FIFTH WHEEL 伍輪</b><span>首頁 · 直播中心 · 博物館</span></div>`+t.o.filter(id=>!t.hide.includes(id)).map(id=>blk[id]).join('')+`<div class="pf">© 珞珞・伍輪 Fifth Wheel</div>`;
+  p.innerHTML=`<div class="pnav"><b>FIFTH WHEEL 伍輪</b><span>首頁 · 實況中心 · 博物館</span></div>`+t.o.filter(id=>!t.hide.includes(id)).map(id=>blk[id]).join('')+`<div class="pf">© 珞珞・伍輪 Fifth Wheel</div>`;
 }
 function lkHist(){const h=$('lkHist');
   h.innerHTML=LKH.length?LKH.map(x=>`<li data-h="${esc(x.id)}"><span>${fmtT(x.at)}・${esc(lkWho(x.by))}核准${x.src&&x.src!==x.by?`（${esc(lkWho(x.src))}調整）`:''}</span><span><button type="button" class="btn" data-hload>載入編輯</button><button type="button" class="btn" data-hdl>下載</button></span></li>`).join(''):'<li class="note">核准上線過的版本會列在這裡，最多保留最近 10 個。</li>';}
@@ -5599,6 +5616,26 @@ header.mopen .gh-out{margin:12px 0 4px}
   document.querySelector('nav button[data-p="mus"]')?.addEventListener('click',()=>setTimeout(open,0));
   if(P.classList.contains('on'))open();
   // 離開後台前，提醒編輯器裡還有沒存到網站的修改（草稿本身會自動存在這台瀏覽器）
+})();
+/* 📊 博物館使用統計（2026-12-22）：打開摺疊時從 fw-live Worker 的 GET /api/mu 讀，只有每天的加總 */
+(()=>{
+  const FW=window.FW,d=document.getElementById('muSt'),box=document.getElementById('muStB');if(!FW||!d||!box)return;
+  const RN={lobby:'博物館大廳',atrium:'中庭天井',game:'遊戲館',music:'音樂館',curio:'珍品館',pets:'小夥伴起居室',cinema:'影音館',life:'生活館',travel:'旅途館',hall2:'電梯廊廳',studio:'創作工坊',lab:'實驗室',library:'藏書閣',arcade:'街機廳'};
+  const el=(t,x,c)=>{const n=document.createElement(t);if(x!=null)n.textContent=x;if(c)n.className=c;return n};
+  const note=t=>box.replaceChildren(el('p',t,'note'));
+  function draw(day){
+    const D=Object.keys(day).sort(),S={};D.forEach(k=>Object.entries(day[k]).forEach(([e,n])=>{if(Number.isFinite(n))S[e]=(S[e]||0)+n}));
+    if(!D.length)return note('還沒有紀錄。博物館更新後，有人玩過就會出現在這裡。');
+    const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—',play=S.play||0,k=el('div',null,'muk');
+    for(const [n,t] of [[S.open||0,'次打開遊戲'],[play,`次有走進展間（${pct(play,S.open)}）`],[play?((S.min||0)/play).toFixed(1):'—','分鐘，平均每次'],[pct(S.mob||0,play),'用手機玩'],[S.chest||0,'次開寶箱'],[S.ticket||0,'次下載門票'],[S.doodle||0,'次投稿塗鴉']]){const x=el('div');x.append(el('b',n),el('span',t));k.append(x)}
+    const R=Object.entries(S).filter(([e])=>e.startsWith('room:')).sort((a,b)=>b[1]-a[1]),mx=R[0]?.[1]||1,g=el('div',null,'mub');
+    for(const [e,n] of R){const i=el('i');i.style.width=Math.max(2,n/mx*100)+'%';const w=el('span');w.append(i);g.append(el('span',RN[e.slice(5)]||e.slice(5)),w,el('span',n))}
+    box.replaceChildren(el('p',`${D[0]} 到 ${D.at(-1)}`,'note'),k,...(R.length?[el('h3','哪些展間最多人進去'),g]:[]))}
+  async function load(){const a=FW.askAdm;let t='';try{t=a&&a.base()&&await a.atok()}catch(e){}
+    if(!t)return note('請先用 GitHub 登入，才看得到統計。');
+    try{const r=await fetch(a.base()+'/api/mu',{headers:{Authorization:'Bearer '+t}}),j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);draw(j.day||{})}
+    catch(e){note('讀不到統計（'+(e.message||'')+'），等一下再打開看看。')}}
+  FW.muStat={draw,load};d.addEventListener('toggle',()=>{if(d.open)load()});
 })();
 </script>
 <script id="fw-pend">

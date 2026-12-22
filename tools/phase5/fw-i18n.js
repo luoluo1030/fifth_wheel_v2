@@ -185,7 +185,22 @@
     "🙈 不想出現在名單上？在聊天室或私訊告訴我們，馬上幫你拿掉。名單只放名字，不顯示訂閱等級。": "🙈 Would you rather not be listed? Tell us in chat or by DM and we will take you off right away. We only show names, never sub tiers.",
     "也謝謝匿名贈訂、不留名的你": "And thank you to our anonymous gifters",
     "送出前可以看": "Before you send, see our",
-    "有些卡片用的是網路上的參考圖，不是我們那張卡的實拍。": "Some cards show reference images from the web, not photos of our own copy."
+    "有些卡片用的是網路上的參考圖，不是我們那張卡的實拍。": "Some cards show reference images from the web, not photos of our own copy.",
+    "來伍輪玩": "Come and play",
+    "匿名提問箱": "Anonymous question box",
+    "糞作輪盤": "Terrible game roulette",
+    "逛博物館": "Visit the museum",
+    "兩層樓的像素小遊戲，蓋章開寶箱": "A two-floor pixel game: collect stamps, open the chest",
+    "想問什麼都可以，開台時回答": "Ask us anything, we answer on stream",
+    "推薦糞作": "Suggest a terrible game",
+    "越爛越好，我們開台玩給你看": "The worse the better, we play it live",
+    "點一首歌給歌回": "Request a song for karaoke streams",
+    "不知道玩什麼就轉一下": "No idea what to play? Give it a spin",
+    "粉絲護照、默契測驗和小遊戲": "Fan passport, quizzes and mini games",
+    "想找伍輪合作？": "Want to work with Fifth Wheel?",
+    "遊戲業配、產品業配、聯動都歡迎。": "Sponsored games, products and collabs are all welcome.",
+    "看合作方式": "How it works",
+    "實況中心分頁": "Live tabs"
   });
   const RX=[[/^(\d+) 個平台合計$/,(m,a)=>a+' platforms in total'],[/^玩最久的 (\d+) 款$/,(m,a)=>'Top '+a+' most played'],[/^資料日期 (\d{4}\/\d{1,2}\/\d{1,2})・(.+)$/,(m,a,b)=>'Data as of '+a+' · '+b],[/^(\d+) 分$/,(m,a)=>a+' pts'],[/^(\d+) [張包組本]$/,(m,a)=>a],[/^再顯示 (\d+) 張（還有 (\d+)）$/,(m,a,b)=>`Show ${a} more (${b} left)`],[/^約 ([\d.]+) 萬$/,(m,a)=>'≈ '+Math.round(+a*10)+'K'],[/^(.+)・(\d+) 個平台合計$/,(m,a,b)=>`${D[a]||a} · ${b} platforms`],[/^數據截至 (\d{4}\/\d{1,2}\/\d{1,2})，每週更新一次。.*$/,(m,a)=>`Data as of ${a}, updated weekly.`],
     [/^([\d.]+)萬$/,(m,a)=>Math.round(+a*10)+'K'],[/^(\d{4})年(\d{1,2})月$/,(m,y,mo)=>`${y}-${mo.padStart(2,'0')}`],[/^(\d{4})年(\d{1,2})月・(.+)$/,(m,y,mo,t)=>`${y}-${mo.padStart(2,'0')} · ${D[t]||t}`]];
