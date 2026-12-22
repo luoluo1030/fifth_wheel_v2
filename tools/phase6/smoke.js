@@ -24,7 +24,7 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
   }
   await page('英文媒體頁','en/index.html','',scrollAll);
   await page('博物館','museum/index.html','',scrollAll);
-  for(const o of ['ask','bingo','control','counter','now-playing','roll','schedule-ticker','vote'])await page('OBS '+o,`obs/${o}/index.html`);
+  for(const o of ['ask','bingo','control','counter','doodle','now-playing','roll','schedule-ticker','vote'])await page('OBS '+o,`obs/${o}/index.html`);
   await page('提問箱直播視窗','admin/ask/index.html');
   await page('後台（mock，逐一點分頁）','admin/index.html','?mock=true',async pg=>{
     await pg.evaluate(()=>document.getElementById('ghLogin')?.remove());

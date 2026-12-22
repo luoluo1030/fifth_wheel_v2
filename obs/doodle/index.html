@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>伍輪 OBS：觀眾塗鴉輪播</title>
+<!-- OBS 瀏覽器來源用（透明背景）：輪播博物館「觀眾創作牆」上核准過的像素畫。建議尺寸 1920×1080。
+     參數：?pos=right|left|center（預設 right）、?sec=8（每張幾秒，3～60）、?scale=1.2、?mock=true（範例內容）。牆上沒有作品時畫面是空的。 -->
+<style>
+html,body{background:transparent;margin:0;height:100vh;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-serif}
+.wrap{position:absolute;bottom:60px;right:60px}
+body.left .wrap{right:auto;left:60px}
+body.center .wrap{inset:0;display:grid;place-items:center}
+.card{width:400px;box-sizing:border-box;background:#fffaf0;color:#1b1410;border:6px solid #1b1410;border-radius:28px;box-shadow:10px 10px 0 #1b1410;padding:22px;text-align:center;transform-origin:bottom right;transform:scale(var(--s,1));animation:in .5s cubic-bezier(.2,1.4,.4,1)}
+body.left .card{transform-origin:bottom left}body.center .card{transform-origin:center}
+.card.out{animation:out .35s ease-in forwards}
+canvas{display:block;width:320px;height:320px;margin:0 auto;border:5px solid #1b1410;border-radius:10px;image-rendering:pixelated}
+.t{margin:14px 0 0;font-size:30px;line-height:1.3;font-weight:900;overflow-wrap:anywhere}
+.n{margin:4px 0 0;font-size:22px;font-weight:700;opacity:.75;overflow-wrap:anywhere}
+@keyframes in{from{opacity:0;transform:translateY(40px) scale(calc(var(--s,1)*.9))}}
+@keyframes out{to{opacity:0;transform:translateY(30px) scale(calc(var(--s,1)*.95))}}
+@media(prefers-reduced-motion:reduce){.card,.card.out{animation:none}}
+</style></head><body>
+<div class="wrap" id="w"></div>
+<script>
+(()=>{
+  const W='https://fw-live.cheryl-hsieh-1030.workers.dev';const q=new URLSearchParams(location.search);
+  const pos=q.get('pos');if(pos==='left'||pos==='center')document.body.classList.add(pos);
+  const sc=parseFloat(q.get('scale'));if(sc>0.3&&sc<3)document.documentElement.style.setProperty('--s',sc);
+  const s0=parseFloat(q.get('sec'));const sec=s0>=3&&s0<=60?s0:8;
+  const w=document.getElementById('w');let wall=[],pal=[],bag=[],cur='';
+  const ok=x=>x&&(x.w===16||x.w===32)&&typeof x.px==='string'&&x.px.length===x.w*x.w;
+  const line=(c,t)=>{const p=document.createElement('p');p.className=c;p.textContent=t;return p};
+  function put(it){
+    const c=document.createElement('div');c.className='card';const v=document.createElement('canvas');v.width=v.height=it.w;const g=v.getContext('2d');
+    for(let i=0;i<it.px.length;i++){g.fillStyle=pal[parseInt(it.px[i],16)]||'#fff';g.fillRect(i%it.w,Math.floor(i/it.w),1,1)}
+    c.append(v);if(it.t)c.append(line('t',it.t));c.append(line('n','🎨 '+(it.nick||'匿名訪客')));w.replaceChildren(c)}
+  // 每張都播過一輪才重來；撤下的作品下次讀取後就不再出現
+  function next(){
+    bag=bag.filter(id=>wall.some(x=>x.id===id));
+    if(!bag.length){bag=wall.map(x=>x.id).sort(()=>Math.random()-.5);if(bag.length>1&&bag[0]===cur)bag.push(bag.shift())}
+    const it=wall.find(x=>x.id===bag[0]);bag.shift();
+    if(!it){w.replaceChildren();cur='';return}
+    if(it.id===cur)return;cur=it.id;
+    const old=w.querySelector('.card');if(old){old.classList.add('out');setTimeout(()=>put(it),350)}else put(it)}
+  const set=d=>{pal=Array.isArray(d.pal)?d.pal:[];wall=(d.wall||[]).filter(ok);if(!cur||!wall.length)next()};
+  if(q.get('mock')==='true'){const r=['0033330000333300','0333333003333330','3333333333333333','3333333333333333','3333333333333333','3333333333333333','0333333333333330','0033333333333300','0003333333333000','0000333333330000','0000033333300000','0000003333000000','0000000330000000'].join('').padEnd(256,'0');
+    const P=['#f4f4f4','#1a1c2c','#5d275d','#b13e53','#ef7d57','#ffcd75','#a7f070','#38b764','#257179','#29366f','#3b5dc9','#41a6f6','#73eff7','#94b0c2','#566c86','#333c57'];
+    set({pal:P,wall:[{id:'m1',w:16,px:r,t:'給伍輪的愛心',nick:'路過的猩猩'},{id:'m2',w:16,px:r.replace(/3/g,'b'),t:'藍色的心',nick:'匿名訪客'}]})}
+  else{const load=async()=>{try{const r=await fetch(W+'/api/doodle',{cache:'no-store'});if(r.ok)set(await r.json())}catch(e){}};load();setInterval(load,60000)}
+  setInterval(next,sec*1000);
+})();
+</script></body></html>
