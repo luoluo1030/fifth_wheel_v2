@@ -56,6 +56,14 @@ for k in ('pr','shop','budget','contact','pay'):
     for name in ('VN','CS'):
         a=const(S,name) or []
         if any(isinstance(x,dict) and k in x for x in a):bad('index.html',f'{name} 不該有私人欄位 {k}')
+# 黑膠購入價格、店家：連建置用的底稿（tools/base）和其他文字檔都不能有
+for d,ds,fs in os.walk(ROOT):
+    ds[:]=[x for x in ds if x not in ('.git','node_modules','site')]
+    for f in fs:
+        if not f.endswith(('.html','.js','.mjs','.json','.txt')):continue
+        p=os.path.join(d,f)
+        for m in re.finditer(r'^const VN=.*$',open(p,encoding='utf-8',errors='ignore').read(),re.M):
+            if re.search(r'"(?:pr|shop)"\s*:',m.group(0)):bad(os.path.relpath(p,ROOT),'黑膠資料含購入價格或店家')
 if err:
     print('❌ 驗證失敗（%d 項）：'%len(err));[print(' -',e) for e in err[:200]];sys.exit(1)
 print('✅ 資料格式驗證通過')

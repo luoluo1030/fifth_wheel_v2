@@ -105,7 +105,10 @@ main{min-height:calc(100svh - 140px)}
     var go=function(){if(OK[w]===false)el.style.backgroundImage="url('"+w.replace(/_(thumb_400w|full_1200w)\.webp$/,'.jpg')+"')"};
     if(w in OK){if(OK[w]===false)go();else if(OK[w]&&OK[w].push)OK[w].push(go);return}
     OK[w]=[go];var i=new Image();i.onload=function(){OK[w]=true};i.onerror=function(){var q=OK[w];OK[w]=false;q.forEach(function(f){f()})};i.src=w}
-  function scan(n){if(n.nodeType!==1)return;if(n.hasAttribute('style'))fix(n);n.querySelectorAll('[style*="_400w.webp"],[style*="_1200w.webp"]').forEach(fix)}
+  /* 只檢查快要看到的圖：沒打開的頁面（display:none）不檢查，首頁才不會先下載整櫃黑膠（2026-12-22） */
+  var IO='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){IO.unobserve(e.target);fix(e.target)}})},{rootMargin:'300px'}):null;
+  function see(el){if(!BG.test(el.getAttribute('style')||''))return;IO?IO.observe(el):fix(el)}
+  function scan(n){if(n.nodeType!==1)return;if(n.hasAttribute('style'))see(n);n.querySelectorAll('[style*="_400w.webp"],[style*="_1200w.webp"]').forEach(see)}
   new MutationObserver(function(L){L.forEach(function(r){r.addedNodes.forEach(scan)})}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
@@ -726,7 +729,8 @@ main{min-height:calc(100svh - 140px)}
 .tl-sum{margin:0 0 12px;font-size:15px}
 .tl-sum b{font-size:20px}
 .tl-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-.tl-surface .chip{color:#1f2a1a}
+.tl-surface .chip{background:#fffaf0;color:#1f2a1a;border-color:#1f2a1a}
+.tl-surface .chip[aria-pressed=true]{background:#1f2a1a;color:#fffaf0}
 /* 挖掘區：左邊深度尺、右邊地層 */
 .tl-dig{display:grid;grid-template-columns:84px minmax(0,1fr);background:linear-gradient(90deg,#2a1e17 84px,transparent 84px);border:3px solid var(--line);border-top:0;border-radius:0 0 18px 18px;overflow:clip;box-shadow:6px 6px 0 var(--line);margin-bottom:10px}
 .tl-gauge{position:sticky;top:70px;align-self:start;display:grid;gap:2px;padding:14px 6px;color:#f3e2c4}
@@ -1173,6 +1177,22 @@ main{min-height:calc(100svh - 140px)}
 .cbthru .cdbk{border-radius:3px}
 .cbthru::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,14,.25),rgba(10,10,14,.4))}
 </style>
+<style id="fw-fix1222">
+.lc:not(.on) .st{color:var(--ink)}
+.ftadm{display:inline-block;margin-left:12px;padding:6px 10px;color:inherit;font-size:.9em}
+.mw .wkx,.week .wkx{grid-column:1/-1;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:18px;text-align:left}
+.mw .wkx b,.week .wkx b{font-size:18px}#wtabs[hidden]{display:none}.wkx span{font-size:15px;color:var(--soft)}.wkx .wkb{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.week .d small{white-space:nowrap}
+@media(max-width:760px){.week li{grid-template-columns:4.9em 4.2em minmax(0,1fr)}}
+@media(max-width:374px){.nav .wrap{gap:8px;padding-left:12px;padding-right:12px}.nav .logo{font-size:17px}.nav .navt{padding:0 10px}}
+@media(max-width:339px){.nav .logo{font-size:15px}.nav .navt{font-size:14px}}
+.sc .sgd+*{padding-right:58px}
+.ff legend em,.ff label em{color:light-dark(#b3261e,#ff9a90)!important}
+.cdtab[aria-selected=true],.cdtab[aria-selected=true] small{color:light-dark(#f6eedd,#1b1410);opacity:1}
+.kc:nth-child(-n+3) .rk,.mbp .mbk .tot{color:#1b1410}
+.mussoon{margin:0 0 14px;font-size:14px;color:var(--soft)}.mussoon a{margin-left:10px;color:inherit}
+.fw-404{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;max-width:92vw;padding:12px 18px;border-radius:12px;background:#1b1410;color:#fffaf0;font-weight:700;box-shadow:0 4px 18px #0006}
+</style>
 </head>
 <body>
 
@@ -1274,9 +1294,9 @@ img.cv:not(.ld){background:linear-gradient(90deg,var(--accent-luoluo),var(--acce
 <style id="fw-nav1">
 .hero .hh1{font-size:clamp(40px,6vw,72px);color:var(--banI)}
 .tot span{opacity:1!important}
-.lpn{color:#fff6e9!important}
+.lpn{color:var(--bg)!important}
 .ptb .ttl{background:color-mix(in srgb,var(--c,#ffd23f) 45%,#fff)!important}
-.fw-bdg span:not(.on){opacity:1!important;color:#5e5246}.fw-bdg span:not(.on) i{opacity:.5}
+.fw-bdg span:not(.on){opacity:1!important;color:var(--soft)}.fw-bdg span:not(.on) i{opacity:.5}
 html[lang=en] .fw-logozh{display:none}
 .fw-tools{display:flex;align-items:center;gap:8px}.fw-tools .fw-snd{margin:0}
 .nav .fw-langdd>button.fw-snd{font-size:15px;font-weight:900;padding:0 10px;margin:0;min-height:40px;border:2px solid var(--banI);border-radius:10px;background:transparent}
@@ -1490,8 +1510,8 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 </style>
 <header class="nav"><div class="wrap">
   <a class="logo lat" href="#home">FIFTH WHEEL <span class="fw-logozh" data-noi18n style="font-family:'Noto Sans TC',sans-serif;font-weight:900">伍輪</span></a>
-  <nav id="mainnav" aria-label="主選單"><div class="fw-mtools"><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml2" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml2"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div></div><a href="#home">首頁</a><div class="dd"><a href="#schedule" id="navlive">實況中心</a><button type="button" aria-expanded="false" aria-controls="ddm2" aria-label="實況中心子選單">▾</button><div class="sub" id="ddm2"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></div></div><div class="dd"><a href="#museum">博物館</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="博物館子選單">▾</button><div class="sub" id="ddm3"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#timeline">⏳ 時光標本室</a><a href="#toys">🧸 微奢收藏櫃</a><a href="#pets">🐾 小夥伴起居室</a></div></div><a href="#spotify">音樂動態</a><div class="dd"><a href="#fans">粉絲互動</a><button type="button" aria-expanded="false" aria-controls="ddm5" aria-label="粉絲互動子選單">▾</button><div class="sub" id="ddm5"><a href="#fans">🎟 粉絲專區</a><a href="#ask">💌 匿名提問箱</a><a href="#wishform">🎮 推薦糞作</a><a href="#songform">🎤 我想聽這首</a><a href="#wrapped">🎞 年度回顧</a><a href="#thanks">💝 特別感謝</a></div></div><div class="dd"><a href="#crew">關於與專案</a><button type="button" aria-expanded="false" aria-controls="ddm4" aria-label="關於與專案子選單">▾</button><div class="sub" id="ddm4"><a href="#crew">🦍🐺 關於伍輪</a><a href="#projects">🛠 專案與伺服器</a></div></div><div class="dd"><a href="#biz">商務與連結</a><button type="button" id="ddb" aria-expanded="false" aria-controls="ddm" aria-label="商務與連結子選單">▾</button><div class="sub" id="ddm"><a href="#biz">🤝 合作</a><a href="#links">🔗 連結</a></div></div><a class="adm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></nav>
-  <div class="fw-tools"><button class="fw-snd" type="button" data-fwk title="全站搜尋（Ctrl+K）" aria-label="全站搜尋">🔍</button><button class="fw-snd" type="button" data-sfx aria-pressed="false" title="開啟介面音效">🔇</button><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div><a class="adm2" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></div>
+  <nav id="mainnav" aria-label="主選單"><div class="fw-mtools"><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml2" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml2"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div></div><a href="#home">首頁</a><div class="dd"><a href="#schedule" id="navlive">實況中心</a><button type="button" aria-expanded="false" aria-controls="ddm2" aria-label="實況中心子選單">▾</button><div class="sub" id="ddm2"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></div></div><div class="dd"><a href="#museum">博物館</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="博物館子選單">▾</button><div class="sub" id="ddm3"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#timeline">⏳ 時光標本室</a><a href="#toys">🧸 微奢收藏櫃</a><a href="#pets">🐾 小夥伴起居室</a></div></div><a href="#spotify">音樂動態</a><div class="dd"><a href="#fans">粉絲互動</a><button type="button" aria-expanded="false" aria-controls="ddm5" aria-label="粉絲互動子選單">▾</button><div class="sub" id="ddm5"><a href="#fans">🎟 粉絲專區</a><a href="#ask">💌 匿名提問箱</a><a href="#wishform">🎮 推薦糞作</a><a href="#songform">🎤 我想聽這首</a><a href="#wrapped">🎞 年度回顧</a><a href="#thanks">💝 特別感謝</a></div></div><div class="dd"><a href="#crew">關於與專案</a><button type="button" aria-expanded="false" aria-controls="ddm4" aria-label="關於與專案子選單">▾</button><div class="sub" id="ddm4"><a href="#crew">🦍🐺 關於伍輪</a><a href="#projects">🛠 專案與伺服器</a></div></div><div class="dd"><a href="#biz">商務與連結</a><button type="button" id="ddb" aria-expanded="false" aria-controls="ddm" aria-label="商務與連結子選單">▾</button><div class="sub" id="ddm"><a href="#biz">🤝 合作</a><a href="#links">🔗 連結</a></div></div></nav>
+  <div class="fw-tools"><button class="fw-snd" type="button" data-fwk title="全站搜尋（Ctrl+K）" aria-label="全站搜尋">🔍</button><button class="fw-snd" type="button" data-sfx aria-pressed="false" title="開啟介面音效">🔇</button><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div></div>
   <button class="navt" type="button" id="navt" aria-expanded="false" aria-controls="mainnav">☰ 選單</button>
 </div></header>
 <nav class="fw-tabbar" id="fwtab" aria-label="快速選單">
@@ -1907,7 +1927,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 .tg button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:2px 9px;font:700 12px "Noto Sans TC",sans-serif;cursor:pointer}
 .tg button:hover,.tg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .ach{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--bark)}
-.ach i{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden;display:block}
+.ach i{flex:1;height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 20%,transparent);overflow:hidden;display:block}
 .ach i u{display:block;height:100%;background:var(--ink);border-radius:99px}
 .ach.full{color:var(--ink)}
 .g .hrs{font-size:13px;font-weight:700;color:var(--bark)}
@@ -1938,7 +1958,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
   <hr class="mdiv">
   <nav class="ptabs" aria-label="博物館分頁"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#timeline">⏳ 時光標本室</a><a href="#toys">🧸 微奢收藏櫃</a><a href="#pets">🐾 小夥伴起居室</a></nav>
   <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">伍輪奇物博物館</h3>
-  <p class="musl">走進大廳逛逛：跟館長珞珞、諾琳聊天，調查展品，摸摸小夥伴（豆包很難摸到）。走到門前就能進入四個展館，四館都逛過可以集滿參觀護照。</p>
+  <p class="musl">走進大廳逛逛：兩層樓、14 間展間，跟館長珞珞、諾琳聊天，調查展品，摸摸小夥伴（豆包很難摸到）。每走進一間就蓋一個章，集滿 10 章可以打開大廳的寶箱。</p>
   <div class="musf"><iframe id="musif" title="伍輪奇物博物館（像素 RPG）" data-src="museum/index.html?embed=1" loading="lazy" allow="fullscreen"></iframe><p class="musw" id="musw">博物館載入中……</p></div>
 </div></section>
 <style>.musl{margin:0 0 14px;color:var(--soft,#6b5d52)}.musf{position:relative;min-height:240px}#musif{display:block;width:100%;height:760px;border:0;background:transparent}.musw{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-weight:700;pointer-events:none}</style>
@@ -1983,8 +2003,8 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 .sgtools input{min-height:44px;border:2px solid var(--line);border-radius:12px;padding:6px 14px;font:16px "Noto Sans TC",sans-serif;background:var(--card);color:var(--ink);flex:1 1 220px;max-width:340px}
 .sgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
 .sc{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;align-items:start;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;box-shadow:4px 4px 0 var(--line)}
-.disc{grid-row:span 3;width:64px;height:64px;border-radius:50%;border:2px solid var(--line);background:radial-gradient(circle,var(--dc) 0 16%,#1b1410 17% 21%,#2a221c 22% 40%,#3a3029 41% 42%,#2a221c 43% 60%,#3a3029 61% 62%,#2a221c 63%);box-shadow:2px 2px 0 var(--line)}
-.sc:hover .disc{animation:spin 2.4s linear infinite}
+.sgd{grid-row:span 3;width:64px;height:64px;border-radius:50%;border:2px solid var(--line);background:radial-gradient(circle,var(--dc) 0 16%,#1b1410 17% 21%,#2a221c 22% 40%,#3a3029 41% 42%,#2a221c 43% 60%,#3a3029 61% 62%,#2a221c 63%);box-shadow:2px 2px 0 var(--line)}
+.sc:hover .sgd{animation:spin 2.4s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .sc h4{margin:0;font-size:18px;line-height:1.3;overflow-wrap:anywhere}
 .sc h4 button{all:unset;cursor:pointer}.sc h4 button:hover{text-decoration:underline}.sc h4 button:focus-visible{outline:3px solid var(--pur);outline-offset:2px;border-radius:4px}
@@ -1997,7 +2017,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 .sgd ul{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px;max-height:50vh;overflow:auto}
 .sgd .sgln{display:flex;gap:14px;flex-wrap:wrap}
 .sgd li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed color-mix(in srgb,var(--line) 30%,transparent);padding:6px 0}
-@media(prefers-reduced-motion:reduce){.sc:hover .disc{animation:none}}
+@media(prefers-reduced-motion:reduce){.sc:hover .sgd{animation:none}}
 </style>
 <section class="band page" id="songs"><div class="wrap">
   <h2>博物館</h2>
@@ -2473,7 +2493,7 @@ footer{padding:24px max(5vw,16px);font-size:13px;color:var(--soft);text-align:ce
   </div>
 </div></section>
 </main>
-<footer>© 珞珞・伍輪 Fifth Wheel　遊戲很爛不是我的錯</footer>
+<footer><span>© 珞珞・伍輪 Fifth Wheel　遊戲很爛不是我的錯</span> <a class="ftadm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></footer>
 
 <script id="fw-core">
 /* fw-core：Phase 0 共用資料層（前台 index.html 與後台 admin.html 內嵌同一份）
@@ -2782,7 +2802,7 @@ if(FW.mock){const real=window.fetch.bind(window);const SPW_RE=/fw-spotify\.[^/]+
 
   /* ---------- 2.4 View Transitions（瀏覽器支援、使用者沒有關閉動態效果時才用） ---------- */
   const RM=matchMedia('(prefers-reduced-motion:reduce)');
-  FW.vt=fn=>{if(document.startViewTransition&&!RM.matches)document.startViewTransition(fn);else fn()};
+  FW.vt=fn=>{if(document.startViewTransition&&!RM.matches){const t=document.startViewTransition(fn);/* 換頁太快時瀏覽器會略過上一段動畫，不算錯誤 */t.ready.catch(()=>{});t.finished.catch(()=>{})}else fn()};
 })();
 </script>
 <script id="fw-live">
@@ -3014,6 +3034,10 @@ const d=await live.get();const k=JSON.stringify(d);if(k!==last){last=k;fn(d)}};
     '尚有餘裕':'Available','檔期緊湊':'Filling up','已滿檔':'Fully booked','歡迎來信洽詢':'Email us to check',
     '❓ 合作常見問題':'❓ FAQ','🎮 獨立遊戲開發者投遞':'🎮 Indie developers','歡迎丟遊戲給我們！填完會寄到合作信箱，我們看過會回覆。':'Send us your game! This goes to our business inbox and we will reply after a look.',
     '遊戲名稱':'Game title','商店或試玩連結':'Store or demo link','你的聯絡方式':'How to reach you','想跟我們說的話':'Message','送出投遞':'Send','測試序號請不要填在這裡，我們回覆後再用私訊或信件給。':'Please do not paste test keys here. We will ask for them privately after we reply.',
+    '🚧 籌備中':'🚧 Coming soon','有展品之後就會回到上面的選單。':'These rooms join the menu once they have something on display.','找不到這一頁，先帶你回首頁。':'We could not find that page, so here is the home page.',
+    '📅 訂閱行事曆':'📅 Subscribe to the calendar','追隨珞珞':'Follow LuoLuo','追隨諾琳':'Follow Noreen','這週的週表還沒公布':'This week\'s schedule is not out yet','伍輪這週休假中':'Fifth Wheel is off this week','排好會馬上更新在這裡。先追隨 Twitch 或訂閱行事曆，開台就不會錯過。':'It will show up here as soon as it is ready. Follow us on Twitch or subscribe to the calendar so you do not miss a stream.','休息一下，很快就回來。':'Taking a short break. Back soon.',
+    '走進大廳逛逛：兩層樓、14 間展間，跟館長珞珞、諾琳聊天，調查展品，摸摸小夥伴（豆包很難摸到）。每走進一間就蓋一個章，集滿 10 章可以打開大廳的寶箱。':'Explore two floors and 14 rooms: chat with curators LuoLuo and Noreen, inspect the exhibits and pet the animals (Doubao is hard to catch). Every room you enter earns a stamp, and 10 stamps open the treasure chest in the lobby.',
+    '全部一起看':'Show all together',
     '🎙 設備與好物':'🎙 Our gear',
     '↑↓ 選擇・Enter 前往・Esc 關閉\u3000｜\u3000快捷鍵 Ctrl+K／⌘K':'↑↓ Select · Enter Open · Esc Close\u3000|\u3000Shortcut Ctrl+K / ⌘K',
     '歌單由伍輪成員在後台維護，存檔後約 1～2 分鐘自動更新。':'Our song list is kept up to date by the Fifth Wheel team and goes live a minute or two after each change.',
@@ -3138,7 +3162,9 @@ const stT=r=>r.st==='tbd'?'未定':r.t;const stB=r=>r.st==='cancel'?'<span class
 const rowHTML=(r,same)=>{const x=dateOf(r.d);const on=!!r.who;const today=r.d===wd;return `<li class="${on?'':'off'} ${today?'today':''}${same?' cont':''}${on&&r.st==='cancel'?' cxl':''}">${same?'<div class="d"></div>':`<div class="d">週${DN[r.d]}<small>${x.getUTCMonth()+1}/${x.getUTCDate()}${today?' 今天':''}</small></div>`}<div class="t lat">${on?stT(r):SCHST.st==='unpub'?'未定':'休'}</div><div class="w"><b>${on?`${whoTag(r.who)}`:''}${on?stB(r):''}${esc(r.g)}</b>${r.s?`<span>${esc(r.s)}</span>`:''}${on&&others(r).length?`<span class="pp">👥 ${others(r).map(esc).join('、')}</span>`:''}</div>${on&&!r.st?`<a class="cal" href="${calUrl(r,x)}">加到日曆</a>`:'<span></span>'}</li>`};
 const inSlot=(r,k)=>!!r.who&&(r.who===k||r.who==='w'||(r.p||[]).includes(whoName(k)));
 let wf='';
-const renderWeek=()=>{const order=[];SCH.forEach(r=>{if(!order.includes(r.d))order.push(r.d)});
+const WKX=['unpub','off'].includes(SCHST.st);
+const wkNote=()=>`<b>${SCHST.st==='off'?'伍輪這週休假中':'這週的週表還沒公布'}</b><span>${SCHST.st==='off'?'休息一下，很快就回來。':'排好會馬上更新在這裡。先追隨 Twitch 或訂閱行事曆，開台就不會錯過。'}</span><span class="wkb"><a class="btn" href="https://www.twitch.tv/luoluo1030" target="_blank" rel="noopener">追隨珞珞</a><a class="btn" href="https://www.twitch.tv/noreen_cani" target="_blank" rel="noopener">追隨諾琳</a><a class="btn" href="https://calendar.google.com/calendar/r?cid=webcal://luoluo1030.github.io/fifth_wheel_v2/schedule.ics" target="_blank" rel="noopener">📅 訂閱行事曆</a></span>`;
+const renderWeek=()=>{if(WKX){document.getElementById('wtabs').hidden=true;document.getElementById('week').innerHTML=`<li class="wkx">${wkNote()}</li>`;return}const order=[];SCH.forEach(r=>{if(!order.includes(r.d))order.push(r.d)});
   document.getElementById('week').innerHTML=order.map(d=>{const all=SCH.filter(r=>r.d===d);
     let rs=wf?all.filter(r=>inSlot(r,wf)):all;
     if(!rs.length){const rest=all.find(r=>!r.who);rs=[{d,who:'',t:'',g:rest?rest.g:whoName(wf)+'這天沒有開台'}]}
@@ -3148,7 +3174,7 @@ const renderWeek=()=>{const order=[];SCH.forEach(r=>{if(!order.includes(r.d))ord
   wt.innerHTML=`<button class="chip" type="button" data-k="" aria-pressed="true">伍輪</button>`+MEMS.map(m=>`<button class="chip" type="button" data-k="${esc(m.k)}" aria-pressed="false">${esc(whoName(m.k))}</button>`).join('');
   wt.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wf=b.dataset.k;renderWeek()})}
 renderWeek();
-{const days=[];SCH.forEach(r=>{let g=days.find(x=>x.d===r.d);if(!g){g={d:r.d,rs:[]};days.push(g)}g.rs.push(r)});document.getElementById('mw').innerHTML=days.map(g=>{const x=dateOf(g.d);const on=g.rs.some(r=>r.who);const rs=on?g.rs.filter(r=>r.who):g.rs;return `<div class="${on?'':'off'} ${g.d===wd?'today':''}"><span class="d">週${DN[g.d]}<span class="small"> ${x.getUTCMonth()+1}/${x.getUTCDate()}</span></span><span class="sls">${rs.map(r=>`<span class="sl${r.who&&r.st==='cancel'?' cxl':''}"><span class="t lat">${r.who?stT(r):SCHST.st==='unpub'?'未定':'休'}</span><b>${r.who?whoTag(r.who):''}${r.who?stB(r):''}${esc(r.g)}</b></span>`).join('')}</span></div>`}).join('')}
+{const days=[];SCH.forEach(r=>{let g=days.find(x=>x.d===r.d);if(!g){g={d:r.d,rs:[]};days.push(g)}g.rs.push(r)});document.getElementById('mw').innerHTML=WKX?`<div class="wkx">${wkNote()}</div>`:days.map(g=>{const x=dateOf(g.d);const on=g.rs.some(r=>r.who);const rs=on?g.rs.filter(r=>r.who):g.rs;return `<div class="${on?'':'off'} ${g.d===wd?'today':''}"><span class="d">週${DN[g.d]}<span class="small"> ${x.getUTCMonth()+1}/${x.getUTCDate()}</span></span><span class="sls">${rs.map(r=>`<span class="sl${r.who&&r.st==='cancel'?' cxl':''}"><span class="t lat">${r.who?stT(r):SCHST.st==='unpub'?'未定':'休'}</span><b>${r.who?whoTag(r.who):''}${r.who?stB(r):''}${esc(r.g)}</b></span>`).join('')}</span></div>`}).join('')}
 const mins=(+now.hour)*60+(+now.minute);
 const tmin=t=>{const a=String(t||'20:00').split(':');return (+a[0])*60+(+a[1]||0)};
 let nx=null;for(let k=0;k<8&&!nx;k++){const d=(wd+k)%7;const rs=SCH.filter(s=>s.d===d&&s.who&&s.st!=='cancel').sort((a,b)=>tmin(a.t)-tmin(b.t));const r=k===0?rs.find(s=>mins<tmin(s.t)+180):rs[0];if(r)nx={r,k}}
@@ -3307,7 +3333,7 @@ const GS={count:438,hrs:7036,date:'2026-12-10'};
 const G2=[{"n":"雀魂麻将(MahjongSoul)","id":1329410,"h":56280,"w":120,"last":"","t":["麻將","免費遊玩","日本動畫","桌上遊戲","低容錯","策略"],"a":[18,28]},{"n":"雀姬","id":1084520,"h":15845,"w":0,"last":"","t":["色情內容","免費遊玩","麻將","日本動畫","休閒","搶先體驗"]},{"n":"Enshrouded","id":1203620,"h":10200,"w":0,"last":"","t":["開放世界","生存","基地建設","多人","線上合作","工藝"],"a":[39,58]},{"n":"Palworld","id":1623730,"h":8486,"w":0,"last":"","t":["開放世界","生存","生物收集","多人","開放世界生存工藝","線上合作"],"a":[20,75]},{"n":"Sekiro™: Shadows Die Twice","id":814380,"h":7281,"w":0,"last":"","t":["類魂","低容錯","動作","單人","忍者","潛行"],"a":[16,34]},{"n":"For The King II","id":1676840,"h":5670,"w":0,"last":"","t":["冒險","角色扮演","策略","團隊角色扮演","回合制策略","棋盤遊戲"],"a":[61,144]},{"n":"Hogwarts Legacy","id":990080,"h":4956,"w":0,"last":"","t":["魔法","開放世界","奇幻","單人","冒險","角色扮演"],"a":[29,45]},{"n":"Windrose","id":3041230,"h":4055,"w":0,"last":"","t":["搶先體驗","海盜","線上合作","開放世界生存工藝","生存","工藝"]},{"n":"RuneScape: Dragonwilds","id":1374490,"h":3634,"w":0,"last":"","t":["開放世界","生存","多人","開放世界生存工藝","合作","線上合作"],"a":[22,50]},{"n":"Core Keeper","id":1621690,"h":3619,"w":0,"last":"","t":["開放世界","生存","像素風格","多人","探索","沙盒"],"a":[34,59]},{"n":"Medieval Dynasty","id":1129580,"h":3134,"w":0,"last":"","t":["建造","工藝","中世紀","多人","生存","合作"],"a":[19,44]},{"n":"Abiotic Factor","id":427410,"h":2910,"w":0,"last":"","t":["生存","線上合作","開放世界生存工藝","工藝","基地建設","科幻"],"a":[35,53]},{"n":"Sunkenland","id":2080690,"h":2035,"w":0,"last":"","t":["搶先體驗","開放世界生存工藝","合作","生存","水底","多人"],"a":[0,107]},{"n":"Ranch Simulator","id":1119730,"h":1532,"w":0,"last":"","t":["模擬","多人","線上合作","農場模擬","開放世界","農場管理"],"a":[0,39]},{"n":"Serpent's Gaze","id":3069050,"h":1423,"w":0,"last":"","t":["搶先體驗","類魂","動作","線上合作","類 Rogue","低容錯"]},{"n":"Golf With Your Friends","id":431240,"h":1391,"w":0,"last":"","t":["多人","休閒","迷你高爾夫","運動","高爾夫球","獨立"],"a":[19,83]},{"n":"Project Zomboid","id":108600,"h":1359,"w":0,"last":"","t":["生存","喪屍","開放世界","多人","開放世界生存工藝","沙盒"]},{"n":"Spirit City: Lofi Sessions","id":2113850,"h":1246,"w":0,"last":"","t":["愜意","桌面夥伴","裝飾","放鬆","組織整理","生物收集"],"a":[10,34]},{"n":"Hobo: Tough Life","id":632300,"h":1178,"w":0,"last":"","t":["生存","開放世界","多人","基地建設","角色扮演","第一人稱視角"],"a":[16,57]},{"n":"DEVOUR","id":1274570,"h":1103,"w":0,"last":"","t":["恐怖","線上合作","多人","生存恐怖","色情內容","合作"],"a":[19,131]},{"n":"For The King","id":527230,"h":1097,"w":0,"last":"","t":["角色扮演","線上合作","回合制","類 Rogue","策略","多人"],"a":[23,78]},{"n":"The Headliners","id":3059070,"h":992,"w":0,"last":"","t":["線上合作","恐怖","合作","搞笑","多人","動作"],"a":[13,20]},{"n":"Apex Legends","id":1172470,"h":828,"w":0,"last":"","t":["免費遊玩","多人","大逃殺","第一人稱射擊","射擊","第一人稱視角"],"a":[3,12]},{"n":"It Takes Two Friend's Pass","id":1504980,"h":827,"w":0,"last":"","t":["線上合作","合作","多人","冒險","分割畫面","單機合作"]},{"n":"Nightingale","id":1928980,"h":734,"w":0,"last":"","t":["搶先體驗","開放世界生存工藝","生存","多人","開放世界","線上合作"],"a":[0,28]},{"n":"Only Up!","id":2381590,"h":718,"w":0,"last":"","t":["跑酷","3D 平台","低容錯","心理恐怖","冒險","休閒"],"a":[0,1]},{"n":"MONSTER HUNTER RISE","id":1446780,"h":689,"w":0,"last":"","t":["動作","狩獵","線上合作","角色扮演","自訂角色","多人"],"a":[1,100]},{"n":"Escape Simulator 2","id":2879840,"h":680,"w":0,"last":"","t":["解謎","合作","第一人稱視角","密室逃脫","懸疑","冒險"],"a":[13,25]},{"n":"Fast Food Simulator","id":2916430,"h":607,"w":0,"last":"","t":["模擬","線上合作","烹飪","多人","管理","合作"],"a":[6,11]},{"n":"Crime Simulator","id":2737070,"h":582,"w":0,"last":"","t":["多人","模擬","犯罪","線上合作","搶劫","第一人稱視角"],"a":[14,64]},{"n":"Dead by Daylight","id":381210,"h":512,"w":0,"last":"","t":["恐怖","多人","生存恐怖","鮮血","線上合作","合作"],"a":[8,318]},{"n":"Sun Haven","id":1432860,"h":511,"w":0,"last":"","t":["農場模擬","像素風格","多人","生活模擬","戀愛模擬","角色扮演"],"a":[19,190]},{"n":"PICO PARK 2","id":2644470,"h":497,"w":0,"last":"","t":["休閒","多人","線上合作","合作","動作","平台"],"a":[16,30]},{"n":"delivery pals","id":3237570,"h":497,"w":0,"last":"","t":["線上合作","恐怖","程序生成","歡樂","動作","探索"],"a":[14,18]},{"n":"Bread & Fred","id":1607680,"h":494,"w":0,"last":"","t":["合作","單機合作","可愛","像素風格","多人","2D 平台"],"a":[0,26]},{"n":"Dumb Ways to Build","id":4412320,"h":480,"w":0,"last":"","t":["動作","線上合作","多人","物理","休閒","第一人稱視角"],"a":[5,25]},{"n":"Invokyr","id":3883570,"h":470,"w":0,"last":"","t":["搶先體驗","恐怖","線上合作","合作","生存恐怖","多人"]},{"n":"World War Z","id":699130,"h":452,"w":0,"last":"","t":["喪屍","多人","線上合作","合作","單人","動作"],"a":[10,35]},{"n":"The Dark Pictures Anthology: The Devil in Me","id":1567020,"h":372,"w":0,"last":"","t":["選擇導向","多結局","恐怖","動作冒險","第三人稱視角","劇情豐富"],"a":[9,30]},{"n":"Green Hell","id":815370,"h":366,"w":0,"last":"","t":["生存","開放世界生存工藝","多人","線上合作","開放世界","工藝"],"a":[6,68]},{"n":"Deducto 2","id":2119590,"h":341,"w":0,"last":"","t":["社交推理","多人","線上合作","對話導向","玩家對戰","自訂角色"],"a":[12,27]},{"n":"My dream setup","id":2200780,"h":311,"w":0,"last":"","t":["設計及繪圖","建造","放鬆","模擬","沙盒","休閒"],"a":[10,16]},{"n":"Lethal Company","id":1966720,"h":301,"w":0,"last":"","t":["線上合作","恐怖","第一人稱視角","合作","生存恐怖","搞笑"]},{"n":"Forest Escape: Last Train","id":4090360,"h":255,"w":0,"last":"","t":["搶先體驗","恐怖","多人","線上合作","合作","3D"],"a":[28,44]},{"n":"Boat Together","id":3543890,"h":251,"w":0,"last":"","t":["航海","跑酷","休閒","多人","模擬","線上合作"],"a":[4,12]},{"n":"Goose Goose Duck","id":1568590,"h":245,"w":0,"last":"","t":["多人","免費遊玩","線上合作","社交推理","2D","獨立"],"a":[3,38]},{"n":"Bogos Binted","id":3588490,"h":232,"w":0,"last":"","t":["休閒","多人","模擬","策略","玩家對戰","卡牌遊戲"],"a":[14,39]},{"n":"Melatonin","id":1585220,"h":231,"w":0,"last":"","t":["節奏","獨立","可愛","手繪","色彩鮮艷","放鬆"],"a":[4,14]},{"n":"Moncage","id":1195290,"h":223,"w":0,"last":"","t":["解謎","休閒","獨立","單人","冒險","超現實"],"a":[8,15]},{"n":"Sandwich Simulator","id":3445340,"h":216,"w":0,"last":"","t":["模擬","休閒","線上合作","多人","烹飪","合作"]},{"n":"SOS OPS!","id":2475460,"h":209,"w":0,"last":"","t":["合作","諧仿","第三人稱視角","搞笑","多人","物理"],"a":[11,49]},{"n":"PlateUp!","id":1599600,"h":196,"w":0,"last":"","t":["合作","管理","烹飪","單機合作","輕度 Rogue","建造"],"a":[2,26]},{"n":"YAPYAP","id":3834090,"h":193,"w":0,"last":"","t":["線上合作","多人","歡樂","恐怖","魔法","物理"]},{"n":"Phasmophobia","id":739630,"h":189,"w":0,"last":"","t":["恐怖","線上合作","多人","心理恐怖","合作","虛擬實境"],"a":[0,54]},{"n":"PICO PARK","id":1509960,"h":185,"w":0,"last":"","t":["多人","線上合作","合作","平台解謎","單機合作","休閒"]},{"n":"災難公關+","id":2976890,"h":174,"w":0,"last":"","t":["多人","派對遊戲","休閒","歡樂","放鬆","2D"]},{"n":"Keep Digging","id":3585800,"h":172,"w":0,"last":"","t":["模擬","探索","採礦","線上合作","合作","多人"],"a":[37,75]},{"n":"Overcooked! All You Can Eat","id":1243830,"h":161,"w":0,"last":"","t":["多人","線上合作","單機合作","烹飪","休閒","闔家"],"a":[6,42]},{"n":"School 666","id":2802820,"h":142,"w":0,"last":"","t":["恐怖","線上合作","擬真","心理恐怖","冒險","第一人稱視角"],"a":[9,31]},{"n":"Pummel Party","id":880940,"h":135,"w":0,"last":"","t":["多人","搞笑","四人單機","線上合作","派對遊戲","棋盤遊戲"],"a":[5,31]},{"n":"Mop of the Dead","id":2411210,"h":120,"w":0,"last":"","t":["恐怖","線上合作","多人","合作","動作","第一人稱視角"],"a":[9,32]},{"n":"gogh: Focus with Your Avatar","id":3213850,"h":117,"w":0,"last":"","t":["自訂角色","桌面夥伴","愜意","可愛","多人","放鬆"],"a":[9,78]},{"n":"You Suck at Parking® - Complete Edition","id":837880,"h":110,"w":0,"last":"","t":["競速","駕駛","街機","跑酷","自訂角色","可愛"],"a":[3,25]},{"n":"Super Animal Royale","id":843380,"h":104,"w":0,"last":"","t":["大逃殺","俯視視角射擊","動物","可愛","多人","免費遊玩"],"a":[1,13]},{"n":"Over The Top: WWI","id":2778610,"h":101,"w":0,"last":"","t":["多人","一戰","動作","第三人稱射擊","第一人稱射擊","射擊"],"a":[2,32]},{"n":"Rubber Bandits","id":1206610,"h":99,"w":0,"last":"","t":["闔家","派對遊戲","多人","可愛","派對","搞笑"],"a":[2,19]},{"n":"R.E.P.O.","id":3241660,"h":66,"w":0,"last":"","t":["恐怖","線上合作","多人","歡樂","合作","物理"]},{"n":"Hand Simulator","id":657200,"h":42,"w":0,"last":"","t":["模擬","搞笑","多人","虛擬實境","低容錯","心理恐怖"],"a":[2,72]},{"n":"Backrooms: Escape Together","id":2141730,"h":41,"w":0,"last":"","t":["多人","恐怖","線上合作","心理恐怖","生存恐怖","合作"],"a":[0,22]},{"n":"KUUKIYOMI: Consider It! ONLINE","id":1790340,"h":36,"w":0,"last":"","t":["多人","線上合作","太空","2D","搞笑","動作"]},{"n":"KUUKIYOMI: Consider It","id":1221540,"h":34,"w":0,"last":"","t":["休閒","模擬","獨立","搞笑","歡樂","諧仿"],"a":[0,10]},{"n":"SCARLET NEXUS","id":775500,"h":31,"w":0,"last":"","t":["日本動畫","動作","角色扮演","日系角色扮演","動作角色扮演","冒險"],"a":[0,53]},{"n":"A Way Out","id":1222700,"h":26,"w":0,"last":"","t":["線上合作","合作","分割畫面","劇情豐富","單機合作","多人"],"a":[0,14]},{"n":"NieR:Automata™","id":524220,"h":22,"w":0,"last":"","t":["砍殺","角色扮演","好評原聲帶","劇情豐富","女主人翁","動作"],"a":[0,47]},{"n":"Kena: Bridge of Spirits","id":1954200,"h":20,"w":0,"last":"","t":["冒險","動作","動作冒險","女主人翁","類魂","探索"],"a":[1,41]},{"n":"The Dark Pictures Anthology: The Devil in Me - Friend's Pass","id":2285890,"h":14,"w":0,"last":"","t":["冒險","動作","動作冒險","電影感","自選冒險體驗","恐怖"]},{"n":"ARK: Survival Evolved","id":346110,"h":1,"w":0,"last":"","t":["開放世界生存工藝","生存","多人","開放世界","恐龍","工藝"],"a":[0,32]},{"n":"Deponia","id":214340,"h":0,"w":0,"last":"","t":["點擊冒險","冒險","歡樂","解謎","單人","搞笑"],"a":[0,19]},{"n":"Getting Over It with Bennett Foddy","id":240720,"h":0,"w":0,"last":"","t":["心理恐怖","低容錯","單人","物理","哲理","恐怖"],"a":[0,3]},{"n":"Crypt of the NecroDancer","id":247080,"h":0,"w":0,"last":"","t":["節奏","類 Rogue","好評原聲帶","像素風格","迷宮探索","獨立"],"a":[0,61]},{"n":"Tabletop Simulator","id":286160,"h":0,"w":0,"last":"","t":["桌上遊戲","棋盤遊戲","多人","模擬","沙盒","卡牌遊戲"],"a":[0,26]},{"n":"Mini Metro","id":287980,"h":0,"w":0,"last":"","t":["策略","解謎","極簡主義","模擬","火車","獨立"],"a":[0,73]},{"n":"Shift Happens","id":359840,"h":0,"w":0,"last":"","t":["合作","線上合作","單機合作","平台解謎","單機多人","多人"],"a":[0,31]},{"n":"Ultimate Chicken Horse","id":386940,"h":0,"w":0,"last":"","t":["多人","派對","單機合作","搞笑","平台","派對遊戲"],"a":[0,31]},{"n":"Undertale","id":391540,"h":0,"w":0,"last":"","t":["好評原聲帶","劇情豐富","選擇導向","多結局","像素風格","搞笑"],"a":[0,1]},{"n":"Pony Island","id":405640,"h":0,"w":0,"last":"","t":["解謎","獨立","心理恐怖","像素風格","駭客","單人"],"a":[0,20]},{"n":"ARK: Survival Of The Fittest","id":407530,"h":0,"w":0,"last":"","t":["免費遊玩","生存","恐龍","多人","開放世界","動作"],"a":[0,1]},{"n":"Planet Coaster","id":493340,"h":0,"w":0,"last":"","t":["模擬","建造","管理","沙盒","闔家","放鬆"],"a":[0,32]},{"n":"The Hex","id":510420,"h":0,"w":0,"last":"","t":["獨立","劇情豐富","單人","懸疑","心理恐怖","像素風格"],"a":[0,28]},{"n":"TUNIC","id":553420,"h":0,"w":0,"last":"","t":["探索","解謎","類魂","類銀河戰士惡魔城","可愛","動作冒險"],"a":[0,36]},{"n":"Witch It","id":559650,"h":0,"w":0,"last":"","t":["多人","搞笑","休閒","獨立","隱藏物件","動作"],"a":[0,41]},{"n":"The Dark Pictures Anthology: Man of Medan","id":939850,"h":0,"w":0,"last":"","t":["選擇導向","合作","恐怖","冒險","多人","電影感"],"a":[0,30]},{"n":"Among Us","id":945360,"h":0,"w":0,"last":"","t":["多人","社交推理","線上合作","太空","生存","2D"],"a":[0,33]},{"n":"Inscryption","id":1092790,"h":0,"w":0,"last":"","t":["卡牌對戰","卡牌遊戲","劇情豐富","牌組製作","恐怖","類 Rogue"],"a":[0,40]},{"n":"The Dark Pictures Anthology: Little Hope","id":1194630,"h":0,"w":0,"last":"","t":["恐怖","多結局","劇情豐富","合作","心理恐怖","生存恐怖"],"a":[0,30]},{"n":"NARAKA: BLADEPOINT","id":1203220,"h":0,"w":0,"last":"","t":["大逃殺","多人","武術","玩家對戰","動作","自訂角色"],"a":[0,40]},{"n":"Potion Craft: Alchemist Simulator","id":1210320,"h":0,"w":0,"last":"","t":["工藝","單人","放鬆","模擬","中世紀","管理"],"a":[0,29]},{"n":"Spirit of the North","id":1213700,"h":0,"w":0,"last":"","t":["氛圍","冒險","探索","解謎","休閒","單人"],"a":[0,24]},{"n":"Cyber Manhunt","id":1216710,"h":0,"w":0,"last":"","t":["模擬","角色扮演","解謎","駭客","獨立","懸疑"],"a":[0,62]},{"n":"Party Animals","id":1260320,"h":0,"w":0,"last":"","t":["多人","搞笑","休閒","可愛","派對遊戲","合作"],"a":[0,116]},{"n":"The Dark Pictures Anthology: House of Ashes","id":1281590,"h":0,"w":0,"last":"","t":["選擇導向","恐怖","多結局","生存恐怖","心理恐怖","動作冒險"],"a":[0,30]},{"n":"Lunch Lady","id":1571440,"h":0,"w":0,"last":"","t":["恐怖","線上合作","多人","合作","生存恐怖","黑暗"],"a":[0,114]},{"n":"Mining Mechs","id":1603180,"h":0,"w":0,"last":"","t":["合作","線上合作","多人","採礦","單人","地底"],"a":[0,76]},{"n":"Headbangers: Rhythm Royale","id":1761620,"h":0,"w":0,"last":"","t":["休閒","節奏","大逃殺","自訂角色","玩家對戰","搞笑"],"a":[0,28]},{"n":"Poly Bridge 3","id":1850160,"h":0,"w":0,"last":"","t":["模擬","解謎","建造","物理","3D","卡通"],"a":[0,28]},{"n":"Islands of Insight","id":2071500,"h":0,"w":0,"last":"","t":["平台解謎","非線性","解謎","開放世界","探索","單人"],"a":[0,1]},{"n":"Sifu","id":2138710,"h":0,"w":0,"last":"","t":["武術","動作","帶狀捲軸動作","低容錯","第三人稱視角","單人"],"a":[0,61]},{"n":"Old Coin Pusher Friends 2","id":2281360,"h":0,"w":0,"last":"","t":["沉浸模擬","收集型平台","休閒","模擬","中世紀","物理"],"a":[0,17]},{"n":"Tinkerlands","id":2617700,"h":0,"w":0,"last":"","t":["開放世界生存工藝","線上合作","沙盒","像素風格","生存","開放世界"],"a":[0,51]},{"n":"Unplagued","id":3062930,"h":0,"w":0,"last":"","t":["恐怖","線上合作","多人","第一人稱視角","探索","心理恐怖"]},{"n":"Liar's Bar","id":3097560,"h":0,"w":0,"last":"","t":["多人","休閒","玩家對戰","線上合作","合作","獨立"],"a":[0,66]},{"n":"Card Shop Simulator Multiplayer","id":3569500,"h":0,"w":0,"last":"","t":["模擬","生活模擬","卡牌對戰","收集型平台","沉浸模擬","交換卡牌"],"a":[0,100]},{"n":"Paddle Paddle Paddle","id":3570070,"h":0,"w":0,"last":"","t":["合作","休閒","跑酷","競速","單人","物理"],"a":[0,10]},{"n":"Shady job","id":4190710,"h":0,"w":0,"last":"","t":["多人","合作","冒險","搞笑","氛圍","線上合作"],"a":[0,30]}];
 const GS2={count:114,hrs:2579,date:'2026-12-10'};
 const RV=[{"id":3588490,"r":5,"f":3,"s":"haha！","t":"","who":"諾琳","d":"2026-12-10"},{"id":1203620,"r":5,"f":0,"s":"超級好玩！正式版讚到不行！","t":"","who":"珞珞","d":"2026-12-10"}];
-window.FWR=RV;const RVM={};RV.forEach(r=>{if(r&&r.id)(RVM[r.id]=RVM[r.id]||[]).push(r)});
+[G,G2].forEach(a=>a.forEach(g=>{if(g&&Array.isArray(g.t))g.t=g.t.filter(t=>!['色情內容','裸露'].includes(t))}));window.FWR=RV;const RVM={};RV.forEach(r=>{if(r&&r.id)(RVM[r.id]=RVM[r.id]||[]).push(r)});
 const RVN=['珞珞','諾琳'];const rvOf=g=>{const a=RVM[g.id]||[];return a.find(r=>r.who===RVN[WHO])||a.find(r=>/^伍輪/.test(r.who||''))||(WHO===2?a[0]:null)||null};
 const GP=[{"id":1203620,"st":"遊玩中","pc":90,"who":"伍輪全員","where":"餘燼搖籃探索中","d":"2026-12-10"}];
 const SG=[{"id":"smxukccwtk2y6","t":"愛情之所以為愛情","a":"梁靜茹","l":"中文","g":["#華語流行抒情 #吉他民謠風 #中慢板抒情"],"who":"諾琳","p":[]}];
@@ -3602,7 +3628,7 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
       .sort(k==='n'?(a,b)=>cnt(b)-cnt(a)||last(b).localeCompare(last(a)):k==='t'?(a,b)=>(a.t||'').localeCompare(b.t||'','zh-Hant'):(a,b)=>last(b).localeCompare(last(a))||cnt(b)-cnt(a));
     document.getElementById('sgcnt').textContent=L.length?`${list.length} / ${L.length} 首`:'';
     if(!L.length){box.innerHTML='<p class="lvo" style="grid-column:1/-1">大狼的歌單還在整理中，敬請期待 🎤</p>';return}
-    box.innerHTML=list.length?list.map(r=>{const u=lastU(r),c=lastL(r,'c'),i=L.indexOf(r);return `<article class="sc" style="--dc:${LC[r.l]||LC['其他']}"><button type="button" class="fw-pick" data-pick="${esc(r.t)}" aria-pressed="${FW.picks.has(r.t)}">想聽</button><div class="disc" aria-hidden="true"></div>
+    box.innerHTML=list.length?list.map(r=>{const u=lastU(r),c=lastL(r,'c'),i=L.indexOf(r);return `<article class="sc" style="--dc:${LC[r.l]||LC['其他']}"><button type="button" class="fw-pick" data-pick="${esc(r.t)}" aria-pressed="${FW.picks.has(r.t)}">想聽</button><div class="sgd" aria-hidden="true"></div>
       <h4><button type="button" data-sg="${i}">${esc(r.t)}</button></h4><span class="ar">${r.a?esc(r.a):'原唱未填'}${r.who&&r.who!=='諾琳'?'・'+esc(r.who)+'唱':''}</span>
       <div class="tg">${[r.l||'其他',...(r.g||[])].slice(0,4).map(x=>`<button type="button" data-t="${esc(x)}">${esc(x)}</button>`).join('')}</div>
       <div class="scm"><span class="n">🎤 唱過 ${cnt(r)} 次</span>${last(r)?`<small>最近 ${fmt(last(r))}</small>`:''}${c?`<a href="${esc(c)}" target="_blank" rel="noopener">🎬 看精華</a>`:u?`<a href="${esc(u)}" target="_blank" rel="noopener">▶ 回去聽</a>`:''}</div></article>`}).join(''):'<p>找不到這首，可能大狼還沒唱過，敲碗看看？</p>'};
@@ -4772,7 +4798,8 @@ const FWcardsInit=()=>{
   // ---------- 篩選 ----------
   const IN=s=>L.filter(c=>secOf(c)===s);
   const SECS=SEC.filter(s=>IN(s).length);
-  const F={sec:SECS[0].k,set:'',rar:'',kind:'',who:'',cnt:'',sort:'shelf',q:''};
+  const F={sec:SECS[0].k,set:'',rar:'',kind:'',who:'',cnt:'',sort:'shelf',q:'',ids:null};
+  // ids：跨分頁的搜尋結果（全站搜尋的「看全部」、或分頁裡按「全部一起看」），有值時不管分頁和篩選
   // 卡框依框內張數分類（框內卡片一行一張；四張含以上）
   const ncnt=c=>Math.min(incs(c).length,4);const CNTN=['','單張','兩張','三張','四張'];
   const cntChips=A=>`<div class="cdchips" role="group" aria-label="框內張數"><button type="button" class="chip" data-cc="cnt" data-v="" aria-pressed="true">全部張數</button>${[1,2,3,4].map(k=>{const n=A.filter(c=>ncnt(c)===k).length;return `<button type="button" class="chip" data-cc="cnt" data-v="${k}" aria-pressed="false"${n?'':' disabled'}>${CNTN[k]}<small> ${n}</small></button>`}).join('')}</div>`;
@@ -4790,27 +4817,34 @@ const FWcardsInit=()=>{
   const NB=(typeof CB!=='undefined'&&Array.isArray(CB)?CB.filter(b=>b&&b.n).length:0)||(!SRC.length&&L.length?3:0);
   const tabs=SECS.length>1||NB?`<div class="cdtabs" role="tablist" aria-label="收藏分類">${SECS.map(s=>`<button type="button" role="tab" class="cdtab" data-sec="${s.k}" aria-selected="${s.k===F.sec}">${s.n}<small>${count(IN(s))} ${s.u}</small></button>`).join('')}${NB?`<button type="button" role="tab" class="cdtab" data-cbtab aria-selected="false">📒 卡冊<small>${NB} 本</small></button>`:''}</div>`:'';
   box.innerHTML=`<p class="cdsum">${SECS.map(s=>`${s.n.split(' ')[1]} <b>${count(IN(s))}</b> ${s.u}`).join('・')}${nPromo?`（含特典 <b>${nPromo}</b> 張）`:''}</p>${tabs}
-    <div class="cdbar"><label class="cdq"><span aria-hidden="true">🔎</span><input type="search" data-cq placeholder="搜尋卡名、系列或卡號" aria-label="搜尋名稱" autocomplete="off" enterkeyhint="search"></label><div class="cdflt"></div><div class="cdsels"><label class="cdsel"><span>排序</span><select data-cf="sort"><option value="shelf">櫃子順序</option><option value="new">最新入手</option><option value="old">最早入手</option><option value="name">名稱</option></select></label></div></div>
+    <div class="cdbar"><label class="cdq"><span aria-hidden="true">🔎</span><input type="search" data-cq placeholder="搜尋卡名、系列或卡號" aria-label="搜尋名稱" autocomplete="off" enterkeyhint="search"></label><div class="cdflt"></div><div class="cdsels"><label class="cdsel"><span>排序</span><select data-cf="sort"><option value="shelf">櫃子順序</option>${L.some(c=>c.got)?'<option value="new">最新入手</option><option value="old">最早入手</option>':''}<option value="name">名稱</option></select></label></div></div>
     <div class="cdcab"><div class="cdgrid" id="cdgrid"></div></div>
     <dialog class="cddlg" id="cddlg" aria-label="卡牌檢視"><div class="cdview" id="cdview"></div></dialog>`;
   const grid=box.querySelector('#cdgrid'),dlg=box.querySelector('#cddlg'),view=box.querySelector('#cdview');
   let shown=[];
   const sumQ=box.querySelector('.cdsum').appendChild(document.createElement('span'));
-  box.querySelector('[data-cq]').addEventListener('input',e=>{F.q=nq(e.target.value);render()});
+  box.querySelector('[data-cq]').addEventListener('input',e=>{F.q=nq(e.target.value);if(F.ids)leave();render()});
+  sumQ.addEventListener('click',e=>{if(e.target.closest('[data-call]'))showIds(L.filter(c=>secOf(c)&&hit(c)).map(c=>c.id),qi.value.trim())});
   // 換分頁時重畫這個分頁自己的篩選（類型、收藏者、系列、稀有度）
   const flt=box.querySelector('.cdflt'),qi=box.querySelector('[data-cq]');
   const bar=()=>{const A=IN(cur$());Object.assign(F,{set:'',rar:'',kind:'',who:'',cnt:''});
     flt.innerHTML=`${F.sec==='card'?chips('kind','類型',uniq(A,'kind'),KN):''}${F.sec==='frame'?cntChips(A):''}${chips('who','收藏者',uniq(A,'who'),WN)}<div class="cdsels">${sel('set','系列',uniq(A,'set'))}${F.sec==='card'||F.sec==='slab'?sel('rar','稀有度',uniq(A,'rar')):''}</div>`;
     grid.classList.toggle('fr',F.sec==='frame');
     qi.placeholder=F.sec==='frame'?'搜尋卡框或框裡的卡名':F.sec==='pack'?'搜尋卡包名稱或系列':'搜尋卡名、系列或卡號'};
+  const tabSel=()=>box.querySelectorAll('.cdtab').forEach(x=>x.setAttribute('aria-selected',!F.ids&&x.dataset.sec===F.sec));
+  const leave=()=>{F.ids=null;bar();tabSel()};
+  const showIds=(ids,raw)=>{if(cbOn()){box.classList.remove('cb-on');window.FWbinders?.hide()}
+    F.ids=new Set(ids);qi.value=raw||'';F.q=nq(raw);flt.innerHTML='';grid.classList.remove('fr');qi.placeholder='搜尋卡名、系列或卡號';tabSel();render()};
   const render=()=>{
-    shown=IN(cur$()).filter(c=>(!F.set||c.set===F.set)&&(!F.rar||c.rar===F.rar)&&(!F.kind||c.kind===F.kind)&&(!F.who||c.who===F.who)&&(!F.cnt||ncnt(c)===+F.cnt)&&hit(c));
+    shown=F.ids?L.filter(c=>F.ids.has(c.id)):IN(cur$()).filter(c=>(!F.set||c.set===F.set)&&(!F.rar||c.rar===F.rar)&&(!F.kind||c.kind===F.kind)&&(!F.who||c.who===F.who)&&(!F.cnt||ncnt(c)===+F.cnt)&&hit(c));
     if(F.sort==='new')shown.sort((a,b)=>String(b.got||'').localeCompare(String(a.got||'')));
     else if(F.sort==='old')shown.sort((a,b)=>String(a.got||'9999').localeCompare(String(b.got||'9999')));
     else if(F.sort==='name')shown.sort((a,b)=>String(a.n).localeCompare(String(b.n),'zh-Hant'));
     // 分批畫格子：先畫 PAGE 張，捲到底再補（全部一次畫，iPhone 會記憶體不足）
     lim=PAGE;drawn=0;grid.innerHTML=shown.length?'':`<p class="small cdnone">${F.q?'找不到名稱符合的收藏，換個關鍵字試試看。':'沒有符合條件的收藏，換個篩選試試看。'}</p>`;more();
-    sumQ.textContent=F.q?`・找到 ${count(shown)} ${cur$().u}（${shown.length} 款）`:''};
+    if(F.ids){sumQ.textContent=`・所有分頁找到 ${shown.length} 筆`;return}
+    const more$=F.q?L.filter(c=>secOf(c)&&secOf(c)!==cur$()&&hit(c)).length:0;
+    sumQ.innerHTML=F.q?`・找到 ${count(shown)} ${cur$().u}（${shown.length} 款）${more$?`，其他分頁還有 ${more$} 筆 <button type="button" class="chip" data-call>全部一起看</button>`:''}`:''};
   const cell=(c,i)=>`<button type="button" class="cdcell${c.kind==='frame'&&incs(c).length>1?' wide':''}" data-i="${i}" aria-label="${E(c.n)}${c.rar?'，'+E(c.rar):''}${grade(c)?'，'+E(grade(c)):''}">${cardHTML(c,0)}<span class="cdcap"><b>${E(c.n)}${qty(c)>1?' ×'+qty(c):''}</b><span>${(c.kind==='frame'?[incs(c).length?incs(c).length+' 張卡':'',c.set]:c.kind==='pack'?[c.set,c.lang]:[c.rar,grade(c)||(c.kind==='promo'?'特典':'')]).filter(Boolean).map(E).join('・')}</span></span></button>`;
   const PAGE=48;let lim=0,drawn=0;
   const tail=box.querySelector('.cdcab').appendChild(document.createElement('div'));tail.className='cdmore';
@@ -4825,10 +4859,10 @@ const FWcardsInit=()=>{
   box.querySelector('.cdtabs')?.addEventListener('click',e=>{
     if(e.target.closest('[data-cbtab]')){if(cbOn())return;box.classList.add('cb-on');box.querySelectorAll('.cdtab').forEach(x=>x.setAttribute('aria-selected',x.hasAttribute('data-cbtab')));
       if(dlg.open)dlg.close();window.FWbinders?.show(box);window.FW?.sfx?.('tick');return}
-    const b=e.target.closest('[data-sec]');if(!b||(b.dataset.sec===F.sec&&!cbOn()))return;
+    const b=e.target.closest('[data-sec]');if(!b||(b.dataset.sec===F.sec&&!cbOn()&&!F.ids))return;
     // 從卡冊回來：卡冊用過的檢視窗清單（openIn）要換回格子的清單，所以一定重畫
     if(cbOn()){box.classList.remove('cb-on');window.FWbinders?.hide()}
-    const ch=b.dataset.sec!==F.sec;F.sec=b.dataset.sec;
+    const ch=b.dataset.sec!==F.sec||!!F.ids;F.ids=null;F.sec=b.dataset.sec;
     box.querySelectorAll('.cdtab').forEach(x=>x.setAttribute('aria-selected',x===b));if(ch)bar();render();window.FW?.sfx?.('tick')});
   box.querySelector('.cdbar').addEventListener('change',e=>{const s=e.target.closest('[data-cf]');if(!s)return;F[s.dataset.cf]=s.value;render()});
   box.querySelector('.cdbar').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(!b)return;F[b.dataset.cc]=b.dataset.v;
@@ -4879,12 +4913,12 @@ const FWcardsInit=()=>{
   grid.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const k=e.target.closest('.cdcell .cdk');if(!k)return;const r=k.getBoundingClientRect();
     k.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');k.style.setProperty('--my',((e.clientY-r.top)/r.height*100).toFixed(1)+'%');k.style.setProperty('--gl','.6')});
   grid.addEventListener('pointerout',e=>{const k=e.target.closest('.cdcell .cdk');if(k&&!e.relatedTarget?.closest?.('.cdcell .cdk'))k.style.setProperty('--gl','0')});
-  window.FWcards={list:()=>L.slice(),
+  window.FWcards={list:()=>L.slice(),show:showIds,
     // 卡冊：用卡冊裡的順序當檢視窗的上一張／下一張（格子在卡冊分頁時是藏起來的，回到其他分頁會重畫）
     openIn:(ids,id,at)=>{const M=new Map(L.map(c=>[c.id,c])),A=ids.map(x=>M.get(x)).filter(Boolean);const i=A[at]?.id===id?at:A.findIndex(c=>c.id===id);if(i<0)return;shown=A;open(i)},
     open:id=>{let i=shown.findIndex(c=>c.id===id);
     if(i<0&&cbOn()){box.querySelector('.cdtabs [data-sec]')?.click()}i=shown.findIndex(c=>c.id===id);
-    if(i<0){const c=L.find(x=>x.id===id),s=c&&secOf(c);if(!s||!SECS.includes(s))return;F.sec=s.k;box.querySelectorAll('[data-sec]').forEach(x=>x.setAttribute('aria-selected',x.dataset.sec===s.k));qi.value='';F.q='';bar();render();i=shown.findIndex(x=>x.id===id)}
+    if(i<0){const c=L.find(x=>x.id===id),s=c&&secOf(c);if(!s||!SECS.includes(s))return;F.sec=s.k;box.querySelectorAll('[data-sec]').forEach(x=>x.setAttribute('aria-selected',x.dataset.sec===s.k));qi.value='';F.q='';F.ids=null;bar();render();i=shown.findIndex(x=>x.id===id)}
     if(i>=0)open(i)}};
   // 分享網址 ?card=<id>#cards：直接打開那一張
   {const q=new URLSearchParams(location.search).get('card');if(q&&L.some(c=>c.id===q))setTimeout(()=>{if(location.hash!=='#cards')location.hash='#cards';setTimeout(()=>window.FWcards.open(q),150)},200)}
@@ -4952,7 +4986,7 @@ const OF=[{"id":"of1a29b1122d9","d":"2026-12-22","img":"outfits/pd1a29b1122d9nd6
   // ---------- 一套穿搭的內容（今日穿搭和檢視窗共用） ----------
   const HX=h=>typeof h==='string'&&/^#[0-9a-fA-F]{6}$/.test(h)?h:'';
   const cssU=u=>String(u).replace(/["'\\()\s<>]/g,c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0'));
-  const pic=(o,big)=>o.img?(big?`<img src="${E(IMG(o.img,'f'))}" alt="${E(md(o.d))}的穿搭${o.t?'：'+E(o.t):''}" decoding="async">`
+  const pic=(o,big)=>o.img?(big?`<img src="${E(IMG(o.img,'f'))}" alt="${E(md(o.d))}的穿搭${o.t?'：'+E(o.t):''}" loading="lazy" decoding="async">`
       :`<img ${IMGA(E(o.img),'(max-width:760px) 42vw, 200px')} alt="${E(md(o.d))}的穿搭" loading="lazy" decoding="async">`)
     :`<div class="ofph"><span>👗</span><b>${E(o.t||md(o.d))}</b></div>`;
   const items=o=>o.items.length?`<ul class="ofitems">${[...o.items].sort((a,b)=>CO.indexOf(a.c)-CO.indexOf(b.c)).map(i=>`<li><span class="ofic" aria-hidden="true">${CAT[i.c][0]}</span><span class="ofin"><small>${E(i.cl||CAT[i.c][1])}${i.b?` · ${E(i.b)}`:''}</small><b>${E(i.n)}</b>${i.v?`<em>${E(i.v)}</em>`:''}</span>${okU(i.u)?`<a class="btn ofgo" href="${E(i.u)}" target="_blank" rel="noopener nofollow" title="${E(host(i.u))}">看單品 ↗</a>`:''}</li>`).join('')}</ul>`:'<p class="small">這套還沒有列單品。</p>';
@@ -6054,7 +6088,7 @@ const TS=[{"id":"tsmxuo1682q7za","n":"伊布","k":"blind","ser":"寶可夢《冒
   (window.FWSX=window.FWSX||[]).push(add=>{
     // 卡牌資料改成用到才下載：第一次搜尋時先抓，抓完重建索引、重畫目前的結果（只試一次，避免失敗時一直重抓）
     if(!A('CD').length&&window.FWcardsLoad&&!window.FWsxCD){window.FWsxCD=1;window.FWcardsLoad().then(a=>{if(!a||!a.length)return;window.FW?.palette?.build?.();const q=document.getElementById('fwkq');if(q?.value)q.dispatchEvent(new Event('input'))})}
-    A('CD').forEach(c=>c&&add('卡牌',c.n,J(KIND[c.kind],c.set,c.no),go('#cards',()=>window.FWcards?.open(c.id))));
+    A('CD').forEach(c=>c&&add('卡牌',c.n,J(KIND[c.kind],c.set,c.no),Object.assign(go('#cards',()=>window.FWcards?.open(c.id)),{cid:c.id})));
     A('TS').forEach(t=>t&&add('盒玩',t.n,J(t.ser,t.br),go('#toys',()=>window.FWtoys?.open(t.id))));
     A('OF').forEach(o=>o&&add('穿搭',o.t||o.d,J(o.d!==o.t&&o.d,o.sub),go('#closet',()=>window.FWcloset?.open(o.id))));
     A('BK').forEach(b=>b&&add('藏書',b.n,J(b.au,b.k),go('#books',()=>window.FWbooks?.open(b.id))));
@@ -6067,8 +6101,30 @@ const TS=[{"id":"tsmxuo1682q7za","n":"伊布","k":"blind","ser":"寶可夢《冒
   window.FWSXpost=(res,raw)=>{const C=res.filter(r=>r.k==='卡牌');if(C.length<=6)return res.slice(0,30);
     const keep=new Set(C.slice(0,6));const out=[];let put=false;
     res.forEach(r=>{if(r.k!=='卡牌'){out.push(r);return}if(keep.has(r))out.push(r);else if(!put){put=true;
-      out.push({k:'卡牌',t:`看全部 ${C.length} 筆「${raw}」的卡牌`,sub:'到卡牌收藏櫃搜尋',go:go('#cards',()=>{const i=document.querySelector('#cards [data-cq]');if(i){i.value=raw;i.dispatchEvent(new Event('input',{bubbles:true}))}})})}});
+      out.push({k:'卡牌',t:`看全部 ${C.length} 筆「${raw}」的卡牌`,sub:'到卡牌收藏櫃搜尋',go:go('#cards',()=>window.FWcards?.show(C.map(x=>x.go.cid),raw))})}});
     return out.slice(0,30)};
+}
+</script>
+<script id="fw-tidyjs">
+/* fw-tidy（2026-12-22）：
+   1. 還沒有展品的展廳先從博物館選單拿掉，收進大廳的「籌備中」；資料匯出後有展品就自動回到選單，舊連結一直能開
+   2. 打錯的網址（#不存在的頁）會說一聲，不再默默回到首頁 */
+{
+  if(!/[?&](mock=true|[a-z]*demo=1)\b/.test(location.search)){
+    const len=n=>{try{return Function('return typeof '+n+'!=="undefined"&&Array.isArray('+n+')?'+n+'.length:0')()}catch(e){return 1}};
+    const gone=[['gear','GR'],['books','BK'],['films','FM'],['fanart','FA'],['closet','OF'],['timeline','TL'],['toys','TS']].filter(([,n])=>!len(n)).map(([h])=>h);
+    const links=[];
+    gone.forEach(h=>document.querySelectorAll(`#ddm3 a[href="#${h}"],.ptabs a[href="#${h}"]`).forEach(a=>{if(a.closest('#ddm3'))links.push(a);a.remove()}));
+    const tabs=document.querySelector('#museum .ptabs');
+    if(links.length&&tabs){const p=document.createElement('p');p.className='mussoon';p.innerHTML='<b>🚧 籌備中</b>';links.forEach(a=>p.append(a));
+      const s=document.createElement('span');s.textContent='有展品之後就會回到上面的選單。';s.style.marginLeft='10px';p.append(s);tabs.after(p)}
+  }
+  const known=h=>!h||h.startsWith('pet/')||FWG.PG.includes(h)||h in FWG.AL||!!document.getElementById(h);
+  let tm;const check=()=>{let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}
+    if(known(h))return;history.replaceState(null,'','#home');
+    let b=document.querySelector('.fw-404');if(!b){b=document.createElement('div');b.className='fw-404';b.setAttribute('role','status');document.body.append(b)}
+    b.textContent='找不到這一頁，先帶你回首頁。';clearTimeout(tm);tm=setTimeout(()=>b.remove(),6000)};
+  addEventListener('hashchange',check);check();
 }
 </script>
 </body>

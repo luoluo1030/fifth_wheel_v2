@@ -7,7 +7,7 @@
   (window.FWSX=window.FWSX||[]).push(add=>{
     // 卡牌資料改成用到才下載：第一次搜尋時先抓，抓完重建索引、重畫目前的結果（只試一次，避免失敗時一直重抓）
     if(!A('CD').length&&window.FWcardsLoad&&!window.FWsxCD){window.FWsxCD=1;window.FWcardsLoad().then(a=>{if(!a||!a.length)return;window.FW?.palette?.build?.();const q=document.getElementById('fwkq');if(q?.value)q.dispatchEvent(new Event('input'))})}
-    A('CD').forEach(c=>c&&add('卡牌',c.n,J(KIND[c.kind],c.set,c.no),go('#cards',()=>window.FWcards?.open(c.id))));
+    A('CD').forEach(c=>c&&add('卡牌',c.n,J(KIND[c.kind],c.set,c.no),Object.assign(go('#cards',()=>window.FWcards?.open(c.id)),{cid:c.id})));
     A('TS').forEach(t=>t&&add('盒玩',t.n,J(t.ser,t.br),go('#toys',()=>window.FWtoys?.open(t.id))));
     A('OF').forEach(o=>o&&add('穿搭',o.t||o.d,J(o.d!==o.t&&o.d,o.sub),go('#closet',()=>window.FWcloset?.open(o.id))));
     A('BK').forEach(b=>b&&add('藏書',b.n,J(b.au,b.k),go('#books',()=>window.FWbooks?.open(b.id))));
@@ -20,6 +20,6 @@
   window.FWSXpost=(res,raw)=>{const C=res.filter(r=>r.k==='卡牌');if(C.length<=6)return res.slice(0,30);
     const keep=new Set(C.slice(0,6));const out=[];let put=false;
     res.forEach(r=>{if(r.k!=='卡牌'){out.push(r);return}if(keep.has(r))out.push(r);else if(!put){put=true;
-      out.push({k:'卡牌',t:`看全部 ${C.length} 筆「${raw}」的卡牌`,sub:'到卡牌收藏櫃搜尋',go:go('#cards',()=>{const i=document.querySelector('#cards [data-cq]');if(i){i.value=raw;i.dispatchEvent(new Event('input',{bubbles:true}))}})})}});
+      out.push({k:'卡牌',t:`看全部 ${C.length} 筆「${raw}」的卡牌`,sub:'到卡牌收藏櫃搜尋',go:go('#cards',()=>window.FWcards?.show(C.map(x=>x.go.cid),raw))})}});
     return out.slice(0,30)};
 }

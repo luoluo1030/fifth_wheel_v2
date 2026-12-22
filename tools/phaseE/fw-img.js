@@ -20,6 +20,9 @@
     var go=function(){if(OK[w]===false)el.style.backgroundImage="url('"+w.replace(/_(thumb_400w|full_1200w)\.webp$/,'.jpg')+"')"};
     if(w in OK){if(OK[w]===false)go();else if(OK[w]&&OK[w].push)OK[w].push(go);return}
     OK[w]=[go];var i=new Image();i.onload=function(){OK[w]=true};i.onerror=function(){var q=OK[w];OK[w]=false;q.forEach(function(f){f()})};i.src=w}
-  function scan(n){if(n.nodeType!==1)return;if(n.hasAttribute('style'))fix(n);n.querySelectorAll('[style*="_400w.webp"],[style*="_1200w.webp"]').forEach(fix)}
+  /* 只檢查快要看到的圖：沒打開的頁面（display:none）不檢查，首頁才不會先下載整櫃黑膠（2026-12-22） */
+  var IO='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){IO.unobserve(e.target);fix(e.target)}})},{rootMargin:'300px'}):null;
+  function see(el){if(!BG.test(el.getAttribute('style')||''))return;IO?IO.observe(el):fix(el)}
+  function scan(n){if(n.nodeType!==1)return;if(n.hasAttribute('style'))see(n);n.querySelectorAll('[style*="_400w.webp"],[style*="_1200w.webp"]').forEach(see)}
   new MutationObserver(function(L){L.forEach(function(r){r.addedNodes.forEach(scan)})}).observe(document.documentElement,{childList:true,subtree:true});
 })();

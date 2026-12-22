@@ -44,7 +44,7 @@
   // ---------- 一套穿搭的內容（今日穿搭和檢視窗共用） ----------
   const HX=h=>typeof h==='string'&&/^#[0-9a-fA-F]{6}$/.test(h)?h:'';
   const cssU=u=>String(u).replace(/["'\\()\s<>]/g,c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0'));
-  const pic=(o,big)=>o.img?(big?`<img src="${E(IMG(o.img,'f'))}" alt="${E(md(o.d))}的穿搭${o.t?'：'+E(o.t):''}" decoding="async">`
+  const pic=(o,big)=>o.img?(big?`<img src="${E(IMG(o.img,'f'))}" alt="${E(md(o.d))}的穿搭${o.t?'：'+E(o.t):''}" loading="lazy" decoding="async">`
       :`<img ${IMGA(E(o.img),'(max-width:760px) 42vw, 200px')} alt="${E(md(o.d))}的穿搭" loading="lazy" decoding="async">`)
     :`<div class="ofph"><span>👗</span><b>${E(o.t||md(o.d))}</b></div>`;
   const items=o=>o.items.length?`<ul class="ofitems">${[...o.items].sort((a,b)=>CO.indexOf(a.c)-CO.indexOf(b.c)).map(i=>`<li><span class="ofic" aria-hidden="true">${CAT[i.c][0]}</span><span class="ofin"><small>${E(i.cl||CAT[i.c][1])}${i.b?` · ${E(i.b)}`:''}</small><b>${E(i.n)}</b>${i.v?`<em>${E(i.v)}</em>`:''}</span>${okU(i.u)?`<a class="btn ofgo" href="${E(i.u)}" target="_blank" rel="noopener nofollow" title="${E(host(i.u))}">看單品 ↗</a>`:''}</li>`).join('')}</ul>`:'<p class="small">這套還沒有列單品。</p>';

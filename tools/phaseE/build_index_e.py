@@ -174,9 +174,9 @@ rep('<h1>大狼主播<br>今晚為你嚎一首</h1>', '<h2 class="hh1">大狼主
 rep('<style id="fw-nav1">', """<style id="fw-nav1">
 .hero .hh1{font-size:clamp(40px,6vw,72px);color:var(--banI)}
 .tot span{opacity:1!important}
-.lpn{color:#fff6e9!important}
+.lpn{color:var(--bg)!important}
 .ptb .ttl{background:color-mix(in srgb,var(--c,#ffd23f) 45%,#fff)!important}
-.fw-bdg span:not(.on){opacity:1!important;color:#5e5246}.fw-bdg span:not(.on) i{opacity:.5}""")
+.fw-bdg span:not(.on){opacity:1!important;color:var(--soft)}.fw-bdg span:not(.on) i{opacity:.5}""")
 # 2026-12-17：穩定性修補
 # 1) 直播偵測（decapi）第一次失敗也要每分鐘重試，不然網路一抖整頁就不會再更新開台狀態
 rep("check().then(ok=>{if(ok)setInterval(()=>{if(!document.hidden)check()},60000)})", "check();setInterval(()=>{if(!document.hidden)check()},60000)")
@@ -408,4 +408,46 @@ rep(".filter(r=>r.s>=0).sort((a,b)=>b.s-a.s).slice(0,30).map(r=>r.x):", ".filter
 rep("IDX.filter(x=>x.k==='頁面').slice(0,12);sel=0;", "IDX.filter(x=>x.k==='頁面').slice(0,12);if(q)res=window.FWSXpost?window.FWSXpost(res,$('fwkq').value.trim()):res.slice(0,30);sel=0;")
 rep('placeholder="搜尋遊戲、黑膠、歌、精華、動物、頁面…"', 'placeholder="搜尋遊戲、卡牌、收藏、黑膠、歌、精華、頁面…"')
 rep('</body>', '<script id="fw-sxjs">\n' + open(os.path.join(here, 'fw-sx.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-22：四份健檢的第一批修正
+# 1) 歌回小唱片和黑膠展示台都叫 .disc，樣式互相蓋掉，唱片變成 180px 遮住歌名 → 歌回改叫 .sgd
+rep('.disc{grid-row:span 3;', '.sgd{grid-row:span 3;')
+rep('.sc:hover .disc{animation:spin', '.sc:hover .sgd{animation:spin')
+rep('.sc:hover .disc{animation:none}', '.sc:hover .sgd{animation:none}')
+rep('<div class="disc" aria-hidden="true"></div>', '<div class="sgd" aria-hidden="true"></div>')
+# 2) 成就進度條：底色和填色同色，看起來都是滿的
+rep('.ach i{flex:1;height:8px;border-radius:99px;background:var(--line);', '.ach i{flex:1;height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 20%,transparent);')
+# 3) 遊戲標籤：Steam 的敏感標籤不放進前台篩選和卡片
+rep("window.FWR=RV;", "[G,G2].forEach(a=>a.forEach(g=>{if(g&&Array.isArray(g.t))g.t=g.t.filter(t=>!['色情內容','裸露'].includes(t))}));window.FWR=RV;")
+# 4) 週表整週沒公布／休假：不再列七天「未定」，收成一塊說明加追隨、行事曆按鈕
+rep("const renderWeek=()=>{", """const WKX=['unpub','off'].includes(SCHST.st);
+const wkNote=()=>`<b>${SCHST.st==='off'?'伍輪這週休假中':'這週的週表還沒公布'}</b><span>${SCHST.st==='off'?'休息一下，很快就回來。':'排好會馬上更新在這裡。先追隨 Twitch 或訂閱行事曆，開台就不會錯過。'}</span><span class="wkb"><a class="btn" href="https://www.twitch.tv/luoluo1030" target="_blank" rel="noopener">追隨珞珞</a><a class="btn" href="https://www.twitch.tv/noreen_cani" target="_blank" rel="noopener">追隨諾琳</a><a class="btn" href="https://calendar.google.com/calendar/r?cid=webcal://luoluo1030.github.io/fifth_wheel_v2/schedule.ics" target="_blank" rel="noopener">📅 訂閱行事曆</a></span>`;
+const renderWeek=()=>{if(WKX){document.getElementById('wtabs').hidden=true;document.getElementById('week').innerHTML=`<li class="wkx">${wkNote()}</li>`;return}""")
+rep("document.getElementById('mw').innerHTML=days.map(", "document.getElementById('mw').innerHTML=WKX?`<div class=\"wkx\">${wkNote()}</div>`:days.map(")
+# 5) 博物館說明跟上新版遊戲（兩層樓、14 間、10 章開寶箱）
+rep('走進大廳逛逛：跟館長珞珞、諾琳聊天，調查展品，摸摸小夥伴（豆包很難摸到）。走到門前就能進入四個展館，四館都逛過可以集滿參觀護照。',
+    '走進大廳逛逛：兩層樓、14 間展間，跟館長珞珞、諾琳聊天，調查展品，摸摸小夥伴（豆包很難摸到）。每走進一間就蓋一個章，集滿 10 章可以打開大廳的寶箱。')
+# 6) 後台入口從導覽列移到頁尾
+rep('<a class="adm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></nav>', '</nav>')
+rep('<a class="adm2" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></div>', '</div>')
+rep('<footer>© 珞珞・伍輪 Fifth Wheel　遊戲很爛不是我的錯</footer>', '<footer><span>© 珞珞・伍輪 Fifth Wheel　遊戲很爛不是我的錯</span> <a class="ftadm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></footer>')
+# 7) 深色模式的離線標籤、小手機導覽列一行、「今天」不斷行
+rep('</head>', """<style id="fw-fix1222">
+.lc:not(.on) .st{color:var(--ink)}
+.ftadm{display:inline-block;margin-left:12px;padding:6px 10px;color:inherit;font-size:.9em}
+.mw .wkx,.week .wkx{grid-column:1/-1;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:18px;text-align:left}
+.mw .wkx b,.week .wkx b{font-size:18px}#wtabs[hidden]{display:none}.wkx span{font-size:15px;color:var(--soft)}.wkx .wkb{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.week .d small{white-space:nowrap}
+@media(max-width:760px){.week li{grid-template-columns:4.9em 4.2em minmax(0,1fr)}}
+@media(max-width:374px){.nav .wrap{gap:8px;padding-left:12px;padding-right:12px}.nav .logo{font-size:17px}.nav .navt{padding:0 10px}}
+@media(max-width:339px){.nav .logo{font-size:15px}.nav .navt{font-size:14px}}
+.sc .sgd+*{padding-right:58px}
+.ff legend em,.ff label em{color:light-dark(#b3261e,#ff9a90)!important}
+.cdtab[aria-selected=true],.cdtab[aria-selected=true] small{color:light-dark(#f6eedd,#1b1410);opacity:1}
+.kc:nth-child(-n+3) .rk,.mbp .mbk .tot{color:#1b1410}
+.mussoon{margin:0 0 14px;font-size:14px;color:var(--soft)}.mussoon a{margin-left:10px;color:inherit}
+.fw-404{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;max-width:92vw;padding:12px 18px;border-radius:12px;background:#1b1410;color:#fffaf0;font-weight:700;box-shadow:0 4px 18px #0006}
+</style>
+</head>""")
+# 8) 空展廳收進「籌備中」、打錯網址時提示（fw-tidy.js）
+rep('</body>', '<script id="fw-tidyjs">\n' + open(os.path.join(here, 'fw-tidy.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
