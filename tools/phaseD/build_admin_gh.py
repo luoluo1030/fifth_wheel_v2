@@ -308,6 +308,17 @@ rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="pan
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-toys-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startThanks();', 'startThanks();startToys();')
+# 31. 🏛 博物館編輯器（2026-12-22，tools/phaseE/museum-admin.js；嵌入 fifth_wheel_museum 的 /editor/，存檔直接寫進博物館 repo）
+DDBTN = '<button role="tab" aria-selected="false" data-p="dd">🎨 塗鴉審核<small>博物館像素塗鴉板投稿</small></button>'
+rep(DDBTN, DDBTN + '<button role="tab" aria-selected="false" data-p="mus">🏛 博物館編輯器<small>房間、人物、音樂、文字</small></button>')
+rep('<section class="panel" id="p-wish" role="tabpanel">', '''<section class="panel" id="p-mus" role="tabpanel">
+    <div class="bar"><h2>🏛 博物館編輯器</h2><span class="note" style="margin:0">改完按右上角「💾 存到網站」就會直接更新博物館，大約 2～3 分鐘後生效。草稿會自動存在這台瀏覽器。</span><a class="btn" style="margin-left:auto" href="https://luoluo1030.github.io/fifth_wheel_museum/editor/" target="_blank" rel="noopener">在新分頁開啟</a></div>
+    <div id="musBox"><p class="note">載入中…</p></div>
+  </section>
+  <section class="panel" id="p-wish" role="tabpanel">''')
+rep('.panel{display:none}.panel.on{display:block}', '.panel{display:none}.panel.on{display:block}\n#p-mus .bar{flex-wrap:wrap;gap:8px}.mus-frame{display:block;width:100%;height:calc(100vh - 150px);min-height:640px;border:1px solid #ddd;border-radius:12px;background:#1d201d}')
+mu = open(os.path.join(here, '..', 'phaseE', 'museum-admin.js'), encoding='utf-8').read()
+i = s.rindex('</body>'); s = s[:i] + '<script id="fw-musadm">\n' + mu + '</script>\n' + s[i:]
 os.makedirs(out, exist_ok=True)
 # 前台連結、預覽與分享圖上的網址都指向新網站（舊的 /fifth_wheel/ 已不再更新）
 s, k = re.subn(r'github\.io/fifth_wheel(?![\w])', 'github.io/fifth_wheel_v2', s)
