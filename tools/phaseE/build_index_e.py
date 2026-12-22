@@ -467,4 +467,6 @@ rep('按「↻ 翻面」看背面。</p>\n  <div id="cdroom">', '按「↻ 翻�
 # 3) 合作 FAQ 也要翻譯；存檔到上線的時間改成實際的約 3 分鐘
 rep('<div id="fw5faq" data-noi18n>', '<div id="fw5faq">')
 s = s.replace('存檔後約 1～2 分鐘自動更新', '存檔後約 3 分鐘自動更新')
+# 4) Google Search Console 的擁有權驗證（拿掉的話 Google 會取消驗證，請留著）
+rep('<title>FIFTH WHEEL 伍輪</title>', '<title>FIFTH WHEEL 伍輪</title>\n<meta name="google-site-verification" content="x2AUwu8Ue3c9V56Q00wptVfNNvtE0s_qiroFLtq5sWI">')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
