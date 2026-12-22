@@ -29,6 +29,25 @@
 .gr-ph{display:grid;place-items:center;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#ffffff14}
 .gr-ph img{width:100%;height:100%;object-fit:cover;display:block}
 .gr-ic{font-size:44px;line-height:1}
+/* 沒照片的橫式小卡、一句吐槽（2026-12-22） */
+.gr-it{display:flex;flex-direction:column;gap:3px;min-width:0}
+.gr-tag{display:block;font-size:14px;line-height:1.45;color:var(--soft)}
+.gr-item .gr-tag,.gr-pch .gr-tag{color:#ffd98a}
+.gr-row:has(.np){grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.gr-shelf:has(.np){flex:1 1 270px}
+.gr-item.np{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px}
+.gr-item.np .gr-ic{font-size:28px}
+.gr-item.np b{white-space:normal;font-size:16px}
+/* 主機有照片：電腦版左邊大圖、右邊規格單；手機版大圖在上 */
+@media (min-width:900px){.gr-pcs:has(>.has-img:only-child) .has-img{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.gr-pc.has-img .gr-pch{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:14px}
+.gr-pc.has-img .gr-pch .gr-ph{width:100%}
+.gr-pch .gr-ph{position:relative}
+.gr-ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}.gr-ph video.on{opacity:1}
+.gr-big video{width:100%;height:100%;object-fit:contain;display:block}
+#grbody .gr-pcs+.gr-rack{margin-top:22px}
+.gr-copy{margin:18px 0 0}
+p.gr-tag{margin:12px 0 0;font-size:16px}
 /* 電腦配備：每台主機一張規格單 */
 .gr-pcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
 .gr-pc{border:2px solid var(--line);border-radius:16px;background:var(--card);box-shadow:5px 5px 0 var(--line);overflow:hidden}
