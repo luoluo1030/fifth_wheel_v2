@@ -3465,7 +3465,7 @@ const cpm=document.getElementById('cpm');cpm.addEventListener('click',async()=>{
   (Array.isArray(PETS)?PETS:[]).forEach(p=>{const m=String(p.bday||'').match(/(?:\d{4}\D+)?(\d{1,2})\D+(\d{1,2})/);if(m&&m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0')===md)L.push('🐾 今天是'+p.name+'的生日！')});
   if(!L.length)return;box.innerHTML='<span class="dbt"></span><button type="button" class="dbx" aria-label="關閉生日橫幅">✕</button>';box.querySelector('.dbt').textContent=L.join('　')+' 🎈';box.hidden=false;
   box.querySelector('.dbx').addEventListener('click',()=>{box.hidden=true;try{localStorage.setItem(key,'1')}catch(e){}})})();
-(()=>{if(typeof GCODE!=='string'||!/^[a-z0-9-]{2,40}$/.test(GCODE)||!/github\.io$/.test(location.hostname))return;const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://'+GCODE+'.goatcounter.com/count';s.dataset.goatcounterSettings='{"allow_local":false}';document.body.appendChild(s);
+(()=>{if(typeof GCODE!=='string'||!/^[a-z0-9-]{2,40}$/.test(GCODE)||!/github\.io$/.test(location.hostname))return;const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.v5.js';s.crossOrigin='anonymous';s.integrity='sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ';s.dataset.goatcounter='https://'+GCODE+'.goatcounter.com/count';s.dataset.goatcounterSettings='{"allow_local":false}';document.body.appendChild(s);
   window.addEventListener('hashchange',()=>{try{window.goatcounter&&window.goatcounter.count({path:location.pathname+location.hash.replace(/^#/,'')})}catch(e){}})})();
 window.addEventListener('hashchange',()=>FW.vt(go));go();
 {/* 動物夥伴圖鑑 */

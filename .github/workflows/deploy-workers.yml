@@ -71,6 +71,11 @@ jobs:
             echo "$R" | python3 -c "import json,sys;d=json.load(sys.stdin);print('✅' if d.get('success') else '❌', '$W', '' if d.get('success') else d.get('errors'));sys.exit(0 if d.get('success') else 1)"
             if [ -n "$U" ]; then sleep 5; curl -fsS "$U" -o /dev/null && echo "✅ $U 正常" || { echo "❌ $U 打不開"; exit 1; }; fi
           done
+      # 計數器（Durable Object）只要建立一次：先讀現有綁定，已經有 GUARD 就跳過；
+      # 沒有的話，原有綁定全部用 inherit 保留，只多加 GUARD。失敗不影響網站（Worker 會改用記憶體計數）。
+      - name: fw-live 計數器綁定（防洗版、短網址點擊不佔 KV 寫入額度）
+        if: contains(steps.pick.outputs.list, 'fw-live')
+        run: python3 tools/phase6/bind_guard.py
       - name: 同步 Twitch 金鑰到 fw-live（特別感謝的訂閱者名單用）
         if: contains(steps.pick.outputs.list, 'fw-live') && env.TW_ID != '' && env.TW_SEC != ''
         run: |

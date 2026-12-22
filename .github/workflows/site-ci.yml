@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    paths: ['index.html', '**/*.json', 'manifest.webmanifest', 'sw.js', 'admin/**', 'live-worker/**', 'obs/**', 'tools/**', '.github/workflows/site-ci.yml']
+    paths: ['index.html', '**/*.json', 'manifest.webmanifest', 'sw.js', 'admin/**', 'live-worker/**', 'spotify-worker/**', 'obs/**', 'tools/**', '.github/workflows/site-ci.yml']
   workflow_dispatch:
 
 permissions:
@@ -32,6 +32,24 @@ jobs:
         if: github.event_name == 'pull_request'
         run: git fetch -q origin ${{ github.base_ref }} && python tools/phase6/check_data_lines.py origin/${{ github.base_ref }}
 
+  rebuild:
+    name: 成品和原始碼一致（重新建置後不能有差異）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: 用原始碼重新建置前台和後台
+        run: sh tools/build_all.sh tools/base/admin.base.html /tmp/admin.html
+      - name: 比對
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::成品和原始碼不一致。請改 tools/ 裡的原始碼，再跑 sh tools/build_all.sh tools/base/admin.base.html /tmp/admin.html，不要直接改 index.html 或 admin/。"
+            git status --short; git diff --stat; exit 1
+          fi
+      - run: node tools/phase6/test-workers.mjs
+
   smoke:
     name: 冒煙測試（前台、後台、HUD、OBS 打開不出錯）
     runs-on: ubuntu-latest
@@ -42,6 +60,7 @@ jobs:
           node-version: '22'
       - run: npm i --no-save --no-package-lock playwright@1 && npx playwright install --with-deps chromium
       - run: node tools/phase6/smoke.js
+      - run: node tools/phase6/test-admin-gh.js
 
   generate:
     name: 產生 sitemap、分享預覽頁、標籤庫、公開統計

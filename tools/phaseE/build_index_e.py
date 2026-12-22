@@ -450,4 +450,8 @@ rep('</head>', """<style id="fw-fix1222">
 </head>""")
 # 8) 空展廳收進「籌備中」、打錯網址時提示（fw-tidy.js）
 rep('</body>', '<script id="fw-tidyjs">\n' + open(os.path.join(here, 'fw-tidy.js'), encoding='utf-8').read() + '</script>\n</body>')
+# ===== 2026-12-22：第二批（外部程式固定版本） =====
+# GoatCounter 改用固定版本＋檢查碼，內容被換掉瀏覽器就不執行（檢查碼：goatcounter.com/help/countjs-versions，並和 GitHub 原始檔算出來的一致）。
+# Twitch、Spotify、Cloudflare 的程式官方只有「永遠最新版」的網址，沒辦法固定。
+rep("s.src='https://gc.zgo.at/count.js';", "s.src='https://gc.zgo.at/count.v5.js';s.crossOrigin='anonymous';s.integrity='sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ';")
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

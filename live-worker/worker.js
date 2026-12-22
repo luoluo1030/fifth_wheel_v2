@@ -12,7 +12,9 @@
 // 匿名提問箱：GET/POST /api/ask（公開：看開放中的箱子、投稿）、GET /api/ask/air（OBS 用：目前上直播的那則）
 //   POST /api/ask/admin（要密碼：收件匣、回覆、上直播、箱子設定；DeepL 翻譯也在這裡）
 //   選填秘密 DEEPL_API_KEY（DeepL 免費版金鑰，結尾是 :fx）；沒設的話翻譯按鈕會說還沒設定
-//   投稿不存 IP：只用雜湊後的值在 KV 計數（rl:，10 分鐘 3 則，時間到自動消失）
+//   投稿不存 IP：只用雜湊後的值計數（10 分鐘 3 則，時間到自動消失）
+// 🧮 計數器 Guard（Durable Object，綁定名稱 GUARD；deploy-workers Action 會自動建立）：防洗版計數和短網址點擊都記在這裡，
+//   不佔用 KV 每天 1,000 次的免費寫入額度。沒綁定或暫時故障時，防洗版改用這台機器的記憶體計數、點擊改回寫 KV，功能不會停。
 // 🎨 像素塗鴉板：GET/POST /api/doodle（公開：觀眾創作牆、投稿進待審）、POST /api/doodle/admin（管理員：list／ok／no／del）
 // 這裡只放公開資訊（休假模式、計數器、賓果盤）；序號、報價、工商內容一律不要放進來
 
@@ -52,6 +54,62 @@ const clean = s => {
   e.at = parseInt(s?.at) || 0;
   return e;
 };
+
+// ---------- 🧮 計數器 Guard（2026-12-22） ----------
+// 免費額度：每天 10 萬次請求、10 萬列寫入（和 KV 分開算）。hit＝限流計數，click＝短網址點擊，stats＝讀點擊統計。
+export class Guard {
+  constructor(state, env) { this.s = state.storage; this.env = env; }
+  async clicks(c) { // 第一次用到時，把以前記在 KV 的統計搬過來
+    return (await this.s.get('go:' + c)) || (await this.env.LIVE.get('goc:' + c, 'json')) || { total: 0, src: {}, day: {} };
+  }
+  async fetch(req) {
+    const b = await req.json();
+    if (b.op === 'hit') {
+      const k = 'rl:' + b.k, now = Date.now(), o = await this.s.get(k), n = o && o.exp > now ? o.n : 0;
+      if (n >= b.max) return Response.json({ over: true });
+      await this.s.put(k, { n: n + 1, exp: b.exp });
+      if (!(await this.s.getAlarm())) await this.s.setAlarm(now + 3600e3);
+      return Response.json({ over: false });
+    }
+    if (b.op === 'click') {
+      // 第一次點擊要等 KV，排隊一個一個做，避免同時點擊互相蓋掉
+      await this.line(async () => { await this.s.put('go:' + b.c, addClick(await this.clicks(b.c), b.src)); });
+      return Response.json({ ok: true });
+    }
+    const out = {};
+    for (const c of (b.cs || []).slice(0, 100)) out[c] = await this.clicks(c);
+    return Response.json(out);
+  }
+  line(f) { return (this.q = (this.q || Promise.resolve()).catch(() => {}).then(f)); }
+  async alarm() { // 每小時清掉過期的限流計數
+    const now = Date.now(), all = await this.s.list({ prefix: 'rl:' }), old = [...all].filter(([, v]) => v.exp <= now).map(([k]) => k);
+    for (let i = 0; i < old.length; i += 128) await this.s.delete(old.slice(i, i + 128));
+    if (all.size > old.length) await this.s.setAlarm(now + 3600e3);
+  }
+}
+async function guard(env, name, body) {
+  if (!env.GUARD) return null;
+  try { const r = await env.GUARD.get(env.GUARD.idFromName(name)).fetch('https://guard/', { method: 'POST', body: JSON.stringify(body) }); return r.ok ? await r.json() : null; }
+  catch (e) { console.warn('GUARD 暫時不能用', String(e.message || e)); return null; }
+}
+const MEMRL = new Map(); // 備援：只算這台機器
+async function overLimit(env, kind, who, max, sec) {
+  const slot = Math.floor(Date.now() / (sec * 1e3)), exp = (slot + 1) * sec * 1e3;
+  const k = kind + ':' + (await sha(who + '|' + slot + '|' + (env.ADMIN_TOKEN || 'fw')));
+  const g = await guard(env, 'rl', { op: 'hit', k, max, exp });
+  if (g) return !!g.over;
+  if (MEMRL.size > 5000) for (const [x, v] of MEMRL) if (v.exp <= Date.now()) MEMRL.delete(x);
+  const n = MEMRL.get(k)?.n || 0;
+  if (n >= max) return true;
+  MEMRL.set(k, { n: n + 1, exp }); return false;
+}
+function addClick(st, src) {
+  const d = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+  st.total++; st.src[src] = (st.src[src] || 0) + 1; st.day[d] = (st.day[d] || 0) + 1;
+  const days = Object.keys(st.day).sort(); while (days.length > 90) delete st.day[days.shift()];
+  const srcs = Object.entries(st.src).sort((a, b) => b[1] - a[1]); if (srcs.length > 50) st.src = Object.fromEntries(srcs.slice(0, 50));
+  return st;
+}
 
 async function load(env) {
   return clean(await env.LIVE.get('state', 'json'));
@@ -102,13 +160,9 @@ async function go(req, env, ctx, c) {
   if (!to.searchParams.has('utm_medium')) to.searchParams.set('utm_medium', 'shortlink');
   if (!to.searchParams.has('utm_campaign')) to.searchParams.set('utm_campaign', c);
   ctx.waitUntil((async () => {
+    if (await guard(env, 'go', { op: 'click', c, src })) return;
     const k = 'goc:' + c;
-    const st = (await env.LIVE.get(k, 'json')) || { total: 0, src: {}, day: {} };
-    const day = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
-    st.total++; st.src[src] = (st.src[src] || 0) + 1; st.day[day] = (st.day[day] || 0) + 1;
-    const days = Object.keys(st.day).sort(); while (days.length > 90) delete st.day[days.shift()];
-    const srcs = Object.entries(st.src).sort((a, b) => b[1] - a[1]); if (srcs.length > 50) st.src = Object.fromEntries(srcs.slice(0, 50));
-    await env.LIVE.put(k, JSON.stringify(st));
+    await env.LIVE.put(k, JSON.stringify(addClick((await env.LIVE.get(k, 'json')) || { total: 0, src: {}, day: {} }, src)));
   })());
   return Response.redirect(to.toString(), 302);
 }
@@ -221,17 +275,10 @@ async function sha(s) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
   return [...new Uint8Array(d)].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join('');
 }
-// 限流：10 分鐘一格，用 KV 計數（key 是 IP 雜湊，10 分鐘後自動消失，不存 IP）。
-// 2026-12-19 以前用 Cloudflare 快取計數，但 workers.dev 網域上 Cache API 不會存東西，等於沒擋，所以改成 KV。
-async function limited(req, env, kind = 'askrl', max = 3) {
-  const ip = req.headers.get('CF-Connecting-IP') || req.headers.get('X-Forwarded-For') || 'x';
-  const slot = Math.floor(Date.now() / 600e3);
-  const k = 'rl:' + kind + ':' + (await sha(ip + '|' + slot + '|' + (env.ADMIN_TOKEN || 'fw')));
-  const n = parseInt(await env.LIVE.get(k)) || 0;
-  if (n >= max) return true;
-  await env.LIVE.put(k, String(n + 1), { expirationTtl: 660 });
-  return false;
-}
+// 限流：10 分鐘一格（key 是 IP 雜湊，不存 IP）。計數在 Guard，不寫 KV。
+// 歷史：快取計數在 workers.dev 上不會存東西（等於沒擋）；2026-12-19 改 KV 但會佔寫入額度；2026-12-22 改 Guard。
+const ipOf = req => req.headers.get('CF-Connecting-IP') || 'x';
+const limited = (req, env, kind = 'askrl', max = 3) => overLimit(env, kind, ipOf(req), max, 600);
 async function deepl(env, text, to) {
   if (!env.DEEPL_API_KEY) throw new Error('Worker 還沒設定 DEEPL_API_KEY');
   const host = /:fx$/.test(env.DEEPL_API_KEY) ? 'api-free.deepl.com' : 'api.deepl.com';
@@ -349,7 +396,7 @@ async function ask(req, env, u) {
 
 /* ---------- 前台錯誤回報（fw-err.js 送來；只存錯誤摘要，不存 IP 或任何個人資料） ----------
    POST /api/err（text/plain JSON：m 訊息、s 檔名、l 行號、p 頁面 hash、d 裝置類型）→ KV err:<台北日期> 每天一份統計，最多 40 種錯誤
-   每個 IP 每 10 分鐘最多 10 筆（用快取計數）、每天最多寫 300 次 KV；GET /api/err 管理員看最近 7 天 */
+   每個 IP 每 10 分鐘最多 10 筆、每天最多寫 100 次 KV；GET /api/err 管理員看最近 7 天 */
 async function errs(req, env) {
   if (req.method === 'GET') {
     if ((await roleOf(req, env)) !== 'admin') return json({ error: 'unauthorized' }, 401);
@@ -361,17 +408,13 @@ async function errs(req, env) {
     return json(out);
   }
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
-  const ip = req.headers.get('CF-Connecting-IP') || 'x', slot = Math.floor(Date.now() / 600e3);
-  const rk = new Request('https://fw-cache.internal/errrl/' + (await sha(ip + '|' + slot)));
-  const hit = await caches.default.match(rk); const n = hit ? parseInt(await hit.text()) || 0 : 0;
-  if (n >= 10) return json({ ok: false }, 429);
-  await caches.default.put(rk, new Response(String(n + 1), { headers: { 'Cache-Control': 'max-age=600' } }));
+  if (await limited(req, env, 'err', 10)) return json({ ok: false }, 429);
   let b; try { b = JSON.parse(await req.text()); } catch (e) { return json({ error: 'bad json' }, 400); }
   const m = str(b.m, 160).replace(/https?:\/\/\S+/g, '<url>'), sf = str(b.s, 60).replace(/[^\w.\-\/]/g, ''), l = Math.max(0, parseInt(b.l) || 0);
   if (!m) return json({ ok: false }, 400);
   const k = 'err:' + TPE();
   const doc = (await env.LIVE.get(k, 'json')) || { total: 0, top: {} };
-  if (doc.total >= 300) return json({ ok: true, capped: true });
+  if (doc.total >= 100) return json({ ok: true, capped: true });
   const key = (await sha(m + '|' + sf + '|' + l)).slice(0, 12);
   const e = doc.top[key] || { n: 0, m, s: sf, l, p: {}, dev: {} };
   e.n++; e.last = Date.now();
@@ -465,21 +508,13 @@ async function vote(req, env, u) {
 // ---------- 2026-12-19 🎨 像素塗鴉板（博物館遊戲 2F 創作工坊）：GET/POST /api/doodle（公開）、POST /api/doodle/admin（管理員審核） ----------
 // 投稿先存成「待審」ddp:<id>（不公開，60 天沒審自動消失），管理員核准後才搬進觀眾創作牆「ddwall」（最多 60 張，新的在前）。
 // 圖只存色票編號：16×16 或 32×32 格，每格一個 0～f 的字元，對應 DD_PAL；不存 IP。
-// 防洗版（KV 計數 ddrl:）：同一台裝置（瀏覽器隨機代號）10 分鐘 1 張、同一 IP 10 分鐘 3 張、每天 10 張；待審滿 200 張就先暫停收件。
+// 防洗版（Guard 計數）：同一台裝置（瀏覽器隨機代號）10 分鐘 1 張、同一 IP 10 分鐘 3 張、每天 10 張；待審滿 200 張就先暫停收件。
 const DD_PAL = ['#f4f4f4', '#1a1c2c', '#5d275d', '#b13e53', '#ef7d57', '#ffcd75', '#a7f070', '#38b764',
   '#257179', '#29366f', '#3b5dc9', '#41a6f6', '#73eff7', '#94b0c2', '#566c86', '#333c57'];
 const DD_MAX_WALL = 60, DD_MAX_PEND = 200;
 const ddId = v => /^[a-z0-9]{6,20}$/.test(v || '') ? v : '';
 const ddTxt = (v, n) => str(String(v ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim(), n);
-async function ddLimit(env, kind, key, max, sec) {
-  const slot = Math.floor(Date.now() / (sec * 1e3));
-  // workers.dev 上 Cache API 不會存東西，所以這裡用 KV 計數（只存雜湊，時間到自動消失）
-  const k = 'ddrl:' + kind + ':' + (await sha(key + '|' + slot + '|' + (env.ADMIN_TOKEN || 'fw')));
-  const n = parseInt(await env.LIVE.get(k)) || 0;
-  if (n >= max) return true;
-  await env.LIVE.put(k, String(n + 1), { expirationTtl: Math.max(60, sec) });
-  return false;
-}
+const ddLimit = overLimit;
 async function ddPending(env) {
   const out = []; let cursor;
   for (let i = 0; i < 5; i++) {
@@ -709,8 +744,8 @@ export default {
         if (Object.keys(links).length > 100) return json({ error: '最多 100 個短網址' }, 400);
         await env.LIVE.put('go', JSON.stringify(links));
       }
-      const out = {};
-      for (const c of Object.keys(links)) out[c] = { ...links[c], stats: (await env.LIVE.get('goc:' + c, 'json')) || { total: 0, src: {}, day: {} } };
+      const out = {}, cs = Object.keys(links), g = await guard(env, 'go', { op: 'stats', cs });
+      for (const c of cs) out[c] = { ...links[c], stats: g?.[c] || (await env.LIVE.get('goc:' + c, 'json')) || { total: 0, src: {}, day: {} } };
       return json(out);
     }
     if (u.pathname !== '/api/live') return json({ error: 'not found' }, 404);

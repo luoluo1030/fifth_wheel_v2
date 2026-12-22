@@ -1,0 +1,73 @@
+// 後台（GitHub 版）登入、存檔、發布、停用、CSP 的測試：用模擬的 api.github.com，不會碰到真的資料。
+// 用法：node tools/phase6/test-admin-gh.js（需要 playwright）
+const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');const{chromium}=require('playwright');
+const ROOT=path.join(__dirname,'../..');const MIME={'.html':'text/html','.js':'text/javascript','.json':'application/json','.webmanifest':'application/json','.png':'image/png','.webp':'image/webp'};
+const sha=t=>crypto.createHash('sha1').update('blob '+Buffer.byteLength(t)+'\0'+t).digest('hex');
+let fails=0;const ok=(c,n)=>{console.log((c?'✅ ':'❌ ')+n);if(!c)fails++};const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function repo(login,people){ // 最小的假 GitHub
+  const S={files:{'data/people.json':JSON.stringify(people),'data/cfg.json':JSON.stringify({members:{list:[{k:'l',name:'珞珞'},{k:'n',name:'諾琳'}]}}),'data/songs.json':'{}'},n:1,log:[],puts:0,trees:{}};
+  const head=()=>'c'+S.n;
+  S.handle=async route=>{const q=route.request(),u=new URL(q.url()),p=u.pathname.replace('/repos/luoluo1030/fifth_wheel_data',''),m=q.method();
+    const H={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*','access-control-expose-headers':'ETag'};
+    const j=(d,s=200)=>route.fulfill({status:s,headers:{...H,'content-type':'application/json'},body:typeof d==='string'?d:JSON.stringify(d)});
+    if(m==='OPTIONS')return route.fulfill({status:204,headers:H});
+    const b=q.postData()?JSON.parse(q.postData()):null;
+    if(p==='/user')return j({login,name:login,avatar_url:''});
+    if(p==='')return j({private:true,permissions:{push:true}});
+    if(p.startsWith('/commits/'))return j({sha:head(),commit:{tree:{sha:'t'}}});
+    if(p==='/commits')return j([]);
+    if(p==='/git/ref/heads/main')return j({object:{sha:head()}});
+    if(p.startsWith('/git/commits/'))return j({tree:{sha:'t'}});
+    if(p==='/git/trees'&&m==='POST'){S.next=b.tree;return j({sha:'t'})}
+    if(p.startsWith('/git/trees/'))return j({tree:Object.entries(S.files).map(([path,t])=>({type:'blob',path,sha:sha(t)}))});
+    if(p.startsWith('/git/blobs/')){const f=Object.values(S.files).find(t=>sha(t)===p.slice(11));return j(f)}
+    if(p==='/git/commits'){S.msg=b.message;return j({sha:'x'})}
+    if(p==='/git/refs/heads/main'){S.next.forEach(f=>S.files[f.path]=f.content);S.n++;S.log.push(S.msg);S.next=null;return route.fulfill({status:200,headers:H,contentType:'application/json',body:JSON.stringify({object:{sha:head()}})})}
+    if(p==='/contents/publish.json'){const cur=S.files['publish.json'];
+      if(m==='GET')return cur?j({sha:sha(cur),content:Buffer.from(cur).toString('base64')}):j({message:'Not Found'},404);
+      if((cur&&b.sha!==sha(cur))||(!cur&&b.sha))return j({message:'sha 不對'},409);
+      S.files['publish.json']=Buffer.from(b.content,'base64').toString();S.n++;S.puts++;S.pubMsg=b.message;return j({content:{sha:sha(S.files['publish.json'])}})}
+    return j({message:'Not Found '+p},404)};
+  return S}
+(async()=>{
+  const srv=http.createServer((q,r)=>{let f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(0);
+  const base='http://localhost:'+srv.address().port+'/';const br=await chromium.launch();
+  const open=async(login,people,file='admin/index.html')=>{const S=repo(login,people);const cx=await br.newContext({serviceWorkers:'block'});const pg=await cx.newPage();pg.csp=[];pg.errs=[];
+    pg.on('console',m=>{if(/Content Security Policy/i.test(m.text()))pg.csp.push(m.text())});pg.on('pageerror',e=>pg.errs.push(e.message));
+    await cx.route(u=>!u.href.startsWith(base),r=>r.request().url().startsWith('https://api.github.com/')?S.handle(r):r.abort());
+    await cx.addInitScript(()=>{if(!/^http/.test(location.href))return;if(!sessionStorage.t0){sessionStorage.t0=1;localStorage.setItem('fw-gh-token','github_pat_TESTTESTTEST')}
+      let v;Object.defineProperty(window,'FW',{get:()=>v,set:x=>{v=x;if(x)x._pubIdle=2500},configurable:true})});
+    await pg.goto(base+file);await wait(2500);return{S,pg,cx}};
+  const me=l=>'gh_'+l,on={k:'l',at:1,active:true};
+
+  let{S,pg,cx}=await open('luoluo1030',{[me('luoluo1030')]:on,[me('friend')]:{k:'n',at:1,active:true}});
+  ok(await pg.evaluate(()=>document.getElementById('gate').hidden),'站長可以登入');
+  const set=(p,d)=>pg.evaluate(([p,d])=>FW.gh.db.doc(p).set(d),[p,d]);
+  const n0=S.puts;
+  await set('songs/a',{t:'A'});await wait(700);await set('songs/b',{t:'B'});await wait(700);await set('songs/c',{t:'C'});
+  ok(S.log.length>=3&&S.log.every(m=>m.includes('[skip ci]')),'每次存檔都有寫進資料 repo，而且不直接觸發匯出');
+  ok(S.puts===n0,'停手前還沒發布');ok(/停手約/.test(await pg.textContent('#fwPub')),'畫面說明停手後才更新網站');
+  await wait(3500);ok(S.puts===n0+1,'連續 3 次存檔只發布 1 次（實際 '+(S.puts-n0)+'）');ok(!/skip ci/.test(S.pubMsg||'skip ci'),'發布的 commit 會觸發匯出');
+  await set('mailState/x',{status:'已完成'});await wait(3500);ok(S.puts===n0+1,'只改信件這類私人資料，不觸發匯出');
+  await set('songs/d',{t:'D'});await pg.click('[data-pubnow]');await wait(800);ok(S.puts===n0+2,'按「立即更新」馬上發布');
+  // 真的關分頁時模擬的網路攔不到最後一個請求，所以直接發 pagehide 事件
+  await set('songs/e',{t:'E'});await pg.evaluate(()=>dispatchEvent(new Event('pagehide')));await wait(600);ok(S.puts===n0+3,'關掉分頁時會送出發布');await pg.goto('about:blank');
+  await pg.goto(base+'admin/index.html');await wait(4500);ok(S.puts===n0+3,'重新打開不會重複發布');
+  await pg.evaluate(()=>localStorage.setItem('fw-gh-due',String(Date.now())));await pg.route('**/contents/publish.json',r=>r.request().method()==='PUT'?r.abort():r.fallback());await pg.goto('about:blank');await pg.unroute('**/contents/publish.json');
+  await pg.goto(base+'admin/index.html');await wait(5500);ok(S.puts===n0+4,'上次沒送成的，重新打開會補送');
+  ok(!pg.csp.length,'正常使用不會被 CSP 擋到 '+pg.csp.slice(0,2).join(' | '));
+  const leak=await pg.evaluate(async()=>{const o=[];for(const f of[()=>fetch('https://evil.example/x'),()=>new Promise((r,j)=>{const i=new Image();i.onload=r;i.onerror=j;i.src='https://evil.example/i.png'})])try{await f();o.push('通')}catch(e){o.push('擋')}return o.join()});
+  ok(leak==='擋,擋'&&pg.csp.length>=2,'連到不在名單上的網站會被擋下');
+  await pg.evaluate(()=>document.querySelector('[data-p=ppl]')?.click());ok(await pg.locator('#pplAdmin a[href$="/settings/access"]').count()===1,'身分管理有 GitHub 協作者設定的連結');
+  ok(!pg.errs.length,'沒有程式錯誤 '+pg.errs.slice(0,2).join(' | '));await cx.close();
+
+  for(const f of['admin/index.html','admin/hud/index.html']){
+    ({S,pg,cx}=await open('friend',{[me('friend')]:{k:'n',at:1,active:false}},f));
+    const st=await pg.evaluate(()=>({t:document.body.innerText,tok:localStorage.getItem('fw-gh-token'),c:localStorage.getItem('fw-gh-cache-v1'),n:FW.gh.store.size}));
+    ok(/權限已停用/.test(st.t)&&!st.tok&&!st.c&&!st.n,f+'：停用的成員被擋下，登入和資料都清掉');await cx.close()}
+  ({S,pg,cx}=await open('friend',{[me('friend')]:{k:'n',at:1,active:true}}));
+  ok(await pg.evaluate(()=>document.getElementById('gate').hidden),'沒停用的成員照常使用');
+  S.files['data/people.json']=JSON.stringify({[me('friend')]:{k:'n',at:1,active:false}});S.n++;await pg.evaluate(()=>FW.gh.db.pull(true));await wait(300);
+  ok(/權限已停用/.test(await pg.evaluate(()=>document.body.innerText)),'使用到一半被停用，也會被擋下');await cx.close();
+  ({S,pg,cx}=await open('luoluo1030',{[me('luoluo1030')]:{...on,active:false}}));ok(await pg.evaluate(()=>document.getElementById('gate').hidden),'站長不會把自己鎖在外面');await cx.close();
+  await br.close();srv.close();console.log(fails?`${fails} 項沒過`:'全部通過');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});

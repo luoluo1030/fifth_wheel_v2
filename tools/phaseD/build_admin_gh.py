@@ -25,14 +25,14 @@ rep('<title>伍輪後台 2.0</title>', '<title>伍輪後台</title><meta name="r
 s = s.replace('請確認已登入 Claude，並且這個頁面已分享給你。', '請確認網路正常，再重新整理。')
 # 6. 同步說明：GitHub 版存檔後由私人 repo 的 Action 自動匯出，不用等半夜、也不用按「立即更新」
 rep("const timer=setTimeout(()=>{if(!db)gate(", "const timer=setTimeout(()=>{if(!db&&!FW.gh?.waiting)gate(")
-rep('（每天凌晨 00:00 自動同步）', '（存檔後約 1～2 分鐘自動更新）')
-rep('公開網站還沒同步過，存檔後按「立即更新」或等每天凌晨 00:00 的自動同步。', '公開網站還沒同步過，存檔後約 1～2 分鐘會自動更新。')
-s = s.replace('下次同步就會', '約 1～2 分鐘後就會')
+rep('（每天凌晨 00:00 自動同步）', '（存檔後約 3 分鐘自動更新）')
+rep('公開網站還沒同步過，存檔後按「立即更新」或等每天凌晨 00:00 的自動同步。', '公開網站還沒同步過，存檔後約 3 分鐘會自動更新。')
+s = s.replace('下次同步就會', '約 3 分鐘後就會')
 # 2026-12-17：其餘舊架構文字（凌晨同步、Google Drive 備份）
 rep('每天凌晨同步網站時，會把網站上 Media Kit 的最新追蹤數記一筆（追蹤數本身每週一更新）。', '每次存檔、網站自動更新時，會把網站上 Media Kit 的最新追蹤數記一筆（追蹤數本身每週一更新）。')
 rep('還沒有資料。每天凌晨同步時，會把公開網站上最新的追蹤數記一筆。', '還沒有資料。網站自動更新時，會把公開網站上最新的追蹤數記一筆。')
-rep('已核准。按上方「立即更新公開網站」或等每天凌晨同步，網站就會換成新排版', '已核准。約 1～2 分鐘後網站就會換成新排版')
-rep('已留紙條給珞珞，他打開後台就會看到；沒處理的話每天凌晨也會自動同步', '存檔後約 1～2 分鐘網站就會自動更新，不用另外按')
+rep('已核准。按上方「立即更新公開網站」或等每天凌晨同步，網站就會換成新排版', '已核准。約 3 分鐘後網站就會換成新排版')
+rep('已留紙條給珞珞，他打開後台就會看到；沒處理的話每天凌晨也會自動同步', '存檔後約 3 分鐘網站就會自動更新，不用另外按')
 rep('到 Google Drive「伍輪網頁備分」下載某一天的備份檔，在這裡打開，就能挑資料還原回去（例如不小心刪掉的歌或評論）。', '只用來還原 2026-12-16 以前的舊版 Google Drive 備份檔（「伍輪網頁備分」資料夾）：在這裡打開，就能挑資料還原回去。之後的版本請用上方的時光機，或私人資料庫 fifth_wheel_data 的 GitHub 歷史紀錄。')
 # 10. 規格對齊（2026-12-16）：流量統計欄位、存檔後做圖卡、遊戲中控台（fw-extra.js）
 rep('FW.gdb=()=>db;FW._A5=', 'FW._open={rv:openRv,gp:openGp,ED};FW.gdb=()=>db;FW._A5=')
@@ -198,7 +198,7 @@ s = s[:i] + '''<section class="panel" id="p-hud" role="tabpanel">
 rep('<button role="tab" aria-selected="false" data-p="vin">黑膠收藏<small>博物館的黑膠收藏室</small></button>',
     '<button role="tab" aria-selected="false" data-p="vin">黑膠收藏<small>博物館的黑膠收藏室</small></button><button role="tab" aria-selected="false" data-p="card">🃏 卡牌收藏<small>博物館的卡牌收藏櫃</small></button>')
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-card" role="tabpanel">
-    <div class="bar"><h2>🃏 卡牌收藏</h2><span class="note" style="margin:0">網站「博物館 → 卡牌收藏櫃」。存檔後約 1～2 分鐘自動更新網站；🔒 價格、店家不會上網站。</span></div>
+    <div class="bar"><h2>🃏 卡牌收藏</h2><span class="note" style="margin:0">網站「博物館 → 卡牌收藏櫃」。存檔後約 3 分鐘自動更新網站；🔒 價格、店家不會上網站。</span></div>
     <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" type="button" id="cdNew">＋ 新增卡牌</button><button class="btn" type="button" data-cdtool="imp">⬆ 批量匯入</button><button class="btn" type="button" data-cdtool="exp">⬇ 匯出</button><button class="btn" type="button" data-cdtool="img">🖼 批量上傳照片</button><button class="btn" type="button" data-cdtool="dup">🔍 檢查重複</button><button class="btn" type="button" data-cdtool="mgr" data-cdowner hidden>🔐 卡牌管理權限</button><button class="btn" type="button" data-cbw aria-pressed="false">📒 卡冊整理</button></div>
     <div id="cbBox"></div><div id="cdTool"></div><div id="cdEdit"></div><div class="pphg" id="cdList"></div>
   </section>
@@ -209,7 +209,7 @@ rep('startPets();startVinyl();', 'startPets();startVinyl();startCards();startBin
 rep('<button role="tab" aria-selected="false" data-p="card">🃏 卡牌收藏<small>博物館的卡牌收藏櫃</small></button>',
     '<button role="tab" aria-selected="false" data-p="card">🃏 卡牌收藏<small>博物館的卡牌收藏櫃</small></button><button role="tab" aria-selected="false" data-p="outfit">👗 穿搭大衣櫃<small>ChatGPT 每日穿搭</small></button>')
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-outfit" role="tabpanel">
-    <div class="bar"><h2>👗 穿搭大衣櫃</h2><span class="note" style="margin:0">網站「博物館 → 穿搭大衣櫃」。一天一套，存檔後約 1～2 分鐘自動更新網站。</span></div>
+    <div class="bar"><h2>👗 穿搭大衣櫃</h2><span class="note" style="margin:0">網站「博物館 → 穿搭大衣櫃」。一天一套，存檔後約 3 分鐘自動更新網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="ofNew">＋ 新增今天的穿搭</button></div>
     <div id="ofEdit"></div><div class="pphg" id="ofList"></div>
   </section>
@@ -220,7 +220,7 @@ rep('startCards();', 'startCards();startOutfits();')
 rep('<button role="tab" aria-selected="false" data-p="outfit">👗 穿搭大衣櫃<small>ChatGPT 每日穿搭</small></button>',
     '<button role="tab" aria-selected="false" data-p="outfit">👗 穿搭大衣櫃<small>ChatGPT 每日穿搭</small></button><button role="tab" aria-selected="false" data-p="gear">🎙 實況裝備<small>器材與電腦配備</small></button>')
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-gear" role="tabpanel">
-    <div class="bar"><h2>🎙 實況裝備庫</h2><span class="note" style="margin:0">網站「博物館 → 實況裝備庫」。存檔後約 1～2 分鐘自動更新網站；🔒 價格、店家不會上網站。</span></div>
+    <div class="bar"><h2>🎙 實況裝備庫</h2><span class="note" style="margin:0">網站「博物館 → 實況裝備庫」。存檔後約 3 分鐘自動更新網站；🔒 價格、店家不會上網站。</span></div>
     <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" type="button" id="grNew">＋ 新增裝備</button><button class="btn" type="button" id="grNewPc">＋ 新增主機</button></div>
     <div id="grEdit"></div><div id="grList"></div>
   </section>
@@ -231,7 +231,7 @@ rep('startOutfits();', 'startOutfits();startGear();')
 rep('<button role="tab" aria-selected="false" data-p="gear">🎙 實況裝備<small>器材與電腦配備</small></button>',
     '<button role="tab" aria-selected="false" data-p="gear">🎙 實況裝備<small>器材與電腦配備</small></button><button role="tab" aria-selected="false" data-p="book">📚 藏書閣<small>近期閱讀的書</small></button>')
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-book" role="tabpanel">
-    <div class="bar"><h2>📚 萬象藏書閣</h2><span class="note" style="margin:0">網站「博物館 → 萬象藏書閣」和博物館遊戲 2F 藏書閣。存檔後約 1～2 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
+    <div class="bar"><h2>📚 萬象藏書閣</h2><span class="note" style="margin:0">網站「博物館 → 萬象藏書閣」和博物館遊戲 2F 藏書閣。存檔後約 3 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="bkNew">＋ 新增書</button></div>
     <div id="bkEdit"></div><div id="bkList"></div>
   </section>
@@ -242,7 +242,7 @@ rep('startGear();', 'startGear();startBooks();')
 GEARBTN = '<button role="tab" aria-selected="false" data-p="gear">🎙 實況裝備<small>器材與電腦配備</small></button>'
 rep(GEARBTN, GEARBTN + '<button role="tab" aria-selected="false" data-p="film">🎬 光影放映室<small>動畫、電影、影集、綜藝</small></button>')
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-film" role="tabpanel">
-    <div class="bar"><h2>🎬 光影放映室</h2><span class="note" style="margin:0">網站「博物館 → 光影放映室」，博物館遊戲 1F 影音館的電視也會播最近看的片。存檔後約 1～2 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
+    <div class="bar"><h2>🎬 光影放映室</h2><span class="note" style="margin:0">網站「博物館 → 光影放映室」，博物館遊戲 1F 影音館的電視也會播最近看的片。存檔後約 3 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="fmNew">＋ 新增影片</button></div>
     <div id="fmEdit"></div><div id="fmList"></div>
   </section>
@@ -253,7 +253,7 @@ rep('startGear();', 'startGear();startFilms();')
 BKBTN = '<button role="tab" aria-selected="false" data-p="book">📚 藏書閣<small>近期閱讀的書</small></button>'
 rep(BKBTN, BKBTN + '<button role="tab" aria-selected="false" data-p="art">🎨 創意館<small>觀眾二創與委託</small></button>')
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-art" role="tabpanel">
-    <div class="bar"><h2>🎨 異想創意館</h2><span class="note" style="margin:0">網站「博物館 → 異想創意館」。上傳時圖會縮小並燒進淺浮水印；要勾「已取得作者同意展出」才會上網站。存檔後約 1～2 分鐘自動更新；🔒 私人筆記不會上網站。</span></div>
+    <div class="bar"><h2>🎨 異想創意館</h2><span class="note" style="margin:0">網站「博物館 → 異想創意館」。上傳時圖會縮小並燒進淺浮水印；要勾「已取得作者同意展出」才會上網站。存檔後約 3 分鐘自動更新；🔒 私人筆記不會上網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="faNew">＋ 新增作品</button></div>
     <div id="faEdit"></div><div id="faList"></div>
   </section>
@@ -264,7 +264,7 @@ rep('startBooks();', 'startBooks();startFanart();')
 ARTBTN = '<button role="tab" aria-selected="false" data-p="art">🎨 創意館<small>觀眾二創與委託</small></button>'
 rep(ARTBTN, ARTBTN + '<button role="tab" aria-selected="false" data-p="tl">⏳ 時光標本室<small>網站與頻道年表</small></button>')
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-tl" role="tabpanel">
-    <div class="bar"><h2>⏳ 時光標本室</h2><span class="note" style="margin:0">網站「博物館 → 時光標本室」的年表。每個里程碑是一個標本瓶，依年份埋進地層。存檔後約 1～2 分鐘自動更新網站。</span></div>
+    <div class="bar"><h2>⏳ 時光標本室</h2><span class="note" style="margin:0">網站「博物館 → 時光標本室」的年表。每個里程碑是一個標本瓶，依年份埋進地層。存檔後約 3 分鐘自動更新網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="tlNew">＋ 新增里程碑</button></div>
     <div id="tlEdit"></div><div id="tlList"></div>
   </section>
@@ -301,7 +301,7 @@ i = s.rindex('</body>'); s = s[:i] + '<script id="fw-ddadm">\n' + dd + '</script
 TYBTN = '<button role="tab" aria-selected="false" data-p="ty">💝 特別感謝<small>片尾名單與訂閱者</small></button>'
 rep(TYBTN, '<button role="tab" aria-selected="false" data-p="ts">🧸 微奢收藏櫃<small>盒玩、模型、扭蛋</small></button>' + TYBTN)
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-ts" role="tabpanel">
-    <div class="bar"><h2>🧸 微奢收藏櫃</h2><span class="note" style="margin:0">網站「博物館 → 微奢收藏櫃」。同系列的展品會放在同一層櫃子；可以加多角度照片（正面、右側、背面、左側）或 3D 模型，網站上就能轉著看。存檔後約 1～2 分鐘自動更新；🔒 價格、店家不會上網站。</span></div>
+    <div class="bar"><h2>🧸 微奢收藏櫃</h2><span class="note" style="margin:0">網站「博物館 → 微奢收藏櫃」。同系列的展品會放在同一層櫃子；可以加多角度照片（正面、右側、背面、左側）或 3D 模型，網站上就能轉著看。存檔後約 3 分鐘自動更新；🔒 價格、店家不會上網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="tsNew">＋ 新增展品</button></div>
     <div id="tsEdit"></div><div id="tsList"></div>
   </section>
@@ -322,6 +322,26 @@ i = s.rindex('</body>'); s = s[:i] + '<script id="fw-musadm">\n' + mu + '</scrip
 # 32. 總覽：待審塗鴉、未讀提問的數量（2026-12-22，fw-pend.js；讀 fw-live Worker 的 count）
 pe = open(os.path.join(here, 'fw-pend.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-pend">\n' + pe + '</script>\n' + s[i:]
+# 33. 停用成員（2026-12-22）：以前能登入的人都算管理員，停用檢查永遠不會執行。真正的擋法在 fw-gh.js（blocked），這裡把畫面邏輯也改對
+rep("const ok=ADMIN||(p&&p.active!==false);", "const off=!OWNER&&p&&p.active===false;const ok=!off&&(ADMIN||!!p);")
+ACC = 'https://github.com/luoluo1030/fifth_wheel_data/settings/access'
+rep('''<h3 style="font-size:16px">已開通的成員</h3>${rowsOn''', '''<h3 style="font-size:16px">已開通的成員</h3><p class="note" style="margin:0 0 8px">按「停用」後，他下次打開後台就會被擋下，並清掉那台裝置記住的登入。要完全收回權限，還要到 <a href="''' + ACC + '''" target="_blank" rel="noopener">GitHub 協作者設定 ↗</a> 把他移除。只按「移除」不會收回權限，他再登入就會重新加入名單。</p>${rowsOn''')
+rep("await save(ref,{...PEOPLE[id],active:false},'已停用')", "await save(ref,{...PEOPLE[id],active:false},'已停用。要完全收回權限，請再到 GitHub 移除協作者')")
+rep("toast('已移除，記得也到 Claude 分享裡移除他')", "toast('已從名單移除。要收回權限，請到 GitHub 移除協作者')")
+# 34. 後台只能連到必要的服務（CSP，2026-12-22）：就算混進惡意內容，也不能把登入憑證送到別的網站
+def csp(connect, script='', img='', frame=''):
+    return ('<meta http-equiv="Content-Security-Policy" content="' + "; ".join([
+        "default-src 'self'", "script-src 'self' 'unsafe-inline'" + script, "worker-src 'self' blob:",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", "font-src 'self' data: https://fonts.gstatic.com",
+        "img-src 'self' data: blob:" + img, "media-src 'self' data: blob:", "connect-src 'self' data: blob: " + connect,
+        "frame-src 'self' https://luoluo1030.github.io" + frame, "object-src 'none'", "base-uri 'none'", "form-action 'self'"]) + '">')
+LIVE_W = 'https://fw-live.cheryl-hsieh-1030.workers.dev'
+PDFJS = ' https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/'
+AVA = ' https://github.com https://avatars.githubusercontent.com'
+def put_csp(t, tag):
+    m = re.search(r'<meta charset="?utf-8"?\s*/?>', t, re.I); assert m and m.start() < 1000
+    return t[:m.end()] + '\n' + tag + t[m.end():]
+s = put_csp(s, csp('https://api.github.com ' + LIVE_W + PDFJS, PDFJS + ' blob:', AVA))
 os.makedirs(out, exist_ok=True)
 # 前台連結、預覽與分享圖上的網址都指向新網站（舊的 /fifth_wheel/ 已不再更新）
 s, k = re.subn(r'github\.io/fifth_wheel(?![\w])', 'github.io/fifth_wheel_v2', s)
@@ -335,6 +355,7 @@ hj = open(os.path.join(here, 'hud.js'), encoding='utf-8').read()
 for k, v in (('/*FWGH*/', js), ('/*FWLIVE*/', live), ('/*HUDJS*/', hj)):
     assert h.count(k) == 1, k; h = h.replace(k, v)
 assert not re.findall(r'github_pat_[A-Za-z0-9_]{20,}|ghp_[A-Za-z0-9]{20,}|discord(app)?\.com/api/webhooks', h)
+h = put_csp(h, csp('https://api.github.com ' + LIVE_W, '', AVA))
 os.makedirs(os.path.join(out, 'hud'), exist_ok=True)
 open(os.path.join(out, 'hud', 'index.html'), 'w', encoding='utf-8').write(h)
 # 12. 提問箱直播視窗 admin/ask/、OBS 頁 obs/ask/（Worker 網址從 fw-live.js 讀）
@@ -342,6 +363,7 @@ W = re.search(r"const URL0='(https://[^']+)/api/live'", live).group(1)
 for src, dst in (('ask-live.html', os.path.join(out, 'ask', 'index.html')), ('obs-ask.html', os.path.join(here, '..', '..', 'obs', 'ask', 'index.html')), ('obs-vote.html', os.path.join(here, '..', '..', 'obs', 'vote', 'index.html')), ('obs-doodle.html', os.path.join(here, '..', '..', 'obs', 'doodle', 'index.html'))):
     t = open(os.path.join(here, '..', 'phaseE', src), encoding='utf-8').read()
     assert t.count('/*WORKER*/') == 1; t = t.replace('/*WORKER*/', W)
+    if src == 'ask-live.html': t = put_csp(t, csp(LIVE_W))
     os.makedirs(os.path.dirname(dst), exist_ok=True); open(dst, 'w', encoding='utf-8').write(t)
 # 7. 保險：輸出檔不能有 token 或私人資料的樣子
 bad = re.findall(r'github_pat_[A-Za-z0-9_]{20,}|ghp_[A-Za-z0-9]{20,}', s)
