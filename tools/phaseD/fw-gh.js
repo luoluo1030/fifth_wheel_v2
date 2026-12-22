@@ -40,6 +40,8 @@
   if(SESS?.t)TOKEN=SESS.t;
   let refreshing=null;
   async function refresh(){
+    // 同網域的博物館編輯器也可能續期過：先看 localStorage 有沒有比較新的憑證（續期憑證只能用一次）
+    try{const L=JSON.parse(ls.get(AK)||'null');if(L?.t&&(L.exp||0)>(SESS?.exp||0)){SESS=L;TOKEN=L.t;sw(TOKEN);if(!L.exp||L.exp-5*60e3>Date.now())return}}catch(e){}
     if(!SESS?.r||(SESS.rexp&&SESS.rexp<Date.now()))throw new GhErr(401,'登入已過期');
     return refreshing||(refreshing=(async()=>{
       let r;try{r=await fetch(AUTH+'/gh/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({r:SESS.r}),cache:'no-store'})}catch(e){throw new GhErr(0,'連不上登入服務，請稍後再試')}
