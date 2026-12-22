@@ -319,6 +319,9 @@ rep('<section class="panel" id="p-wish" role="tabpanel">', '''<section class="pa
 rep('.panel{display:none}.panel.on{display:block}', '.panel{display:none}.panel.on{display:block}\n#p-mus .bar{flex-wrap:wrap;gap:8px}.mus-frame{display:block;width:100%;height:calc(100vh - 150px);min-height:640px;border:1px solid #ddd;border-radius:12px;background:#1d201d}')
 mu = open(os.path.join(here, '..', 'phaseE', 'museum-admin.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-musadm">\n' + mu + '</script>\n' + s[i:]
+# 32. 總覽：待審塗鴉、未讀提問的數量（2026-12-22，fw-pend.js；讀 fw-live Worker 的 count）
+pe = open(os.path.join(here, 'fw-pend.js'), encoding='utf-8').read()
+i = s.rindex('</body>'); s = s[:i] + '<script id="fw-pend">\n' + pe + '</script>\n' + s[i:]
 os.makedirs(out, exist_ok=True)
 # 前台連結、預覽與分享圖上的網址都指向新網站（舊的 /fifth_wheel/ 已不再更新）
 s, k = re.subn(r'github\.io/fifth_wheel(?![\w])', 'github.io/fifth_wheel_v2', s)
@@ -336,7 +339,7 @@ os.makedirs(os.path.join(out, 'hud'), exist_ok=True)
 open(os.path.join(out, 'hud', 'index.html'), 'w', encoding='utf-8').write(h)
 # 12. 提問箱直播視窗 admin/ask/、OBS 頁 obs/ask/（Worker 網址從 fw-live.js 讀）
 W = re.search(r"const URL0='(https://[^']+)/api/live'", live).group(1)
-for src, dst in (('ask-live.html', os.path.join(out, 'ask', 'index.html')), ('obs-ask.html', os.path.join(here, '..', '..', 'obs', 'ask', 'index.html')), ('obs-vote.html', os.path.join(here, '..', '..', 'obs', 'vote', 'index.html'))):
+for src, dst in (('ask-live.html', os.path.join(out, 'ask', 'index.html')), ('obs-ask.html', os.path.join(here, '..', '..', 'obs', 'ask', 'index.html')), ('obs-vote.html', os.path.join(here, '..', '..', 'obs', 'vote', 'index.html')), ('obs-doodle.html', os.path.join(here, '..', '..', 'obs', 'doodle', 'index.html'))):
     t = open(os.path.join(here, '..', 'phaseE', src), encoding='utf-8').read()
     assert t.count('/*WORKER*/') == 1; t = t.replace('/*WORKER*/', W)
     os.makedirs(os.path.dirname(dst), exist_ok=True); open(dst, 'w', encoding='utf-8').write(t)

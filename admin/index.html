@@ -5502,7 +5502,7 @@ header.mopen .gh-out{margin:12px 0 4px}
   function draw(){const box=$('ddBox');if(!box)return;if(!D){box.innerHTML='<p class="note">讀取中…</p>';return}
     const pend=D.pend||[],wall=D.wall||[];
     $('ddCnt').textContent=`待審 ${pend.length} 張・創作牆 ${wall.length}/60 張`;
-    box.innerHTML=`<div class="fwakb" style="margin-bottom:10px"><button class="btn" type="button" data-d="re">↻ 重新整理</button></div>
+    box.innerHTML=`<div class="fwakb" style="margin-bottom:10px"><button class="btn" type="button" data-d="re">↻ 重新整理</button><button class="btn" type="button" data-d="obs">📺 複製 OBS 輪播網址</button></div>
       <h3 style="margin:8px 0">🕓 待審（${pend.length}）</h3><div id="ddPend">${pend.length?'':'<p class="note">沒有待審的作品。</p>'}</div>
       <h3 style="margin:18px 0 8px">🖼 觀眾創作牆（${wall.length}）</h3><div id="ddWall">${wall.length?'':'<p class="note">牆上還沒有作品。</p>'}</div>`;
     for(const it of pend){const c=document.createElement('div');c.className='card';c.dataset.id=it.id;c.style.cssText='display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px';
@@ -5523,6 +5523,7 @@ header.mopen .gh-out{margin:12px 0 4px}
     const box=$('ddBox');if(!box||!box.contains(e.target))return;const b=e.target.closest('button[data-d]');if(!b)return;
     const v=b.dataset.d,card=b.closest('[data-id]'),id=card&&card.dataset.id;
     try{
+      if(v==='obs'){const u='https://luoluo1030.github.io/fifth_wheel_v2/obs/doodle/';navigator.clipboard?.writeText(u).then(()=>T('已複製 OBS 網址：'+u),()=>prompt('OBS 瀏覽器來源網址',u));return}
       if(v==='re'){D=null;draw();await load();return}
       if(v==='no'&&!confirm('退回這張？會直接刪除，觀眾不會收到通知。'))return;
       if(v==='del'&&!confirm('從觀眾創作牆撤下這張？撤下後就刪除了。'))return;
@@ -5547,6 +5548,29 @@ header.mopen .gh-out{margin:12px 0 4px}
   document.querySelector('nav button[data-p="mus"]')?.addEventListener('click',()=>setTimeout(open,0));
   if(P.classList.contains('on'))open();
   // 離開後台前，提醒編輯器裡還有沒存到網站的修改（草稿本身會自動存在這台瀏覽器）
+})();
+</script>
+<script id="fw-pend">
+/* 後台「總覽」：🎨 待審塗鴉、💌 未讀提問的數量，點了直接到那個分頁（2026-12-22）。
+   數字從 fw-live Worker 的 count 讀（用 GitHub 登入或小工具密碼）；打開後台、回到總覽時更新，最多每 2 分鐘一次。 */
+(()=>{
+  const FW=window.FW,k=document.getElementById('kpis');if(!FW||!k)return;
+  const box=document.createElement('div');box.className='kpis';box.id='fwPend';box.hidden=true;k.after(box);
+  const L=[['dd','待審的塗鴉',()=>FW.ddAdm?.call({op:'count'}).then(d=>[d.pend,''])],
+           ['ask','未讀的提問',()=>FW.askAdm?.call({op:'count'}).then(d=>[d.unread,d.more?'+':''])]];
+  const draw=R=>{box.replaceChildren(...L.map(([p,t],i)=>{const v=R[i],b=document.createElement('button');b.type='button';b.dataset.go=p;
+      if(v&&v[0])b.className='hl';const n=document.createElement('b'),s=document.createElement('span');
+      n.textContent=v?v[0]+v[1]:'—';s.textContent=v?t:t+'（讀不到）';b.append(n,s);return b}));box.hidden=false};
+  let at=0;
+  async function load(){
+    if(Date.now()-at<120e3)return;
+    const a=FW.askAdm;let t='';try{t=a&&a.base()&&await a.atok()}catch(e){}
+    if(!t)return;at=Date.now();
+    draw(await Promise.all(L.map(([, ,f])=>Promise.resolve().then(f).then(v=>v&&Number.isFinite(v[0])?v:null).catch(()=>null))))}
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)document.querySelector(`nav button[data-p="${b.dataset.go}"]`)?.click()});
+  document.addEventListener('click',e=>{if(e.target.closest('nav [data-p="ov"]'))load()});
+  FW.pend={load,draw};
+  let n=0;const iv=setInterval(()=>{if(at||++n>40)clearInterval(iv);else load()},1500); // 等 GitHub 登入完成
 })();
 </script>
 </body>

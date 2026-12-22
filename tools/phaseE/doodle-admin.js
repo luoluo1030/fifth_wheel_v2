@@ -23,7 +23,7 @@
   function draw(){const box=$('ddBox');if(!box)return;if(!D){box.innerHTML='<p class="note">讀取中…</p>';return}
     const pend=D.pend||[],wall=D.wall||[];
     $('ddCnt').textContent=`待審 ${pend.length} 張・創作牆 ${wall.length}/60 張`;
-    box.innerHTML=`<div class="fwakb" style="margin-bottom:10px"><button class="btn" type="button" data-d="re">↻ 重新整理</button></div>
+    box.innerHTML=`<div class="fwakb" style="margin-bottom:10px"><button class="btn" type="button" data-d="re">↻ 重新整理</button><button class="btn" type="button" data-d="obs">📺 複製 OBS 輪播網址</button></div>
       <h3 style="margin:8px 0">🕓 待審（${pend.length}）</h3><div id="ddPend">${pend.length?'':'<p class="note">沒有待審的作品。</p>'}</div>
       <h3 style="margin:18px 0 8px">🖼 觀眾創作牆（${wall.length}）</h3><div id="ddWall">${wall.length?'':'<p class="note">牆上還沒有作品。</p>'}</div>`;
     for(const it of pend){const c=document.createElement('div');c.className='card';c.dataset.id=it.id;c.style.cssText='display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px';
@@ -44,6 +44,7 @@
     const box=$('ddBox');if(!box||!box.contains(e.target))return;const b=e.target.closest('button[data-d]');if(!b)return;
     const v=b.dataset.d,card=b.closest('[data-id]'),id=card&&card.dataset.id;
     try{
+      if(v==='obs'){const u='https://luoluo1030.github.io/fifth_wheel_v2/obs/doodle/';navigator.clipboard?.writeText(u).then(()=>T('已複製 OBS 網址：'+u),()=>prompt('OBS 瀏覽器來源網址',u));return}
       if(v==='re'){D=null;draw();await load();return}
       if(v==='no'&&!confirm('退回這張？會直接刪除，觀眾不會收到通知。'))return;
       if(v==='del'&&!confirm('從觀眾創作牆撤下這張？撤下後就刪除了。'))return;

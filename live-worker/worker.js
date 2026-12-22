@@ -292,6 +292,15 @@ async function ask(req, env, u) {
     }
     return json({ boxes: await askCfg(env), role, block: role === 'admin' ? await askBlock(env) : [] });
   }
+  if (b.op === 'count') {  // 後台總覽用：每個箱子最新 100 則裡還沒讀的數量（不回傳內容）
+    const boxes = await askCfg(env); let unread = 0, more = false;
+    for (const x of boxes.slice(0, 8)) {
+      const l = await env.LIVE.list({ prefix: 'askm:' + x.id + ':', limit: 100 });
+      if (!l.list_complete) more = true;
+      unread += (await Promise.all(l.keys.map(k => env.LIVE.get(k.name, 'json')))).filter(m => m && !m.read && !m.hide).length;
+    }
+    return json({ unread, more });
+  }
   if (b.op === 'list') {
     const bx = boxId(b.box); if (!bx) return json({ error: '沒有這個箱子' }, 400);
     const l = await env.LIVE.list({ prefix: 'askm:' + bx + ':', limit: 200, cursor: b.cursor || undefined });
@@ -506,6 +515,8 @@ async function doodle(req, env, u) {
   if (u.pathname !== '/api/doodle/admin' || req.method !== 'POST') return json({ error: 'not found' }, 404);
   if ((await roleOf(req, env)) !== 'admin') return json({ error: 'unauthorized' }, 401);
   let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
+  if (b.op === 'count')  // 後台總覽用：只數待審幾張，不讀內容
+    return json({ pend: (await env.LIVE.list({ prefix: 'ddp:', limit: DD_MAX_PEND + 50 })).keys.length });
   const id = ddId(b.id);
   if (b.op === 'ok' || b.op === 'no') {
     const k = 'ddp:' + id, it = id && await env.LIVE.get(k, 'json');
