@@ -591,4 +591,14 @@ rep('</body>', """<script id="fw-ftjs">
     try{await navigator.clipboard.writeText(url);b.textContent='✅ 網址已複製'}catch(e){prompt('這頁的網址',url)}})}
 </script>
 </body>""")
+# ===== 2026-12-23：收尾 =====
+# 展廳底部的「上一間／下一間」：順序跟著博物館選單（fw-tidy.js 拿掉的空展廳會自動跳過），頭尾接回大廳
+rep('</body>', """<script id="fw-hallnav">
+{const L=[...document.querySelectorAll('#ddm3 a[href^="#"]')].map(a=>[a.getAttribute('href').slice(1),a.textContent.trim()]);
+  L.forEach(([h],i)=>{const s=document.getElementById(h);if(!i||!s||!s.classList.contains('page'))return;
+    const n=document.createElement('nav');n.className='wrap hallnav';n.setAttribute('aria-label','上一間、下一間');
+    n.innerHTML=[['上一間',L[i-1]],['下一間',L[(i+1)%L.length]]].map(([t,x])=>`<a href="#${x[0]}"><small>${t}</small><b>${x[1]}</b></a>`).join('');s.append(n)})}
+</script>
+</body>""")
+rep('</head>', '<style id="fw-endcss">#grid{align-items:start}.hallnav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px}.hallnav a{display:grid;gap:2px;padding:12px 16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none}.hallnav a:last-child{text-align:right}.hallnav a:hover{background:var(--ban);color:var(--banI)}.hallnav small{font-size:14px}.hallnav b{font-size:17px}.ts-no3d{display:block;font-size:14px;margin-top:6px}</style>\n</head>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

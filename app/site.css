@@ -1133,6 +1133,8 @@ p.gr-tag{margin:12px 0 0;font-size:16px}
 .fwpl:hover .fwpb{background:#5b21b6}.fwpl:focus-visible{outline:3px solid #9146ff;outline-offset:-5px}
 /* fw-ftcss */
 .ftnav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;margin-bottom:10px}.ftnav a{display:inline-block;padding:8px 2px;color:inherit;font-size:14px}.ftnav button{padding:6px 14px;border:2px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+/* fw-endcss */
+#grid{align-items:start}.hallnav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px}.hallnav a{display:grid;gap:2px;padding:12px 16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none}.hallnav a:last-child{text-align:right}.hallnav a:hover{background:var(--ban);color:var(--banI)}.hallnav small{font-size:14px}.hallnav b{font-size:17px}.ts-no3d{display:block;font-size:14px;margin-top:6px}
 .nav{position:sticky;top:0;z-index:5;background:var(--ban);border-bottom:2px solid var(--line)}
 .navt{display:none}
 .nav .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);flex-wrap:wrap}
@@ -1190,7 +1192,7 @@ img.cv:not(.ld){background:linear-gradient(90deg,var(--accent-luoluo),var(--acce
 /* 5.1 商務頁 */
 .fw5b{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:26px}
 .fw5k{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;grid-column:1/-1}
-.fw5k div{border:2px solid var(--line);border-radius:14px;background:var(--ban);color:var(--banI);padding:12px 14px;box-shadow:3px 3px 0 var(--line)}
+.fw5k[hidden]{display:none}.fw5k div{border:2px solid var(--line);border-radius:14px;background:var(--ban);color:var(--banI);padding:12px 14px;box-shadow:3px 3px 0 var(--line)}
 .fw5k b{display:block;font-size:28px;line-height:1.1}.fw5k span{font-weight:700;font-size:13px}
 .fw5q label,.fw5q fieldset{display:block;font-weight:700;margin:0 0 10px}.fw5q fieldset{border:0;padding:0}
 .fw5q input:not([type=checkbox]),.fw5q select,.fw5q textarea,#fw5indie input,#fw5indie textarea{display:block;width:100%;margin-top:4px;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);color:var(--ink);font:inherit}
@@ -1315,6 +1317,7 @@ html[lang=en] .fw-logozh{display:none}
 .fw-gl{display:flex;flex-wrap:wrap;gap:6px}.fw-gl span{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:99px;padding:3px 4px 3px 12px;font-weight:700;background:var(--bg)}
 .fw-gl button{min-width:32px;min-height:32px;border:0;border-radius:99px;background:transparent;color:var(--ink);cursor:pointer}
 .fw-gpb{min-width:36px;min-height:36px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;font-size:15px;vertical-align:middle}
+.fw-gpb span{margin-left:6px;font-size:14px;font-weight:700}.fw-gpb .b,.fw-gpb[aria-pressed=true] .a{display:none}.fw-gpb[aria-pressed=true] .b{display:inline}
 .fw-gpb[aria-pressed=true]{background:var(--ban);box-shadow:inset 0 0 0 2px var(--banI)}
 .fw-gpv{display:flex;align-items:center;gap:8px;font-weight:700;margin:0 0 8px}
 .fw-gpt{position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:66;border:2px solid var(--line);border-radius:99px;background:var(--ban);color:var(--banI);font-weight:900;padding:8px 14px;text-decoration:none;box-shadow:3px 3px 0 var(--line)}
