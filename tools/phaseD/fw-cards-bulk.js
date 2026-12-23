@@ -33,7 +33,7 @@ function cdParseCSV(t){t=String(t).replace(/^\uFEFF/,'');const first=t.split(/\r
   if(cell!==''||row.length){row.push(cell);rows.push(row)}
   return rows.filter(r=>r.some(c=>String(c).trim()!==''))}
 // 表頭：欄位代號（n、set…）或中文名稱（卡名、系列／彈數…）都認得
-const CDHMAP=(()=>{const m={};for(const k of CDCOLS){m[cdN(k)]=k;m[cdN(CDHEAD[k])]=k}m[cdN('卡包名稱')]='n';m[cdN('卡框名稱')]='n';m[cdN('持有包數')]='qty';m[cdN('持有組數')]='qty';for(const[a,k]of[['張數','qty'],['數量','qty'],['系列','set'],['彈數','set'],['名稱','n'],['卡片名稱','n'],['價格','pr'],['店家','shop'],['公開','pub'],['故事','story'],['資訊','info'],['備註','memo'],['日期','got'],['反光','holo'],['持有人','who']])m[cdN(a)]=k;return m})();
+const CDHMAP=(()=>{const m={};for(const k of CDCOLS){m[cdN(k)]=k;m[cdN(CDHEAD[k])]=k}m[cdN('卡包名稱')]='n';m[cdN('卡框名稱')]='n';m[cdN('持有包數')]='qty';m[cdN('持有組數')]='qty';for(const[a,k]of[['張數','qty'],['數量','qty'],['系列','set'],['彈數','set'],['名稱','n'],['卡片名稱','n'],['價格','pr'],['店家','shop'],['公開','pub'],['資訊','info'],['備註','memo'],['日期','got'],['反光','holo'],['持有人','who']])m[cdN(a)]=k;return m})();
 function cdExportText(fmt,priv){
   const cols=CDCOLS.filter(k=>priv||!CDPRIV.includes(k));
   const L=Object.values(CARDS).sort((a,b)=>(+a.order||0)-(+b.order||0)||String(a.n).localeCompare(String(b.n)));
@@ -108,7 +108,7 @@ function cdDupDraw(){const G=cdDupGroups();
   return G.length?`<p class="note">找到 ${G.length} 組可能重複的卡（卡名、卡號、系列、語言、類型都一樣）。「合併」會留下有照片的那一筆，張數相加、空白欄位用另一筆補上，其他筆刪掉（可以在操作紀錄的時光機還原）。</p>`+G.map((g,i)=>`<div class="card" style="margin:8px 0;padding:10px"><b>${esc(cdLabel(g[0]))}</b><ul style="margin:6px 0">${g.map(c=>`<li>${esc(c.id)}：×${+c.qty||1}${c.f?'・有照片':''}${c.pub===false?'・不公開':''} <button class="btn" type="button" data-cd="${esc(c.id)}" style="padding:2px 8px">打開</button></li>`).join('')}</ul><button class="btn" type="button" data-cdmerge="${i}">合併成一筆（共 ${g.reduce((s,c)=>s+(+c.qty||1),0)} 張）</button></div>`).join(''):'<p class="note">✅ 沒有找到重複的卡。</p>'}
 async function cdMerge(g){const keep=[...g].sort((a,b)=>(!!b.f-!!a.f)||((+a.order||0)-(+b.order||0)))[0];const c={...keep};
   for(const o of g){if(o===keep)continue;for(const[k,v]of Object.entries(o))if(!['id','by','at','qty'].includes(k)&&(c[k]===''||c[k]==null)&&v!==''&&v!=null)c[k]=v;
-    for(const[k,m]of[['story',800],['info',300],['memo',1200]])if(o[k]&&o[k]!==c[k]&&!String(c[k]||'').includes(o[k]))c[k]=[c[k],o[k]].filter(Boolean).join('\n').slice(0,m)}
+    for(const[k,m]of[['info',300],['memo',1200]])if(o[k]&&o[k]!==c[k]&&!String(c[k]||'').includes(o[k]))c[k]=[c[k],o[k]].filter(Boolean).join('\n').slice(0,m)}
   c.qty=Math.min(9999,g.reduce((s,x)=>s+(+x.qty||1),0));
   await Promise.all([db.doc('cards/'+c.id).set({...c,by:myId,at:Date.now()}),...g.filter(x=>x!==keep).map(x=>db.doc('cards/'+x.id).delete())]);toast('已合併')}
 

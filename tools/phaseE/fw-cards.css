@@ -147,7 +147,6 @@
 .cdtags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.cdtags span{padding:2px 10px;border:2px solid var(--line);border-radius:99px;font-weight:800;font-size:14px}.cdtags .g{background:var(--ban);color:var(--banI)}
 .cdinfo dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}.cdinfo dt{color:var(--soft);font-weight:700}.cdinfo dd{margin:0;overflow-wrap:anywhere}
 .cdmeta{margin:12px 0 0;font-size:15px;color:var(--soft);white-space:pre-line}
-.cdstory{margin:12px 0 0;padding:10px 12px;border-left:4px solid var(--ban);background:color-mix(in srgb,var(--ban) 14%,transparent);border-radius:0 10px 10px 0;white-space:pre-line}
 .cdx{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-weight:700}.cdx img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:2px solid var(--line)}
 .cdctl{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .cdctl .btn{min-height:44px}

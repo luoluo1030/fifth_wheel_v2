@@ -29,7 +29,7 @@ main{min-height:calc(100svh - 140px)}
 /* fw-sst */
 .sst{display:inline-block;margin:0 6px 0 0;padding:1px 8px;border-radius:999px;background:#fff3c4;color:#6b4e00;font-size:.8em;font-weight:700;text-decoration:none;vertical-align:middle}.sst.cx{background:#ffd9d9;color:#8a1c1c}.cxl .t,.cxl b{text-decoration:line-through;text-decoration-thickness:2px;color:#9a8b7c}.cxl .sst{text-decoration:none}
 /* fw-nxcd */
-.nxcd{display:block;grid-column:2;margin-top:4px;font-weight:800;font-size:.9em;color:var(--accent-l,#7a5cff)}
+.nxcd{display:block;grid-column:2;margin-top:4px;font-weight:800;font-size:.9em;color:light-dark(#6d28d9,#b9a5ff)}
 /* fw-cards */
 /* 🃏 卡牌收藏櫃（#cards，fw-cards.js）：木框玻璃展示櫃，卡片照片照原樣顯示 */
 #cards{--cd-in:color-mix(in srgb,var(--bark) 22%,#120c07);--cd-tx:#f6eedd;--cd-glass:rgba(255,255,255,.1)}
@@ -180,7 +180,6 @@ main{min-height:calc(100svh - 140px)}
 .cdtags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.cdtags span{padding:2px 10px;border:2px solid var(--line);border-radius:99px;font-weight:800;font-size:14px}.cdtags .g{background:var(--ban);color:var(--banI)}
 .cdinfo dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}.cdinfo dt{color:var(--soft);font-weight:700}.cdinfo dd{margin:0;overflow-wrap:anywhere}
 .cdmeta{margin:12px 0 0;font-size:15px;color:var(--soft);white-space:pre-line}
-.cdstory{margin:12px 0 0;padding:10px 12px;border-left:4px solid var(--ban);background:color-mix(in srgb,var(--ban) 14%,transparent);border-radius:0 10px 10px 0;white-space:pre-line}
 .cdx{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-weight:700}.cdx img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:2px solid var(--line)}
 .cdctl{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .cdctl .btn{min-height:44px}

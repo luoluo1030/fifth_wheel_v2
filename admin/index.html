@@ -559,7 +559,7 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
     <div class="bar"><h2>🃏 卡牌收藏</h2><span class="note" style="margin:0">網站「博物館 → 卡牌收藏櫃」。存檔後約 3 分鐘自動更新網站；🔒 價格、店家不會上網站。</span></div>
     <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" type="button" id="cdNew">＋ 新增卡牌</button><button class="btn" type="button" data-cdtool="imp">⬆ 批量匯入</button><button class="btn" type="button" data-cdtool="exp">⬇ 匯出</button><button class="btn" type="button" data-cdtool="img">🖼 批量上傳照片</button><button class="btn" type="button" data-cdtool="dup">🔍 檢查重複</button><button class="btn" type="button" data-cdtool="mgr" data-cdowner hidden>🔐 卡牌管理權限</button><button class="btn" type="button" data-cbw aria-pressed="false">📒 卡冊整理</button></div>
     <div id="cbBox"></div><div id="cdTool"></div><div id="cdEdit"></div>
-    <div class="cdfind"><input type="search" id="cdQ" placeholder="搜尋卡名、卡號、系列、稀有度…" aria-label="搜尋卡牌" autocomplete="off"><select id="cdKd" aria-label="類型"><option value="">全部類型</option><option value="raw">一般</option><option value="slab">鑑定卡</option><option value="promo">特典卡</option><option value="pack">未開封卡包</option><option value="frame">卡框展示組</option></select><select id="cdMs" aria-label="狀態"><option value="">全部狀態</option><option value="f">沒有正面照</option><option value="b">沒有背面照</option><option value="info">沒寫卡片資訊</option><option value="story">沒寫小故事</option><option value="off">不公開</option></select><span class="note" id="cdCnt" role="status" style="margin:0"></span></div>
+    <div class="cdfind"><input type="search" id="cdQ" placeholder="搜尋卡名、卡號、系列、稀有度…" aria-label="搜尋卡牌" autocomplete="off"><select id="cdKd" aria-label="類型"><option value="">全部類型</option><option value="raw">一般</option><option value="slab">鑑定卡</option><option value="promo">特典卡</option><option value="pack">未開封卡包</option><option value="frame">卡框展示組</option></select><select id="cdMs" aria-label="狀態"><option value="">全部狀態</option><option value="f">沒有正面照</option><option value="b">沒有背面照</option><option value="info">沒寫卡片資訊</option><option value="off">不公開</option></select><span class="note" id="cdCnt" role="status" style="margin:0"></span></div>
     <div class="pphg" id="cdList"></div>
   </section>
   <section class="panel" id="p-outfit" role="tabpanel">
@@ -2762,7 +2762,7 @@ function startVinyl(){db.collection('vinyl').onSnapshot(s=>{VIN={};s.docs.forEac
    照片：f 正面、b 背面（裁成卡片比例 63:88，貼齊卡片邊緣）、x 實拍照（鑑定盒或特典包裝，不裁）。
    類型 pack（未開封卡包，2026-12-20）：照片裁 3:5 直立包裝，張數改成包數，不用卡號／稀有度／反光／鑑定欄位。
    類型 frame（卡框展示組，2026-12-20）：整組照片不裁、照原比例（請先自己裁到貼齊卡框），inc 填框裡的卡（一行一張）；背面照上的價格要先遮掉。
-   info 卡片資訊、story 收藏小故事會上網站；memo 圖源備註（2026-12-22，原本寫在 story 的找圖紀錄）、
+   info 卡片資訊會上網站（2026-12-23 使用者決定卡牌不寫收藏小故事，拿掉 story 欄位）；memo 圖源備註（2026-12-22，原本寫在 story 的找圖紀錄）、
    pr 入手價格、shop 購入店家只留在後台，資料匯出不會放到網站（資料 repo 的 leak_check 也會擋）。 */
 let CARDS={};
 const CDF=[{k:'n',label:'卡名',max:80,ph:'例如：皮卡丘 ex'},{k:'set',label:'系列／彈數',max:80,ph:'例如：SV9 對戰搭檔'},{k:'no',label:'卡號',max:30,ph:'例如：132/100'},{k:'qty',label:'持有張數',type:'number',min:1,step:1},
@@ -2771,7 +2771,7 @@ const CDF=[{k:'n',label:'卡名',max:80,ph:'例如：皮卡丘 ex'},{k:'set',lab
   {k:'gco',label:'鑑定公司（鑑定卡才填）',max:20,ph:'例如：PSA、BGS、CGC'},{k:'gr',label:'鑑定分數（鑑定卡才填）',max:20,ph:'例如：10、9.5'},
   {k:'inc',label:'框裡的卡（一行一張）',type:'textarea',full:1,max:400,ph:'例如：夜巡靈 AR 068/064'},{k:'src',label:'特典來源（特典卡才填）',max:120,ph:'例如：電影入場特典、店舖活動'},{k:'who',label:'誰的收藏',list:[['l','珞珞'],['n','諾琳'],['b','兩個人的']]},{k:'got',label:'入手日期',type:'date'},
   {k:'shop',label:'🔒 購入店家（不會上網站）',max:80},{k:'pr',label:'🔒 入手價格（不會上網站）',max:30,ph:'例如：NT$1,280'},
-  {k:'info',label:'卡片資訊（選填，會上網站）',type:'textarea',full:1,max:300,ph:'例如：繪師、特典標誌、版本、發售日'},{k:'story',label:'收藏小故事（自己寫的，會上網站）',type:'textarea',full:1,max:800,ph:'例如：第一次開盒就開到，當場尖叫'},
+  {k:'info',label:'卡片資訊（選填，會上網站）',type:'textarea',full:1,max:300,ph:'例如：繪師、特典標誌、版本、發售日'},
   {k:'memo',label:'🔒 圖源備註（不會上網站）',type:'textarea',full:1,max:1200,ph:'找圖紀錄、圖片網址、照片檔名寫在這裡'},{k:'order',label:'排序（數字小的在前）',type:'number'},{k:'pub',label:'公開到網站',type:'check'}];
 const CDIMG=[['f','正面',63/88,'裁切卡片正面（貼齊卡片邊緣）'],['b','背面（選填）',63/88,'裁切卡片背面'],['x','實拍照（選填，鑑定盒或包裝）',0,'']];
 const CDK={raw:'一般',slab:'鑑定',promo:'特典',pack:'卡包',frame:'卡框'};
@@ -2787,7 +2787,7 @@ function cdSync(){const f=$('cdF');if(!f)return;const k=f.querySelector('[name="
 const CDPG=60;let cdLim=CDPG;
 const cdHay=c=>[c.n,c.set,c.no,c.rar,c.lang,c.id,c.gco,c.gr,c.inc].join(' ').normalize('NFKC').toLowerCase();
 const cdFilter=()=>{const v=k=>$(k)?.value||'';return{q:v('cdQ').normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean),k:v('cdKd'),m:v('cdMs')}};
-const CDMS={f:c=>!c.f,b:c=>!c.b&&c.kind!=='pack',info:c=>!String(c.info||'').trim(),story:c=>!String(c.story||'').trim(),off:c=>c.pub===false};
+const CDMS={f:c=>!c.f,b:c=>!c.b&&c.kind!=='pack',info:c=>!String(c.info||'').trim(),off:c=>c.pub===false};
 function cdMatch(){const F=cdFilter();return Object.values(CARDS).filter(c=>(!F.k||(c.kind||'raw')===F.k)&&(!CDMS[F.m]||CDMS[F.m](c))&&(!F.q.length||(h=>F.q.every(w=>h.includes(w)))(cdHay(c))))}
 function renderCards(){const all=Object.keys(CARDS).length,L=cdMatch().sort((a,b)=>(+a.order||0)-(+b.order||0)||String(a.n).localeCompare(String(b.n)));
   const G=[['🃏 卡片',c=>!['slab','pack','frame'].includes(c.kind)],['🏅 鑑定卡',c=>c.kind==='slab'],['📦 未開封卡包',c=>c.kind==='pack'],['🖼 卡框展示組',c=>c.kind==='frame']];
@@ -2870,7 +2870,7 @@ function cdParseCSV(t){t=String(t).replace(/^\uFEFF/,'');const first=t.split(/\r
   if(cell!==''||row.length){row.push(cell);rows.push(row)}
   return rows.filter(r=>r.some(c=>String(c).trim()!==''))}
 // 表頭：欄位代號（n、set…）或中文名稱（卡名、系列／彈數…）都認得
-const CDHMAP=(()=>{const m={};for(const k of CDCOLS){m[cdN(k)]=k;m[cdN(CDHEAD[k])]=k}m[cdN('卡包名稱')]='n';m[cdN('卡框名稱')]='n';m[cdN('持有包數')]='qty';m[cdN('持有組數')]='qty';for(const[a,k]of[['張數','qty'],['數量','qty'],['系列','set'],['彈數','set'],['名稱','n'],['卡片名稱','n'],['價格','pr'],['店家','shop'],['公開','pub'],['故事','story'],['資訊','info'],['備註','memo'],['日期','got'],['反光','holo'],['持有人','who']])m[cdN(a)]=k;return m})();
+const CDHMAP=(()=>{const m={};for(const k of CDCOLS){m[cdN(k)]=k;m[cdN(CDHEAD[k])]=k}m[cdN('卡包名稱')]='n';m[cdN('卡框名稱')]='n';m[cdN('持有包數')]='qty';m[cdN('持有組數')]='qty';for(const[a,k]of[['張數','qty'],['數量','qty'],['系列','set'],['彈數','set'],['名稱','n'],['卡片名稱','n'],['價格','pr'],['店家','shop'],['公開','pub'],['資訊','info'],['備註','memo'],['日期','got'],['反光','holo'],['持有人','who']])m[cdN(a)]=k;return m})();
 function cdExportText(fmt,priv){
   const cols=CDCOLS.filter(k=>priv||!CDPRIV.includes(k));
   const L=Object.values(CARDS).sort((a,b)=>(+a.order||0)-(+b.order||0)||String(a.n).localeCompare(String(b.n)));
@@ -2945,7 +2945,7 @@ function cdDupDraw(){const G=cdDupGroups();
   return G.length?`<p class="note">找到 ${G.length} 組可能重複的卡（卡名、卡號、系列、語言、類型都一樣）。「合併」會留下有照片的那一筆，張數相加、空白欄位用另一筆補上，其他筆刪掉（可以在操作紀錄的時光機還原）。</p>`+G.map((g,i)=>`<div class="card" style="margin:8px 0;padding:10px"><b>${esc(cdLabel(g[0]))}</b><ul style="margin:6px 0">${g.map(c=>`<li>${esc(c.id)}：×${+c.qty||1}${c.f?'・有照片':''}${c.pub===false?'・不公開':''} <button class="btn" type="button" data-cd="${esc(c.id)}" style="padding:2px 8px">打開</button></li>`).join('')}</ul><button class="btn" type="button" data-cdmerge="${i}">合併成一筆（共 ${g.reduce((s,c)=>s+(+c.qty||1),0)} 張）</button></div>`).join(''):'<p class="note">✅ 沒有找到重複的卡。</p>'}
 async function cdMerge(g){const keep=[...g].sort((a,b)=>(!!b.f-!!a.f)||((+a.order||0)-(+b.order||0)))[0];const c={...keep};
   for(const o of g){if(o===keep)continue;for(const[k,v]of Object.entries(o))if(!['id','by','at','qty'].includes(k)&&(c[k]===''||c[k]==null)&&v!==''&&v!=null)c[k]=v;
-    for(const[k,m]of[['story',800],['info',300],['memo',1200]])if(o[k]&&o[k]!==c[k]&&!String(c[k]||'').includes(o[k]))c[k]=[c[k],o[k]].filter(Boolean).join('\n').slice(0,m)}
+    for(const[k,m]of[['info',300],['memo',1200]])if(o[k]&&o[k]!==c[k]&&!String(c[k]||'').includes(o[k]))c[k]=[c[k],o[k]].filter(Boolean).join('\n').slice(0,m)}
   c.qty=Math.min(9999,g.reduce((s,x)=>s+(+x.qty||1),0));
   await Promise.all([db.doc('cards/'+c.id).set({...c,by:myId,at:Date.now()}),...g.filter(x=>x!==keep).map(x=>db.doc('cards/'+x.id).delete())]);toast('已合併')}
 
