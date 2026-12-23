@@ -16,7 +16,7 @@ rep('<style id="fw-p4">','''<style id="fw-p5">
 /* 5.1 商務頁 */
 .fw5b{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:26px}
 .fw5k{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;grid-column:1/-1}
-.fw5k div{border:2px solid var(--line);border-radius:14px;background:var(--ban);color:var(--banI);padding:12px 14px;box-shadow:3px 3px 0 var(--line)}
+.fw5k[hidden]{display:none}.fw5k div{border:2px solid var(--line);border-radius:14px;background:var(--ban);color:var(--banI);padding:12px 14px;box-shadow:3px 3px 0 var(--line)}
 .fw5k b{display:block;font-size:28px;line-height:1.1}.fw5k span{font-weight:700;font-size:13px}
 .fw5q label,.fw5q fieldset{display:block;font-weight:700;margin:0 0 10px}.fw5q fieldset{border:0;padding:0}
 .fw5q input:not([type=checkbox]),.fw5q select,.fw5q textarea,#fw5indie input,#fw5indie textarea{display:block;width:100%;margin-top:4px;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);color:var(--ink);font:inherit}

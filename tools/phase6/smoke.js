@@ -75,6 +75,11 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     await pg.goto(url('index.html','?v='+await pg.evaluate(()=>document.documentElement.innerHTML.match(/const VN=\[\{"id":"([\w-]+)"/)[1])+'#vinyl'));await pg.waitForTimeout(1200);
     if(await n('iframe.vsp')||await n('[data-spplay]')!==1)throw new Error('黑膠頁的 Spotify 按鈕不對');
     await pg.click('[data-spplay]');if(await n('iframe.vsp')!==1)throw new Error('點了沒有 Spotify 播放器')},{viewport:{width:1300,height:900}});
+  // 展廳上一間／下一間：從大廳的下一間開始，一路按能走完每一間再回到大廳；3D 載不到要換成照片
+  await page('展廳上一間下一間','index.html','#games',async pg=>{const seen=[];for(let i=0;i<20;i++){const h=await pg.evaluate(()=>location.hash.slice(1));if(h==='museum')break;if(seen.includes(h))throw new Error('繞圈了：'+h);seen.push(h);
+      await pg.click(`#${h} .hallnav a:last-child`);await pg.waitForFunction(h=>!document.getElementById(h).classList.contains('on'),h);await pg.waitForTimeout(500)}
+    const n=await pg.evaluate(()=>document.querySelectorAll('#ddm3 a').length-1);if(seen.length!==n)throw new Error(`走了 ${seen.length} 間，選單有 ${n} 間`)},{viewport:{width:1300,height:900}});
+  await page('3D 載不到換成照片','index.html','?tsdemo=1#toys',async pg=>{const id=await pg.evaluate(()=>FWtoys.list().find(t=>t.glb)?.id);if(!id)return;await pg.evaluate(id=>FWtoys.open(id),id);await pg.waitForSelector('.ts-no3d',{timeout:5000});if(!await pg.$('.ts-in img'))throw new Error('沒有換成照片')});
   // 投稿：Worker 說收到才顯示收到；沒收下時保留內容；Worker 連不上時改用直接送出，並說明無法確認
   for(const[n,rep,want,keep]of[['收下',{status:200,j:{ok:true}},/^收到了/,''],['沒收下',{status:422,j:{error:'Google 表單沒有收下，請檢查內容再送一次'}},/^Google 表單沒有收下.*你填的內容還在/,'測試歌'],['連不上',null,/^已經送出，但/,'']])
     await page('投稿：'+n,'index.html','',async pg=>{let direct=0;await pg.route(/docs\.google\.com/,r=>{direct++;return r.fulfill({status:200,contentType:'text/html',body:'ok'})});

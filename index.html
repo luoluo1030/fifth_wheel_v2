@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="app/site.css?v=81598e120b">
+<link rel="stylesheet" href="app/site.css?v=dc43630868">
 <script id="fw-errjs">
 /* fw-err：前台錯誤回報。觀眾的瀏覽器出現 JavaScript 錯誤時，把「錯誤訊息、檔名、行號、頁面、裝置類型」送到 fw-live Worker 計數。
    不送網址參數、不送個人資料；同一個錯誤一次瀏覽只送一次，每台裝置每天最多 5 筆；外掛、跨網域、網路斷線這類跟網站無關的錯誤不送。
@@ -608,9 +608,9 @@
 <script id="fw-core" src="app/core.js?v=c8363ccd1f"></script>
 <script id="fw-front" src="app/front.js?v=25ace689d9"></script>
 <script id="fw-live" src="app/live.js?v=adae3586a4"></script>
-<script id="fw-p4js" src="app/p4.js?v=f7d28ba144"></script>
-<script id="fw-p5js" src="app/p5.js?v=f25f2dfe00"></script>
-<script id="fw-askjs" src="app/ask.js?v=7d56ddac18"></script>
+<script id="fw-p4js" src="app/p4.js?v=fa27b21cdc"></script>
+<script id="fw-p5js" src="app/p5.js?v=49aaed193d"></script>
+<script id="fw-askjs" src="app/ask.js?v=3fd1327ecc"></script>
 <script id="fw-data">
 const SCH=[{"d":1,"who":"","t":"","g":""},{"d":2,"who":"","t":"","g":""},{"d":3,"who":"","t":"","g":""},{"d":4,"who":"","t":"","g":""},{"d":5,"who":"","t":"","g":""},{"d":6,"who":"","t":"","g":""},{"d":0,"who":"","t":"","g":""}];
 const SCHST={"st":""};
@@ -645,7 +645,7 @@ const CV=new Set([240720, 287980, 359840, 391540, 405640, 510420, 524220, 553420
 const MK={date:'2026-12-21',x:33957,xShown:'3.4萬',ig:5179,twitch:1374,dcard:1305,yt:153};
 const MK2={date:'2026-12-21',twitch:507,yt:193,x:423};
 </script>
-<script id="fw-main" src="app/main.js?v=16b553f375"></script>
+<script id="fw-main" src="app/main.js?v=e63541b436"></script>
 <script>{const h=document.querySelector('header.nav'),b=document.getElementById('navt');const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.textContent=o?'✕ 收起':'☰ 選單'};b.addEventListener('click',()=>set(!h.classList.contains('open')));addEventListener('hashchange',()=>set(false))}</script>
 <script id="fw-foldjs" src="app/fold.js?v=e102c2d502"></script>
 <script id="fw-navjs">
@@ -706,7 +706,7 @@ const TY=[];
 <script id="fw-tsdata">
 const TS=[{"id":"tsmxuo1682q7za","n":"伊布","k":"blind","ser":"寶可夢《冒險吧！伊布》（伊布 2 代）盒玩","br":"FUNISM 玩樂主義","sc":"1/6","sz":"9cm","img":"toys/ghmxvtaahyrm9qn.png","spin":["toys/ghmxvtiydyg48me.png","toys/ghmxvtjb8ush6d1.png","toys/ghmxvtjig084bc1.png",null],"glb":"toys/ghmxvsm0t69w1kp.glb"}];
 </script>
-<script id="fw-toysjs" src="app/toys.js?v=1116b15549"></script>
+<script id="fw-toysjs" src="app/toys.js?v=92808b2861"></script>
 <script id="fw-bindersjs" src="app/binders.js?v=0b764aca84"></script>
 <script id="fw-sxjs" src="app/sx.js?v=1a9a04c9cb"></script>
 <script id="fw-tidyjs" src="app/tidy.js?v=c879d0cf23"></script>
@@ -723,6 +723,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-spplay]');
   b.addEventListener('click',async()=>{const url=new URL(at()+'/',document.baseURI.split(/[?#]/)[0]).href;
     if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:document.title,url})}catch(e){}return}
     try{await navigator.clipboard.writeText(url);b.textContent='✅ 網址已複製'}catch(e){prompt('這頁的網址',url)}})}
+</script>
+<script id="fw-hallnav">
+{const L=[...document.querySelectorAll('#ddm3 a[href^="#"]')].map(a=>[a.getAttribute('href').slice(1),a.textContent.trim()]);
+  L.forEach(([h],i)=>{const s=document.getElementById(h);if(!i||!s||!s.classList.contains('page'))return;
+    const n=document.createElement('nav');n.className='wrap hallnav';n.setAttribute('aria-label','上一間、下一間');
+    n.innerHTML=[['上一間',L[i-1]],['下一間',L[(i+1)%L.length]]].map(([t,x])=>`<a href="#${x[0]}"><small>${t}</small><b>${x[1]}</b></a>`).join('');s.append(n)})}
 </script>
 </body>
 </html>

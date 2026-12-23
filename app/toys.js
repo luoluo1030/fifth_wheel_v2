@@ -80,15 +80,17 @@
     const s=document.createElement('script');s.type='module';s.src=MV;s.onload=()=>customElements.whenDefined('model-viewer').then(ok);s.onerror=()=>{window.__fwMV=null;no()};document.head.append(s)})));
   const modes=t=>[t.glb&&['3d','🧊 3D'],t.spin.length>1&&['spin','🔄 多角度'],['ph','📷 照片']].filter(Boolean);
   const rotbar='<span class="ts-rotbar"><button type="button" class="ts-rot" data-rot="-1" aria-label="往左轉">◀</button><b class="ts-face" aria-live="polite"></b><button type="button" class="ts-rot" data-rot="1" aria-label="往右轉">▶</button></span>';
+  // 3D 打不開：直接換成多角度或照片，並說一聲（再按「🧊 3D」可以重試）
+  const no3d=(t,msg)=>{if(cur!==t)return;stage(t,t.spin.length>1?'spin':'ph');const h=view.querySelector('.ts-hint');if(h)h.insertAdjacentHTML('beforeend',`<small class="ts-no3d" role="status">${msg}</small>`)};
   const stage=(t,m)=>{stop();stop=()=>{};rot=null;const st=view.querySelector('.ts-in'),hint=view.querySelector('.ts-hint');
     view.querySelectorAll('[data-tm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tm===m));
     if(m==='3d'){st.innerHTML='<p class="ts-load">展品搬進來中…</p>';hint.innerHTML=rotbar;const face=hint.querySelector('.ts-face');face.textContent='拖著轉・兩指縮放';
       loadMV().then(()=>{if(cur!==t)return;
         st.innerHTML=`<model-viewer src="${E(t.glb)}" alt="${E(t.n)} 的 3D 模型" camera-controls interaction-prompt="none" touch-action="pan-y" interpolation-decay="120" shadow-intensity="1.1" shadow-softness=".8" exposure="1.05" environment-image="neutral" camera-orbit="0deg 78deg auto" min-camera-orbit="auto 20deg auto" max-camera-orbit="auto 100deg auto"></model-viewer>`;
         const mv=st.querySelector('model-viewer');let th=0;
-        mv.addEventListener('error',()=>{st.innerHTML='<p class="ts-load">3D 模型載入失敗，先看照片吧。</p>'});
+        mv.addEventListener('error',()=>no3d(t,'3D 模型載入失敗，先看照片。'));
         rot=d=>{try{th=mv.getCameraOrbit().theta*180/Math.PI}catch(x){}th-=d*90;mv.cameraOrbit=`${th}deg 78deg auto`}})
-      .catch(()=>{if(cur===t){st.innerHTML='<p class="ts-load">3D 展示台暫時打不開（可能是網路擋住了），先看照片吧。</p>'}});return}
+      .catch(()=>no3d(t,'3D 展示台暫時打不開（可能是網路擋住了），先看照片。'));return}
     if(m==='spin'){const S=t.spin,N=S.length;let i=0,busy=false;
       // 2026-12-20：◀ ▶ 換面，用轉台動畫。多視角固定前後左右 4 格，沒放的面跳過
       const lab=k=>t.sf[k];

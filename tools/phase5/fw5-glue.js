@@ -11,7 +11,7 @@
   /* ---------- 5.1 重點數字（Media Kit 摘要） ---------- */
   {const tot=document.querySelector('#mkall b,#mkall strong')?.textContent?.trim();const ccv=(AU&&typeof AU==='object'&&AU.ccv)||'';const cs=arr(CS).filter(c=>c&&c.title).length;
     const K=[[tot,'全平台追蹤'],[ccv,'平均同時觀看'],[cs?String(cs):'','公開合作案例']].filter(x=>x[0]);
-    if(K.length)$('fw5k').innerHTML=K.map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('');else $('fw5k').hidden=true}
+    /* 只有追蹤數時不顯示：上面的 Media Kit 已經寫過同一個數字 */if(K.length>1)$('fw5k').innerHTML=K.map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('');else $('fw5k').hidden=true}
 
   /* ---------- 5.1 詢問信產生器＋檔期燈號 ---------- */
   const cap=B.cap&&typeof B.cap==='object'?B.cap:null;

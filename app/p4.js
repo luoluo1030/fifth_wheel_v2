@@ -91,7 +91,7 @@
       ls.set(GK,l);gp.sync();return i<0},
     remove(i){const l=gp.list();l.splice(i,1);ls.set(GK,l);gp.sync()},
     clear(){ls.set(GK,[]);gp.sync()},
-    btn:it=>`<button type="button" class="fw-gpb" data-gpk="${esc(it.k)}" data-gpi="${esc(it.id)}" data-gpn="${esc(it.n)}" data-gpm="${esc(it.img||'')}" aria-pressed="${gp.has(it.k,it.id)}" title="加入我的九宮格" aria-label="把「${esc(it.n)}」加入九宮格">🧩</button>`,
+    btn:it=>`<button type="button" class="fw-gpb" data-gpk="${esc(it.k)}" data-gpi="${esc(it.id)}" data-gpn="${esc(it.n)}" data-gpm="${esc(it.img||'')}" aria-pressed="${gp.has(it.k,it.id)}" title="加入我的九宮格" aria-label="把「${esc(it.n)}」加入九宮格">🧩${it.k==='g'?'<span class="a">加入九宮格</span><span class="b">已在九宮格</span>':''}</button>`,
     sync(msg){const l=gp.list();document.querySelectorAll('.fw-gpb').forEach(b=>b.setAttribute('aria-pressed',gp.has(b.dataset.gpk,b.dataset.gpi)));
       let t=document.getElementById('fw-gpt');
       if(!l.length&&!msg){t?.remove()}else{if(!t){t=document.createElement('a');t.id='fw-gpt';t.className='fw-gpt';t.href='#fans';t.addEventListener('click',()=>setTimeout(()=>document.getElementById('fw4grid')?.scrollIntoView({behavior:'smooth',block:'start'}),80));document.body.append(t)}

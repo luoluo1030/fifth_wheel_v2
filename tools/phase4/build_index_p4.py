@@ -37,6 +37,7 @@ rep('<style id="fw-p3">','''<style id="fw-p4">
 .fw-gl{display:flex;flex-wrap:wrap;gap:6px}.fw-gl span{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:99px;padding:3px 4px 3px 12px;font-weight:700;background:var(--bg)}
 .fw-gl button{min-width:32px;min-height:32px;border:0;border-radius:99px;background:transparent;color:var(--ink);cursor:pointer}
 .fw-gpb{min-width:36px;min-height:36px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;font-size:15px;vertical-align:middle}
+.fw-gpb span{margin-left:6px;font-size:14px;font-weight:700}.fw-gpb .b,.fw-gpb[aria-pressed=true] .a{display:none}.fw-gpb[aria-pressed=true] .b{display:inline}
 .fw-gpb[aria-pressed=true]{background:var(--ban);box-shadow:inset 0 0 0 2px var(--banI)}
 .fw-gpv{display:flex;align-items:center;gap:8px;font-weight:700;margin:0 0 8px}
 .fw-gpt{position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:66;border:2px solid var(--line);border-radius:99px;background:var(--ban);color:var(--banI);font-weight:900;padding:8px 14px;text-decoration:none;box-shadow:3px 3px 0 var(--line)}

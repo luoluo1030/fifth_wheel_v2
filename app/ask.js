@@ -29,10 +29,11 @@
     if(!D){box.innerHTML=`<p class="lvo">${loading?'載入中…':'提問箱暫時連不上，請稍後再來。'}</p>`;t.innerHTML='';return}
     const L=D.boxes||[];
     if(!L.length){t.innerHTML='';box.innerHTML='<p class="lvo">目前沒有開放的提問箱。</p>';return}
+    const sameT=b=>b.title.trim()===document.querySelector('#ask h2')?.textContent.trim();  // 和頁面大標一樣就不重複寫
     if(!L.some(b=>b.id===cur))cur=(L.find(b=>b.id===want)||L.find(b=>b.open)||L[0]).id;
     t.innerHTML=L.length>1?L.map(b=>`<button class="chip" type="button" role="tab" aria-selected="${b.id===cur}" data-askb="${esc(b.id)}">${esc(b.title)}${b.open?'':' <small>（已結束）</small>'}</button>`).join(''):'';
     const b=L.find(x=>x.id===cur);const W=(D.wall||{})[b.id]||[];const draft=$('askf')?.t?.value||'';
-    box.innerHTML=`<div class="fbox fw-askc"><h3>${esc(b.title)}</h3>${b.desc?`<p>${esc(b.desc)}</p>`:''}${range(b)?`<p class="small">開放期間：${esc(range(b))}</p>`:''}
+    box.innerHTML=`<div class="fbox fw-askc">${L.length>1||!sameT(b)?`<h3>${esc(b.title)}</h3>`:''}${b.desc?`<p>${esc(b.desc)}</p>`:''}${range(b)?`<p class="small">開放期間：${esc(range(b))}</p>`:''}
       ${b.open?`<form class="ff" id="askf" novalidate>
         <label>想說的話 <em>必填</em><textarea name="t" maxlength="500" rows="5" required placeholder="${esc(b.ph||'匿名送出，不會記錄你是誰')}"></textarea></label>
         <p class="small fw-askn" aria-live="polite"><span id="askc">0</span> / 500</p>
