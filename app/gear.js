@@ -68,9 +68,10 @@
     <dialog class="gr-dlg" id="grdlg" aria-label="裝備檢視"><div id="grview"></div></dialog>`;
   const body=box.querySelector('#grbody'),dlg=box.querySelector('#grdlg'),view=box.querySelector('#grview');
   const ok=g=>(!F.st||g.st===F.st)&&(!F.who||g.who===F.who||g.who==='b'||!g.who);
+  const own=g=>WHOS.length>1&&WN[g.who]||'';  // 兩個人都有裝備時，器材架標出是誰的
   // 沒照片：橫式小卡，型號當標題；有照片：方形大圖
   const item=g=>`<button type="button" class="gr-item${g.img?'':' np'}${g.st==='off'?' off':''}" data-g="${E(g.id)}"><span class="gr-ph">${ph(g,'(max-width:760px) 40vw, 180px')}</span>
-    <span class="gr-it"><b>${E(g.mdl||g.n)}</b>${g.mdl&&g.n!==CAT[g.cat][1]?`<span class="gr-mdl">${E(g.n)}</span>`:''}${g.tag?`<span class="gr-tag">${E(g.tag)}</span>`:''}${g.yr||g.st==='off'?`<span class="gr-meta">${[g.yr&&E(g.yr.slice(0,4)),g.st==='off'&&'退役'].filter(Boolean).join(' ・ ')}</span>`:''}</span></button>`;
+    <span class="gr-it"><b>${E(g.mdl||g.n)}</b>${g.mdl&&g.n!==CAT[g.cat][1]?`<span class="gr-mdl">${E(g.n)}</span>`:''}${g.tag?`<span class="gr-tag">${E(g.tag)}</span>`:''}${own(g)||g.yr||g.st==='off'?`<span class="gr-meta">${[own(g),g.yr&&E(g.yr.slice(0,4)),g.st==='off'&&'退役'].filter(Boolean).join(' ・ ')}</span>`:''}</span></button>`;
   const rack=()=>{const L=RACK.filter(ok);if(!L.length)return '<p class="small gr-none">沒有符合條件的裝備。</p>';
     return `<div class="gr-rack">${CO.filter(c=>L.some(g=>g.cat===c)).map(c=>`<section class="gr-shelf"><h4><span aria-hidden="true">${CAT[c][0]}</span>${CAT[c][1]}</h4>
       <div class="gr-row">${L.filter(g=>g.cat===c).map(item).join('')}</div></section>`).join('')}</div>`};
@@ -90,7 +91,7 @@
     const g=e.target.closest('#grbody [data-g]');if(g)open(g.dataset.g)});
   body.addEventListener('keydown',e=>{const r=e.target.closest('tr[data-g]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(r.dataset.g)}});
   // 照目前的篩選複製，格式是 Markdown（Twitch 面板可以直接貼）
-  const copy=async()=>{const msg=box.querySelector('#grcp'),line=g=>`**${CAT[g.cat][1]}**｜${g.mdl||g.n}${g.spec?` ${g.spec}`:''}${g.tag?`（${g.tag}）`:''}`;
+  const copy=async()=>{const msg=box.querySelector('#grcp'),line=g=>`**${CAT[g.cat][1]}**｜${!g.pc&&!F.who&&own(g)?own(g)+'・':''}${g.mdl||g.n}${g.spec?` ${g.spec}`:''}${g.tag?`（${g.tag}）`:''}`;
     const L=[];if(F.tab!=='rack')PCS.filter(ok).forEach(p=>L.push([`**🖥 ${p.n}**`,p.tag].filter(Boolean).join('\n\n'),...partsOf(p.id).filter(g=>!F.st||g.st===F.st).map(line)));
     if(F.tab!=='pc')L.push(...RACK.filter(ok).sort((a,b)=>CO.indexOf(a.cat)-CO.indexOf(b.cat)).map(line));
     try{await navigator.clipboard.writeText(L.join('\n\n'));msg.textContent='已複製！'}catch(e){msg.textContent='瀏覽器不讓網頁複製，請換個瀏覽器試試'}
