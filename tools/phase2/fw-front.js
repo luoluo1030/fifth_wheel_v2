@@ -86,7 +86,7 @@
       g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g);o.start(t);o.stop(t+.09)}
   }catch(e){}};
   FW.sfxToggle=()=>{LS.set(SND,!FW.sfxOn());if(FW.sfxOn()){ac().resume?.();FW.sfx('tune')}FW.sfxSync()};
-  FW.sfxSync=()=>document.querySelectorAll('[data-sfx]').forEach(b=>{const on=FW.sfxOn();b.setAttribute('aria-pressed',on);b.textContent=on?'🔊':'🔇';b.title=on?'關閉介面音效':'開啟介面音效'});
+  FW.sfxSync=()=>document.querySelectorAll('[data-sfx]').forEach(b=>{const on=FW.sfxOn();b.setAttribute('aria-pressed',on);b.textContent=on?'🔊':'🔇';b.title=on?'關閉介面音效':'開啟介面音效';b.setAttribute('aria-label','介面音效')});
 
   /* ---------- 2.2 黑膠底噪（炒豆聲＋輕微嘶聲，無限循環） ---------- */
   let crk=null;

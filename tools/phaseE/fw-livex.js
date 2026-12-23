@@ -1,7 +1,7 @@
 /* fw-livex：直播卡片「🎮 正在玩」＋「📼 過去直播」（#live 頁）
    - 正在玩：開台中的卡片向 decapi.me/twitch/game/<頻道> 問目前的遊戲（跟開台檢查同一個服務，5 分鐘內不重問）
      對得到遊戲收藏館（G／G2，比對英文名稱）就附上時數、伍輪評論和 Steam 連結；「收藏館」連結會帶到遊戲收藏館並搜尋這款
-   - 過去直播：讀 streams.json（排程每 30 分鐘同步 Twitch，下播時記一筆，最多 60 場），可以只看珞珞或諾琳 */
+   - 過去直播：讀 streams.json（排程大約每小時同步 Twitch，下播時記一筆，最多 60 場），可以只看珞珞或諾琳 */
 (()=>{
   const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const lvg=document.getElementById('lvg');if(!lvg)return;
@@ -46,16 +46,19 @@
   sec.innerHTML=`<h3 style="margin:0 0 6px">📼 過去直播</h3><p class="small" style="margin:0 0 8px">每場下播後自動記下標題、遊戲和時長，點 VOD 可以看重播（Twitch 的重播會保留一段時間）。</p>
     <div class="pl-who" role="group" aria-label="只看誰"><button class="chip" type="button" data-pw="" aria-pressed="true">全部</button><button class="chip" type="button" data-pw="luoluo1030" aria-pressed="false">🦍 珞珞</button><button class="chip" type="button" data-pw="noreen_cani" aria-pressed="false">🐺 諾琳</button></div><div data-pl></div>`;
   (document.getElementById('lvt')||lvg).after(sec);
-  let LIST=null,who='';
+  let LIST=null,ERR=false,who='';
   const fmtD=s=>{const d=new Date(new Date(s).getTime()+8*3600e3);return isNaN(d)?'':`${d.getUTCMonth()+1}/${d.getUTCDate()}（${'日一二三四五六'[d.getUTCDay()]}）${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`};
   const fmtM=m=>m>=60?`${Math.floor(m/60)} 小時 ${m%60} 分`:`${m} 分`;
-  const draw=()=>{const box=sec.querySelector('[data-pl]');if(LIST===null){box.innerHTML='<p class="small">讀取中…</p>';return}
+  const draw=()=>{const box=sec.querySelector('[data-pl]');if(ERR){box.innerHTML='<p class="small" role="status"><span>過去直播暫時讀不到，紀錄都還在。</span> <button class="btn" type="button" data-plre>再試一次</button></p>';return}
+    if(LIST===null){box.innerHTML='<p class="small">讀取中…</p>';return}
     const L=LIST.filter(x=>!who||x.c===who);
-    if(!L.length){box.innerHTML='<p class="small">還沒有紀錄。下播後會自動出現在這裡（每 30 分鐘同步一次）。</p>';return}
+    if(!L.length){box.innerHTML='<p class="small">還沒有紀錄。下播後會自動出現在這裡（大約每小時更新一次）。</p>';return}
     box.innerHTML=`<ol>${L.slice(0,30).map(x=>{const g=x.game?find(x.game):null;
       return `<li><span class="d">${E(NM[x.c]||x.c)}・${E(fmtD(x.start))}</span><span class="t"><b>${E(x.title||'（沒有標題）')}</b><small>${x.game?(g?`🎮 <button type="button" data-dex="${E(g.n)}">${E(x.game)}</button>`:`🎮 ${E(x.game)}`):''}${x.min?`・${fmtM(+x.min)}`:''}</small></span><span class="v">${/^https:\/\/www\.twitch\.tv\//.test(x.vod||'')?`<a class="btn" href="${E(x.vod)}" target="_blank" rel="noopener">▶ VOD</a>`:''}</span></li>`}).join('')}</ol>`};
-  sec.addEventListener('click',e=>{const b=e.target.closest('[data-pw]');if(!b)return;who=b.dataset.pw;sec.querySelectorAll('[data-pw]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
-  const load=async()=>{try{const r=await fetch('streams.json',{cache:'no-cache'});LIST=r.ok?((await r.json()).list||[]).filter(x=>x&&x.c&&x.start):[]}catch(e){LIST=[]}draw()};
+  sec.addEventListener('click',e=>{if(e.target.closest('[data-plre]')){load();return}const b=e.target.closest('[data-pw]');if(!b)return;who=b.dataset.pw;sec.querySelectorAll('[data-pw]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+  // 404＝還沒有任何下播紀錄（檔案第一次下播才會產生）；其他錯誤＝這次沒讀到，不能說成「沒有紀錄」
+  const load=async()=>{ERR=false;LIST=null;draw();try{const r=await fetch('streams.json',{cache:'no-cache'});if(!r.ok&&r.status!==404)throw new Error('http '+r.status);
+    LIST=r.ok?((await r.json()).list||[]).filter(x=>x&&x.c&&x.start):[]}catch(e){LIST=null;ERR=true}draw()};
   draw();
   const go=()=>{if(location.hash==='#live'&&LIST===null)load()};addEventListener('hashchange',go);go();
 })();

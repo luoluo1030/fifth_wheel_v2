@@ -73,6 +73,10 @@ export class Guard {
       if (!(await this.s.getAlarm())) await this.s.setAlarm(now + 3600e3);
       return Response.json({ over: false });
     }
+    if (b.op === 'take') { // 一次性代號：用 hit（max 1）存，這裡拿走就失效
+      const k = 'rl:' + b.k, o = await this.s.get(k); if (o) await this.s.delete(k);
+      return Response.json({ ok: !!o && o.exp > Date.now() });
+    }
     if (b.op === 'click') {
       // 第一次點擊要等 KV，排隊一個一個做，避免同時點擊互相蓋掉
       await this.line(async () => { await this.s.put('go:' + b.c, addClick(await this.clicks(b.c), b.src)); });
@@ -105,10 +109,12 @@ async function guard(env, name, body) {
   try { const r = await env.GUARD.get(env.GUARD.idFromName(name)).fetch('https://guard/', { method: 'POST', body: JSON.stringify(body) }); return r.ok ? await r.json() : null; }
   catch (e) { console.warn('GUARD 暫時不能用', String(e.message || e)); return null; }
 }
+// 雜湊用的鹽：一定要用秘密，不能退回寫在公開程式碼裡的字（真的一個秘密都沒設才會用 'fw'）
+const salt = env => env.ADMIN_TOKEN || env.GH_CLIENT_SECRET || env.TWITCH_CLIENT_SECRET || 'fw';
 const MEMRL = new Map(); // 備援：只算這台機器
 async function overLimit(env, kind, who, max, sec) {
   const slot = Math.floor(Date.now() / (sec * 1e3)), exp = (slot + 1) * sec * 1e3;
-  const k = kind + ':' + (await sha(who + '|' + slot + '|' + (env.ADMIN_TOKEN || 'fw')));
+  const k = kind + ':' + (await sha(who + '|' + slot + '|' + salt(env)));
   const g = await guard(env, 'rl', { op: 'hit', k, max, exp });
   if (g) return !!g.over;
   if (MEMRL.size > 5000) for (const [x, v] of MEMRL) if (v.exp <= Date.now()) MEMRL.delete(x);
@@ -479,7 +485,7 @@ async function vote(req, env, u) {
     if (await limited(req, env, 'vote', 10)) return json({ error: '投太快了，10 分鐘後再試' }, 429);
     // 一台裝置一票：用瀏覽器自己產生的隨機代號（不是 IP，避免同一個網路的人互相蓋掉）；灌票靠上面的 IP 限流擋
     const vid = /^[a-z0-9]{16,40}$/.test(b.v || '') ? b.v : 'ip:' + (req.headers.get('CF-Connecting-IP') || 'x');
-    const key = 'vt:' + P.id + ':' + (await sha(vid + '|' + P.id + '|' + (env.ADMIN_TOKEN || 'fw')));
+    const key = 'vt:' + P.id + ':' + (await sha(vid + '|' + P.id + '|' + salt(env)));
     const old = (await env.LIVE.getWithMetadata(key)).metadata?.k || '';
     const n = await voteCount(env, P.id);
     if (old !== o.k) {
@@ -687,8 +693,10 @@ async function subs(req, env, u) {
     const w = TW_WHO(u.searchParams.get('who'));
     if (!env.TWITCH_CLIENT_ID || !env.TWITCH_CLIENT_SECRET) return html('還沒設定 Twitch', '<p>Worker 還沒有 TWITCH_CLIENT_ID／TWITCH_CLIENT_SECRET。</p>', 500);
     if (!w) return html('要連結誰的頻道？', `<p><a href="?who=l">珞珞（${TW_CH.l}）</a>　｜　<a href="?who=n">諾琳（${TW_CH.n}）</a></p>`);
+    if (await limited(req, env, 'tw', 10)) return html('開太多次了', '<p>請等 10 分鐘再打開一次連結。</p>', 429);
     const st = w + '.' + crypto.randomUUID().replace(/-/g, '');
-    await env.LIVE.put('twst:' + st, '1', { expirationTtl: 600 });
+    // 記在 Guard，不寫 KV（這個網址誰都能開，KV 一天只有 1,000 次寫入）；Guard 不能用時才退回 KV
+    if (!(await guard(env, 'tw', { op: 'hit', k: 'twst:' + st, max: 1, exp: Date.now() + 600e3 }))) await env.LIVE.put('twst:' + st, '1', { expirationTtl: 600 });
     const q = new URLSearchParams({ response_type: 'code', client_id: env.TWITCH_CLIENT_ID, redirect_uri: cb, scope: 'channel:read:subscriptions', state: st, force_verify: 'true' });
     return Response.redirect('https://id.twitch.tv/oauth2/authorize?' + q, 302);
   }
@@ -696,8 +704,12 @@ async function subs(req, env, u) {
     const st = u.searchParams.get('state') || '', code = u.searchParams.get('code') || '';
     const w = TW_WHO(st.split('.')[0]);
     if (u.searchParams.get('error')) return html('沒有完成授權', '<p>你在 Twitch 按了取消，名單不會更新。需要的話再打開一次連結就好。</p>', 400);
-    if (!w || !code || !(await env.LIVE.get('twst:' + st))) return html('連結過期了', '<p>請重新打開連結網址再試一次。</p>', 400);
-    await env.LIVE.delete('twst:' + st);
+    let good = false;
+    if (w && code && /^[ln]\.[0-9a-f]{32}$/.test(st)) {
+      good = !!(await guard(env, 'tw', { op: 'take', k: 'twst:' + st }))?.ok;
+      if (!good && (await env.LIVE.get('twst:' + st))) { good = true; await env.LIVE.delete('twst:' + st); } // 備援時存的
+    }
+    if (!good) return html('連結過期了', '<p>請重新打開連結網址再試一次。</p>', 400);
     try {
       const j = await twToken(env, { grant_type: 'authorization_code', code, redirect_uri: cb });
       const me = (await helix('users', j.access_token, env)).data?.[0] || {};

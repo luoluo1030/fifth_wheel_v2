@@ -45,9 +45,14 @@
       if(!n||!c){msg.textContent='請填遊戲名稱和聯絡方式';(n?f.elements.c:f.elements.g).focus();return}
       const u=f.elements.u.value.trim();if(u&&!/^https?:\/\//.test(u)){msg.textContent='連結要是 http:// 或 https:// 開頭';return}
       if(okF){const nm='fw5if';let ifr=document.querySelector(`iframe[name=${nm}]`);if(!ifr){ifr=document.createElement('iframe');ifr.name=nm;ifr.hidden=true;ifr.title='送出';document.body.append(ifr)}
+        if(f.dataset.busy)return;
         const o=document.createElement('form');o.method='POST';o.action=cfg.a;o.target=nm;o.hidden=true;
         Object.entries(cfg.f||{}).forEach(([k,en])=>{const s=f.elements[k];if(!s||!/^entry\.\d+$/.test(en))return;const i=document.createElement('input');i.type='hidden';i.name=en;i.value=s.value.trim();o.append(i)});
-        document.body.append(o);o.submit();setTimeout(()=>o.remove(),1500);f.reset();msg.textContent='收到了！我們看過會用你留的方式聯絡你 🎮';return}
+        // 等 Google 表單真的有回應才說收到；15 秒沒回應就請對方再試，內容留著（跟推薦糞作、點歌同一套做法）
+        const btn=f.querySelector('button[type=submit]');f.dataset.busy='1';if(btn)btn.disabled=true;msg.textContent='送出中…';
+        const end=t=>{if(!f.dataset.busy)return;delete f.dataset.busy;clearTimeout(tm);if(btn)btn.disabled=false;ifr.onload=null;o.remove();msg.textContent=t};
+        const tm=setTimeout(()=>end('好像沒有送出去，請稍後再試一次'),15000);
+        document.body.append(o);ifr.onload=()=>{try{if(ifr.contentDocument?.URL==='about:blank')return}catch(e){}f.reset();end('收到了！我們看過會用你留的方式聯絡你 🎮')};o.submit();return}
       location.href=`mailto:${mail}?subject=${encodeURIComponent('【獨立遊戲投遞】'+n)}&body=${encodeURIComponent(`遊戲名稱：${n}\n連結：${u}\n聯絡方式：${c}\n\n${f.elements.m.value.trim()}`)}`;msg.textContent='已經幫你打開 Email，按送出就完成了！'})}
 
   /* ---------- 5.1 設備與好物（成員頁） ---------- */

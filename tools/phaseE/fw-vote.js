@@ -24,7 +24,7 @@
   const sec=document.createElement('section');sec.className='band page';sec.id='vote';
   sec.innerHTML=`<div class="wrap fw"><p class="fbk"><a href="#fans">← 回粉絲專區</a></p><h2>🗳 每月投票</h2>
     <p class="lede">這個月要看我們玩哪一款？一人一票，截止前都可以改票，票數最高的會排進週表。</p>
-    <div id="vtb" aria-live="polite"><p class="lvo">載入中…</p></div><div id="vth"></div></div>`;
+    <div id="vtb" aria-live="polite"><p class="lvo">載入中…</p></div><p class="small fwpv"><span>想知道投票會留下什麼，可以看</span> <a href="privacy/">隱私說明</a></p><div id="vth"></div></div>`;
   at.after(sec);
   const st=document.createElement('style');st.textContent=`#vote .vto{display:grid;gap:10px;margin:14px 0}
 #vote .vo{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;text-align:left;width:100%;padding:12px 16px;border:3px solid var(--ink,#1b1410);border-radius:16px;background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer}
@@ -41,7 +41,7 @@
     const box=$('vtb');if(!box)return;
     if(!D){box.innerHTML='<p class="lvo">投票暫時連不上，請稍後再來。</p>';return}
     const p=D.poll;
-    if(!p){box.innerHTML='<p class="lvo">這個月的投票還沒開始，先去<a href="#wishform">推薦一款糞作</a>，說不定下次就上榜！</p>'}
+    if(!p){box.innerHTML='<p class="lvo"><span>這個月的投票還沒開始，先去<a href="#wishform">推薦一款糞作</a>，說不定下次就上榜！</span></p>'}
     else{const tot=p.opts.reduce((s,o)=>s+(o.v||0),0);const me=mine(p.id);
       box.innerHTML=`<div class="fbox"><h3 style="margin:0 0 4px">${esc(p.title)}</h3>${p.desc?`<p style="margin:0 0 6px">${esc(p.desc)}</p>`:''}
         <p class="small" style="margin:0">${p.open?'投票中':'目前沒有開放投票'}${p.to?`・${p.open?'截止':'到'} ${dd(p.to)}`:''}・共 ${tot} 票${me?'・你已經投了，點別的可以改票':''}</p>

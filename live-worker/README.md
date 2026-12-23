@@ -3,7 +3,9 @@
 給前台的休假明信片、直播頁計數器／賓果、OBS 透明頁，和後台「🎛 場控 HUD」共用。
 只存公開資訊；序號、報價、工商必念內容都留在後台，不會進這支 Worker。
 
-## 部署（約 5 分鐘）
+## 部署
+
+平常不用手動部署：`worker.js` 合併進 main，`deploy-workers` Action 就會自動上線。下面是第一次建立（或整個重建）時才要做的步驟。
 
 1. Cloudflare 後台 → Workers & Pages → **KV** → 建立命名空間，名稱例如 `fw-live`。
 2. Workers & Pages → 建立 Worker，名稱 `fw-live`，把 `worker.js` 整份貼上 → 部署。
@@ -56,7 +58,7 @@ Cloudflare 免費方案每天 10 萬次請求、KV 每天 1000 次寫入（每�
 4. Cloudflare 後台 → Workers & Pages → `fw-live` → 設定 → **變數和秘密**，新增：
    - `GH_CLIENT_ID`（類型選「純文字」）：第 2 步的 Client ID
    - `GH_CLIENT_SECRET`（類型選「秘密」）：第 2 步的 client secret
-5. 把 `worker.js` 整份重新貼上 → 部署。
+5. 不用重新貼程式：改了 `worker.js` 合併進 main 就會自動部署。
 6. 打開 `https://fw-live.cheryl-hsieh-1030.workers.dev/gh/cfg`，看到 `client_id` 有值就完成了。後台登入畫面會出現「🐙 用 GitHub 登入」。
 
 其他成員要用：先把他加成 `fifth_wheel_data` 的協作者，他第一次按「用 GitHub 登入」時在 GitHub 按 Authorize 就好。
@@ -68,7 +70,7 @@ Worker 多了 `/api/ask`（前台投稿、回覆牆）、`/api/ask/air`（OBS �
 資料都在同一個 KV（`askcfg` 箱子設定、`askm:<箱子>:<編號>` 每則訊息、`askpub:<箱子>` 回覆牆、`askair` 直播中那則），不用新增綁定。
 
 1. Cloudflare 後台 → Workers & Pages → `fw-live` → 設定 → **變數和秘密** → 新增 `DEEPL_API_KEY`（類型選「秘密」），值是 DeepL 免費版金鑰（結尾 `:fx`）。不設也能用，只是翻譯按鈕會說還沒設定。
-2. 把 `worker.js` 整份重新貼上 → 部署。
+2. 不用重新貼程式：改了 `worker.js` 合併進 main 就會自動部署。
 3. 打開 `https://fw-live.cheryl-hsieh-1030.workers.dev/api/ask`，看到 `{"boxes":[{"id":"ask",…` 就完成了。
 
 - 投稿限流：同一個網路 10 分鐘 3 則（用計數器 Guard 記，不存 IP、不佔 KV 寫入額度，見下面「計數器」）。

@@ -60,6 +60,16 @@ const P=(b,t,x={})=>({method:'POST',headers:t?{Authorization:'Bearer '+t}:{},bod
   const wall=async()=>(await(await call(env,'/api/doodle')).json()).wall;ok(!(await wall()).length,'塗鴉：審核前不公開');
   await call(env,'/api/doodle/admin',P({op:'ok',id},'adm'));const w=await wall();ok(w.length===1&&!/[<>]/.test(w[0].nick),'塗鴉：核准後上牆，暱稱去掉標籤符號');
   await call(env,'/api/doodle/admin',P({op:'del',id},'adm'));ok(!(await wall()).length,'塗鴉：可以從牆上拿掉')}
+// ---- 💝 連結 Twitch：網址誰都能開，不能吃掉 KV 寫入額度；代號只能用一次
+for(const g of[true,false]){const n=g?'計數器':'備援（沒有計數器）',env=mk(g);env.TWITCH_CLIENT_ID='x';env.TWITCH_CLIENT_SECRET='y';const F=globalThis.fetch;
+  const lg=ip=>call(env,'/tw/login?who=l',{headers:{'CF-Connecting-IP':ip}}),cb=st=>call(env,'/tw/cb?code=c&state='+encodeURIComponent(st));
+  globalThis.fetch=async u=>String(u).includes('oauth2/token')?Response.json({access_token:'a',refresh_token:'r',expires_in:9}):Response.json({data:[{id:'1',login:'luoluo1030',display_name:'珞珞'}]});
+  const r=await lg('10.0.0.'+(g?1:2)),st=new URL(r.headers.get('location')).searchParams.get('state');ok(r.status===302&&st.startsWith('l.'),`${n}：連結 Twitch 照樣轉過去`);
+  if(g)ok(!env.LIVE.writes.length,`${n}：打開連結不寫 KV`);
+  ok((await cb('l.'+'0'.repeat(32))).status===400&&(await cb('n'+st.slice(1))).status===400,`${n}：亂編的代號不收`);
+  const a=(await cb(st)).status,b=(await cb(st)).status;ok(a===200&&b===400&&env.LIVE.writes.includes('subtok:l'),`${n}：代號只能用一次（${a},${b}）`);
+  const w0=env.LIVE.writes.length,s=[];for(let i=0;i<100;i++)s.push((await lg('10.0.1.'+(g?1:2))).status);
+  ok(s.filter(x=>x===302).length===10&&s[99]===429&&(!g||env.LIVE.writes.length===w0),`${n}：連開 100 次只放行 10 次`);globalThis.fetch=F}
 // ---- 🏛 博物館匿名統計
 {const env=mk(true),mu=(b,ip='8.0.0.1')=>call(env,'/api/mu',{...P(b),headers:{'CF-Connecting-IP':ip}}).then(r=>r.status),get=async()=>(await(await call(env,'/api/mu',G('adm'))).json()).day;
   const st=await Promise.all([mu({e:['open','play','room:lobby','room:lobby'],m:5}),mu({e:['open','<script>','room:../x','name:小明'],m:-3,id:'abc'})]);
