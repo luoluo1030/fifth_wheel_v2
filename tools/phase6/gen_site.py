@@ -1,6 +1,6 @@
 """每次資料更新後執行：產生 sitemap.xml、robots.txt、分享預覽頁（share/）、tags_master.json、public_stats.json、rq.json
 用法：python3 tools/phase6/gen_site.py"""
-import json,os,re,html as H
+import json,os,re,subprocess,html as H
 from sitedata import ROOT,html,const,site
 s=html();SITE=site(s);base=re.sub(r'^https?://[^/]+','',SITE)
 arr=lambda x:x if isinstance(x,list) else []
@@ -56,6 +56,11 @@ for a in PETS:
 
 # sitemap、robots
 pages=['', 'en/', 'museum/', 'privacy/']+[f'index.html#{h}' for h in ()]
-W('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{H.escape(SITE+p)}</loc><changefreq>{"daily" if not p else "weekly"}</changefreq><priority>{"1.0" if not p else "0.7"}</priority></url>\n' for p in pages if os.path.exists(os.path.join(ROOT,p,'index.html')) or not p)+'</urlset>\n')
+# lastmod 用那一頁最後一次 commit 的日期（要完整的 git 歷史；拿不到就不寫，不亂填）
+def lastmod(p):
+    try:return subprocess.run(['git','-C',ROOT,'log','-1','--format=%cs','--',(p or './')+'index.html'],capture_output=True,text=True,check=True).stdout.strip()
+    except Exception:return ''
+lm=lambda p:(lambda d:f'<lastmod>{d}</lastmod>' if d else '')(lastmod(p))
+W('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{H.escape(SITE+p)}</loc>{lm(p)}<changefreq>{"daily" if not p else "weekly"}</changefreq><priority>{"1.0" if not p else "0.7"}</priority></url>\n' for p in pages if os.path.exists(os.path.join(ROOT,p,'index.html')) or not p)+'</urlset>\n')
 W('robots.txt',f'User-agent: *\nAllow: {base}\nDisallow: {base}admin/\nDisallow: {base}obs/\nSitemap: {SITE}sitemap.xml\n')
 print('ok',SITE,'share pages',len(urls),'tags',len(cnt))

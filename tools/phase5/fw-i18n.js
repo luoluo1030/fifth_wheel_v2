@@ -5,6 +5,7 @@
 (()=>{
   const FW=window.FW;const LK='fw-lang-v1';
   const D={
+  '▶ 在這裡看直播':'▶ Watch here','珞珞・點了才會連到 Twitch':'Luoluo · loads Twitch when you click','諾琳・點了才會連到 Twitch':'Noreen · loads Twitch when you click','▶ 用 Spotify 試聽':'▶ Listen on Spotify','點了才會連到 Spotify':'Loads Spotify when you click',
     '☰ 選單':'☰ Menu','✕ 收起':'✕ Close','首頁':'Home','實況中心':'Live','📅 週表':'📅 Schedule','📺 直播卡片':'📺 Live cards','🖥 多視角':'🖥 Multi-view','🎬 精華':'🎬 Clips',
     '雙人圖鑑庫':'Archive','博物館':'Museum','博物館子選單':'Museum submenu','🏛 博物館大廳':'🏛 Museum lobby','🎮 遊戲收藏館':'🎮 Game gallery','遊戲收藏館':'Game gallery','🎤 歌回典藏廳':'🎤 Karaoke hall','💿 黑膠收藏間':'💿 Vinyl room','🐾 小夥伴起居室':'🐾 Pets\' lounge','歌回典藏廳':'Karaoke hall','黑膠收藏間':'Vinyl room','小夥伴起居室':'Pets\' lounge','← 小夥伴起居室':'← Pets\' lounge','🎮 遊戲圖鑑（含糞作）':'🎮 Games (incl. kusoge)','🎤 歌回圖鑑':'🎤 Karaoke log','💿 黑膠收藏室':'💿 Vinyl room','🐾 動物夥伴圖鑑':'🐾 Pets','🏛 像素博物館':'🏛 Pixel museum',
     '音樂動態':'Music','粉絲互動':'Fans','關於與專案':'About','🦍🐺 關於伍輪':'🦍🐺 About us','🛠 專案與伺服器':'🛠 Projects','商務與連結':'Business','🤝 合作':'🤝 Work with us','🔗 連結':'🔗 Links','🔒 後台':'🔒 Admin',

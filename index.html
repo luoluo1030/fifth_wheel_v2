@@ -180,7 +180,7 @@ main{min-height:calc(100svh - 140px)}
 .cdface.bk{transform:rotateY(180deg)}
 .cdwin{position:relative;flex:1;overflow:hidden;border-radius:4.6cqw;background:var(--bg)}
 .cdwin>img{display:block;width:100%;height:100%;object-fit:cover}
-.cdph{height:100%;display:grid;place-content:center;gap:6px;text-align:center;padding:10%;border:2px dashed var(--line);border-radius:inherit;color:var(--ink);font-size:clamp(11px,8cqw,20px)}.cdph span{font-size:.75em;color:var(--soft)}
+.cdph{height:100%;display:grid;place-content:center;gap:6px;text-align:center;padding:10%;border:2px dashed var(--line);border-radius:inherit;color:var(--ink);font-size:clamp(12px,8cqw,20px)}.cdph span{font-size:.75em;color:var(--soft)}
 .cdbk{height:100%;display:grid;place-content:center;gap:6%;text-align:center;color:var(--ban);
   background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--bark) 60%,#000) 0 26cqw,transparent 26.5cqw),repeating-linear-gradient(45deg,var(--bark) 0 4cqw,color-mix(in srgb,var(--bark) 78%,#000) 4cqw 8cqw);
   box-shadow:inset 0 0 0 4cqw color-mix(in srgb,var(--bark) 55%,#000)}
@@ -500,7 +500,7 @@ p.gr-tag{margin:12px 0 0;font-size:16px}
 /* 沒有封面：用書名算出顏色，畫一本布面精裝書 */
 .bk-blank{display:flex;flex-direction:column;justify-content:center;gap:8px;width:100%;height:100%;padding:12px 10px;box-sizing:border-box;text-align:center;
   background:linear-gradient(90deg,#0003 0 8px,transparent 8px),hsl(var(--h) 38% 34%);color:#fff7e8;border:2px solid hsl(var(--h) 45% 60% / .7);outline:1px solid #0005;outline-offset:-7px}
-.bk-blank b{font-size:15px;line-height:1.35;overflow-wrap:anywhere}.bk-blank small{font-size:11px;opacity:.85}
+.bk-blank b{font-size:15px;line-height:1.35;overflow-wrap:anywhere}.bk-blank small{font-size:12px;opacity:.85}
 .bk-stars{color:#f3b73b;letter-spacing:1px;font-size:13px}.bk-stars i{font-style:normal;background:linear-gradient(90deg,#f3b73b 50%,#f3b73b55 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
 /* 檢視窗 */
 .bk-dlg{width:min(860px,96vw);max-width:none;max-height:94dvh;overflow:auto;border:2px solid var(--line);border-radius:18px;padding:18px;background:var(--card);color:var(--ink);box-shadow:6px 6px 0 var(--line)}
@@ -605,7 +605,7 @@ p.gr-tag{margin:12px 0 0;font-size:16px}
 /* 沒有海報：片名色塊海報 */
 .fm-blank{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;width:100%;height:100%;padding:10px;box-sizing:border-box;text-align:center;
   background:linear-gradient(160deg,hsl(var(--h) 45% 32%),hsl(calc(var(--h) + 40) 50% 16%));color:#fff}
-.fm-blank span{font-size:34px}.fm-blank b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}.fm-blank small{font-size:11px;opacity:.75;overflow-wrap:anywhere}
+.fm-blank span{font-size:34px}.fm-blank b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}.fm-blank small{font-size:12px;opacity:.75;overflow-wrap:anywhere}
 /* 檢視窗：膠卷邊框 */
 .fm-dlg{width:min(880px,96vw);max-width:none;max-height:94dvh;overflow:auto;border:0;border-radius:10px;padding:0;background:var(--fm-film);color:var(--ink);box-shadow:8px 8px 0 var(--line)}
 .fm-dlg::backdrop{background:rgba(10,4,4,.82);backdrop-filter:blur(3px)}
@@ -641,7 +641,7 @@ p.gr-tag{margin:12px 0 0;font-size:16px}
 .fa-lobby{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin:0 0 16px}
 .fa-plaque{display:grid;gap:2px;padding:12px 22px;border-radius:6px;text-align:center;color:#2b1d07;font-family:Georgia,"Noto Serif TC","PMingLiU",serif;
   background:linear-gradient(160deg,#f3dc9b,#c9a45a 45%,#f0d48a 60%,#a7832f);box-shadow:4px 4px 0 var(--line),inset 0 0 0 2px #fff6,inset 0 0 0 4px #7a5a1c55}
-.fa-plaque small{font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.35em;opacity:.75}
+.fa-plaque small{font:700 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.35em;opacity:.75}
 .fa-plaque b{font-size:24px;letter-spacing:.2em}
 .fa-plaque span{font-size:13px;opacity:.85}
 .fa-ctl{display:grid;gap:10px;flex:1 1 320px}
@@ -757,7 +757,7 @@ p.gr-tag{margin:12px 0 0;font-size:16px}
 .tl-gauge{position:sticky;top:70px;align-self:start;display:grid;gap:2px;padding:14px 6px;color:#f3e2c4}
 .tl-gauge a{display:grid;justify-items:center;padding:6px 2px;border-radius:8px;color:inherit;text-decoration:none;font-weight:800}
 .tl-gauge a span{font:800 15px ui-monospace,Consolas,monospace}
-.tl-gauge a i{font:600 11px ui-monospace,Consolas,monospace;opacity:.6;font-style:normal}
+.tl-gauge a i{font:600 12px ui-monospace,Consolas,monospace;opacity:.6;font-style:normal}
 .tl-gauge a:hover,.tl-gauge a:focus-visible{background:#ffffff1f;outline:none}
 /* 一年一層：越深顏色越暗，頂端是一條起伏的地層線，土裡有碎石 */
 .tl-strata{min-width:0}
@@ -793,9 +793,9 @@ p.gr-tag{margin:12px 0 0;font-size:16px}
 .tl-tag{position:relative;margin-top:8px;max-width:100%;padding:6px 9px 7px;background:var(--tl-paper);color:var(--tl-ink);border-radius:3px 3px 3px 12px;
   box-shadow:2px 3px 0 #0005;text-align:center;display:grid;gap:1px;font-size:13px;line-height:1.35}
 .tl-tag::before{content:'';position:absolute;top:-10px;left:50%;width:2px;height:12px;background:#d9c7a4}
-.tl-tag small{font:700 11px ui-monospace,Consolas,monospace;color:#8a5a2b}
+.tl-tag small{font:700 12px ui-monospace,Consolas,monospace;color:#8a5a2b}
 .tl-tag b{font-weight:800;word-break:break-word}
-.tl-tag i{font-style:normal;font-size:11px;color:#6a5a4a}
+.tl-tag i{font-style:normal;font-size:12px;color:#6a5a4a}
 .tl-k-site .tl-tag small{color:#2f6fae}.tl-k-channel .tl-tag small{color:#7b3fd6}.tl-k-event .tl-tag small{color:#a84614}.tl-k-life .tl-tag small{color:#a83258}
 .tl-rock{position:relative;margin:0;padding:22px 16px;text-align:center;font-weight:800;color:#d9c2a0;--c:#1c1410;
   background:repeating-linear-gradient(135deg,#0000 0 14px,#ffffff08 14px 16px),#1c1410}
@@ -924,7 +924,7 @@ p.gr-tag{margin:12px 0 0;font-size:16px}
 .ts-shelf{position:relative;margin:22px 0 0}
 .ts-shelf h4{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 2px 4px;font-size:15px;color:var(--ts-gold2);font-weight:700}
 .ts-shelf h4 small{font-size:12px;color:#b59a68;font-weight:400}
-.ts-k{font-size:11px;letter-spacing:.08em;padding:1px 7px;border:1px solid #8a6a36;border-radius:3px;color:var(--ts-gold)}
+.ts-k{font-size:12px;letter-spacing:.08em;padding:1px 7px;border:1px solid #8a6a36;border-radius:3px;color:var(--ts-gold)}
 .ts-rw{position:relative}
 .ts-row{display:flex;gap:clamp(8px,2vw,22px);overflow-x:auto;scroll-snap-type:x proximity;padding:34px 8px 0;scrollbar-width:none;position:relative;z-index:1}
 .ts-row::-webkit-scrollbar{display:none}
@@ -946,7 +946,7 @@ p.gr-tag{margin:12px 0 0;font-size:16px}
 .ts-it:hover .ts-ph,.ts-it:focus-visible .ts-ph{transform:translateY(-6px) scale(1.05)}
 .ts-pl{margin-top:4px;max-width:100%;padding:2px 8px;border-radius:2px;font-size:11.5px;line-height:1.35;color:#2b1a08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   background:linear-gradient(#e8c977,#b88c3a);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 4px rgba(0,0,0,.5)}
-.ts-m{position:absolute;top:2px;right:4px;font:700 10px/1 ui-monospace,Consolas,monospace;padding:3px 5px;border-radius:4px;background:rgba(0,0,0,.55);color:#9fe3ff;border:1px solid rgba(159,227,255,.45)}
+.ts-m{position:absolute;top:2px;right:4px;font:700 12px/1 ui-monospace,Consolas,monospace;padding:3px 5px;border-radius:4px;background:rgba(0,0,0,.55);color:#9fe3ff;border:1px solid rgba(159,227,255,.45)}
 .ts-it.sec .ts-ph img,.ts-it.sec .ts-ic{filter:drop-shadow(0 0 12px rgba(255,216,107,.85)) drop-shadow(0 8px 8px rgba(0,0,0,.6))}
 .ts-it.sec::before{background:radial-gradient(ellipse 52% 75% at 50% 100%,rgba(255,216,107,.45),rgba(255,216,107,.1) 55%,transparent 72%)}
 .ts-it.sec .ts-pl{background:#151012;color:#ffd86b;border:1px solid #ffd86b}
@@ -1053,7 +1053,7 @@ p.gr-tag{margin:12px 0 0;font-size:16px}
 .cbcv-art{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px 14px 18px 24px;text-align:center;color:#f6eedd;
   background:radial-gradient(90% 70% at 30% 20%,rgba(255,255,255,.18),transparent 60%),linear-gradient(160deg,transparent 50%,rgba(0,0,0,.3))}
 .cbcv-art b{font-size:18px;line-height:1.3}.cbcv-art small{opacity:.8;font-size:12px}
-.cbcv-emb{font-size:10px;letter-spacing:.3em;opacity:.7;border:1px solid rgba(246,238,221,.5);padding:3px 8px;border-radius:3px}
+.cbcv-emb{font-size:12px;letter-spacing:.3em;opacity:.7;border:1px solid rgba(246,238,221,.5);padding:3px 8px;border-radius:3px}
 .cbcv-art i{position:absolute;right:-6px;top:50%;width:26px;height:46px;margin-top:-23px;border-radius:8px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px rgba(255,236,190,.35)}
 /* 翻開的卡冊 */
 .cbdlg{border:0;padding:0;background:transparent;max-width:min(1100px,96vw);width:100%;color:#f6eedd}
@@ -1220,6 +1220,14 @@ p.gr-tag{margin:12px 0 0;font-size:16px}
 @media(max-width:560px){.fbg{gap:10px}.fbg a{grid-template-columns:minmax(0,1fr);row-gap:4px;padding:14px;align-content:start}.fbg span{grid-row:auto;font-size:28px}}
 </style>
 <style id="fw-a11ycss">.fwskip{position:fixed;left:12px;top:-80px;z-index:100;padding:12px 18px;border:2px solid #1b1410;border-radius:12px;background:#fff;color:#1b1410;font-weight:800;text-decoration:none}.fwskip:focus{top:10px;outline:3px solid #9146ff;outline-offset:2px}main:focus,[data-fwh]:focus{outline:none}</style>
+<script type="application/ld+json" id="fw-ld">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://luoluo1030.github.io/fifth_wheel_v2/#org","name":"FIFTH WHEEL 伍輪","alternateName":["伍輪","Fifth Wheel"],"url":"https://luoluo1030.github.io/fifth_wheel_v2/","logo":"https://luoluo1030.github.io/fifth_wheel_v2/icon-512.png","image":"https://luoluo1030.github.io/fifth_wheel_v2/og.png","description":"珞珞（猩猩）和諾琳（大狼）的 Twitch 實況團體。","member":[{"@id":"https://luoluo1030.github.io/fifth_wheel_v2/#luo"},{"@id":"https://luoluo1030.github.io/fifth_wheel_v2/#nor"}],"sameAs":["https://www.twitch.tv/luoluo1030","https://www.twitch.tv/noreen_cani"]},{"@type":"Person","@id":"https://luoluo1030.github.io/fifth_wheel_v2/#luo","name":"珞珞","alternateName":["Luoluo","luoluo1030"],"jobTitle":"Twitch 實況主","description":"伍輪的猩猩，主要玩糞作和模擬遊戲。","memberOf":{"@id":"https://luoluo1030.github.io/fifth_wheel_v2/#org"},"url":"https://www.twitch.tv/luoluo1030","sameAs":["https://www.twitch.tv/luoluo1030","https://www.youtube.com/@luoluo1030","https://x.com/luoluo1030","https://www.instagram.com/168._.luo/","https://www.dcard.tw/@luoluo1030"]},{"@type":"Person","@id":"https://luoluo1030.github.io/fifth_wheel_v2/#nor","name":"諾琳","alternateName":["Noreen","noreen_cani"],"jobTitle":"Twitch 實況主","description":"伍輪的大狼，主要是歌回和雙人遊戲。","memberOf":{"@id":"https://luoluo1030.github.io/fifth_wheel_v2/#org"},"url":"https://www.twitch.tv/noreen_cani","sameAs":["https://www.twitch.tv/noreen_cani","https://www.youtube.com/@NoreenCani","https://x.com/Noreen_Cani"]},{"@type":"WebSite","@id":"https://luoluo1030.github.io/fifth_wheel_v2/#website","url":"https://luoluo1030.github.io/fifth_wheel_v2/","name":"FIFTH WHEEL 伍輪","inLanguage":["zh-Hant","en"],"publisher":{"@id":"https://luoluo1030.github.io/fifth_wheel_v2/#org"}}]}</script>
+<style id="fw-plcss">
+.fwpl{display:grid;place-items:center;width:100%;padding:16px;border:0;background:#0e0e10;color:#fff;font:inherit;cursor:pointer;text-align:center}
+.lvp .fwpl{position:absolute;inset:0;height:100%}.fwpl.vsp{height:152px;border:2px solid var(--line);background:#121212}
+.fwpl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.28}
+.fwpb{position:relative;display:grid;gap:4px;padding:12px 22px;border-radius:14px;background:#6d28d9}.fwpb b{font-size:18px}.fwpb small{font-size:14px}
+.fwpl:hover .fwpb{background:#5b21b6}.fwpl:focus-visible{outline:3px solid #9146ff;outline-offset:-5px}
+</style>
 </head>
 <body>
 <a class="fwskip" href="#main">跳到主要內容</a>
@@ -1518,7 +1526,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 .fw-picks .fw-pl{flex:1 1 200px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft)}
 @media(max-width:767px){.fw-picks{bottom:calc(72px + env(safe-area-inset-bottom))}}
 .ptph{position:relative}
-.ptph::after{content:'FIFTH WHEEL';position:absolute;right:8px;bottom:6px;z-index:2;font:400 11px Bungee,"Noto Sans TC",sans-serif;letter-spacing:.08em;color:rgb(255 255 255 / .72);text-shadow:0 1px 2px rgb(0 0 0 / .55);pointer-events:none}
+.ptph::after{content:'FIFTH WHEEL';position:absolute;right:8px;bottom:6px;z-index:2;font:400 12px Bungee,"Noto Sans TC",sans-serif;letter-spacing:.08em;color:rgb(255 255 255 / .72);text-shadow:0 1px 2px rgb(0 0 0 / .55);pointer-events:none}
 .ptph img{-webkit-user-drag:none;user-select:none}
 .fw-pet{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:14px 0;padding:12px 14px;border:2px dashed var(--line);border-radius:14px;background:var(--card)}
 .fw-pet div{display:grid;gap:2px}
@@ -1831,7 +1839,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 .spg b{display:block}.spg span{font-size:14px;color:var(--soft)}
 .wl{display:grid;gap:8px}
 .wi{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
-.wv{text-align:center;border:2px solid var(--line);border-radius:10px;background:var(--ban);color:var(--banI);font-size:11px;line-height:1.2;padding:4px 0}
+.wv{text-align:center;border:2px solid var(--line);border-radius:10px;background:var(--ban);color:var(--banI);font-size:12px;line-height:1.2;padding:4px 0}
 .wv b{display:block;font-size:20px}
 .wi>div b{display:block}.wi>div span{font-size:13px;color:var(--soft)}
 .wst{font-size:12.5px;font-weight:700;border:2px solid var(--line);border-radius:99px;padding:2px 10px;color:#1b1410;white-space:nowrap;text-decoration:none}
@@ -2142,7 +2150,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 .slv.flip{transform:rotateY(180deg)}
 .slv .fc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:4px;background:#222 center/cover no-repeat;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.08);overflow:hidden}
 .slv .bk{transform:rotateY(180deg)}
-.gbk{display:flex;flex-direction:column;gap:6px;padding:9%;color:#f6eedd;background:linear-gradient(160deg,#2b2520,#111);font-size:clamp(10px,1.4vw,13px);text-align:left;height:100%}
+.gbk{display:flex;flex-direction:column;gap:6px;padding:9%;color:#f6eedd;background:linear-gradient(160deg,#2b2520,#111);font-size:clamp(12px,1.4vw,13px);text-align:left;height:100%}
 .gbk b{font-size:1.25em}.gbk ol{margin:4px 0 0;padding-left:1.4em;columns:2;column-gap:14px;opacity:.85}
 .vcap{margin-top:12px;text-align:center}.vcap .vsub{display:block;font-size:13px;color:var(--soft)}.vcap b{display:block;font-size:16px}.vcap span{color:var(--soft);font-size:14px}
 .vctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 8px}
@@ -2161,7 +2169,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 .disc .lbi{position:absolute;inset:0;border-radius:50%;background:#c33 center/cover no-repeat;display:grid;place-items:center;text-align:center;color:#fff;font-size:clamp(8px,1.3vw,11px);font-weight:800;padding:6%;line-height:1.2;animation:vspin 5s linear infinite;animation-play-state:paused}
 .disc.out .lbi,.disc.out .grv{animation-play-state:running}
 .vdtab{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:-8px 0 18px}.vdtab .btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.lpn{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:11px;vertical-align:2px}
+.lpn{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:12px;vertical-align:2px}
 .disc .lbi::after{content:"";position:absolute;width:7%;aspect-ratio:1;border-radius:50%;background:var(--bg);left:46.5%;top:46.5%}
 .disc .grv{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 40deg,rgba(255,255,255,.09) 55deg,transparent 70deg 210deg,rgba(255,255,255,.07) 230deg,transparent 250deg);animation:vspin 5s linear infinite;animation-play-state:paused}
 @keyframes vspin{to{transform:rotate(360deg)}}
@@ -3056,6 +3064,7 @@ const d=await live.get();const k=JSON.stringify(d);if(k!==last){last=k;fn(d)}};
 (()=>{
   const FW=window.FW;const LK='fw-lang-v1';
   const D={
+  '▶ 在這裡看直播':'▶ Watch here','珞珞・點了才會連到 Twitch':'Luoluo · loads Twitch when you click','諾琳・點了才會連到 Twitch':'Noreen · loads Twitch when you click','▶ 用 Spotify 試聽':'▶ Listen on Spotify','點了才會連到 Spotify':'Loads Spotify when you click',
     '☰ 選單':'☰ Menu','✕ 收起':'✕ Close','首頁':'Home','實況中心':'Live','📅 週表':'📅 Schedule','📺 直播卡片':'📺 Live cards','🖥 多視角':'🖥 Multi-view','🎬 精華':'🎬 Clips',
     '雙人圖鑑庫':'Archive','博物館':'Museum','博物館子選單':'Museum submenu','🏛 博物館大廳':'🏛 Museum lobby','🎮 遊戲收藏館':'🎮 Game gallery','遊戲收藏館':'Game gallery','🎤 歌回典藏廳':'🎤 Karaoke hall','💿 黑膠收藏間':'💿 Vinyl room','🐾 小夥伴起居室':'🐾 Pets\' lounge','歌回典藏廳':'Karaoke hall','黑膠收藏間':'Vinyl room','小夥伴起居室':'Pets\' lounge','← 小夥伴起居室':'← Pets\' lounge','🎮 遊戲圖鑑（含糞作）':'🎮 Games (incl. kusoge)','🎤 歌回圖鑑':'🎤 Karaoke log','💿 黑膠收藏室':'💿 Vinyl room','🐾 動物夥伴圖鑑':'🐾 Pets','🏛 像素博物館':'🏛 Pixel museum',
     '音樂動態':'Music','粉絲互動':'Fans','關於與專案':'About','🦍🐺 關於伍輪':'🦍🐺 About us','🛠 專案與伺服器':'🛠 Projects','商務與連結':'Business','🤝 合作':'🤝 Work with us','🔗 連結':'🔗 Links','🔒 後台':'🔒 Admin',
@@ -3430,13 +3439,14 @@ showNext(nextFor(s=>inSlot(s,'l')),'nx','nxs');showNext(nextFor(s=>inSlot(s,'n')
   check();setInterval(()=>{if(!document.hidden)check()},60000)}
 {/* 直播中心 */
   const CH=[{c:'luoluo1030',n:'珞珞',t:'伍輪・猩猩',img:'珞珞的 Twitch 頭像'},{c:'noreen_cani',n:'諾琳',t:'伍輪・大狼',img:'諾琳的 Twitch 頭像'},{c:'plumulq',n:'普露梅莉亞',t:'實況夥伴・大梅',img:'普露梅莉亞的 Twitch 頭像'},{c:'kitoseshiria',n:'塞西莉亞',t:'實況夥伴・CC',img:'塞西莉亞的 Twitch 頭像'}];
-  const box=document.getElementById('lvg'),note=document.getElementById('lvn'),nav=document.getElementById('navlive');const chat={};let st={},ok=null;
+  const box=document.getElementById('lvg'),note=document.getElementById('lvn'),nav=document.getElementById('navlive');const chat={},play={};let st={},ok=null;
   const pic=a=>{const i=[...document.querySelectorAll('img.pfp')].find(x=>x.alt===a);return i?i.src:''};
   const H=location.hostname;
   const vis=()=>location.hash==='#live';
+  const lvpf=c=>`<iframe src="https://player.twitch.tv/?channel=${c.c}&parent=${H}&muted=true&autoplay=true" allow="autoplay; fullscreen" allowfullscreen title="${esc(c.n)} 的 Twitch 直播"></iframe>`;
   const card=c=>{const up=st[c.c];const live=!!up&&vis();const src=pic(c.img);
     return `<article class="card lc${live?' on':''}${live&&chat[c.c]?' wc':''}" data-c="${c.c}"><div class="lch">${src?`<img src="${src}" alt="">`:''}<div><b>${esc(c.n)}</b><small>${esc(c.t)}</small></div><span class="st">${ok===null?'檢查中…':live?'🔴 直播中・'+esc(up):'離線'}</span></div>
-      ${live?`<div class="lvw${chat[c.c]?' chat':''}"><div class="lvp"><iframe src="https://player.twitch.tv/?channel=${c.c}&parent=${H}&muted=true&autoplay=true" allowfullscreen title="${esc(c.n)} 的 Twitch 直播"></iframe></div>${chat[c.c]?`<div class="cht"><iframe src="https://www.twitch.tv/embed/${c.c}/chat?parent=${H}${document.documentElement.dataset.theme==='dark'||matchMedia('(prefers-color-scheme: dark)').matches?'&darkpopout':''}" title="${esc(c.n)} 的聊天室"></iframe></div>`:''}</div>`
+      ${live?`<div class="lvw${chat[c.c]?' chat':''}"><div class="lvp">${play[c.c]?lvpf(c):`<button class="fwpl" type="button" data-lvplay="${c.c}">${src?`<img src="${src}" alt="">`:''}<span class="fwpb"><b>▶ 在這裡看直播</b><small>${esc(c.n)}・點了才會連到 Twitch</small></span></button>`}</div>${chat[c.c]?`<div class="cht"><iframe src="https://www.twitch.tv/embed/${c.c}/chat?parent=${H}${document.documentElement.dataset.theme==='dark'||matchMedia('(prefers-color-scheme: dark)').matches?'&darkpopout':''}" title="${esc(c.n)} 的聊天室"></iframe></div>`:''}</div>`
         :`<div class="lvo">${ok===false?'這個網址看不到即時狀態，請到 Twitch 看看有沒有開台':'目前沒有開台，下次見！'}</div>`}
       <div class="lca"><a class="btn p" href="https://www.twitch.tv/${c.c}">到 Twitch @${c.c}</a><a class="btn" href="#multi" data-mvadd="${c.c}">＋ 多視角</a>${live?`<button class="btn" type="button" data-chat="${c.c}">${chat[c.c]?'收起聊天室':'打開聊天室'}</button>`:''}</div></article>`};
   const draw=()=>{const list=[...CH].sort((a,b)=>(!!st[b.c])-(!!st[a.c]));
@@ -3448,7 +3458,8 @@ showNext(nextFor(s=>inSlot(s,'l')),'nx','nxs');showNext(nextFor(s=>inSlot(s,'n')
     const n=CH.filter(c=>st[c.c]).length;nav.classList.toggle('live',n>0);box.classList.toggle('one',n===1);
     if(ok===false){note.hidden=false;note.innerHTML='這個版本的網站不能連到 Twitch，看不到即時直播。請到 <a href="https://luoluo1030.github.io/fifth_wheel_v2/#live">伍輪官網的實況中心</a> 觀看。'}
     else{note.hidden=n===0;note.textContent=n?`現在有 ${n} 位正在直播！`:''}};
-  box.addEventListener('click',e=>{const b=e.target.closest('[data-chat]');if(!b)return;chat[b.dataset.chat]=!chat[b.dataset.chat];box.dataset.sig='';draw()});
+  box.addEventListener('click',e=>{const v=e.target.closest('[data-lvplay]');if(v){const c=CH.find(x=>x.c===v.dataset.lvplay),p=v.parentElement;play[c.c]=1;p.innerHTML=lvpf(c);const f=p.firstElementChild;f.tabIndex=0;f.focus();return}
+    const b=e.target.closest('[data-chat]');if(!b)return;chat[b.dataset.chat]=!chat[b.dataset.chat];box.dataset.sig='';draw()});
   const take=d=>{st=d.st||{};ok=d.ok;draw()};
   document.addEventListener('twitch',e=>take(e.detail));addEventListener('hashchange',draw);
   if(window.__tw)take(window.__tw);else draw();
@@ -3914,7 +3925,7 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
         ${(v.tr||[]).length?`<div><h4 style="margin:0 0 8px">曲目</h4><ol>${v.tr.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}</div>
       ${v.intro||v.abio?`<div class="vinfo" style="margin-top:22px">${v.intro?`<div><h4 style="margin:0 0 8px">專輯介紹</h4><p class="vtx">${esc(v.intro)}</p></div>`:''}${v.abio?`<div><h4 style="margin:0 0 8px">關於 ${esc(v.a)}</h4><p class="vtx">${esc(v.abio)}</p></div>`:''}</div>`:''}
       ${id.startsWith('playlist/')?`<p class="small" style="margin:18px 0 -8px">※ Spotify 上未上架同名專輯，以播放清單展示</p>`:''}
-      ${id?`<iframe class="vsp" title="Spotify 試聽：${esc(v.t)}" src="https://open.spotify.com/embed/${id}?utm_source=generator" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`:''}</div>`;
+      ${id?`<button class="fwpl vsp" type="button" data-spplay="${esc(id)}" data-t="${esc(v.t)}"><span class="fwpb"><b>▶ 用 Spotify 試聽</b><small>點了才會連到 Spotify</small></span></button>`:''}</div>`;
     window.FWrel?.afterVinyl(v,det);window.FW4?.vinyl(v,det);FW.sfx('slide');
     const stage=det.querySelector('.vstage'),sb=det.querySelector('[data-side]');
     const slide=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>stage.querySelector('.disc').classList.add('out')));
@@ -6428,6 +6439,11 @@ const TS=[{"id":"tsmxuo1682q7za","n":"伊布","k":"blind","ser":"寶可夢《冒
     if(t&&shown(t)){t.dataset.fwh='';t.tabIndex=-1;t.focus({preventScroll:true})}else(h||main).focus({preventScroll:true})}
   head();
 })();
+</script>
+<script id="fw-spplayjs">
+/* 黑膠頁：點了才放進 Spotify 播放器（fw-vcrk.js 看到 iframe 會自動接上黑膠底噪） */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-spplay]');if(!b)return;const f=document.createElement('iframe');f.className='vsp';f.title='Spotify 試聽：'+b.dataset.t;
+  f.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';f.src='https://open.spotify.com/embed/'+b.dataset.spplay+'?utm_source=generator';b.replaceWith(f);f.focus()});
 </script>
 </body>
 </html>

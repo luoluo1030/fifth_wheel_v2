@@ -531,4 +531,50 @@ s = s[:i] + open(os.path.join(here, 'fw-send.js'), encoding='utf-8').read().rstr
 rep('<body>\n', '<body>\n<a class="fwskip" href="#main">跳到主要內容</a>\n'); rep('<main>', '<main id="main" tabindex="-1">')
 rep('</head>', '<style id="fw-a11ycss">.fwskip{position:fixed;left:12px;top:-80px;z-index:100;padding:12px 18px;border:2px solid #1b1410;border-radius:12px;background:#fff;color:#1b1410;font-weight:800;text-decoration:none}.fwskip:focus{top:10px;outline:3px solid #9146ff;outline-offset:2px}main:focus,[data-fwh]:focus{outline:none}</style>\n</head>')
 rep('</body>', '<script id="fw-a11yjs">\n' + open(os.path.join(here, 'fw-a11y.js'), encoding='utf-8').read() + '</script>\n</body>')
+# ===== 2026-12-23：複評快速補分 =====
+# 1) 結構化資料（JSON-LD）：讓搜尋引擎知道伍輪是誰、兩位成員各是誰、官方帳號有哪些（只放網站上已經公開的內容）
+def ld(site):
+    import json
+    same = {'luo': ['https://www.twitch.tv/luoluo1030', 'https://www.youtube.com/@luoluo1030', 'https://x.com/luoluo1030', 'https://www.instagram.com/168._.luo/', 'https://www.dcard.tw/@luoluo1030'],
+            'nor': ['https://www.twitch.tv/noreen_cani', 'https://www.youtube.com/@NoreenCani', 'https://x.com/Noreen_Cani']}
+    who = lambda k, n, alt, d: {'@type': 'Person', '@id': site + '#' + k, 'name': n, 'alternateName': alt, 'jobTitle': 'Twitch 實況主', 'description': d,
+                                'memberOf': {'@id': site + '#org'}, 'url': same[k][0], 'sameAs': same[k]}
+    g = [{'@type': 'Organization', '@id': site + '#org', 'name': 'FIFTH WHEEL 伍輪', 'alternateName': ['伍輪', 'Fifth Wheel'], 'url': site, 'logo': site + 'icon-512.png', 'image': site + 'og.png',
+          'description': '珞珞（猩猩）和諾琳（大狼）的 Twitch 實況團體。', 'member': [{'@id': site + '#luo'}, {'@id': site + '#nor'}], 'sameAs': same['luo'][:1] + same['nor'][:1]},
+         who('luo', '珞珞', ['Luoluo', 'luoluo1030'], '伍輪的猩猩，主要玩糞作和模擬遊戲。'),
+         who('nor', '諾琳', ['Noreen', 'noreen_cani'], '伍輪的大狼，主要是歌回和雙人遊戲。'),
+         {'@type': 'WebSite', '@id': site + '#website', 'url': site, 'name': 'FIFTH WHEEL 伍輪', 'inLanguage': ['zh-Hant', 'en'], 'publisher': {'@id': site + '#org'}}]
+    return '<script type="application/ld+json" id="fw-ld">' + json.dumps({'@context': 'https://schema.org', '@graph': g}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>\n'
+rep('</head>', ld('https://luoluo1030.github.io/fifth_wheel_v2/') + '</head>')
+# 2) 實況中心的 Twitch 播放器、黑膠頁的 Spotify 播放器：點了才載入（沒點就不會連到 Twitch、Spotify）
+rep("const chat={};let st={},ok=null;", "const chat={},play={};let st={},ok=null;")
+rep("""<div class="lvp"><iframe src="https://player.twitch.tv/?channel=${c.c}&parent=${H}&muted=true&autoplay=true" allowfullscreen title="${esc(c.n)} 的 Twitch 直播"></iframe></div>""",
+    """<div class="lvp">${play[c.c]?lvpf(c):`<button class="fwpl" type="button" data-lvplay="${c.c}">${src?`<img src="${src}" alt="">`:''}<span class="fwpb"><b>▶ 在這裡看直播</b><small>${esc(c.n)}・點了才會連到 Twitch</small></span></button>`}</div>""")
+rep("  const card=c=>{const up=st[c.c];const live=!!up&&vis();", """  const lvpf=c=>`<iframe src="https://player.twitch.tv/?channel=${c.c}&parent=${H}&muted=true&autoplay=true" allow="autoplay; fullscreen" allowfullscreen title="${esc(c.n)} 的 Twitch 直播"></iframe>`;
+  const card=c=>{const up=st[c.c];const live=!!up&&vis();""")
+rep("  box.addEventListener('click',e=>{const b=e.target.closest('[data-chat]');if(!b)return;", """  box.addEventListener('click',e=>{const v=e.target.closest('[data-lvplay]');if(v){const c=CH.find(x=>x.c===v.dataset.lvplay),p=v.parentElement;play[c.c]=1;p.innerHTML=lvpf(c);const f=p.firstElementChild;f.tabIndex=0;f.focus();return}
+    const b=e.target.closest('[data-chat]');if(!b)return;""")
+rep("""`<iframe class="vsp" title="Spotify 試聽：${esc(v.t)}" src="https://open.spotify.com/embed/${id}?utm_source=generator" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`""",
+    """`<button class="fwpl vsp" type="button" data-spplay="${esc(id)}" data-t="${esc(v.t)}"><span class="fwpb"><b>▶ 用 Spotify 試聽</b><small>點了才會連到 Spotify</small></span></button>`""")
+rep('</body>', """<script id="fw-spplayjs">
+/* 黑膠頁：點了才放進 Spotify 播放器（fw-vcrk.js 看到 iframe 會自動接上黑膠底噪） */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-spplay]');if(!b)return;const f=document.createElement('iframe');f.className='vsp';f.title='Spotify 試聽：'+b.dataset.t;
+  f.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';f.src='https://open.spotify.com/embed/'+b.dataset.spplay+'?utm_source=generator';b.replaceWith(f);f.focus()});
+</script>
+</body>""")
+rep('</head>', """<style id="fw-plcss">
+.fwpl{display:grid;place-items:center;width:100%;padding:16px;border:0;background:#0e0e10;color:#fff;font:inherit;cursor:pointer;text-align:center}
+.lvp .fwpl{position:absolute;inset:0;height:100%}.fwpl.vsp{height:152px;border:2px solid var(--line);background:#121212}
+.fwpl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.28}
+.fwpb{position:relative;display:grid;gap:4px;padding:12px 22px;border-radius:14px;background:#6d28d9}.fwpb b{font-size:18px}.fwpb small{font-size:14px}
+.fwpl:hover .fwpb{background:#5b21b6}.fwpl:focus-visible{outline:3px solid #9146ff;outline-offset:-5px}
+</style>
+</head>""")
+# 3) 太小的字：9～11px 一律拉到 12px（font-size:9px 是圖片載不到時的替代文字，黑膠圓標跟著唱片縮放，都不動）
+def small(m):
+    c = m[0]
+    c = _re.sub(r'font-size:1[01]px', 'font-size:12px', c)
+    c = _re.sub(r'(font:\d+ )1[01]px', r'\g<1>12px', c)
+    return _re.sub(r'font-size:clamp\(1[01]px,', 'font-size:clamp(12px,', c)
+s = _re.sub(r'<style[^>]*>.*?</style>', small, s, flags=_re.S)
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

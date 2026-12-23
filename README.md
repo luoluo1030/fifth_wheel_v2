@@ -27,3 +27,13 @@ Cloudflare Workers（live-worker/、spotify-worker/）：開台狀態、提問�
 - 重建首頁和後台：`sh tools/build_all.sh tools/base/admin.base.html /tmp/admin.html`（基底是 tools/base/index.base.html，依序套用 phase0 → phaseE 的修改，最後放回現有資料）。
 - 網址類設定（canonical、og、黑膠圖片、日曆訂閱）都指向 /fifth_wheel_v2/，重建時由 `tools/phaseD/site_url.py` 自動處理。
 - 改程式前先看 AGENTS.md（哪些檔案不能直接改、怎麼測試）。
+
+## 出問題時怎麼退回上一版
+
+1. 到 Pull requests → Closed，打開最後合併的那個 PR，按 **Revert**，會產生一個還原用的 PR，檢查綠燈後合併。約 2 分鐘後網站就回到前一版。
+2. 如果期間後台有存過資料，或還原 PR 顯示衝突、「網站資料」檢查失敗，就不要硬合併：先在程式的 `tools/` 還原，再照 AGENTS.md 重新建置。資料行一律保留最新的。
+3. Worker 出問題：還原 PR 合併後會自動重新部署；等不及時，可以在 Cloudflare 的 Workers → Deployments 直接選上一版。
+4. 資料改錯：資料都在 fifth_wheel_data，那邊的 git 紀錄可以找回舊版，存回去後會重新匯出。
+5. 觀眾看到舊畫面：Service Worker 對首頁是先抓網路，重新整理一次就會更新。
+
+更新紀錄在 CHANGELOG.md；給評分者（人或 AI）的說明在 REVIEW_NOTES.md。
