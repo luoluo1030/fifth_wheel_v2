@@ -52,6 +52,16 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       const r=await pg.evaluate(h=>{const v=e=>e.getClientRects().length>0,H=[...document.querySelectorAll('main h1,main [role=heading][aria-level="1"]')].filter(e=>v(e)&&!(e.tagName==='H1'&&e.hasAttribute('aria-level'))),a=document.activeElement;
         return{n:H.length,f:h==='home'||(H[0]===a&&!!a.closest('#'+CSS.escape(h))),a:a.tagName+' '+a.textContent.trim().slice(0,12)}},h);if(r.n!==1||!r.f)bad.push(`#${h}：第一層標題 ${r.n} 個，焦點在 ${r.a}`)}
     if(bad.length)throw new Error(bad.join('\n      '))},{viewport:{width:1300,height:900}});
+  // 播放器點了才載入；結構化資料要能解析，成員和帳號都在
+  await page('播放器與結構化資料','index.html','#live',async pg=>{const n=s=>pg.evaluate(s=>document.querySelectorAll(s).length,s);
+    const g=await pg.evaluate(()=>JSON.parse(document.getElementById('fw-ld').textContent)['@graph'].map(x=>x['@type']+':'+(x.sameAs||[]).length));
+    if(g.join()!=='Organization:2,Person:5,Person:3,WebSite:0')throw new Error('結構化資料不對：'+g);
+    await pg.evaluate(()=>document.dispatchEvent(new CustomEvent('twitch',{detail:{st:{luoluo1030:'5 分',noreen_cani:'5 分'},ok:true}})));
+    if(await n('#lvg iframe')||await n('#lvg [data-lvplay]')!==2)throw new Error('還沒點就載入了 Twitch');
+    await pg.click('[data-lvplay=luoluo1030]');if(await n('#lvg iframe')!==1||await n('#lvg [data-lvplay]')!==1)throw new Error('點了沒有播放器');
+    await pg.goto(url('index.html','?v='+await pg.evaluate(()=>document.documentElement.innerHTML.match(/const VN=\[\{"id":"([\w-]+)"/)[1])+'#vinyl'));await pg.waitForTimeout(1200);
+    if(await n('iframe.vsp')||await n('[data-spplay]')!==1)throw new Error('黑膠頁的 Spotify 按鈕不對');
+    await pg.click('[data-spplay]');if(await n('iframe.vsp')!==1)throw new Error('點了沒有 Spotify 播放器')},{viewport:{width:1300,height:900}});
   // 投稿：Worker 說收到才顯示收到；沒收下時保留內容；Worker 連不上時改用直接送出，並說明無法確認
   for(const[n,rep,want,keep]of[['收下',{status:200,j:{ok:true}},/^收到了/,''],['沒收下',{status:422,j:{error:'Google 表單沒有收下，請檢查內容再送一次'}},/^Google 表單沒有收下.*你填的內容還在/,'測試歌'],['連不上',null,/^已經送出，但/,'']])
     await page('投稿：'+n,'index.html','',async pg=>{let direct=0;await pg.route(/docs\.google\.com/,r=>{direct++;return r.fulfill({status:200,contentType:'text/html',body:'ok'})});

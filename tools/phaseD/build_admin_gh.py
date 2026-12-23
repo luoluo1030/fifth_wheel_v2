@@ -367,6 +367,9 @@ i = s.index('</head>'); s = s[:i] + '''<style id="fw-sch37">
 ''' + s[i:]
 rep('休假說明（這天沒有任何時段時，網站會顯示這句）<input data-f="rest"', '<span title="這天沒有任何時段時，網站會顯示這句">休假說明</span><input data-f="rest"')
 rep('每一天各自存檔；選「休息」就是休假日。', '沒有時段的那天就是休假，可以寫一句說明給觀眾看。')
+# 39. 系統設定「減少動態效果」的人，後台不放動畫（2026-12-23）
+i = s.index('</head>')
+s = s[:i] + '<style id="fw-rm">@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto!important}}</style>\n' + s[i:]
 # 34. 後台只能連到必要的服務（CSP，2026-12-22）：就算混進惡意內容，也不能把登入憑證送到別的網站
 def csp(connect, script='', img='', frame=''):
     return ('<meta http-equiv="Content-Security-Policy" content="' + "; ".join([
