@@ -3,7 +3,7 @@
    照片：f 正面、b 背面（裁成卡片比例 63:88，貼齊卡片邊緣）、x 實拍照（鑑定盒或特典包裝，不裁）。
    類型 pack（未開封卡包，2026-12-20）：照片裁 3:5 直立包裝，張數改成包數，不用卡號／稀有度／反光／鑑定欄位。
    類型 frame（卡框展示組，2026-12-20）：整組照片不裁、照原比例（請先自己裁到貼齊卡框），inc 填框裡的卡（一行一張）；背面照上的價格要先遮掉。
-   info 卡片資訊、story 收藏小故事會上網站；memo 圖源備註（2026-12-22，原本寫在 story 的找圖紀錄）、
+   info 卡片資訊會上網站（2026-12-23 使用者決定卡牌不寫收藏小故事，拿掉 story 欄位）；memo 圖源備註（2026-12-22，原本寫在 story 的找圖紀錄）、
    pr 入手價格、shop 購入店家只留在後台，資料匯出不會放到網站（資料 repo 的 leak_check 也會擋）。 */
 let CARDS={};
 const CDF=[{k:'n',label:'卡名',max:80,ph:'例如：皮卡丘 ex'},{k:'set',label:'系列／彈數',max:80,ph:'例如：SV9 對戰搭檔'},{k:'no',label:'卡號',max:30,ph:'例如：132/100'},{k:'qty',label:'持有張數',type:'number',min:1,step:1},
@@ -12,7 +12,7 @@ const CDF=[{k:'n',label:'卡名',max:80,ph:'例如：皮卡丘 ex'},{k:'set',lab
   {k:'gco',label:'鑑定公司（鑑定卡才填）',max:20,ph:'例如：PSA、BGS、CGC'},{k:'gr',label:'鑑定分數（鑑定卡才填）',max:20,ph:'例如：10、9.5'},
   {k:'inc',label:'框裡的卡（一行一張）',type:'textarea',full:1,max:400,ph:'例如：夜巡靈 AR 068/064'},{k:'src',label:'特典來源（特典卡才填）',max:120,ph:'例如：電影入場特典、店舖活動'},{k:'who',label:'誰的收藏',list:[['l','珞珞'],['n','諾琳'],['b','兩個人的']]},{k:'got',label:'入手日期',type:'date'},
   {k:'shop',label:'🔒 購入店家（不會上網站）',max:80},{k:'pr',label:'🔒 入手價格（不會上網站）',max:30,ph:'例如：NT$1,280'},
-  {k:'info',label:'卡片資訊（選填，會上網站）',type:'textarea',full:1,max:300,ph:'例如：繪師、特典標誌、版本、發售日'},{k:'story',label:'收藏小故事（自己寫的，會上網站）',type:'textarea',full:1,max:800,ph:'例如：第一次開盒就開到，當場尖叫'},
+  {k:'info',label:'卡片資訊（選填，會上網站）',type:'textarea',full:1,max:300,ph:'例如：繪師、特典標誌、版本、發售日'},
   {k:'memo',label:'🔒 圖源備註（不會上網站）',type:'textarea',full:1,max:1200,ph:'找圖紀錄、圖片網址、照片檔名寫在這裡'},{k:'order',label:'排序（數字小的在前）',type:'number'},{k:'pub',label:'公開到網站',type:'check'}];
 const CDIMG=[['f','正面',63/88,'裁切卡片正面（貼齊卡片邊緣）'],['b','背面（選填）',63/88,'裁切卡片背面'],['x','實拍照（選填，鑑定盒或包裝）',0,'']];
 const CDK={raw:'一般',slab:'鑑定',promo:'特典',pack:'卡包',frame:'卡框'};
@@ -28,7 +28,7 @@ function cdSync(){const f=$('cdF');if(!f)return;const k=f.querySelector('[name="
 const CDPG=60;let cdLim=CDPG;
 const cdHay=c=>[c.n,c.set,c.no,c.rar,c.lang,c.id,c.gco,c.gr,c.inc].join(' ').normalize('NFKC').toLowerCase();
 const cdFilter=()=>{const v=k=>$(k)?.value||'';return{q:v('cdQ').normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean),k:v('cdKd'),m:v('cdMs')}};
-const CDMS={f:c=>!c.f,b:c=>!c.b&&c.kind!=='pack',info:c=>!String(c.info||'').trim(),story:c=>!String(c.story||'').trim(),off:c=>c.pub===false};
+const CDMS={f:c=>!c.f,b:c=>!c.b&&c.kind!=='pack',info:c=>!String(c.info||'').trim(),off:c=>c.pub===false};
 function cdMatch(){const F=cdFilter();return Object.values(CARDS).filter(c=>(!F.k||(c.kind||'raw')===F.k)&&(!CDMS[F.m]||CDMS[F.m](c))&&(!F.q.length||(h=>F.q.every(w=>h.includes(w)))(cdHay(c))))}
 function renderCards(){const all=Object.keys(CARDS).length,L=cdMatch().sort((a,b)=>(+a.order||0)-(+b.order||0)||String(a.n).localeCompare(String(b.n)));
   const G=[['🃏 卡片',c=>!['slab','pack','frame'].includes(c.kind)],['🏅 鑑定卡',c=>c.kind==='slab'],['📦 未開封卡包',c=>c.kind==='pack'],['🖼 卡框展示組',c=>c.kind==='frame']];
