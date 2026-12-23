@@ -237,8 +237,13 @@ const FWcardsInit=()=>{
   // 卡冊數（資料行 CB 在 CD 前面；示範模式有三本示範卡冊）
   const NB=(typeof CB!=='undefined'&&Array.isArray(CB)?CB.filter(b=>b&&b.n).length:0)||(!SRC.length&&L.length?3:0);
   // 六幅透明小圖共用一張圖檔，從前台腳本位置解析，兼容子目錄部署。
-  const sheet=new URL('../assets/card-cabinet-stars-v1.png',document.getElementById('fw-cardsjs')?.src||GHV+'app/cards.js');
-  box.style.setProperty('--cd-icons',`url("${sheet.href}")`);
+  const assets=new URL('../assets/',document.getElementById('fw-cardsjs')?.src||GHV+'app/cards.js');
+  const texture=(key,file)=>box.style.setProperty('--cd-'+key,`url("${new URL(file,assets).href}")`);
+  texture('icons','card-cabinet-stars-v1.png');
+  texture('panel','cabinet/panel.jpg');
+  for(const part of ['crown','cornice','crest','posts','shelf','ends','diamond']){
+    texture(part,'cabinet/'+part+'.png');
+  }
   const icon=k=>k==='dice'
     ?`<svg aria-hidden="true" class="cd-icon" viewBox="0 0 24 24" fill="none" stroke="#352313" stroke-linejoin="round" stroke-width="1.35"><path fill="#fff7e9" d="M2 6l10-5 10 5v12l-10 5-10-5z"/><path fill="#e8be81" d="M2 6l10 5v12L2 18z"/><path d="M12 11l10-5"/><path stroke-width="2.4" d="M5 11h1m2 5h1m6 2h1m2-6h1"/><circle cx="12" cy="6" r="1.65" fill="#c8462a" stroke="none"/></svg>`
     :`<span aria-hidden="true" class="cd-art cd-art-${k}"></span>`;

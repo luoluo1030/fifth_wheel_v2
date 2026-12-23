@@ -204,39 +204,50 @@
 #cdroom .cdsels{gap:7px}
 #cdroom .cdsel select{width:auto;max-width:120px;font-size:14px;min-height:42px}
 #cdroom .cd-filter{display:none}
-/* 櫃體的側柱、包角、橫梁分開繪製，寬度和館藏筆數改變時保留五金比例。 */
+/* 使用原圖的像素比例。櫃頂、層板各自保留兩端的雕飾，中間只平鋪直木紋。 */
 #cdroom .cdcab,#cdroom .cbroom{
-  --post:19px;--inset:22px;--beam:34px;--rail:19px;--corner:31px;--pin:14px;
-  --stud:radial-gradient(circle at 42% 32%,#ffffc7 0 13%,#ffda54 22%,#e39920 42%,#91410a 55%,#4b1a09 61%,transparent 66%);
-  --gem:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1 23 12 12 23 1 12Z' fill='%23f6ad32' stroke='%2355220b' stroke-width='2'/%3E%3Cpath d='M12 2V12H2Z' fill='%23fff5a4'/%3E%3Cpath d='M22 12H12V22Z' fill='%23b55712'/%3E%3Cpath d='M12 6 18 12 12 18 6 12Z' fill='%23ffd445'/%3E%3Cpath d='M12 4 14 10 18 12 14 13 12 17 11 13 6 12 10 10Z' fill='%23fff9bf'/%3E%3C/svg%3E");
-  --column:linear-gradient(90deg,#37150d,#904622 10%,#d28042 17%,#ffbc6c 25%,#af5b2d 32%,#793417 62%,#bd6733 73%,#eca158 79%,#54210f 88%,#25100d);
-  --grain:repeating-linear-gradient(1deg,#ffc47b21 0 1px,#3a110c21 1px 2px,transparent 2px 5px);
-  --wood:linear-gradient(#491b0e 0 6%,#d2793c 8%,#ffcf81 17%,#e79b50 23%,#7d3416 29%,#b3572a 36%,#813716 56%,#5f2511 62%,#cd7538 68%,#954320 77%,#4c1e11 89%,#210e09);
-  --trim:var(--gem) center/auto 100% no-repeat,var(--stud) left 1% center/var(--pin) var(--pin) no-repeat,
-    var(--stud) right 1% center/var(--pin) var(--pin) no-repeat,var(--grain),var(--wood);
-  position:relative;isolation:isolate;margin:0 6px;padding:calc(var(--beam) + 32px) calc(var(--post) + var(--inset)) var(--beam);
-  border:0;border-radius:5px;box-shadow:0 0 0 2px #30140e,0 4px #361709,inset 0 0 28px 12px #140708;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cg  fill='none' stroke-linejoin='miter'%3E%3Cpath d='M2 34V20H11V11H20V2H34' stroke='%233d180d' stroke-width='8'/%3E%3Cpath d='M2 34V20H11V11H20V2H34' stroke='%23ab5118' stroke-width='5'/%3E%3Cpath d='M2 34V20H11V11H20V2H34' stroke='%23ffcf59' stroke-width='3'/%3E%3Cpath d='M1 34V19H10V10H19V1H34' stroke='%23fff2a4'/%3E%3C/g%3E%3C/svg%3E") left calc(var(--post) + 3px) top calc(var(--beam) + 3px)/var(--corner) var(--corner) no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cg transform='translate(36 0) scale(-1 1)' fill='none' stroke-linejoin='miter'%3E%3Cpath d='M2 34V20H11V11H20V2H34' stroke='%233d180d' stroke-width='8'/%3E%3Cpath d='M2 34V20H11V11H20V2H34' stroke='%23ab5118' stroke-width='5'/%3E%3Cpath d='M2 34V20H11V11H20V2H34' stroke='%23ffcf59' stroke-width='3'/%3E%3Cpath d='M1 34V19H10V10H19V1H34' stroke='%23fff2a4'/%3E%3C/g%3E%3C/svg%3E") right calc(var(--post) + 3px) top calc(var(--beam) + 3px)/var(--corner) var(--corner) no-repeat,
-    var(--column) left/var(--post) 100% no-repeat,var(--column) right/var(--post) 100% no-repeat,
-    radial-gradient(ellipse at top,#52291f,transparent 540px),repeating-linear-gradient(91deg,#713d2310 0 1px,transparent 2px 6px),#291415}
-#cdroom :is(.cdcab,.cbroom)::before,#cdroom :is(.cdcab,.cbroom)::after{
-  content:"";position:absolute;left:-6px;right:-6px;height:var(--beam);pointer-events:none;
-  background:var(--trim);border:2px solid #38170b;border-radius:5px;box-shadow:inset 0 2px #ffe5a0,0 4px 6px #180706a3}
-#cdroom :is(.cdcab,.cbroom)::before{top:0;--pin:calc(var(--beam) * .58)}
-#cdroom :is(.cdcab,.cbroom)::after{bottom:0;--pin:calc(var(--beam) * .58)}
+  --unit:clamp(.54px,.06vw,.81px);--post:calc(49 * var(--unit));--inset:clamp(14px,1.4vw,21px);
+  --beam:calc(54 * var(--unit));--rail:calc(60 * var(--unit));
+  position:relative;isolation:isolate;margin:0 calc(20 * var(--unit));
+  padding:calc(var(--beam) + 24px) var(--inset) calc(42 * var(--unit));
+  border:0 solid transparent;border-inline-width:var(--post);border-radius:0;
+  border-image:var(--cd-posts) 0 49 / 0 var(--post) round;
+  background:#2c130f var(--cd-panel) center top/440px auto padding-box;
+  box-shadow:inset 0 0 24px #120607aa}
+#cdroom :is(.cdcab,.cbroom)::before{
+  content:"";position:absolute;pointer-events:none;top:0;left:calc(-68 * var(--unit));right:calc(-69 * var(--unit));
+  height:calc(116 * var(--unit));border-inline:calc(100 * var(--unit)) solid transparent;
+  border-image:var(--cd-crown) 0 100 / 0 calc(100 * var(--unit)) stretch;
+  background:var(--cd-crest) center top/auto var(--beam) no-repeat padding-box,
+    var(--cd-cornice) center top/auto var(--beam) repeat-x padding-box;
+  --lip:calc(19 * var(--unit));
+  clip-path:polygon(0 13%,var(--lip) 0,calc(100% - var(--lip)) 0,100% 13%,100% 40%,
+    calc(100% - 12 * var(--unit)) 48%,calc(100% - 12 * var(--unit)) 68%,calc(100% - 20 * var(--unit)) 74%,
+    calc(100% - 20 * var(--unit)) 100%,var(--lip) 100%,var(--lip) 74%,calc(12 * var(--unit)) 68%,
+    calc(12 * var(--unit)) 48%,0 40%)}
 #cdgrid,#cdroom .cd-books{position:relative}
-#cdgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px 18px}
+#cdgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 18px}
 #cdgrid:is([data-section=slab],[data-section=pack]){grid-template-columns:repeat(5,minmax(0,1fr))}
 #cdgrid.fr{grid-template-columns:repeat(10,minmax(0,1fr));grid-auto-flow:row}
 #cdgrid.fr .cd-slot{grid-column:span 2}
 #cdgrid.fr .cd-slot.wide{grid-column:span 5}
 /* 同一列共用格線容器的左右邊界，最後一列僅剩一件時仍有整層木板。 */
 .cd-slot{min-width:0;display:flex;flex-direction:column;justify-content:flex-end}
-.cd-piece{position:relative;margin-bottom:calc(var(--rail) + 10px)}
-.cd-slot::after{content:"";position:absolute;inset-inline:calc(0px - var(--inset));height:var(--rail);
-  background:var(--trim);box-shadow:0 5px 7px #10060688;pointer-events:none}
+.cd-piece{position:relative;margin-bottom:calc(var(--rail) + 9px)}
+/* 兩端的銅釘跨至側柱，菱形永遠對齊櫃體中線，層板下方保留支架空間。 */
+.cd-slot::after,#cdroom :is(.cdcab,.cbroom)::after{
+  content:"";position:absolute;pointer-events:none;height:var(--rail);
+  --face:calc(42 * var(--unit));
+  border-inline:calc(64 * var(--unit)) solid transparent;
+  border-image:var(--cd-ends) 0 64 / 0 calc(64 * var(--unit)) stretch;
+  background:var(--cd-diamond) center top/auto var(--face) no-repeat padding-box,
+    var(--cd-shelf) center top/auto var(--face) repeat-x padding-box}
+.cd-slot::after{inset-inline:calc(0px - var(--post) - var(--inset))}
+#cdroom :is(.cdcab,.cbroom)::after{
+  inset-inline:calc(0px - var(--post));bottom:0;transform:translateY(30%);clip-path:inset(0 0 30%)}
+#cdroom .cdcab:has(.cd-slot):has(.cdmore:empty),#cdroom .cbroom:has(.cd-slot){padding-bottom:0}
+#cdroom .cdcab:has(.cd-slot):has(.cdmore:empty)::after,#cdroom .cbroom:has(.cd-slot)::after{display:none}
+#cdroom .cdcab:has(.cdmore:empty) #cdgrid,#cdroom .cbroom .cd-books{padding-bottom:0;margin-bottom:0}
 #cdgrid .cdcell{border:0;background:none;padding:2px 6px 0;width:100%;gap:10px}
 #cdgrid .cdcell::after{display:none}
 #cdroom .cdcap{font-size:16px;color:#fff2dd}
@@ -316,8 +327,8 @@
  #cdroom .cdtab small{font-size:12px;margin-top:1px}
  #cdroom .cdq{flex-basis:0;padding:0 7px;gap:4px}
  #cdroom .cdbar{margin-bottom:12px}
- #cdroom .cdcab,#cdroom .cbroom{--post:11px;--inset:12px;--beam:23px;--rail:15px;--corner:18px;--pin:10px;margin-inline:4px;padding-top:calc(var(--beam) + 23px)}
- #cdgrid,#cdgrid:is([data-section=slab],[data-section=pack]),#cdgrid.fr{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+ #cdroom .cdcab,#cdroom .cbroom{--unit:clamp(.38px,.112vw,.54px);--inset:10px;padding-top:calc(var(--beam) + 18px)}
+ #cdgrid,#cdgrid:is([data-section=slab],[data-section=pack]),#cdgrid.fr{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
  #cdgrid.fr .cd-slot.wide{grid-column:span 2}
  #cdgrid.fr .cd-slot{grid-column:span 1}
  #cdroom .cd-add{width:32px;height:32px;right:-2px;top:-9px}
