@@ -510,4 +510,16 @@ rep('</head>', """<style id="fw-home4">
 @media(max-width:560px){.fbg{gap:10px}.fbg a{grid-template-columns:minmax(0,1fr);row-gap:4px;padding:14px;align-content:start}.fbg span{grid-row:auto;font-size:28px}}
 </style>
 </head>""")
+# ===== 2026-12-23：第二輪健檢 A 組 =====
+# 1) 375～389px 的手機（iPhone SE、mini）載入網路字型後導覽列會折成兩行：縮小規則放寬到 389px
+rep('@media(max-width:374px){.nav .wrap{gap:8px;', '@media(max-width:389px){.nav .wrap{gap:8px;')
+# 2) 頁面大標題也叫「實況中心」
+assert s.count('<h2>直播中心</h2>') == 4; s = s.replace('<h2>直播中心</h2>', '<h2>實況中心</h2>')
+rep('伍輪官網的直播中心</a>', '伍輪官網的實況中心</a>')
+# 3) Spotify 其實每 15 秒更新
+rep('最近聽過的 10 首。每分鐘自動更新。', '最近聽過的 10 首。打開這頁時每 15 秒自動更新。')
+# 4) 歌曲標籤：後台把好幾個 #標籤 貼在同一格時，拆成一個一個
+rep("const L=Array.isArray(SG)?SG.filter(x=>x&&x.t):[];const LC=", "const L=Array.isArray(SG)?SG.filter(x=>x&&x.t).map(x=>({...x,g:(x.g||[]).flatMap(t=>String(t).split(/\\s+(?=[#＃])/)).map(t=>t.trim()).filter(Boolean)})):[];const LC=")
+# 5) 音效按鈕只有圖示，朗讀時要有名字
+s = s.replace('data-sfx aria-pressed="false" title="開啟介面音效"', 'data-sfx aria-pressed="false" aria-label="介面音效" title="開啟介面音效"')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

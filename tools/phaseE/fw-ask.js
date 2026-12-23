@@ -39,7 +39,7 @@
         <label>暱稱 <span>選填，唸出來時會用到</span><input name="n" maxlength="30" autocomplete="nickname"></label>
         <label class="hpot" aria-hidden="true">網站<input name="website" tabindex="-1" autocomplete="off"></label>
         <div class="fact"><button class="btn p" type="submit">💌 匿名送出</button><span class="fmsg" role="status"></span></div>
-        <p class="small">一台裝置 10 分鐘內最多 3 則。含網址的訊息會先由我們看過。請不要留下電話、地址等個資。</p>
+        <p class="small">同一個網路 10 分鐘內最多 3 則，一起連同一個 Wi-Fi 的人會合併計算。含網址的訊息會先由我們看過。請不要留下電話、地址等個資。</p>
       </form>`:'<p class="lvo">這個提問箱已經收件結束，謝謝大家！</p>'}</div>
       ${W.length?`<h3 class="fw-askh">已回覆（${W.length}）</h3><div class="fw-askw">${W.map(m=>`<article class="fw-aska"><p class="q" data-noi18n>${esc(m.t)}</p><p class="small">— ${esc(m.n||'匿名')}・${dt(m.at)}</p><p class="a"><b>伍輪：</b><span data-noi18n>${esc(m.r)}</span></p></article>`).join('')}</div>`:''}`;
     const f=$('askf');if(f&&draft){f.t.value=draft;$('askc').textContent=[...draft].length}}

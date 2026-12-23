@@ -202,7 +202,13 @@
     "想找伍輪合作？": "Want to work with Fifth Wheel?",
     "遊戲業配、產品業配、聯動都歡迎。": "Sponsored games, products and collabs are all welcome.",
     "看合作方式": "How it works",
-    "實況中心分頁": "Live tabs"
+    "實況中心分頁": "Live tabs",
+    "介面音效": "Interface sounds",
+    "伍輪官網的實況中心": "the Live page on the official site",
+    "過去直播暫時讀不到，紀錄都還在。": "Past streams could not be loaded just now. The records are safe.",
+    "再試一次": "Try again",
+    "想知道投票會留下什麼，可以看": "What does a vote store?",
+    "同一個網路 10 分鐘內最多 3 則，一起連同一個 Wi-Fi 的人會合併計算。含網址的訊息會先由我們看過。請不要留下電話、地址等個資。": "Up to 3 messages per 10 minutes from one network, so people on the same Wi-Fi share the limit. Messages with links are reviewed first. Please leave out phone numbers, addresses and other personal details."
   });
   const RX=[[/^(\d+) 個平台合計$/,(m,a)=>a+' platforms in total'],[/^玩最久的 (\d+) 款$/,(m,a)=>'Top '+a+' most played'],[/^資料日期 (\d{4}\/\d{1,2}\/\d{1,2})・(.+)$/,(m,a,b)=>'Data as of '+a+' · '+b],[/^(\d+) 分$/,(m,a)=>a+' pts'],[/^(\d+) [張包組本]$/,(m,a)=>a],[/^再顯示 (\d+) 張（還有 (\d+)）$/,(m,a,b)=>`Show ${a} more (${b} left)`],[/^約 ([\d.]+) 萬$/,(m,a)=>'≈ '+Math.round(+a*10)+'K'],[/^(.+)・(\d+) 個平台合計$/,(m,a,b)=>`${D[a]||a} · ${b} platforms`],[/^數據截至 (\d{4}\/\d{1,2}\/\d{1,2})，每週更新一次。.*$/,(m,a)=>`Data as of ${a}, updated weekly.`],
     [/^([\d.]+)萬$/,(m,a)=>Math.round(+a*10)+'K'],[/^(\d{4})年(\d{1,2})月$/,(m,y,mo)=>`${y}-${mo.padStart(2,'0')}`],[/^(\d{4})年(\d{1,2})月・(.+)$/,(m,y,mo,t)=>`${y}-${mo.padStart(2,'0')} · ${D[t]||t}`]];

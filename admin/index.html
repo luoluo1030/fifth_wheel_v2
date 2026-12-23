@@ -674,7 +674,7 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
 
   <section class="panel" id="p-log" role="tabpanel">
     <div class="bar"><h2>操作紀錄</h2><label class="note" style="margin:0">只看 <select id="logF"><option value="">所有人</option></select></label></div>
-    <p class="note">後台每一次新增、修改、刪除都會自動記下來（誰、什麼時候、改了哪裡），保留 90 天。</p>
+    <p class="note">後台每一次新增、修改、刪除都會自動記下來（誰、什麼時候、改了哪裡），保留 90 天，最多 500 筆。</p>
     <ul class="lgl card" id="logL"><li class="note">讀取中…</li></ul>
     <div class="card" style="margin-top:16px"><div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><h3 style="font-size:16px;margin:0">🕰 時光機：最近 10 次資料變更</h3><button class="btn" type="button" id="fw6TmR">重新整理</button></div>
       <p class="note" style="margin:4px 0 8px">每次存檔或刪除前，舊內容會自動留一份。每筆資料保留最近 10 個版本，按「還原」就回到那一版（目前的內容也會先留一份，可以再還原回來）。只有管理員看得到。</p><div id="fw6Tm"><p class="note">打開這頁時會讀取。</p></div></div>
@@ -689,9 +689,9 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
     <div id="pplAdmin"></div>
     <details class="card" style="margin-top:16px"><summary style="font-weight:900;cursor:pointer">後台的身分驗證是怎麼運作的？</summary>
       <ol class="note" style="margin:10px 0 0;padding-left:20px;line-height:1.9">
-        <li><b>第一道：Claude 帳號登入。</b>後台只開放給珞珞在 Claude「分享」裡加進來的人，沒被加進來的人（包括從公開網站點「進後台」的觀眾）會直接被 Claude 擋在門外。成員請給「可以參與（Contributor）」權限；給「可以編輯（Editor）」的人會自動成為管理員。</li>
-        <li><b>第二道：伍輪身分開通。</b>被分享的人第一次打開後台時，會出現在下方「等待開通」清單，管理員選好他對應的伍輪成員並按「開通」後，他才看得到後台內容。</li>
-        <li><b>停用或移除。</b>在這裡停用，對方打開後台只會看到「已停用」。要完全收回權限，請同時到 Claude 的「分享」把他移除。</li>
+        <li><b>第一道：GitHub 登入。</b>網址誰都打得開，但登入前這一頁沒有任何資料。要用被加進私人資料庫 fifth_wheel_data 的 GitHub 帳號登入，才讀得到、改得了內容。</li>
+        <li><b>第二道：伍輪身分。</b>登入後，GitHub 帳號會對應到珞珞或諾琳。還沒對應的人會出現在「等待開通」清單，選好成員並按「開通」就完成。</li>
+        <li><b>停用或移除。</b>在這裡停用，對方下次打開後台就會被擋下。要完全收回權限，請同時到 <a href="https://github.com/luoluo1030/fifth_wheel_data/settings/access" target="_blank" rel="noopener">GitHub 的協作者設定</a>把他移除。</li>
       </ol></details>
   </section>
 </main>
@@ -4226,7 +4226,7 @@ async function renderLog(){const box=$('logL');if(!box)return;const ps=await nam
   const who=[...new Set(LOGS.map(x=>x.by))];const f=$('logF');const cur=f.value;
   f.innerHTML='<option value="">所有人</option>'+who.map(id=>`<option value="${esc(id)}">${esc(id===myId?'你':((ps[id]||{}).name||'成員'))}</option>`).join('');f.value=who.includes(cur)?cur:'';
   const L=LOGS.filter(x=>!logFilter||x.by===logFilter);
-  if(!L.length){box.innerHTML='<p class="note">還沒有紀錄。之後每一次新增、修改、刪除都會記在這裡（保留 90 天）。</p>';return}
+  if(!L.length){box.innerHTML='<p class="note">還沒有紀錄。之後每一次新增、修改、刪除都會記在這裡（保留 90 天，最多 500 筆）。</p>';return}
   let day='';box.innerHTML=L.map(x=>{const d=new Date(x.at);const dk=d.toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei',month:'long',day:'numeric',weekday:'short'});
     const head=dk!==day?`<li class="lgd">${esc(dk)}</li>`:'';day=dk;
     const act=x.act==='delete'?'<span class="badge lgdel">刪除</span>':'<span class="badge">更新</span>';

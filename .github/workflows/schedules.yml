@@ -24,8 +24,8 @@ jobs:
     if: (github.event_name == 'workflow_dispatch' && !inputs.discord_test) || github.event.schedule == '0 1 * * *'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
       - id: chk
@@ -62,8 +62,8 @@ jobs:
     if: (github.event_name == 'workflow_dispatch' && !inputs.discord_test) || github.event.schedule == '*/30 * * * *'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
       - run: python tools/phase6/sync_twitch_data.py
@@ -83,7 +83,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.discord_test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - env:
           DISCORD_WEBHOOK_TEAM: ${{ secrets.DISCORD_WEBHOOK_TEAM }}
         run: python3 tools/phase6/discord.py text "✅ 伍輪網站：Discord 內部頻道通知測試成功（每日健康檢查有提醒時會發到這裡）"

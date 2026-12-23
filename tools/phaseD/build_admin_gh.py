@@ -343,6 +343,13 @@ rep("""    biz:`<div class="pb"><div class="pw"><div class="pt">合作與委託<
     """    fanblk:`<div class="pb"><div class="pw"><div class="pt">來伍輪玩</div><div class="pcards"><i></i><i></i><i></i></div></div></div>`,
     biz:`<div class="pb"><div class="pw"><div class="pt">想找伍輪合作？</div><span class="pbtn">看合作方式</span></div></div>`,""")
 rep('首頁 · 直播中心 · 博物館', '首頁 · 實況中心 · 博物館')
+# 36. 說明文字跟上現在的登入方式（2026-12-23）：後台早就改用 GitHub 登入，不再靠 Claude 分享
+i = s.index('<li><b>第一道：Claude 帳號登入。</b>'); j = s.index('</ol>', i)
+s = s[:i] + f'''<li><b>第一道：GitHub 登入。</b>網址誰都打得開，但登入前這一頁沒有任何資料。要用被加進私人資料庫 fifth_wheel_data 的 GitHub 帳號登入，才讀得到、改得了內容。</li>
+        <li><b>第二道：伍輪身分。</b>登入後，GitHub 帳號會對應到珞珞或諾琳。還沒對應的人會出現在「等待開通」清單，選好成員並按「開通」就完成。</li>
+        <li><b>停用或移除。</b>在這裡停用，對方下次打開後台就會被擋下。要完全收回權限，請同時到 <a href="{ACC}" target="_blank" rel="noopener">GitHub 的協作者設定</a>把他移除。</li>
+      ''' + s[j:]
+s = s.replace('保留 90 天', '保留 90 天，最多 500 筆')
 # 34. 後台只能連到必要的服務（CSP，2026-12-22）：就算混進惡意內容，也不能把登入憑證送到別的網站
 def csp(connect, script='', img='', frame=''):
     return ('<meta http-equiv="Content-Security-Policy" content="' + "; ".join([

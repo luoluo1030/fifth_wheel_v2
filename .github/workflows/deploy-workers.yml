@@ -34,7 +34,7 @@ jobs:
       TW_ID: ${{ secrets.TWITCH_CLIENT_ID }}
       TW_SEC: ${{ secrets.TWITCH_CLIENT_SECRET }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 2
       - name: 檢查有沒有設定
@@ -102,7 +102,7 @@ jobs:
           PY
       - name: 快到期就開 Issue
         if: steps.exp.outputs.msg != ''
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         env:
           MSG: ${{ steps.exp.outputs.msg }}
         with:

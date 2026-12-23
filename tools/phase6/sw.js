@@ -1,5 +1,5 @@
 /* 伍輪 Service Worker：各頁（首頁、en/、museum/…）先抓網路、失敗用該頁自己的快取；圖片與圖示用快取優先 */
-const V='fw-v8';const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','og.png'];
+const V='fw-v8';const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('fw-')&&k!==V&&k!==V+'-img').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 // 圖片：先給快取、背景再抓一次更新（同檔名換照片時，下次打開就是新圖）
