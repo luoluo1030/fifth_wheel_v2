@@ -4,7 +4,7 @@ build_all.sh 會從最早的版本重新套用各個 Phase，資料行會回到�
 這支程式在重建前把目前的資料行存起來，重建後放回去。
 用法：python3 tools/phaseD/keep_data.py save <暫存檔>；python3 tools/phaseD/keep_data.py restore <暫存檔>"""
 import json, re, sys
-NAMES = ['SCH', 'SCHST', 'MEMS', 'PJ', 'RV', 'GP', 'SG', 'HL', 'AN', 'CS', 'WL', 'RQ', 'VN', 'PETS', 'PPH', 'PDI', 'AU', 'FAN', 'WC', 'DAYS', 'THEME', 'BIZ', 'MK', 'MK2', 'G', 'GS', 'G2', 'GS2', 'WQ', 'SCH30', 'CD', 'OF', 'GR', 'BK', 'FM', 'FA', 'TL', 'TY', 'TS', 'CB']
+NAMES = ['SCH', 'SCHST', 'MEMS', 'PJ', 'RV', 'GP', 'SG', 'HL', 'AN', 'CS', 'WL', 'RQ', 'VN', 'PETS', 'PPH', 'PDI', 'AU', 'FAN', 'WC', 'DAYS', 'THEME', 'BIZ', 'MK', 'MK2', 'G', 'GS', 'G2', 'GS2', 'WQ', 'SCH30', 'CD', 'OF', 'GR', 'BK', 'FM', 'FA', 'TL', 'TY', 'TS', 'CB', 'WT']
 mode, tmp = sys.argv[1], sys.argv[2]
 s = open('index.html', encoding='utf-8').read()
 if mode == 'save':

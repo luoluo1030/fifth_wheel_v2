@@ -1307,6 +1307,30 @@ p.gr-tag{margin:12px 0 0;font-size:16px}
 .ftnav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;margin-bottom:10px}.ftnav a{display:inline-block;padding:8px 2px;color:inherit;font-size:14px}.ftnav button{padding:6px 14px;border:2px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
 /* fw-endcss */
 #grid{align-items:start}.hallnav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px}.hallnav a{display:grid;gap:2px;padding:12px 16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none}.hallnav a:last-child{text-align:right}.hallnav a:hover{background:var(--ban);color:var(--banI)}.hallnav small{font-size:14px}.hallnav b{font-size:17px}.ts-no3d{display:block;font-size:14px;margin-top:6px}
+/* fw-want */
+/* 🛒 館長想入手（#want，fw-want.js，2026-12-23）：釘在夾板上的「入藏申請單」，一件一列，不做成卡片格子 */
+#want{--wt-board:light-dark(#b98a55,#6b4a2a);--wt-paper:light-dark(#fffaf0,#2a231c);--wt-ink:light-dark(#2b2118,#f4ead9);--wt-rule:light-dark(#d9c7a8,#54473a);--wt-soft:light-dark(#6d5a45,#cdbca4);--wt-red:light-dark(#b3261e,#ff9a90);--wt-star:light-dark(#a86400,#ffc861)}
+.wt-board{position:relative;max-width:920px;margin:26px auto 0;padding:34px 18px 18px;border:2px solid var(--line);border-radius:18px;background:var(--wt-board);box-shadow:6px 6px 0 var(--line)}
+.wt-board::before{content:'';position:absolute;left:50%;top:-14px;width:min(190px,46%);height:34px;transform:translateX(-50%);border:2px solid var(--line);border-radius:12px 12px 6px 6px;background:linear-gradient(#e6e9ed,#9aa3ad)}
+.wt-paper{padding:22px clamp(14px,3vw,30px);border-radius:4px;background:var(--wt-paper);color:var(--wt-ink)}
+.wt-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 18px;padding-bottom:12px;border-bottom:3px double var(--wt-ink)}
+.wt-head h4{margin:0;font-size:22px;letter-spacing:.08em}.wt-head p{margin:0;font-size:15px;color:var(--wt-soft)}
+.wt-list{list-style:none;margin:0;padding:0}
+.wt-row{display:grid;grid-template-columns:2.2em 132px minmax(0,1fr) auto;gap:6px 18px;align-items:center;padding:18px 0;border-bottom:1px dashed var(--wt-rule);scroll-margin-top:110px}
+.wt-row:last-child{border-bottom:0}
+.wt-no{font-size:20px;font-weight:800;color:var(--wt-soft);font-variant-numeric:tabular-nums}
+.wt-ph{display:grid;place-items:center;width:132px;aspect-ratio:1;padding:6px;background:#fff;box-shadow:0 2px 8px #0004;transform:rotate(-2deg)}
+.wt-row:nth-child(even) .wt-ph{transform:rotate(1.6deg)}
+.wt-ph img{width:100%;height:100%;object-fit:contain;display:block}.wt-ph span{font-size:52px;line-height:1}
+.wt-tx{min-width:0;display:grid;gap:5px}.wt-tx b{font-size:20px;line-height:1.35;overflow-wrap:anywhere}
+.wt-tx small{font-size:14px;color:var(--wt-soft)}.wt-tx p{margin:0;font-size:16px;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere}
+.wt-star{color:var(--wt-star);letter-spacing:.1em}
+.wt-tx a{justify-self:start;padding:6px 0;color:inherit;font-size:15px;font-weight:700}
+.wt-st{justify-self:end;padding:6px 12px;border:3px solid currentColor;border-radius:8px;font-size:16px;font-weight:900;letter-spacing:.08em;white-space:nowrap;color:var(--wt-soft);transform:rotate(-7deg)}
+.wt-row.save .wt-st{color:var(--wt-star)}.wt-row.got .wt-st{color:var(--wt-red)}
+.wt-row.got b{text-decoration:line-through;text-decoration-thickness:2px}.wt-row.got .wt-ph{opacity:.7}
+.wt-none{padding:34px 0;text-align:center;font-size:17px}
+@media(max-width:640px){.wt-board{padding:30px 10px 10px}.wt-row{grid-template-columns:92px minmax(0,1fr);align-items:start;gap:8px 14px}.wt-no{display:none}.wt-ph{width:92px}.wt-ph span{font-size:38px}.wt-st{grid-column:2;justify-self:start;font-size:14px;padding:4px 10px;transform:rotate(-3deg)}}
 .nav{position:sticky;top:0;z-index:5;background:var(--ban);border-bottom:2px solid var(--line)}
 .navt{display:none}
 .nav .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);flex-wrap:wrap}

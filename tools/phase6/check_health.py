@@ -18,7 +18,7 @@ m=re.search(r'^const CV=new Set\(\[(.*?)\]\)',S,re.M)
 for i in (re.findall(r'\d+',m.group(1)) if m else []):
     if not os.path.exists(os.path.join(ROOT,'covers',i+'.jpg')):out['images'].append({'where':'covers','path':f'covers/{i}.jpg'})
 # 1b. 收藏館的圖片與 3D 模型（2026-12-22）：網站只放 WebP 的（卡牌、書籍…），有縮圖＋大圖就算在
-REF=re.compile(r'^(?:cards|toys|outfits|gear|books|films|fanart|timeline|pets)/[^?#]+\.(?:jpe?g|png|webp|gif|glb|mp4)$',re.I)
+REF=re.compile(r'^(?:cards|toys|want|outfits|gear|books|films|fanart|timeline|pets)/[^?#]+\.(?:jpe?g|png|webp|gif|glb|mp4)$',re.I)
 def refs(v):
     if isinstance(v,str):
         if REF.match(v):yield v
@@ -33,7 +33,7 @@ def load(p):
     try:return json.load(open(os.path.join(ROOT,p),encoding='utf-8'))
     except FileNotFoundError:return []
 seen=set()
-for name,data in [('卡牌',load('cards/cd.json')),('穿搭',load('outfits/of.json')),('藏書',load('books/bk.json')),('放映室',load('films/fm.json'))]+[(l,const(S,k)) for l,k in (('卡冊','CB'),('盒玩','TS'),('裝備','GR'),('二創','FA'),('年表','TL'),('寵物照片','PPH'))]:
+for name,data in [('卡牌',load('cards/cd.json')),('穿搭',load('outfits/of.json')),('藏書',load('books/bk.json')),('放映室',load('films/fm.json'))]+[(l,const(S,k)) for l,k in (('卡冊','CB'),('盒玩','TS'),('想入手','WT'),('裝備','GR'),('二創','FA'),('年表','TL'),('寵物照片','PPH'))]:
     for x in arr(data):
         for v in refs(x):
             if v in seen or there(v):continue
