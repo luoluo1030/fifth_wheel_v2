@@ -577,4 +577,18 @@ def small(m):
     c = _re.sub(r'(font:\d+ )1[01]px', r'\g<1>12px', c)
     return _re.sub(r'font-size:clamp\(1[01]px,', 'font-size:clamp(12px,', c)
 s = _re.sub(r'<style[^>]*>.*?</style>', small, s, flags=_re.S)
+# ===== 2026-12-23：重要頁面有自己的網址（about/、schedule/…，由 tools/phase6/gen_pages.py 產生） =====
+# 頁尾放直達連結；正在看的頁面有自己的網址時，多一顆「分享這一頁」（分享 #頁面 只會看到首頁的預覽，分享真網址才有那一頁的標題和圖）
+REAL = [('about', '關於伍輪'), ('schedule', '開台週表'), ('games', '遊戲收藏'), ('kuso', '糞作鑑定'), ('vinyl', '黑膠收藏'), ('cards', '卡牌收藏'), ('songs', '歌回典藏'), ('mediakit', 'Media Kit')]
+rep('<footer>', '<footer><nav class="ftnav" aria-label="各頁網址">' + ''.join(f'<a href="{d}/">{n}</a>' for d, n in REAL) + '<button type="button" id="ftshare" hidden>🔗 分享這一頁</button></nav>')
+rep('</head>', '<style id="fw-ftcss">.ftnav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;margin-bottom:10px}.ftnav a{display:inline-block;padding:8px 2px;color:inherit;font-size:14px}.ftnav button{padding:6px 14px;border:2px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}</style>\n</head>')
+rep('</body>', """<script id="fw-ftjs">
+{const b=document.getElementById('ftshare'),R={crew:'about',schedule:'schedule',games:'games',kuso:'kuso',vinyl:'vinyl',cards:'cards',songs:'songs',mediakit:'mediakit'};
+  const at=()=>{const h=location.hash.slice(1);return R[h]||R[FWG.AL[h]]||''};
+  const show=()=>{b.hidden=!at();b.textContent='🔗 分享這一頁'};addEventListener('hashchange',show);show();
+  b.addEventListener('click',async()=>{const url=new URL(at()+'/',document.baseURI.split(/[?#]/)[0]).href;
+    if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:document.title,url})}catch(e){}return}
+    try{await navigator.clipboard.writeText(url);b.textContent='✅ 網址已複製'}catch(e){prompt('這頁的網址',url)}})}
+</script>
+</body>""")
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

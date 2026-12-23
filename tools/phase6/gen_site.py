@@ -1,7 +1,8 @@
-"""每次資料更新後執行：產生 sitemap.xml、robots.txt、分享預覽頁（share/）、tags_master.json、public_stats.json、rq.json
+"""每次資料更新後執行：產生 sitemap.xml、robots.txt、分享預覽頁（share/）、tags_master.json、public_stats.json、rq.json，還有八個重要頁面（gen_pages.py）
 用法：python3 tools/phase6/gen_site.py"""
-import json,os,re,subprocess,html as H
+import datetime,json,os,re,subprocess,html as H
 from sitedata import ROOT,html,const,site
+import gen_pages
 s=html();SITE=site(s);base=re.sub(r'^https?://[^/]+','',SITE)
 arr=lambda x:x if isinstance(x,list) else []
 G=arr(const(s,'G'))+arr(const(s,'G2'));VN=arr(const(s,'VN'));PETS=arr(const(s,'PETS'));RV=arr(const(s,'RV'));CS=arr(const(s,'CS'))
@@ -55,10 +56,13 @@ for a in PETS:
     p=f"share/p/{safe(a['id'])}.html";page(p,f"{a.get('name','')}｜{a.get('title','動物夥伴')}",'伍輪動物夥伴圖鑑',a.get('cover') or 'og.png','index.html#pet/'+safe(a['id']));urls.append(p)
 
 # sitemap、robots
-pages=['', 'en/', 'museum/', 'privacy/']+[f'index.html#{h}' for h in ()]
+pages=['']+gen_pages.build(s,SITE)+['en/', 'museum/', 'privacy/']
 # lastmod 用那一頁最後一次 commit 的日期（要完整的 git 歷史；拿不到就不寫，不亂填）
 def lastmod(p):
-    try:return subprocess.run(['git','-C',ROOT,'log','-1','--format=%cs','--',(p or './')+'index.html'],capture_output=True,text=True,check=True).stdout.strip()
+    try:
+        # 剛重產、還沒 commit 的頁面算今天（CI 會在同一次一起 commit）
+        if p and subprocess.run(['git','-C',ROOT,'status','--porcelain','--',p+'index.html'],capture_output=True,text=True).stdout.strip():return datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+        return subprocess.run(['git','-C',ROOT,'log','-1','--format=%cs','--',(p or './')+'index.html'],capture_output=True,text=True,check=True).stdout.strip()
     except Exception:return ''
 lm=lambda p:(lambda d:f'<lastmod>{d}</lastmod>' if d else '')(lastmod(p))
 W('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{H.escape(SITE+p)}</loc>{lm(p)}<changefreq>{"daily" if not p else "weekly"}</changefreq><priority>{"1.0" if not p else "0.7"}</priority></url>\n' for p in pages if os.path.exists(os.path.join(ROOT,p,'index.html')) or not p)+'</urlset>\n')

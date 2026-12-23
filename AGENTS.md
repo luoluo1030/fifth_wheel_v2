@@ -13,6 +13,7 @@
 | `admin/index.html`、`admin/hud/`、`admin/ask/`、`obs/ask/`、`obs/vote/`、`obs/doodle/` | `tools/phaseD`、`tools/phaseE`，再重新建置 |
 | `cards/`、`vinyl/`、`outfits/` 等圖片與 `cards/cd.json`、`schedule.ics` | 由 fifth_wheel_data 匯出 |
 | `museum/` | 由 fifth_wheel_museum 同步 |
+| `about/`、`schedule/`、`games/`、`kuso/`、`songs/`、`mediakit/`、`vinyl/index.html`、`cards/index.html` | `tools/phase6/gen_pages.py`（`gen_site.py` 會呼叫；合併後 Actions 也會照最新資料重產） |
 | `i18n/en.json`、`share/`、`sitemap.xml`、`rq.json`、`public_stats.json` | 由 GitHub Actions 產生 |
 
 `tools/base/` 是建置的底稿，只有底稿本身要換時才改。

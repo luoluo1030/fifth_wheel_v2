@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="app/site.css?v=656ba70ad7">
+<link rel="stylesheet" href="app/site.css?v=81598e120b">
 <script id="fw-errjs">
 /* fw-err：前台錯誤回報。觀眾的瀏覽器出現 JavaScript 錯誤時，把「錯誤訊息、檔名、行號、頁面、裝置類型」送到 fw-live Worker 計數。
    不送網址參數、不送個人資料；同一個錯誤一次瀏覽只送一次，每台裝置每天最多 5 筆；外掛、跨網域、網路斷線這類跟網站無關的錯誤不送。
@@ -603,13 +603,13 @@
   <p class="bga"><a class="btn p" href="#biz">看合作方式</a><a class="btn" href="#mediakit">📄 Media Kit</a></p>
 </div></section>
 </main>
-<footer><span>© 珞珞・伍輪 Fifth Wheel　遊戲很爛不是我的錯</span> <a class="ftadm" href="privacy/">隱私說明</a><a class="ftadm" href="privacy/#credits">素材聲明與下架</a><a class="ftadm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></footer>
+<footer><nav class="ftnav" aria-label="各頁網址"><a href="about/">關於伍輪</a><a href="schedule/">開台週表</a><a href="games/">遊戲收藏</a><a href="kuso/">糞作鑑定</a><a href="vinyl/">黑膠收藏</a><a href="cards/">卡牌收藏</a><a href="songs/">歌回典藏</a><a href="mediakit/">Media Kit</a><button type="button" id="ftshare" hidden>🔗 分享這一頁</button></nav><span>© 珞珞・伍輪 Fifth Wheel　遊戲很爛不是我的錯</span> <a class="ftadm" href="privacy/">隱私說明</a><a class="ftadm" href="privacy/#credits">素材聲明與下架</a><a class="ftadm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></footer>
 
 <script id="fw-core" src="app/core.js?v=c8363ccd1f"></script>
 <script id="fw-front" src="app/front.js?v=25ace689d9"></script>
 <script id="fw-live" src="app/live.js?v=adae3586a4"></script>
 <script id="fw-p4js" src="app/p4.js?v=f7d28ba144"></script>
-<script id="fw-p5js" src="app/p5.js?v=5ff01870da"></script>
+<script id="fw-p5js" src="app/p5.js?v=f25f2dfe00"></script>
 <script id="fw-askjs" src="app/ask.js?v=7d56ddac18"></script>
 <script id="fw-data">
 const SCH=[{"d":1,"who":"","t":"","g":""},{"d":2,"who":"","t":"","g":""},{"d":3,"who":"","t":"","g":""},{"d":4,"who":"","t":"","g":""},{"d":5,"who":"","t":"","g":""},{"d":6,"who":"","t":"","g":""},{"d":0,"who":"","t":"","g":""}];
@@ -666,7 +666,7 @@ const WQ={};
 <script id="fw-wishqjs" src="app/wishq.js?v=23ff4f812f"></script>
 <script id="fw-votejs" src="app/vote.js?v=79c32d80b2"></script>
 <script id="fw-memberjs" src="app/member.js?v=423c072e2f"></script>
-<script id="fw-mkitjs" src="app/mkit.js?v=a2d16de3f1"></script>
+<script id="fw-mkitjs" src="app/mkit.js?v=62eceeec8d"></script>
 <script id="fw-sch30js" src="app/sch30.js?v=0c78ec8d4f"></script>
 <script id="fw-cbdata">
 const CB=[{"id":"cbpcgcollection","n":"寶可夢卡牌 Collection File","pk":9,"pg":40,"br":"Pokémon Card Game 3×3 Collection File（265×315×45 mm）","c":"#e9e7e2","sp":"cards/cb-pcg-collection-file-spine.jpg","cv":"cards/cb-pcg-collection-file-cover.jpg","who":"l","sl":{}},{"id":"cbumbreonelite","n":"月亮伊布 拉鍊卡冊","pk":9,"pg":40,"br":"Ultra PRO Elite Series 月亮伊布 9 格拉鍊卡冊（20 頁 × 9 格，最多 360 張）","c":"#1d1c1f","sp":"cards/cb-umbreon-elite-spine.jpg","cv":"cards/cb-umbreon-elite-cover.png","who":"l","sl":{}}];
@@ -715,6 +715,14 @@ const TS=[{"id":"tsmxuo1682q7za","n":"伊布","k":"blind","ser":"寶可夢《冒
 /* 黑膠頁：點了才放進 Spotify 播放器（fw-vcrk.js 看到 iframe 會自動接上黑膠底噪） */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-spplay]');if(!b)return;const f=document.createElement('iframe');f.className='vsp';f.title='Spotify 試聽：'+b.dataset.t;
   f.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';f.src='https://open.spotify.com/embed/'+b.dataset.spplay+'?utm_source=generator';b.replaceWith(f);f.focus()});
+</script>
+<script id="fw-ftjs">
+{const b=document.getElementById('ftshare'),R={crew:'about',schedule:'schedule',games:'games',kuso:'kuso',vinyl:'vinyl',cards:'cards',songs:'songs',mediakit:'mediakit'};
+  const at=()=>{const h=location.hash.slice(1);return R[h]||R[FWG.AL[h]]||''};
+  const show=()=>{b.hidden=!at();b.textContent='🔗 分享這一頁'};addEventListener('hashchange',show);show();
+  b.addEventListener('click',async()=>{const url=new URL(at()+'/',document.baseURI.split(/[?#]/)[0]).href;
+    if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:document.title,url})}catch(e){}return}
+    try{await navigator.clipboard.writeText(url);b.textContent='✅ 網址已複製'}catch(e){prompt('這頁的網址',url)}})}
 </script>
 </body>
 </html>

@@ -64,7 +64,7 @@
     if(e.target.closest('[data-mkp]')){const p=document.createElement('div');p.id='fw-mkprint';p.className='mkp';p.innerHTML=sec.querySelector('[data-mk]').innerHTML;document.body.append(p);
       document.documentElement.classList.add('fw-mkp');const done=()=>{document.documentElement.classList.remove('fw-mkp');p.remove();removeEventListener('afterprint',done)};addEventListener('afterprint',done);
       setTimeout(()=>{print();setTimeout(()=>{if(document.getElementById('fw-mkprint'))done()},1500)},300);return}
-    if(e.target.closest('[data-mkc]')){const u=SITE+'#mediakit';navigator.clipboard?.writeText(u).then(()=>{e.target.textContent='✅ 已複製'},()=>prompt('這頁的網址',u))}});
+    if(e.target.closest('[data-mkc]')){const u=SITE+'mediakit/';navigator.clipboard?.writeText(u).then(()=>{e.target.textContent='✅ 已複製'},()=>prompt('這頁的網址',u))}});
   const show=()=>{if(location.hash==='#mediakit')draw().catch(()=>{})};
   addEventListener('hashchange',show);
   if(location.hash==='#mediakit')dispatchEvent(new HashChangeEvent('hashchange'));

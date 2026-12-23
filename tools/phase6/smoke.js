@@ -82,6 +82,13 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       await pg.evaluate(()=>{localStorage.clear();location.hash='#songform'});await pg.waitForTimeout(200);const f='form[data-form=song] ';await pg.fill(f+'[name=t]','測試歌');await pg.fill(f+'[name=a]','測試');await pg.click(f+'button[type=submit]');await pg.waitForTimeout(1200);
       const r=await pg.evaluate(()=>{const f=document.querySelector('form[data-form=song]');return{m:f.querySelector('.fmsg').textContent,t:f.elements.t.value,q:JSON.parse(localStorage.getItem('fw-wq')||'[]').length}});
       if(!want.test(r.m)||r.t!==keep||r.q!==(keep?0:1)||direct!==(rep?0:1))throw new Error(JSON.stringify({...r,direct}))});
+  // 有自己網址的頁面：每一頁有內容、標題不重複、連回正確的互動頁、360px 不會左右捲
+  {const seen=new Set();for(const d of ['about','schedule','games','kuso','vinyl','cards','songs','mediakit'])await page('真網址 '+d,d+'/index.html','',async pg=>{await scrollAll(pg);
+    const r=await pg.evaluate(()=>({t:document.title,n:document.querySelector('main').innerText.length,c:document.querySelector('link[rel=canonical]').href,go:document.querySelector('a.go').getAttribute('href').split('#')[1],
+      w:document.documentElement.scrollWidth-innerWidth,bad:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src),ld:JSON.parse(document.querySelector('[type="application/ld+json"]').textContent)['@graph'].length}));
+    if(seen.has(r.t)||r.n<150||!r.c.endsWith('/'+d+'/')||r.w>0||r.bad.length||r.ld!==2)throw new Error(JSON.stringify(r));seen.add(r.t);
+    await pg.goto(url('index.html','#'+r.go));await pg.waitForTimeout(900);const q=await pg.evaluate(()=>({h:location.hash.slice(1),b:document.getElementById('ftshare').hidden}));
+    if(q.h!==r.go||q.b)throw new Error('互動版連結或分享按鈕不對：'+JSON.stringify(q))},{viewport:{width:360,height:780}})}
   await page('英文媒體頁','en/index.html','',scrollAll);
   await page('博物館','museum/index.html','',scrollAll);
   for(const o of ['ask','bingo','control','counter','doodle','now-playing','roll','schedule-ticker','vote'])await page('OBS '+o,`obs/${o}/index.html`);
