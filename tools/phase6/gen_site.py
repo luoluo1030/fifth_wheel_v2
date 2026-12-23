@@ -1,4 +1,4 @@
-"""每次資料更新後執行：產生 sitemap.xml、robots.txt、分享預覽頁（share/）、tags_master.json、public_stats.json、rq.json，還有八個重要頁面（gen_pages.py）
+"""每次資料更新後執行：產生 sitemap.xml、robots.txt、分享預覽頁（share/）、tags_master.json、public_stats.json、rq.json、museum-data.json，還有八個重要頁面（gen_pages.py）
 用法：python3 tools/phase6/gen_site.py"""
 import datetime,json,os,re,subprocess,html as H
 from sitedata import ROOT,html,const,site
@@ -19,6 +19,11 @@ W('tags_master.json',json.dumps({'tags':[{'t':t,'n':n} for t,n in sorted(cnt.ite
 # 點歌池前 5 名（給博物館遊戲 1F 音樂館的點唱機讀，2026-12-22）；RQ 匯出時已經照票數排好
 RQ=arr(const(s,'RQ'))
 W('rq.json',json.dumps({'date':MK.get('date') or MK2.get('date'),'top':[{k:q.get(k) for k in ('t','a','v') if q.get(k) not in (None,'')} for q in RQ[:5] if isinstance(q,dict) and q.get('t')]},ensure_ascii=False,indent=1)+'\n')
+
+# 遊戲收藏、時數、糞作評論（給博物館遊戲讀，2026-12-23）；只放遊戲裡會用到的欄位，全都已經公開在首頁
+pick=lambda x,ks:{k:x[k] for k in ks if x.get(k) not in (None,'')}
+W('museum-data.json',json.dumps({'games':[pick(g,('n','id','h')) for g in G if isinstance(g,dict) and g.get('n') and g.get('id') is not None],
+  'reviews':[pick(r,('id','f','s','who')) for r in RV if isinstance(r,dict) and r.get('id') is not None and isinstance(r.get('f'),(int,float)) and r.get('s') and r.get('who')]},ensure_ascii=False,separators=(',',':'))+'\n')
 
 # 公開統計（脫敏：只有公開追蹤數、平均觀看、已公開的合作案例標題）
 num=lambda d:sum(v for k,v in d.items() if isinstance(v,(int,float)) and k!='date')
