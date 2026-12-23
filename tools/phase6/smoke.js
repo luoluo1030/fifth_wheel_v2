@@ -43,7 +43,8 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     if(!ok)throw new Error('Google 字型載入失敗，量不準。重跑一次這個檢查就好');
     const h=await pg.evaluate(()=>document.querySelector('header.nav').offsetHeight);if(h>72)throw new Error('導覽列高 '+h+'px，折成兩行了')};
   for(const w of [320,360,375,389,390,414])for(const q of ['','?lang=en'])await page(`導覽列一行（${w}px${q?'，英文':''}）`,'index.html',q,nav,{viewport:{width:w,height:780},fonts:true});
-  await page('歌回唱片大小','index.html','',async pg=>{const w=await pg.evaluate(()=>{location.hash='#songs';return new Promise(r=>setTimeout(()=>r(document.querySelector('.sgd')?.offsetWidth||0),500))});if(w>80)throw new Error('唱片寬 '+w+'px，會蓋住歌名')});
+  await page('歌回詳情視窗','index.html','',async pg=>{const w=await pg.evaluate(()=>{location.hash='#songs';return new Promise(r=>setTimeout(()=>{const b=document.querySelector('#sgg [data-sg]');if(!b)return r(null);b.click();setTimeout(()=>{const d=document.getElementById('sgd');r({open:d.open,w:d.offsetWidth,sw:d.scrollWidth-d.clientWidth})},400)},500))});if(w&&(!w.open||w.w<250||w.sw>1))throw new Error('歌曲詳情視窗沒有正常打開：'+JSON.stringify(w))});
+  await page('歌回唱片大小','index.html','',async pg=>{const w=await pg.evaluate(()=>{location.hash='#songs';return new Promise(r=>setTimeout(()=>r(document.querySelector('.sgrec')?.offsetWidth||0),500))});if(w>80)throw new Error('唱片寬 '+w+'px，會蓋住歌名')});
   // 鍵盤：第一個 Tab 是「跳到主要內容」；換頁後焦點在新頁面的大標；每一頁都剛好一個第一層標題
   await page('鍵盤與大標','index.html','',async pg=>{const at=()=>pg.evaluate(()=>{const a=document.activeElement;return a.className+'|'+a.textContent.trim().slice(0,20)});
     await pg.keyboard.press('Tab');if(!(await at()).startsWith('fwskip'))throw new Error('第一個 Tab 不是跳到主要內容：'+await at());

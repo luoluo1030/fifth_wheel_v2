@@ -409,11 +409,11 @@ rep("IDX.filter(x=>x.k==='頁面').slice(0,12);sel=0;", "IDX.filter(x=>x.k==='�
 rep('placeholder="搜尋遊戲、黑膠、歌、精華、動物、頁面…"', 'placeholder="搜尋遊戲、卡牌、收藏、黑膠、歌、精華、頁面…"')
 rep('</body>', '<script id="fw-sxjs">\n' + open(os.path.join(here, 'fw-sx.js'), encoding='utf-8').read() + '</script>\n</body>')
 # 2026-12-22：四份健檢的第一批修正
-# 1) 歌回小唱片和黑膠展示台都叫 .disc，樣式互相蓋掉，唱片變成 180px 遮住歌名 → 歌回改叫 .sgd
-rep('.disc{grid-row:span 3;', '.sgd{grid-row:span 3;')
-rep('.sc:hover .disc{animation:spin', '.sc:hover .sgd{animation:spin')
-rep('.sc:hover .disc{animation:none}', '.sc:hover .sgd{animation:none}')
-rep('<div class="disc" aria-hidden="true"></div>', '<div class="sgd" aria-hidden="true"></div>')
+# 1) 歌回小唱片和黑膠展示台都叫 .disc，樣式互相蓋掉，唱片變成 180px 遮住歌名 → 歌回改叫 .sgrec（不能叫 .sgd：詳情視窗 dialog 已經用了，會被縮成 64px 圓圈）
+rep('.disc{grid-row:span 3;', '.sgrec{grid-row:span 3;')
+rep('.sc:hover .disc{animation:spin', '.sc:hover .sgrec{animation:spin')
+rep('.sc:hover .disc{animation:none}', '.sc:hover .sgrec{animation:none}')
+rep('<div class="disc" aria-hidden="true"></div>', '<div class="sgrec" aria-hidden="true"></div>')
 # 2) 成就進度條：底色和填色同色，看起來都是滿的
 rep('.ach i{flex:1;height:8px;border-radius:99px;background:var(--line);', '.ach i{flex:1;height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 20%,transparent);')
 # 3) 遊戲標籤：Steam 的敏感標籤不放進前台篩選和卡片
@@ -440,7 +440,7 @@ rep('</head>', """<style id="fw-fix1222">
 @media(max-width:760px){.week li{grid-template-columns:4.9em 4.2em minmax(0,1fr)}}
 @media(max-width:374px){.nav .wrap{gap:8px;padding-left:12px;padding-right:12px}.nav .logo{font-size:17px}.nav .navt{padding:0 10px}}
 @media(max-width:339px){.nav .logo{font-size:15px}.nav .navt{font-size:14px}}
-.sc .sgd+*{padding-right:58px}
+.sc .sgrec+*{padding-right:58px}
 .ff legend em,.ff label em{color:light-dark(#b3261e,#ff9a90)!important}
 .cdtab[aria-selected=true],.cdtab[aria-selected=true] small{color:light-dark(#f6eedd,#1b1410);opacity:1}
 .kc:nth-child(-n+3) .rk,.mbp .mbk .tot{color:#1b1410}
@@ -461,7 +461,7 @@ PV = '<p class="small fwpv"><span>送出前可以看</span> <a href="privacy/">�
 for n in ('wish', 'song'):
     i = s.index(f'<form class="fbox ff" data-form="{n}"'); j = s.index('</form>', i); s = s[:j] + PV + '\n  ' + s[j:]
 rep('  <div id="askb"></div>', '  <div id="askb"></div>\n  ' + PV)
-rep('.sc .sgd+*{padding-right:58px}', '.sc .sgd+*{padding-right:58px}\n.fwpv{margin:10px 0 0}')
+rep('.sc .sgrec+*{padding-right:58px}', '.sc .sgrec+*{padding-right:58px}\n.fwpv{margin:10px 0 0}')
 # 2) 卡牌收藏櫃：說明有些是參考圖
 rep('按「↻ 翻面」看背面。</p>\n  <div id="cdroom">', '按「↻ 翻面」看背面。</p>\n  <p class="small">有些卡片用的是網路上的參考圖，不是我們那張卡的實拍。</p>\n  <div id="cdroom">')
 # 3) 合作 FAQ 也要翻譯；存檔到上線的時間改成實際的約 3 分鐘
