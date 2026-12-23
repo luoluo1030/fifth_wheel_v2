@@ -8,6 +8,8 @@
 |---|---|
 | `index.html` | `tools/phase0`～`phaseE`（新修正多半接在 `tools/phaseE/build_index_e.py` 最後），再重新建置 |
 | `index.html` 裡的資料行（`const SCH=`、`const VN=` 等，清單在 `tools/phaseD/keep_data.py`） | 只能從後台存檔更新；PR 絕對不能動到 |
+| `sw.js` | `tools/phase6/sw.js` |
+| `app/`（首頁的程式和樣式，由建置最後一步 `tools/phaseE/split_assets.py` 拆出來） | 同 `index.html`；`app/` 裡的檔案每次建置都會重寫 |
 | `admin/index.html`、`admin/hud/`、`admin/ask/`、`obs/ask/`、`obs/vote/`、`obs/doodle/` | `tools/phaseD`、`tools/phaseE`，再重新建置 |
 | `cards/`、`vinyl/`、`outfits/` 等圖片與 `cards/cd.json`、`schedule.ics` | 由 fifth_wheel_data 匯出 |
 | `museum/` | 由 fifth_wheel_museum 同步 |

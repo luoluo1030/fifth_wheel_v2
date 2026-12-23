@@ -1,6 +1,9 @@
 /* 伍輪 Service Worker：各頁（首頁、en/、museum/…）先抓網路、失敗用該頁自己的快取；圖片與圖示用快取優先 */
-const V='fw-v8';const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
+const V='fw-v9';const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+// 首頁的程式和樣式在 app/（網址帶內容雜湊 ?v=）：安裝時照首頁上寫的清單先存一份，離線也能開
+const APP=/\/app\/[\w.-]+\.(js|css)$/;
+const appList=async c=>{const r=await c.match('index.html');const L=r?[...new Set((await r.text()).match(/app\/[\w.-]+\?v=\w+/g)||[])]:[];await c.addAll(L)};
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE).then(()=>appList(c))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('fw-')&&k!==V&&k!==V+'-img').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 // 圖片：先給快取、背景再抓一次更新（同檔名換照片時，下次打開就是新圖）
 const IMG=/\/(vinyl|covers|pets|assets|cards|outfits|toys|gear|books|films|fanart|timeline)\/[^?]+\.(jpe?g|png|webp|gif)$/i;
@@ -11,6 +14,10 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;c
     // 每頁用自己的網址當快取鍵（首頁、en/、museum/ 分開），離線時才不會開到別頁；?query、#hash 不分
     const key=u.origin+u.pathname.replace(/index\.html$/,'');
     e.respondWith(fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(V).then(x=>x.put(key,c))}return res}).catch(()=>caches.open(V).then(x=>x.match(key)).then(m=>m||(key===new URL('./',location).href?caches.match('./'):undefined)).then(m=>m||Response.error())));return}
+  // app/：雜湊一樣就直接用快取；換版才下載，存好後刪掉同一支的舊版。斷線又沒有新版時，先用舊版頂著
+  if(APP.test(u.pathname)){e.respondWith(caches.open(V).then(async c=>{const m=await c.match(r);if(m)return m;
+    try{const res=await fetch(r);if(res.ok){await c.put(r,res.clone());for(const k of await c.keys(r,{ignoreSearch:true}))if(k.url!==r.url)await c.delete(k)}return res}
+    catch(x){return (await c.match(r,{ignoreSearch:true}))||Response.error()}}));return}
   if(IMG.test(u.pathname)){
     const net=caches.open(V+'-img').then(async c=>{const res=await fetch(r);if(res.ok){await c.put(r,res.clone());c.keys().then(k=>{if(k.length>600)c.delete(k[0])})}return res});
     e.respondWith(caches.open(V+'-img').then(c=>c.match(r)).then(m=>{if(m){e.waitUntil(net.catch(()=>{}));return m}return net}));return}

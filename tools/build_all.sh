@@ -17,5 +17,6 @@ python3 tools/phaseD/build_index_d.py index.html
 python3 tools/phaseE/build_index_e.py index.html
 python3 tools/phaseD/keep_data.py restore /tmp/fw-keep-data.json
 python3 tools/phaseD/site_url.py index.html
+python3 tools/phaseE/split_assets.py index.html
 if [ -n "$1" ]; then python3 tools/phase0/build_admin.py "$1" "$2"; python3 tools/phaseD/build_admin_gh.py "$2" admin; fi
 node tools/phase0/test-fw-core.js

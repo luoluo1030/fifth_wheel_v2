@@ -6,7 +6,7 @@ const path=require('path');const ROOT=path.resolve(__dirname,'..','..');
 const url=(p,q='')=>'file://'+path.join(ROOT,p)+q;
 const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/net::/i,/AbortError/i];
 (async()=>{
-  const px=process.env.HTTPS_PROXY;const br=await chromium.launch(px?{proxy:{server:px}}:{});const bad=[];let checked=0;
+  const px=process.env.HTTPS_PROXY;const br=await chromium.launch(px?{proxy:{server:px,bypass:'localhost'}}:{});const bad=[];let checked=0;
   async function page(name,p,q,fn,ctxOpt={}){
     if(process.argv[2]&&!name.includes(process.argv[2]))return;
     const {fonts,...co}=ctxOpt;const c=await br.newContext({...co,...(fonts&&px?{ignoreHTTPSErrors:true}:{})});const pg=await c.newPage();const errs=[];
@@ -52,6 +52,18 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       const r=await pg.evaluate(h=>{const v=e=>e.getClientRects().length>0,H=[...document.querySelectorAll('main h1,main [role=heading][aria-level="1"]')].filter(e=>v(e)&&!(e.tagName==='H1'&&e.hasAttribute('aria-level'))),a=document.activeElement;
         return{n:H.length,f:h==='home'||(H[0]===a&&!!a.closest('#'+CSS.escape(h))),a:a.tagName+' '+a.textContent.trim().slice(0,12)}},h);if(r.n!==1||!r.f)bad.push(`#${h}：第一層標題 ${r.n} 個，焦點在 ${r.a}`)}
     if(bad.length)throw new Error(bad.join('\n      '))},{viewport:{width:1300,height:900}});
+  // 首頁瘦身：離線也能開（Service Worker 要連 app/ 的程式一起存）；程式沒換版時直接用快取，不再下載
+  if(!process.argv[2]||'離線與快取'.includes(process.argv[2])){const http=require('http'),fs=require('fs');const hit=[];let down=false;
+    const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.webmanifest':'application/json'};
+    const srv=http.createServer((q,r)=>{const u=new URL(q.url,'http://x');hit.push(u.pathname);if(down)return q.socket.destroy();const f=path.join(ROOT,u.pathname==='/'?'index.html':decodeURIComponent(u.pathname));
+      if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':T[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'});fs.createReadStream(f).pipe(r)});
+    await new Promise(k=>srv.listen(0,'127.0.0.1',k));const B=`http://localhost:${srv.address().port}/`;const c=await br.newContext();const pg=await c.newPage();const errs=[];pg.on('pageerror',e=>{if(!IGNORE.some(r=>r.test(e.message)))errs.push(e.message)});
+    await c.route(u=>!u.href.startsWith(B),r=>r.abort());
+    try{await pg.goto(B);await pg.evaluate(()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>navigator.serviceWorker.controller||new Promise(k=>navigator.serviceWorker.addEventListener('controllerchange',k,{once:true}))));
+      hit.length=0;await pg.reload();await pg.waitForTimeout(500);const re=hit.filter(x=>x.startsWith('/app/'));if(re.length)errs.push('回訪又下載了 '+re.length+' 個程式：'+re[0]);
+      down=true;await pg.reload();await pg.waitForTimeout(500);const n=await pg.evaluate(()=>[window.FWG&&FWG.PG.length>20,getComputedStyle(document.querySelector('.nav .logo')).fontSize,typeof FW.i18n]);if(!n[0]||n[2]==='undefined')errs.push('離線打不開：'+n)}
+    catch(e){errs.push('測試本身失敗：'+e.message)}
+    checked++;if(errs.length){bad.push(['離線與快取',errs]);console.log('❌ 離線與快取');errs.slice(0,5).forEach(e=>console.log('   ',e))}else console.log('✅ 離線與快取');await c.close();srv.close()}
   // 播放器點了才載入；結構化資料要能解析，成員和帳號都在
   await page('播放器與結構化資料','index.html','#live',async pg=>{const n=s=>pg.evaluate(s=>document.querySelectorAll(s).length,s);
     const g=await pg.evaluate(()=>JSON.parse(document.getElementById('fw-ld').textContent)['@graph'].map(x=>x['@type']+':'+(x.sameAs||[]).length));
