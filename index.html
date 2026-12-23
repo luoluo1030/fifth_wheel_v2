@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="app/site.css?v=da0e784e12">
+<link rel="stylesheet" href="app/site.css?v=410793e2a8">
 <script id="fw-errjs">
 /* fw-err：前台錯誤回報。觀眾的瀏覽器出現 JavaScript 錯誤時，把「錯誤訊息、檔名、行號、頁面、裝置類型」送到 fw-live Worker 計數。
    不送網址參數、不送個人資料；同一個錯誤一次瀏覽只送一次，每台裝置每天最多 5 筆；外掛、跨網域、網路斷線這類跟網站無關的錯誤不送。
@@ -61,7 +61,7 @@
    fwImg(路徑,'t'|'f') 回傳對應 webp；不是這兩個資料夾的 jpg/png 就原樣回傳。
    fwImgA(路徑,sizes) 回傳 <img> 的 src／srcset／sizes／onerror 屬性：webp 載不到就退回原圖。 */
 (function(){
-  var RE=/^(.*?)((?:vinyl|pets|cards|outfits|gear|books|films|fanart|timeline|toys)\/[\w-]+)\.(jpe?g|png)$/i;
+  var RE=/^(.*?)((?:vinyl|pets|cards|outfits|gear|books|films|fanart|timeline|toys|want)\/[\w-]+)\.(jpe?g|png)$/i;
   window.fwImg=function(u,k){
     if(typeof u!=='string')return u;var m=RE.exec(u);if(!m)return u;
     return m[1]+m[2]+(k==='f'?'_full_1200w.webp':'_thumb_400w.webp');
@@ -92,7 +92,7 @@
 <div class="offi" id="offi" hidden>你正在看預覽版，直播、多視角和日曆訂閱請到 <a href="https://luoluo1030.github.io/fifth_wheel_v2/">伍輪官網 luoluo1030.github.io/fifth_wheel_v2</a></div>
 <header class="nav"><div class="wrap">
   <a class="logo lat" href="#home">FIFTH WHEEL <span class="fw-logozh" data-noi18n style="font-family:'Noto Sans TC',sans-serif;font-weight:900">伍輪</span></a>
-  <nav id="mainnav" aria-label="主選單"><div class="fw-mtools"><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml2" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml2"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div></div><a href="#home">首頁</a><div class="dd"><a href="#schedule" id="navlive">實況中心</a><button type="button" aria-expanded="false" aria-controls="ddm2" aria-label="實況中心子選單">▾</button><div class="sub" id="ddm2"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></div></div><div class="dd"><a href="#museum">博物館</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="博物館子選單">▾</button><div class="sub" id="ddm3"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#timeline">⏳ 時光標本室</a><a href="#toys">🧸 微奢收藏櫃</a><a href="#pets">🐾 小夥伴起居室</a></div></div><a href="#spotify">音樂動態</a><div class="dd"><a href="#fans">粉絲互動</a><button type="button" aria-expanded="false" aria-controls="ddm5" aria-label="粉絲互動子選單">▾</button><div class="sub" id="ddm5"><a href="#fans">🎟 粉絲專區</a><a href="#ask">💌 匿名提問箱</a><a href="#wishform">🎮 推薦糞作</a><a href="#songform">🎤 我想聽這首</a><a href="#wrapped">🎞 年度回顧</a><a href="#thanks">💝 特別感謝</a></div></div><div class="dd"><a href="#crew">關於與專案</a><button type="button" aria-expanded="false" aria-controls="ddm4" aria-label="關於與專案子選單">▾</button><div class="sub" id="ddm4"><a href="#crew">🦍🐺 關於伍輪</a><a href="#projects">🛠 專案與伺服器</a></div></div><div class="dd"><a href="#biz">商務與連結</a><button type="button" id="ddb" aria-expanded="false" aria-controls="ddm" aria-label="商務與連結子選單">▾</button><div class="sub" id="ddm"><a href="#biz">🤝 合作</a><a href="#links">🔗 連結</a></div></div></nav>
+  <nav id="mainnav" aria-label="主選單"><div class="fw-mtools"><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml2" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml2"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div></div><a href="#home">首頁</a><div class="dd"><a href="#schedule" id="navlive">實況中心</a><button type="button" aria-expanded="false" aria-controls="ddm2" aria-label="實況中心子選單">▾</button><div class="sub" id="ddm2"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></div></div><div class="dd"><a href="#museum">博物館</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="博物館子選單">▾</button><div class="sub" id="ddm3"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#timeline">⏳ 時光標本室</a><a href="#toys">🧸 微奢收藏櫃</a><a href="#want">🛒 館長想入手</a><a href="#pets">🐾 小夥伴起居室</a></div></div><a href="#spotify">音樂動態</a><div class="dd"><a href="#fans">粉絲互動</a><button type="button" aria-expanded="false" aria-controls="ddm5" aria-label="粉絲互動子選單">▾</button><div class="sub" id="ddm5"><a href="#fans">🎟 粉絲專區</a><a href="#ask">💌 匿名提問箱</a><a href="#wishform">🎮 推薦糞作</a><a href="#songform">🎤 我想聽這首</a><a href="#wrapped">🎞 年度回顧</a><a href="#thanks">💝 特別感謝</a></div></div><div class="dd"><a href="#crew">關於與專案</a><button type="button" aria-expanded="false" aria-controls="ddm4" aria-label="關於與專案子選單">▾</button><div class="sub" id="ddm4"><a href="#crew">🦍🐺 關於伍輪</a><a href="#projects">🛠 專案與伺服器</a></div></div><div class="dd"><a href="#biz">商務與連結</a><button type="button" id="ddb" aria-expanded="false" aria-controls="ddm" aria-label="商務與連結子選單">▾</button><div class="sub" id="ddm"><a href="#biz">🤝 合作</a><a href="#links">🔗 連結</a></div></div></nav>
   <div class="fw-tools"><button class="fw-snd" type="button" data-fwk title="全站搜尋（Ctrl+K）" aria-label="全站搜尋">🔍</button><button class="fw-snd" type="button" data-sfx aria-pressed="false" aria-label="介面音效" title="開啟介面音效">🔇</button><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div></div>
   <button class="navt" type="button" id="navt" aria-expanded="false" aria-controls="mainnav">☰ 選單</button>
 </div></header>
@@ -306,7 +306,7 @@
 <section class="band page" id="museum"><div class="wrap">
   <h2>博物館</h2>
   <hr class="mdiv">
-  <nav class="ptabs" aria-label="博物館分頁"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#timeline">⏳ 時光標本室</a><a href="#toys">🧸 微奢收藏櫃</a><a href="#pets">🐾 小夥伴起居室</a></nav>
+  <nav class="ptabs" aria-label="博物館分頁"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#timeline">⏳ 時光標本室</a><a href="#toys">🧸 微奢收藏櫃</a><a href="#want">🛒 館長想入手</a><a href="#pets">🐾 小夥伴起居室</a></nav>
   <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">伍輪奇物博物館</h3>
   <p class="musl">走進大廳逛逛：兩層樓、14 間展間，跟館長珞珞、諾琳聊天，調查展品，摸摸小夥伴（豆包很難摸到）。每走進一間就蓋一個章，集滿 10 章可以打開大廳的寶箱。</p>
   <div class="musf"><iframe id="musif" title="伍輪奇物博物館（像素 RPG）" data-src="museum/index.html?embed=1" loading="lazy" allow="fullscreen"></iframe><p class="musw" id="musw">博物館載入中……</p></div>
@@ -422,6 +422,13 @@
   <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">微奢收藏櫃</h3>
   <p class="lede">伍輪收藏的盒玩、模型和扭蛋，一層櫃子一個系列。點一件放上玻璃罩展示台，按左右按鈕或拖著轉來看。</p>
   <div id="toyroom"></div>
+</div></section>
+<section class="band page" id="want"><div class="wrap">
+  <h2>博物館</h2>
+  <hr class="mdiv">
+  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">館長想入手</h3>
+  <p class="lede">館長最近看上的東西，還沒收進博物館。入手之後會蓋上「已入手」。</p>
+  <div id="wantroom"></div>
 </div></section>
 <section class="band page" id="spotify"><div class="wrap">
   <h2>音樂動態</h2>
@@ -645,7 +652,7 @@ const CV=new Set([240720, 287980, 359840, 391540, 405640, 510420, 524220, 553420
 const MK={date:'2026-12-23',x:33957,xShown:'3.4萬',ig:5179,twitch:1374,dcard:1305,yt:153};
 const MK2={date:'2026-12-21',twitch:507,yt:193,x:423};
 </script>
-<script id="fw-main" src="app/main.js?v=e63541b436"></script>
+<script id="fw-main" src="app/main.js?v=da537329ac"></script>
 <script>{const h=document.querySelector('header.nav'),b=document.getElementById('navt');const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.textContent=o?'✕ 收起':'☰ 選單'};b.addEventListener('click',()=>set(!h.classList.contains('open')));addEventListener('hashchange',()=>set(false))}</script>
 <script id="fw-foldjs" src="app/fold.js?v=e102c2d502"></script>
 <script id="fw-navjs">
@@ -708,8 +715,12 @@ const TS=[{"id":"tsmxuo1682q7za","n":"伊布","k":"blind","ser":"寶可夢《冒
 </script>
 <script id="fw-toysjs" src="app/toys.js?v=92808b2861"></script>
 <script id="fw-bindersjs" src="app/binders.js?v=726193c44a"></script>
-<script id="fw-sxjs" src="app/sx.js?v=1a9a04c9cb"></script>
-<script id="fw-tidyjs" src="app/tidy.js?v=c879d0cf23"></script>
+<script id="fw-sxjs" src="app/sx.js?v=eefd367113"></script>
+<script id="fw-wtdata">
+const WT=[];
+</script>
+<script id="fw-wantjs" src="app/want.js?v=f5c0f68c33"></script>
+<script id="fw-tidyjs" src="app/tidy.js?v=68b6d42635"></script>
 <script id="fw-a11yjs" src="app/a11y.js?v=06a6019b7b"></script>
 <script id="fw-spplayjs">
 /* 黑膠頁：點了才放進 Spotify 播放器（fw-vcrk.js 看到 iframe 會自動接上黑膠底噪） */

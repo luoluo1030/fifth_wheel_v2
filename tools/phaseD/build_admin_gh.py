@@ -312,6 +312,16 @@ rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="pan
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-toys-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startThanks();', 'startThanks();startToys();')
+# 40. 🛒 館長想入手（2026-12-23，fw-want-admin.js；want 集合 → 網站 #want 和博物館珍品館的許願櫃）
+rep(TYBTN, '<button role="tab" aria-selected="false" data-p="wt">🛒 館長想入手<small>博物館許願櫃的清單</small></button>' + TYBTN)
+rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-wt" role="tabpanel">
+    <div class="bar"><h2>🛒 館長想入手</h2><span class="note" style="margin:0">博物館珍品館的「許願櫃」和網站「博物館 → 館長想入手」共用這份清單。存檔後約 3 分鐘自動更新；🔒 價格、店家不會上網站。</span></div>
+    <div style="margin-bottom:12px"><button class="btn p" type="button" id="wtNew">＋ 新增想入手的東西</button></div>
+    <div id="wtEdit"></div><div id="wtList"></div>
+  </section>
+  <section class="panel" id="p-pet" role="tabpanel">''')
+rep('function startPets(){', open(os.path.join(here, 'fw-want-admin.js'), encoding='utf-8').read() + 'function startPets(){')
+rep('startToys();', 'startToys();startWants();')
 # 31. 🏛 博物館編輯器（2026-12-22，tools/phaseE/museum-admin.js；嵌入 fifth_wheel_museum 的 /editor/，存檔直接寫進博物館 repo）
 DDBTN = '<button role="tab" aria-selected="false" data-p="dd">🎨 塗鴉審核<small>博物館像素塗鴉板投稿</small></button>'
 rep(DDBTN, DDBTN + '<button role="tab" aria-selected="false" data-p="mus">🏛 博物館編輯器<small>房間、人物、音樂、文字</small></button>')

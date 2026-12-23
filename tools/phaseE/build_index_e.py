@@ -601,4 +601,20 @@ rep('</body>', """<script id="fw-hallnav">
 </script>
 </body>""")
 rep('</head>', '<style id="fw-endcss">#grid{align-items:start}.hallnav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px}.hallnav a{display:grid;gap:2px;padding:12px 16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none}.hallnav a:last-child{text-align:right}.hallnav a:hover{background:var(--ban);color:var(--banI)}.hallnav small{font-size:14px}.hallnav b{font-size:17px}.ts-no3d{display:block;font-size:14px;margin-top:6px}</style>\n</head>')
+# ===== 2026-12-23：🛒 館長想入手（#want，fw-want.js／fw-want.css）=====
+# 資料 repo 匯出 WT（want 集合），照片 want/<id>.jpg；博物館珍品館的許願櫃讀同一份 want/wt.json
+rep('<section class="band page" id="spotify">', '''<section class="band page" id="want"><div class="wrap">
+  <h2>博物館</h2>
+  <hr class="mdiv">
+  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">館長想入手</h3>
+  <p class="lede">館長最近看上的東西，還沒收進博物館。入手之後會蓋上「已入手」。</p>
+  <div id="wantroom"></div>
+</div></section>
+<section class="band page" id="spotify">''')
+rep('<a href="#toys">🧸 微奢收藏櫃</a>', '<a href="#toys">🧸 微奢收藏櫃</a><a href="#want">🛒 館長想入手</a>', 2)
+rep("'timeline','toys','pets']};", "'timeline','toys','want','pets']};")
+rep('</head>', '<style id="fw-want">\n' + open(os.path.join(here, 'fw-want.css'), encoding='utf-8').read() + '</style>\n</head>')
+# 要放在 fw-tidy.js 前面：空清單時它才知道要收進「籌備中」
+rep('<script id="fw-tidyjs">', '<script id="fw-wtdata">\nconst WT=[];\n</script>\n<script id="fw-wantjs">\n' + open(os.path.join(here, 'fw-want.js'), encoding='utf-8').read() + '</script>\n<script id="fw-tidyjs">')
+rep("const IC={'卡牌':'🃏',", "const IC={'想入手':'🛒','卡牌':'🃏',")
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
