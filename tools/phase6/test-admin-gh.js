@@ -86,4 +86,14 @@ function repo(login,people,more={},push=true){ // 最小的假 GitHub
   ok(JSON.parse(S.files['data/cards.json']).cd7.info==='繪師測試'&&await n()===1&&await pg.inputValue('#cdQ')==='ピカチュウ','搜尋後可以直接編輯，存檔後搜尋條件還在');
   await pg.evaluate(()=>{document.querySelector('nav [data-p=mus]').click();FW.muStat.draw({'2026-12-22':{open:10,play:4,mob:1,min:30,'room:lab':3}})});ok(/7\.5/.test(await pg.textContent('#muStB'))&&/實驗室/.test(await pg.textContent('#muStB')),'博物館統計畫得出來');
   ok(!pg.errs.length,'卡牌和統計沒有程式錯誤 '+pg.errs.slice(0,2).join(' | '));await cx.close();
+  // 🧪 基因彩蛋：新增、擋下一樣的元素、從空缺清單帶入組合
+  const E={};JSON.parse(fs.readFileSync(path.join(ROOT,'gene/egg.json'),'utf8')).forEach((e,i)=>{E['ge'+i]={id:'ge'+i,who:'',order:i+1,pub:true,...e}});
+  ({S,pg,cx}=await open('luoluo1030',{[me('luoluo1030')]:on},'admin/index.html',{'data/gene.json':JSON.stringify(E)}));
+  await pg.evaluate(()=>document.querySelector('nav [data-p=gn]').click());const gn=()=>pg.locator('#gnList [data-gn]').count(),n1=await gn();ok(n1===Object.keys(E).length,'基因彩蛋列表');
+  await pg.click('#gnGap summary');await pg.click('#gnGap [data-gnew="game+card"]');ok(await pg.inputValue('#gnF [name=a]')==='game'&&await pg.inputValue('#gnF [name=b]')==='card','點空缺的組合會帶入兩個元素');
+  if(process.env.SHOT)await pg.screenshot({path:process.env.SHOT,fullPage:true});
+  await pg.fill('#gnF [name=t]','測試彩蛋');await pg.fill('#gnF [name=x]','測試內容');await pg.selectOption('#gnF [name=b]','game');await pg.click('#gnF [type=submit]');ok(/不一樣/.test(await pg.textContent('#gnMsg'))&&await gn()===n1,'兩個元素一樣會擋下');
+  await pg.selectOption('#gnF [name=a]','pet');await pg.click('#gnF [type=submit]');await wait(900);
+  const ng=Object.values(JSON.parse(S.files['data/gene.json'])).find(x=>x.t==='測試彩蛋');ok(ng&&ng.a==='game'&&ng.b==='pet'&&ng.pub===true&&await gn()===n1+1,'新增彩蛋會存檔，元素照固定順序');
+  ok(!pg.errs.length,'基因彩蛋沒有程式錯誤 '+pg.errs.slice(0,2).join(' | '));await cx.close();
   await br.close();srv.close();console.log(fails?`${fails} 項沒過`:'全部通過');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,8 +1,8 @@
-"""每次資料更新後執行：產生 sitemap.xml、robots.txt、分享預覽頁（share/）、tags_master.json、public_stats.json、rq.json、museum-data.json，還有八個重要頁面（gen_pages.py）
+"""每次資料更新後執行：產生 sitemap.xml、robots.txt、分享預覽頁（share/）、tags_master.json、public_stats.json、rq.json、museum-data.json、museum-gene.json，還有八個重要頁面（gen_pages.py）
 用法：python3 tools/phase6/gen_site.py"""
 import datetime,json,os,re,subprocess,html as H
 from sitedata import ROOT,html,const,site
-import gen_pages
+import gen_pages,gen_gene
 s=html();SITE=site(s);base=re.sub(r'^https?://[^/]+','',SITE)
 arr=lambda x:x if isinstance(x,list) else []
 G=arr(const(s,'G'))+arr(const(s,'G2'));VN=arr(const(s,'VN'));PETS=arr(const(s,'PETS'));RV=arr(const(s,'RV'));CS=arr(const(s,'CS'))
@@ -51,6 +51,7 @@ for v in VN:
 CV=set()
 m=re.search(r'^const CV=new Set\(\[(.*?)\]\)',s,re.M)
 if m:CV={int(x) for x in re.findall(r'\d+',m.group(1))}
+gen_gene.write(s,CV)  # 興趣基因圖譜（博物館 2F 鍊金台讀）
 gm={g.get('id'):g for g in G if isinstance(g,dict)}
 for rid in sorted({r.get('id') for r in RV if isinstance(r,dict) and isinstance(r.get('id'),int)}):
     g=gm.get(rid,{});n=g.get('n') or next((r.get('n') for r in RV if r.get('id')==rid and r.get('n')),'') or f'Steam {rid}'

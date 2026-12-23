@@ -322,6 +322,17 @@ rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="pan
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-want-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startToys();', 'startToys();startWants();')
+
+# 41. 🧪 基因彩蛋（2026-12-24，fw-gene-admin.js；gene 集合 → 博物館 2F 實驗室鍊金台的手寫組合）
+rep(TYBTN, '<button role="tab" aria-selected="false" data-p="gn">🧪 基因彩蛋<small>博物館鍊金台的組合</small></button>' + TYBTN)
+rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-gn" role="tabpanel">
+    <div class="bar"><h2>🧪 基因彩蛋</h2><span class="note" style="margin:0">博物館 2F 實驗室的「鍊金台」：訪客挑兩個元素合成時，會先看到你在這裡寫的彩蛋。同一種組合可以寫好幾則，存檔後約 5 分鐘更新。</span></div>
+    <div style="margin-bottom:12px"><button class="btn p" type="button" id="gnNew">＋ 新增彩蛋</button></div>
+    <div id="gnEdit"></div><div id="gnGap"></div><div id="gnList"></div>
+  </section>
+  <section class="panel" id="p-pet" role="tabpanel">''')
+rep('function startPets(){', open(os.path.join(here, 'fw-gene-admin.js'), encoding='utf-8').read() + 'function startPets(){')
+rep('startWants();', 'startWants();startGenes();')
 # 31. 🏛 博物館編輯器（2026-12-22，tools/phaseE/museum-admin.js；嵌入 fifth_wheel_museum 的 /editor/，存檔直接寫進博物館 repo）
 DDBTN = '<button role="tab" aria-selected="false" data-p="dd">🎨 塗鴉審核<small>博物館像素塗鴉板投稿</small></button>'
 rep(DDBTN, DDBTN + '<button role="tab" aria-selected="false" data-p="mus">🏛 博物館編輯器<small>房間、人物、音樂、文字</small></button>')
