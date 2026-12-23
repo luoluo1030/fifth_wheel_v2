@@ -77,3 +77,8 @@ Worker 多了 `/api/ask`（前台投稿、回覆牆）、`/api/ask/air`（OBS �
 - KV 免費額度一天 1000 次寫入：每則投稿 1 次，後台每個動作 1～2 次，正常用量夠用。
 - Mod 密碼可以看收件匣、標星號／已讀、上直播；回覆、公開、刪除、箱子設定要管理員密碼。
 - 網站英文版另外由 GitHub Action（`.github/workflows/translate.yml`）用 fifth_wheel_v2 的 Secret `DEEPL_API_KEY` 預先翻好，和 Worker 這把是同一把金鑰的兩個副本。
+
+## 投稿轉送 `/api/form`
+
+推薦糞作、糞作推坑、點歌由這支 Worker 代送到 Google 表單，Google 真的收下，網頁才會說「收到了」。Worker 不存投稿內容，每個 IP 10 分鐘最多 5 則。
+表單網址和欄位寫死在 `worker.js` 的 `GFORM`，要和前台資料行 `FORMS` 一樣。後台換了表單卻沒更新這裡時，網頁會改回直接送到新表單，投稿不會不見，只是無法確認有沒有收到。`test-workers.mjs` 會提醒兩邊不一樣。

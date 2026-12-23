@@ -1219,8 +1219,10 @@ p.gr-tag{margin:12px 0 0;font-size:16px}
 @media(max-width:900px){.fbg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.fbg{gap:10px}.fbg a{grid-template-columns:minmax(0,1fr);row-gap:4px;padding:14px;align-content:start}.fbg span{grid-row:auto;font-size:28px}}
 </style>
+<style id="fw-a11ycss">.fwskip{position:fixed;left:12px;top:-80px;z-index:100;padding:12px 18px;border:2px solid #1b1410;border-radius:12px;background:#fff;color:#1b1410;font-weight:800;text-decoration:none}.fwskip:focus{top:10px;outline:3px solid #9146ff;outline-offset:2px}main:focus,[data-fwh]:focus{outline:none}</style>
 </head>
 <body>
+<a class="fwskip" href="#main">跳到主要內容</a>
 
 <style>
 .nav{position:sticky;top:0;z-index:5;background:var(--ban);border-bottom:2px solid var(--line)}
@@ -1575,7 +1577,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 .hdots button.live::after{content:" 🔴"}
 @media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.scene{max-width:440px;justify-self:center;order:2}.hero .txt{order:1}.hero .ctas2{order:3}}
 </style>
-<main>
+<main id="main" tabindex="-1">
 <div class="dayban" id="dayban" hidden role="status"></div>
 <style>
 .annsec{background:#1b1410;color:#ffd23f;padding:0 max(5vw,16px)}
@@ -3256,6 +3258,13 @@ const d=await live.get();const k=JSON.stringify(d);if(k!==last){last=k;fn(d)}};
     "伍輪官網的實況中心": "the Live page on the official site",
     "過去直播暫時讀不到，紀錄都還在。": "Past streams could not be loaded just now. The records are safe.",
     "再試一次": "Try again",
+    "跳到主要內容": "Skip to main content",
+    "已經送出，但這次沒辦法確認有沒有收到。過幾分鐘可以用查詢碼看進度": "Sent, but we could not confirm it arrived. Check your code again in a few minutes.",
+    "送太快了，10 分鐘後再試。你填的內容還在": "Too many at once. Try again in 10 minutes. Your text is still here.",
+    "Google 表單沒有收下，請檢查內容再送一次。你填的內容還在": "Google Forms did not accept it. Check your entry and send it again. Your text is still here.",
+    "表單目前沒有開放。你填的內容還在": "This form is closed right now. Your text is still here.",
+    "沒有送出去，請稍後再試。你填的內容還在": "Not sent. Please try again later. Your text is still here.",
+    "好像沒有送出去，請稍後再試一次。你填的內容還在": "It may not have been sent. Please try again later. Your text is still here.",
     "想知道投票會留下什麼，可以看": "What does a vote store?",
     "同一個網路 10 分鐘內最多 3 則，一起連同一個 Wi-Fi 的人會合併計算。含網址的訊息會先由我們看過。請不要留下電話、地址等個資。": "Up to 3 messages per 10 minutes from one network, so people on the same Wi-Fi share the limit. Messages with links are reviewed first. Please leave out phone numbers, addresses and other personal details."
   });
@@ -3746,14 +3755,25 @@ if(window.FW?.mock&&FAN&&typeof FAN==='object'){/* ?mock=true：Phase 4 假資�
       if(f.u&&f.u.value.trim()&&!/^https?:\/\//.test(f.u.value.trim())){f.u.setAttribute('aria-invalid','true');msg.textContent='連結要是 http:// 或 https:// 開頭';f.u.focus();return}
       let last=0;try{last=+localStorage.getItem('fw_'+k)||0}catch(x){}
       if(Date.now()-last<60000){msg.textContent='送太快了，休息一分鐘再送下一筆吧';return}
-      const nm='fwif'+(++n);const ifr=document.createElement('iframe');ifr.name=nm;ifr.hidden=true;ifr.title='送出';document.body.appendChild(ifr);
-      const out=document.createElement('form');out.method='POST';out.action=cfg.a;out.target=nm;out.hidden=true;
-      Object.entries(cfg.f||{}).forEach(([fld,entry])=>{const src=f.elements[fld];if(!src||!/^entry\.\d+$/.test(entry))return;const i=document.createElement('input');i.type='hidden';i.name=entry;i.value=src.value.trim();out.appendChild(i)});
-      const sentTo=f.elements.to?f.elements.to.value:'';document.body.appendChild(out);btn.disabled=true;msg.textContent='送出中…';
-      let ok=false;ifr.addEventListener('load',()=>{if(ok)return;ok=true;try{localStorage.setItem('fw_'+k,Date.now())}catch(x){}
-        f.reset();btn.disabled=false;if(k!=='song')window.FW?.pass?.wish();msg.textContent=k==='kuso'?'收到了！糞作鑑定所會認真受苦的 💩':k==='wish'?({'珞珞':'收到了！謝謝推坑，猩猩已經在發抖了 🦍','諾琳':'收到了！謝謝推坑，大狼會好好研究的 🐺'}[sentTo]||'收到了！謝謝推坑，伍輪全員收到 🎮'):'收到了！大狼會看到你的點歌 🐺';setTimeout(()=>{out.remove();ifr.remove()},1500)});
-      setTimeout(()=>{if(!ok){btn.disabled=false;msg.textContent='好像沒有送出去，請稍後再試一次'}},15000);
-      out.submit()})})}
+      /* 送出（tools/phaseE/fw-send.js）：先請 fw-live Worker 代送，它會回報 Google 有沒有收下。
+         Worker 連不上、或說「改用直接送出」時，才用隱藏 iframe 直接送到 Google，這條路看不到結果，所以只說「已經送出」 */
+      const v={};Object.entries(cfg.f||{}).forEach(([fld,entry])=>{const src=f.elements[fld];if(src&&/^entry\.\d+$/.test(entry))v[fld]=src.value.trim()});
+      const sentTo=v.to||'';btn.disabled=true;msg.textContent='送出中…';
+      const done=t=>{try{localStorage.setItem('fw_'+k,Date.now())}catch(x){}f.reset();btn.disabled=false;if(k!=='song')window.FW?.pass?.wish();msg.textContent=t};
+      const fail=t=>{btn.disabled=false;f.dispatchEvent(new CustomEvent('fw-sendfail',{bubbles:true}));msg.textContent=t+'。你填的內容還在'};
+      const thx=()=>k==='kuso'?'收到了！糞作鑑定所會認真受苦的 💩':k==='wish'?({'珞珞':'收到了！謝謝推坑，猩猩已經在發抖了 🦍','諾琳':'收到了！謝謝推坑，大狼會好好研究的 🐺'}[sentTo]||'收到了！謝謝推坑，伍輪全員收到 🎮'):'收到了！大狼會看到你的點歌 🐺';
+      const direct=()=>{const nm='fwif'+(++n);const ifr=document.createElement('iframe');ifr.name=nm;ifr.hidden=true;ifr.title='送出';document.body.appendChild(ifr);
+        const out=document.createElement('form');out.method='POST';out.action=cfg.a;out.target=nm;out.hidden=true;
+        Object.entries(v).forEach(([fld,val])=>{const i=document.createElement('input');i.type='hidden';i.name=cfg.f[fld];i.value=val;out.appendChild(i)});document.body.appendChild(out);
+        let ok=false;ifr.addEventListener('load',()=>{if(ok)return;ok=true;done('已經送出，但這次沒辦法確認有沒有收到。過幾分鐘可以用查詢碼看進度');setTimeout(()=>{out.remove();ifr.remove()},1500)});
+        setTimeout(()=>{if(!ok){ok=true;out.remove();ifr.remove();fail('好像沒有送出去，請稍後再試一次')}},15000);
+        out.submit()};
+      const lu=window.FW?.live?.url?.()||'',api=lu&&lu!=='mock'?lu.replace(/\/api\/live$/,'/api/form'):'';
+      if(!api){direct();return}
+      const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);
+      fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k,c:cfg,v,website:''}),signal:ac.signal})
+        .then(async r=>({s:r.status,d:await r.json()})).then(({s,d})=>{if(s===200&&d.ok)done(thx());else if(d.fallback||s===404||(s>=500&&!d.error))direct();else fail(d.error||'沒有送出去，請稍後再試')},()=>direct())
+        .finally(()=>clearTimeout(tm))})})}
 
 {/* 公告、精華、合作實績、受眾、糞作鑑定所、粉絲專區 */
   const H=location.hostname;const CAN=!/claude/i.test(H);const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());
@@ -4665,9 +4685,11 @@ const WQ={};
     w.value=('〔查詢碼 '+c+'〕'+(orig.trim()?' '+orig:'')).slice(0,500);
     setTimeout(()=>{const btn=f.querySelector('button[type=submit]');w.value=orig;
       if(btn&&btn.disabled){const a=all().filter(x=>x.c!==c);a.unshift({c,k:k==='song'?'s':'w',n:title,at:Date.now()});save(a);f.dataset.wq=c;draw()}},0)},true);
+  // 確定沒送成功：把剛剛那組查詢碼拿掉，不然會一直顯示「還在路上」
+  document.addEventListener('fw-sendfail',e=>{const f=e.target,c=f.dataset?.wq;if(!c)return;delete f.dataset.wq;save(all().filter(x=>x.c!==c));draw()});
   // 送出成功的訊息後面加上查詢碼
   document.querySelectorAll('form[data-form] .fmsg').forEach(m=>new MutationObserver(()=>{const f=m.closest('form');const c=f&&f.dataset.wq;
-    if(!c||!/^收到了/.test(m.textContent)||m.querySelector('.wq-c'))return;
+    if(!c||!/^(收到了|已經送出)/.test(m.textContent)||m.querySelector('.wq-c'))return;
     m.insertAdjacentHTML('beforeend',`<span class="wq-c"><br>🔎 查詢碼 <b>${c}</b>（這台裝置會記住，也可以到<a href="#fans">粉絲專區</a>查進度）</span>`)}).observe(m,{childList:true,characterData:true,subtree:true}));
   /* ---- 粉絲專區「🔎 我的投稿進度」 ---- */
   const fg=document.getElementById('fg');if(!fg)return;
@@ -6377,6 +6399,31 @@ const TS=[{"id":"tsmxuo1682q7za","n":"伊布","k":"blind","ser":"寶可夢《冒
     document.title=t?(en?t[1]+' | FIFTH WHEEL':t[0]+'｜FIFTH WHEEL 伍輪'):en?'FIFTH WHEEL':T0};
   addEventListener('hashchange',title);new MutationObserver(title).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});title();
 }
+</script>
+<script id="fw-a11yjs">
+/* fw-a11y：鍵盤與朗讀（2026-12-23）
+   - 「跳到主要內容」：只移動焦點和捲動，不改網址的 #（網址的 # 是用來換頁的）
+   - 換頁後把焦點移到新頁面的大標，朗讀軟體才會知道換頁了；同一頁裡切換分頁、第一次打開網站時不動焦點
+   - 每頁的大標是第一層標題（首頁本來就有 h1） */
+(()=>{
+  const main=document.getElementById('main');if(!main)return;
+  document.querySelector('.fwskip')?.addEventListener('click',e=>{e.preventDefault();(head()||main).focus({preventScroll:true});scrollTo(0,0)});
+  const page=()=>document.querySelector('.page.on');
+  const shown=e=>e.getClientRects().length>0;
+  // 目前頁面的大標：第一個看得到的 h1／h2；沒有的話用整個內容區
+  function head(){const p=page();if(!p)return null;const h=[...p.querySelectorAll('h1,h2')].find(shown);if(!h)return null;
+    if(p.id!=='home'&&h.tagName==='H2'){p.querySelectorAll('[data-fwh]').forEach(x=>{if(x!==h){x.removeAttribute('data-fwh');x.removeAttribute('role');x.removeAttribute('aria-level')}});h.setAttribute('role','heading');h.setAttribute('aria-level','1')}
+    h.dataset.fwh='';if(!h.hasAttribute('tabindex'))h.tabIndex=-1;return h}
+  let cur=page()?.id,hash=location.hash;
+  // 有些頁面的大標是切過去才畫的（寵物、成員），等畫好再找
+  addEventListener('hashchange',()=>{const first=hash;hash=location.hash;setTimeout(()=>{const p=page(),moved=p?.id!==cur||(/^#pet\//.test(hash)&&first!==hash);cur=p?.id;
+    const h=head();if(!moved)return;const a=document.activeElement;
+    if(a&&a!==document.body&&(p?.contains(a)&&shown(a)||a.closest('dialog[open]')))return;
+    // 首頁的區塊連結（例如 #links）移到那一區的標題
+    const s=hash&&document.getElementById(hash.slice(1));const t=s&&s!==p&&s.matches('.page-home,.page-crew')?s.querySelector('h2'):null;
+    if(t&&shown(t)){t.dataset.fwh='';t.tabIndex=-1;t.focus({preventScroll:true})}else(h||main).focus({preventScroll:true})},60)});
+  head();
+})();
 </script>
 </body>
 </html>

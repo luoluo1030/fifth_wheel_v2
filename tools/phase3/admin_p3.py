@@ -23,15 +23,17 @@ rep('const DATA={};const ED={};','const DATA={};const ED={};FW._DATA=DATA;')
 # 合作案件：開台必念重點
 rep("{k:'deliver',label:'交付物',type:'textarea',full:1,max:400,ph:'例如：直播 1 場＋短影音 1 支'},","{k:'deliver',label:'交付物',type:'textarea',full:1,max:400,ph:'例如：直播 1 場＋短影音 1 支'},{k:'hud',label:'開台必念重點（一行一項，場控 HUD 會顯示成勾選清單）',type:'textarea',full:1,max:600,ph:'例如：提及 Steam 冬季特賣 8 折'},")
 # 3.1 週表：休假／旅行模式
-rep('<div class="wk" id="wk"></div>','''<form class="card fw-rcf" id="fwRc" style="margin-bottom:16px">
-      <h3 style="font-size:16px;margin:0">🧳 休假／旅行模式</h3><p class="note" id="fwRcSt" style="margin:2px 0 8px"></p>
+# 每週都在用的是下面 7 天，休假模式偶爾才開，所以放在週表後面、平常收起來（2026-12-23）；開啟時最上面會提醒
+rep('<div class="wk" id="wk"></div>','''<p class="fw-rctop" id="fwRcTop" hidden><span></span> <button class="btn" type="button" onclick="const d=document.getElementById('fwRcD');d.open=true;d.scrollIntoView({block:'center'});d.querySelector('[name=on]').focus()">去設定</button></p>
+    <div class="wk" id="wk"></div>
+    <details class="card fw-rcd" id="fwRcD"><summary><b>🧳 休假／旅行模式</b> <span class="note" id="fwRcTag"></span></summary>
+    <form class="fw-rcf" id="fwRc"><p class="note" id="fwRcSt" style="margin:2px 0 8px"></p>
       <label class="fw-rcon"><input type="checkbox" name="on" data-nodraft> 開啟休假模式（前台首頁與週表換成旅行明信片）</label>
       <label>標題<input name="title" maxlength="60" placeholder="例如：伍輪充電旅行中" data-nodraft></label>
       <label>給觀眾的話<textarea name="msg" maxlength="400" rows="2" data-nodraft></textarea></label>
       <label>預計回歸日期<input name="ret" type="date" data-nodraft></label>
       <label>明信片圖片網址（選填，https://）<input name="img" type="url" placeholder="沒填會用預設插畫底" data-nodraft></label>
-      <button class="btn p">存檔並切換</button></form>
-    <div class="wk" id="wk"></div>''')
+      <button class="btn p">存檔並切換</button></form></details>''')
 rep("setTimeout(()=>FW.vinPriv?.render(),0);","setTimeout(()=>FW.vinPriv?.render(),0);setTimeout(()=>FW.hud?.start(),0);")
 rep("function renderList(coll){","function renderList(coll){setTimeout(()=>{try{FW.hud?.render()}catch(e){}},0);")
 rep(".fw-crop label{margin-bottom:10px}",""".fw-crop label{margin-bottom:10px}

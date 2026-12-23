@@ -522,4 +522,13 @@ rep('最近聽過的 10 首。每分鐘自動更新。', '最近聽過的 10 首
 rep("const L=Array.isArray(SG)?SG.filter(x=>x&&x.t):[];const LC=", "const L=Array.isArray(SG)?SG.filter(x=>x&&x.t).map(x=>({...x,g:(x.g||[]).flatMap(t=>String(t).split(/\\s+(?=[#＃])/)).map(t=>t.trim()).filter(Boolean)})):[];const LC=")
 # 5) 音效按鈕只有圖示，朗讀時要有名字
 s = s.replace('data-sfx aria-pressed="false" title="開啟介面音效"', 'data-sfx aria-pressed="false" aria-label="介面音效" title="開啟介面音效"')
+# ===== 2026-12-23：第二輪健檢 C 組 =====
+# 1) 推薦糞作、糞作推坑、點歌改由 fw-live Worker 代送，Google 真的收下才說「收到了」；Worker 連不上才用原本的隱藏 iframe，並說明無法確認
+i = s.index("      const nm='fwif'+(++n);const ifr=document.createElement('iframe');"); j = s.index("      out.submit()})})}", i) + len("      out.submit()})})}")
+assert s.count("const nm='fwif'+(++n);") == 1 and j - i < 2600, j - i
+s = s[:i] + open(os.path.join(here, 'fw-send.js'), encoding='utf-8').read().rstrip('\n') + s[j:]
+# 2) 鍵盤與朗讀：跳到主要內容、換頁後把焦點移到新頁面的大標、每頁一個第一層標題（fw-a11y.js）
+rep('<body>\n', '<body>\n<a class="fwskip" href="#main">跳到主要內容</a>\n'); rep('<main>', '<main id="main" tabindex="-1">')
+rep('</head>', '<style id="fw-a11ycss">.fwskip{position:fixed;left:12px;top:-80px;z-index:100;padding:12px 18px;border:2px solid #1b1410;border-radius:12px;background:#fff;color:#1b1410;font-weight:800;text-decoration:none}.fwskip:focus{top:10px;outline:3px solid #9146ff;outline-offset:2px}main:focus,[data-fwh]:focus{outline:none}</style>\n</head>')
+rep('</body>', '<script id="fw-a11yjs">\n' + open(os.path.join(here, 'fw-a11y.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

@@ -77,7 +77,7 @@
     if(!m){try{const s=await db.doc('cfg/recharge').get();m=s.exists?s.data():null}catch(e){}}
     m=FW.live.norm({recharge_mode:m||{}}).recharge_mode;if(f.contains(document.activeElement))return;
     f.elements.on.checked=m.active;f.elements.title.value=m.title;f.elements.msg.value=m.message;f.elements.ret.value=(m.return_date||'').slice(0,10);f.elements.img.value=m.postcard_image||'';rcNote(m)}
-  function rcNote(m){const n=$('fwRcSt');if(!n)return;n.textContent=m.active?`🧳 休假模式開啟中${m.return_date?`，預計 ${m.return_date.slice(0,10)} 回來`:''}。前台首頁和週表會顯示旅行明信片。`:'目前是正常開台模式。';
+  function rcNote(m){const n=$('fwRcSt');if(!n)return;const D=$('fwRcD');if(D){$('fwRcTag').textContent=m.active?'開啟中'+(m.return_date?`，預計 ${m.return_date.slice(0,10)} 回來`:''):'目前沒開';if(m.active!==(D.dataset.on==='1')){D.dataset.on=m.active?'1':'';D.open=m.active}const P=$('fwRcTop');P.hidden=!m.active;P.querySelector('span').textContent='🧳 休假模式開啟中，前台首頁和週表現在顯示旅行明信片。'}n.textContent=m.active?`🧳 休假模式開啟中${m.return_date?`，預計 ${m.return_date.slice(0,10)} 回來`:''}。前台首頁和週表會顯示旅行明信片。`:'目前是正常開台模式。';
     if(!DIRECT()){n.append(' 這裡存的是紀錄；要讓前台馬上切換，請到 ');const a=document.createElement('a');a.href=CTL;a.target='_blank';a.rel='noopener';a.textContent='場控遙控器';n.append(a,' 按一次。')}}
   async function saveRc(f){const img=f.elements.img.value.trim();if(img&&!/^https:\/\//.test(img)){toast('明信片圖片要是 https:// 開頭的網址');return}
     const m={active:f.elements.on.checked,title:f.elements.title.value.trim().slice(0,60),message:f.elements.msg.value.trim().slice(0,400),return_date:f.elements.ret.value||null,postcard_image:img||null};
