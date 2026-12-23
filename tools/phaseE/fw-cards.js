@@ -236,17 +236,12 @@ const FWcardsInit=()=>{
 
   // 卡冊數（資料行 CB 在 CD 前面；示範模式有三本示範卡冊）
   const NB=(typeof CB!=='undefined'&&Array.isArray(CB)?CB.filter(b=>b&&b.n).length:0)||(!SRC.length&&L.length?3:0);
-  // 五個索引沿用相同像素格，系統字型不同時也不會換成其他圖示。
-  const icons={
-    card:'<path fill="#89cbec" d="M2 5l11-3 5 16-11 3z"/><path fill="#a38adf" d="M11 3l11 3-4 16-11-3z"/><path fill="#fff1a5" d="M15 7l1 4 3 2-4 1-2 4-1-5-2-2 4-1z"/>',
-    slab:'<rect x="4" y="1" width="16" height="22" rx="2" fill="#e3e5ee"/><path fill="#b25148" d="M6 3h12v4H6z"/><path fill="#9f81d9" d="M7 9h10v12H7z"/><path stroke="#fff" d="M9 15l5-4m-4 8l5-5"/>',
-    pack:'<path fill="#9264cc" d="M5 1l2 1 3-1 3 1 3-1 3 1v20l-3 1-3-1-3 1-3-1-2 1z"/><path d="M5 5h14M5 19h14"/><path fill="#ffda55" d="M12 6l2 4 4 2-4 1-2 5-2-5-4-1 4-2z"/>',
-    frame:'<path fill="#ac6733" d="M1 4h22v16H1z"/><path fill="#83bedd" d="M4 7h16v10H4z"/><path fill="#f8df7b" d="M4 16l4-5 4 4 4-5 4 6"/><path d="M9 7v10m6-10v10"/>',
-    book:'<rect x="4" y="2" width="16" height="20" rx="2" fill="#51916b"/><path d="M8 2v20M2 7h5M2 16h5" stroke-width="2"/><path fill="#ffe79b" d="M14 6l1 4 3 2-3 1-1 4-1-4-3-1 3-2z"/>',
-    dice:'<path fill="#fff7e9" d="M2 6l10-5 10 5v12l-10 5-10-5z"/><path fill="#e8be81" d="M2 6l10 5v12L2 18z"/><path d="M12 11l10-5"/><path stroke-width="2.4" d="M11 6h2M5 11h1m2 5h1m6 2h1m2-6h1"/>',
-    cabinet:'<path fill="#ac6733" d="M2 6l10-5 10 5v16H2z"/><path fill="#77412b" d="M1 6h22v2H1zM1 21h22v2H1z"/><path fill="#80b5cb" d="M5 9h14v11H5z"/><path d="M12 9v11m-7-6h14"/><path stroke="#fff" d="M7 12l2-2m5 9l3-3"/>'
-  };
-  const icon=k=>`<svg aria-hidden="true" class="cd-icon" viewBox="0 0 24 24" fill="none" stroke="#352313" stroke-linejoin="round" stroke-width="1.35">${icons[k]}</svg>`;
+  // 六幅透明小圖共用一張圖檔，從前台腳本位置解析，兼容子目錄部署。
+  const sheet=new URL('../assets/card-cabinet-stars-v1.png',document.getElementById('fw-cardsjs')?.src||GHV+'app/cards.js');
+  box.style.setProperty('--cd-icons',`url("${sheet.href}")`);
+  const icon=k=>k==='dice'
+    ?`<svg aria-hidden="true" class="cd-icon" viewBox="0 0 24 24" fill="none" stroke="#352313" stroke-linejoin="round" stroke-width="1.35"><path fill="#fff7e9" d="M2 6l10-5 10 5v12l-10 5-10-5z"/><path fill="#e8be81" d="M2 6l10 5v12L2 18z"/><path d="M12 11l10-5"/><path stroke-width="2.4" d="M5 11h1m2 5h1m6 2h1m2-6h1"/><circle cx="12" cy="6" r="1.65" fill="#c8462a" stroke="none"/></svg>`
+    :`<span aria-hidden="true" class="cd-art cd-art-${k}"></span>`;
   const tabTitle=(k,n,num,u)=>`${icon(k)}<span>${n}<small>${num.toLocaleString('en-US')} ${u}</small></span>`;
   const tabs=SECS.length>1||NB?`<div class="cdtabs" role="tablist" aria-label="收藏分類">${SECS.map(s=>`<button type="button" role="tab" class="cdtab" data-sec="${s.k}" aria-selected="${s.k===F.sec}">${tabTitle(s.k,s.n.split(' ')[1],count(IN(s)),s.u)}</button>`).join('')}${NB?`<button type="button" role="tab" class="cdtab" data-cbtab aria-selected="false">${tabTitle('book','卡冊',NB,'本')}</button>`:''}</div>`:'';
   box.innerHTML=`<div class="cd-top">
@@ -312,7 +307,7 @@ const FWcardsInit=()=>{
     if(F.ids){sumQ.textContent=`所有分頁找到 ${shown.length} 筆`;return}
     const more$=F.q?L.filter(c=>secOf(c)&&secOf(c)!==cur$()&&hit(c)).length:0;
     sumQ.innerHTML=F.q?`找到 ${count(shown)} ${cur$().u}（${shown.length} 款）${more$?`，其他分頁還有 ${more$} 筆 <button type="button" class="chip" data-call>全部一起看</button>`:''}`:''};
-  const cell=(c,i)=>`<div class="cd-slot${c.kind==='frame'&&incs(c).length>1?' wide':''}"><button type="button" class="cdcell" data-i="${i}" aria-label="${E(c.n)}${c.set?'，'+E(c.set):''}${c.no?'，'+E(c.no):''}${c.rar?'，'+E(c.rar):''}${grade(c)?'，'+E(grade(c)):''}">${cardHTML(c,0)}<span class="cdcap"><b data-noi18n>${E(c.n)}${qty(c)>1?' ×'+qty(c):''}</b><span>${(c.kind==='frame'?[incs(c).length?incs(c).length+' 張卡':'',c.set]:c.kind==='pack'?[c.set,c.lang]:[c.no,c.rar,grade(c)||(c.kind==='promo'?'特典':'')]).filter(Boolean).map(E).join('・')}</span></span></button>${exhibit.add(c)}</div>`;
+  const cell=(c,i)=>`<div class="cd-slot${c.kind==='frame'&&incs(c).length>1?' wide':''}"><div class="cd-piece"><button type="button" class="cdcell" data-i="${i}" aria-label="${E(c.n)}${c.set?'，'+E(c.set):''}${c.no?'，'+E(c.no):''}${c.rar?'，'+E(c.rar):''}${grade(c)?'，'+E(grade(c)):''}">${cardHTML(c,0)}<span class="cdcap"><b data-noi18n>${E(c.n)}${qty(c)>1?' ×'+qty(c):''}</b><span>${(c.kind==='frame'?[incs(c).length?incs(c).length+' 張卡':'',c.set]:c.kind==='pack'?[c.set,c.lang]:[c.no,c.rar,grade(c)||(c.kind==='promo'?'特典':'')]).filter(Boolean).map(E).join('・')}</span></span></button>${exhibit.add(c)}</div></div>`;
   const PAGE=48;let lim=0,drawn=0;
   const tail=box.querySelector('.cdcab').appendChild(document.createElement('div'));tail.className='cdmore';
   function more(){

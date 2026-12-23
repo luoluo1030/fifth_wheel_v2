@@ -45,12 +45,12 @@
     root=document.createElement('div');root.className='cbroom';host.appendChild(root);
     if(!L.length){root.innerHTML='<p class="small cbempty">卡冊整理中，卡冊書櫃很快就會擺上第一本！</p>';return}
     root.innerHTML=`<div class="cd-books" role="group" aria-label="卡冊清單">${L.map((b,i)=>`
-      <div class="cd-slot">
+      <div class="cd-slot"><div class="cd-piece">
         <button type="button" class="cd-cover" data-b="${i}" style="--c:${E(b.c)}">
           <span class="cd-bookface">${cover(b)}</span>
           <b>${E(b.n)}</b><small>${WN[b.who]?E(WN[b.who])+' ・ ':''}${nIn(b)?nIn(b)+' 張 ・ 翻開卡冊':'尚未收錄內頁'}</small>
         </button>${add(b)}
-      </div>`).join('')}</div>
+      </div></div>`).join('')}</div>
       <dialog class="cbdlg" aria-label="翻開的卡冊"><div class="cbopen"></div></dialog>`;
     root.addEventListener('click',e=>{const t=e.target.closest('[data-b]');if(t)openBinder(+t.dataset.b)});
     const dlg=root.querySelector('.cbdlg');
