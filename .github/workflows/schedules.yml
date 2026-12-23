@@ -68,6 +68,7 @@ jobs:
           python-version: '3.13'
       - run: python tools/phase6/sync_twitch_data.py
         env:
+          STREAM_END_DIR: ${{ runner.temp }}/stream-end
           TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
           TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
       - name: 有變動才 commit
@@ -78,6 +79,13 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git commit -m "Twitch 狀態同步 [skip ci]"
           for i in 1 2 3 4; do git pull --rebase && git push && exit 0; sleep $((i*5)); done; exit 1
+      # 🎬 下播小幫手：提醒補這場的精華、歌單和評論（內容在 tools/phase6/stream_end.py）
+      - name: 下播提醒
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOK_TEAM: ${{ secrets.DISCORD_WEBHOOK_TEAM }}
+        run: |
+          for f in "$RUNNER_TEMP"/stream-end/*.txt; do [ -f "$f" ] && python tools/phase6/discord.py text "$(cat "$f")"; done; true
 
   discord-test:
     if: github.event_name == 'workflow_dispatch' && inputs.discord_test

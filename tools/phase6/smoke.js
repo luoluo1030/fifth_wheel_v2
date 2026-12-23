@@ -69,6 +69,13 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     if(tabs.length<10)throw new Error('後台分頁太少：'+tabs.length);
     for(const t of tabs){await pg.evaluate(t=>document.querySelector(`nav button[data-p="${t}"]`).click(),t);await pg.waitForTimeout(120)}
     console.log('    點過 '+tabs.length+' 個分頁')},{viewport:{width:1300,height:900}});
+  // 下播小幫手的連結：打開就是填好的新增畫面，不會自己存檔
+  for(const[n,q,f]of[['精華','new=hl&url=https%3A%2F%2Fclips.twitch.tv%2FAbc&title=%E6%B4%97%E5%88%B0%E5%B4%A9%E6%BD%B0&who=l',()=>{const e=document.querySelector('#hlEdit form')?.elements;return e&&e.url.value==='https://clips.twitch.tv/Abc'&&e.title.value==='洗到崩潰'&&e.pub.checked}],
+    ['歌單','new=song&d=2026-12-23&who=l',()=>{const e=document.querySelector('#sgForm')?.elements;return e&&e.who.value==='l'&&document.querySelector('#sgPerf [data-f=d]')?.value==='2026-12-23'}],
+    ['評論','new=rv&g=Portal%202',()=>/Portal 2/.test(document.querySelector('#rvForm h3')?.textContent||'')],
+    ['擋掉怪連結','new=hl&url=javascript%3Aalert(1)&title=%3Cimg%20src%3Dx%3E',()=>{const e=document.querySelector('#hlEdit form')?.elements;return e&&e.url.value===''&&e.title.value==='<img src=x>'&&!document.querySelector('#hlEdit img')}]])
+    await page('下播連結：'+n,'admin/index.html','?mock=true&'+q,async pg=>{await pg.evaluate(()=>document.getElementById('ghLogin')?.remove());await pg.waitForFunction(f,null,{timeout:8000}).catch(async()=>{throw new Error('新增畫面沒有填好')});
+      if(/new=/.test(pg.url()))throw new Error('網址沒有清掉')},devices['iPhone 13']);
   // 後台週表：7 天排在休假設定前面，手機不能左右捲
   for(const[n,o]of[['桌機',{viewport:{width:1300,height:900}}],['手機',devices['iPhone 13']]])await page(`後台週表（${n}）`,'admin/index.html','?mock=true',async pg=>{
     const r=await pg.evaluate(async()=>{document.getElementById('ghLogin')?.remove();document.querySelector('nav button[data-p=sch]').click();await new Promise(r=>setTimeout(r,400));document.querySelector('#wk [data-add]').click();await new Promise(r=>setTimeout(r,200));
