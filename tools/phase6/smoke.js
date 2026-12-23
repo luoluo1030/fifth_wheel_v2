@@ -48,7 +48,7 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
   await page('鍵盤與大標','index.html','',async pg=>{const at=()=>pg.evaluate(()=>{const a=document.activeElement;return a.className+'|'+a.textContent.trim().slice(0,20)});
     await pg.keyboard.press('Tab');if(!(await at()).startsWith('fwskip'))throw new Error('第一個 Tab 不是跳到主要內容：'+await at());
     await pg.keyboard.press('Enter');if(!await pg.evaluate(()=>!!document.activeElement.closest('main')&&!location.hash))throw new Error('跳到主要內容沒有作用');
-    const bad=[];for(const h of await pg.evaluate(()=>FWG.PG)){if(h==='petp')continue;await pg.evaluate(h=>{document.activeElement.blur();location.hash='#'+h},h);await pg.waitForFunction(()=>document.activeElement!==document.body,null,{timeout:8000}).catch(()=>{});
+    const bad=[];for(const h of await pg.evaluate(()=>FWG.PG)){if(h==='petp')continue;await pg.evaluate(h=>{document.activeElement.blur();location.hash='#'+h},h);await pg.waitForFunction(h=>document.querySelector('.page.on').id===h&&document.activeElement!==document.body,h,{timeout:8000}).catch(()=>{});
       const r=await pg.evaluate(h=>{const v=e=>e.getClientRects().length>0,H=[...document.querySelectorAll('main h1,main [role=heading][aria-level="1"]')].filter(e=>v(e)&&!(e.tagName==='H1'&&e.hasAttribute('aria-level'))),a=document.activeElement;
         return{n:H.length,f:h==='home'||(H[0]===a&&!!a.closest('#'+CSS.escape(h))),a:a.tagName+' '+a.textContent.trim().slice(0,12)}},h);if(r.n!==1||!r.f)bad.push(`#${h}：第一層標題 ${r.n} 個，焦點在 ${r.a}`)}
     if(bad.length)throw new Error(bad.join('\n      '))},{viewport:{width:1300,height:900}});
