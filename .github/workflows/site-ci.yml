@@ -29,6 +29,7 @@ jobs:
       - run: python tools/phase6/validate_schemas.py
       - run: python tools/phase6/test_stream_end.py
       - run: python tools/phase6/test_gene.py
+      - run: python tools/phase6/test_board.py
       # PR 不能帶著舊資料覆蓋網站資料行（資料只能從後台→資料 repo 匯出更新）
       - name: PR 沒有改到網站資料
         if: github.event_name == 'pull_request'
@@ -81,7 +82,7 @@ jobs:
           SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
       - name: 有變動就 commit 回 repo
         run: |
-          git add -A sitemap.xml robots.txt share tags_master.json public_stats.json rq.json museum-data.json museum-gene.json about schedule games kuso songs mediakit vinyl/index.html cards/index.html
+          git add -A sitemap.xml robots.txt share tags_master.json public_stats.json rq.json museum-data.json museum-gene.json museum-board.json about schedule games kuso songs mediakit vinyl/index.html cards/index.html
           if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
