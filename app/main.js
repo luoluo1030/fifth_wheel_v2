@@ -475,7 +475,7 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
       .sort(k==='n'?(a,b)=>cnt(b)-cnt(a)||last(b).localeCompare(last(a)):k==='t'?(a,b)=>(a.t||'').localeCompare(b.t||'','zh-Hant'):(a,b)=>last(b).localeCompare(last(a))||cnt(b)-cnt(a));
     document.getElementById('sgcnt').textContent=L.length?`${list.length} / ${L.length} 首`:'';
     if(!L.length){box.innerHTML='<p class="lvo" style="grid-column:1/-1">大狼的歌單還在整理中，敬請期待 🎤</p>';return}
-    box.innerHTML=list.length?list.map(r=>{const u=lastU(r),c=lastL(r,'c'),i=L.indexOf(r);return `<article class="sc" style="--dc:${LC[r.l]||LC['其他']}"><button type="button" class="fw-pick" data-pick="${esc(r.t)}" aria-pressed="${FW.picks.has(r.t)}">想聽</button><div class="sgd" aria-hidden="true"></div>
+    box.innerHTML=list.length?list.map(r=>{const u=lastU(r),c=lastL(r,'c'),i=L.indexOf(r);return `<article class="sc" style="--dc:${LC[r.l]||LC['其他']}"><button type="button" class="fw-pick" data-pick="${esc(r.t)}" aria-pressed="${FW.picks.has(r.t)}">想聽</button><div class="sgrec" aria-hidden="true"></div>
       <h4><button type="button" data-sg="${i}">${esc(r.t)}</button></h4><span class="ar">${r.a?esc(r.a):'原唱未填'}${r.who&&r.who!=='諾琳'?'・'+esc(r.who)+'唱':''}</span>
       <div class="tg">${[r.l||'其他',...(r.g||[])].slice(0,4).map(x=>`<button type="button" data-t="${esc(x)}">${esc(x)}</button>`).join('')}</div>
       <div class="scm"><span class="n">🎤 唱過 ${cnt(r)} 次</span>${last(r)?`<small>最近 ${fmt(last(r))}</small>`:''}${c?`<a href="${esc(c)}" target="_blank" rel="noopener">🎬 看精華</a>`:u?`<a href="${esc(u)}" target="_blank" rel="noopener">▶ 回去聽</a>`:''}</div></article>`}).join(''):'<p>找不到這首，可能大狼還沒唱過，敲碗看看？</p>'};
