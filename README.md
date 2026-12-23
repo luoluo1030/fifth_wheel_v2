@@ -24,6 +24,7 @@ Cloudflare Workers（live-worker/、spotify-worker/）：開台狀態、提問�
 ```
 
 - 網站資料（index.html 裡的 `const` 資料行、*.json）只能從後台 → 資料 repo 匯出更新；PR 改到資料行會被 CI 擋下。
+- 首頁只放內容和資料，程式和樣式在 `app/`，網址帶內容雜湊 `?v=`：程式沒改，回訪的人就不用重新下載。首頁扣掉資料後的大小有上限，超過時建置會失敗（`tools/phaseE/split_assets.py`）。
 - 重建首頁和後台：`sh tools/build_all.sh tools/base/admin.base.html /tmp/admin.html`（基底是 tools/base/index.base.html，依序套用 phase0 → phaseE 的修改，最後放回現有資料）。
 - 網址類設定（canonical、og、黑膠圖片、日曆訂閱）都指向 /fifth_wheel_v2/，重建時由 `tools/phaseD/site_url.py` 自動處理。
 - 改程式前先看 AGENTS.md（哪些檔案不能直接改、怎麼測試）。
