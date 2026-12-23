@@ -352,7 +352,7 @@ s = s[:i] + f'''<li><b>第一道：GitHub 登入。</b>網址誰都打得開，�
 s = s.replace('保留 90 天', '保留 90 天，最多 500 筆')
 # 37. 週表分頁重排（2026-12-23）：休假的日子縮成一行；時段六欄排成一行；長說明在手機上會自己換行，不再把頁面撐寬
 i = s.index('</head>'); s = s[:i] + '''<style id="fw-sch37">
-.fw-rcd{margin-top:16px}.fw-rcd summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fw-rcd summary .note{margin:0}
+.fw-rcd{margin-top:16px}.fw-rcd summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fw-rcd summary .note{margin:0}.fw-rcd summary::before{content:"▸"}.fw-rcd[open] summary::before{content:"▾"}
 .fw-rcf .fw-rcon{display:flex;align-items:center;gap:8px;min-height:44px}.fw-rcf .fw-rcon input{width:22px;height:22px;flex:none;margin:0}
 .fw-rctop{margin:0 0 12px;padding:8px 12px;border-radius:10px;background:#fff3c4;color:#1b1410;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}.fw-rctop[hidden]{display:none}
 #p-sch .fw-schtb>*{max-width:100%}#p-sch .fw-schtb>span.note{flex:0 1 auto}
