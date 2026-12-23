@@ -27,6 +27,7 @@ jobs:
           python-version: '3.13'
       # 資料格式錯誤或出現機密就失敗；在 Settings → Branches 把這個檢查設成必要，壞資料就合併不進 main
       - run: python tools/phase6/validate_schemas.py
+      - run: python tools/phase6/test_stream_end.py
       # PR 不能帶著舊資料覆蓋網站資料行（資料只能從後台→資料 repo 匯出更新）
       - name: PR 沒有改到網站資料
         if: github.event_name == 'pull_request'

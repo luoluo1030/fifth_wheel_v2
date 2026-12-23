@@ -180,6 +180,8 @@ i = s.rindex('</body>'); s = s[:i] + '<script id="fw-mailkey">\n' + mk2 + '</scr
 rep("FW._open={rv:openRv,gp:openGp,ED};", "FW._open={rv:openRv,gp:openGp,ED,sg:openSg};FW.lkUrl=()=>LK?'https://luoluo1030.github.io/fifth_wheel_v2/?tp='+lkB64(lkMin(LK)):'';")
 fs = open(os.path.join(here, 'fw-search.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-search">\n' + fs + '</script>\n' + s[i:]
+# 38. 下播小幫手的直接新增連結 admin/?new=hl|song|rv（2026-12-23，fw-new.js；連結由 tools/phase6/stream_end.py 產生）
+i = s.rindex('</body>'); s = s[:i] + '<script id="fw-newjs">\n' + open(os.path.join(here, 'fw-new.js'), encoding='utf-8').read() + '</script>\n' + s[i:]
 # 16. 總覽最上面的「🩺 前台錯誤（最近 7 天）」（fw-errpanel.js，讀 fw-live Worker /api/err）
 ep = open(os.path.join(here, 'fw-errpanel.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-errpanel">\n' + ep + '</script>\n' + s[i:]
