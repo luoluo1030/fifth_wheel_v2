@@ -44,6 +44,21 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     const h=await pg.evaluate(()=>document.querySelector('header.nav').offsetHeight);if(h>72)throw new Error('導覽列高 '+h+'px，折成兩行了')};
   for(const w of [320,360,375,389,390,414])for(const q of ['','?lang=en'])await page(`導覽列一行（${w}px${q?'，英文':''}）`,'index.html',q,nav,{viewport:{width:w,height:780},fonts:true});
   await page('歌回唱片大小','index.html','',async pg=>{const w=await pg.evaluate(()=>{location.hash='#songs';return new Promise(r=>setTimeout(()=>r(document.querySelector('.sgd')?.offsetWidth||0),500))});if(w>80)throw new Error('唱片寬 '+w+'px，會蓋住歌名')});
+  // 鍵盤：第一個 Tab 是「跳到主要內容」；換頁後焦點在新頁面的大標；每一頁都剛好一個第一層標題
+  await page('鍵盤與大標','index.html','',async pg=>{const at=()=>pg.evaluate(()=>{const a=document.activeElement;return a.className+'|'+a.textContent.trim().slice(0,20)});
+    await pg.keyboard.press('Tab');if(!(await at()).startsWith('fwskip'))throw new Error('第一個 Tab 不是跳到主要內容：'+await at());
+    await pg.keyboard.press('Enter');if(!await pg.evaluate(()=>!!document.activeElement.closest('main')&&!location.hash))throw new Error('跳到主要內容沒有作用');
+    const bad=[];for(const h of await pg.evaluate(()=>FWG.PG)){if(h==='petp')continue;await pg.evaluate(h=>{document.activeElement.blur();location.hash='#'+h},h);await pg.waitForFunction(h=>document.querySelector('.page.on').id===h&&document.activeElement!==document.body,h,{timeout:8000}).catch(()=>{});
+      const r=await pg.evaluate(h=>{const v=e=>e.getClientRects().length>0,H=[...document.querySelectorAll('main h1,main [role=heading][aria-level="1"]')].filter(e=>v(e)&&!(e.tagName==='H1'&&e.hasAttribute('aria-level'))),a=document.activeElement;
+        return{n:H.length,f:h==='home'||(H[0]===a&&!!a.closest('#'+CSS.escape(h))),a:a.tagName+' '+a.textContent.trim().slice(0,12)}},h);if(r.n!==1||!r.f)bad.push(`#${h}：第一層標題 ${r.n} 個，焦點在 ${r.a}`)}
+    if(bad.length)throw new Error(bad.join('\n      '))},{viewport:{width:1300,height:900}});
+  // 投稿：Worker 說收到才顯示收到；沒收下時保留內容；Worker 連不上時改用直接送出，並說明無法確認
+  for(const[n,rep,want,keep]of[['收下',{status:200,j:{ok:true}},/^收到了/,''],['沒收下',{status:422,j:{error:'Google 表單沒有收下，請檢查內容再送一次'}},/^Google 表單沒有收下.*你填的內容還在/,'測試歌'],['連不上',null,/^已經送出，但/,'']])
+    await page('投稿：'+n,'index.html','',async pg=>{let direct=0;await pg.route(/docs\.google\.com/,r=>{direct++;return r.fulfill({status:200,contentType:'text/html',body:'ok'})});
+      await pg.route(/\/api\/form$/,r=>r.request().method()==='OPTIONS'?r.fulfill({status:200,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*'}}):rep?r.fulfill({status:rep.status,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(rep.j)}):r.abort());
+      await pg.evaluate(()=>{localStorage.clear();location.hash='#songform'});await pg.waitForTimeout(200);const f='form[data-form=song] ';await pg.fill(f+'[name=t]','測試歌');await pg.fill(f+'[name=a]','測試');await pg.click(f+'button[type=submit]');await pg.waitForTimeout(1200);
+      const r=await pg.evaluate(()=>{const f=document.querySelector('form[data-form=song]');return{m:f.querySelector('.fmsg').textContent,t:f.elements.t.value,q:JSON.parse(localStorage.getItem('fw-wq')||'[]').length}});
+      if(!want.test(r.m)||r.t!==keep||r.q!==(keep?0:1)||direct!==(rep?0:1))throw new Error(JSON.stringify({...r,direct}))});
   await page('英文媒體頁','en/index.html','',scrollAll);
   await page('博物館','museum/index.html','',scrollAll);
   for(const o of ['ask','bingo','control','counter','doodle','now-playing','roll','schedule-ticker','vote'])await page('OBS '+o,`obs/${o}/index.html`);
@@ -54,6 +69,11 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     if(tabs.length<10)throw new Error('後台分頁太少：'+tabs.length);
     for(const t of tabs){await pg.evaluate(t=>document.querySelector(`nav button[data-p="${t}"]`).click(),t);await pg.waitForTimeout(120)}
     console.log('    點過 '+tabs.length+' 個分頁')},{viewport:{width:1300,height:900}});
+  // 後台週表：7 天排在休假設定前面，手機不能左右捲
+  for(const[n,o]of[['桌機',{viewport:{width:1300,height:900}}],['手機',devices['iPhone 13']]])await page(`後台週表（${n}）`,'admin/index.html','?mock=true',async pg=>{
+    const r=await pg.evaluate(async()=>{document.getElementById('ghLogin')?.remove();document.querySelector('nav button[data-p=sch]').click();await new Promise(r=>setTimeout(r,400));document.querySelector('#wk [data-add]').click();await new Promise(r=>setTimeout(r,200));
+      const y=i=>document.getElementById(i).getBoundingClientRect().top,c=document.querySelector('#fwRc [name=on]');document.getElementById('fwRcD').open=true;return{ord:y('wk')<y('fwRcD'),w:document.documentElement.scrollWidth-innerWidth,cb:c.offsetWidth}});
+    if(!r.ord||r.w>0||r.cb>30)throw new Error(JSON.stringify(r))},o);
   await page('後台手機選單','admin/index.html','?mock=true',async pg=>{await pg.evaluate(()=>document.getElementById('ghLogin')?.remove());
     await pg.click('.fw-mb');await pg.click('nav .grp[data-g=game] .gt');await pg.click('nav button[data-p=rv]')},devices['iPhone 13']);
   // HUD：換成假資料庫（不用登入），按一次「唱了」

@@ -1,7 +1,7 @@
 // 兩支 Cloudflare Worker 的測試（假 KV、假計數器，不連網）。用法：node tools/phase6/test-workers.mjs
 import{readFileSync,writeFileSync,mkdtempSync}from'fs';import{tmpdir}from'os';import{join,dirname}from'path';import{fileURLToPath,pathToFileURL}from'url';
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'../..'),T=mkdtempSync(join(tmpdir(),'fww-'));
-const load=async n=>{const f=join(T,n+'.mjs');writeFileSync(f,readFileSync(join(ROOT,n,'worker.js')));return import(pathToFileURL(f).href)};
+const load=async n=>{const f=join(T,n+'.mjs');writeFileSync(f,readFileSync(join(ROOT,n,'worker.js'),'utf8')+(n==='live-worker'?'\nexport{GFORM};':''));return import(pathToFileURL(f).href)};
 globalThis.caches={default:{match:async()=>undefined,put:async()=>{}}};
 const live=await load('live-worker'),sp=await load('spotify-worker');let fails=0;const ok=(c,n)=>{console.log((c?'✅ ':'❌ ')+n);if(!c)fails++};
 function KV(init={}){const m=new Map(Object.entries(init));const o={m,writes:[],get:async(k,t)=>{const v=m.get(k);return v===undefined?null:t==='json'?JSON.parse(v):v},put:async(k,v)=>{o.writes.push(k);m.set(k,v)},delete:async k=>m.delete(k),
@@ -26,6 +26,24 @@ for(const g of[true,false]){const n=g?'計數器':'備援（沒有計數器）';
 {const env=mk(true);env.GUARD.get=()=>{throw new Error('額度用完')};ok((await ask(env,'3.3.3.3')).status===200,'計數器故障時照樣可以投稿')}
 {const env=mk(true);await ask(env);const g=env.GUARD.I.rl;for(const v of g.st.m.values())v.exp=1;await g.alarm();ok(!g.st.m.size,'過期的計數會清掉')}
 {const st=[];const env=mk(true);for(let i=0;i<12;i++)st.push((await call(env,'/api/err',{method:'POST',body:JSON.stringify({m:'boom',s:'a.js',l:1})})).status);ok(st.filter(x=>x===200).length===10,'錯誤回報：每人 10 分鐘最多 10 筆')}
+// ---- 投稿轉送 /api/form：真的收到才說收到；不能變成任意轉送（2026-12-23）
+{const F=JSON.parse(readFileSync(join(ROOT,'index.html'),'utf8').match(/^const FORMS=(\{.*\});$/m)[1]);const real=globalThis.fetch;let sent=[],reply;
+  globalThis.fetch=async(u,o)=>{sent.push([String(u),o]);return reply()};const res=(st,t,u)=>()=>{const r=new Response(t,{status:st});Object.defineProperty(r,'url',{value:u||F.wish.a});return r};
+  const V={n:'測試遊戲',to:'珞珞',u:'https://example.com/a',why:'〔查詢碼 ABC234〕 好爛',nick:''},S={t:'歌',a:'人',why:'',nick:''};let ip=0;
+  const go=(b,env=mk(true),x)=>call(env,'/api/form',{method:'POST',headers:{'CF-Connecting-IP':x||'7.0.0.'+(++ip)},body:JSON.stringify(b)});
+  if(F.wish&&F.song){const same=['wish','song'].every(k=>F[k].a.includes(live.GFORM[k].id)&&Object.entries(live.GFORM[k].f).every(([x,[e]])=>F[k].f[x]===e));
+    if(!same)console.log('⚠️ 前台的表單設定和 worker.js 的 GFORM 不一樣：投稿會退回「無法確認有沒有收到」的舊方式，記得更新 GFORM');
+    const C={wish:{a:`https://docs.google.com/forms/d/e/${live.GFORM.wish.id}/formResponse`,f:Object.fromEntries(Object.entries(live.GFORM.wish.f).map(([x,[e]])=>[x,e]))},song:{a:`https://docs.google.com/forms/d/e/${live.GFORM.song.id}/formResponse`,f:Object.fromEntries(Object.entries(live.GFORM.song.f).map(([x,[e]])=>[x,e]))}};
+    reply=res(200,'<html>謝謝</html>');let r=await go({k:'wish',c:C.wish,v:V});const p=sent[0][1].body;
+    ok(r.status===200&&(await r.json()).ok===true&&sent[0][0]===C.wish.a&&p.get('entry.37841017')==='測試遊戲'&&p.get('entry.733117326')===V.why&&!p.has('entry.1358191768'),'投稿：Google 收下才回成功，欄位對得上');
+    ok((await go({k:'kuso',c:C.wish,v:{...V,to:'伍輪全員'}})).status===200&&(await go({k:'song',c:C.song,v:S})).status===200,'投稿：糞作推坑和點歌也可以送');
+    const st=async f=>{reply=f;const r=await go({k:'wish',c:C.wish,v:V});return[r.status,!!(await r.json()).fallback]};
+    ok(String(await st(res(400,'bad')))==='422,false'&&String(await st(res(200,'<form action="https://docs.google.com/forms/d/e/x/formResponse" method="POST">')))==='422,false'&&String(await st(res(200,'關閉','https://docs.google.com/forms/d/e/x/closedform')))==='403,false','投稿：Google 沒收下時會說沒收下');
+    ok(String(await st(res(429,'')))==='502,true'&&String(await st(res(200,'login','https://accounts.google.com/x')))==='502,true'&&String(await st(()=>{throw new Error('offline')}))==='502,true','投稿：Google 擋住或連不上時，請網頁改用直接送出');
+    sent=[];reply=res(200,'ok');const bad=[[{k:'x',c:C.wish,v:V},400],[{k:'wish',c:C.wish,v:{...V,n:' '}},400],[{k:'wish',c:C.wish,v:{...V,to:'別人'}},400],[{k:'wish',c:C.wish,v:{...V,u:'javascript:1'}},400],[{k:'wish',c:C.wish,v:{...V,why:'x'.repeat(501)}},400],[{k:'wish',c:{...C.wish,a:'https://evil.test/'},v:V},409],[{k:'song',c:C.wish,v:S},409],[null,400],[{k:'wish',c:C.wish,v:V,website:'x'},200]];
+    const got=[];for(const[b]of bad)got.push((await go(b)).status);ok(got.join()===bad.map(x=>x[1]).join()&&!sent.length,'投稿：缺欄位、太長、換網址、機器人都不會送出去（'+got+'）');
+    const env=mk(true),L=[];for(let i=0;i<6;i++)L.push((await go({k:'wish',c:C.wish,v:V},env,'8.8.8.8')).status);ok(L.join()==='200,200,200,200,200,429'&&!env.LIVE.writes.length,'投稿：10 分鐘最多 5 則，而且不寫 KV、不留內容')}
+  globalThis.fetch=real}
 // ---- 權限：每個管理用的入口，沒登入、亂填、Mod 密碼、只有讀取權限的 GitHub 帳號都要被擋（2026-12-22）
 const P=(b,t,x={})=>({method:'POST',headers:t?{Authorization:'Bearer '+t}:{},body:typeof b==='string'?b:JSON.stringify(b),...x}),G=t=>({headers:t?{Authorization:'Bearer '+t}:{}});
 {const env=mk(true);env.MOD_TOKEN='mod';const F=globalThis.fetch,RO='github_pat_READONLY0000',RW='github_pat_WRITER000000';let gh=0;

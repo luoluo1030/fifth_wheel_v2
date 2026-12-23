@@ -23,9 +23,11 @@
     w.value=('〔查詢碼 '+c+'〕'+(orig.trim()?' '+orig:'')).slice(0,500);
     setTimeout(()=>{const btn=f.querySelector('button[type=submit]');w.value=orig;
       if(btn&&btn.disabled){const a=all().filter(x=>x.c!==c);a.unshift({c,k:k==='song'?'s':'w',n:title,at:Date.now()});save(a);f.dataset.wq=c;draw()}},0)},true);
+  // 確定沒送成功：把剛剛那組查詢碼拿掉，不然會一直顯示「還在路上」
+  document.addEventListener('fw-sendfail',e=>{const f=e.target,c=f.dataset?.wq;if(!c)return;delete f.dataset.wq;save(all().filter(x=>x.c!==c));draw()});
   // 送出成功的訊息後面加上查詢碼
   document.querySelectorAll('form[data-form] .fmsg').forEach(m=>new MutationObserver(()=>{const f=m.closest('form');const c=f&&f.dataset.wq;
-    if(!c||!/^收到了/.test(m.textContent)||m.querySelector('.wq-c'))return;
+    if(!c||!/^(收到了|已經送出)/.test(m.textContent)||m.querySelector('.wq-c'))return;
     m.insertAdjacentHTML('beforeend',`<span class="wq-c"><br>🔎 查詢碼 <b>${c}</b>（這台裝置會記住，也可以到<a href="#fans">粉絲專區</a>查進度）</span>`)}).observe(m,{childList:true,characterData:true,subtree:true}));
   /* ---- 粉絲專區「🔎 我的投稿進度」 ---- */
   const fg=document.getElementById('fg');if(!fg)return;

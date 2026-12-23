@@ -207,6 +207,13 @@
     "伍輪官網的實況中心": "the Live page on the official site",
     "過去直播暫時讀不到，紀錄都還在。": "Past streams could not be loaded just now. The records are safe.",
     "再試一次": "Try again",
+    "跳到主要內容": "Skip to main content",
+    "已經送出，但這次沒辦法確認有沒有收到。過幾分鐘可以用查詢碼看進度": "Sent, but we could not confirm it arrived. Check your code again in a few minutes.",
+    "送太快了，10 分鐘後再試。你填的內容還在": "Too many at once. Try again in 10 minutes. Your text is still here.",
+    "Google 表單沒有收下，請檢查內容再送一次。你填的內容還在": "Google Forms did not accept it. Check your entry and send it again. Your text is still here.",
+    "表單目前沒有開放。你填的內容還在": "This form is closed right now. Your text is still here.",
+    "沒有送出去，請稍後再試。你填的內容還在": "Not sent. Please try again later. Your text is still here.",
+    "好像沒有送出去，請稍後再試一次。你填的內容還在": "It may not have been sent. Please try again later. Your text is still here.",
     "想知道投票會留下什麼，可以看": "What does a vote store?",
     "同一個網路 10 分鐘內最多 3 則，一起連同一個 Wi-Fi 的人會合併計算。含網址的訊息會先由我們看過。請不要留下電話、地址等個資。": "Up to 3 messages per 10 minutes from one network, so people on the same Wi-Fi share the limit. Messages with links are reviewed first. Please leave out phone numbers, addresses and other personal details."
   });

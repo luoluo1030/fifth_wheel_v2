@@ -17,6 +17,8 @@
 //   不佔用 KV 每天 1,000 次的免費寫入額度。沒綁定或暫時故障時，防洗版改用這台機器的記憶體計數、點擊改回寫 KV，功能不會停。
 // 🎨 像素塗鴉板：GET/POST /api/doodle（公開：觀眾創作牆、投稿進待審）、POST /api/doodle/admin（管理員：list／ok／no／del）
 // 🏛 博物館使用統計：POST /api/mu（公開：只收固定的事件名稱，沒有代號、不存 IP）、GET /api/mu（管理員：最近 90 天）
+// 📮 投稿轉送：POST /api/form（公開：推薦糞作、糞作推坑、點歌）轉送到固定的兩份 Google 表單，回報「真的有沒有收到」。
+//   只轉送，不存內容；表單網址和欄位寫死在 GFORM，不能拿來轉送到別的地方
 // 這裡只放公開資訊（休假模式、計數器、賓果盤）；序號、報價、工商內容一律不要放進來
 
 const cors = {
@@ -762,6 +764,48 @@ async function museum(req, env) {
   return json({ ok: true });
 }
 
+// ---- 投稿轉送 ----
+// 網頁直接送 Google 表單時看不到結果（失敗也會顯示收到），所以由這裡代送，再把結果告訴網頁。
+// 要和前台資料行 const FORMS= 一樣；後台改了表單而這裡還沒跟上時，回 fallback，網頁會改用原本的直接送出
+const GFORM = {
+  wish: { id: '1FAIpQLSfIQRW7N15DR9feF2yYvRF_KjAXLJMHnPuU08tb1877pwlgNg', need: ['n', 'to'],
+    f: { n: ['entry.37841017', 80], to: ['entry.396864526', 10], u: ['entry.884677392', 300], why: ['entry.733117326', 500], nick: ['entry.1358191768', 40] } },
+  song: { id: '1FAIpQLSesvfJm7nAGITA9P9nb7tYiS-gS4V_grXixQEUHvDm9aEtybQ', need: ['t', 'a'],
+    f: { t: ['entry.52225399', 80], a: ['entry.369955110', 80], why: ['entry.881849212', 500], nick: ['entry.2074841981', 40] } },
+};
+async function form(req, env) {
+  if (req.method !== 'POST') return json({ error: 'method' }, 405);
+  const raw = await req.text(); if (raw.length > 8000) return json({ error: '內容太長了' }, 413);
+  let b; try { b = JSON.parse(raw); } catch (e) { return json({ error: '格式不對' }, 400); }
+  if (!b || typeof b !== 'object') return json({ error: '格式不對' }, 400);
+  if (String(b.website || '').trim()) return json({ ok: true });  // 機器人填了隱藏欄位：假裝成功
+  const G = b.k === 'song' ? GFORM.song : b.k === 'wish' || b.k === 'kuso' ? GFORM.wish : null;
+  if (!G) return json({ error: '沒有這個表單' }, 400);
+  const c = b.c && typeof b.c === 'object' ? b.c : {}, cf = c.f && typeof c.f === 'object' ? c.f : {};
+  if (c.a !== `https://docs.google.com/forms/d/e/${G.id}/formResponse` || Object.keys(cf).length !== Object.keys(G.f).length || Object.keys(G.f).some(x => cf[x] !== G.f[x][0]))
+    return json({ fallback: true, error: '表單換過了' }, 409);
+  const v = b.v && typeof b.v === 'object' ? b.v : {}, body = new URLSearchParams();
+  for (const [x, [entry, max]] of Object.entries(G.f)) {
+    const t = typeof v[x] === 'string' ? v[x].replace(/\r\n?/g, '\n').trim() : '';
+    if (!t && G.need.includes(x)) return json({ error: '請填寫必填欄位' }, 400);
+    if (t.length > max) return json({ error: '內容太長了' }, 400);
+    if (x === 'u' && t && !/^https?:\/\/\S+$/.test(t)) return json({ error: '連結要是 http:// 或 https:// 開頭' }, 400);
+    if (x === 'to' && !['珞珞', '諾琳', '伍輪全員'].includes(t)) return json({ error: '請選擇推薦給誰' }, 400);
+    if (t) body.set(entry, t);
+  }
+  if (await limited(req, env, 'form', 5)) return json({ error: '送太快了，10 分鐘後再試' }, 429);
+  try {
+    const r = await fetch(c.a, { method: 'POST', body, signal: AbortSignal.timeout(10000) });
+    const t = await r.text();
+    if (/\/closedform/.test(r.url)) return json({ error: '表單目前沒有開放' }, 403);
+    // 沒收到時 Google 會回 400，或再給一次同一張表單
+    if (r.status === 400 || (r.ok && /<form[^>]+action="[^"]*\/formResponse/i.test(t))) return json({ error: 'Google 表單沒有收下，請檢查內容再送一次' }, 422);
+    if (r.ok && (!r.url || new URL(r.url).hostname === 'docs.google.com')) return json({ ok: true });
+    console.warn('Google 表單回應', r.status);
+  } catch (e) { console.warn('Google 表單連不上', String(e.message || e)); }
+  return json({ fallback: true, error: 'Google 表單暫時連不上' }, 502);
+}
+
 export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
@@ -781,6 +825,7 @@ export default {
     if (u.pathname.startsWith('/api/subs')) return subs(req, env, u);
     if (u.pathname === '/api/err') return errs(req, env);
     if (u.pathname === '/api/mu') return museum(req, env);
+    if (u.pathname === '/api/form') return form(req, env);
     if (u.pathname === '/api/go') {
       if ((await roleOf(req, env)) !== 'admin') return json({ error: 'unauthorized' }, 401);
       const links = (await env.LIVE.get('go', 'json')) || {};

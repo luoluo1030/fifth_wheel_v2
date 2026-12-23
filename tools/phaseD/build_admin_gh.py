@@ -350,6 +350,21 @@ s = s[:i] + f'''<li><b>第一道：GitHub 登入。</b>網址誰都打得開，�
         <li><b>停用或移除。</b>在這裡停用，對方下次打開後台就會被擋下。要完全收回權限，請同時到 <a href="{ACC}" target="_blank" rel="noopener">GitHub 的協作者設定</a>把他移除。</li>
       ''' + s[j:]
 s = s.replace('保留 90 天', '保留 90 天，最多 500 筆')
+# 37. 週表分頁重排（2026-12-23）：休假的日子縮成一行；時段六欄排成一行；長說明在手機上會自己換行，不再把頁面撐寬
+i = s.index('</head>'); s = s[:i] + '''<style id="fw-sch37">
+.fw-rcd{margin-top:16px}.fw-rcd summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fw-rcd summary .note{margin:0}.fw-rcd summary::before{content:"▸"}.fw-rcd[open] summary::before{content:"▾"}
+.fw-rcf .fw-rcon{display:flex;align-items:center;gap:8px;min-height:44px}.fw-rcf .fw-rcon input{width:22px;height:22px;flex:none;margin:0}
+.fw-rctop{margin:0 0 12px;padding:8px 12px;border-radius:10px;background:#fff3c4;color:#1b1410;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}.fw-rctop[hidden]{display:none}
+#p-sch .fw-schtb>*{max-width:100%}#p-sch .fw-schtb>span.note{flex:0 1 auto}
+@media(min-width:1000px){#wk .slot{grid-template-columns:130px 120px 110px 1fr 1fr auto}}
+@media(min-width:821px){#wk .day.rest{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 14px}#wk .day.rest .slots{display:none}
+#wk .day.rest .dayhead{display:contents}#wk .day.rest .dn{grid-column:1;margin:0;min-width:120px}#wk .day.rest .restl{grid-column:2;grid-row:1;display:flex;align-items:center;gap:10px;margin:0;white-space:nowrap}
+#wk .day.rest .restl input{min-width:0;flex:1}#wk .day.rest .meta{grid-column:1/-1}
+#wk .day.rest{grid-template-columns:auto minmax(0,1fr) auto auto}#wk .day.rest [data-add]{grid-column:3;grid-row:1}#wk .day.rest [data-save]{grid-column:4;grid-row:1}}
+</style>
+''' + s[i:]
+rep('休假說明（這天沒有任何時段時，網站會顯示這句）<input data-f="rest"', '<span title="這天沒有任何時段時，網站會顯示這句">休假說明</span><input data-f="rest"')
+rep('每一天各自存檔；選「休息」就是休假日。', '沒有時段的那天就是休假，可以寫一句說明給觀眾看。')
 # 34. 後台只能連到必要的服務（CSP，2026-12-22）：就算混進惡意內容，也不能把登入憑證送到別的網站
 def csp(connect, script='', img='', frame=''):
     return ('<meta http-equiv="Content-Security-Policy" content="' + "; ".join([

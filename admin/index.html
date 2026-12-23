@@ -310,6 +310,17 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
 .fwakb label input[type=checkbox]{width:auto;min-height:0;margin:0}
 .fwakb label input[type=date],.fwakb label select{width:auto}
 </style>
+<style id="fw-sch37">
+.fw-rcd{margin-top:16px}.fw-rcd summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fw-rcd summary .note{margin:0}.fw-rcd summary::before{content:"▸"}.fw-rcd[open] summary::before{content:"▾"}
+.fw-rcf .fw-rcon{display:flex;align-items:center;gap:8px;min-height:44px}.fw-rcf .fw-rcon input{width:22px;height:22px;flex:none;margin:0}
+.fw-rctop{margin:0 0 12px;padding:8px 12px;border-radius:10px;background:#fff3c4;color:#1b1410;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}.fw-rctop[hidden]{display:none}
+#p-sch .fw-schtb>*{max-width:100%}#p-sch .fw-schtb>span.note{flex:0 1 auto}
+@media(min-width:1000px){#wk .slot{grid-template-columns:130px 120px 110px 1fr 1fr auto}}
+@media(min-width:821px){#wk .day.rest{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 14px}#wk .day.rest .slots{display:none}
+#wk .day.rest .dayhead{display:contents}#wk .day.rest .dn{grid-column:1;margin:0;min-width:120px}#wk .day.rest .restl{grid-column:2;grid-row:1;display:flex;align-items:center;gap:10px;margin:0;white-space:nowrap}
+#wk .day.rest .restl input{min-width:0;flex:1}#wk .day.rest .meta{grid-column:1/-1}
+#wk .day.rest{grid-template-columns:auto minmax(0,1fr) auto auto}#wk .day.rest [data-add]{grid-column:3;grid-row:1}#wk .day.rest [data-save]{grid-column:4;grid-row:1}}
+</style>
 </head>
 <body>
 <header><div class="hw">
@@ -369,7 +380,7 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
     <div class="ovg"><div class="card"><h3 style="margin:0 0 8px;font-size:18px">⏰ 快到期</h3><ul class="ovl" id="ovdue"></ul></div><div class="card"><h3 style="margin:0 0 8px;font-size:18px">📬 今天的遊戲信件</h3><ul class="ovl" id="ovmail"></ul></div></div>
   </section>
   <section class="panel" id="p-sch" role="tabpanel">
-    <div class="bar"><h2>本週週表</h2><span class="note" style="margin:0">每一天各自存檔；選「休息」就是休假日。</span><button class="btn p" type="button" id="scOpen">📸 做成社群圖卡</button></div>
+    <div class="bar"><h2>本週週表</h2><span class="note" style="margin:0">沒有時段的那天就是休假，可以寫一句說明給觀眾看。</span><button class="btn p" type="button" id="scOpen">📸 做成社群圖卡</button></div>
     <dialog class="pvd scd" id="scDlg" aria-labelledby="scT"><div class="pvh"><b id="scT">週表圖卡</b><button class="btn" type="button" id="scX">關閉</button></div>
       <div class="scf" id="scKinds" role="group" aria-label="圖卡種類" style="margin-bottom:8px"><button type="button" class="btn" data-kind="week" aria-pressed="true">週表</button><button type="button" class="btn" data-kind="one" aria-pressed="false">單場預告</button><button type="button" class="btn" data-kind="song" aria-pressed="false">歌回歌單</button><button type="button" class="btn" data-kind="rv" aria-pressed="false">遊戲評論</button><button type="button" class="btn" data-kind="vin" aria-pressed="false">黑膠</button></div>
       <div id="scCtl" style="margin-bottom:8px"></div>
@@ -379,15 +390,16 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
       <p class="note" style="margin:8px 0">圖卡用的是已存檔的資料；改了週表或歌單記得先存檔。</p>
       <button class="btn p" type="button" id="scDl">⬇ 下載 PNG</button>
     </dialog>
-    <form class="card fw-rcf" id="fwRc" style="margin-bottom:16px">
-      <h3 style="font-size:16px;margin:0">🧳 休假／旅行模式</h3><p class="note" id="fwRcSt" style="margin:2px 0 8px"></p>
+    <p class="fw-rctop" id="fwRcTop" hidden><span></span> <button class="btn" type="button" onclick="const d=document.getElementById('fwRcD');d.open=true;d.scrollIntoView({block:'center'});d.querySelector('[name=on]').focus()">去設定</button></p>
+    <div class="wk" id="wk"></div>
+    <details class="card fw-rcd" id="fwRcD"><summary><b>🧳 休假／旅行模式</b> <span class="note" id="fwRcTag"></span></summary>
+    <form class="fw-rcf" id="fwRc"><p class="note" id="fwRcSt" style="margin:2px 0 8px"></p>
       <label class="fw-rcon"><input type="checkbox" name="on" data-nodraft> 開啟休假模式（前台首頁與週表換成旅行明信片）</label>
       <label>標題<input name="title" maxlength="60" placeholder="例如：伍輪充電旅行中" data-nodraft></label>
       <label>給觀眾的話<textarea name="msg" maxlength="400" rows="2" data-nodraft></textarea></label>
       <label>預計回歸日期<input name="ret" type="date" data-nodraft></label>
       <label>明信片圖片網址（選填，https://）<input name="img" type="url" placeholder="沒填會用預設插畫底" data-nodraft></label>
-      <button class="btn p">存檔並切換</button></form>
-    <div class="wk" id="wk"></div>
+      <button class="btn p">存檔並切換</button></form></details>
     <div class="card" style="margin-top:16px">
       <h3 style="font-size:16px">伍輪成員</h3>
       <p class="note" style="margin:2px 0 0">週表的「誰開台」選單會用這份名單。</p>
@@ -1310,7 +1322,7 @@ const d=await live.get();const k=JSON.stringify(d);if(k!==last){last=k;fn(d)}};
     if(!m){try{const s=await db.doc('cfg/recharge').get();m=s.exists?s.data():null}catch(e){}}
     m=FW.live.norm({recharge_mode:m||{}}).recharge_mode;if(f.contains(document.activeElement))return;
     f.elements.on.checked=m.active;f.elements.title.value=m.title;f.elements.msg.value=m.message;f.elements.ret.value=(m.return_date||'').slice(0,10);f.elements.img.value=m.postcard_image||'';rcNote(m)}
-  function rcNote(m){const n=$('fwRcSt');if(!n)return;n.textContent=m.active?`🧳 休假模式開啟中${m.return_date?`，預計 ${m.return_date.slice(0,10)} 回來`:''}。前台首頁和週表會顯示旅行明信片。`:'目前是正常開台模式。';
+  function rcNote(m){const n=$('fwRcSt');if(!n)return;const D=$('fwRcD');if(D){$('fwRcTag').textContent=m.active?'開啟中'+(m.return_date?`，預計 ${m.return_date.slice(0,10)} 回來`:''):'目前沒開';if(m.active!==(D.dataset.on==='1')){D.dataset.on=m.active?'1':'';D.open=m.active}const P=$('fwRcTop');P.hidden=!m.active;P.querySelector('span').textContent='🧳 休假模式開啟中，前台首頁和週表現在顯示旅行明信片。'}n.textContent=m.active?`🧳 休假模式開啟中${m.return_date?`，預計 ${m.return_date.slice(0,10)} 回來`:''}。前台首頁和週表會顯示旅行明信片。`:'目前是正常開台模式。';
     if(!DIRECT()){n.append(' 這裡存的是紀錄；要讓前台馬上切換，請到 ');const a=document.createElement('a');a.href=CTL;a.target='_blank';a.rel='noopener';a.textContent='場控遙控器';n.append(a,' 按一次。')}}
   async function saveRc(f){const img=f.elements.img.value.trim();if(img&&!/^https:\/\//.test(img)){toast('明信片圖片要是 https:// 開頭的網址');return}
     const m={active:f.elements.on.checked,title:f.elements.title.value.trim().slice(0,60),message:f.elements.msg.value.trim().slice(0,400),return_date:f.elements.ret.value||null,postcard_image:img||null};
@@ -4704,7 +4716,7 @@ async function renderSch(){
       <div class="dayhead"><div class="dn">週${DN[d]}${WK?`<span class="fw-wkd"> ${esc(WK[i].md)}</span>`:''}<small>${slots.length?slots.length+' 個時段':'休假'}</small></div>
         <button class="btn" type="button" data-add>＋ 新增時段</button><button class="btn p" data-save disabled>存檔</button></div>
       <div class="slots">${slots.map(slotHTML).join('')}</div>
-      <label class="restl">休假說明（這天沒有任何時段時，網站會顯示這句）<input data-f="rest" value="${esc(rest)}" maxlength="40" placeholder="例如：猩猩與大狼的補眠時間"></label>
+      <label class="restl"><span title="這天沒有任何時段時，網站會顯示這句">休假說明</span><input data-f="rest" value="${esc(rest)}" maxlength="40" placeholder="例如：猩猩與大狼的補眠時間"></label>
       ${s.at?`<div class="meta">上次修改：${esc(by)}・${fmtT(s.at)}</div>`:''}
     </form>`}).join(''),k=>k);
 }
