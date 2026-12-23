@@ -9,4 +9,16 @@ X-WR-CALDESC:珞珞與諾琳的 Twitch 開台時間，每天自動更新
  。
 REFRESH-INTERVAL;VALUE=DURATION:PT6H
 X-PUBLISHED-TTL:PT6H
+BEGIN:VEVENT
+UID:fw-20261227-1@luoluo1030.github.io
+DTSTAMP:20261227T000000Z
+DTSTART:20261227T120000Z
+DURATION:PT3H
+SUMMARY:【珞珞】週日麻吉之夜
+DESCRIPTION:ft. 諾琳、CC、大梅\n參與：珞珞\nhttps://www.twitch
+ .tv/luoluo1030\n週表：https://luoluo1030.github.io/fifth_wheel_v2/#sc
+ hedule
+URL:https://www.twitch.tv/luoluo1030
+LOCATION:Twitch @luoluo1030
+END:VEVENT
 END:VCALENDAR
