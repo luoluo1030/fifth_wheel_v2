@@ -5,12 +5,169 @@
            src(特典來源) who(l/n/b) got(入手日) info(卡片資訊：繪師、版本、標誌)
    - 版面：木框玻璃展示櫃格子；點一張卡打開檢視窗，滑鼠移動、手指拖曳或手機陀螺儀讓卡片傾斜反光，↻ 翻面看背面
    - 展示櫃與卡背都是伍輪自己的樣式，不模仿任何卡牌遊戲的官方外觀；卡片照片照原樣顯示
-   - 上方三個分頁：🃏 卡片（一般＋特典）／🏅 鑑定卡／📦 卡包／🖼 卡框展示組（整組實拍照原比例，可翻面），篩選和搜尋只作用在目前分頁（2026-12-20）
+   - 上方四個藏品分頁：🃏 卡片（一般＋特典）／🏅 鑑定卡／📦 卡包／🖼 卡框展示組（整組實拍照原比例，可翻面），篩選和搜尋只作用在目前分頁（2026-12-20）
    - 📒 卡冊分頁（2026-12-21）：const CB 有卡冊時多一個分頁，畫面由 fw-binders.js（FWbinders.show）負責；
      切到卡冊時 #cdroom 加 cb-on，藏起篩選列和展示櫃
    - ?mock=true 或 ?cdemo=1 且沒有資料時，用內建示範卡
    - 2026-12-22：卡牌資料從首頁搬到 cards/cd.json（首頁的 const CD 是空的），打開 #cards、帶 ?card=、或搜尋時才下載。
      首頁的 const CD 有資料時（舊版匯出）照舊直接用 */
+// 展桌只記公開識別碼，不變更卡片或卡冊的原始資料。
+function fwCreateCardExhibit(box,L,E,IMG){
+  const key='fw.cards.exhibit.v1',themes=['#302958','#70233b','#ffedc9'];
+  const desk=box.querySelector('.cd-desk'),list=desk.querySelector('.cd-order');
+  const title=desk.querySelector('input'),poster=desk.querySelector('canvas'),save=desk.querySelector('[data-save]');
+  const notice=desk.querySelector('[role=status]'),counter=box.querySelector('[data-count]');
+  const items=new Map(L.map(c=>[c.id,c]));
+  let ids=[],theme=0,pending='',turn=0,drag=-1;
+  const books=()=>{for(const b of window.FWbinders?.list()||[])items.set(b.id,{...b,f:b.cv,kind:'book'})};
+  const persist=()=>{try{localStorage.setItem(key,JSON.stringify({ids,theme,name:title.value}))}catch{}};
+  const has=id=>ids.includes(id);
+  function update(){
+    counter.textContent=ids.length+'/3';
+    for(const b of box.querySelectorAll('[data-pick]')){
+      const on=has(b.dataset.pick);
+      b.setAttribute('aria-pressed',String(on));
+      b.textContent=b.classList.contains('cd-add')?(on?'✓':'＋'):(on?'✓ 已放上展桌':'＋ 放上展桌');
+    }
+  }
+  function restore(){
+    try{
+      const r=JSON.parse(localStorage.getItem(key));
+      if(!r||!Array.isArray(r.ids))return;
+      books();
+      ids=[...new Set(r.ids)].filter(id=>items.has(id)).slice(0,3);
+      theme=Number.isInteger(r.theme)&&themes[r.theme]?r.theme:0;
+      title.value=typeof r.name==='string'?r.name.slice(0,18):'';
+    }catch{}
+    update();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',restore,{once:true});else queueMicrotask(restore);
+  const add=(c,compact=true)=>`<button type="button" class="${compact?'cd-add':'btn'}" data-pick="${E(c.id)}" aria-label="展桌選取：${E(c.n)}" aria-pressed="${has(c.id)}">${compact?(has(c.id)?'✓':'＋'):(has(c.id)?'✓ 已放上展桌':'＋ 放上展桌')}</button>`;
+  const art=c=>IMG(c?.f,'t');
+  const images=new Map();
+  function preload(c){
+    const url=art(c);if(!url)return Promise.resolve(null);
+    if(!images.has(url)){
+      const im=new Image();im.crossOrigin='anonymous';
+      images.set(url,new Promise(resolve=>{
+        const timeout=setTimeout(()=>resolve(null),8000);
+        im.onload=()=>{clearTimeout(timeout);resolve(im)};
+        im.onerror=()=>{clearTimeout(timeout);resolve(null)};im.src=url;
+      }));
+    }
+    return images.get(url);
+  }
+  // 預覽和下載共用同一塊畫布。缺照片的館藏以展牌呈現。
+  function draw(){
+    const ctx=poster.getContext('2d'),gold=theme===2?'#744422':'#ffdf96';
+    const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+    const label=(s,x,y,w,sz,c)=>{
+      ctx.font='bold '+sz+'px "Noto Sans TC",sans-serif';ctx.fillStyle=c;
+      ctx.textAlign='center';ctx.fillText(s,x,y,w)
+    };
+    rect(0,0,1440,1000,'#57321f');rect(12,12,1416,976,'#af713a');rect(24,24,1392,952,themes[theme]);
+    ctx.strokeStyle=gold;ctx.lineWidth=2;ctx.strokeRect(45,45,1350,910);
+    label('✦',110,136,70,54,gold);label('✦',1330,136,70,54,gold);
+    label(title.value.trim()||'我的三件小展',720,146,1080,72,gold);
+    rect(50,754,1340,30,'#78401c');rect(50,754,1340,8,'#da9755');
+    for(let i=0;i<3;i++){
+      const x=274+i*446,c=items.get(ids[i]),im=loaded[i];
+      const g=ctx.createLinearGradient(0,222,0,745);
+      g.addColorStop(0,'#ffce7480');g.addColorStop(1,'#fff6cb00');
+      ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-75,219);ctx.lineTo(x+75,219);
+      ctx.lineTo(x+235,742);ctx.lineTo(x-235,742);ctx.fill();
+      rect(x-80,206,160,16,'#a35e27');rect(x-75,222,150,7,'#ffe4a1');
+      if(im){
+        const scale=Math.min(400/im.naturalWidth,478/im.naturalHeight);
+        const w=im.naturalWidth*scale,h=im.naturalHeight*scale;
+        ctx.save();ctx.shadowColor='#21110b99';ctx.shadowBlur=18;ctx.shadowOffsetY=9;
+        ctx.drawImage(im,x-w/2,501-h/2,w,h);ctx.restore();
+      }else{
+        rect(x-149,288,298,430,c?(c.kind==='book'?'#374b43':'#724538'):'#0002');
+        ctx.strokeStyle=gold;ctx.strokeRect(x-136,302,272,402);
+        label(c?(c.kind==='book'?'卡冊':'館藏展牌'):'＋',x,470,244,40,c?'#fff':gold);
+        label(c?(c.no||'FIFTH WHEEL'):'挑選藏品',x,556,242,26,c?'#fff':gold);
+      }
+      rect(x-195,778,390,78,'#b88b51');rect(x-190,783,380,68,'#ffebbc');
+      label(c?.n||'空展位',x,828,360,32,'#352118');
+    }
+    label('✧   FIFTH WHEEL   ·   伍輪奇物博物館   ✧',720,919,1080,30,gold);
+    poster.setAttribute('aria-label',(title.value.trim()||'我的三件小展')+'：'+ids.map(id=>items.get(id).n).join('、'));
+  }
+  let loaded=[];
+  async function paint(){
+    const t=++turn;
+    loaded=[];draw();save.disabled=true;
+    const pics=await Promise.all(ids.map(id=>preload(items.get(id))));
+    if(t!==turn)return;
+    loaded=pics;draw();
+    save.disabled=ids.length!==3||!!pending;
+    notice.textContent=pending?'展桌已滿，請選擇要替換的藏品':ids.length<3?'再挑 '+(3-ids.length)+' 件就能下載紀念展卡':pics.includes(null)?'未載入的圖片會以展牌呈現':'已集齊三件，可拖曳調整順序';
+  }
+  function refresh(){
+    desk.querySelectorAll('[data-tone]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.tone===theme)));
+    list.innerHTML=ids.map((id,i)=>{
+      const c=items.get(id);
+      return `<li data-at="${i}" draggable="${!pending}">${c.f?`<img alt="" src="${E(art(c))}">`:'▤'}<b>${E(c.n)}</b>${pending?
+        `<button type="button" data-do="replace">替換</button>`:
+        `<button type="button" data-do="up" aria-label="上移${E(c.n)}" ${i?'':'disabled'}>↑</button><button type="button" data-do="down" aria-label="下移${E(c.n)}" ${i<ids.length-1?'':'disabled'}>↓</button><button type="button" data-do="remove" aria-label="移除${E(c.n)}">×</button>`}</li>`
+    }).join('');
+    desk.querySelector('[data-return]').textContent=pending?'取消替換':'返回選件';
+    paint();
+  }
+  function show(id=''){
+    books();pending=id;images.clear();refresh();desk.showModal();
+  }
+  const changed=()=>{update();persist();if(desk.open)refresh()};
+  box.addEventListener('click',e=>{
+    const b=e.target.closest('[data-pick]');
+    if(!b)return;
+    const id=b.dataset.pick;
+    if(!items.has(id))books();
+    if(!items.has(id))return;
+    if(has(id))ids=ids.filter(x=>x!==id);
+    else if(ids.length===3){show(id);return}
+    else ids.push(id);
+    changed();
+  });
+  function move(i,j){
+    if(i<0||j<0||i>=ids.length||j>=ids.length||pending)return;
+    ids.splice(j,0,ids.splice(i,1)[0]);changed();
+    list.children[j].querySelector('button:not(:disabled)')?.focus();
+  }
+  list.addEventListener('dragstart',e=>{
+    const li=e.target.closest('[data-at]');if(!li||pending)return;
+    drag=+li.dataset.at;e.dataTransfer.setData('text/plain',String(drag));
+  });
+  list.addEventListener('dragover',e=>{if(drag>=0)e.preventDefault()});
+  list.addEventListener('drop',e=>{
+    e.preventDefault();const li=e.target.closest('[data-at]');if(li)move(drag,+li.dataset.at);drag=-1;
+  });
+  list.addEventListener('dragend',()=>{drag=-1});
+  title.addEventListener('input',()=>{draw();persist()});
+  desk.addEventListener('click',e=>{
+    const b=e.target.closest('button');
+    if(!b)return;
+    if(b.hasAttribute('data-return')){desk.close();return}
+    if(b.hasAttribute('data-tone')){theme=+b.dataset.tone;persist();refresh();return}
+    if(b.hasAttribute('data-save')){
+      try{poster.toBlob(blob=>{
+        if(!blob){notice.textContent='無法產生圖片，請稍後再試';return}
+        const a=document.createElement('a');a.download='伍輪_三件小展.png';a.href=URL.createObjectURL(blob);
+        a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+      })}catch{notice.textContent='這張圖無法匯出，請更換藏品後重試'}
+      return;
+    }
+    const i=+b.closest('[data-at]').dataset.at;
+    if(b.dataset.do==='remove'){ids.splice(i,1);changed()}
+    else if(b.dataset.do==='replace'){ids[i]=pending;pending='';changed()}
+    else move(i,i+(b.dataset.do==='up'?-1:1));
+  });
+  desk.addEventListener('close',()=>{pending='';turn++;loaded=[];images.clear()});
+  box.querySelector('[data-desk]').addEventListener('click',()=>show());
+  return {add,update};
+}
+
 const FWcardsInit=()=>{
   const box=document.getElementById('cdroom');if(!box)return;
   const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -66,7 +223,7 @@ const FWcardsInit=()=>{
   // ids：跨分頁的搜尋結果（全站搜尋的「看全部」、或分頁裡按「全部一起看」），有值時不管分頁和篩選
   // 卡框依框內張數分類（框內卡片一行一張；四張含以上）
   const ncnt=c=>Math.min(incs(c).length,4);const CNTN=['','單張','兩張','三張','四張'];
-  const cntChips=A=>`<div class="cdchips" role="group" aria-label="框內張數"><button type="button" class="chip" data-cc="cnt" data-v="" aria-pressed="true">全部張數</button>${[1,2,3,4].map(k=>{const n=A.filter(c=>ncnt(c)===k).length;return `<button type="button" class="chip" data-cc="cnt" data-v="${k}" aria-pressed="false"${n?'':' disabled'}>${CNTN[k]}<small> ${n}</small></button>`}).join('')}</div>`;
+  const cntChips=A=>`<div class="cdchips" role="group" aria-label="框內張數"><button type="button" class="chip" data-cc="cnt" data-v="" aria-pressed="true">全部張數</button>${[1,2,3,4].map(k=>{const n=A.filter(c=>ncnt(c)===k).length;if(!n)return "";return `<button type="button" class="chip" data-cc="cnt" data-v="${k}" aria-pressed="false"${n?'':' disabled'}>${CNTN[k]}<small> ${n}</small></button>`}).join('')}</div>`;
   const cur$=()=>SEC.find(s=>s.k===F.sec);
   const uniq=(A,k)=>[...new Set(A.map(c=>c[k]).filter(Boolean))];
   // 名稱搜尋：卡名／系列／卡號，不分大小寫、全形半形
@@ -76,40 +233,86 @@ const FWcardsInit=()=>{
   const chips=(k,lab,opts,nm)=>opts.length>1?`<div class="cdchips" role="group" aria-label="${lab}"><button type="button" class="chip" data-cc="${k}" data-v="" aria-pressed="true">全部${lab}</button>${opts.map(o=>`<button type="button" class="chip" data-cc="${k}" data-v="${E(o)}" aria-pressed="false">${E(nm[o]||o)}</button>`).join('')}</div>`:'';
   const qty=c=>Number.isSafeInteger(+c.qty)&&+c.qty>=1?Math.min(+c.qty,9999):1;
   const count=cards=>cards.reduce((s,c)=>s+qty(c),0);
-  const nPromo=count(L.filter(c=>c.kind==='promo'));
+
   // 卡冊數（資料行 CB 在 CD 前面；示範模式有三本示範卡冊）
   const NB=(typeof CB!=='undefined'&&Array.isArray(CB)?CB.filter(b=>b&&b.n).length:0)||(!SRC.length&&L.length?3:0);
-  const tabs=SECS.length>1||NB?`<div class="cdtabs" role="tablist" aria-label="收藏分類">${SECS.map(s=>`<button type="button" role="tab" class="cdtab" data-sec="${s.k}" aria-selected="${s.k===F.sec}">${s.n}<small>${count(IN(s))} ${s.u}</small></button>`).join('')}${NB?`<button type="button" role="tab" class="cdtab" data-cbtab aria-selected="false">📒 卡冊<small>${NB} 本</small></button>`:''}</div>`:'';
-  box.innerHTML=`<p class="cdsum">${SECS.map(s=>`${s.n.split(' ')[1]} <b>${count(IN(s))}</b> ${s.u}`).join('・')}${nPromo?`（含特典 <b>${nPromo}</b> 張）`:''}</p>${tabs}
-    <div class="cdbar"><label class="cdq"><span aria-hidden="true">🔎</span><input type="search" data-cq placeholder="搜尋卡名、系列或卡號" aria-label="搜尋名稱" autocomplete="off" enterkeyhint="search"></label><div class="cdflt"></div><div class="cdsels"><label class="cdsel"><span>排序</span><select data-cf="sort"><option value="shelf">櫃子順序</option>${L.some(c=>c.got)?'<option value="new">最新入手</option><option value="old">最早入手</option>':''}<option value="name">名稱</option></select></label></div></div>
+  // 五個索引沿用相同像素格，系統字型不同時也不會換成其他圖示。
+  const icons={
+    card:'<path fill="#89cbec" d="M2 5l11-3 5 16-11 3z"/><path fill="#a38adf" d="M11 3l11 3-4 16-11-3z"/><path fill="#fff1a5" d="M15 7l1 4 3 2-4 1-2 4-1-5-2-2 4-1z"/>',
+    slab:'<rect x="4" y="1" width="16" height="22" rx="2" fill="#e3e5ee"/><path fill="#b25148" d="M6 3h12v4H6z"/><path fill="#9f81d9" d="M7 9h10v12H7z"/><path stroke="#fff" d="M9 15l5-4m-4 8l5-5"/>',
+    pack:'<path fill="#9264cc" d="M5 1l2 1 3-1 3 1 3-1 3 1v20l-3 1-3-1-3 1-3-1-2 1z"/><path d="M5 5h14M5 19h14"/><path fill="#ffda55" d="M12 6l2 4 4 2-4 1-2 5-2-5-4-1 4-2z"/>',
+    frame:'<path fill="#ac6733" d="M1 4h22v16H1z"/><path fill="#83bedd" d="M4 7h16v10H4z"/><path fill="#f8df7b" d="M4 16l4-5 4 4 4-5 4 6"/><path d="M9 7v10m6-10v10"/>',
+    book:'<rect x="4" y="2" width="16" height="20" rx="2" fill="#51916b"/><path d="M8 2v20M2 7h5M2 16h5" stroke-width="2"/><path fill="#ffe79b" d="M14 6l1 4 3 2-3 1-1 4-1-4-3-1 3-2z"/>',
+    dice:'<path fill="#fff7e9" d="M2 6l10-5 10 5v12l-10 5-10-5z"/><path fill="#e8be81" d="M2 6l10 5v12L2 18z"/><path d="M12 11l10-5"/><path stroke-width="2.4" d="M11 6h2M5 11h1m2 5h1m6 2h1m2-6h1"/>',
+    cabinet:'<path fill="#ac6733" d="M2 6l10-5 10 5v16H2z"/><path fill="#77412b" d="M1 6h22v2H1zM1 21h22v2H1z"/><path fill="#80b5cb" d="M5 9h14v11H5z"/><path d="M12 9v11m-7-6h14"/><path stroke="#fff" d="M7 12l2-2m5 9l3-3"/>'
+  };
+  const icon=k=>`<svg aria-hidden="true" class="cd-icon" viewBox="0 0 24 24" fill="none" stroke="#352313" stroke-linejoin="round" stroke-width="1.35">${icons[k]}</svg>`;
+  const tabTitle=(k,n,num,u)=>`${icon(k)}<span>${n}<small>${num.toLocaleString('en-US')} ${u}</small></span>`;
+  const tabs=SECS.length>1||NB?`<div class="cdtabs" role="tablist" aria-label="收藏分類">${SECS.map(s=>`<button type="button" role="tab" class="cdtab" data-sec="${s.k}" aria-selected="${s.k===F.sec}">${tabTitle(s.k,s.n.split(' ')[1],count(IN(s)),s.u)}</button>`).join('')}${NB?`<button type="button" role="tab" class="cdtab" data-cbtab aria-selected="false">${tabTitle('book','卡冊',NB,'本')}</button>`:''}</div>`:'';
+  box.innerHTML=`<div class="cd-top">
+      <h2>${icon('cabinet')}卡牌收藏櫃</h2>
+      <button type="button" class="cd-action cd-dice" aria-label="隨機賞一件" title="隨機賞一件">${icon('dice')}<span>隨機賞一件</span></button>
+      <button type="button" class="cd-action" data-desk><span>我的</span>展桌 <b data-count aria-live="polite">0/3</b></button>
+    </div>
+    <dialog class="cd-desk" aria-label="我的三件小展">
+      <div class="cd-heading"><h3>我的三件小展</h3><button type="button" class="cd-action" data-return>返回選件</button></div>
+      <div class="cd-editor"><canvas width="1440" height="1000" role="img"></canvas>
+        <div class="cd-options"><label>展覽名稱<input type="text" maxlength="18" placeholder="我的三件小展" autocomplete="off"></label>
+          <div class="cd-tones">展牆顏色${['珞珞深藍紫','諾琳深酒紅','奶油白'].map((n,i)=>`<button type="button" data-tone="${i}" title="${n}" aria-label="${n}"></button>`).join('')}</div>
+          <strong>展品順序</strong><ol class="cd-order"></ol>
+          <small role="status"></small><button type="button" class="cd-action" data-save disabled>↓ 下載紀念展卡</button>
+        </div>
+      </div>
+    </dialog>
+    ${tabs}<p class="cdsum" aria-live="polite"></p>
+    <div class="cdbar"><label class="cdq"><span aria-hidden="true">🔎</span><input type="search" data-cq placeholder="搜尋卡名、系列或卡號" aria-label="搜尋名稱" autocomplete="off" enterkeyhint="search"></label><button type="button" class="cd-action cd-filter" aria-expanded="false">篩選</button><div class="cdflt"></div><div class="cdsels"><label class="cdsel"><span>排序</span><select data-cf="sort"><option value="shelf">櫃子順序</option>${L.some(c=>c.got)?'<option value="new">最新入手</option><option value="old">最早入手</option>':''}<option value="name">名稱</option></select></label></div></div>
     <div class="cdcab"><div class="cdgrid" id="cdgrid"></div></div>
     <dialog class="cddlg" id="cddlg" aria-label="卡牌檢視"><div class="cdview" id="cdview"></div></dialog>`;
   const grid=box.querySelector('#cdgrid'),dlg=box.querySelector('#cddlg'),view=box.querySelector('#cdview');
-  let shown=[];
+  let shown=[],remaining=[];
+  // 原本的圖源說明與操作方式保留在收藏櫃下方，首屏直接展示卡圖。
+  const host=box.parentElement;
+  host.querySelector('h2')?.remove();host.querySelector('.mdiv')?.remove();host.querySelector('h3')?.remove();
+  for(const p of host.querySelectorAll(':scope > p'))host.appendChild(p);
+  const exhibit=fwCreateCardExhibit(box,L,E,IMG);
+  const filter=box.querySelector('.cd-filter'),dice=box.querySelector('.cd-dice');
+  filter.addEventListener('click',()=>{
+    const expanded=box.querySelector('.cdbar').classList.toggle('expanded');
+    filter.setAttribute('aria-expanded',String(expanded));
+  });
+  dice.addEventListener('click',()=>{
+    if(!remaining.length)remaining=shown.map((c,i)=>c.f?i:-1).filter(i=>i>=0);
+    if(remaining.length)open(remaining.splice(Math.floor(Math.random()*remaining.length),1)[0]);
+  });
   const sumQ=box.querySelector('.cdsum').appendChild(document.createElement('span'));
   box.querySelector('[data-cq]').addEventListener('input',e=>{F.q=nq(e.target.value);if(F.ids)leave();render()});
   sumQ.addEventListener('click',e=>{if(e.target.closest('[data-call]'))showIds(L.filter(c=>secOf(c)&&hit(c)).map(c=>c.id),qi.value.trim())});
   // 換分頁時重畫這個分頁自己的篩選（類型、收藏者、系列、稀有度）
   const flt=box.querySelector('.cdflt'),qi=box.querySelector('[data-cq]');
-  const bar=()=>{const A=IN(cur$());Object.assign(F,{set:'',rar:'',kind:'',who:'',cnt:''});
-    flt.innerHTML=`${F.sec==='card'?chips('kind','類型',uniq(A,'kind'),KN):''}${F.sec==='frame'?cntChips(A):''}${chips('who','收藏者',uniq(A,'who'),WN)}<div class="cdsels">${sel('set','系列',uniq(A,'set'))}${F.sec==='card'||F.sec==='slab'?sel('rar','稀有度',uniq(A,'rar')):''}</div>`;
+  const bar=()=>{const A=IN(cur$());Object.assign(F,{set:'',rar:'',kind:'',who:'',cnt:'',gco:'',gr:''});
+    flt.innerHTML=`${F.sec==='card'?chips('kind','類型',uniq(A,'kind'),KN):''}${F.sec==='frame'?cntChips(A):''}${chips('who','收藏者',uniq(A,'who'),WN)}<div class="cdsels">${sel('set','系列',uniq(A,'set'))}${F.sec==='slab'?sel('gco','機構',uniq(A,'gco'))+sel('gr','分數',uniq(A,'gr').map(String).sort((a,b)=>b-a)):''}${F.sec==='card'||F.sec==='slab'?sel('rar','稀有度',uniq(A,'rar')):''}</div>`;
     grid.classList.toggle('fr',F.sec==='frame');
     qi.placeholder=F.sec==='frame'?'搜尋卡框或框裡的卡名':F.sec==='pack'?'搜尋卡包名稱或系列':'搜尋卡名、系列或卡號'};
   const tabSel=()=>box.querySelectorAll('.cdtab').forEach(x=>x.setAttribute('aria-selected',!F.ids&&x.dataset.sec===F.sec));
   const leave=()=>{F.ids=null;bar();tabSel()};
-  const showIds=(ids,raw)=>{if(cbOn()){box.classList.remove('cb-on');window.FWbinders?.hide()}
+  const showIds=(ids,raw)=>{if(cbOn()){dice.hidden=false;box.classList.remove('cb-on');window.FWbinders?.hide()}
     F.ids=new Set(ids);qi.value=raw||'';F.q=nq(raw);flt.innerHTML='';grid.classList.remove('fr');qi.placeholder='搜尋卡名、系列或卡號';tabSel();render()};
   const render=()=>{
-    shown=F.ids?L.filter(c=>F.ids.has(c.id)):IN(cur$()).filter(c=>(!F.set||c.set===F.set)&&(!F.rar||c.rar===F.rar)&&(!F.kind||c.kind===F.kind)&&(!F.who||c.who===F.who)&&(!F.cnt||ncnt(c)===+F.cnt)&&hit(c));
+    shown=F.ids?L.filter(c=>F.ids.has(c.id)):IN(cur$()).filter(c=>(!F.set||c.set===F.set)&&(!F.rar||c.rar===F.rar)&&(!F.kind||c.kind===F.kind)&&(!F.who||c.who===F.who)&&(!F.cnt||ncnt(c)===+F.cnt)&&(!F.gco||c.gco===F.gco)&&(!F.gr||String(c.gr)===F.gr)&&hit(c));
+    grid.dataset.section=F.ids?'all':F.sec;
+    const filtered=['kind','who','cnt','set','rar','gco','gr'].filter(k=>F[k]).length;
+    filter.textContent=filtered?'篩選 '+filtered:'篩選';
+    dice.disabled=!shown.some(c=>c.f);remaining=[];
+    if(F.sort==='shelf'&&F.sec==='pack'&&!F.ids)shown.sort((a,b)=>Number(!a.f)-Number(!b.f));
     if(F.sort==='new')shown.sort((a,b)=>String(b.got||'').localeCompare(String(a.got||'')));
     else if(F.sort==='old')shown.sort((a,b)=>String(a.got||'9999').localeCompare(String(b.got||'9999')));
     else if(F.sort==='name')shown.sort((a,b)=>String(a.n).localeCompare(String(b.n),'zh-Hant'));
     // 分批畫格子：先畫 PAGE 張，捲到底再補（全部一次畫，iPhone 會記憶體不足）
     lim=PAGE;drawn=0;grid.innerHTML=shown.length?'':`<p class="small cdnone">${F.q?'找不到名稱符合的收藏，換個關鍵字試試看。':'沒有符合條件的收藏，換個篩選試試看。'}</p>`;more();
-    if(F.ids){sumQ.textContent=`・所有分頁找到 ${shown.length} 筆`;return}
+    if(F.ids){sumQ.textContent=`所有分頁找到 ${shown.length} 筆`;return}
     const more$=F.q?L.filter(c=>secOf(c)&&secOf(c)!==cur$()&&hit(c)).length:0;
-    sumQ.innerHTML=F.q?`・找到 ${count(shown)} ${cur$().u}（${shown.length} 款）${more$?`，其他分頁還有 ${more$} 筆 <button type="button" class="chip" data-call>全部一起看</button>`:''}`:''};
-  const cell=(c,i)=>`<button type="button" class="cdcell${c.kind==='frame'&&incs(c).length>1?' wide':''}" data-i="${i}" aria-label="${E(c.n)}${c.set?'，'+E(c.set):''}${c.no?'，'+E(c.no):''}${c.rar?'，'+E(c.rar):''}${grade(c)?'，'+E(grade(c)):''}">${cardHTML(c,0)}<span class="cdcap"><b data-noi18n>${E(c.n)}${qty(c)>1?' ×'+qty(c):''}</b><span>${(c.kind==='frame'?[incs(c).length?incs(c).length+' 張卡':'',c.set]:c.kind==='pack'?[c.set,c.lang]:[c.rar,grade(c)||(c.kind==='promo'?'特典':'')]).filter(Boolean).map(E).join('・')}</span></span></button>`;
+    sumQ.innerHTML=F.q?`找到 ${count(shown)} ${cur$().u}（${shown.length} 款）${more$?`，其他分頁還有 ${more$} 筆 <button type="button" class="chip" data-call>全部一起看</button>`:''}`:''};
+  const cell=(c,i)=>`<div class="cd-slot${c.kind==='frame'&&incs(c).length>1?' wide':''}"><button type="button" class="cdcell" data-i="${i}" aria-label="${E(c.n)}${c.set?'，'+E(c.set):''}${c.no?'，'+E(c.no):''}${c.rar?'，'+E(c.rar):''}${grade(c)?'，'+E(grade(c)):''}">${cardHTML(c,0)}<span class="cdcap"><b data-noi18n>${E(c.n)}${qty(c)>1?' ×'+qty(c):''}</b><span>${(c.kind==='frame'?[incs(c).length?incs(c).length+' 張卡':'',c.set]:c.kind==='pack'?[c.set,c.lang]:[c.no,c.rar,grade(c)||(c.kind==='promo'?'特典':'')]).filter(Boolean).map(E).join('・')}</span></span></button>${exhibit.add(c)}</div>`;
   const PAGE=48;let lim=0,drawn=0;
   const tail=box.querySelector('.cdcab').appendChild(document.createElement('div'));tail.className='cdmore';
   function more(){
@@ -122,10 +325,10 @@ const FWcardsInit=()=>{
   const cbOn=()=>box.classList.contains('cb-on');
   box.querySelector('.cdtabs')?.addEventListener('click',e=>{
     if(e.target.closest('[data-cbtab]')){if(cbOn())return;box.classList.add('cb-on');box.querySelectorAll('.cdtab').forEach(x=>x.setAttribute('aria-selected',x.hasAttribute('data-cbtab')));
-      if(dlg.open)dlg.close();window.FWbinders?.show(box);window.FW?.sfx?.('tick');return}
+      if(dlg.open)dlg.close();window.FWbinders?.show(box,exhibit.add);exhibit.update();dice.hidden=true;window.FW?.sfx?.('tick');return}
     const b=e.target.closest('[data-sec]');if(!b||(b.dataset.sec===F.sec&&!cbOn()&&!F.ids))return;
     // 從卡冊回來：卡冊用過的檢視窗清單（openIn）要換回格子的清單，所以一定重畫
-    if(cbOn()){box.classList.remove('cb-on');window.FWbinders?.hide()}
+    if(cbOn()){dice.hidden=false;box.classList.remove('cb-on');window.FWbinders?.hide()}
     const ch=b.dataset.sec!==F.sec||!!F.ids;F.ids=null;F.sec=b.dataset.sec;
     box.querySelectorAll('.cdtab').forEach(x=>x.setAttribute('aria-selected',x===b));if(ch)bar();render();window.FW?.sfx?.('tick')});
   box.querySelector('.cdbar').addEventListener('change',e=>{const s=e.target.closest('[data-cf]');if(!s)return;F[s.dataset.cf]=s.value;render()});
@@ -143,7 +346,7 @@ const FWcardsInit=()=>{
       <div class="cdinfo"><h3 data-noi18n>${E(c.n)}</h3>${c.rar||grade(c)?`<p class="cdtags">${c.rar?`<span>${E(c.rar)}</span>`:''}${grade(c)?`<span class="g">${E(grade(c))}</span>`:''}${c.kind==='promo'?'<span>特典</span>':''}</p>`:''}
         <dl>${dl(c).map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${c.info?`<p class="cdmeta">${E(c.info)}</p>`:''}
         ${c.x?`<a class="cdx" href="${E(IMG(c.x,'f'))}" target="_blank" rel="noopener"><img ${IMGA(E(c.x),'120px')} alt="" loading="lazy">實拍照（另開視窗）</a>`:''}</div>
-      <div class="cdctl"><button class="btn" type="button" data-cd="prev" aria-label="上一張">‹</button>${canFlip(c)?'<button class="btn" type="button" data-cd="flip">↻ 翻面</button>':''}${'DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches?`<button class="btn" type="button" data-cd="gyro" aria-pressed="${!!gyro}">📱 傾斜手機看反光</button>`:''}<button class="btn" type="button" data-cd="next" aria-label="下一張">›</button><button class="btn" type="button" data-cd="link" title="複製這張的網址，傳給朋友可以直接打開">🔗 分享</button><button class="btn" type="button" data-cd="x">關閉</button></div>`;
+      <div class="cdctl">${exhibit.add(c,false)}<button class="btn" type="button" data-cd="prev" aria-label="上一張">‹</button>${canFlip(c)?'<button class="btn" type="button" data-cd="flip">↻ 翻面</button>':''}${'DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches?`<button class="btn" type="button" data-cd="gyro" aria-pressed="${!!gyro}">📱 傾斜手機看反光</button>`:''}<button class="btn" type="button" data-cd="next" aria-label="下一張">›</button><button class="btn" type="button" data-cd="link" title="複製這張的網址，傳給朋友可以直接打開">🔗 分享</button><button class="btn" type="button" data-cd="x">關閉</button></div>`;
     if(c.kind==='frame'){const fi=view.querySelector('#cdt .cdface:not(.bk) img');const ar=()=>{if(fi.naturalWidth)T().style.setProperty('--ar',(fi.naturalWidth/fi.naturalHeight).toFixed(3))};if(fi){fi.complete?ar():fi.addEventListener('load',ar,{once:true})}}
     if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
     window.FW?.sfx?.('slide');reset()};

@@ -2,8 +2,7 @@
    - 資料：資料 repo 的 binders 集合 → 匯出成 const CB=[...]（放在 const CD 前面，fw-cards.js 才看得到要不要加這個分頁）
      欄位：id n(冊名) br(品牌型號) c(書背顏色) sp(書背照) cv(封面照) pk(每頁格數 4/9/12) pg(頁數) who story
            sl {"頁-格": 卡片 id}（頁從 1 起、格從 0 起；只會有已公開的卡）
-   - 版面：左邊卡冊清單，右邊書櫃裡並排的卡冊書背；點清單（或書背），那本卡冊會從書櫃抽出來，
-     下面出現封面和介紹，按「📖 翻開」打開卡冊：電腦一次兩頁、手機一次一頁，卡袋裡的卡點一下用卡牌檢視窗看（反光、翻面）
+   - 版面：正面書封一鍵翻閱，保留每一本原來的頁碼與格位。
    - 卡冊沒有照片時用顏色＋冊名畫書背和封面（伍輪自己的樣式）
    - fw-cards.js 切到這個分頁時呼叫 FWbinders.show(容器) */
 (()=>{
@@ -36,25 +35,24 @@
   const nIn=b=>Object.keys(b.sl).length;
   // 卡冊裡的卡照頁、格排好：[["頁-格", 卡片 id], ...]
   const order=b=>Object.entries(b.sl).map(([k,v])=>{const m=SL.exec(k);return [(+m[1])*1000+(+m[2]),k,v]}).sort((a,b)=>a[0]-b[0]).map(x=>[x[1],x[2]]);
-  // 書背：有照片用照片，沒有就畫顏色＋直書冊名
-  const spine=b=>b.sp?`<img src="${E(b.sp)}" alt="" decoding="async">`
-    :`<span class="cbsp-band"></span><span class="cbsp-lab" aria-hidden="true">${[...String(b.n)].slice(0,14).map(ch=>ch.trim()?`<i>${E(ch)}</i>`:'<i class="sp"></i>').join('')}</span><span class="cbsp-band b2"></span><span class="cbsp-ring"></span>`;
   const cover=b=>b.cv?`<img ${IMGA(E(b.cv),'420px')} alt="${E(b.n)} 封面" decoding="async">`
     :`<div class="cbcv-art"><span class="cbcv-emb">FIFTH WHEEL</span><b>${E(b.n)}</b>${b.br?`<small>${E(b.br)}</small>`:''}<i></i></div>`;
 
   let root=null,sel=0;
-  function show(host){
+  function show(host,add=()=>''){
     const L=load();
     if(root){root.hidden=false;return}
     root=document.createElement('div');root.className='cbroom';host.appendChild(root);
     if(!L.length){root.innerHTML='<p class="small cbempty">卡冊整理中，卡冊書櫃很快就會擺上第一本！</p>';return}
-    root.innerHTML=`<div class="cbwrap">
-      <nav class="cblist" aria-label="卡冊清單"><h4>📒 卡冊清單 <small>${L.length} 本</small></h4><p class="cbhint">點一下抽出，雙擊翻開</p><div class="cblis">${L.map((b,i)=>`<button type="button" class="cbli" data-b="${i}" aria-pressed="false"><i style="background:${E(b.c)}"></i><span><b>${E(b.n)}</b><small>${nIn(b)} 張${b.who?'・'+E(WN[b.who]||''):''}</small></span></button>`).join('')}</div></nav>
-      <div class="cbcase"><div class="cbshelf" role="group" aria-label="書櫃中並排的卡冊"><div class="cbrow">${L.map((b,i)=>`<button type="button" class="cbbook${b.sp?' ph':''}" data-b="${i}" style="--c:${E(b.c)}" aria-label="${E(b.n)}，${nIn(b)} 張卡">${spine(b)}</button>`).join('')}</div></div></div></div>
+    root.innerHTML=`<div class="cd-books" role="group" aria-label="卡冊清單">${L.map((b,i)=>`
+      <div class="cd-slot">
+        <button type="button" class="cd-cover" data-b="${i}" style="--c:${E(b.c)}">
+          <span class="cd-bookface">${cover(b)}</span>
+          <b>${E(b.n)}</b><small>${WN[b.who]?E(WN[b.who])+' ・ ':''}${nIn(b)?nIn(b)+' 張 ・ 翻開卡冊':'尚未收錄內頁'}</small>
+        </button>${add(b)}
+      </div>`).join('')}</div>
       <dialog class="cbdlg" aria-label="翻開的卡冊"><div class="cbopen"></div></dialog>`;
-    // 點一下抽出；雙擊（或再點一下已抽出的那本）就抽出後翻開
-    root.addEventListener('click',e=>{const t=e.target.closest('[data-b]');if(!t)return;const i=+t.dataset.b;
-      if(i===sel&&root.querySelector('.cbbook.out'))openBinder(i);else pick(i,true)});
+    root.addEventListener('click',e=>{const t=e.target.closest('[data-b]');if(t)openBinder(+t.dataset.b)});
     const dlg=root.querySelector('.cbdlg');
     dlg.addEventListener('click',e=>{if(e.target===dlg){dlg.close();return}const k=e.target.closest('[data-cbk]')?.dataset.cbk;
       if(k==='prev')turn(-1);else if(k==='next')turn(1);else if(k==='x')dlg.close();
@@ -92,14 +90,6 @@
     WIDE.addEventListener?.('change',()=>{if(dlg.open&&!flip)draw()});
     }
 
-  // 從書櫃抽出一本：清單和書背同步標示
-  let pickedAt=0;
-  function pick(i,user){sel=i;pickedAt=performance.now();
-    root.querySelectorAll('.cbli').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.b===i));
-    root.querySelectorAll('.cbbook').forEach(x=>{x.classList.toggle('out',+x.dataset.b===i);x.setAttribute('aria-pressed',+x.dataset.b===i)});
-    const bk=root.querySelector(`.cbbook[data-b="${i}"]`);if(user&&bk)bk.scrollIntoView({block:'nearest',inline:'center',behavior:RM.matches?'auto':'smooth'});
-    if(user)window.FW?.sfx?.('tick')}
-
   // ---------- 翻開的卡冊 ----------
   let page=1;
   const per=()=>WIDE.matches?2:1;
@@ -112,12 +102,11 @@
     return Promise.race([Promise.all(ps),new Promise(r=>setTimeout(r,ms))])};
   // 書從書櫃抽出 → 轉正飛到眼前（只動 transform，順）→ 落在封面的位置，同一個動作接著把封面繞書脊翻開
   function openBinder(i){if(busy)return;const b=load()[i],dlg=root.querySelector('.cbdlg');if(!b||dlg.open)return;
-    if(sel!==i||!root.querySelector('.cbbook.out'))pick(i,true);
-    sel=i;page=1;const bk=root.querySelector(`.cbbook[data-b="${i}"]`);
+    sel=i;page=1;const bk=root.querySelector(`.cd-cover[data-b="${i}"] .cd-bookface`);
     if(RM.matches||!bk||!bk.animate){showDlg(dlg);draw();window.FW?.sfx?.('slide');return}
     busy=true;const n=per();
-    Promise.all([predecode(cover(b)+[1,2].slice(0,n).map(p=>pageHTML(b,p)).join(''),700),new Promise(r=>setTimeout(r,Math.max(0,380-(performance.now()-pickedAt))))]).then(()=>{
-      if(!busy)return;
+    Promise.all([predecode(cover(b)+[1,2].slice(0,n).map(p=>pageHTML(b,p)).join(''),700),new Promise(r=>setTimeout(r,120))]).then(()=>{
+      if(!busy||root.hidden||!root.getClientRects().length){busy=false;return}
       const r0=bk.getBoundingClientRect();
       showDlg(dlg);try{dlg.animate({opacity:[0,1]},{duration:300,pseudoElement:'::backdrop'})}catch(e){}
       draw();const box=dlg.querySelector('.cbopen'),f=startOpen(),r1=f.el.getBoundingClientRect();
@@ -128,9 +117,9 @@
       const s0=r0.height/r1.height,tx=r0.left-r1.left,ty=r0.top-r1.top-r1.height/2+s0*r1.height/2;
       const T=(x,y,sc,ry)=>`translate(${x}px,${y}px) perspective(1600px) scale(${sc}) rotateY(${ry}deg)`;
       const a=fly.animate([
-        {transform:T(tx,ty,s0,84),boxShadow:'0 10px 20px rgba(0,0,0,.5)'},
-        {transform:T(tx,ty-46,s0,80),boxShadow:'0 18px 30px rgba(0,0,0,.55)',offset:.22},
-        {transform:T(0,0,1,0),boxShadow:'0 0 0 rgba(0,0,0,0)'}],{duration:760,easing:'cubic-bezier(.4,.05,.2,1)',fill:'forwards'});
+        {transform:T(tx,ty,s0,0),boxShadow:'0 10px 20px rgba(0,0,0,.5)'},
+        {transform:T(tx,ty-16,s0,8),boxShadow:'0 18px 30px rgba(0,0,0,.55)',offset:.22},
+        {transform:T(0,0,1,0),boxShadow:'0 0 0 rgba(0,0,0,0)'}],{duration:420,easing:'cubic-bezier(.4,.05,.2,1)',fill:'forwards'});
       a.onfinish=a.oncancel=()=>{if(!flip){fly.remove();busy=false;return}
         box.style.visibility='';box.classList.add('land');fly.remove();
         run(1,950,'io',()=>{busy=false})}})}
