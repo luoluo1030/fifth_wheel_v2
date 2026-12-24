@@ -183,9 +183,15 @@ details{margin-top:10px}summary{cursor:pointer;color:#b9bcc6}
   const notify=()=>queueMicrotask(()=>subs.forEach(f=>{try{f()}catch(e){console.warn(e)}}));
   const docSnap=path=>{const d=store.get(path);return{id:path.split('/').pop(),exists:d!==undefined,data:()=>clone(d)}};
   const colDocs=col=>[...store.keys()].filter(k=>k.startsWith(col+'/')&&!k.slice(col.length+1).includes('/')).map(docSnap);
-  function loadCol(col,obj){for(const k of [...store.keys()])if(k.startsWith(col+'/'))store.delete(k);for(const[id,d]of Object.entries(obj||{}))store.set(col+'/'+id,d)}
-  const colObj=col=>{let o={};for(const[k,v]of store)if(k.startsWith(col+'/'))o[k.slice(col.length+1)]=v;
-    if(col==='log'){const L=Object.entries(o).sort((a,b)=>(b[1].at||0)-(a[1].at||0));if(L.length>500){L.slice(500).forEach(([k])=>store.delete('log/'+k));o=Object.fromEntries(L.slice(0,500))}}return o};
+  /* 2026-12-25：分開兩份資料。base＝GitHub 上確定存好的版本；store＝畫面看到的（base 加上還沒送完的修改）。
+     存檔失敗時丟掉那次修改、從 base 重算 store，失敗的內容就不會跟著下一筆一起送出去。 */
+  const base=new Map();let SEQ=0;const HIST=new Map(); // HIST：每份文件「換版本前」的內容，用來知道表單打開時看到的是哪一版
+  const same=(a,b)=>a===b||dump(a)===dump(b);
+  function setBase(path,d){const old=base.get(path);if(same(old,d))return;const h=HIST.get(path)||[];h.push({s:++SEQ,prev:old});HIST.set(path,h.slice(-20));if(d===undefined)base.delete(path);else base.set(path,d)}
+  function loadCol(col,obj){obj=obj||{};for(const k of [...base.keys()])if(k.startsWith(col+'/')&&!(k.slice(col.length+1) in obj))setBase(k,undefined);for(const[id,d]of Object.entries(obj))setBase(col+'/'+id,d)}
+  function rebuild(){store.clear();for(const[k,d]of base)store.set(k,d);inflight.concat(pending).forEach(applyOp)}
+  const colObj=(col,from=store)=>{let o={};for(const[k,v]of from)if(k.startsWith(col+'/'))o[k.slice(col.length+1)]=v;
+    if(col==='log'){const L=Object.entries(o).sort((a,b)=>(b[1].at||0)-(a[1].at||0));if(L.length>500)o=Object.fromEntries(L.slice(0,500))}return o};
   const gitSha=async txt=>{const b=new TextEncoder().encode(txt);const h=new TextEncoder().encode('blob '+b.length+'\0');const all=new Uint8Array(h.length+b.length);all.set(h);all.set(b,h.length);
     return[...new Uint8Array(await crypto.subtle.digest('SHA-1',all))].map(x=>x.toString(16).padStart(2,'0')).join('')};
 
@@ -201,12 +207,84 @@ details{margin-top:10px}summary{cursor:pointer;color:#b9bcc6}
     for(const col of Object.keys(TREE))if(!files[col])loadCol(col,{});
     TREE=files;HEAD=head;
     const keep={};Object.values(files).forEach(s=>{if(cache[s])keep[s]=cache[s]});cache=keep;ls.set(CK,JSON.stringify(cache));
-    pending.forEach(op=>applyOp(op));
-    if(changed.length)notify();return true}
+    rebuild();if(changed.length)notify();return true}
 
   /* 寫入：先改記憶體，稍等一下把同一輪的修改合成一個 commit */
-  let pending=[],waiters=[],timer=null,busy=null;
-  const applyOp=op=>{if(op.del)store.delete(op.path);else store.set(op.path,clone(op.data))};
+  let pending=[],inflight=[],waiters=[],timer=null,busy=null;
+  /* 一筆修改只記「改了哪些欄位、從什麼改成什麼」（leaves），送出前套到最新版本上：
+     別人改別的欄位 → 兩邊都保留；兩人改到同一欄、或對方已經刪掉 → 停下來問（askClash）。 */
+  const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),blank=v=>v===undefined||v===null||v==='';
+  const loose=(a,b)=>(blank(a)&&blank(b))||same(a,b),META=k=>k==='at'||k==='by';
+  function diff(cur,want,seen,at=[]){const out=[];
+    for(const k of new Set([...Object.keys(cur),...Object.keys(want)])){const c=cur[k],w=want[k],path=[...at,k];
+      if(same(c,w))continue;
+      if(!at.length&&META(k)){out.push({path,to:clone(w),meta:1});continue}
+      if(seen&&!(k in seen)&&w===undefined)continue;               // 表單打開後對方才加的欄位
+      if(isObj(c)&&isObj(w)){out.push(...diff(c,w,seen?(isObj(seen[k])?seen[k]:{}):null,path));continue}
+      if(seen&&loose(w,seen[k])&&c!==undefined)continue;           // 我沒動過這欄，是對方改的
+      out.push({path,from:clone(seen?seen[k]:c),to:clone(w)})}
+    return out}
+  const getAt=(d,p)=>p.reduce((o,k)=>isObj(o)?o[k]:undefined,d);
+  function setAt(d,p,v){let o=d;for(const k of p.slice(0,-1)){if(!isObj(o[k])){if(v===undefined)return;o[k]={}}o=o[k]}const k=p[p.length-1];if(v===undefined)delete o[k];else o[k]=v}
+  const strip=d=>{if(!isObj(d))return d;const{at,by,...r}=d;return r};
+  // 把一筆修改套到 cur 上；clash 收集衝突（沒給就直接套，畫面先顯示用）
+  function patch(cur,op,clash){
+    if(op.del){if(clash&&cur!==undefined&&!op.ok&&!same(strip(cur),strip(op.from)))clash.push({op,gone:'mine',cur});return undefined}
+    if(cur===undefined){if(clash&&!op.isNew&&!op.ok)clash.push({op,gone:'theirs'});return clone(op.full)}
+    const d=clone(cur);
+    for(const l of op.leaves){const c=getAt(cur,l.path);if(clash&&!l.meta&&!loose(c,l.from)&&!loose(c,l.to))clash.push({op,leaf:l,cur:c});setAt(d,l.path,clone(l.to))}
+    return d}
+  const applyOp=op=>{const d=patch(store.get(op.path),op);if(d===undefined)store.delete(op.path);else store.set(op.path,d)};
+  // 目前送出的是哪張表單：比對用「表單打開時看到的版本」，不是現在的版本
+  const born=new WeakMap(),sent=new WeakMap();let FORM=null;
+  if(typeof MutationObserver!=='undefined'){new MutationObserver(L=>{for(const m of L){
+      if(m.target.nodeName==='FORM'&&m.addedNodes.length&&(m.removedNodes.length||m.target.childNodes.length===m.addedNodes.length)){born.set(m.target,SEQ);sent.delete(m.target)}
+      for(const n of m.addedNodes)if(n.nodeType===1)for(const f of [...(n.nodeName==='FORM'?[n]:[]),...n.querySelectorAll('form')])if(!born.has(f))born.set(f,SEQ)}}).observe(document.documentElement,{childList:true,subtree:true});
+    addEventListener('click',()=>{FORM=null},true);addEventListener('submit',e=>{FORM=e.target},true)}
+  FW.gh.editing=f=>{FORM=f};
+  FW.gh.sameForm=(a,b)=>{if(!a||!b)return;born.set(b,born.has(a)?born.get(a):SEQ);if(sent.has(a))sent.set(b,sent.get(a))};
+  /* 照片上傳守門：G=FW.up(表單,欄位)。G.ok()＝表單還開著、而且這是該欄最後一次上傳；不成立就丟掉結果，不會填到別件。
+     表單上還有照片在傳時不能存檔（不然會存到沒有照片的版本）。用完一定要 G.end()。 */
+  FW.up=(form,k)=>{const n=form._upn=form._upn||{},my=n[k]=(n[k]||0)+1;form._up=(form._up||0)+1;let done=false;
+    return{ok:()=>form.isConnected&&n[k]===my,end:()=>{if(!done){done=true;form._up--}}}};
+  addEventListener('submit',e=>{if(e.target._up){e.preventDefault();e.stopImmediatePropagation();(window.toast||alert)('照片還在上傳，等「已上傳」出現再按存檔')}},true);
+  function seenBy(f,path){if(!f||!f.isConnected||!born.has(f))return;const s=sent.get(f);if(s&&s.has(path))return s.get(path);
+    const h=(HIST.get(path)||[]).find(x=>x.s>born.get(f));return h?h.prev:undefined}
+  function mkOp(path,data,o={}){const cur=store.get(path),full=clone(data);let seen=seenBy(FORM,path);
+    if(o.base&&cur)seen={...(seen||cur),...clone(o.base)}; // 不是表單的編輯畫面（卡冊放卡）自己帶開始編輯時的內容
+    const op={path,full,isNew:cur===undefined&&!seen,leaves:cur===undefined?Object.keys(full).map(k=>({path:[k],to:clone(full[k]),meta:META(k)})):diff(cur,full,seen)};
+    if(FORM&&born.has(FORM)){const f=FORM,s=sent.get(f)||new Map(),had=s.has(path),old=s.get(path);s.set(path,clone(full));sent.set(f,s);op.undo=()=>{if(had)s.set(path,old);else s.delete(path)}}
+    return op}
+  // 前一筆沒存成功時，排在後面、接著它改的那幾筆要改成從原本的內容算起
+  function relink(failed){for(const f of failed)for(const p of pending){if(p.path!==f.path||p.del)continue;
+      if(f.isNew)p.isNew=true;
+      for(const l of p.leaves){const g=(f.leaves||[]).find(x=>x.path.join('/')===l.path.join('/'));if(g&&!l.meta&&same(l.from,g.to))l.from=g.from}}}
+  /* 兩人改到同一個地方：一筆一筆問。Esc／關掉＝保留對方的。 */
+  const FN=Object.fromEntries([['n','名稱'],['t','標題'],['title','標題'],['name','名稱'],['qty','張數'],['no','卡號'],['set','系列'],['f','正面照'],['b','背面照'],['x','實拍照'],['img','照片'],['pub','公開到網站'],['info','資訊'],['memo','備註'],['note','備註'],['story','故事'],['order','排序'],['sl','放卡位置'],['slots','時段'],['rest','休息說明'],['list','清單'],['st','狀態'],['who','誰的']]);
+  const fieldName=p=>{if(p[0]==='sl'&&p[1]){const[a,b]=p[1].split('-');return `第 ${a} 頁第 ${+b+1} 格`}
+    const el=[...document.querySelectorAll('form [name]')].find(e=>e.name===p[0]&&e.closest('label'));const t=el&&(el.closest('label').querySelector('span')?.textContent||'').trim();return FN[p[0]]||t||p.join('・')};
+  const brief=v=>{const t=blank(v)?'（空白）':v===true?'是':v===false?'否':typeof v==='object'?JSON.stringify(v):String(v);return t.length>80?t.slice(0,80)+'…':t};
+  function askClash(c){return new Promise(res=>{const op=c[0].op,cur=base.get(op.path),nm=(d=>d&&(d.n||d.t||d.title||d.name)||op.path)(cur||op.full||op.from);
+    const d=document.createElement('dialog');d.className='gh-ai';const h=(t,x)=>Object.assign(document.createElement(t),{textContent:x});
+    const box=document.createElement('div');box.className='card';box.append(h('h3','⚠️ 有人剛改過同一筆'),h('p',`「${nm}」`));
+    if(c[0].gone==='theirs')box.append(h('p','對方已經把這筆刪掉了。要用你的內容重新建立嗎？'));
+    else if(c[0].gone==='mine')box.append(h('p','你要刪除的這筆，對方剛剛改過內容。還是要刪除嗎？'));
+    else{const ul=document.createElement('ul');for(const x of c)ul.append(h('li',`${fieldName(x.leaf.path)}：對方「${brief(x.cur)}」／你「${brief(x.leaf.to)}」`));box.append(h('p','你們改到同一個欄位，要留哪一個？（其他欄位兩邊的修改都會保留）'),ul)}
+    const p=document.createElement('p');p.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+    const lab=c[0].gone==='theirs'?['重新建立','不要，維持刪除']:c[0].gone==='mine'?['還是刪除','不刪，保留']:['用我的','保留對方的'];
+    lab.forEach((t,i)=>{const b=h('button',t);b.type='button';b.className=i?'btn p':'btn';b.dataset.clash=i?'theirs':'mine';b.onclick=()=>d.close(i?'theirs':'mine');p.append(b)});
+    box.append(p);d.append(box);document.body.append(d);d.addEventListener('close',()=>{const v=d.returnValue==='mine';d.remove();res(v)});d.showModal()})}
+  // 把這一輪的修改套到最新的 base，有衝突就問；回傳要寫入的集合內容
+  async function merge(ops){
+    for(;;){const work=new Map(base),clash=[];
+      for(const op of ops){if(op.skip)continue;const d=patch(work.get(op.path),op,clash);if(d===undefined)work.delete(op.path);else work.set(op.path,d)}
+      if(!clash.length)return work;
+      const op=clash[0].op,L=clash.filter(x=>x.op===op),mine=await askClash(L);
+      if(L[0].gone){if(mine)op.ok=true;else op.skip=true}
+      else if(mine)L.forEach(x=>{x.leaf.from=clone(x.cur)});
+      else op.leaves=op.leaves.filter(l=>!L.some(x=>x.leaf===l))}}
+  // 存檔失敗的原因，寫給人看的
+  FW.gh.why=e=>{const n=e&&e.status;return n===401?'登入過期了，請重新登入':n===403||n===404?'這個帳號沒有編輯權限':n===409?e.message:n?`GitHub 回應 ${n}：${e.message}`:e&&(e.name==='TypeError'||e.unsure)?(e.unsure?'連線中斷，不確定有沒有存到，請重新整理確認':'連不上網路'):(e&&e.message)||'不明原因'};
   function queue(op){pending.push(op);applyOp(op);notify();
     // 操作紀錄（log/）不單獨 commit，跟著下一次存檔一起送；最晚 60 秒或關分頁前送出
     if(op.path.startsWith('log/')){if(!timer)timer=setTimeout(flush,60000);return Promise.resolve()}
@@ -217,30 +295,39 @@ details{margin-top:10px}summary{cursor:pointer;color:#b9bcc6}
     clearTimeout(timer);timer=null;
     if(busy){await busy.catch(()=>{});}
     if(!pending.length)return;
-    const ops=pending,ws=waiters;pending=[];waiters=[];
+    const ops=pending,ws=waiters;pending=[];waiters=[];inflight=ops;
     busy=(async()=>{
       for(let tryN=0;tryN<4;tryN++){
+        let cmSha='';
         try{
-          const ref=await gh(R('/git/ref/heads/'+BR));const base=ref.object.sha;
-          if(base!==HEAD){pending=ops.concat(pending);await pull(true);pending=pending.slice(ops.length)}
-          const cols=[...new Set(ops.map(o=>split(o.path)[0]))];const files=Object.fromEntries(cols.map(col=>[col,dump(colObj(col))+'\n']));
-          const baseC=await gh(R('/git/commits/'+base));
+          const ref=await gh(R('/git/ref/heads/'+BR));const top=ref.object.sha;
+          if(top!==HEAD)await pull(true);
+          if(HEAD!==top){await new Promise(r=>setTimeout(r,500));continue} // 讀到的版本和要接的版本不同（剛好又有人推），重來
+          const work=await merge(ops);
+          const cols=[...new Set(ops.map(o=>split(o.path)[0]))];const objs=Object.fromEntries(cols.map(col=>[col,colObj(col,work)]));const files=Object.fromEntries(cols.map(col=>[col,dump(objs[col])+'\n']));
+          const baseC=await gh(R('/git/commits/'+top));
           const tree=await gh(R('/git/trees'),{method:'POST',body:{base_tree:baseC.tree.sha,tree:Object.entries(files).map(([col,content])=>({path:`data/${col}.json`,mode:'100644',type:'blob',content}))}});
           const main=ops.filter(o=>!o.path.startsWith('log/'));
           const title=main.length?`後台：${label[main[0].del?'del':'set']} ${main[0].path}${main.length>1?` 等 ${main.length} 筆`:''}`:'後台：操作紀錄';
           const msg=title+'\n\n'+ops.map(o=>`fw:${o.del?'del':'set'} ${o.path}${o.act?' '+o.act:''}`).join('\n')+'\n\n'+NOCI;
-          const cm=await gh(R('/git/commits'),{method:'POST',body:{message:msg,tree:tree.sha,parents:[base]}});
-          await gh(R('/git/refs/heads/'+BR),{method:'PATCH',body:{sha:cm.sha,force:false}});
-          HEAD=cm.sha;pull.etag='';
+          const cm=await gh(R('/git/commits'),{method:'POST',body:{message:msg,tree:tree.sha,parents:[top]}});cmSha=cm.sha;
+          await gh(R('/git/refs/heads/'+BR),{method:'PATCH',body:{sha:cm.sha,force:false}}).catch(async e=>{if(e.status||!await landed(cm.sha))throw e}); // 送出後斷線：先查有沒有真的存到
+          HEAD=cm.sha;pull.etag='';const shown=cols.map(col=>dump(colObj(col))).join();
+          for(const col of cols)loadCol(col,objs[col]);inflight=[];rebuild();if(cols.map(col=>dump(colObj(col))).join()!==shown)notify();
           // 自己算出檔案的 git sha，下次讀取不用重抓
           for(const[col,txt]of Object.entries(files)){const h=await gitSha(txt);TREE[col]=h;cache[h]=txt}ls.set(CK,JSON.stringify(cache));
           setSync('已存檔 ✓');ws.forEach(w=>w.res());if(ops.some(o=>isPub(o.path)))markDue();try{dispatchEvent(new CustomEvent('fw-saved',{detail:ops.filter(o=>!o.del).map(o=>o.path)}))}catch(e){}return
         }catch(e){
           if(e.status===422||e.status===409){await new Promise(r=>setTimeout(r,400*(tryN+1)));continue} // 別人剛好也推了：重讀後再試
-          pending=ops.concat(pending);ws.forEach(w=>w.rej(e));setSync('存檔失敗：'+e.message,true);await pull(true).catch(()=>{});pending=pending.slice(ops.length);notify();return}
+          if(cmSha&&!e.status)e.unsure=true;return fail(e)}
       }
-      const e=new GhErr(409,'同時有其他人在存檔，請再按一次');ws.forEach(w=>w.rej(e));await pull(true).catch(()=>{});notify()})();
+      return fail(new GhErr(409,'同時有其他人在存檔，請再按一次'))})();
+    // 失敗：這次的修改從畫面資料拿掉（表單裡打的字還在），操作紀錄留著下次一起送
+    async function fail(e){const lost=ops.filter(o=>!o.path.startsWith('log/')),keep=ops.filter(o=>o.path.startsWith('log/'));
+      lost.forEach(o=>o.undo?.());relink(lost);inflight=[];pending=keep.concat(pending);rebuild();notify();
+      setSync('存檔失敗：'+FW.gh.why(e),true);ws.forEach(w=>w.rej(e));await pull(true).catch(()=>{});if(pending.length&&!timer)timer=setTimeout(flush,60000)}
     try{await busy}finally{busy=null}}
+  async function landed(sha){for(let i=0;i<3;i++){try{const c=await gh(R(`/compare/${sha}...${BR}`));return c.status==='identical'||c.status==='ahead'}catch(e){if(e.status)return false;await new Promise(r=>setTimeout(r,800*(i+1)))}}return false}
 
   /* ---------- 連續存檔合併成一次匯出（2026-12-22） ----------
      每次匯出會用掉 1 分鐘 GitHub 自動化額度（免費 2,000 分／月）。所以存檔的 commit 都帶 [skip ci]（只存資料、不匯出），
@@ -294,9 +381,9 @@ details{margin-top:10px}summary{cursor:pointer;color:#b9bcc6}
   const doc=path=>({id:path.split('/').pop(),path,
     get:async()=>docSnap(path),
     onSnapshot:(cb)=>{const f=()=>cb(docSnap(path));subs.add(f);queueMicrotask(f);return()=>subs.delete(f)},
-    set:async(d,o)=>{if(!okPath(path))throw new Error('路徑格式不對：'+path);return queue({path,data:o?.merge?{...(store.get(path)||{}),...clone(d)}:clone(d)})},
-    update:async d=>{if(!store.has(path))throw new Error('文件不存在 '+path);return queue({path,data:{...store.get(path),...clone(d)}})},
-    delete:async()=>{if(!store.has(path))return;return queue({path,del:true})}});
+    set:async(d,o)=>{if(!okPath(path))throw new Error('路徑格式不對：'+path);return queue(mkOp(path,o?.merge?{...(store.get(path)||{}),...d}:d,o))},
+    update:async d=>{if(!store.has(path))throw new Error('文件不存在 '+path);return queue(mkOp(path,{...store.get(path),...d}))},
+    delete:async()=>{if(!store.has(path))return;return queue({path,del:true,from:clone(store.get(path))})}});
   const DB={doc,collection:col=>query(col),_store:store,pull,flush};FW.gh.store=store;FW.gh.db=DB;
 
   /* 每 45 秒看一下有沒有別人改過（GitHub 回 304 不算用量），切回分頁時也檢查 */
@@ -354,7 +441,7 @@ details{margin-top:10px}summary{cursor:pointer;color:#b9bcc6}
   const isOff=()=>!!ME&&ME.login!==OWNER&&store.get('people/'+ME.id)?.active===false;
   let isBlocked=false;
   function blocked(){
-    if(isBlocked)return;isBlocked=true;subs.clear();store.clear();pending=[];waiters=[];clearTimeout(timer);clearTimeout(pubT);[TK,AK,CK,PK].forEach(ls.del);sw('');TOKEN='';SESS=null;
+    if(isBlocked)return;isBlocked=true;subs.clear();store.clear();base.clear();HIST.clear();pending=[];inflight=[];waiters=[];clearTimeout(timer);clearTimeout(pubT);[TK,AK,CK,PK].forEach(ls.del);sw('');TOKEN='';SESS=null;
     const d=document.createElement('div');d.id='ghLogin';d.className='gh-login';d.innerHTML='<div class="card" role="alert"><h2>🔒 後台權限已停用</h2><p>你的後台權限已被管理員停用，這台裝置記住的登入也清掉了。如果這是誤會，請聯絡珞珞。</p></div>';
     document.body.replaceChildren(d)}
 
@@ -419,7 +506,7 @@ details{margin-top:10px}summary{cursor:pointer;color:#b9bcc6}
     prune:async()=>{},
     async restore(id){const[sha,path]=id.split('|');const c=await gh(R('/commits/'+sha));const p=c.parents?.[0]?.sha;if(!p)return false;
       const[col,key]=split(path);let old;try{old=JSON.parse(await gh(R(`/contents/data/${col}.json?ref=${p}`),{raw:true}))[key]}catch(e){if(e.status===404)old=undefined;else throw e}
-      const ref=doc(path);if(old===undefined)await queue({path,del:true,act:'還原（刪除）'});else await queue({path,data:old,act:'還原'});return true}};
+      const ref=doc(path);if(old===undefined){if(store.has(path))await queue({path,del:true,from:clone(store.get(path)),act:'還原（刪除）'})}else await queue({...mkOp(path,old),act:'還原'});return true}};
   FW.tm=tm;
 
   /* ---------- 接手 FW.use ---------- */

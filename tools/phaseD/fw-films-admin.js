@@ -43,9 +43,9 @@ function startFilms(){if(!$('fmList'))return;db.collection('films').onSnapshot(s
     if(e.target.name==='st'&&e.target.value==='done'){const ed=$('fmF').querySelector('[name="ed"]');if(!ed.value)ed.value=new Date(Date.now()+8*36e5).toISOString().slice(0,10)}
     if(!e.target.matches('[data-fmimg]')||!e.target.files[0])return;const A=await getAssets();if(!A){toast('這個帳號不能上傳照片（需要編輯權限）');return}
     $('fmMsg').textContent='上傳中…';
-    try{const b=await shrink(e.target.files[0],{ratio:2/3,max:1200,title:'裁切海報（2:3）'});const up=await A.upload(FW.fileOf(b,'film'));
+    const G=FW.up($('fmF'),'img');try{const b=await shrink(e.target.files[0],{ratio:2/3,max:1200,title:'裁切海報（2:3）'});const up=await A.upload(FW.fileOf(b,'film'));if(!G.ok())return;
       $('fmF').querySelector('[name="img"]').value=up.id;const ph=e.target.closest('label').querySelector('.ph');ph.style.backgroundImage=`url('${blob(up.id)}')`;ph.textContent='';$('fmMsg').textContent='已上傳，記得按存檔'}
-    catch(x){console.warn(x);$('fmMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}e.target.value=''});
+    catch(x){if(!G.ok())return;console.warn(x);$('fmMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}finally{G.end()}e.target.value=''});
   $('fmEdit').addEventListener('click',async e=>{if(e.target.id==='fmX'){$('fmEdit').innerHTML='';return}
     if(e.target.id==='fmDel'){if(!twoStep(e.target,'確定刪除這部片？'))return;
       try{const r=db.doc('films/'+$('fmF').dataset.id);await FW.tm?.snap(r,'刪除');await r.delete();$('fmEdit').innerHTML='';toast('已刪除')}catch(x){toast('刪除失敗')}}});
@@ -56,4 +56,4 @@ function startFilms(){if(!$('fmList'))return;db.collection('films').onSnapshot(s
     if(d.yr&&!/^\d{4}$/.test(d.yr)){$('fmMsg').textContent='上映年份請填四位數字，例如 2023';return}
     if(d.link&&!/^https:\/\//.test(d.link)){$('fmMsg').textContent='預告片連結請用 https:// 開頭';return}
     if(d.spo&&!d.note)d.spo=false;
-    if(await save(db.doc('films/'+d.id),d,'影片已存檔，約 1～2 分鐘後會更新到網站'))$('fmEdit').innerHTML=''})}
+    if(await save(db.doc('films/'+d.id),d,'影片已存檔，約 3 分鐘後會更新到網站'))$('fmEdit').innerHTML=''})}

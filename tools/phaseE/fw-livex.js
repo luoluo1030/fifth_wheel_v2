@@ -52,10 +52,11 @@
   const draw=()=>{const box=sec.querySelector('[data-pl]');if(ERR){box.innerHTML='<p class="small" role="status"><span>過去直播暫時讀不到，紀錄都還在。</span> <button class="btn" type="button" data-plre>再試一次</button></p>';return}
     if(LIST===null){box.innerHTML='<p class="small">讀取中…</p>';return}
     const L=LIST.filter(x=>!who||x.c===who);
+    if(!L.length&&LIST.length){box.innerHTML=`<p class="small" role="status"><span>目前沒有${E(NM[who]||'這位')}的紀錄，其他人的直播還在。</span> <button class="btn" type="button" data-plall>看全部</button></p>`;return}
     if(!L.length){box.innerHTML='<p class="small">還沒有紀錄。下播後會自動出現在這裡（大約每小時更新一次）。</p>';return}
     box.innerHTML=`<ol>${L.slice(0,30).map(x=>{const g=x.game?find(x.game):null;
       return `<li><span class="d">${E(NM[x.c]||x.c)}・${E(fmtD(x.start))}</span><span class="t"><b>${E(x.title||'（沒有標題）')}</b><small>${x.game?(g?`🎮 <button type="button" data-dex="${E(g.n)}">${E(x.game)}</button>`:`🎮 ${E(x.game)}`):''}${x.min?`・${fmtM(+x.min)}`:''}</small></span><span class="v">${/^https:\/\/www\.twitch\.tv\//.test(x.vod||'')?`<a class="btn" href="${E(x.vod)}" target="_blank" rel="noopener">▶ VOD</a>`:''}</span></li>`}).join('')}</ol>`};
-  sec.addEventListener('click',e=>{if(e.target.closest('[data-plre]')){load();return}const b=e.target.closest('[data-pw]');if(!b)return;who=b.dataset.pw;sec.querySelectorAll('[data-pw]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+  sec.addEventListener('click',e=>{if(e.target.closest('[data-plre]')){load();return}const b=e.target.closest('[data-plall]')?sec.querySelector('[data-pw=""]'):e.target.closest('[data-pw]');if(!b)return;if(e.target!==b&&!b.contains(e.target))b.focus();who=b.dataset.pw;sec.querySelectorAll('[data-pw]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
   // 404＝還沒有任何下播紀錄（檔案第一次下播才會產生）；其他錯誤＝這次沒讀到，不能說成「沒有紀錄」
   const load=async()=>{ERR=false;LIST=null;draw();try{const r=await fetch('streams.json',{cache:'no-cache'});if(!r.ok&&r.status!==404)throw new Error('http '+r.status);
     LIST=r.ok?((await r.json()).list||[]).filter(x=>x&&x.c&&x.start):[]}catch(e){LIST=null;ERR=true}draw()};

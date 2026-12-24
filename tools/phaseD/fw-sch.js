@@ -88,7 +88,7 @@
   sb.innerHTML=`<span class="note" style="margin:0">📣 前台週表狀態</span><select data-schst aria-label="前台週表狀態"><option value="">已公布</option><option value="unpub">還沒公布</option><option value="off">這週休假</option></select><label class="note" data-schul style="margin:0;display:flex;gap:4px;align-items:center" hidden>到<input type="date" data-schu aria-label="結束日（選填）" style="width:auto;min-height:36px">為止</label><span class="note" style="margin:0">還沒公布：前台每天顯示「週表還沒公布」；這週休假：每天顯示休假。可以設結束日，過了自動恢復成已公布</span>`;
   bar.before(sb);const ss=sb.querySelector('[data-schst]'),su=sb.querySelector('[data-schu]'),sul=sb.querySelector('[data-schul]');
   const sload=async()=>{try{const x=await db().doc('cfg/schst').get();const d=x&&x.exists!==false&&x.data?x.data():null;const tp=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());const exp=d?.until&&tp>d.until;ss.value=!exp&&['unpub','off'].includes(d?.st)?d.st:'';su.value=ss.value?(d?.until||''):'';sul.hidden=!ss.value}catch(e){}};
-  const ssave=async()=>{sul.hidden=!ss.value;try{await db().doc('cfg/schst').set({st:ss.value,until:ss.value?su.value:'',by:FW.gh?.me?.id||'',at:Date.now()});T('週表狀態已存檔，前台約 1～2 分鐘後更新')}catch(x){T('存檔失敗：'+(x.message||'請檢查網路'));sload()}};
+  const ssave=async()=>{sul.hidden=!ss.value;try{await db().doc('cfg/schst').set({st:ss.value,until:ss.value?su.value:'',by:FW.gh?.me?.id||'',at:Date.now()});T('週表狀態已存檔，前台約 3 分鐘後更新')}catch(x){T('存檔失敗：'+(x.message||'請檢查網路'));sload()}};
   ss.addEventListener('change',ssave);su.addEventListener('change',ssave);
   try{db().collection('cfg').onSnapshot(()=>{load();sload()})}catch(e){}
   load();sload();markAll();wsync();

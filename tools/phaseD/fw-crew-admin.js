@@ -28,8 +28,8 @@ function startCrews(){if(!$('cwList'))return;db.collection('crew').onSnapshot(s=
   $('cwEdit').addEventListener('click',e=>{if(e.target.id==='cwX')$('cwEdit').innerHTML='';if(e.target.id==='cwImgX'){crewImg('');msg('已改回角色圖，記得按存檔')}});
   $('cwEdit').addEventListener('change',async e=>{if(!e.target.matches('[data-cwimg]')||!e.target.files?.[0])return;
     const form=$('cwF'),A=await getAssets();if(!A){toast('這個帳號不能上傳（需要編輯權限）');return}
-    try{msg('上傳中…');const b=await shrink(e.target.files[0],{max:800});const up=await A.upload(FW.fileOf(b,'crew'));if($('cwF')!==form)return;crewImg(up.id);msg('已上傳，記得按存檔')}
-    catch(x){console.warn(x);msg(x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||''))}e.target.value=''});
+    const G=FW.up(form,'img');try{msg('上傳中…');const b=await shrink(e.target.files[0],{max:800});const up=await A.upload(FW.fileOf(b,'crew'));if(!G.ok())return;crewImg(up.id);msg('已上傳，記得按存檔')}
+    catch(x){if(!G.ok())return;console.warn(x);msg(x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||''))}finally{G.end()}e.target.value=''});
   $('cwEdit').addEventListener('submit',async e=>{e.preventDefault();const F=new FormData(e.target),id=e.target.dataset.id,d={id,img:String(F.get('img')||''),pub:F.has('pub')};
     for(const f of CWF){const v=String(F.get(f.k)||'').trim();d[f.k]=f.type==='number'?(v===''?null:Math.max(0,Math.min(100,Math.round(+v)||0))):v;
       if(f.req&&!v){msg('請填'+f.label);return}if(f.url&&v&&!/^https:\/\//.test(v)){msg(f.label+' 連結要是 https:// 開頭的網址');return}}

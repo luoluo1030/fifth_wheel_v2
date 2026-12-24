@@ -83,8 +83,9 @@ function outfitForm(o){o=o||{id:'',pub:true,d:ofToday(),items:[]};
   $('ofF').scrollIntoView({block:'start',behavior:'smooth'})}
 const ofSetImg=(k,id)=>{const F=$('ofF');F.querySelector(`[name="${k}"]`).value=id;const ph=F.querySelector(`[data-ofph="${k}"]`);ph.style.backgroundImage=`url('${blob(id)}')`;ph.textContent=''};
 const ofSetRows=(kind,L)=>{const box=$('ofF').querySelector(`[data-rows="${kind}"]`);box.innerHTML=(L||[]).map(i=>ofRow(kind,i)).join('')};
-async function ofImportPdf(file){const msg=$('ofMsg');msg.textContent='讀取 PDF 中…';let r;
+async function ofImportPdf(file){const msg=$('ofMsg'),F0=$('ofF');msg.textContent='讀取 PDF 中…';let r;
   try{if(!window.ofPdfImport)throw new Error('匯入程式沒有載入');r=await ofPdfImport(file)}catch(x){console.warn(x);msg.textContent='讀不了這份 PDF：'+(x&&x.message||'');return}
+  if($('ofF')!==F0)return; // 讀檔時已經換到別套
   const o=r.o,F=$('ofF'),set=(k,v)=>{const el=F.querySelector(`[name="${k}"]`);if(el&&v!=null&&v!=='')el.value=v};
   if(o.d){const dup=Object.values(OUTFITS).find(x=>x.d===o.d&&x.id!==F.dataset.id);if(dup&&!F.dataset.id){outfitForm(dup);return ofImportPdf(file)}}
   for(const k of ['d','no','t','sub','note','hair','disc','bd','st','stx','rt','rd','lt','ld','sq','sqd','sans','sax'])set(k,o[k]);
@@ -93,7 +94,7 @@ async function ofImportPdf(file){const msg=$('ofMsg');msg.textContent='讀取 PD
   if(o.items&&o.items.length)ofSetRows('items',o.items.map(i=>({...i,c:ofGuess(i.cl+' '+i.n)})));
   F.querySelectorAll('details').forEach(d=>d.open=true);
   const A=Object.keys(r.blobs).length?await getAssets():null;let up=0;
-  if(A){for(const [k,b] of Object.entries(r.blobs)){if(!b)continue;msg.textContent=`上傳圖片中（${++up}）…`;try{const u=await A.upload(FW.fileOf(b,'outfit-'+k));ofSetImg(k,u.id)}catch(x){console.warn(x)}}}
+  if(A){for(const [k,b] of Object.entries(r.blobs)){if(!b)continue;msg.textContent=`上傳圖片中（${++up}）…`;const G=FW.up(F,k);try{const u=await A.upload(FW.fileOf(b,'outfit-'+k));if(!F.isConnected)return;if(G.ok())ofSetImg(k,u.id)}catch(x){console.warn(x)}finally{G.end()}}}
   msg.textContent=`已匯入：${o.items.length} 件單品、${o.colors.length} 個配色、${o.tips.length} 個細節${A?'，圖片已上傳':'（這個帳號不能上傳圖片）'}。確認後按存檔。`}
 function startOutfits(){if(!$('ofList'))return;db.collection('outfits').onSnapshot(s=>{OUTFITS={};s.docs.forEach(d=>OUTFITS[d.id]=d.data());renderOutfits()},err);
   $('ofNew').addEventListener('click',()=>{const t=ofToday(),o=Object.values(OUTFITS).find(x=>x.d===t);if(o){toast('今天已經有一套，打開來編輯');outfitForm(o)}else outfitForm()});
@@ -101,9 +102,9 @@ function startOutfits(){if(!$('ofList'))return;db.collection('outfits').onSnapsh
   $('ofEdit').addEventListener('change',async e=>{
     if(e.target.id==='ofPdf'&&e.target.files[0]){await ofImportPdf(e.target.files[0]);e.target.value='';return}
     const k=e.target.dataset.ofimg;if(!k||!e.target.files[0])return;const A=await getAssets();if(!A){toast('這個帳號不能上傳照片（需要編輯權限）');return}
-    const spec=OFIMG.find(x=>x[0]===k);$('ofMsg').textContent='上傳中…';
-    try{const b=await shrink(e.target.files[0],spec[2]?{ratio:spec[2],max:1536,title:'裁切'+spec[1]}:{max:1600});const up=await A.upload(FW.fileOf(b,'outfit'));ofSetImg(k,up.id);$('ofMsg').textContent='已上傳，記得按存檔'}
-    catch(x){console.warn(x);$('ofMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}e.target.value=''});
+    const spec=OFIMG.find(x=>x[0]===k);$('ofMsg').textContent='上傳中…';const G=FW.up($('ofF'),k);
+    try{const b=await shrink(e.target.files[0],spec[2]?{ratio:spec[2],max:1536,title:'裁切'+spec[1]}:{max:1600});const up=await A.upload(FW.fileOf(b,'outfit'));if(!G.ok())return;ofSetImg(k,up.id);$('ofMsg').textContent='已上傳，記得按存檔'}
+    catch(x){if(!G.ok())return;console.warn(x);$('ofMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}finally{G.end()}e.target.value=''});
   $('ofEdit').addEventListener('click',async e=>{const id=e.target.id,F=$('ofF');
     if(id==='ofX'){$('ofEdit').innerHTML='';return}
     const add=e.target.closest('[data-ofadd]');if(add){const box=F.querySelector(`[data-rows="${add.dataset.ofadd}"]`);box.insertAdjacentHTML('beforeend',ofRow(add.dataset.ofadd));box.lastElementChild.querySelector('input:not([type=hidden]):not([type=color])')?.focus();return}
@@ -125,4 +126,4 @@ function startOutfits(){if(!$('ofList'))return;db.collection('outfits').onSnapsh
         if(!o[main])continue;d[kind].push(o)}}
     for(const i of d.items){if(i.u&&!/^https?:\/\//i.test(i.u))i.u='https://'+i.u;if(i.u&&!/^https:\/\//i.test(i.u)){$('ofMsg').textContent=`「${i.n}」的網址要是 https:// 開頭，網站才會放連結`;return}}
     if(!d.img&&!d.items.length){$('ofMsg').textContent='至少放一張主圖或一件單品';return}
-    if(await save(db.doc('outfits/'+d.id),d,'穿搭已存檔，約 1～2 分鐘後會更新到網站'))$('ofEdit').innerHTML=''})}
+    if(await save(db.doc('outfits/'+d.id),d,'穿搭已存檔，約 3 分鐘後會更新到網站'))$('ofEdit').innerHTML=''})}

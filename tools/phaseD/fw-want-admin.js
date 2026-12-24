@@ -33,8 +33,8 @@ function startWants(){if(!$('wtList'))return;db.collection('want').onSnapshot(s=
   const setImg=id=>{const f=$('wtF'),ph=f.querySelector('.ph');f.querySelector('[name="img"]').value=id;ph.style.backgroundImage=id?`url('${blob(id)}')`:'none';ph.textContent=id?'':'📷';$('wtImgX').style.display=id?'':'none'};
   $('wtEdit').addEventListener('change',async e=>{if(!e.target.matches('[data-wtimg]')||!e.target.files?.[0])return;
     const form=$('wtF'),A=await getAssets();if(!A){toast('這個帳號不能上傳（需要編輯權限）');return}
-    try{msg('上傳中…');const b=await shrink(e.target.files[0],{max:1200});const up=await A.upload(FW.fileOf(b,'want'));if($('wtF')!==form)return;setImg(up.id);msg('已上傳，記得按存檔')}
-    catch(x){console.warn(x);msg(x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||''))}e.target.value=''});
+    const G=FW.up(form,'img');try{msg('上傳中…');const b=await shrink(e.target.files[0],{max:1200});const up=await A.upload(FW.fileOf(b,'want'));if(!G.ok())return;setImg(up.id);msg('已上傳，記得按存檔')}
+    catch(x){if(!G.ok())return;console.warn(x);msg(x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||''))}finally{G.end()}e.target.value=''});
   $('wtEdit').addEventListener('click',async e=>{if(e.target.id==='wtX'){$('wtEdit').innerHTML='';return}
     if(e.target.id==='wtImgX'){setImg('');msg('已移除，記得按存檔');return}
     if(e.target.id==='wtDel'){if(!twoStep(e.target,'確定刪除？'))return;

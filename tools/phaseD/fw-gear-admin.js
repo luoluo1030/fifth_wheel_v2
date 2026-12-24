@@ -42,9 +42,9 @@ function startGear(){if(!$('grList'))return;db.collection('gear').onSnapshot(s=>
     const b=e.target.closest('[data-gr]');if(b)gearForm(GEAR[b.dataset.gr])});
   $('grEdit').addEventListener('change',async e=>{if(!e.target.matches('[data-grimg]')||!e.target.files[0])return;const A=await getAssets();if(!A){toast('這個帳號不能上傳照片（需要編輯權限）');return}
     $('grMsg').textContent='上傳中…';
-    try{const b=await shrink(e.target.files[0],{ratio:1,max:1200,title:'裁切裝備照片（正方形）'});const up=await A.upload(FW.fileOf(b,'gear'));
+    const G=FW.up($('grF'),'img');try{const b=await shrink(e.target.files[0],{ratio:1,max:1200,title:'裁切裝備照片（正方形）'});const up=await A.upload(FW.fileOf(b,'gear'));if(!G.ok())return;
       $('grF').querySelector('[name="img"]').value=up.id;const ph=e.target.closest('label').querySelector('.ph');ph.style.backgroundImage=`url('${blob(up.id)}')`;ph.textContent='';$('grMsg').textContent='已上傳，記得按存檔'}
-    catch(x){console.warn(x);$('grMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}e.target.value=''});
+    catch(x){if(!G.ok())return;console.warn(x);$('grMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}finally{G.end()}e.target.value=''});
   $('grEdit').addEventListener('click',async e=>{if(e.target.id==='grX'){$('grEdit').innerHTML='';return}
     if(e.target.id==='grDel'){const id=$('grF').dataset.id;const n=Object.values(GEAR).filter(x=>x.pc===id).length;
       if(!twoStep(e.target,n?`確定刪除？底下 ${n} 個零件會改放器材架`:'確定刪除？'))return;
@@ -54,4 +54,4 @@ function startGear(){if(!$('grList'))return;db.collection('gear').onSnapshot(s=>
     d.img=String(F.get('img')||'');if(F.get('mov')&&!F.has('movoff'))d.mov=String(F.get('mov'));
     if(!d.n){$('grMsg').textContent='請填名稱';return}
     if(d.yr&&!/^\d{4}(-(0[1-9]|1[0-2]))?$/.test(d.yr)){$('grMsg').textContent='入手年份請填 2024 或 2024-03 這種格式';return}
-    if(await save(db.doc('gear/'+d.id),d,(t==='pc'?'主機':'裝備')+'已存檔，約 1～2 分鐘後會更新到網站'))$('grEdit').innerHTML=''})}
+    if(await save(db.doc('gear/'+d.id),d,(t==='pc'?'主機':'裝備')+'已存檔，約 3 分鐘後會更新到網站'))$('grEdit').innerHTML=''})}

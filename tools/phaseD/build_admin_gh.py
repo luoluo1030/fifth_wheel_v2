@@ -400,6 +400,13 @@ rep('每一天各自存檔；選「休息」就是休假日。', '沒有時段�
 # 39. 系統設定「減少動態效果」的人，後台不放動畫（2026-12-23）
 i = s.index('</head>')
 s = s[:i] + '<style id="fw-rm">@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto!important}}</style>\n' + s[i:]
+# 40. 存檔可靠度（2026-12-25）：失敗時說真正的原因；整週週表和專案卡片是按鈕存檔，要告訴資料層是哪一張表單（比對「打開時的版本」用）
+rep("async function save(ref,data,okMsg){try{await FW.tm?.snap(ref);await ref.set({...data,by:myId,at:Date.now()});", "async function save(ref,data,okMsg,opt){try{await FW.tm?.snap(ref);await ref.set({...data,by:myId,at:Date.now()},opt);")
+rep("toast('存檔失敗：你可能沒有編輯權限');return false}}", "toast('存檔失敗：'+FW.gh.why(e)+'。你填的內容還在，可以再存一次');return false}}")
+rep("const dt=f.dataset.date,data={", "FW.gh.editing(f);const dt=f.dataset.date,data={")
+rep("  const ok=await save(db.doc('projects/'+f.dataset.id),{name:", "  FW.gh.editing(f);const ok=await save(db.doc('projects/'+f.dataset.id),{name:")
+rep("唱片已存檔，今晚 00:30 會同步到網站", "唱片已存檔，約 3 分鐘後會更新到網站")
+rep('<style id="fw-rm">', '<style id="fw-cdno">.petc .cdno{font-size:13px;font-weight:700;overflow-wrap:anywhere}</style>\n<style id="fw-rm">')
 # 34. 後台只能連到必要的服務（CSP，2026-12-22）：就算混進惡意內容，也不能把登入憑證送到別的網站
 def csp(connect, script='', img='', frame=''):
     return ('<meta http-equiv="Content-Security-Policy" content="' + "; ".join([

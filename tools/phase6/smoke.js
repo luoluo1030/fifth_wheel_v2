@@ -50,6 +50,16 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
   for(const w of [320,360,375,389,390,414])for(const q of ['','?lang=en'])await page(`導覽列一行（${w}px${q?'，英文':''}）`,'index.html',q,nav,{viewport:{width:w,height:780},fonts:true});
   await page('歌回詳情視窗','index.html','',async pg=>{const w=await pg.evaluate(()=>{location.hash='#songs';return new Promise(r=>setTimeout(()=>{const b=document.querySelector('#sgg [data-sg]');if(!b)return r(null);b.click();setTimeout(()=>{const d=document.getElementById('sgd');r({open:d.open,w:d.offsetWidth,sw:d.scrollWidth-d.clientWidth})},400)},500))});if(w&&(!w.open||w.w<250||w.sw>1))throw new Error('歌曲詳情視窗沒有正常打開：'+JSON.stringify(w))});
   await page('歌回唱片大小','index.html','',async pg=>{const w=await pg.evaluate(()=>{location.hash='#songs';return new Promise(r=>setTimeout(()=>r(document.querySelector('.sgrec')?.offsetWidth||0),500))});if(w>80)throw new Error('唱片寬 '+w+'px，會蓋住歌名')});
+  // 2026-12-25 健檢：3D 載入中切到照片，晚到的 3D 不能蓋上去；過去直播篩選後沒有紀錄要說清楚；舊的 40 字卡片連結還認得
+  await page('展示台切換與篩選','index.html','#live',async pg=>{
+    const f=await pg.evaluate(async()=>{const o=window.fetch;window.fetch=(u,x)=>/streams\.json/.test(u)?Promise.resolve(new Response(JSON.stringify({list:[{c:'luoluo1030',start:'2026-12-20T12:00:00Z',title:'T',min:60}]}))):o(u,x);
+      const w=()=>new Promise(r=>setTimeout(r,200)),box=document.querySelector('[data-pl]');document.querySelector('[data-plre]')?.click();await w();document.querySelector('[data-pw=noreen_cani]').click();const a=box.textContent;box.querySelector('[data-plall]')?.click();return[a,box.querySelectorAll('li').length]});
+    if(!/目前沒有諾琳的紀錄/.test(f[0])||f[1]!==1)throw new Error('過去直播篩選不對：'+JSON.stringify(f));
+    if(await pg.evaluate(()=>{const id='a'.repeat(42);return fwCardId([{id}],id.slice(0,40))!==id||fwCardId([{id:'x'}],'x')!=='x'}))throw new Error('舊的 40 字卡片連結認不得');
+    let go;const gate=new Promise(r=>go=r);await pg.route(/model-viewer/,async r=>{await gate;r.fulfill({contentType:'text/javascript',headers:{'access-control-allow-origin':'*'},body:"customElements.define('model-viewer',class extends HTMLElement{})"})});
+    const id=await pg.evaluate(()=>FWtoys.list().find(t=>t.glb)?.id);if(!id)return;
+    await pg.evaluate(id=>{location.hash='#toys';FWtoys.open(id);document.querySelector('[data-tm="3d"]').click();document.querySelector('[data-tm="ph"]').click()},id);go();await pg.waitForTimeout(600);
+    if(await pg.evaluate(()=>!!document.querySelector('.ts-in model-viewer')||document.querySelector('[data-tm="ph"]').getAttribute('aria-pressed')!=='true'))throw new Error('切到照片後又被 3D 蓋掉')});
   // 跨年（2026-12-25 健檢）：一月的年度回顧先顯示去年，不要一打開全部是 0；「今年玩過」跟著年份走
   await page('跨年','index.html','#wrapped',async pg=>{await pg.clock.setFixedTime(new Date('2027-01-01T04:00:00Z'));await pg.reload({waitUntil:'load'});await pg.waitForTimeout(800);
     const r=await pg.evaluate(()=>{const y=document.getElementById('fw5wy');[...document.querySelectorAll('#chips .chip')].find(b=>b.textContent==='今年玩過').click();

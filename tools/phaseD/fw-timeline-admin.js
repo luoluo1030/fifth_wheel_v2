@@ -40,9 +40,9 @@ function startTimeline(){if(!$('tlList'))return;db.collection('timeline').onSnap
   $('tlList').addEventListener('click',e=>{const b=e.target.closest('[data-tl]');if(b)tlForm(TLS[b.dataset.tl])});
   $('tlEdit').addEventListener('change',async e=>{if(!e.target.matches('[data-tlimg]')||!e.target.files[0])return;const A=await getAssets();if(!A){toast('這個帳號不能上傳照片（需要編輯權限）');return}
     $('tlMsg').textContent='上傳中…';
-    try{const b=await shrink(e.target.files[0],{ratio:4/3,max:1200,title:'裁切照片（4:3）'});const up=await A.upload(FW.fileOf(b,'tl'));
+    const G=FW.up($('tlF'),'img');try{const b=await shrink(e.target.files[0],{ratio:4/3,max:1200,title:'裁切照片（4:3）'});const up=await A.upload(FW.fileOf(b,'tl'));if(!G.ok())return;
       $('tlF').querySelector('[name="img"]').value=up.id;const ph=e.target.closest('label').querySelector('.ph');ph.style.backgroundImage=`url('${blob(up.id)}')`;ph.textContent='';$('tlMsg').textContent='已上傳，記得按存檔'}
-    catch(x){console.warn(x);$('tlMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}e.target.value=''});
+    catch(x){if(!G.ok())return;console.warn(x);$('tlMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}finally{G.end()}e.target.value=''});
   $('tlEdit').addEventListener('click',async e=>{if(e.target.id==='tlX'){$('tlEdit').innerHTML='';return}
     if(e.target.id==='tlNoImg'){const f=$('tlF');f.querySelector('[name="img"]').value='';const ph=f.querySelector('.pthumb .ph');ph.style.backgroundImage='';ph.textContent='📷';e.target.remove();$('tlMsg').textContent='照片已移除，記得按存檔';return}
     if(e.target.id==='tlDel'){if(!twoStep(e.target,'確定刪除這個里程碑？'))return;
@@ -53,4 +53,4 @@ function startTimeline(){if(!$('tlList'))return;db.collection('timeline').onSnap
     if(!d.t){$('tlMsg').textContent='請填標題';return}
     if(!TLD.test(d.d)){$('tlMsg').textContent='日期請填 2022、2022-05 或 2022-05-20 這種格式';return}
     if(d.link&&!/^https:\/\//.test(d.link)){$('tlMsg').textContent='連結請用 https:// 開頭';return}
-    if(await save(db.doc('timeline/'+d.id),d,'里程碑已存檔，約 1～2 分鐘後會更新到網站'))$('tlEdit').innerHTML=''})}
+    if(await save(db.doc('timeline/'+d.id),d,'里程碑已存檔，約 3 分鐘後會更新到網站'))$('tlEdit').innerHTML=''})}

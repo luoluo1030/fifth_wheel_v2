@@ -16,9 +16,9 @@ function repo(login,people,more={},push=true){ // 最小的假 GitHub
     if(p==='')return j({private:true,permissions:{push}});
     if(p.startsWith('/commits/'))return j({sha:head(),commit:{tree:{sha:'t'}}});
     if(p==='/commits')return j([]);
-    if(p==='/git/ref/heads/main')return j({object:{sha:head()}});
+    if(p==='/git/ref/heads/main'){if(S.before){const f=S.before;S.before=null;f()}return j({object:{sha:head()}})}  // S.before：存檔途中別人先存了
     if(p.startsWith('/git/commits/'))return j({tree:{sha:'t'}});
-    if(p==='/git/trees'&&m==='POST'){S.next=b.tree;return j({sha:'t'})}
+    if(p==='/git/trees'&&m==='POST'){if(S.down)return j({message:'boom'},500);S.next=b.tree;return j({sha:'t'})}
     if(p.startsWith('/git/trees/'))return j({tree:Object.entries(S.files).map(([path,t])=>({type:'blob',path,sha:sha(t)}))});
     if(p.startsWith('/git/blobs/')){const f=Object.values(S.files).find(t=>sha(t)===p.slice(11));return j(f)}
     if(p==='/git/commits'){S.msg=b.message;return j({sha:'x'})}
@@ -105,4 +105,35 @@ function repo(login,people,more={},push=true){ // 最小的假 GitHub
   await pg.fill('#cwF [name=tw]','https://example.com/');await pg.fill('#cwF [name=mpv]','250');await pg.click('#cwF [type=submit]');await wait(900);
   const cw=JSON.parse(S.files['data/crew.json']).l;ok(cw.job==='測試職業'&&cw.r==='館長'&&cw.hpv===0&&cw.mpv===100&&cw.pub===true&&cw.id==='l','館員證會存檔');
   ok(!pg.errs.length,'館員證沒有程式錯誤 '+pg.errs.slice(0,2).join(' | '));await cx.close();
+  // 2026-12-25 健檢：存檔可靠度、照片上傳、卡牌工具
+  {const P='data/cards.json',J=JSON.stringify,png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
+  const card=(id,x={})=>({id,n:id,no:'',set:'S',lang:'日文',kind:'raw',holo:'none',rar:'',who:'',qty:1,f:'',b:'',x:'',pub:true,order:0,info:'',story:'',...x});
+  const go=async files=>{const o=await open('luoluo1030',{[me('luoluo1030')]:on},'admin/index.html',Object.fromEntries(Object.entries(files).map(([k,v])=>[k,J(v)])));await o.pg.evaluate(()=>{document.querySelector('nav [data-p=card]').click();
+      let i=0;const u=FW.use;FW.use=async n=>n==='assets'?{upload:()=>window.__hold?new Promise(r=>window.__done=()=>r({id:'photoOfA'})):Promise.resolve({id:'up'+(++i)})}:u(n);FW.cropShrink=async f=>f});
+    o.all=()=>JSON.parse(o.S.files[P]);o.edit=f=>{const c=o.all();f(c);o.S.files[P]=J(c);o.S.n++};o.pull=async()=>{await o.pg.evaluate(()=>FW.gh.db.pull(true));await wait(200)};return o};
+  let o;
+  for(const kind of ['del','set']){o=await go({[P]:{A:card('A'),B:card('B')}});o.S.down=1;
+    const r=await o.pg.evaluate(async k=>{try{await (k==='del'?FW.gh.db.doc('cards/A').delete():FW.gh.db.doc('cards/A').update({n:'壞改'}));return ''}catch(e){return e.message||'x'}},kind);
+    const mem=await o.pg.evaluate(()=>FW.gh.store.get('cards/A')?.n);o.S.down=0;await o.pg.evaluate(()=>FW.gh.db.doc('cards/B').update({qty:2}));await wait(300);
+    ok(r&&mem==='A'&&o.all().A?.n==='A'&&o.all().B.qty===2,`${kind==='del'?'刪除':'修改'}存檔失敗會還原，不會跟著下一筆存檔送出去`);await o.cx.close()}
+  o=await go({[P]:{A:card('A')}});o.S.before=()=>o.edit(c=>{c.A.f='newphoto'});await o.pg.evaluate(()=>FW.gh.db.doc('cards/A').update({qty:2}));await wait(300);
+  ok(o.all().A.qty===2&&o.all().A.f==='newphoto','存檔途中別人改了別的欄位，兩邊的修改都留著');
+  const form=async(mine,theirs)=>{o.edit(c=>{c.A=card('A')});await o.pull();await o.pg.click('#cdList [data-cd=A]');o.edit(theirs);await o.pull();for(const[k,v]of Object.entries(mine))await o.pg.fill(`#cdF [name=${k}]`,v);await o.pg.click('#cdF button[type=submit]');await wait(900)};
+  await form({qty:'3'},c=>{c.A.f='newphoto'});ok(o.all().A.qty===3&&o.all().A.f==='newphoto'&&!await o.pg.locator('[data-clash]').count(),'表單開著時別人換了照片，存檔不會蓋掉照片，也不用問');
+  for(const[w,n]of[['theirs','對方'],['mine','我的']]){await form({n:'我的'},c=>{c.A.n='對方'});const ask=await o.pg.locator(`[data-clash=${w}]`).count();if(ask)await o.pg.click(`[data-clash=${w}]`);await wait(900);ok(ask===1&&o.all().A.n===n,`改到同一格會先問，選「${n}」就存「${n}」那份`)}
+  await o.cx.close();
+  o=await go({[P]:{A:card('A'),B:card('B')}});await o.pg.evaluate(()=>{window.__hold=1});await o.pg.click('#cdList [data-cd=A]');await o.pg.setInputFiles('#cdF [data-cdimg=f]',{name:'a.png',mimeType:'image/png',buffer:png});await wait(300);
+  await o.pg.click('#cdF button[type=submit]');await wait(500);const early=o.S.log.length;await o.pg.click('#cdList [data-cd=B]');await o.pg.evaluate(()=>window.__done());await wait(300);
+  ok(!early&&await o.pg.evaluate(()=>{const f=document.querySelector('#cdF');return f.dataset.id==='B'&&!f.querySelector('[name=f]').value}),'照片上傳中不能存檔；切到別張卡時，晚到的照片不會填進別張卡');await o.cx.close();
+  const L='cd_pokemon_jp_expansion_sheet_green_no_080';
+  o=await go({[P]:{A:card('A',{n:'同卡',f:'pa'}),B:card('B',{n:'同卡',qty:2}),C:card('C',{n:'同卡',rar:'SR'}),[L]:card(L,{n:'呆殼獸'})},'data/binders.json':{K:{id:'K',n:'冊',pub:true,pk:9,pg:2,sl:{'1-0':'B'}}}});
+  const txt=await o.pg.evaluate(()=>cdExportText('csv',false));await o.pg.click('[data-cdtool=imp]');await o.pg.fill('#cdImpT',txt);await o.pg.click('#cdImpGo0');ok(!await o.pg.locator('#cdImpP .cdb-err').count()&&await o.pg.locator('#cdImpP .cdb-upd').count()===4,'匯出再匯入：長識別碼的卡也認得');
+  for(const[v,pub]of[['0',false],['1',true]]){await o.pg.fill('#cdImpT','卡名,卡號\n新卡'+v+',00'+v);await o.pg.click('#cdImpGo0');if(v==='1')await o.pg.click('[data-cdpub="1"]');await o.pg.click('#cdImpGo');await wait(900);
+    ok(Object.values(o.all()).find(c=>c.n==='新卡'+v)?.pub===pub,pub?'批量匯入可以改成全部公開':'批量匯入沒填公開的新卡，預設不公開');if(v==='0')await o.pg.click('[data-cdtool=imp]')}
+  await o.pg.click('[data-cdtool=dup]');const can=await o.pg.locator('[data-cdmerge]').count(),k0=o.S.n;await o.pg.click('[data-cdmerge]');await o.pg.click('[data-cdmerge]');await wait(900);
+  ok(can===1&&!o.all().B&&o.all().C&&o.all().A.qty===3&&JSON.parse(o.S.files['data/binders.json']).K.sl['1-0']==='A'&&o.S.n===k0+1,'合併重複卡：稀有度不同的不合併，卡冊格子在同一次存檔換過去');await o.cx.close();
+  o=await go({[P]:{A:card('A'),B:card('B')}});await o.pg.click('[data-cdtool=img]');await o.pg.setInputFiles('#cdImgF',['A','B'].map(n=>({name:n+'_f.png',mimeType:'image/png',buffer:png})));await wait(300);o.S.down=1;await o.pg.click('#cdImgGo');await wait(2500);
+  const t1=await o.pg.innerText('#cdTool');o.S.down=0;const kept=!o.all().A.f&&/沒有存到卡片/.test(t1)&&/再試一次/.test(t1);if(kept){await o.pg.click('#cdImgGo');await wait(1500)}ok(kept&&o.all().A.f&&o.all().B.f,'批量照片存檔失敗會留在清單，再試一次就存好');await o.cx.close();
+  o=await go({[P]:{A:card('A',{f:'x1',no:'040/095'})}});ok(/040\/095/.test(await o.pg.innerText('#cdList [data-cd=A]')),'卡牌清單看得到卡號');await o.pg.focus('#cdList [data-cd=A]');await o.pg.keyboard.press('Enter');await o.pg.focus('#cdX');await o.pg.keyboard.press('Enter');
+  ok(await o.pg.evaluate(()=>document.activeElement?.dataset?.cd==='A'),'關掉編輯視窗後，鍵盤焦點回到原本那張卡');ok(!o.pg.errs.length,'卡牌工具沒有程式錯誤'+o.pg.errs.join());await o.cx.close()}
   await br.close();srv.close();console.log(fails?`${fails} 項沒過`:'全部通過');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});

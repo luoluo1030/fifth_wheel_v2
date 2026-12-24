@@ -6,13 +6,15 @@
    - 不想拖：點一張卡（變成「拿在手上」），再點一個卡袋放進去
    - 拖到「‹ ›」翻頁鈕上停一下會自動翻頁；所有變更按「💾 存檔」才一次寫入（同一個 commit）
    只有一般卡和特典卡能放進卡冊（鑑定卡、卡包、卡框不放）；同一張卡最多放「持有張數」次 */
-let BINDERS={},CBW={id:'',sl:null,dirty:0,page:1,q:'',only:'free',hold:null,lim:120};
+let BINDERS={},CBW={id:'',sl:null,base:null,dirty:0,page:1,q:'',only:'free',hold:null,lim:120};
 const CBPK=[[4,'4 格（2×2）'],[9,'9 格（3×3）'],[12,'12 格（4×3）']],CBCOL={4:2,9:3,12:4};
 const CBCOLORS=['#7a3b2e','#2f4f6f','#3f6b4a','#6a4a7a','#8a6a2a','#22303a','#b04a5a','#1f6f6b'];
 const cbOkCard=c=>c&&(!c.kind||c.kind==='raw'||c.kind==='promo');
 const cbCur=()=>BINDERS[CBW.id];
 const cbSl=()=>CBW.sl||{};
 // 一張卡在「這本」放了幾次：同一張卡可以放進不同卡冊，只在同一本裡照持有張數限制
+const cbPub=sl=>Object.values(sl||{}).filter(id=>CARDS[id]&&CARDS[id].pub!==false).length;
+const cbCount=sl=>{const n=Object.keys(sl||{}).length,p=cbPub(sl);return `放入 ${n}／公開 ${p}`};
 function cbUsed(){const m={};for(const v of Object.values(cbSl()))m[v]=(m[v]||0)+1;return m}
 // 一張卡也放在哪些其他卡冊（已存檔的）
 function cbElse(id){const r=[];for(const b of Object.values(BINDERS))if(b.id!==CBW.id&&Object.values(b.sl||{}).includes(id))r.push(b.n||'未命名卡冊');return r}
@@ -36,6 +38,7 @@ function cbCss(){if(document.getElementById('fw-cbw-css'))return;document.head.a
 .cbw-c span.t,.cbw-pk span.t{position:absolute;inset:0;display:grid;place-items:center;padding:4px;font-size:11px;text-align:center;color:#f6eedd}
 .cbw-c em{position:absolute;right:2px;bottom:2px;font:700 11px/1 sans-serif;padding:3px 5px;border-radius:6px;background:rgba(0,0,0,.75);color:#fff;font-style:normal}
 .cbw-c em.o{right:auto;left:2px;background:rgba(60,40,120,.85)}
+.cbw-pk em.off{position:absolute;left:2px;bottom:2px;z-index:1;font:700 11px/1 sans-serif;padding:3px 5px;border-radius:6px;background:rgba(0,0,0,.8);color:#fff}
 .cbw-c.used{opacity:.45}.cbw-c.hold,.cbw-pk.hold{outline:3px solid #ffcc33;outline-offset:1px}
 .cbw-c:focus-visible,.cbw-pk:focus-visible{outline:3px solid #ffcc33}
 .cbw-book{min-width:0}
@@ -66,9 +69,9 @@ function cbwOpen(on){const box=$('cbBox');if(!box)return;const btn=document.quer
   box.scrollIntoView({block:'start',behavior:'smooth'})}
 const cbSort=(a,b)=>(+a.order||0)-(+b.order||0)||String(a.n).localeCompare(String(b.n));
 function cbwPick(id,force){if(!force&&id===CBW.id)return;if(CBW.dirty&&!confirm('這本還有沒存檔的變更，換本會丟掉，確定？'))return;
-  CBW.id=id;CBW.sl=id?{...(BINDERS[id].sl||{})}:null;CBW.dirty=0;CBW.page=1;CBW.hold=null;cbwDraw()}
+  CBW.id=id;CBW.sl=id?{...(BINDERS[id].sl||{})}:null;CBW.base={...CBW.sl};CBW.dirty=0;CBW.page=1;CBW.hold=null;cbwDraw()}
 function cbwDraw(){const box=$('cbBox');if(!box)return;const L=Object.values(BINDERS).sort(cbSort),b=cbCur();
-  box.innerHTML=`<div class="cbw-top"><b>📒 卡冊</b>${L.map(x=>`<button class="btn cbw-bk" type="button" data-cbwb="${esc(x.id)}" aria-pressed="${x.id===CBW.id}"><i style="background:${esc(x.c||'#7a3b2e')}"></i>${esc(x.n||'未命名')}<small>${Object.keys(x.id===CBW.id?cbSl():x.sl||{}).length}</small></button>`).join('')}
+  box.innerHTML=`<div class="cbw-top"><b>📒 卡冊</b>${L.map(x=>`<button class="btn cbw-bk" type="button" data-cbwb="${esc(x.id)}" aria-pressed="${x.id===CBW.id}"><i style="background:${esc(x.c||'#7a3b2e')}"></i>${esc(x.n||'未命名')}<small>${cbCount(x.id===CBW.id?cbSl():x.sl)}</small></button>`).join('')}
       <button class="btn" type="button" id="cbwNew">＋ 新增卡冊</button>${b?'<button class="btn" type="button" id="cbwEdit">✏️ 卡冊設定</button>':''}
       <span class="cbw-sv">${b?`<span class="cbw-dirty" id="cbwDirty"></span><button class="btn" type="button" id="cbwUndo" hidden>還原</button><button class="btn p" type="button" id="cbwSave" disabled>💾 存檔</button>`:''}<button class="btn" type="button" data-cbwclose>關閉</button></span></div>
     <div id="cbwForm"></div>
@@ -98,12 +101,12 @@ function cbwBook(){const b=cbCur(),el=$('cbwSp');if(!b||!el)return;const pk=CBCO
   const S=cbSl(),pages=[];for(let k=0;k<n;k++)if(CBW.page+k<=pg)pages.push(CBW.page+k);
   el.className='cbw-sp'+(n===1?' one':'');el.style.setProperty('--cbc',b.c||'#7a3b2e');
   el.innerHTML=pages.map(p=>`<div class="cbw-page" style="--cols:${CBCOL[pk]}"><div class="cbw-gr">${Array.from({length:pk},(_,s)=>{const k=p+'-'+s,id=S[k],c=id&&CARDS[id];
-      return id?`<div class="cbw-pk${CBW.hold&&CBW.hold.from===k?' hold':''}" data-k="${k}" data-id="${esc(id)}" tabindex="0" role="button" aria-label="${esc(c?c.n:'找不到的卡')}，第 ${p} 頁第 ${s+1} 格" title="${esc(c?[c.n,c.set,c.no].filter(Boolean).join('・'):'這張卡已經刪除')}">${c&&c.f?cbThumb(c.f):`<span class="t">${esc(c?c.n:'（已刪除的卡）')}</span>`}<button type="button" class="x" data-cbwx="${k}" aria-label="拿出來">✕</button></div>`
+      return id?`<div class="cbw-pk${CBW.hold&&CBW.hold.from===k?' hold':''}" data-k="${k}" data-id="${esc(id)}" tabindex="0" role="button" aria-label="${esc(c?c.n:'找不到的卡')}，第 ${p} 頁第 ${s+1} 格${c&&c.pub===false?'，不公開':''}" title="${esc(c?[c.n,c.set,c.no].filter(Boolean).join('・')+(c.pub===false?'（不公開，網站上這格是空的）':''):'這張卡已經刪除')}">${c&&c.pub===false?'<em class="off">🔒 不公開</em>':''}${c&&c.f?cbThumb(c.f):`<span class="t">${esc(c?c.n:'（已刪除的卡）')}</span>`}<button type="button" class="x" data-cbwx="${k}" aria-label="拿出來">✕</button></div>`
         :`<div class="cbw-pk" data-k="${k}" tabindex="0" role="button" aria-label="第 ${p} 頁第 ${s+1} 格，空的"></div>`}).join('')}</div><b class="n">${p}</b></div>`).join('');
   $('cbwPgN').textContent=pages.length>1?`第 ${pages[0]}–${pages[1]} 頁／共 ${pg} 頁`:`第 ${pages[0]} 頁／共 ${pg} 頁`;
   document.querySelector('[data-cbwnav="-1"]').disabled=CBW.page<=1;document.querySelector('[data-cbwnav="1"]').disabled=CBW.page+n>pg}
 function cbwDirty(){const d=$('cbwDirty');if(!d)return;d.textContent=CBW.dirty?`未存檔（${CBW.dirty} 處變更）`:'';$('cbwSave').disabled=!CBW.dirty;$('cbwUndo').hidden=!CBW.dirty;
-  const bt=document.querySelector(`[data-cbwb="${CSS.escape(CBW.id)}"] small`);if(bt)bt.textContent=Object.keys(cbSl()).length}
+  const bt=document.querySelector(`[data-cbwb="${CSS.escape(CBW.id)}"] small`);if(bt)bt.textContent=cbCount(cbSl())}
 function cbwChanged(){CBW.dirty++;cbwPool();cbwBook();cbwDirty()}
 
 /* ---------- 放卡、換位置、拿出來 ---------- */
@@ -186,12 +189,12 @@ async function cbwFormSave(form){const F=new FormData(form);const old=BINDERS[fo
   for(const [k,v] of Object.entries(S)){const m=/^(\d+)-(\d+)$/.exec(k);if(m&&+m[1]<=d.pg&&+m[2]<d.pk)sl[k]=v;else drop++}
   if(drop&&!confirm(`頁數或格數變少，有 ${drop} 張卡會被拿出卡冊，確定？`))return;
   d.sl=sl;
-  if(await save(db.doc('binders/'+d.id),d,'卡冊已存檔，約 1～2 分鐘後會更新到網站')){$('cbwForm').innerHTML='';if(d.id===CBW.id){CBW.sl={...sl};CBW.dirty=0}else{CBW.id=d.id;CBW.sl={...sl};CBW.dirty=0;CBW.page=1}
-    BINDERS[d.id]=d;cbwDraw()}}
+  if(await save(db.doc('binders/'+d.id),d,'卡冊已存檔，約 3 分鐘後會更新到網站',d.id===CBW.id&&CBW.base?{base:{sl:CBW.base}}:undefined)){$('cbwForm').innerHTML='';CBW.id===d.id||(CBW.page=1);CBW.id=d.id;CBW.sl={...((BINDERS[d.id]||d).sl||{})};CBW.base={...CBW.sl};CBW.dirty=0;
+    BINDERS[d.id]=BINDERS[d.id]||d;cbwDraw()}}
 
 function startBinders(){if(!$('cbBox'))return;
   db.collection('binders').onSnapshot(s=>{BINDERS={};s.docs.forEach(d=>BINDERS[d.id]=d.data());
-    if($('cbBox').innerHTML){if(CBW.id&&!BINDERS[CBW.id]){CBW.id='';CBW.sl=null;CBW.dirty=0}if(CBW.id&&!CBW.dirty)CBW.sl={...(BINDERS[CBW.id].sl||{})};
+    if($('cbBox').innerHTML){if(CBW.id&&!BINDERS[CBW.id]){CBW.id='';CBW.sl=null;CBW.dirty=0}if(CBW.id&&!CBW.dirty){CBW.sl={...(BINDERS[CBW.id].sl||{})};CBW.base={...CBW.sl}}
       if(!$('cbwF'))cbwDraw();else{cbwPool();cbwBook()}}},err);
   const box=$('cbBox');
   document.querySelector('[data-cbw]')?.addEventListener('click',()=>cbwOpen(!box.innerHTML));
@@ -200,10 +203,10 @@ function startBinders(){if(!$('cbBox'))return;
   cbwBindDrag(box);
   box.addEventListener('input',e=>{if(e.target.id==='cbwQ'){CBW.q=e.target.value;CBW.lim=120;cbwPool()}});
   box.addEventListener('change',async e=>{const t=e.target;if(t.id==='cbwOnly'){CBW.only=t.value;CBW.lim=120;cbwPool();return}
-    const k=t.dataset.cbwimg;if(!k||!t.files[0])return;const A=await getAssets();if(!A){toast('這個帳號不能上傳照片（需要編輯權限）');return}$('cbwMsg').textContent='上傳中…';
-    try{const b=await shrink(t.files[0],{max:k==='sp'?1400:1600});const up=await A.upload(FW.fileOf(b,'binder'));
+    const k=t.dataset.cbwimg;if(!k||!t.files[0])return;const A=await getAssets();if(!A){toast('這個帳號不能上傳照片（需要編輯權限）');return}$('cbwMsg').textContent='上傳中…';const G=FW.up($('cbwF'),k);
+    try{const b=await shrink(t.files[0],{max:k==='sp'?1400:1600});const up=await A.upload(FW.fileOf(b,'binder'));if(!G.ok())return;
       $('cbwF').querySelector(`[name="${k}"]`).value=up.id;const ph=t.closest('label').querySelector('.ph');ph.style.backgroundImage=`url('${blob(up.id)}')`;ph.textContent='';$('cbwMsg').textContent='已上傳，記得按存檔'}
-    catch(x){console.warn(x);$('cbwMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}t.value=''});
+    catch(x){if(!G.ok())return;console.warn(x);$('cbwMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}finally{G.end()}t.value=''});
   box.addEventListener('submit',e=>{if(e.target.id==='cbwF'){e.preventDefault();cbwFormSave(e.target)}});
   box.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('#cbwSp .cbw-pk')){e.preventDefault();e.target.click()}});
   box.addEventListener('click',async e=>{const t=e.target;if(Date.now()-(CBW.justDragged||0)<250)return;
@@ -213,8 +216,8 @@ function startBinders(){if(!$('cbBox'))return;
     if(t.closest('[data-cbwfx]')){$('cbwForm').innerHTML='';return}
     const rm=t.closest('[data-cbwrm]');if(rm){const f=$('cbwF');f.querySelector(`[name="${rm.dataset.cbwrm}"]`).value='';const ph=f.querySelector(`[data-cbwimg="${rm.dataset.cbwrm}"]`).closest('label').querySelector('.ph');ph.style.backgroundImage='';ph.textContent='📷';rm.remove();return}
     if(t.id==='cbwDel'){if(!twoStep(t,'確定刪除？卡片本身不會刪'))return;try{const r=db.doc('binders/'+$('cbwF').dataset.id);await FW.tm?.snap(r,'刪除');await r.delete();CBW.dirty=0;CBW.id='';$('cbwForm').innerHTML='';toast('已刪除卡冊')}catch(x){toast('刪除失敗')}return}
-    if(t.id==='cbwSave'){const b=cbCur();if(!b)return;t.disabled=true;if(await save(db.doc('binders/'+b.id),{...b,sl:{...CBW.sl}},'卡冊已存檔，約 1～2 分鐘後會更新到網站')){CBW.dirty=0;BINDERS[b.id]={...b,sl:{...CBW.sl}};cbwDirty()}else t.disabled=false;return}
-    if(t.id==='cbwUndo'){CBW.sl={...(cbCur()?.sl||{})};CBW.dirty=0;CBW.hold=null;cbwPool();cbwBook();cbwDirty();return}
+    if(t.id==='cbwSave'){const b=cbCur();if(!b)return;t.disabled=true;if(await save(db.doc('binders/'+b.id),{...b,sl:{...CBW.sl}},'卡冊已存檔，約 3 分鐘後會更新到網站',{base:{sl:CBW.base}})){CBW.dirty=0;CBW.sl={...(cbCur()?.sl||{})};CBW.base={...CBW.sl};cbwPool();cbwBook();cbwDirty()}else t.disabled=false;return}
+    if(t.id==='cbwUndo'){CBW.sl={...(cbCur()?.sl||{})};CBW.base={...CBW.sl};CBW.dirty=0;CBW.hold=null;cbwPool();cbwBook();cbwDirty();return}
     if(t.id==='cbwMore'){CBW.lim+=120;cbwPool();return}
     if(t.id==='cbwFill'){cbwFill();return}
     if(t.id==='cbwClr'){const n=cbwPer(),ks=Object.keys(CBW.sl).filter(k=>{const p=+k.split('-')[0];return p>=CBW.page&&p<CBW.page+n});if(!ks.length)return;if(!twoStep(t,'確定清空？'))return;ks.forEach(k=>delete CBW.sl[k]);cbwChanged();return}

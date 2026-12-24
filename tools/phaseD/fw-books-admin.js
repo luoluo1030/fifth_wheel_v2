@@ -41,9 +41,9 @@ function startBooks(){if(!$('bkList'))return;db.collection('books').onSnapshot(s
     if(e.target.name==='st'&&e.target.value==='done'){const ed=$('bkF').querySelector('[name="ed"]');if(!ed.value)ed.value=new Date(Date.now()+8*36e5).toISOString().slice(0,10)}
     if(!e.target.matches('[data-bkimg]')||!e.target.files[0])return;const A=await getAssets();if(!A){toast('這個帳號不能上傳照片（需要編輯權限）');return}
     $('bkMsg').textContent='上傳中…';
-    try{const b=await shrink(e.target.files[0],{ratio:2/3,max:1200,title:'裁切書封（2:3）'});const up=await A.upload(FW.fileOf(b,'book'));
+    const G=FW.up($('bkF'),'img');try{const b=await shrink(e.target.files[0],{ratio:2/3,max:1200,title:'裁切書封（2:3）'});const up=await A.upload(FW.fileOf(b,'book'));if(!G.ok())return;
       $('bkF').querySelector('[name="img"]').value=up.id;const ph=e.target.closest('label').querySelector('.ph');ph.style.backgroundImage=`url('${blob(up.id)}')`;ph.textContent='';$('bkMsg').textContent='已上傳，記得按存檔'}
-    catch(x){console.warn(x);$('bkMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}e.target.value=''});
+    catch(x){if(!G.ok())return;console.warn(x);$('bkMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}finally{G.end()}e.target.value=''});
   $('bkEdit').addEventListener('click',async e=>{if(e.target.id==='bkX'){$('bkEdit').innerHTML='';return}
     if(e.target.id==='bkDel'){if(!twoStep(e.target,'確定刪除這本書？'))return;
       try{const r=db.doc('books/'+$('bkF').dataset.id);await FW.tm?.snap(r,'刪除');await r.delete();$('bkEdit').innerHTML='';toast('已刪除')}catch(x){toast('刪除失敗')}}});
@@ -53,4 +53,4 @@ function startBooks(){if(!$('bkList'))return;db.collection('books').onSnapshot(s
     if(!d.n){$('bkMsg').textContent='請填書名';return}
     if(d.link&&!/^https:\/\//.test(d.link)){$('bkMsg').textContent='連結請用 https:// 開頭';return}
     if(d.sd&&d.ed&&d.ed<d.sd){$('bkMsg').textContent='讀完日期比開始日期還早，請再檢查一下';return}
-    if(await save(db.doc('books/'+d.id),d,'書已存檔，約 1～2 分鐘後會更新到網站'))$('bkEdit').innerHTML=''})}
+    if(await save(db.doc('books/'+d.id),d,'書已存檔，約 3 分鐘後會更新到網站'))$('bkEdit').innerHTML=''})}

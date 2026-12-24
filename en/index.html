@@ -111,7 +111,7 @@
   <div class="grid">
     <div class="card"><h3>🦍 Luoluo</h3><div class="stats" id="rl"><p class="note">Loading…</p></div></div>
     <div class="card"><h3>🐺 Noreen</h3><div class="stats" id="rn"><p class="note">Loading…</p></div></div>
-    <div class="card"><h3>FIFTH WHEEL total</h3><p class="tot" id="rt">—</p><p class="note">All platforms combined, both members.</p></div>
+    <div class="card"><h3>FIFTH WHEEL total</h3><p class="tot" id="rt">—</p><p class="note">Sum of every platform for both members. People who follow on more than one platform are counted more than once.</p></div>
   </div>
   <div id="au" hidden><h3 style="margin:28px 0 8px">Audience</h3><div class="card"><div class="stats" id="aul"></div></div></div>
 </div></section>
@@ -175,7 +175,8 @@
     $('rl').innerHTML=L.length?L.map(row).join('')+`<div class="tot"><span>Total</span><b>${short(sl)}</b></div>`:'<p class="note">Not available right now.</p>';
     $('rn').innerHTML=N.length?N.map(row).join('')+`<div class="tot"><span>Total</span><b>${short(sn)}</b></div>`:'<p class="note">Not available right now.</p>';
     $('rt').textContent=(sl+sn)?short(sl+sn)+' followers':'—';
-    if(MK.date)$('asof').textContent='Updated weekly · last updated '+MK.date+'.';
+    const ds=[MK.from,MK.date,MK2.from,MK2.date].filter(Boolean).sort();
+    if(ds.length)$('asof').textContent='Updated weekly · figures collected '+(ds[0]===ds[ds.length-1]?ds[0]:ds[0]+' to '+ds[ds.length-1])+'.';
     const AU=json(pick(src,'AU'))||{};
     const AL=[['period','Period'],['ccv','Average concurrent viewers'],['peak','Peak viewers'],['hours','Hours streamed'],['age','Age'],['gender','Gender'],['region','Region'],['genres','Top categories'],['note','Notes']].filter(([k])=>AU[k]);
     if(AL.length){$('aul').innerHTML=AL.map(([k,l])=>`<div><span>${esc(l)}</span><b>${esc(AU[k])}</b></div>`).join('');$('au').hidden=false}
