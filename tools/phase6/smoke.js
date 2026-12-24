@@ -23,6 +23,11 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       await pg.evaluate(()=>{document.querySelectorAll('.ddm5 > button, nav button[aria-haspopup], .fw-langdd button').forEach(b=>{try{b.click();b.click()}catch(e){}})})},o);
     await page(`前台英文（${n}）`,'index.html','?lang=en',scrollAll,o);
   }
+  // 裝備庫：預設兩人比較，切到一個人只剩那個人的裝備，手機不能左右捲
+  await page('裝備庫比較','index.html','#gear',async pg=>{const r=await pg.evaluate(()=>{const q=s=>[...document.querySelectorAll('#gearroom '+s)],by=w=>{document.querySelector(`#gearroom [data-gc=who][data-v="${w}"]`).click();return q('#grbody [data-g]').map(e=>FWgear.list().find(g=>g.id===e.dataset.g))};
+      const n=FWgear.list().filter(g=>g.st==='on').length,cmp=q('#grbody [data-g]').length,ov=document.documentElement.scrollWidth-innerWidth;
+      return {n,cmp,ov,l:by('l').some(g=>g.who==='n'),nn:by('n').some(g=>g.who==='l')}});
+    if(r.cmp!==r.n||r.ov>0||r.l||r.nn)throw new Error('裝備庫比較不對：'+JSON.stringify(r))},devices['iPhone 13']);
   // 深色模式：每一頁的字和背景對比：一般字 4.5、大字（24px 以上，或 18.66px 以上的粗體）3 以上（只算底色是純色的字；2026-12-22 離線標籤、時光標本室篩選曾經是黑底黑字）
   await page('深色模式文字對比','index.html','',async pg=>{const bad=[];
     for(const h of await pg.evaluate(()=>FWG.PG)){await pg.evaluate(h=>{location.hash='#'+h},h);await pg.waitForTimeout(250);

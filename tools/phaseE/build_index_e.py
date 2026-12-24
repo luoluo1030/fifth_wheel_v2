@@ -291,7 +291,7 @@ rep('<section class="band page" id="spotify">', '''<section class="band page" id
   <h2>博物館</h2>
   <hr class="mdiv">
   <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">實況裝備庫</h3>
-  <p class="lede">伍輪開台、唱歌、聽黑膠用的器材，還有每台電腦的配備。點一件看大圖、入手年份和使用心得。</p>
+  <p class="lede">伍輪開台、唱歌、聽黑膠用的器材，還有每台電腦的配備。可以只看珞珞、只看諾琳，或兩人擺在一起比較；點一件看大圖、入手年份和使用心得。</p>
   <div id="gearroom"></div>
 </div></section>
 <section class="band page" id="spotify">''')
