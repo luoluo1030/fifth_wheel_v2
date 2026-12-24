@@ -62,7 +62,7 @@
       <div class="mbf">${live?`<a class="mbx" href="#live">🔴 直播中，去看 →</a>`:''}${q('.names')?`<span><b>暱稱</b> <span class="names">${q('.names').innerHTML}</span></span>`:''}<span><b>下次開台</b> ${E(q('#pcnx-'+k)?.textContent||'—')}</span></div>
       ${q('.pcs')?.outerHTML||''}</div></div>
     <div class="mbg">
-      ${mk.length?`<div class="fbox"><h3>📊 各平台追蹤數</h3><div class="mbk"><div class="tot"><span>${mk.length} 個平台合計</span><b>${mkTot>=10000?'約 '+(mkTot/10000).toFixed(1)+' 萬':mkTot.toLocaleString('en-US')}</b></div>${mk.map(([p,v])=>`<div><span>${p}</span><b>${p==='X'&&m.mk.xShown?E(m.mk.xShown):v.toLocaleString('en-US')}</b></div>`).join('')}</div>${m.mk.date?`<p class="small" style="margin:8px 0 0">數據截至 ${E(m.mk.date.replace(/-/g,'/'))}</p>`:''}</div>`:''}
+      ${mk.length?`<div class="fbox"><h3>📊 各平台追蹤數</h3><div class="mbk"><div class="tot"><span>${mk.length} 個平台合計</span><b>${mkTot>=10000?'約 '+(mkTot/10000).toFixed(1)+' 萬':mkTot.toLocaleString('en-US')}</b></div>${mk.map(([p,v])=>`<div><span>${p}</span><b>${p==='X'&&m.mk.xShown?E(m.mk.xShown):v.toLocaleString('en-US')}</b></div>`).join('')}</div>${m.mk.date?`<p class="small" style="margin:8px 0 0">資料期間 ${E(D.span(m.mk))}・合計是各平台相加，未去除重複追蹤的人</p>`:''}</div>`:''}
       <div class="fbox"><h3>🎮 遊戲庫</h3><div class="mbs"><div><b>${games.length}</b><span>款遊戲</span></div><div><b>${played}</b><span>款玩過</span></div><div><b>${HR(tot)}</b><span>小時</span></div></div>
         ${top.length?`<h4 style="margin:6px 0">玩最久的 5 款</h4><ul class="mbl">${top.map(g=>`<li><span class="mbc">${COV(g)}</span><div><b>${E(g.n)}</b><small>${HR(g.h)} 小時</small></div></li>`).join('')}</ul>`:''}
         <p style="margin:10px 0 0"><a href="#games">去遊戲收藏館 →</a>・<a href="#games-roll">🎲 抽一款</a></p></div>

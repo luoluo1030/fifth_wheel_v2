@@ -53,25 +53,27 @@ function startToys(){if(!$('tsList'))return;db.collection('toys').onSnapshot(s=>
   const cur=()=>{const f=$('tsF'),F=new FormData(f),o={id:f.dataset.id,img:String(F.get('img')||''),glb:String(F.get('glb')||''),spin:tsSpin4(String(F.get('spin')||'').split(','))};
     for(const x of TSF)o[x.k]=x.type==='check'?F.has(x.k):String(F.get(x.k)||'');return o};  // 換照片時重畫表單，先保住已填的欄位
   const msg=t=>{$('tsMsg').textContent=t};
+  const redo=o=>{const old=$('tsF');toyForm(o);FW.gh.sameForm(old,$('tsF'))}; // 重畫後還是同一次編輯
   $('tsEdit').addEventListener('change',async e=>{const fs=[...(e.target.files||[])];if(!fs.length)return;
     if(!e.target.matches('[data-tsimg],[data-tsspin],[data-tsglb]'))return;
-    const A=await getAssets();if(!A){toast('這個帳號不能上傳（需要編輯權限）');return}
-    try{
-      if(e.target.matches('[data-tsimg]')){msg('上傳中…');const b=await shrink(fs[0],{ratio:1,max:1200,title:'裁切展品照片（正方形）'});const up=await A.upload(FW.fileOf(b,'toy'));
+    const form=$('tsF');if(form._up){msg('上一個還在上傳，等它完成再選');e.target.value='';return}
+    const G=FW.up(form,'ts');
+    try{const A=await getAssets();if(!A){toast('這個帳號不能上傳（需要編輯權限）');return}
+      if(e.target.matches('[data-tsimg]')){msg('上傳中…');const b=await shrink(fs[0],{ratio:1,max:1200,title:'裁切展品照片（正方形）'});const up=await A.upload(FW.fileOf(b,'toy'));if(!G.ok())return;
         $('tsF').querySelector('[name="img"]').value=up.id;const ph=e.target.closest('label').querySelector('.ph');ph.style.backgroundImage=`url('${blob(up.id)}')`;ph.textContent='';msg('已上傳，記得按存檔')}
-      else if(e.target.matches('[data-tsspin]')){const o=cur(),i=+e.target.dataset.tsspin;msg(`${TSFACE[i]}上傳中…`);
-        const b=await shrink(fs[0],{max:1000});o.spin[i]=(await A.upload(FW.fileOf(b,'spin'))).id;toyForm(o);msg(`${TSFACE[i]}已上傳，記得按存檔`)}
+      else if(e.target.matches('[data-tsspin]')){const i=+e.target.dataset.tsspin;msg(`${TSFACE[i]}上傳中…`);
+        const b=await shrink(fs[0],{max:1000});const up=await A.upload(FW.fileOf(b,'spin'));if(!G.ok())return;const o=cur();o.spin[i]=up.id;redo(o);msg(`${TSFACE[i]}已上傳，記得按存檔`)}
       else{const f=fs[0];if(!/\.glb$/i.test(f.name)){msg('請選 .glb 檔（掃描 App 匯出時選 GLB／glTF Binary）');return}
         const head=new Uint8Array(await f.slice(0,4).arrayBuffer());if(String.fromCharCode(...head)!=='glTF'){msg('這個檔案不是有效的 .glb');return}
-        const o=cur();msg(`3D 模型上傳中…（${(f.size/1e6).toFixed(1)} MB）`);o.glb=(await A.upload(f)).id;toyForm(o);msg('3D 模型已上傳，記得按存檔')}}
-    catch(x){console.warn(x);msg(x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||''))}e.target.value=''});
+        msg(`3D 模型上傳中…（${(f.size/1e6).toFixed(1)} MB）`);const up=await A.upload(f);if(!G.ok())return;const o=cur();o.glb=up.id;redo(o);msg('3D 模型已上傳，記得按存檔')}}
+    catch(x){if(!G.ok())return;console.warn(x);msg(x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||''))}finally{G.end()}e.target.value=''});
   $('tsEdit').addEventListener('click',async e=>{if(e.target.id==='tsX'){$('tsEdit').innerHTML='';return}
-    const d=e.target.closest('[data-tsdel]');if(d){const o=cur();o.spin[+d.dataset.tsdel]='';toyForm(o);msg('已移除，記得按存檔');return}
-    if(e.target.id==='tsGlbClr'){const o=cur();o.glb='';toyForm(o);msg('3D 模型已移除，記得按存檔');return}
+    const d=e.target.closest('[data-tsdel]');if(d){if($('tsF')._up){msg('還在上傳，等它完成再移除');return}const o=cur();o.spin[+d.dataset.tsdel]='';redo(o);msg('已移除，記得按存檔');return}
+    if(e.target.id==='tsGlbClr'){if($('tsF')._up){msg('還在上傳，等它完成再移除');return}const o=cur();o.glb='';redo(o);msg('3D 模型已移除，記得按存檔');return}
     if(e.target.id==='tsDel'){if(!twoStep(e.target,'確定刪除這件展品？'))return;
       try{const r=db.doc('toys/'+$('tsF').dataset.id);await FW.tm?.snap(r,'刪除');await r.delete();$('tsEdit').innerHTML='';toast('已刪除')}catch(x){toast('刪除失敗')}}});
   $('tsEdit').addEventListener('submit',async e=>{e.preventDefault();const o=cur();const d={id:o.id||newId('ts'),img:o.img,glb:o.glb,spin:o.spin.some(Boolean)?o.spin:[]};
     for(const f of TSF){if(f.type==='check')d[f.k]=o[f.k];else if(f.type==='number')d[f.k]=+o[f.k]||0;else d[f.k]=String(o[f.k]||'').trim()}
     if(!d.n){msg('請填名稱');return}
     if(d.got&&!/^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$/.test(d.got)){msg('入手請填 2026-11 或 2026-11-05 這種格式');return}
-    if(await save(db.doc('toys/'+d.id),d,'展品已存檔，約 1～2 分鐘後會更新到網站'))$('tsEdit').innerHTML=''})}
+    if(await save(db.doc('toys/'+d.id),d,'展品已存檔，約 3 分鐘後會更新到網站'))$('tsEdit').innerHTML=''})}

@@ -74,10 +74,10 @@ function startFanart(){if(!$('faList'))return;db.collection('fanart').onSnapshot
     if(!e.target.matches('[data-faimg]')||!e.target.files[0])return;const F=$('faF'),file=e.target.files[0];e.target.value='';
     const ar=F.querySelector('[name="ar"]').value.trim();if(!ar){$('faMsg').textContent='請先填「作者署名」，浮水印會用到';F.querySelector('[name="ar"]').focus();return}
     const A=await getAssets();if(!A){toast('這個帳號不能上傳照片（需要編輯權限）');return}
-    try{const r=await faStamp(file,ar);$('faMsg').textContent='上傳中…';const up=await A.upload(FW.fileOf(r.blob,'fanart'));
+    const G=FW.up(F,'img');try{const r=await faStamp(file,ar);if(!G.ok())return;$('faMsg').textContent='上傳中…';const up=await A.upload(FW.fileOf(r.blob,'fanart'));if(!G.ok())return;
       F.querySelector('[name="img"]').value=up.id;F.querySelector('[name="w"]').value=r.w;F.querySelector('[name="h"]').value=r.h;
       const ph=F.querySelector('.pthumb .ph');ph.style.backgroundImage=`url('${blob(up.id)}')`;ph.style.aspectRatio=r.w+'/'+r.h;ph.textContent='';$('faMsg').textContent='已上傳（含浮水印），記得按存檔'}
-    catch(x){console.warn(x);$('faMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}});
+    catch(x){if(!G.ok())return;console.warn(x);$('faMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}finally{G.end()}});
   $('faEdit').addEventListener('click',async e=>{if(e.target.id==='faX'){$('faEdit').innerHTML='';return}
     if(e.target.id==='faDel'){if(!twoStep(e.target,'確定刪除這件作品？'))return;
       try{const r=db.doc('fanart/'+$('faF').dataset.id);await FW.tm?.snap(r,'刪除');await r.delete();$('faEdit').innerHTML='';toast('已刪除')}catch(x){toast('刪除失敗')}}});
@@ -88,4 +88,4 @@ function startFanart(){if(!$('faList'))return;db.collection('fanart').onSnapshot
     if(!d.img){$('faMsg').textContent='請上傳作品圖';return}
     if(d.al&&!/^https:\/\//.test(d.al)){$('faMsg').textContent='作者連結請用 https:// 開頭';return}
     const old=FANART[d.id],stale=old&&old.img===d.img&&old.ar&&old.ar!==d.ar;
-    if(await save(db.doc('fanart/'+d.id),d,stale?'已存檔，但圖上的浮水印還是舊的作者名字，請重新上傳圖':d.ok?'作品已存檔，約 1～2 分鐘後會更新到網站':'已存檔；還沒勾作者同意，所以不會上網站'))$('faEdit').innerHTML=''})}
+    if(await save(db.doc('fanart/'+d.id),d,stale?'已存檔，但圖上的浮水印還是舊的作者名字，請重新上傳圖':d.ok?'作品已存檔，約 3 分鐘後會更新到網站':'已存檔；還沒勾作者同意，所以不會上網站'))$('faEdit').innerHTML=''})}

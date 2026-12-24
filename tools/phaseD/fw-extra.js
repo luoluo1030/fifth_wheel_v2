@@ -18,7 +18,7 @@
   document.addEventListener('submit',async e=>{if(e.target.id!=='fwCfa')return;e.preventDefault();const f=e.target;
     let v=f.t.value.trim();const m=v.match(/"token"\s*:\s*"([0-9a-f]{32})"/i);if(m)v=m[1]; // 整段 <script> 貼進來也行
     v=v.toLowerCase();if(v&&!/^[0-9a-f]{32}$/.test(v)){T('代碼格式不對：應該是 32 個英文數字（Cloudflare 給的 token），或整段 <script> 貼上');return}
-    try{await db().doc('cfg/site').set({...(col('cfg').site||{}),cfa:v,at:Date.now(),by:me()});f.t.value=v;T(v?'已存檔，約 1～2 分鐘後網站開始統計流量':'已移除流量統計');cfa(true)}catch(x){T('存檔失敗：'+(x.message||''))}});
+    try{await db().doc('cfg/site').set({...(col('cfg').site||{}),cfa:v,at:Date.now(),by:me()});f.t.value=v;T(v?'已存檔，約 3 分鐘後網站開始統計流量':'已移除流量統計');cfa(true)}catch(x){T('存檔失敗：'+(x.message||''))}});
 
   /* ---------- 2. 存檔後做圖卡 ---------- */
   let cardTimer=null;

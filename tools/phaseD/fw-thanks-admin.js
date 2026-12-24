@@ -69,4 +69,4 @@ function startThanks(){if(!$('tyList'))return;db.collection('thanks').onSnapshot
     if(!d.n){$('tyMsg').textContent='請填名字';return}
     if(!d.r)d.r='特別感謝';
     if(d.link&&!/^https:\/\//.test(d.link)){$('tyMsg').textContent='連結請用 https:// 開頭';return}
-    if(await save(db.doc('thanks/'+d.id),d,'已存檔，約 1～2 分鐘後會更新到網站'))$('tyEdit').innerHTML=''})}
+    if(await save(db.doc('thanks/'+d.id),d,'已存檔，約 3 分鐘後會更新到網站'))$('tyEdit').innerHTML=''})}

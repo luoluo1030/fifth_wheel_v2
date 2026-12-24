@@ -122,8 +122,8 @@ def pages(s,cards):
     for c in C:S.setdefault(str(c.get('set') or '其他'),[]).append(c)
     slab=[c for c in C if c.get('kind')=='slab' and c.get('f')][:12]
     ci=lambda c:f'<li class="c">{pic(c["f"],c["n"],300,420)}<h3><a href="../?card={E(c["id"])}#cards">{E(c["n"])}</a></h3><p class="s">{E(c.get("set"))}</p><p class="s">{E(" ".join(str(c[k]) for k in ("gco","gr") if c.get(k)))}</p></li>'
-    if C:out.append(('cards','卡牌','伍輪卡牌收藏櫃',f'伍輪的卡牌收藏，共 {num(len(C))} 張、{num(len(S))} 個系列，以寶可夢卡為主，包含鑑定卡、特典卡和卡包。','cards','og.png',
-        f'<p class="lead">收藏櫃裡有 {num(len(C))} 張卡、{num(len(S))} 個系列。互動版可以搜尋卡名、翻面看背面，也能分享單張卡。</p>{{go}}'+(f'<h2>鑑定卡</h2><ul class="g sm">{"".join(map(ci,slab))}</ul>' if slab else '')
+    if C:out.append(('cards','卡牌','伍輪卡牌收藏櫃',f'伍輪的卡牌收藏，共 {num(len(C))} 筆收藏、{num(len(S))} 個系列，以寶可夢卡為主，包含鑑定卡、特典卡和卡包。','cards','og.png',
+        f'<p class="lead">收藏櫃裡有 {num(len(C))} 筆收藏、{num(len(S))} 個系列（卡片、鑑定卡、卡包和卡磚都算）。互動版可以搜尋卡名、翻面看背面，也能分享單張卡。</p>{{go}}'+(f'<h2>鑑定卡</h2><ul class="g sm">{"".join(map(ci,slab))}</ul>' if slab else '')
         +'<h2>全部系列</h2>'+''.join(f'<details><summary>{E(k)}（{len(L)}）</summary><ul>'+''.join(f'<li>{E(c["n"])}{" "+E(c["no"]) if c.get("no") else ""}</li>' for c in L)+'</ul></details>' for k,L in sorted(S.items(),key=lambda x:(-len(x[1]),x[0]))),{'@type':'CollectionPage'}))
 
     # 歌回
@@ -137,13 +137,13 @@ def pages(s,cards):
     # Media Kit
     mk=const(s,'MK') or {};mk2=const(s,'MK2') or {};L=[('twitch','Twitch'),('yt','YouTube'),('x','X'),('ig','Instagram'),('dcard','Dcard')]
     val=lambda d,k:d.get(k) if isinstance(d.get(k),(int,float)) else 0
-    tot=sum(val(d,k) for d in (mk,mk2) for k,_ in L);date=str(mk.get('date') or mk2.get('date') or '').replace('-','/')
+    tot=sum(val(d,k) for d in (mk,mk2) for k,_ in L);ds=sorted(str(d[k]) for d in (mk,mk2) for k in ('from','date') if d.get(k));date='–'.join(dict.fromkeys(x.replace('-','/') for x in (ds[:1]+ds[-1:])))
     tb=lambda t,d:f'<h2>{t}</h2><dl class="n">'+''.join(f'<div><dt>{l}</dt><dd>{num(val(d,k))}</dd></div>' for k,l in L if val(d,k))+'</dl>'
     mail=f(r'href="mailto:([\w.+-]+@[\w.-]+)"',f(r'(<section class="band page" id="biz">.*?</section>)',s))
     cs=[c for c in A('CS') if c.get('title')]
     out.append(('mediakit','合作','伍輪 Media Kit 與合作方式',f'伍輪兩位實況主的各平台追蹤數（合計 {num(tot)}）、可以合作的形式、合作流程和聯絡信箱。','mediakit','og.png',
         f'<p class="lead">遊戲業配、產品業配、聯動都歡迎。猩猩什麼都能玩，只要不是太正常的遊戲。</p>{{go}} <a class="go" href="../en/" hreflang="en" lang="en">English Media Kit</a>'
-        +tb('珞珞的追蹤數',mk)+tb('諾琳的追蹤數',mk2)+f'<p class="s">各平台公開追蹤數，更新於 {E(date)}。</p>'
+        +tb('珞珞的追蹤數',mk)+tb('諾琳的追蹤數',mk2)+f'<p class="s">各平台公開追蹤數，資料期間 {E(date)}（各平台更新日不同）。合計是各平台相加，未去除重複追蹤的人。</p>'
         +'<h2>合作形式</h2><ul class="l"><li><b>遊戲業配</b>　實況試玩、短影音</li><li><b>產品業配</b>　開箱、直播中露出</li><li><b>聯動</b>　多人合作、對戰</li></ul>'
         +(f'<h2>過往合作</h2><ul class="l">{"".join("<li>"+E("・".join(str(c[k]) for k in ("title","brand","type","date") if c.get(k)))+"</li>" for c in cs)}</ul>' if cs else '')
         +'<h2>合作流程</h2><ol class="l"><li>私訊或來信，說明品牌、遊戲、時程與預算範圍</li><li>三個工作天內回覆</li><li>確認開台日期、時長和露出方式</li><li>直播結束後提供觀看數據</li></ol>'

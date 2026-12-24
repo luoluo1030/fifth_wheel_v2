@@ -32,11 +32,17 @@ const CDMS={f:c=>!c.f,b:c=>!c.b&&c.kind!=='pack',info:c=>!String(c.info||'').tri
 function cdMatch(){const F=cdFilter();return Object.values(CARDS).filter(c=>(!F.k||(c.kind||'raw')===F.k)&&(!CDMS[F.m]||CDMS[F.m](c))&&(!F.q.length||(h=>F.q.every(w=>h.includes(w)))(cdHay(c))))}
 function renderCards(){const all=Object.keys(CARDS).length,L=cdMatch().sort((a,b)=>(+a.order||0)-(+b.order||0)||String(a.n).localeCompare(String(b.n)));
   const G=[['🃏 卡片',c=>!['slab','pack','frame'].includes(c.kind)],['🏅 鑑定卡',c=>c.kind==='slab'],['📦 未開封卡包',c=>c.kind==='pack'],['🖼 卡框展示組',c=>c.kind==='frame']];
-  const one=c=>`<button class="card petc" type="button" data-cd="${esc(c.id)}"><div class="ph" ${bg(c.f)} style="aspect-ratio:${cdAR(c.kind)}">${c.f?'':c.kind==='pack'?'📦':c.kind==='frame'?'🖼':'🃏'}</div><b>${esc(c.n||'未命名')}</b><span>${esc([c.rar,c.kind==='slab'?[c.gco,c.gr].filter(Boolean).join(' '):CDK[c.kind]].filter(Boolean).join('・'))}${(+c.qty||1)>1?'・×'+Math.min(9999,Math.trunc(+c.qty)) : ''}${c.pub===false?'・不公開':''}</span></button>`;
+  const one=c=>`<button class="card petc" type="button" data-cd="${esc(c.id)}"><div class="ph" style="aspect-ratio:${cdAR(c.kind)};background-size:contain;background-repeat:no-repeat;background-position:center${c.f?`;background-image:url('${blob(c.f)}')`:''}">${c.f?'':c.kind==='pack'?'📦':c.kind==='frame'?'🖼':'🃏'}</div><b>${esc(c.n||'未命名')}</b>${c.no||c.set?`<span class="cdno">${esc([c.no,c.set].filter(Boolean).join('・'))}</span>`:''}<span>${esc([c.lang,c.rar,c.kind==='slab'?[c.gco,c.gr].filter(Boolean).join(' '):CDK[c.kind],{l:'珞珞',n:'諾琳',b:'兩人'}[c.who]].filter(Boolean).join('・'))}${(+c.qty||1)>1?'・×'+Math.min(9999,Math.trunc(+c.qty)) : ''}${c.pub===false?'・不公開':''}</span></button>`;
+  const foc=document.activeElement?.closest?.('#cdList [data-cd]')?.dataset.cd; // 重畫後把鍵盤焦點放回同一張
   let left=cdLim;const out=G.map(([h,t])=>{const A=L.filter(t),S=A.slice(0,left);left-=S.length;return S.length?`<h4 style="grid-column:1/-1;margin:10px 0 0">${h}（${A.length} 款）</h4>`+S.map(one).join(''):''}).join('');
   const rest=L.length-Math.min(L.length,cdLim);
   $('cdList').innerHTML=!all?'<p class="note">還沒有卡，按「＋ 新增卡牌」開始。</p>':!L.length?'<p class="note" style="grid-column:1/-1">找不到符合的卡，換個字或把篩選改回「全部」。</p>':out+(rest?`<p style="grid-column:1/-1;text-align:center;margin:12px 0"><button class="btn" type="button" data-cdmore>再顯示 ${Math.min(rest,CDPG)} 張（還有 ${rest} 張）</button></p>`:'');
+  if(foc)cdFocus(foc);
   if($('cdCnt'))$('cdCnt').textContent=L.length===all?`共 ${all} 款`:`符合 ${L.length}／${all} 款`}
+// 關掉表單後，鍵盤焦點回到原本那張卡；不在列表上（新卡、被篩掉）就回到搜尋框
+function cdFocus(id){const b=id&&$('cdList').querySelector(`[data-cd="${CSS.escape(id)}"]`);(b||$('cdQ'))?.focus({preventScroll:!!b&&foc0(b)})}
+const foc0=b=>{const r=b.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight};
+function cdClose(id){$('cdEdit').innerHTML='';cdFocus(id)}
 function cardForm(c){c=c||{id:'',pub:true,kind:'raw',holo:'none',lang:'日文'};const fld=f=>{const val=f.k==='qty'?(Number.isSafeInteger(+c.qty)&&+c.qty>=1?Math.min(+c.qty,9999):1):(c[f.k]??'');const lab=`<span>${esc(f.label)}</span>`;
     const df=` data-f="${f.k}"`;
     if(f.type==='check')return `<label class="ck"><input type="checkbox" name="${f.k}"${val!==false?' checked':''}> ${esc(f.label)}</label>`;
@@ -54,15 +60,15 @@ function startCards(){if(!$('cdList'))return;db.collection('cards').onSnapshot(s
   {let t;const again=()=>{cdLim=CDPG;renderCards()};$('cdQ')?.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(again,200)});for(const k of ['cdKd','cdMs'])$(k)?.addEventListener('change',again)}
   $('cdList').addEventListener('click',e=>{if(e.target.closest('[data-cdmore]')){const n=$('cdList').querySelectorAll('[data-cd]').length;cdLim+=CDPG;renderCards();$('cdList').querySelectorAll('[data-cd]')[n]?.focus({preventScroll:true});return}const b=e.target.closest('[data-cd]');if(b)cardForm(CARDS[b.dataset.cd])});
   $('cdEdit').addEventListener('change',async e=>{if(e.target.name==='kind'){cdSync();return}const k=e.target.dataset.cdimg;if(!k||!e.target.files[0])return;const A=await getAssets();if(!A){toast('這個帳號不能上傳照片（需要編輯權限）');return}
-    const spec=CDIMG.find(x=>x[0]===k),kd=$('cdF').querySelector('[name="kind"]').value,ratio=spec[2]?cdR(kd):0,ttl=!spec[2]?spec[3]:kd==='pack'?spec[3].replace('卡片','卡包'):kd==='frame'?spec[3].replace('卡片','整個卡框'):spec[3];$('cdMsg').textContent='上傳中…';
-    try{const b=await shrink(e.target.files[0],ratio?{ratio,max:1200,title:ttl}:{max:1600});const up=await A.upload(FW.fileOf(b,'card'));
+    const spec=CDIMG.find(x=>x[0]===k),kd=$('cdF').querySelector('[name="kind"]').value,ratio=spec[2]?cdR(kd):0,ttl=!spec[2]?spec[3]:kd==='pack'?spec[3].replace('卡片','卡包'):kd==='frame'?spec[3].replace('卡片','整個卡框'):spec[3];$('cdMsg').textContent='上傳中…';const G=FW.up($('cdF'),k);
+    try{const b=await shrink(e.target.files[0],ratio?{ratio,max:1200,title:ttl}:{max:1600});const up=await A.upload(FW.fileOf(b,'card'));if(!G.ok())return;
       $('cdF').querySelector(`[name="${k}"]`).value=up.id;const ph=e.target.closest('label').querySelector('.ph');ph.style.backgroundImage=`url('${blob(up.id)}')`;ph.textContent='';$('cdMsg').textContent='已上傳，記得按存檔'}
-    catch(x){console.warn(x);$('cdMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}e.target.value=''});
-  $('cdEdit').addEventListener('click',async e=>{if(e.target.id==='cdX'){$('cdEdit').innerHTML='';return}
+    catch(x){if(!G.ok())return;console.warn(x);$('cdMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}finally{G.end()}e.target.value=''});
+  $('cdEdit').addEventListener('click',async e=>{if(e.target.id==='cdX'){cdClose($('cdF').dataset.id);return}
     if(e.target.id==='cdDupNew'){const f=$('cdF');f.dataset.force='1';f.requestSubmit();return}
     if(e.target.id==='cdDupAdd'){const c=CARDS[e.target.dataset.to],n=+$('cdF').querySelector('[name="qty"]').value||1;if(!c)return;
-      if(await save(db.doc('cards/'+c.id),{...c,qty:Math.min(9999,(+c.qty||1)+n)},'已加到現有那張卡的張數'))$('cdEdit').innerHTML='';return}
-    if(e.target.id==='cdDel'){if(!twoStep(e.target,'確定刪除？'))return;try{const r=db.doc('cards/'+$('cdF').dataset.id);await FW.tm?.snap(r,'刪除');await r.delete();$('cdEdit').innerHTML='';toast('已刪除')}catch(x){toast('刪除失敗')}}});
+      if(await save(db.doc('cards/'+c.id),{...c,qty:Math.min(9999,(+c.qty||1)+n)},'已加到現有那張卡的張數'))cdClose(c.id);return}
+    if(e.target.id==='cdDel'){if(!twoStep(e.target,'確定刪除？'))return;try{const r=db.doc('cards/'+$('cdF').dataset.id);await FW.tm?.snap(r,'刪除');await r.delete();cdClose('');toast('已刪除')}catch(x){toast('刪除失敗')}}});
   $('cdEdit').addEventListener('submit',async e=>{e.preventDefault();const F=new FormData(e.target);const d={id:e.target.dataset.id||newId('cd')};
     for(const f of CDF){if(f.type==='check')d[f.k]=F.has(f.k);else if(f.type==='number')d[f.k]=+F.get(f.k)||0;else d[f.k]=String(F.get(f.k)||'').trim()}
     for(const [k] of CDIMG)d[k]=String(F.get(k)||'');
@@ -75,4 +81,4 @@ function startCards(){if(!$('cdList'))return;db.collection('cards').onSnapshot(s
     // 新增時比對重複（卡名＋卡號＋系列＋語言＋類型），已經有就問要不要改成張數相加（fw-cards-bulk.js）
     if(!e.target.dataset.id&&!e.target.dataset.force&&typeof cdFindDup==='function'){const hit=cdFindDup(d);if(hit){
       $('cdMsg').innerHTML=`⚠️ 已經有這張卡：<b>${esc(cdLabel(hit))}</b>（×${+hit.qty||1}）。<button class="btn" type="button" id="cdDupAdd" data-to="${esc(hit.id)}">改成張數 +${d.qty}</button> <button class="btn" type="button" id="cdDupNew">仍然新增一筆</button>`;return}}
-    if(await save(db.doc('cards/'+d.id),d,'卡牌已存檔，約 1～2 分鐘後會更新到網站'))$('cdEdit').innerHTML=''})}
+    if(await save(db.doc('cards/'+d.id),d,'卡牌已存檔，約 3 分鐘後會更新到網站'))cdClose(d.id)})}

@@ -181,7 +181,7 @@ rep('<style id="fw-nav1">', """<style id="fw-nav1">
 # 1) 直播偵測（decapi）第一次失敗也要每分鐘重試，不然網路一抖整頁就不會再更新開台狀態
 rep("check().then(ok=>{if(ok)setInterval(()=>{if(!document.hidden)check()},60000)})", "check();setInterval(()=>{if(!document.hidden)check()},60000)")
 # 2) 追蹤數合計不是不重複人數
-rep("珞珞的 X 依平台顯示為約略數字。`}", "珞珞的 X 依平台顯示為約略數字。合計是各平台追蹤數相加，不是不重複人數。`}")
+rep("const [yy,mm,dd]=MK.date.split('-');document.getElementById('mkd').textContent=`數據截至 ${yy}/${+mm}/${+dd}，每週更新一次。珞珞的 X 依平台顯示為約略數字。`}", "document.getElementById('mkd').textContent=`資料期間 ${FWG.D.span(MK,MK2)}（各平台更新日不同），每週更新一次。珞珞的 X 依平台顯示為約略數字。合計是各平台追蹤數相加，未去除重複追蹤的人。`}")
 # 3) 週表狀態：後台 cfg/schst → 資料匯出寫進 SCHST。還沒公布／這週休假時，每天改顯示對應文字，下次開台也不顯示舊時段
 import re as _re
 m = _re.search(r'^const SCH=.*$', s, _re.M); assert m
@@ -245,7 +245,7 @@ rep('</body>', '<script id="fw-livexjs">\n' + open(os.path.join(here, 'fw-livex.
 rep('</body>', '<script id="fw-wqdata">\nconst WQ={};\n</script>\n<script id="fw-wishqjs">\n' + open(os.path.join(here, 'fw-wishq.js'), encoding='utf-8').read() + '</script>\n<script id="fw-votejs">\n' + open(os.path.join(here, 'fw-vote.js'), encoding='utf-8').read() + '</script>\n</body>')
 # 2026-12-17：👤 成員頁（#m/l、#m/n，fw-member.js）＋📄 Media Kit 獨立頁（#mediakit，fw-mkit.js）；交出路由別名 AL 和精華／歌回／追蹤數資料
 rep("const AL={buddies:'crew',about:'crew',projects:'crew','games-done':'games',dex:'museum'};", "const AL={buddies:'crew',about:'crew',projects:'crew','games-done':'games',dex:'museum'};FWG.AL=AL;")
-rep("{const n=v=>v.toLocaleString('en-US');const wan=", "FWG.D={HL,SG,MK,MK2};{const n=v=>v.toLocaleString('en-US');const wan=")
+rep("{const n=v=>v.toLocaleString('en-US');const wan=", "FWG.D={HL,SG,MK,MK2,span:(...M)=>{const d=M.flatMap(m=>[m?.from,m?.date]).filter(Boolean).sort(),a=d[0],b=d[d.length-1],f=(x,y)=>(y?x.slice(0,4)+'/':'')+ +x.slice(5,7)+'/'+ +x.slice(8,10);return !a?'':a===b?f(a,1):f(a,1)+'–'+f(b,a.slice(0,4)!==b.slice(0,4))}};{const n=v=>v.toLocaleString('en-US');const wan=")
 rep('</body>', '<script id="fw-memberjs">\n' + open(os.path.join(here, 'fw-member.js'), encoding='utf-8').read() + '</script>\n<script id="fw-mkitjs">\n' + open(os.path.join(here, 'fw-mkit.js'), encoding='utf-8').read() + '</script>\n</body>')
 # 2026-12-17：📅 未來 30 天週表。資料匯出 SCH30（後台下週～第 5 週，每列有 date）；這週有預排的日子就換成預排（逐天，不用等匯出，週一自動換）。
 # 週表狀態 SCHST 可帶 until（休假／還沒公布的結束日），過了自動恢復成已公布。週表頁加「📅 未來 30 天」（fw-sch30.js）

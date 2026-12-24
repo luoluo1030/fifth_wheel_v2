@@ -45,9 +45,9 @@
     const pcs=[...document.querySelectorAll('#crew .pcg:not(.pals .pcg) > .pc')].slice(0,2);
     const mail=(biz.querySelector('.mail')?.textContent.match(/[\w.+-]+@[\w-]+\.[\w.]+/)||[])[0]||'';
     // 更新日期＝追蹤數的資料日期（不是打開頁面的這一天）；數字太小的項目先不顯示，累積到 MIN 才出現
-    const asof=[D.MK?.date,D.MK2?.date].filter(Boolean).sort().pop()||'';const MIN=10;
+    const asof=D.span?.(D.MK,D.MK2)||'';const MIN=10;
     box.innerHTML=`<p class="fbk"><a href="#biz">← 回合作與委託</a></p>
-    <div class="mkh"><div><h2>伍輪 FIFTH WHEEL Media Kit</h2><p>${E(biz.querySelector('.lede')?.textContent||'')}</p><p class="small">${asof?`資料日期 ${E(asof.replace(/-/g,'/'))}・`:''}${E(SITE)}</p></div>
+    <div class="mkh"><div><h2>伍輪 FIFTH WHEEL Media Kit</h2><p>${E(biz.querySelector('.lede')?.textContent||'')}</p><p class="small">${asof?`追蹤數資料期間 ${E(asof)}・`:''}${E(SITE)}</p></div>
       <div class="mka"><button class="btn p" type="button" data-mkp>🖨 列印／存成 PDF</button><a class="btn" href="${SITE}en/" hreflang="en" lang="en">🌐 English</a><button class="btn" type="button" data-mkc>🔗 複製這頁網址</button></div></div>
     <div class="mkm">${pcs.map(c=>`<div style="--c:${E(c.style.getPropertyValue('--c')||'#ffd23f')}">${c.querySelector('img.pcav')?.outerHTML||''}<div><b>${E(c.querySelector('h3')?.textContent||'')}</b><small>${E(c.querySelector('.enm')?.textContent||'')}${c.querySelector('.pcr')?'・'+E(c.querySelector('.pcr').textContent):''}</small><small>${E((c.querySelector('.intro')?.textContent||'').trim().split('\n').filter(Boolean).slice(-1)[0]||'')}</small></div></div>`).join('')}</div>
     <div class="mkg">

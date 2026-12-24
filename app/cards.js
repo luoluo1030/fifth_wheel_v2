@@ -12,6 +12,8 @@
    - 2026-12-22：卡牌資料從首頁搬到 cards/cd.json（首頁的 const CD 是空的），打開 #cards、帶 ?card=、或搜尋時才下載。
      首頁的 const CD 有資料時（舊版匯出）照舊直接用 */
 // 展桌只記公開識別碼，不變更卡片或卡冊的原始資料。
+// 2026-12-25 以前，識別碼超過 40 個字的卡在網站上只留前 40 個字；舊的分享連結和展桌紀錄要認得出來
+const fwCardId=(L,id)=>{if(typeof id!=='string'||id.length!==40||L.some(c=>c.id===id))return id;const m=L.filter(c=>c.id.startsWith(id));return m.length===1?m[0].id:id};
 function fwCreateCardExhibit(box,L,E,IMG){
   const key='fw.cards.exhibit.v1',themes=['#302958','#70233b','#ffedc9'];
   const desk=box.querySelector('.cd-desk'),list=desk.querySelector('.cd-order');
@@ -22,6 +24,8 @@ function fwCreateCardExhibit(box,L,E,IMG){
   const books=()=>{for(const b of window.FWbinders?.list()||[])items.set(b.id,{...b,f:b.cv,kind:'book'})};
   const persist=()=>{try{localStorage.setItem(key,JSON.stringify({ids,theme,name:title.value}))}catch{}};
   const has=id=>ids.includes(id);
+  // 同名的卡很多，要連系列和卡號一起唸；有沒有放上由 aria-pressed 表示，名稱不跟著變
+  const lbl=c=>'放上展桌：'+[c.n,c.set,c.no].filter(Boolean).join('，');
   function update(){
     counter.textContent=ids.length+'/3';
     for(const b of box.querySelectorAll('[data-pick]')){
@@ -35,14 +39,14 @@ function fwCreateCardExhibit(box,L,E,IMG){
       const r=JSON.parse(localStorage.getItem(key));
       if(!r||!Array.isArray(r.ids))return;
       books();
-      ids=[...new Set(r.ids)].filter(id=>items.has(id)).slice(0,3);
+      ids=[...new Set(r.ids.map(x=>fwCardId(L,x)))].filter(id=>items.has(id)).slice(0,3);
       theme=Number.isInteger(r.theme)&&themes[r.theme]?r.theme:0;
       title.value=typeof r.name==='string'?r.name.slice(0,18):'';
     }catch{}
     update();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',restore,{once:true});else queueMicrotask(restore);
-  const add=(c,compact=true)=>`<button type="button" class="${compact?'cd-add':'btn'}" data-pick="${E(c.id)}" aria-label="展桌選取：${E(c.n)}" aria-pressed="${has(c.id)}">${compact?(has(c.id)?'✓':'＋'):(has(c.id)?'✓ 已放上展桌':'＋ 放上展桌')}</button>`;
+  const add=(c,compact=true)=>`<button type="button" class="${compact?'cd-add':'btn'}" data-pick="${E(c.id)}" aria-label="${E(lbl(c))}" aria-pressed="${has(c.id)}">${compact?(has(c.id)?'✓':'＋'):(has(c.id)?'✓ 已放上展桌':'＋ 放上展桌')}</button>`;
   const art=c=>IMG(c?.f,'t');
   const images=new Map();
   function preload(c){
@@ -383,12 +387,12 @@ const FWcardsInit=()=>{
   window.FWcards={list:()=>L.slice(),show:showIds,
     // 卡冊：用卡冊裡的順序當檢視窗的上一張／下一張（格子在卡冊分頁時是藏起來的，回到其他分頁會重畫）
     openIn:(ids,id,at)=>{const M=new Map(L.map(c=>[c.id,c])),A=ids.map(x=>M.get(x)).filter(Boolean);const i=A[at]?.id===id?at:A.findIndex(c=>c.id===id);if(i<0)return;shown=A;open(i)},
-    open:id=>{let i=shown.findIndex(c=>c.id===id);
+    open:id=>{id=fwCardId(L,id);let i=shown.findIndex(c=>c.id===id);
     if(i<0&&cbOn()){box.querySelector('.cdtabs [data-sec]')?.click()}i=shown.findIndex(c=>c.id===id);
     if(i<0){const c=L.find(x=>x.id===id),s=c&&secOf(c);if(!s||!SECS.includes(s))return;F.sec=s.k;box.querySelectorAll('[data-sec]').forEach(x=>x.setAttribute('aria-selected',x.dataset.sec===s.k));qi.value='';F.q='';F.ids=null;bar();render();i=shown.findIndex(x=>x.id===id)}
     if(i>=0)open(i)}};
   // 分享網址 ?card=<id>#cards：直接打開那一張
-  {const q=new URLSearchParams(location.search).get('card');if(q&&L.some(c=>c.id===q))setTimeout(()=>{if(location.hash!=='#cards')location.hash='#cards';setTimeout(()=>window.FWcards.open(q),150)},200)}
+  {const q=fwCardId(L,new URLSearchParams(location.search).get('card'));if(q&&L.some(c=>c.id===q))setTimeout(()=>{if(location.hash!=='#cards')location.hash='#cards';setTimeout(()=>window.FWcards.open(q),150)},200)}
 };
 {let done=false,p=null;const run=()=>{if(done)return;done=true;FWcardsInit()};
   const has=typeof CD!=='undefined'&&Array.isArray(CD)&&CD.length;

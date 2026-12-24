@@ -284,13 +284,13 @@ DDS.forEach(d=>{const b=d.querySelector(':scope>button'),m=d.querySelector('.sub
   m.addEventListener('click',e=>{dset(null,false);const l=e.target.closest('a');if(l&&l.getAttribute('href')===location.hash)go()})});
 document.addEventListener('click',e=>{if(!e.target.closest('.dd'))dset(null,false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')dset(null,false)});
-FWG.D={HL,SG,MK,MK2};{const n=v=>v.toLocaleString('en-US');const wan=v=>v>=10000?`約 ${(v/10000).toFixed(1)} 萬`:n(v);
+FWG.D={HL,SG,MK,MK2,span:(...M)=>{const d=M.flatMap(m=>[m?.from,m?.date]).filter(Boolean).sort(),a=d[0],b=d[d.length-1],f=(x,y)=>(y?x.slice(0,4)+'/':'')+ +x.slice(5,7)+'/'+ +x.slice(8,10);return !a?'':a===b?f(a,1):f(a,1)+'–'+f(b,a.slice(0,4)!==b.slice(0,4))}};{const n=v=>v.toLocaleString('en-US');const wan=v=>v>=10000?`約 ${(v/10000).toFixed(1)} 萬`:n(v);
   const R=[['X',MK.xShown],['Instagram',n(MK.ig)],['Twitch',n(MK.twitch)],['Dcard',n(MK.dcard)],['YouTube',n(MK.yt)]];const tot=MK.x+MK.ig+MK.twitch+MK.dcard+MK.yt;
   document.getElementById('mk').innerHTML=`<div class="tot"><span>珞珞・${R.length} 個平台合計</span><b>${wan(tot)}</b></div>`+R.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
   const P2=[['Twitch','twitch'],['YouTube','yt'],['X','x'],['Instagram','ig'],['Dcard','dcard']].filter(p=>typeof MK2[p[1]]==='number');const tot2=P2.reduce((s,p)=>s+MK2[p[1]],0);
   document.getElementById('mk2').innerHTML=`<div class="tot"><span>諾琳・${P2.length} 個平台合計</span><b>${wan(tot2)}</b></div>`+P2.map(p=>`<div><span>${p[0]}</span><b>${n(MK2[p[1]])}</b></div>`).join('');
   document.getElementById('mkall').innerHTML=`<div class="tot"><span>伍輪全平台合計</span><b>${wan(tot+tot2)}</b></div>`;
-  const [yy,mm,dd]=MK.date.split('-');document.getElementById('mkd').textContent=`數據截至 ${yy}/${+mm}/${+dd}，每週更新一次。珞珞的 X 依平台顯示為約略數字。合計是各平台追蹤數相加，不是不重複人數。`}
+  document.getElementById('mkd').textContent=`資料期間 ${FWG.D.span(MK,MK2)}（各平台更新日不同），每週更新一次。珞珞的 X 依平台顯示為約略數字。合計是各平台追蹤數相加，未去除重複追蹤的人。`}
 const cpm=document.getElementById('cpm');cpm.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('cheryl.hsieh.1030@gmail.com');cpm.textContent='已複製'}catch(e){cpm.textContent='請手動複製'}setTimeout(()=>cpm.textContent='複製信箱',2000)});
 (()=>{const f=document.getElementById('musif');if(!f)return;const load=()=>{if(location.hash==='#museum'&&!f.src){f.src=f.dataset.src}};f.addEventListener('load',()=>{const w=document.getElementById('musw');if(w)w.remove()});addEventListener('hashchange',load);load();
   addEventListener('message',e=>{if(e.source!==f.contentWindow||!e.data)return;const d=e.data;if(d.fw==='museum-h'&&d.h>200)f.style.height=Math.ceil(d.h)+'px';if(d.fw==='museum-go'&&/^#[a-z][a-z0-9-]{0,30}$/.test(d.hash)){location.hash=d.hash;scrollTo({top:0});if(d.hash==='#films'&&typeof d.film==='string'&&/^[\w-]{1,40}$/.test(d.film))setTimeout(()=>window.FWfilms?.open(d.film),120)}})})();
