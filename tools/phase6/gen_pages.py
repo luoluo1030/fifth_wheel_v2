@@ -53,6 +53,13 @@ def pages(s,cards):
         links=[(u,tx(t)) for u,t in re.findall(r'<a class="s-\w+" href="(https://[^"]+)"[^>]*>(.*?)</a>',b,re.S)]
         P.append({'n':tx(f(r'<h3>(.*?)</h3>',b)),'en':tx(f(r'class="enm">(.*?)</span>',b)),'r':tx(f(r'class="pcr">(.*?)</span>',b)),'i':tx(f(r'<p class="intro">(.*?)</p>',b)),
                   'k':[tx(x) for x in re.findall(r'<span>(.*?)</span>',f(r'<dd class="names">(.*?)</dd>',b))],'a':f(r'<img class="pfp pcav" src="(data:image/[\w+;,/=]+)"',b),'l':links,'main':'pc sm' not in b[:40]})
+    # 後台「🪪 館員證」有公開的，用那份的內容（和首頁 fw-crew.js 同一套規則）
+    CR={d.get('k'):d for d in A('CR')};LK=[('tw','Twitch'),('yt','YouTube'),('x','X'),('ig','Instagram'),('dc','Dcard')]
+    for p,k in zip([p for p in P if p['main']],('l','n')):
+        d=CR.get(k)
+        if not d:continue
+        for a,b in (('n','n'),('en','en'),('r','r'),('i','intro'),('k','aka')):p[a]=d.get(b) or p[a]
+        p['l']=[(d[x],t) for x,t in LK if d.get(x)] or p['l']
     def person(p):
         return f'''<li class="c">{f'<img class="av" src="{p["a"]}" alt="{E(p["n"])}的頭像" width="88" height="88">' if p['a'] else ''}<h3>{E(p['n'])}{f' <span class="s">{E(p["en"])}</span>' if p['en'] else ''}</h3><p class="s">{E(p['r'])}</p><p class="pre">{E(p['i'])}</p>{f'<p class="s">也可以叫：{E("、".join(p["k"]))}</p>' if p['k'] else ''}<p>{'　'.join(f'<a href="{E(u)}">{E(t)}</a>' for u,t in p['l'])}</p></li>'''
     lead=[p for p in P if p['main']];pal=[p for p in P if not p['main']]

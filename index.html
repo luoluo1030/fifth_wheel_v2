@@ -61,7 +61,7 @@
    fwImg(路徑,'t'|'f') 回傳對應 webp；不是這兩個資料夾的 jpg/png 就原樣回傳。
    fwImgA(路徑,sizes) 回傳 <img> 的 src／srcset／sizes／onerror 屬性：webp 載不到就退回原圖。 */
 (function(){
-  var RE=/^(.*?)((?:vinyl|pets|cards|outfits|gear|books|films|fanart|timeline|toys|want)\/[\w-]+)\.(jpe?g|png)$/i;
+  var RE=/^(.*?)((?:vinyl|pets|cards|outfits|gear|books|films|fanart|timeline|toys|want|crew)\/[\w-]+)\.(jpe?g|png)$/i;
   window.fwImg=function(u,k){
     if(typeof u!=='string')return u;var m=RE.exec(u);if(!m)return u;
     return m[1]+m[2]+(k==='f'?'_full_1200w.webp':'_thumb_400w.webp');
@@ -672,7 +672,26 @@ const WQ={"0b738cf0c788":["w","考慮中"]};
 </script>
 <script id="fw-wishqjs" src="app/wishq.js?v=23ff4f812f"></script>
 <script id="fw-votejs" src="app/vote.js?v=79c32d80b2"></script>
-<script id="fw-memberjs" src="app/member.js?v=423c072e2f"></script>
+<script id="fw-crdata">
+const CR=[];
+</script>
+<script id="fw-crewjs">
+/* fw-crew：「關於伍輪」兩位主播的介紹卡改讀後台「🪪 館員證」（CR，crew 集合）。
+   網頁裡寫好的內容是底稿：後台沒填或不公開的時候就維持底稿。成員頁、Media Kit 都是讀這兩張卡，會一起更新。要放在 fw-member.js 前面。 */
+(()=>{
+  const CH={l:'luoluo1030',n:'noreen_cani'},LK=[['tw','s-twitch'],['yt','s-yt'],['x','s-x'],['ig','s-ig'],['dc','s-dc']];
+  const crew=document.getElementById('crew');if(!crew||!Array.isArray(CR))return;
+  const icon={};crew.querySelectorAll('.pcs a').forEach(a=>{icon[a.className]??=a.cloneNode(true)});
+  for(const d of CR){const c=crew.querySelector(`.pc[data-ch="${CH[d.k]}"]`);if(!c)continue;
+    const set=(s,v)=>{const n=c.querySelector(s);if(n&&v)n.textContent=v};
+    set('h3',d.n);set('.enm',d.en);set('.pcr',d.r);set('.intro',d.intro);if(d.color)c.style.setProperty('--c',d.color);
+    const nm=c.querySelector('.names');if(nm&&d.aka?.length)nm.replaceChildren(...d.aka.map(t=>{const s=document.createElement('span');s.textContent=t;return s}));
+    const L=LK.filter(([k,cls])=>/^https:\/\//.test(d[k]||'')&&icon[cls]).map(([k,cls])=>{const a=icon[cls].cloneNode(true);a.href=d[k];return a});
+    if(L.length)c.querySelector('.pcs')?.replaceChildren(...L)}
+})();
+</script>
+<script id="fw-badgejs" src="app/badge.js?v=6157da44dd"></script>
+<script id="fw-memberjs" src="app/member.js?v=ad6cb63a89"></script>
 <script id="fw-mkitjs" src="app/mkit.js?v=62eceeec8d"></script>
 <script id="fw-sch30js" src="app/sch30.js?v=d48e749012"></script>
 <script id="fw-cbdata">

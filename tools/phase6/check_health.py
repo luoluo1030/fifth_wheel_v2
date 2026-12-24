@@ -18,7 +18,7 @@ m=re.search(r'^const CV=new Set\(\[(.*?)\]\)',S,re.M)
 for i in (re.findall(r'\d+',m.group(1)) if m else []):
     if not os.path.exists(os.path.join(ROOT,'covers',i+'.jpg')):out['images'].append({'where':'covers','path':f'covers/{i}.jpg'})
 # 1b. 收藏館的圖片與 3D 模型（2026-12-22）：網站只放 WebP 的（卡牌、書籍…），有縮圖＋大圖就算在
-REF=re.compile(r'^(?:cards|toys|want|outfits|gear|books|films|fanart|timeline|pets)/[^?#]+\.(?:jpe?g|png|webp|gif|glb|mp4)$',re.I)
+REF=re.compile(r'^(?:cards|toys|want|crew|outfits|gear|books|films|fanart|timeline|pets)/[^?#]+\.(?:jpe?g|png|webp|gif|glb|mp4)$',re.I)
 def refs(v):
     if isinstance(v,str):
         if REF.match(v):yield v
