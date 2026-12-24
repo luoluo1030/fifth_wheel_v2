@@ -333,6 +333,15 @@ rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="pan
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-gene-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startWants();', 'startWants();startGenes();')
+# 42. 🪪 館員證（2026-12-25，fw-crew-admin.js；crew 集合 → 「關於伍輪」介紹卡、成員頁和博物館的工作證）
+rep(TYBTN, '<button role="tab" aria-selected="false" data-p="cw">🪪 館員證<small>成員介紹與工作證</small></button>' + TYBTN)
+rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-cw" role="tabpanel">
+    <div class="bar"><h2>🪪 館員證</h2><span class="note" style="margin:0">「關於伍輪」介紹卡、成員頁和博物館的工作證共用這一份，填的內容都會公開。等級、常玩類型和收藏數會自動算。存檔後約 5 分鐘更新。</span></div>
+    <div id="cwEdit"></div><div id="cwList"></div>
+  </section>
+  <section class="panel" id="p-pet" role="tabpanel">''')
+rep('function startPets(){', open(os.path.join(here, 'fw-crew-admin.js'), encoding='utf-8').read() + 'function startPets(){')
+rep('startGenes();', 'startGenes();startCrews();')
 # 31. 🏛 博物館編輯器（2026-12-22，tools/phaseE/museum-admin.js；嵌入 fifth_wheel_museum 的 /editor/，存檔直接寫進博物館 repo）
 DDBTN = '<button role="tab" aria-selected="false" data-p="dd">🎨 塗鴉審核<small>博物館像素塗鴉板投稿</small></button>'
 rep(DDBTN, DDBTN + '<button role="tab" aria-selected="false" data-p="mus">🏛 博物館編輯器<small>房間、人物、音樂、文字</small></button>')

@@ -6,7 +6,7 @@ const appList=async c=>{const r=await c.match('index.html');const L=r?[...new Se
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE).then(()=>appList(c))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('fw-')&&k!==V&&k!==V+'-img').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 // 圖片：先給快取、背景再抓一次更新（同檔名換照片時，下次打開就是新圖）
-const IMG=/\/(vinyl|covers|pets|assets|cards|outfits|toys|gear|books|films|fanart|timeline|want)\/[^?]+\.(jpe?g|png|webp|gif)$/i;
+const IMG=/\/(vinyl|covers|pets|assets|cards|outfits|toys|gear|books|films|fanart|timeline|want|crew)\/[^?]+\.(jpe?g|png|webp|gif)$/i;
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin)return;
   // 直播狀態、OBS、控制頁不快取
   if(u.searchParams.has('obs')||u.searchParams.has('ctl')||u.pathname.includes('/obs/')||u.pathname.includes('/admin/'))return; // 後台另外處理，不能被當成首頁快取

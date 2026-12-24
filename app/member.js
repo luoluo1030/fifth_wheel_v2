@@ -12,6 +12,9 @@
   const dt=s=>{const d=new Date(s);return isNaN(d)?String(s||'').slice(0,10):d.toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric'})};
   const https=u=>/^https:\/\/\S+$/.test(u||'');
   const yt=u=>{const m=String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|live\/|embed\/))([\w-]{11})/);return m?m[1]:''};
+  // 工作證：museum-crew.json（gen_crew.py 產生，博物館也讀這份）；讀不到或沒公開就不顯示
+  let crewData=null;
+  const loadCrew=()=>crewData||(crewData=fetch('museum-crew.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>Array.isArray(a)?a:[]).catch(()=>{crewData=null;return []}));
   let streams=null;
   const loadStreams=()=>streams||(streams=fetch('streams.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>Array.isArray(a)?a:Array.isArray(a?.list)?a.list:[]).catch(()=>[]));
   const crew=document.getElementById('crew');if(!crew)return;
@@ -19,6 +22,7 @@
   const st=document.createElement('style');st.textContent=`.mbp .mbh{display:grid;grid-template-columns:auto 1fr;gap:18px 24px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:6px 6px 0 var(--line);padding:22px;border-top:14px solid var(--c)}
 .mbp .mbh img.pcav{width:120px;height:120px;border-radius:50%;border:3px solid var(--line);object-fit:cover}
 .mbp .mbh h2{margin:0;font-size:clamp(26px,4vw,40px)}.mbp .mbh .enm{display:block;color:var(--soft);font-weight:700}.mbp .mbh .pcr{display:inline-block;margin-top:6px;background:var(--c);border:2px solid var(--line);border-radius:99px;padding:2px 12px;font-weight:800}
+.mbp .mbtop{display:grid;gap:24px}.mbp .mbid{min-width:0}.mbp .mbid[hidden]{display:none}@media(min-width:900px){.mbp .mbtop:has(.mbid:not([hidden])){grid-template-columns:340px minmax(0,1fr);align-items:start}}
 .mbp .intro{white-space:pre-line;margin:0;grid-column:1/-1}.mbp .mbf{grid-column:1/-1;display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center}
 .mbp .mbf .names span{display:inline-block;margin-right:6px}.mbp .pcs{grid-column:1/-1}.mbp .mbx{display:inline-block;background:#e5383b;color:#fff;font-weight:800;border-radius:99px;padding:3px 12px;border:2px solid var(--line)}
 .mbp .mbg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px;margin-top:24px;align-items:start}
@@ -50,13 +54,13 @@
     const perf=sg.flatMap(r=>(r.p||[]).map(p=>({t:r.t,a:r.a,d:p.d||'',u:p.c||p.u||''}))).sort((a,b)=>b.d.localeCompare(a.d));
     const mk=m.mk&&typeof m.mk==='object'?Object.entries({Twitch:m.mk.twitch,YouTube:m.mk.yt,X:m.mk.x,Instagram:m.mk.ig,Dcard:m.mk.dcard}).filter(([,v])=>typeof v==='number'):[];
     const mkTot=mk.reduce((s,[,v])=>s+v,0);
-    const ss=(await loadStreams()).filter(x=>x&&x.c===m.ch).slice(0,5);
+    const [SL,CL]=await Promise.all([loadStreams(),loadCrew()]);const ss=SL.filter(x=>x&&x.c===m.ch).slice(0,5);
     box.innerHTML=`<p class="fbk"><a href="#crew">← 回關於伍輪</a></p>
-    <div class="mbh">${q('img.pcav')?.outerHTML||`<span style="font-size:80px">${m.emo}</span>`}
+    <div class="mbtop"><div class="mbid" hidden></div><div class="mbh">${q('img.pcav')?.outerHTML||`<span style="font-size:80px">${m.emo}</span>`}
       <div><h2>${E(q('h3')?.textContent||m.name)}</h2>${q('.enm')?`<span class="enm">${E(q('.enm').textContent)}</span>`:''}${q('.pcr')?`<span class="pcr">${E(q('.pcr').textContent)}</span>`:''}</div>
       ${q('.intro')?`<p class="intro">${E(q('.intro').textContent.trim())}</p>`:''}
       <div class="mbf">${live?`<a class="mbx" href="#live">🔴 直播中，去看 →</a>`:''}${q('.names')?`<span><b>暱稱</b> <span class="names">${q('.names').innerHTML}</span></span>`:''}<span><b>下次開台</b> ${E(q('#pcnx-'+k)?.textContent||'—')}</span></div>
-      ${q('.pcs')?.outerHTML||''}</div>
+      ${q('.pcs')?.outerHTML||''}</div></div>
     <div class="mbg">
       ${mk.length?`<div class="fbox"><h3>📊 各平台追蹤數</h3><div class="mbk"><div class="tot"><span>${mk.length} 個平台合計</span><b>${mkTot>=10000?'約 '+(mkTot/10000).toFixed(1)+' 萬':mkTot.toLocaleString('en-US')}</b></div>${mk.map(([p,v])=>`<div><span>${p}</span><b>${p==='X'&&m.mk.xShown?E(m.mk.xShown):v.toLocaleString('en-US')}</b></div>`).join('')}</div>${m.mk.date?`<p class="small" style="margin:8px 0 0">數據截至 ${E(m.mk.date.replace(/-/g,'/'))}</p>`:''}</div>`:''}
       <div class="fbox"><h3>🎮 遊戲庫</h3><div class="mbs"><div><b>${games.length}</b><span>款遊戲</span></div><div><b>${played}</b><span>款玩過</span></div><div><b>${HR(tot)}</b><span>小時</span></div></div>
@@ -66,7 +70,8 @@
       <div class="fbox"><h3>📼 最近直播</h3>${ss.length?`<ul class="mbl">${ss.map(x=>`<li><div><b>${E(x.title||'直播')}</b><small>${E(dt(x.start))}${x.game?'・'+E(x.game):''}${x.min?'・'+Math.round(x.min/60*10)/10+' 小時':''}</small></div>${https(x.vod)?`<a href="${E(x.vod)}" target="_blank" rel="noopener">▶ VOD</a>`:''}</li>`).join('')}</ul>`:'<p class="lvo">下播後會自動出現在這裡。</p>'}<p style="margin:10px 0 0"><a href="#live">去直播卡片 →</a></p></div>
       ${k==='n'?`<div class="fbox"><h3>🎤 歌回</h3>${sg.length?`<div class="mbs"><div><b>${sg.length}</b><span>首歌</span></div><div><b>${perf.length}</b><span>次演唱</span></div></div>${perf.length?`<h4 style="margin:6px 0">最近唱的歌</h4><ul class="mbl">${perf.slice(0,5).map(p=>`<li><div><b>${E(p.t)}</b><small>${E(p.a||'')}${p.d?'・'+E(p.d):''}</small></div>${https(p.u)?`<a href="${E(p.u)}" target="_blank" rel="noopener">▶</a>`:''}</li>`).join('')}</ul>`:''}`:'<p class="lvo">歌回紀錄整理中。</p>'}<p style="margin:10px 0 0"><a href="#songs">去歌回典藏廳 →</a>・<a href="#songform">🎤 我想聽這首</a></p></div>`:''}
       ${hl.length?`<div class="fbox"><h3>🎬 精華</h3><div class="mbt">${hl.map(h=>`<a href="${E(h.url)}" target="_blank" rel="noopener">${yt(h.url)?`<img src="https://i.ytimg.com/vi/${yt(h.url)}/hqdefault.jpg" alt="" loading="lazy">`:''}<b>${E(h.title)}</b></a>`).join('')}</div><p style="margin:10px 0 0"><a href="#clips">更多精華 →</a></p></div>`:''}
-    </div>`}
+    </div>`;
+    const id=CL.find(x=>x&&x.k===k&&x.n);if(id&&window.FWBadge){const b=box.querySelector('.mbid');b.append(FWBadge.make(id));b.hidden=false}}
   const show=()=>{const h=location.hash.slice(1);const k=h==='m/l'||h==='m-l'?'l':h==='m/n'||h==='m-n'?'n':'';if(k)draw(k).catch(()=>{})};
   addEventListener('hashchange',show);
   if(/^#m[\/-][ln]$/.test(location.hash)){dispatchEvent(new HashChangeEvent('hashchange'))}

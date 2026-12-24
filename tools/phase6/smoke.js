@@ -93,6 +93,11 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
   await page('展廳上一間下一間','index.html','#games',async pg=>{const seen=[];for(let i=0;i<20;i++){const h=await pg.evaluate(()=>location.hash.slice(1));if(h==='museum')break;if(seen.includes(h))throw new Error('繞圈了：'+h);seen.push(h);
       await pg.click(`#${h} .hallnav a:last-child`);await pg.waitForFunction(h=>!document.getElementById(h).classList.contains('on'),h);await pg.waitForTimeout(500)}
     const n=await pg.evaluate(()=>document.querySelectorAll('#ddm3 a').length-1);if(seen.length!==n)throw new Error(`走了 ${seen.length} 間，選單有 ${n} 間`)},{viewport:{width:1300,height:900}});
+  // 館員工作證：翻面後看不到的那一面不能被鍵盤或朗讀讀到；手機不能左右捲
+  await page('館員工作證','index.html','#m/l',async pg=>{const r=await pg.evaluate(()=>{const b=FWBadge.make({k:'l',n:'<b>測試</b>',job:'職業',hp:'文案',hpv:140,lv:3,sk:['技能'],bars:[['合作','🤝',30]],cnt:[['遊戲',1234,'款']],tw:'https://example.com/',x:'javascript:1',spr:'og.png'});
+      document.querySelector('#m-l [data-mb]').prepend(b);const [A,B]=b.querySelectorAll('.fwb-f'),s0=[A.inert,B.inert];b.querySelector('.fwb-a .fwb-x').click();
+      return {s0,s1:[A.inert,B.inert],name:b.querySelector('h3').textContent,w:b.querySelector('.fwb-t i').style.width,a:b.querySelectorAll('a').length,wide:document.documentElement.scrollWidth-innerWidth}});
+    if(JSON.stringify(r)!==JSON.stringify({s0:[false,true],s1:[true,false],name:'<b>測試</b>',w:'100%',a:1,wide:0}))throw new Error(JSON.stringify(r))},devices['iPhone 13']);
   await page('館長想入手清單','index.html','?wtdemo=1#want',async pg=>{const r=await pg.evaluate(()=>({n:FWwant.list().length,rows:document.querySelectorAll('.wt-row').length,on:document.getElementById('want').offsetHeight>0,nav:!!document.querySelector('#ddm3 a[href="#want"]'),wide:document.documentElement.scrollWidth-innerWidth}));
     if(!r.n||r.rows!==r.n||!r.on||!r.nav||r.wide>0)throw new Error('清單沒有正常顯示：'+JSON.stringify(r))},devices['iPhone 13']);
   await page('3D 載不到換成照片','index.html','?tsdemo=1#toys',async pg=>{const id=await pg.evaluate(()=>FWtoys.list().find(t=>t.glb)?.id);if(!id)return;await pg.evaluate(id=>FWtoys.open(id),id);await pg.waitForSelector('.ts-no3d',{timeout:5000});if(!await pg.$('.ts-in img'))throw new Error('沒有換成照片')});

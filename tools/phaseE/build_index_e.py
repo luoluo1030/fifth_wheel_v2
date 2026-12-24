@@ -625,4 +625,8 @@ rep('https://discord.gg/fifthwheel', DISCORD, 3)
 rep("g=>g.last>='2026-01-01'", "g=>g.last>=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric'}).format(new Date())")
 # 手機上「珞珞／諾琳」這排按鈕放不下就換行，不要把字擠成直排；「我的投稿進度」和上面的卡片留間距、輸入框跟其他表單一樣
 rep('</head>', '<style id="fw-fix1225">.gwho{flex-wrap:wrap}.gwho .chip{white-space:nowrap}#wq{margin-top:26px}#wq input{font:16px "Noto Sans TC",sans-serif;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);box-sizing:border-box}</style>\n</head>')
+# ===== 2026-12-25：🪪 館員工作證 =====
+# 資料 repo 匯出 CR（crew 集合）；fw-crew.js 把「關於伍輪」兩張介紹卡換成後台的內容，要在 fw-member.js 前面。
+# fw-badge.js 是工作證卡片（和博物館共用），成員頁打開時才讀 museum-crew.json
+rep('<script id="fw-memberjs">', '<script id="fw-crdata">\nconst CR=[];\n</script>\n<script id="fw-crewjs">\n' + open(os.path.join(here, 'fw-crew.js'), encoding='utf-8').read() + '</script>\n<script id="fw-badgejs">\n' + open(os.path.join(here, 'fw-badge.js'), encoding='utf-8').read() + '</script>\n<script id="fw-memberjs">')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

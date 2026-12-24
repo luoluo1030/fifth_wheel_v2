@@ -96,4 +96,13 @@ function repo(login,people,more={},push=true){ // 最小的假 GitHub
   await pg.selectOption('#gnF [name=a]','pet');await pg.click('#gnF [type=submit]');await wait(900);
   const ng=Object.values(JSON.parse(S.files['data/gene.json'])).find(x=>x.t==='測試彩蛋');ok(ng&&ng.a==='game'&&ng.b==='pet'&&ng.pub===true&&await gn()===n1+1,'新增彩蛋會存檔，元素照固定順序');
   ok(!pg.errs.length,'基因彩蛋沒有程式錯誤 '+pg.errs.slice(0,2).join(' | '));await cx.close();
+  // 🪪 館員證：兩個人固定、擋下不是 https 的連結、存檔欄位齊全
+  ({S,pg,cx}=await open('luoluo1030',{[me('luoluo1030')]:on},'admin/index.html',{'data/crew.json':JSON.stringify({l:{id:'l',n:'珞珞',r:'館長',hpv:0,pub:true}})}));
+  await pg.evaluate(()=>document.querySelector('nav [data-p=cw]').click());ok(await pg.locator('#cwList [data-cw]').count()===2,'館員證固定兩張');
+  await pg.click('#cwList [data-cw=l]');if(process.env.SHOTCW)await pg.screenshot({path:process.env.SHOTCW,fullPage:true});
+  ok(await pg.inputValue('#cwF [name=hpv]')==='0','HP 0 不會變成空白');
+  await pg.fill('#cwF [name=job]','測試職業');await pg.fill('#cwF [name=tw]','http://x');await pg.click('#cwF [type=submit]');ok(/https/.test(await pg.textContent('#cwMsg')),'不是 https 的連結會擋下');
+  await pg.fill('#cwF [name=tw]','https://example.com/');await pg.fill('#cwF [name=mpv]','250');await pg.click('#cwF [type=submit]');await wait(900);
+  const cw=JSON.parse(S.files['data/crew.json']).l;ok(cw.job==='測試職業'&&cw.r==='館長'&&cw.hpv===0&&cw.mpv===100&&cw.pub===true&&cw.id==='l','館員證會存檔');
+  ok(!pg.errs.length,'館員證沒有程式錯誤 '+pg.errs.slice(0,2).join(' | '));await cx.close();
   await br.close();srv.close();console.log(fails?`${fails} 項沒過`:'全部通過');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});
