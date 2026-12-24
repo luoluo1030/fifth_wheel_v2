@@ -617,4 +617,12 @@ rep('</head>', '<style id="fw-want">\n' + open(os.path.join(here, 'fw-want.css')
 # 要放在 fw-tidy.js 前面：空清單時它才知道要收進「籌備中」
 rep('<script id="fw-tidyjs">', '<script id="fw-wtdata">\nconst WT=[];\n</script>\n<script id="fw-wantjs">\n' + open(os.path.join(here, 'fw-want.js'), encoding='utf-8').read() + '</script>\n<script id="fw-tidyjs">')
 rep("const IC={'卡牌':'🃏',", "const IC={'想入手':'🛒','卡牌':'🃏',")
+# ===== 2026-12-25：推出前健檢 =====
+# Discord 邀請連結只寫在這裡，換連結改這一行就好（週表、社群連結、粉絲專區三處一起換）
+DISCORD = 'https://discord.gg/fifthwheel'
+rep('https://discord.gg/fifthwheel', DISCORD, 3)
+# 「今年玩過」跟著台北時間的年份走（原本寫死 2026）
+rep("g=>g.last>='2026-01-01'", "g=>g.last>=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric'}).format(new Date())")
+# 手機上「珞珞／諾琳」這排按鈕放不下就換行，不要把字擠成直排；「我的投稿進度」和上面的卡片留間距、輸入框跟其他表單一樣
+rep('</head>', '<style id="fw-fix1225">.gwho{flex-wrap:wrap}.gwho .chip{white-space:nowrap}#wq{margin-top:26px}#wq input{font:16px "Noto Sans TC",sans-serif;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);box-sizing:border-box}</style>\n</head>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

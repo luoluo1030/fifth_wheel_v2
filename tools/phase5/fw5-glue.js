@@ -64,7 +64,8 @@
   {const box=$('fw5wr');const GM=new Map([...arr(typeof G2!=='undefined'?G2:[]),...arr(G)].map(g=>[g.id,g]));
     const kv=r=>r.sc&&r.sc.kuso!=null?+r.sc.kuso:r.f!=null?r.f*2:null;
     const yrs=[...new Set([...arr(RV).map(r=>String(r?.d||'').slice(0,4)),...arr(VN).map(v=>String(v?.got||'').slice(0,4)),...arr(SG).flatMap(s=>arr(s?.p).map(p=>String(p?.d||'').slice(0,4)))].filter(y=>/^\d{4}$/.test(y)))].sort().reverse();
-    const y0=ym0.slice(0,4);if(!yrs.includes(y0))yrs.unshift(y0);
+    // 只列有紀錄的年份（剛跨年時不會先跳出全部是 0 的新年度）；一月還在回顧去年，所以預設去年
+    const y0=ym0.slice(0,4),yp=String(+y0-1);if(!yrs.length)yrs.push(y0);const yd=ym0.slice(5)==='01'&&yrs.includes(yp)?yp:yrs[0];
     const top=(a)=>{const m=new Map();a.filter(Boolean).forEach(x=>m.set(x,(m.get(x)||0)+1));return[...m].sort((a,b)=>b[1]-a[1])[0]||null};
     const stat=y=>{const rv=arr(RV).filter(r=>r&&String(r.d||'').startsWith(y));const ks=rv.filter(r=>(kv(r)||0)>0).sort((a,b)=>kv(b)-kv(a));
       const vn=arr(VN).filter(v=>v&&String(v.got||'').startsWith(y));const pf=arr(SG).flatMap(s=>arr(s&&s.p).filter(p=>String(p?.d||'').startsWith(y)).map(()=>s));
@@ -82,7 +83,7 @@
       return c};
     let cur=[];const draw=async y=>{const s=stat(y);box.innerHTML='<p class="lvo">產生中…</p>';cur=await Promise.all([0,1,2,3,4].map(k=>card(s,k)));box.innerHTML='';
       cur.forEach((c,i)=>{const f=document.createElement('figure');f.append(c);const b=document.createElement('button');b.className='btn';b.type='button';b.textContent='⬇ 下載這張';b.onclick=async()=>{if(!await FW.shareCanvas(c,`fifthwheel-wrapped-${y}-${i+1}.png`))alert('這張圖暫時無法下載，請稍後再試')};f.append(b);box.append(f)})};
-    const sel=$('fw5wy');sel.innerHTML=yrs.map(y=>`<option>${y}</option>`).join('');sel.addEventListener('change',()=>draw(sel.value));
+    const sel=$('fw5wy');sel.innerHTML=yrs.map(y=>`<option>${y}</option>`).join('');sel.value=yd;sel.addEventListener('change',()=>draw(sel.value));
     let done=false;const go=()=>{if(location.hash==='#wrapped'&&!done){done=true;draw(sel.value)}};addEventListener('hashchange',go);go()}
 
   /* 5.2 語言：依上次選擇套用 */
