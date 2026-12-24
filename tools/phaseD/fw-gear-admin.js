@@ -4,7 +4,7 @@
    照片 img 裁成 1:1。pr 入手價格、shop 購入店家只留在後台，資料匯出不會放到網站（資料 repo 的 leak_check 也會擋）。 */
 let GEAR={};
 const GRC=[['mic','🎙 麥克風'],['iface','🎚 錄音介面／混音器'],['hp','🎧 耳機／監聽'],['cam','📷 攝影機'],['light','💡 燈光'],['cap','📼 擷取卡'],['ctrl','🎛 控制器／Stream Deck'],['audio','💿 唱盤／音響'],
-  ['cpu','🧠 CPU'],['gpu','🎮 顯示卡'],['ram','🧩 記憶體'],['mb','🔌 主機板'],['ssd','💾 儲存裝置'],['psu','⚡ 電源'],['case','🗄 機殼'],['cool','❄️ 散熱'],['mon','🖥 螢幕'],['kb','⌨️ 鍵盤'],['mouse','🖱 滑鼠'],['other','📦 其他']];
+  ['cpu','🧠 CPU'],['gpu','🎮 顯示卡'],['ram','🧩 記憶體'],['mb','🔌 主機板'],['ssd','💾 儲存裝置'],['psu','⚡ 電源'],['case','🗄 機殼'],['cool','❄️ 散熱'],['mon','🖥 螢幕'],['kb','⌨️ 鍵盤'],['mouse','🖱 滑鼠'],['pad','🔋 滑鼠墊'],['desk','🪵 桌子'],['chair','🪑 椅子'],['other','📦 其他']];
 const GRCN=Object.fromEntries(GRC);
 const GRF=[{k:'n',label:'名稱',max:80,ph:'例如：主麥克風、珞珞的實況主機'},{k:'mdl',label:'品牌型號',max:80,ph:'例如：Shure SM7B、RTX 4070'},
   {k:'cat',label:'分類',list:GRC,item:1},{k:'pc',label:'屬於哪台主機（電腦零件才選）',pcs:1,item:1},
