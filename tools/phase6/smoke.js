@@ -45,6 +45,15 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
   for(const w of [320,360,375,389,390,414])for(const q of ['','?lang=en'])await page(`導覽列一行（${w}px${q?'，英文':''}）`,'index.html',q,nav,{viewport:{width:w,height:780},fonts:true});
   await page('歌回詳情視窗','index.html','',async pg=>{const w=await pg.evaluate(()=>{location.hash='#songs';return new Promise(r=>setTimeout(()=>{const b=document.querySelector('#sgg [data-sg]');if(!b)return r(null);b.click();setTimeout(()=>{const d=document.getElementById('sgd');r({open:d.open,w:d.offsetWidth,sw:d.scrollWidth-d.clientWidth})},400)},500))});if(w&&(!w.open||w.w<250||w.sw>1))throw new Error('歌曲詳情視窗沒有正常打開：'+JSON.stringify(w))});
   await page('歌回唱片大小','index.html','',async pg=>{const w=await pg.evaluate(()=>{location.hash='#songs';return new Promise(r=>setTimeout(()=>r(document.querySelector('.sgrec')?.offsetWidth||0),500))});if(w>80)throw new Error('唱片寬 '+w+'px，會蓋住歌名')});
+  // 跨年（2026-12-25 健檢）：一月的年度回顧先顯示去年，不要一打開全部是 0；「今年玩過」跟著年份走
+  await page('跨年','index.html','#wrapped',async pg=>{await pg.clock.setFixedTime(new Date('2027-01-01T04:00:00Z'));await pg.reload({waitUntil:'load'});await pg.waitForTimeout(800);
+    const r=await pg.evaluate(()=>{const y=document.getElementById('fw5wy');[...document.querySelectorAll('#chips .chip')].find(b=>b.textContent==='今年玩過').click();
+      return{y:y.value,all:[...y.options].map(o=>o.value),n:parseInt(document.getElementById('count').textContent),want:FWG.G.filter(g=>g.last>='2027').length}});
+    if(r.y!=='2026'||r.n!==r.want)throw new Error('跨年後不對：'+JSON.stringify(r))});
+  // 手機：「珞珞／諾琳」這排按鈕的字不能折成直排
+  await page('手機按鈕不直排','index.html','#games-roll',async pg=>{const bad=[];for(const h of ['games-roll','games']){await pg.evaluate(h=>{location.hash='#'+h},h);await pg.waitForTimeout(500);
+      bad.push(...await pg.evaluate(()=>[...document.querySelectorAll('.page.on .gwho .chip')].filter(b=>b.offsetHeight>56||b.getBoundingClientRect().right>innerWidth).map(b=>b.textContent+' '+b.offsetWidth+'x'+b.offsetHeight)))}
+    if(bad.length)throw new Error(bad.join('、'))},{viewport:{width:360,height:780}});
   // 鍵盤：第一個 Tab 是「跳到主要內容」；換頁後焦點在新頁面的大標；每一頁都剛好一個第一層標題
   await page('鍵盤與大標','index.html','',async pg=>{const at=()=>pg.evaluate(()=>{const a=document.activeElement;return a.className+'|'+a.textContent.trim().slice(0,20)});
     await pg.keyboard.press('Tab');if(!(await at()).startsWith('fwskip'))throw new Error('第一個 Tab 不是跳到主要內容：'+await at());
