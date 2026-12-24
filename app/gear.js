@@ -17,7 +17,7 @@
   const GHV='https://luoluo1030.github.io/fifth_wheel_v2/',fx=p=>typeof p==='string'&&p.startsWith('gear/')?GHV+p:p;
   const WN={l:'珞珞',n:'諾琳',b:'共用'};
   // 分類：前 8 個是實況器材，後面是電腦零件（規格單照這個順序排）
-  const CAT={mic:['🎙','麥克風'],iface:['🎚','錄音介面／混音器'],hp:['🎧','耳機／監聽'],cam:['📷','攝影機'],light:['💡','燈光'],cap:['📼','擷取卡'],ctrl:['🎛','控制器／Stream Deck'],audio:['💿','唱盤／音響'],
+  const CAT={mic:['🎙','麥克風'],arm:['🦾','麥克風支架'],cable:['🔗','線材'],iface:['🎚','錄音介面／混音器'],hp:['🎧','耳機／監聽'],cam:['📷','攝影機'],light:['💡','燈光'],cap:['📼','擷取卡'],ctrl:['🎛','控制器／Stream Deck'],audio:['💿','唱盤／音響'],
     cpu:['🧠','CPU'],gpu:['🎮','顯示卡'],ram:['🧩','記憶體'],mb:['🔌','主機板'],ssd:['💾','儲存裝置'],psu:['⚡','電源'],case:['🗄','機殼'],cool:['❄️','散熱'],mon:['🖥','螢幕'],kb:['⌨️','鍵盤'],mouse:['🖱','滑鼠'],pad:['🔋','滑鼠墊'],desk:['🪵','桌子'],chair:['🪑','椅子'],other:['📦','其他']};
   const CO=Object.keys(CAT);
   const demo=()=>[
