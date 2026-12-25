@@ -204,7 +204,9 @@ const FWcardsInit=()=>{
   // ---------- 一張卡（格子小卡和檢視窗大卡共用） ----------
   const back=c=>c.b?`<img src="${E(IMG(c.b,'f'))}" alt="${E(c.n)} 背面" decoding="async">`
     :`<div class="cdbk" aria-label="卡背"><b>FIFTH<br>WHEEL</b><span>伍輪收藏</span></div>`;
-  const front=(c,big)=>c.f?(big?`<img src="${E(IMG(c.f,'f'))}" alt="${E(c.n)}" decoding="async">`:`<img ${IMGA(E(c.f),'(max-width:760px) 30vw, 180px')} alt="${E(c.n)}" loading="lazy" decoding="async">`)
+  // 列表照片實際顯示多寬：多張的卡框橫跨兩格，照一般卡的寬度挑圖會拿到小縮圖，放大就糊
+  const SZ=c=>c.kind==='frame'&&incs(c).length>1?'(max-width:760px) 72vw, 490px':'(max-width:760px) 30vw, 180px';
+  const front=(c,big)=>c.f?(big?`<img src="${E(IMG(c.f,'f'))}" alt="${E(c.n)}" decoding="async">`:`<img ${IMGA(E(c.f),SZ(c))} alt="${E(c.n)}" loading="lazy" decoding="async">`)
     :`<div class="cdph"><b data-noi18n>${E(c.n)}</b><span>照片準備中</span></div>`;
   const grade=c=>c.kind==='slab'?[c.gco,c.gr].filter(Boolean).join(' '):'';
   const label=(c,side)=>c.kind!=='slab'?'':`<div class="cdlab"><div><b>${E(c.gco||'鑑定')}</b><small>${E(side?'CERTIFIED':[c.set,c.no].filter(Boolean).join('・'))}</small><span>${E(c.n)}</span></div>${c.gr?`<em>${E(c.gr)}</em>`:''}</div>`;
