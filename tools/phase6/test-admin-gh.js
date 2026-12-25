@@ -102,7 +102,7 @@ function repo(login,people,more={},push=true){ // 最小的假 GitHub
   await pg.click('#cwList [data-cw=l]');if(process.env.SHOTCW)await pg.screenshot({path:process.env.SHOTCW,fullPage:true});
   ok(await pg.inputValue('#cwF [name=hpv]')==='0','HP 0 不會變成空白');
   await pg.fill('#cwF [name=job]','測試職業');await pg.fill('#cwF [name=tw]','http://x');await pg.click('#cwF [type=submit]');ok(/https/.test(await pg.textContent('#cwMsg')),'不是 https 的連結會擋下');
-  await pg.fill('#cwF [name=tw]','https://example.com/');await pg.fill('#cwF [name=mpv]','250');await pg.click('#cwF [type=submit]');await wait(900);
+  await pg.fill('#cwF [name=tw]','https://example.com/');await pg.fill('#cwF [name=mpv]','250');await pg.click('#cwF [type=submit]');for(let i=0;i<40&&JSON.parse(S.files['data/crew.json']).l.job!=='測試職業';i++)await wait(200);   // CI 慢的時候 0.9 秒還沒存完，改成等到存好（最多 8 秒）
   const cw=JSON.parse(S.files['data/crew.json']).l;ok(cw.job==='測試職業'&&cw.r==='館長'&&cw.hpv===0&&cw.mpv===100&&cw.pub===true&&cw.id==='l','館員證會存檔');
   ok(!pg.errs.length,'館員證沒有程式錯誤 '+pg.errs.slice(0,2).join(' | '));await cx.close();
   // 2026-12-25 健檢：存檔可靠度、照片上傳、卡牌工具

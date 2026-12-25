@@ -1,0 +1,71 @@
+/* 卡牌收藏櫃（2026-12-25）：櫃子、卡片和操作都照舊，只換展間佈景和按鈕材質。共用佈景在 fw-room.css。
+   櫃子和卡片不加濾鏡：近千張卡，iPhone 會因為記憶體不足關掉分頁 */
+/* 這一頁會捲到很長，牆面不即時混色，改用先染好的三張圖（wall_1 傍晚、wall_2 夜晚、wall_3 凌晨），省手機記憶體 */
+#cards{background-image:url(../assets/museum/wall.webp);background-size:560px;background-blend-mode:normal}
+#cards[data-t="1"]{background-image:url(../assets/museum/wall_1.webp)}#cards[data-t="2"]{background-image:url(../assets/museum/wall_2.webp)}#cards[data-t="3"]{background-image:url(../assets/museum/wall_3.webp)}
+#cards{--ban:#d6a447;--banI:#3f231b;--purI:#5c3420}
+#cards:is([data-t="2"],[data-t="3"]){--purI:#ffdc8c}
+#cards #cdroom .cd-top{margin:16px 0 20px}
+#cards #cdroom .cd-top h2{font-family:var(--px);font-size:clamp(40px,4.4vw,56px);letter-spacing:.02em}
+#cards #cdroom .cd-art-cabinet{--size:clamp(72px,6.6vw,88px)}
+/* 黃銅名牌：分頁、按鈕、小標籤 */
+#cards #cdroom :is(.cdtab,.cdcab .btn),#cards #cdroom>:is(.cd-top,.cdbar) .cd-action{border:solid transparent;border-width:12px 14px;border-image:url(../assets/museum/plate.webp) 46 46 fill/13px;border-radius:0;background:none;color:#4a2b26;box-shadow:none;filter:drop-shadow(0 3px 2px rgba(43,20,16,.35));min-height:52px;padding:0 6px}
+#cards #cdroom .cdtabs{gap:12px;margin-bottom:18px}
+#cards #cdroom .cdtab{padding:2px 0}
+#cards #cdroom .cdtab small{color:#5b3727;opacity:1}
+#cards #cdroom .cdtab[aria-selected=true],#cards #cdroom .cdbar .cd-filter[aria-expanded=true]{color:#fff3dc;background:#6a3b22 border-box;border-image:url(../assets/museum/plate.webp) 15/5px}
+#cards #cdroom .cdtab[aria-selected=true] small{color:#ffe3ae}
+#cards #cdroom .cd-top [data-desk] b{color:#7a2f16}
+#cards #cdroom .cdbar{gap:10px;margin-bottom:22px}
+#cards #cdroom .cdq{min-height:52px;border:3px solid #7a4425;border-radius:0;background:#fffaf0;color:#4a2b26;box-shadow:inset 0 3px 5px rgba(74,43,38,.25)}
+#cards #cdroom .cdq:focus-within{outline:3px solid #ffd23f;outline-offset:2px}
+#cards #cdroom .cdq input:focus-visible{outline:0}
+#cards #cdroom .cdq input::placeholder{color:#7d5f50;opacity:1}
+#cards #cdroom .cdchips .chip{border-width:10px 11px;border-image-width:11px;border-radius:0;min-height:52px;padding:0 4px}
+#cards #cdroom .cdchips .chip[aria-pressed=true]{color:#fff3dc;background:#6a3b22 border-box;border-image:url(../assets/museum/plate.webp) 15/5px;box-shadow:none}
+#cards #cdroom .cdsel select{appearance:none;min-height:52px;padding:0 24px 0 6px;border:solid transparent;border-width:10px 11px;border-image:url(../assets/museum/plate.webp) 15/5px;border-radius:0;color:#4a2b26;font-weight:700;color-scheme:light;
+  background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="9"><path d="M1 1l6 6 6-6" fill="none" stroke="%234a2b26" stroke-width="2.5"/></svg>') calc(100% - 2px) 50% no-repeat padding-box,#f6d396 border-box}
+#cards #cdroom .cdsel option{background:#fffaf0;color:#4a2b26}
+#cards #cdroom :is(.cdcab,.cbroom){box-shadow:inset 0 0 24px #120607aa,0 18px 16px -4px rgba(43,20,16,.5)}
+#cards #cdroom .cdsum{color:var(--ink);font-weight:700}
+#cards>.wrap>p{max-width:64em;margin-top:30px;font-size:15px}
+#cards>.wrap>p+p{margin-top:8px}
+/* 視窗：羊皮紙配深木框；卡冊翻開時維持深色，才看得清楚透明卡袋 */
+#cards .cddlg h3,#cards .cd-desk h3{font-family:var(--px)}
+#cards .cdstage{border-radius:0;box-shadow:inset 0 0 0 3px #7a4425,inset 0 0 0 5px #d6a447}
+#cards dialog :is(.btn,.cd-action,.cdtags span,.cd-options,.cd-options input,.cd-order li){border-radius:0}
+#cards .cdtags span{border-width:1px;background:#fffaf0}#cards .cdtags .g{background:#d6a447}
+#cards .cd-desk{border:6px solid #5d331d;border-radius:0;box-shadow:none;background:#fff3dc}
+#cards #cdroom .cd-desk [data-save]{background:#6a3b22;color:#fff3dc}
+#cards dialog .btn.p{background:#6a3b22;border-color:#d6a447;color:#fff3dc}
+@media(min-width:1081px){#cards #cdroom .cdsel select{max-width:156px}}
+#cards .cbdlg{border:0;outline:0;background:none;color:#f6eedd}
+@media(max-width:1080px){#cards #cdroom .cdtabs{gap:8px}#cards #cdroom .cdtab{border-width:10px 8px;border-image-width:11px}}
+@media(max-width:760px){#cards .cdctl{bottom:-12px}}
+@media(max-width:640px){
+#cards{background-size:400px}
+#cards>.wrap{padding-inline:0}
+#cards #cdroom .cd-top{margin:12px 0 14px;flex-wrap:wrap}
+#cards #cdroom .cd-top h2{flex:1 0 100%;font-size:32px;gap:6px}
+#cards #cdroom .cd-dice .cd-icon{margin-right:6px}
+#cards #cdroom .cd-art-cabinet{--size:56px}
+#cards #cdroom>:is(.cd-top,.cdbar) .cd-action{border-width:9px 10px;border-image-width:10px;min-height:46px;padding:0 4px}
+#cards #cdroom .cd-top button span{display:inline}
+#cards #cdroom .cdtabs{gap:8px 6px}
+#cards #cdroom .cdtab{border-width:7px 6px;border-image-width:9px;flex-direction:column;gap:2px;text-align:center;line-height:1.3}
+#cards #cdroom .cdtab .cd-art{--size:46px}#cards #cdroom .cdtab .cd-art-frame{--size:62px}
+#cards #cdroom .cdq{min-height:46px}
+#cards #cdroom .cdbar.expanded :is(.chip,select){min-height:46px}}
+/* 地板擺設：旋轉卡架、卡包木箱、鑑卡桌、高腳椅、玻璃罩展示座。大小跟著 --w 走；晚上檯燈和玻璃罩會亮 */
+#cards .rm-floor{--w:min(1080px,100vw - 32px);height:180px;margin-top:calc(var(--w)*.21 + 30px)}
+#cards .rm-props{position:absolute;left:50%;bottom:64px;translate:-50%;width:var(--w);height:0;filter:var(--sp) drop-shadow(0 9px 6px rgba(43,20,16,.5))}
+#cards .rm-props i{position:absolute;bottom:0;background:50% 100%/100% 100% no-repeat}
+#cards .rm-props .c1{left:2%;height:calc(var(--w)*0.27);aspect-ratio:141/318;background-image:url(../assets/museum/cardrack.webp)}
+#cards .rm-props .c2{left:15.5%;height:calc(var(--w)*0.14);aspect-ratio:338/291;background-image:url(../assets/museum/packchest.webp)}
+#cards .rm-props .c3{left:34%;height:calc(var(--w)*0.24);aspect-ratio:583/372;background-image:url(../assets/museum/carddesk.webp)}
+#cards .rm-props .c4{right:17.5%;height:calc(var(--w)*0.15);aspect-ratio:166/291;background-image:url(../assets/museum/stool.webp)}
+#cards .rm-props .c5{right:3%;height:calc(var(--w)*0.25);aspect-ratio:126/312;background-image:url(../assets/museum/carddome.webp)}
+#cards .rm-floor::before,#cards .rm-floor::after{content:"";position:absolute;z-index:1;bottom:64px;translate:-50% 50%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,120,.75),rgba(255,184,90,.22) 50%,transparent);mix-blend-mode:screen;opacity:var(--glow);pointer-events:none}
+#cards .rm-floor::before{left:calc(50% - var(--w)*.097);margin-bottom:calc(var(--w)*.205);width:calc(var(--w)*.26)}
+#cards .rm-floor::after{left:calc(50% + var(--w)*.42);margin-bottom:calc(var(--w)*.185);width:calc(var(--w)*.2)}
+@media(max-width:640px){#cards .rm-floor{height:120px;margin-top:calc(var(--w)*.2 + 24px)}#cards .rm-props,#cards .rm-floor::before,#cards .rm-floor::after{bottom:48px}}

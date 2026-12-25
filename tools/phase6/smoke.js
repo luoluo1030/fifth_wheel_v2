@@ -55,6 +55,14 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     const t=await pg.$eval('#sgg h4',e=>e.textContent.trim());await pg.fill('#sgq2',t);const m=await pg.$$eval('#sgg .sc h4',x=>x.map(e=>e.textContent.trim()));if(!m.includes(t))throw new Error('搜尋找不到：'+t);
     await pg.fill('#sgq2','');if(await pg.$$eval('#sgg .sc',x=>x.length)!==n)throw new Error('清空搜尋後數量不對');
     const g=await pg.evaluate(()=>{const a=document.querySelector('#songs .rm-halls').getBoundingClientRect().bottom,i=[...document.querySelectorAll('#songs .rm-stage i')].map(e=>e.getBoundingClientRect());return[i.length,Math.min(...i.map(r=>r.top))-a]});if(g[0]!==4||g[1]<0)throw new Error('小舞台少了東西或蓋到展間圖示：'+g)},{viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  // 卡牌櫃佈景：五個分頁都點得到、檢視窗打得開；長頁面的小卡和牆面不能用濾鏡或混色（iPhone 記憶體）；卡冊翻開後背景維持透明
+  await page('卡牌櫃佈景','index.html','#cards',async pg=>{await pg.waitForSelector('#cdgrid .cdcell',{timeout:15000}).catch(()=>{});if(!await pg.$('#cdgrid .cdcell'))return;
+    const r=await pg.evaluate(()=>{const c=(q,k)=>[...document.querySelectorAll(q)].some(e=>getComputedStyle(e)[k]!==(k==='filter'?'none':'normal'));return[c('#cdgrid .cdcell,#cdgrid .cdk,#cdgrid img,#cards .cdcab','filter'),c('#cdgrid .cdcell,#cdgrid .cdk,#cards','backgroundBlendMode'),document.querySelectorAll('#cards .rm-halls a').length>0]});
+    if(r[0]||r[1]||!r[2])throw new Error('佈景不對：'+JSON.stringify(r));
+    const g=await pg.evaluate(()=>{const a=document.querySelector('#cards .rm-halls').getBoundingClientRect().bottom,i=[...document.querySelectorAll('#cards .rm-props i')].map(e=>e.getBoundingClientRect());return[i.length,Math.min(...i.map(r=>r.top))-a]});if(g[0]!==5||g[1]<0)throw new Error('地板擺設不對：'+g);
+    await pg.click('#cdgrid .cdcell');if(!await pg.$eval('#cddlg',d=>d.open))throw new Error('檢視窗打不開');await pg.keyboard.press('Escape');
+    for(const t of await pg.$$('#cards .cdtab')){await t.click();if(await t.getAttribute('aria-selected')!=='true')throw new Error('分頁點不到')}
+    const b=await pg.$eval('#cards .cbdlg',d=>getComputedStyle(d).backgroundColor).catch(()=>'rgba(0, 0, 0, 0)');if(b!=='rgba(0, 0, 0, 0)')throw new Error('卡冊視窗有底色：'+b)});
   await page('歌回唱片大小','index.html','',async pg=>{const w=await pg.evaluate(()=>{location.hash='#songs';return new Promise(r=>setTimeout(()=>r(document.querySelector('.sgrec')?.offsetWidth||0),500))});if(w>80)throw new Error('唱片寬 '+w+'px，會蓋住歌名')});
   // 2026-12-25 健檢：3D 載入中切到照片，晚到的 3D 不能蓋上去；過去直播篩選後沒有紀錄要說清楚；舊的 40 字卡片連結還認得
   await page('展示台切換與篩選','index.html','#live',async pg=>{
