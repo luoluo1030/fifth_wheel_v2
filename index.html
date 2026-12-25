@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="app/site.css?v=2afd5743f9">
+<link rel="stylesheet" href="app/site.css?v=18fcad408a">
 <script id="fw-errjs">
 /* fw-err：前台錯誤回報。觀眾的瀏覽器出現 JavaScript 錯誤時，把「錯誤訊息、檔名、行號、頁面、裝置類型」送到 fw-live Worker 計數。
    不送網址參數、不送個人資料；同一個錯誤一次瀏覽只送一次，每台裝置每天最多 5 筆；外掛、跨網域、網路斷線這類跟網站無關的錯誤不送。
@@ -449,16 +449,19 @@
 </div></section>
 <section class="band page" id="petp"><div class="wrap" id="ptd"></div></section>
 <dialog id="plb" aria-label="照片"><img id="plbi" alt=""><div class="bar"><button class="btn" type="button" id="plbp" aria-label="上一張">◀</button><p id="plbc"></p><button class="btn" type="button" id="plbn" aria-label="下一張">▶</button><button class="btn" type="button" id="plbx">關閉</button></div></dialog>
-<section class="band page" id="kuso"><div class="wrap">
+<section class="band page rm-room" id="kuso"><div class="rm-beam" aria-hidden="true"></div><div class="rm-ivy l" aria-hidden="true"></div><div class="rm-ivy r" aria-hidden="true"></div><div class="wrap">
   <h2>博物館</h2>
   <hr class="mdiv">
   <nav class="ptabs" aria-label="遊戲圖鑑分頁"><a href="#games">🎮 全部遊戲</a><a href="#games-done">🏁 通關神作</a><a href="#kuso">💩 糞作鑑定所</a></nav>
-  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">糞作鑑定所</h3>
+  <h3 class="rm-t">糞作鑑定所</h3>
   <p class="lede">伍輪五項鑑定，每項 0 到 10 分。糞作指數和精神污染越高越「糞」，趣味性、節目效果、推薦購買越高越推。糞不代表不好玩，有些糞作就是最好笑的那種。</p>
-  <div class="ktabs" id="kt"></div>
-  <div style="display:flex;gap:8px;align-items:center;margin-bottom:16px;flex-wrap:wrap"><label for="ky" style="font-weight:700">年份</label><select id="ky" class="chip"></select><span class="count" id="kn"></span></div>
-  <div class="kl" id="kl"></div>
-  <form class="fbox ff fw-kf" data-form="kuso" id="kusoform" novalidate>
+  <div class="ks-tools"><label for="ky" style="font-weight:700">年份</label><select id="ky" class="chip"></select><span class="count" id="kn"></span></div>
+  <div class="ks-m"><div class="ks-top" aria-hidden="true"><i class="ks-ga"></i><i class="ks-ga"></i><i class="ks-pi"></i><i class="ks-la"></i></div>
+    <div class="ks-body"><div class="ks-scr" id="ksc" aria-live="polite"></div><div class="ks-panel"><div class="ktabs" id="kt" role="group" aria-label="排行榜"></div></div><div class="ks-slot" id="kst"></div></div>
+    <div class="ks-feet" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+  <div id="ksr" hidden><h3 class="rm-s">鑑定報告</h3><p class="ks-lg"><span><i class="ks-sp"></i>糞作指數 6 分以上</span><span><i class="ks-ss"></i>推薦購買 8 分以上</span></p><div class="kl" id="kl"></div></div>
+  <h3 class="rm-s">送驗櫃台</h3>
+  <div class="ks-desk">  <form class="fbox ff fw-kf" data-form="kuso" id="kusoform" novalidate>
     <h3 style="margin:0">💩 推坑一款糞作給我們鑑定</h3>
     <label>遊戲名稱 <em>必填</em><input name="n" maxlength="80" required autocomplete="off" placeholder="例如：某某洗衣店模擬器"></label>
     <label>Steam 或商店連結 <span>選填</span><input name="u" type="url" maxlength="300" autocomplete="off" placeholder="https://store.steampowered.com/app/…"></label>
@@ -468,8 +471,8 @@
     <input type="hidden" name="to" value="伍輪全員"><input type="hidden" name="why">
     <label class="hpot" aria-hidden="true">網站<input name="website" tabindex="-1" autocomplete="off"></label>
     <div class="fact"><button class="btn p" type="submit">送出推坑</button><span class="fmsg" role="status"></span></div>
-  </form>
-</div></section>
+  </form><i class="ks-chest" aria-hidden="true"></i></div>
+</div><div class="wrap rm-go"><h3 class="rm-s">去別間逛逛</h3><nav class="rm-halls" aria-label="所有展間"></nav></div><div class="rm-floor" aria-hidden="true"><div class="rm-props"><i class="k1"></i><i class="k2"></i><i class="k3"></i><i class="k4"></i><i class="k5"></i></div></div></section>
 
 <section class="proj band page-crew" id="projects"><div class="wrap">
   <h2>專案與伺服器</h2>
@@ -653,7 +656,7 @@ const CV=new Set([240720, 287980, 359840, 391540, 405640, 510420, 524220, 553420
 const MK={date:'2026-12-23',x:33957,xShown:'3.4萬',ig:5179,twitch:1374,dcard:1305,yt:153,from:'2026-12-21'};
 const MK2={date:'2026-12-21',twitch:507,yt:193,x:423};
 </script>
-<script id="fw-main" src="app/main.js?v=26dda36861"></script>
+<script id="fw-main" src="app/main.js?v=2bc7839f6c"></script>
 <script>{const h=document.querySelector('header.nav'),b=document.getElementById('navt');const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.textContent=o?'✕ 收起':'☰ 選單'};b.addEventListener('click',()=>set(!h.classList.contains('open')));addEventListener('hashchange',()=>set(false))}</script>
 <script id="fw-foldjs" src="app/fold.js?v=e102c2d502"></script>
 <script id="fw-navjs">

@@ -428,16 +428,22 @@ if(window.FW?.mock&&FAN&&typeof FAN==='object'){/* ?mock=true：Phase 4 假資�
   const K5=[['kuso','糞作指數','年度糞作榜'],['fun','趣味性','趣味性榜'],['show','節目效果','節目效果榜'],['pol','精神污染','精神污染榜'],['buy','推薦購買','推薦購買榜']];
   const GM=new Map([...G2,...G].map(g=>[g.id,g]));
   const val=(r,k)=>r.sc&&r.sc[k]!=null?+r.sc[k]:k==='kuso'&&r.f!=null&&!r.sc?r.f*2:k==='buy'&&r.r!=null&&!r.sc?r.r*2:null;
-  const RR=(Array.isArray(RV)?RV:[]).filter(r=>r&&r.id);let km='kuso',kyr='';
+  const RR=[...(Array.isArray(RV)?RV:[]),...(window.FWkdemo||[])].filter(r=>r&&r.id);let km='kuso',kyr='';
   const yrs=[...new Set(RR.map(r=>String(r.d||'').slice(0,4)).filter(Boolean))].sort().reverse();
   const ky=document.getElementById('ky');ky.innerHTML='<option value="">全部</option>'+yrs.map(y=>`<option>${y}</option>`).join('');
-  const drawK=()=>{document.getElementById('kt').innerHTML=K5.map(([k,,t])=>`<button class="chip" type="button" data-km="${k}" aria-pressed="${k===km}">${t}</button>`).join('');
+  const drawK=()=>{document.getElementById('kt').innerHTML=K5.map(([k,,t])=>`<button class="ks-b" type="button" data-km="${k}" aria-pressed="${k===km}"><i></i><span>${t}</span></button>`).join('');
     const l=RR.filter(r=>!kyr||String(r.d||'').startsWith(kyr)).map(r=>({r,v:val(r,km)}))/* 糞作榜只列有分數的 */.filter(x=>x.v!=null&&(km!=='kuso'||x.v>0)).sort((a,b)=>b.v-a.v||String(b.r.d).localeCompare(a.r.d)).slice(0,20);
     document.getElementById('kn').textContent=l.length?`共 ${l.length} 款`:'';
-    document.getElementById('kl').innerHTML=l.length?l.map(({r},i)=>{const g=GM.get(r.id)||{id:r.id,n:r.n||('Steam '+r.id)};
-      return `<article class="kc"><span class="rk">${i+1}</span><div class="cv">${CV.has(r.id)?`<img src="covers/${r.id}.jpg" alt="" loading="lazy">`:'<div class="noc" style="background:var(--ban)"></div>'}</div><div><h3>${esc(g.n||r.n||'')}</h3><span class="meta">${esc(r.who||'伍輪')}鑑定${r.d?'・'+esc(r.d.replace(/-/g,'/')):''}</span>
-        <div class="kb5">${K5.map(([k,l])=>{const v=val(r,k);return `<div class="${k===km?'on':''}"><span>${l} ${v==null?'—':v}</span><u><i style="width:${v==null?0:v*10}%"></i></u></div>`}).join('')}</div>
-        ${r.s?`<q>${esc(r.s)}</q>`:''}${https(r.v)?`<a href="${esc(r.v)}">看這段 VOD →</a>`:''}</div></article>`}).join(''):'<p class="lvo">還沒有鑑定紀錄。成員在後台寫評論時給五項分數，就會出現在這裡。</p>'};
+    const $=i=>document.getElementById(i),nm=r=>GM.get(r.id)?.n||r.n||'Steam '+r.id;
+    const pic=r=>`<div class="cv">${CV.has(r.id)?`<img src="covers/${r.id}.jpg" alt="" loading="lazy">`:'<div class="noc"></div>'}</div>`;
+    const txt=(r,i)=>`<small class="rk">第 ${i} 名</small><h3>${esc(nm(r))}</h3><span class="meta">${esc(r.who||'伍輪')}鑑定${r.d?'・'+esc(r.d.replace(/-/g,'/')):''}</span>`;
+    const say=r=>`${r.s?`<q>${esc(r.s)}</q>`:''}${https(r.v)?`<a href="${esc(r.v)}">看這段 VOD →</a>`:''}`;
+    const seal=r=>`<span class="ks-seals" aria-hidden="true">${val(r,'kuso')>=6?'<i class="ks-sp"></i>':''}${val(r,'buy')>=8?'<i class="ks-ss"></i>':''}</span>`;
+    const top=l[0]?.r;$('ksc').innerHTML=top?`${pic(top)}<div class="ks-i">${txt(top,1)}${say(top)}</div>${seal(top)}`:'<p class="ks-none">等待送驗<small>還沒有鑑定紀錄。成員在後台寫評論時給五項分數，就會出現在這裡。</small></p>';
+    if(!$('kst').children.length)$('kst').innerHTML=K5.map(([k,l])=>`<div class="ks-t ${k}" data-k="${k}"><b aria-hidden="true"><u></u></b><span>${l}</span><strong></strong></div>`).join('');
+    for(const t of $('kst').children){const v=top?val(top,t.dataset.k):null;t.style.setProperty('--v',Math.max(0,Math.min(10,v||0)));t.classList.toggle('on',t.dataset.k===km);t.lastElementChild.textContent=v==null?'—':v}
+    $('ksr').hidden=l.length<2;
+    $('kl').innerHTML=l.slice(1).map(({r},i)=>`<article class="kc">${pic(r)}${txt(r,i+2)}<div class="kb5">${K5.map(([k,l])=>{const v=val(r,k);return `<div class="${k===km?'on':''}"><span>${l}</span><u><i style="width:${v==null?0:v*10}%"></i></u><b>${v==null?'—':v}</b></div>`}).join('')}</div>${say(r)}${seal(r)}</article>`).join('')};
   document.getElementById('kt').addEventListener('click',e=>{const b=e.target.closest('[data-km]');if(b){km=b.dataset.km;drawK()}});ky.addEventListener('change',()=>{kyr=ky.value;drawK()});drawK();
   // 粉絲專區
   const F=FAN&&typeof FAN==='object'?FAN:{};const out=[];
