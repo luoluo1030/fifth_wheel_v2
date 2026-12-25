@@ -69,3 +69,4 @@
 #cards .rm-floor::before{left:calc(50% - var(--w)*.097);margin-bottom:calc(var(--w)*.205);width:calc(var(--w)*.26)}
 #cards .rm-floor::after{left:calc(50% + var(--w)*.42);margin-bottom:calc(var(--w)*.185);width:calc(var(--w)*.2)}
 @media(max-width:640px){#cards .rm-floor{height:120px;margin-top:calc(var(--w)*.2 + 24px)}#cards .rm-props,#cards .rm-floor::before,#cards .rm-floor::after{bottom:48px}}
+#cards [data-cdretry]{color:#4a2b26}/* 晚上的字是淺色，按鈕底也是淺色，會看不到 */

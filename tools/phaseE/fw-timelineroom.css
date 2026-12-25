@@ -1,0 +1,71 @@
+/* 時光標本室（2026-12-25）：一座古董時鐘櫃，櫃頂的指針走台北時間（fw-timeline.js 設 --h、--m），
+   玻璃櫃門裡是一年一層的地層。篩選、深度尺、標本卡都照舊（fw-timeline.js／fw-timeline.css），共用佈景在 fw-room.css。
+   --k 是圖的 1 像素在畫面上多寬；兩側立柱是直的，地層變長時直接拉長 */
+#timeline .tl-bar{margin:22px 0 24px;gap:10px 22px}
+#timeline .tl-bar .cdchips{margin:0}
+#timeline .tl-lb{font-family:var(--px);font-size:16px}
+#timeline .tl-bar :is(.cdchips+.cdchips,.tl-flip)::before{display:none}
+#timeline .tl-bar :is(.cdchips+.cdchips,.tl-flip){margin-left:0}
+#timeline .tl-cq{container-type:inline-size;margin-bottom:34px}
+#timeline .tl-case{--k:calc(100cqw/1470);position:relative;color:#4a2b26;color-scheme:light;border:solid transparent;border-width:calc(var(--k)*286) calc(var(--k)*117) calc(var(--k)*229);border-image:url(../assets/museum/clockcase.webp) 286 117 229;filter:drop-shadow(0 16px 10px rgba(43,20,16,.42))}
+#timeline .tl-case::before{content:"";position:absolute;z-index:-1;inset:calc(var(--k)*-22) -3px;background:#2b1710}
+#timeline .tl-surface{margin-top:calc(var(--k)*-19)}#timeline .tl-case .tl-dig{margin:0 0 calc(var(--k)*-18)}
+#timeline[data-t="2"] .tl-case{filter:brightness(.86) saturate(.95) drop-shadow(0 16px 14px rgba(8,8,30,.6))}
+#timeline[data-t="3"] .tl-case{filter:brightness(.92) saturate(.86) drop-shadow(0 16px 12px rgba(20,24,40,.5))}
+/* 指針；晚上鐘面會亮 */
+#timeline .tl-face{position:absolute;left:50%;top:calc(var(--k)*-160);width:0;height:0}
+#timeline .tl-face i{position:absolute;left:calc(var(--k)*-4);bottom:calc(var(--k)*-14);width:calc(var(--k)*8);height:calc(var(--k)*66);background:#2b1710;border-radius:calc(var(--k)*4) calc(var(--k)*4) 0 0;transform-origin:50% calc(100% - var(--k)*14);rotate:var(--h)}
+#timeline .tl-face i+i{left:calc(var(--k)*-2.5);width:calc(var(--k)*5);height:calc(var(--k)*92);rotate:var(--m)}
+#timeline .tl-face::after{content:"";position:absolute;inset:calc(var(--k)*-9);border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe59a,#b97f28);border:1px solid #4a2b26}
+#timeline .tl-face::before{content:"";position:absolute;inset:calc(var(--k)*-190);background:radial-gradient(closest-side,rgba(255,214,130,.55),rgba(255,190,90,.25) 52%,transparent);mix-blend-mode:screen;opacity:var(--glow)}
+/* 地表：天色跟著時段走，兩邊長蕨類 */
+#timeline .tl-surface{--sky:linear-gradient(#9fd0dc,#e6efd3);position:relative;display:grid;justify-items:center;padding:20px 130px 34px;text-align:center;background:url(../assets/museum/fern.webp) 3% calc(100% - 4px)/104px no-repeat,url(../assets/museum/fern.webp) calc(3% + 74px) calc(100% - 4px)/66px no-repeat,url(../assets/museum/fern.webp) 97% calc(100% - 4px)/104px no-repeat,url(../assets/museum/fern.webp) calc(97% - 74px) calc(100% - 4px)/66px no-repeat,var(--sky);box-shadow:inset 0 10px 14px -6px rgba(43,23,16,.6)}
+#timeline[data-t="1"] .tl-surface{--sky:linear-gradient(#e58a58,#ffd79a)}
+#timeline[data-t="2"] .tl-surface{--sky:radial-gradient(circle at 18% 30%,#fff 1px,transparent 2px),radial-gradient(circle at 30% 60%,#ffe9a8 1px,transparent 2px),radial-gradient(circle at 74% 26%,#fff 1px,transparent 2px),radial-gradient(circle at 84% 52%,#ffe9a8 1px,transparent 2px),linear-gradient(#1b2350,#46569a)}
+#timeline[data-t="3"] .tl-surface{--sky:linear-gradient(#3e5382,#c9b7b4)}
+#timeline .tl-surface>div{padding:9px 20px;background:#fff3dc;border:3px solid #805035;box-shadow:0 4px 5px rgba(43,23,16,.35)}
+#timeline .tl-surface p{margin:0;font-size:15px}#timeline .tl-surface p:first-child{font-weight:800}
+#timeline .tl-surface b{font-weight:900}#timeline .tl-surface p+p b{font-size:19px}
+#timeline .tl-surface::after{content:"";position:absolute;inset:auto 0 -9px;height:18px;z-index:1;background:radial-gradient(circle at 8px 0,#6c8b3c 7px,transparent 7.5px) 0 9px/16px 16px repeat-x,linear-gradient(#6c8b3c,#6c8b3c) 0 0/100% 10px no-repeat}
+/* 地層：同一張泥土圖，越深乘上越暗的顏色 */
+#timeline{--tl-top:#fff1dc;--tl-deep:#6b4a42}
+#timeline .tl-dig{border:0;border-radius:0;box-shadow:none;background:linear-gradient(90deg,#3f231b 81px,#d6a447 81px 84px,transparent 84px)}
+#timeline .tl-gauge{color:#fff3dc;padding-top:22px}
+#timeline .tl-gauge a{border-radius:0}#timeline .tl-gauge a i{opacity:1;color:#e3c48f}
+#timeline .tl-gauge a:is(:hover,:focus-visible){background:#805035}
+#timeline .tl-layer{padding:26px 22px 30px;background:url(../assets/museum/soil.webp) calc(var(--dep)*97px) 0/443px,var(--c);background-blend-mode:multiply}
+#timeline .tl-layer+.tl-layer::before{top:-7px;height:10px;filter:none;background:radial-gradient(ellipse 22px 9px at 50% 100%,rgba(43,23,16,.5) 98%,transparent) 0 0/40px 10px repeat-x}
+#timeline .tl-layer.empty{display:flex;align-items:center;padding-block:18px}
+#timeline .tl-layer.empty .tl-plq{opacity:1}#timeline .tl-layer.empty .tl-jars{flex:1;padding:0}
+#timeline .tl-plq{border:2px solid #d6a447;border-radius:0;background:#3f231b;color:#ffe2a3;box-shadow:inset 0 0 0 2px #2b1710,0 4px 5px rgba(43,23,16,.45)}
+#timeline .tl-plq small{opacity:1}
+#timeline .tl-jars{gap:14px 20px}
+#timeline .tl-fs{align-self:flex-end;margin-left:auto;width:112px;height:96px;background:50% 100%/contain no-repeat;filter:brightness(.92) drop-shadow(0 4px 3px rgba(43,23,16,.55))}
+#timeline .empty .tl-fs{height:74px}
+#timeline .f1{background-image:url(../assets/museum/fs1.webp)}#timeline .f2{background-image:url(../assets/museum/fs2.webp)}#timeline .f3{background-image:url(../assets/museum/fs3.webp)}
+#timeline .f4{background-image:url(../assets/museum/fs4.webp)}#timeline .f5{background-image:url(../assets/museum/fs5.webp)}#timeline .f6{background-image:url(../assets/museum/fs6.webp)}
+/* 標本瓶 */
+#timeline .tl-jar{width:138px;align-self:flex-end;transform:rotate(var(--r))}
+#timeline .tl-jar:is(:hover,:focus-visible){transform:translateY(-8px)}
+#timeline .tl-glass{width:88px;height:168px;margin:0;padding:42px 8px 12px;border:0;border-radius:0;background:url(../assets/museum/jar.webp) 0 0/100% 100%;box-shadow:none;backdrop-filter:none;filter:drop-shadow(0 6px 4px rgba(43,23,16,.5))}
+#timeline .tl-in img{width:100%;height:100%;min-height:0;border:0;border-radius:6px}
+#timeline .tl-big{font-variant-emoji:emoji}
+#timeline .tl-in{font-variant-emoji:emoji;min-height:0;overflow:hidden;filter:none}
+#timeline .tl-jar.big{width:166px}
+#timeline .tl-jar.big .tl-glass{width:118px;height:225px;padding:58px 11px 27px;background-image:url(../assets/museum/jar_big.webp)}
+#timeline .tl-jar.big .tl-in img{width:100%;height:100%}
+#timeline .tl-jar.big .tl-glass::after{top:60px;right:6px}
+#timeline .tl-tag{background:#fff3dc;color:#4a2b26;border-radius:0;box-shadow:inset 0 0 0 1px #c79f6c,0 3px 3px rgba(43,23,16,.45)}
+#timeline .tl-tag small{color:#7a4a22;font-size:12px}#timeline .tl-tag i{color:#6b4636;font-size:12px}
+#timeline .tl-rock{background:url(../assets/museum/soil.webp) 0 0/443px,#4d322c;background-blend-mode:multiply;color:#fff3dc}
+#timeline .tl-rock::before{display:none}
+@media(max-width:760px){#timeline .tl-dig{background:none}#timeline .tl-gauge{padding:6px;border-bottom:3px solid #d6a447;background:#3f231b}
+#timeline .tl-gauge a{padding:4px 7px}#timeline .tl-gauge{gap:0;justify-content:space-between}
+#timeline .tl-surface{padding-inline:60px;background:url(../assets/museum/fern.webp) 3% calc(100% - 4px)/70px no-repeat,url(../assets/museum/fern.webp) 97% calc(100% - 4px)/70px no-repeat,var(--sky)}
+#timeline .tl-tag{max-width:94%}
+#timeline .tl-layer{padding:22px 10px 26px}#timeline .tl-jars{gap:16px 8px}#timeline .tl-jar,#timeline .tl-jar.big{width:calc(50% - 4px)}#timeline .tl-fs{width:calc(50% - 4px);margin:0;align-self:center}#timeline .tl-fs.ev{display:none}#timeline .empty .tl-fs{display:block;width:86px;margin-left:auto}}
+@media(max-width:640px){#timeline .tl-cq{margin-inline:-8px}
+#timeline .tl-case{--k:calc(100cqw/860);border-width:calc(var(--k)*286) calc(var(--k)*82) calc(var(--k)*229);border-image:url(../assets/museum/clockcase_s.webp) 286 82 229}
+#timeline .tl-surface{padding:14px 8px 26px;background:var(--sky)}#timeline .tl-surface>div{padding-inline:10px}#timeline .tl-surface p{font-size:14px}}
+@media(max-width:379px){#timeline .tl-gauge a{padding:4px 3px}#timeline .tl-gauge a span{font-size:13px}#timeline .tl-surface>div{padding-inline:4px}#timeline .tl-surface p+p b{font-size:16px}}
+@media(prefers-reduced-motion:reduce){#timeline .tl-jar,#timeline .tl-jar:is(:hover,:focus-visible){transform:none}}

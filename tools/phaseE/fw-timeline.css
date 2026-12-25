@@ -1,19 +1,9 @@
 /* ⏳ 時光標本室（#timeline，fw-timeline.js）：地表＋深度尺＋一年一層的地層剖面＋玻璃標本瓶＋典藏標本卡 */
 #timeline{--tl-top:#c99c62;--tl-deep:#33251d;--tl-paper:#f7f0de;--tl-ink:#2b2119;--tl-glass:#e9f6f8;--tl-cork:#a8743f;--tl-grass:#6fae4c}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* 地表 */
-.tl-surface{position:relative;padding:26px 18px 16px;border-radius:18px 18px 0 0;background:linear-gradient(#bfe3f0,#e7f3e4 70%);color:#1f2a1a;border:3px solid var(--line);border-bottom:0;margin-top:6px}
-.tl-grass{position:absolute;left:0;right:0;bottom:-8px;height:16px;z-index:1;pointer-events:none;
-  background:radial-gradient(circle at 8px 0,var(--tl-grass) 7px,transparent 7.5px) 0 0/16px 16px repeat-x}
-.tl-now{margin:0 0 4px;font-weight:800;font-size:15px}
-.tl-now b{font:800 15px ui-monospace,Consolas,monospace;margin-left:4px}
-.tl-sum{margin:0 0 12px;font-size:15px}
-.tl-sum b{font-size:20px}
 .tl-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .tl-lb{flex:none;white-space:nowrap;align-self:center;font-size:14px;font-weight:800;margin-right:2px}
 @media (min-width:761px){.tl-bar .cdchips+.cdchips,.tl-bar .tl-flip{position:relative;margin-left:14px}.tl-bar .cdchips+.cdchips::before,.tl-bar .tl-flip::before{content:'';position:absolute;left:-15px;top:15%;height:70%;border-left:2px solid #1f2a1a55}}
-.tl-surface .chip{background:#fffaf0;color:#1f2a1a;border-color:#1f2a1a}
-.tl-surface .chip[aria-pressed=true]{background:#1f2a1a;color:#fffaf0}
 /* 挖掘區：左邊深度尺、右邊地層 */
 .tl-dig{display:grid;grid-template-columns:84px minmax(0,1fr);background:linear-gradient(90deg,#2a1e17 84px,transparent 84px);border:3px solid var(--line);border-top:0;border-radius:0 0 18px 18px;overflow:clip;box-shadow:6px 6px 0 var(--line);margin-bottom:10px}
 .tl-gauge{position:sticky;top:70px;align-self:start;display:grid;gap:2px;padding:14px 6px;color:#f3e2c4}
@@ -42,8 +32,6 @@
 .tl-glass{position:relative;width:86px;height:96px;margin-top:14px;border-radius:14px 14px 22px 22px;display:grid;place-items:center;
   background:linear-gradient(100deg,#ffffff00 18%,#ffffffb0 24%,#ffffff00 32%),color-mix(in srgb,var(--tl-glass) 55%,transparent);
   border:3px solid #ffffffcc;box-shadow:inset 0 -10px 0 #0000001a,0 6px 10px #0005;backdrop-filter:blur(1px)}
-.tl-lid{position:absolute;top:-16px;left:50%;width:56px;height:16px;transform:translateX(-50%);border-radius:5px 5px 2px 2px;
-  background:repeating-linear-gradient(90deg,#0000 0 5px,#0000001c 5px 7px),var(--tl-cork);border:2px solid #5d3c1c}
 .tl-in{display:grid;place-items:center;width:100%;height:100%;font-size:40px;line-height:1;filter:drop-shadow(0 2px 2px #0004)}
 .tl-in img{width:66px;height:66px;object-fit:cover;border-radius:50%;border:2px solid #fff}
 .tl-jar.big{width:160px}
