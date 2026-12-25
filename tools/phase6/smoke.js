@@ -71,11 +71,16 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     if(bad.length)throw new Error(bad.join('、'))},{viewport:{width:360,height:780}});
   // 遊戲架：架上只有封面和名牌，點開的介紹卡要有原本的資料；卡上的標籤能篩選書架；共同遊戲庫也點得開
   await page('遊戲架介紹卡','index.html','#games',async pg=>{const n=()=>pg.evaluate(()=>parseInt(document.getElementById('count').textContent)),all=await n();
-    await pg.click('#grid .g .cv');const r=await pg.evaluate(()=>{const d=document.querySelector('.gr-d'),q=s=>!!d.querySelector(s);return d.open&&q('h3')&&q('.hrs')&&q('.fw-gpb')&&q('a[href*="steampowered"]')&&!q('.gr-lab')});if(!r)throw new Error('介紹卡少了東西');
-    const t=await pg.evaluate(()=>{const g=FWG.G.find(g=>(g.t||[]).length);document.querySelector('.gr-d').close();return g&&g.t[0]});
-    if(t){await pg.evaluate(t=>{const c=[...document.querySelectorAll('#grid .tg button')].find(b=>b.dataset.t);c.closest('.g').querySelector('.gr-lab').click()},t);await pg.click('.gr-d .tg button');
-      if(await pg.evaluate(()=>document.querySelector('.gr-d').open||!document.getElementById('tag').value)||await n()>=all)throw new Error('標籤沒有篩選')}
-    await pg.click('#gwho [data-w="2"]');await pg.click('#recent .gr-lab');if(!await pg.evaluate(()=>!!document.querySelector('.gr-d[open] .coh')))throw new Error('共同遊戲庫打不開')});
+    await pg.click('#grid .g .cv');const r=await pg.evaluate(()=>{const d=document.querySelector('.rm-d'),q=s=>!!d.querySelector(s);return d.open&&q('h3')&&q('.hrs')&&q('.fw-gpb')&&q('a[href*="steampowered"]')&&!q('.rm-lab')});if(!r)throw new Error('介紹卡少了東西');
+    const t=await pg.evaluate(()=>{const g=FWG.G.find(g=>(g.t||[]).length);document.querySelector('.rm-d').close();return g&&g.t[0]});
+    if(t){await pg.evaluate(t=>{const c=[...document.querySelectorAll('#grid .tg button')].find(b=>b.dataset.t);c.closest('.g').querySelector('.rm-lab').click()},t);await pg.click('.rm-d .tg button');
+      if(await pg.evaluate(()=>document.querySelector('.rm-d').open||!document.getElementById('tag').value)||await n()>=all)throw new Error('標籤沒有篩選')}
+    await pg.click('#gwho [data-w="2"]');await pg.click('#recent .rm-lab');if(!await pg.evaluate(()=>!!document.querySelector('.rm-d[open] .coh')))throw new Error('共同遊戲庫打不開')});
+  // 黑膠唱片櫃：第一張在正中間，下一張、翻面、換 B 面都要有作用，唱片資料要在說明紙裡
+  await page('黑膠唱片櫃','index.html','#vinyl',async pg=>{await pg.waitForTimeout(1500);const at=()=>pg.evaluate(()=>{const s=document.getElementById('vsh').getBoundingClientRect(),m=s.x+s.width/2;return[...document.querySelectorAll('.vc')].map(c=>[Math.abs(c.getBoundingClientRect().x+c.getBoundingClientRect().width/2-m),c.querySelector('b').firstChild.textContent]).sort((a,b)=>a[0]-b[0])[0]});
+    const a=await at();if(a[0]>6)throw new Error('第一張沒有置中：'+a);await pg.click('[data-v=next]');await pg.waitForTimeout(1500);const b=await at(),t=await pg.evaluate(()=>document.querySelector('#vdet .rm-paper h3')?.textContent);if(b[1]===a[1]||t!==b[1])throw new Error('下一張不對：'+b+'／'+t);
+    const pr=await pg.evaluate(()=>{const s=document.querySelector('#vdet .vstage').getBoundingClientRect();return[...document.querySelectorAll('#vdet .rm-ledge i')].filter(e=>{const r=e.getBoundingClientRect();return r.width>40&&(r.right<=s.left||r.left>=s.right)}).length});if(pr!==4)throw new Error('層板擺設應有 4 樣且不擋到唱片，現在 '+pr);
+    await pg.click('[data-v=flip]');await pg.click('[data-side]');await pg.waitForTimeout(1900);if(!await pg.evaluate(()=>document.querySelectorAll('.slv.flip').length===1&&!!document.querySelector('.dsk.fl')))throw new Error('翻面沒有作用')},{viewport:{width:1300,height:900}});
   // 手機：黑膠唱片轉動時，頁面不能被撐寬（2026-12-25 會左右晃 7px）
   await page('手機黑膠頁不左右晃','index.html','#vinyl',async pg=>{const w=await pg.evaluate(async()=>{let m=0;for(let i=0;i<60;i++){m=Math.max(m,document.documentElement.scrollWidth-innerWidth);await new Promise(r=>setTimeout(r,80))}return m});
     if(w>0)throw new Error('超出 '+w+'px')},{viewport:{width:360,height:780},isMobile:true,hasTouch:true});
