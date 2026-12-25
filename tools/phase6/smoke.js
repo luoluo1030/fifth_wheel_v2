@@ -199,17 +199,21 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       const f=document.querySelector('#musif'),s=f.contentDocument.querySelector('#stage').getBoundingClientRect(),w=document.querySelector('#museum .wrap').clientWidth;if(s.width<w-10)e.push(`遊戲變小了：${s.width}/${w}`);if(innerWidth<760&&Math.abs(s.width-s.height)>4)e.push('手機的遊戲畫面不是方形');
       if(f.offsetHeight<f.contentDocument.documentElement.scrollHeight)e.push('展示箱被切掉');if(document.documentElement.scrollWidth>innerWidth)e.push('左右超出畫面');
       f.style.cssText='position:fixed;inset:0;width:100vw;height:100dvh;z-index:2147483000';scrollTo(0,0);if(document.elementFromPoint(innerWidth/2,20)!==f)e.push('全螢幕被導覽列蓋住');f.style.cssText='';return e});if(r.length)throw new Error(r.join('、'))},o);
-  // 小夥伴起居室：四個時段三隻貓都在客廳裡、位置和圖都不一樣；按鈕能看別的時段；點貓能進牠的頁面
+  // 小夥伴起居室：四個時段三隻貓都在客廳裡、位置和圖都不一樣（FWpetnow(t) 只給測試用，頁面照台北時間換）；點貓能進牠的頁面
   for(const[n,o]of[['桌機',{viewport:{width:1400,height:900}}],['iPhone',devices['iPhone 13']]])await page(`小夥伴起居室（${n}）`,'index.html','#pets',async pg=>{
     await pg.waitForSelector('#lrrm .lr-cat');const seen={},bad=[];
-    for(const t of[3,0,1,2]){await pg.click(`#lrtab [data-p="${t}"]`);
+    for(const t of[3,0,1,2]){await pg.evaluate(t=>FWpetnow(t),t);
       const r=await pg.evaluate(()=>{const R=document.getElementById('lrrm').getBoundingClientRect();return[...document.querySelectorAll('#lrrm .lr-cat')].map(a=>{const b=a.getBoundingClientRect(),g=a.querySelector('span').getBoundingClientRect(),i=getComputedStyle(a.firstChild).backgroundImage;return{id:a.dataset.pet,k:i+Math.round(b.x)+','+Math.round(b.y),inn:b.left>=R.left-1&&b.right<=R.right+1&&b.top>=R.top&&b.bottom<=R.bottom&&g.left>=R.left&&g.right<=R.right,w:b.width}})});
       for(const c of r){if(!c.inn||c.w<30)bad.push(c.id+t);(seen[c.id]??=new Set).add(c.k)}}
     if(!Object.keys(seen).length||Object.values(seen).some(s=>s.size!==4))bad.push('四個時段沒有都不一樣');
-    // 爬蟲層架：四個家都在、牠們各在自己的家裡、時段按鈕也會換動作，卡片都在層架旁邊
-    if(await pg.$('#rpsec:not([hidden])')){const rs={};for(const t of[3,0,1,2]){await pg.click(`#rptab [data-p="${t}"]`);
+    // 爬蟲層架：四個家都在、牠們各在自己的家裡、四個時段動作不同，卡片都在層架旁邊
+    if(await pg.$('#rpsec:not([hidden])')){const rs={};for(const t of[3,0,1,2]){await pg.evaluate(t=>FWpetnow(t),t);
         for(const c of await pg.evaluate(()=>[...document.querySelectorAll('#rprm a.rp-t')].map(a=>{const R=a.getBoundingClientRect(),b=a.querySelector('b').getBoundingClientRect();return{id:a.dataset.pet,k:a.dataset.at+Math.round(b.x-R.x),inn:b.width>15&&b.left>=R.left-2&&b.right<=R.right+2&&b.top>=R.top-2&&b.bottom<=R.bottom+2,card:!!document.querySelector(`#ptg2 .ptnow[data-pet="${a.dataset.pet}"]:not([hidden])`)}}))){if(!c.inn)bad.push('爬蟲跑出自己的家：'+c.k);if(!c.card)bad.push('爬蟲卡片不見了');(rs[c.id]??=new Set).add(c.k)}}
       if(await pg.locator('#rprm .rp-t').count()!==4||Object.values(rs).some(s=>s.size!==4))bad.push('爬蟲層架不完整')}
+    // 魚缸：每條魚不管游到哪裡都在缸裡，四個時段的位置不同，每種魚都有卡片
+    if(await pg.$('#fssec:not([hidden])')){const fs=new Set();for(const t of[3,0,1,2]){await pg.evaluate(t=>FWpetnow(t),t);
+        const r=await pg.evaluate(()=>{const R=document.getElementById('fstk').getBoundingClientRect(),F=[...document.querySelectorAll('.fs-f')],e=[];for(const k of[0,.25,.48])for(const f of F){for(const a of f.getAnimations())a.currentTime=a.effect.getTiming().duration*k;const b=f.getBoundingClientRect();if(b.width<10||b.left<R.left||b.right>R.right||b.top<R.top||b.bottom>R.bottom)e.push('魚游出魚缸：'+f.dataset.pet);if(!document.querySelector(`#ptg3 .ptnow[data-pet="${f.dataset.pet}"]:not([hidden])`))e.push('魚的卡片不見了')}
+          return{e,k:F.map(f=>f.style.left+f.style.top).join()}});bad.push(...r.e);fs.add(r.k)}if(fs.size!==4)bad.push('魚的四個時段沒有都不一樣')}
     if(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))bad.push('橫向溢出');
     const id=await pg.getAttribute('#lrrm .lr-cat','data-pet');await pg.click('#lrrm .lr-cat i');await pg.waitForFunction(i=>location.hash==='#pet/'+i&&document.querySelector('#petp.on .ptnow:not([hidden]) .lr-spr'),id,{timeout:8000}).catch(()=>bad.push('點貓沒有進到牠的頁面'));
     if(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))bad.push('貓咪頁橫向溢出');

@@ -749,11 +749,11 @@ s = s[:i] + r'''    const $=i=>document.getElementById(i),nm=r=>GM.get(r.id)?.n|
 # 小夥伴起居室：左邊是會動的客廳（fw-petsroom.js），右邊是貓咪名冊；每隻貓自己的頁面（#petp）用同一套佈景，資料和相片牆的程式不變
 rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">小夥伴起居室</h3>', '<h3 class="rm-t">小夥伴起居室</h3>')
 rep('伍輪家裡真正的主子們。滑過卡片看看另一面，點進去有相片牆和日記。', '伍輪家裡真正的主子們，跟著台北時間換地方、做不同的事。點牠們或卡片，看相片牆和日記。')
-rep('  <div class="ptg" id="ptg"></div>\n', '''  <div class="lr"><div class="lr-l"><div class="lr-fr"><div class="lr-rm" id="lrrm" role="group" aria-label="貓咪的客廳"><i class="lr-sky"></i><i class="lr-bg"></i><i class="lr-fire"></i><i class="lr-sofa"></i><i class="lr-pot"></i><i class="lr-bowl"></i><i class="lr-glow"></i></div></div>
-    <div class="lr-tab" id="lrtab" role="group" aria-label="看其他時段"></div></div>
+rep('  <div class="ptg" id="ptg"></div>\n', '''  <h3 class="rm-s">溫暖貓房</h3>
+  <div class="lr"><div class="lr-l"><div class="lr-fr"><div class="lr-rm" id="lrrm" role="group" aria-label="貓咪的客廳"><i class="lr-sky"></i><i class="lr-bg"></i><i class="lr-fire"></i><i class="lr-sofa"></i><i class="lr-pot"></i><i class="lr-bowl"></i><i class="lr-glow"></i></div></div></div>
   <div class="ptg" id="ptg"></div></div>
-  <div id="rpsec" hidden><h3 class="rm-s">爬蟲層架</h3><div class="lr rp"><div class="ptg" id="ptg2"></div><div class="lr-l"><div class="rp-rm" id="rprm" role="group" aria-label="爬蟲們的家"><i class="rp-rack"></i></div>
-    <div class="lr-tab" id="rptab" role="group" aria-label="看其他時段"></div></div></div></div>\n''')
+  <div id="rpsec" hidden><h3 class="rm-s">爬蟲層架</h3><div class="lr rp"><div class="ptg" id="ptg2"></div><div class="lr-l"><div class="rp-rm" id="rprm" role="group" aria-label="爬蟲們的家"><i class="rp-rack"></i></div></div></div></div>
+  <div id="fssec" hidden><h3 class="rm-s">魚缸</h3><div class="lr fs"><div class="lr-l"><div class="fs-tk" id="fstk" role="group" aria-label="魚缸裡的魚"><i class="fs-bg"></i><i class="fs-bb" aria-hidden="true"></i></div><i class="fs-bd" aria-hidden="true"></i></div><div class="ptg" id="ptg3"></div></div></div>\n''')
 rep('''${p.title?`<span class="ttl">${esc(p.title)}</span>`:''}<dl class="ptf">''', '''${p.title?`<span class="ttl">${esc(p.title)}</span>`:''}<p class="ptnow" data-pet="${esc(p.id)}" hidden></p><dl class="ptf">''')
 rep('''<div class="pttags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}''', '''<div class="pttags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<p class="ptnow" data-pet="${esc(p.id)}" hidden></p>''')
 rep('<h3 style="font-size:26px;margin:40px 0 0">📷 相片牆 <small style="font-size:15px;color:var(--soft)">', '<h3 class="rm-s">相片牆 <small>')
