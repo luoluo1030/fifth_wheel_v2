@@ -223,7 +223,7 @@ const FWcardsInit=()=>{
   const fold=A=>[...new Set(A.map(c=>UN.get(c.id)||c))];
 
   // ---------- 一張卡（格子小卡和檢視窗大卡共用） ----------
-  const quad=(A,k,big)=>`<div class="cdu">${A.map(p=>p[k]?`<img ${big?`src="${E(IMG(p[k],'f'))}"`:IMGA(E(p[k]),'(max-width:760px) 46vw, 190px')+' loading="lazy"'} alt="${E(p.n)} ${E(p.no)}${k==='b'?' 背面':''}" decoding="async">`:'<div class="cdbk"><b>FIFTH<br>WHEEL</b></div>').join('')}</div>`;
+  const quad=(A,k,big)=>`<div class="cdu">${A.map(p=>p[k]?`<img ${big?`src="${E(IMG(p[k],'f'))}"`:IMGA(E(p[k]),'(max-width:760px) 24vw, 100px')+' loading="lazy"'} alt="${E(p.n)} ${E(p.no)}${k==='b'?' 背面':''}" decoding="async">`:'<div class="cdbk"><b>FIFTH<br>WHEEL</b></div>').join('')}</div>`;
   const back=c=>c.pt?quad([1,0,3,2].map(i=>c.pt[i]),'b',1):c.b?`<img src="${E(IMG(c.b,'f'))}" alt="${E(c.n)} 背面" decoding="async">`
     :`<div class="cdbk" aria-label="卡背"><b>FIFTH<br>WHEEL</b><span>伍輪收藏</span></div>`;
   // 列表照片實際顯示多寬：多張的卡框橫跨兩格，照一般卡的寬度挑圖會拿到小縮圖，放大就糊
@@ -351,7 +351,7 @@ const FWcardsInit=()=>{
     if(F.ids){sumQ.textContent=`所有分頁找到 ${shown.length} 筆`;return}
     const more$=F.q?L.filter(c=>secOf(c)&&secOf(c)!==cur$()&&hit(c)).length:0;
     sumQ.innerHTML=F.q?`找到 ${count(shown)} ${cur$().u}（${shown.length} 款）${more$?`，其他分頁還有 ${more$} 筆 <button type="button" class="chip" data-call>全部一起看</button>`:''}`:''};
-  const cell=(c,i)=>`<div class="cd-slot${c.kind==='frame'&&incs(c).length>1?' wide':c.pt?' un':''}"><div class="cd-piece"><button type="button" class="cdcell" data-i="${i}" aria-label="${E(c.n)}${c.set?'，'+E(c.set):''}${c.no?'，'+E(c.no):''}${c.rar?'，'+E(c.rar):''}${grade(c)?'，'+E(grade(c)):''}">${cardHTML(c,0)}<span class="cdcap"><b data-noi18n>${E(c.n)}${sets(c)>1?' ×'+sets(c):''}</b><span>${(c.kind==='frame'?[incs(c).length?incs(c).length+' 張卡':'',c.set]:c.kind==='pack'?[c.set,c.lang]:[c.no,c.rar,grade(c)||(c.pt?'4 張合體':c.kind==='promo'?'特典':'')]).filter(Boolean).map(E).join('・')}</span></span></button>${exhibit.add(c)}</div></div>`;
+  const cell=(c,i)=>`<div class="cd-slot${c.kind==='frame'&&incs(c).length>1?' wide':''}"><div class="cd-piece"><button type="button" class="cdcell" data-i="${i}" aria-label="${E(c.n)}${c.set?'，'+E(c.set):''}${c.no?'，'+E(c.no):''}${c.rar?'，'+E(c.rar):''}${grade(c)?'，'+E(grade(c)):''}">${cardHTML(c,0)}<span class="cdcap"><b data-noi18n>${E(c.n)}${sets(c)>1?' ×'+sets(c):''}</b><span>${(c.kind==='frame'?[incs(c).length?incs(c).length+' 張卡':'',c.set]:c.kind==='pack'?[c.set,c.lang]:[c.no,c.rar,grade(c)||(c.pt?'4 張合體':c.kind==='promo'?'特典':'')]).filter(Boolean).map(E).join('・')}</span></span></button>${exhibit.add(c)}</div></div>`;
   const PAGE=48;let lim=0,drawn=0;
   const tail=box.querySelector('.cdcab').appendChild(document.createElement('div'));tail.className='cdmore';
   function more(){

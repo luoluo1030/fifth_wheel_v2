@@ -71,11 +71,14 @@
 .cdk.cut .cdwin::before,.cdk.cut .cdwin::after{display:none}
 .cdk.pack.cut .cdwin>img{object-fit:contain;object-position:center bottom}
 .cdk.cut .cdglare{-webkit-mask:var(--cdm) center bottom/contain no-repeat;mask:var(--cdm) center bottom/contain no-repeat}
-/* V-UNION：四張拼成一張大卡；檢視窗可以拆開看 */
-.cdk.union .cdwin{border-radius:2.3cqw}
-.cdu{display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));width:100%;height:100%;transition:gap .35s}
-.cdu>*{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:cover;transition:border-radius .35s}
-.cdk.apart .cdwin{background:transparent;border-radius:0}.cdk.apart .cdu{gap:3cqw}.cdk.apart .cdu>*{border-radius:2.3cqw}.cdk.apart .cdfoil{display:none}
+/* V-UNION：四張實體卡擺成一張大圖，每張都有自己的圓角，中間留一道細縫；檢視窗可以拆得更開 */
+.cdk.union{--cdum:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 630 880' preserveAspectRatio='none'%3E%3Crect x='0' y='0' width='311.8' height='436.8' rx='14.5'/%3E%3Crect x='0' y='443.2' width='311.8' height='436.8' rx='14.5'/%3E%3Crect x='318.2' y='0' width='311.8' height='436.8' rx='14.5'/%3E%3Crect x='318.2' y='443.2' width='311.8' height='436.8' rx='14.5'/%3E%3C/svg%3E")}
+.cdk.union .cdwin,.cdcell .cdk.union .cdwin{background:transparent;border-radius:0;box-shadow:none;overflow:visible}
+.cdk.union .cdfoil,.cdk.union .cdglare{-webkit-mask:var(--cdum) center/100% 100% no-repeat;mask:var(--cdum) center/100% 100% no-repeat}
+.cdu{display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:1cqw;width:100%;height:100%;transition:gap .35s}
+.cdu>*{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:cover;border-radius:2.3cqw}
+.cdcell .cdu>*{box-shadow:0 5px 7px rgba(0,0,0,.4)}
+.cdk.apart .cdu{gap:4cqw}.cdk.apart .cdfoil,.cdk.apart .cdglare{display:none}
 .cdin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.3,1)}
 .cdk.fl .cdin{transform:rotateY(180deg)}
 .cdface{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column}
@@ -253,10 +256,6 @@
 #cdgrid.fr{grid-template-columns:repeat(10,minmax(0,1fr));grid-auto-flow:row}
 #cdgrid.fr .cd-slot{grid-column:span 2}
 #cdgrid.fr .cd-slot.wide{grid-column:span 5}
-#cdgrid:not(.fr){grid-auto-flow:row dense}
-/* 大卡立在兩層架子前面，中間那條層板從後面經過 */
-#cdgrid:not(.fr) .cd-slot.un{grid-column:span 2;grid-row:span 2}
-.cd-slot.un .cd-piece{z-index:1}
 /* 同一列共用格線容器的左右邊界，最後一列僅剩一件時仍有整層木板。 */
 .cd-slot{min-width:0;display:flex;flex-direction:column;justify-content:flex-end}
 .cd-piece{position:relative;margin-bottom:calc(var(--rail) + 9px)}
@@ -357,7 +356,6 @@
  #cdgrid,#cdgrid:is([data-section=slab],[data-section=pack]),#cdgrid.fr{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
  #cdgrid.fr .cd-slot.wide{grid-column:span 2}
  #cdgrid.fr .cd-slot{grid-column:span 1}
- #cdgrid:not(.fr) .cd-slot.un{grid-row:auto}
  #cdroom .cd-add{width:32px;height:32px;right:-2px;top:-9px}
  #cdroom .cd-add::before{inset:-6px}
  #cdroom .cdcap{font-size:15px}
