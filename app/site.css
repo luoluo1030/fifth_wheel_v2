@@ -2251,6 +2251,9 @@ html[lang=en] #museum .lb-halls a>b{white-space:normal;text-align:center;font-si
 @media(max-width:640px){html[lang=en] #kuso .ktabs{grid-template-columns:repeat(3,minmax(0,1fr))}html[lang=en] #kuso .ks-b span{width:auto}html[lang=en] #kuso .ks-t{font-size:12px}}
 html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en] #kuso .ks-t span{max-width:none}
 @media(min-width:901px) and (max-width:1000px){#kuso .ks-b{font-size:14px}#kuso .ks-t{font-size:14px}}
+/* 短評和 VOD 連結不要被火漆章蓋住 */
+#kuso .ks-i :is(q,a){margin-right:138px}
+@media(max-width:640px){#kuso .ks-i{padding-bottom:62px}#kuso .ks-i :is(q,a){margin-right:0}}
 /* fw-gamesroom */
 /* 遊戲收藏館：展示櫃、整面遊戲架、介紹卡。共用的牆面、木櫃、名牌在 fw-room.css。架上只放封面和名牌，其他資料點開才看 */
 #games .gwho .chip{min-width:88px}
