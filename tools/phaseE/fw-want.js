@@ -16,11 +16,11 @@
   const SRC=typeof WT!=='undefined'&&Array.isArray(WT)?WT:[];
   const L=(SRC.length?SRC:(/[?&](mock=true|wtdemo=1)\b/.test(location.search)?demo():[])).filter(x=>x&&x.n);
   const row=(x,i)=>{const k=KIND[x.k]||KIND.other,st=ST[x.st]?x.st:'want',lv=Math.max(1,Math.min(3,+x.lv||1));
-    return `<li class="wt-row ${st}" id="want-${E(x.id)}" tabindex="-1"><span class="wt-no" aria-hidden="true">${i+1}</span>
-      <div class="wt-ph">${x.img?`<img ${IMGA(x.img,'132px')} alt="${E(x.n)}" loading="lazy" decoding="async">`:`<span aria-hidden="true">${k[0]}</span>`}</div>
-      <div class="wt-tx"><b data-noi18n>${E(x.n)}</b><small><span>${k[1]}</span>　<span class="wt-star" role="img" aria-label="想要程度 ${lv}／3">${'★'.repeat(lv)}${'☆'.repeat(3-lv)}</span></small>${x.why?`<p>${E(x.why)}</p>`:''}${/^https:\/\//.test(x.link||'')?`<a href="${E(x.link)}" target="_blank" rel="noopener noreferrer">看商品 ↗</a>`:''}</div>
+    return `<li class="wt-row ${st}" id="want-${E(x.id)}" tabindex="-1">
+      <div class="wt-ph">${x.img?`<img ${IMGA(x.img,'300px')} alt="${E(x.n)}" loading="lazy" decoding="async">`:`<span aria-hidden="true">${k[0]}</span>`}</div>
+      <div class="wt-tx"><span class="wt-no" aria-hidden="true">No. ${i+1}</span><b data-noi18n>${E(x.n)}</b><small><span>${k[1]}</span>　<span class="wt-star" role="img" aria-label="想要程度 ${lv}／3">${'★'.repeat(lv)}${'☆'.repeat(3-lv)}</span></small>${x.why?`<p>${E(x.why)}</p>`:''}${/^https:\/\//.test(x.link||'')?`<a href="${E(x.link)}" target="_blank" rel="noopener noreferrer">看商品 ↗</a>`:''}</div>
       <span class="wt-st">${ST[st]}</span></li>`};
   const left=L.filter(x=>x.st!=='got').length;
-  box.innerHTML=`<div class="wt-board"><div class="wt-paper"><div class="wt-head"><h4>入藏申請單</h4>${L.length?`<p>還想要 ${left} 件・已入手 ${L.length-left} 件</p>`:''}</div>${L.length?`<ol class="wt-list">${L.map(row).join('')}</ol>`:'<p class="wt-none">館長還在想要什麼，過陣子再來看看。</p>'}</div></div>`;
+  box.innerHTML=`<div class="wt-cq"><div class="wt-desk"><div class="wt-in"><div class="wt-head"><h4>入藏申請單</h4>${L.length?`<p>還想要 ${left} 件・已入手 ${L.length-left} 件</p>`:''}</div>${L.length?`<ol class="wt-list">${L.map(row).join('')}</ol>`:'<p class="wt-none">館長還在想要什麼，過陣子再來看看。</p>'}<div class="wt-tools" aria-hidden="true">${[1,2,3,4,5,6,7,8].map(n=>`<i class="d${n}"></i>`).join('')}</div></div></div></div>`;
   window.FWwant={list:()=>L,open:id=>{const r=document.getElementById('want-'+id);if(!r)return;r.scrollIntoView({block:'center'});r.focus({preventScroll:true})}};
 })();

@@ -605,7 +605,7 @@ rep('</body>', """<script id="fw-hallnav">
 </script>
 </body>""")
 rep('</head>', '<style id="fw-endcss">.hallnav{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;margin-top:34px}.hallnav .hall0{align-content:center;text-align:center}@media (max-width:760px){.hallnav{grid-template-columns:1fr 1fr}.hallnav .hall0{grid-column:1/-1;order:3}}.hallnav a{display:grid;gap:2px;padding:12px 16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none}.hallnav a:last-child{text-align:right}.hallnav a:hover{background:var(--ban);color:var(--banI)}.hallnav small{font-size:14px}.hallnav b{font-size:17px}.ts-no3d{display:block;font-size:14px;margin-top:6px}</style>\n</head>')
-# ===== 2026-12-23：🛒 館長想入手（#want，fw-want.js／fw-want.css）=====
+# ===== 2026-12-23：🛒 館長想入手（#want，fw-want.js／fw-wantroom.css）=====
 # 資料 repo 匯出 WT（want 集合），照片 want/<id>.jpg；博物館珍品館的許願櫃讀同一份 want/wt.json
 rep('<section class="band page" id="spotify">', '''<section class="band page" id="want"><div class="wrap">
   <h2>博物館</h2>
@@ -617,7 +617,6 @@ rep('<section class="band page" id="spotify">', '''<section class="band page" id
 <section class="band page" id="spotify">''')
 rep('<a href="#toys">🧸 微奢收藏櫃</a>', '<a href="#toys">🧸 微奢收藏櫃</a><a href="#want">🛒 館長想入手</a>', 2)
 rep("'timeline','toys','pets']};", "'timeline','toys','want','pets']};")
-rep('</head>', '<style id="fw-want">\n' + open(os.path.join(here, 'fw-want.css'), encoding='utf-8').read() + '</style>\n</head>')
 # 要放在 fw-tidy.js 前面：空清單時它才知道要收進「籌備中」
 rep('<script id="fw-tidyjs">', '<script id="fw-wtdata">\nconst WT=[];\n</script>\n<script id="fw-wantjs">\n' + open(os.path.join(here, 'fw-want.js'), encoding='utf-8').read() + '</script>\n<script id="fw-tidyjs">')
 rep("const IC={'卡牌':'🃏',", "const IC={'想入手':'🛒','卡牌':'🃏',")
@@ -674,7 +673,7 @@ def room(h):   # 展間共用佈景：木樑、常春藤、頁尾圖示和地板
     a = f'<section class="band page" id="{h}"><div class="wrap">'; assert s.count(a) == 1, h
     i = s.index(a); j = s.index('</section>', i); assert s[j-6:j] == '</div>', h
     s = s[:i] + f'<section class="band page rm-room" id="{h}"><div class="rm-beam" aria-hidden="true"></div><div class="rm-ivy l" aria-hidden="true"></div><div class="rm-ivy r" aria-hidden="true"></div><div class="wrap">' + s[i+len(a):j] + '<div class="wrap rm-go"><h3 class="rm-s">去別間逛逛</h3><nav class="rm-halls" aria-label="所有展間"></nav></div><div class="rm-floor" aria-hidden="true"></div>' + s[j:]
-ROOMS = ['games', 'vinyl', 'songs', 'cards', 'closet', 'gear', 'timeline', 'toys']
+ROOMS = ['games', 'vinyl', 'songs', 'cards', 'closet', 'gear', 'timeline', 'toys', 'want']
 for h in ROOMS: room(h)
 rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 10px">遊戲收藏館</h3>', '<h3 class="rm-t">遊戲收藏館</h3>')
 rep('<h3 style="font-size:20px;margin-bottom:10px" id="grt">', '<h3 class="rm-s" id="grt">')
@@ -708,8 +707,9 @@ rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">穿搭大衣櫃
 rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">實況裝備庫</h3>', '<h3 class="rm-t">實況裝備庫</h3>')
 rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">時光標本室</h3>', '<h3 class="rm-t">時光標本室</h3>')
 rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">微奢收藏櫃</h3>', '<h3 class="rm-t">微奢收藏櫃</h3>')
+rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">館長想入手</h3>', '<h3 class="rm-t">館長想入手</h3>')
 ONROOM = ':is(' + ','.join('#' + h for h in ROOMS) + ')'
-for f in ['fw-room', 'fw-vinylroom', 'fw-songsroom', 'fw-cardsroom', 'fw-closetroom', 'fw-gearroom', 'fw-timelineroom', 'fw-toysroom']:
+for f in ['fw-room', 'fw-vinylroom', 'fw-songsroom', 'fw-cardsroom', 'fw-closetroom', 'fw-gearroom', 'fw-timelineroom', 'fw-toysroom', 'fw-wantroom']:
     rep('</head>', f'<style id="{f}">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read().replace('@ROOM 由', 'ROOM 由').replace('@ROOM', ONROOM) + '</style>\n</head>')
 rep('</body>', '<script id="fw-roomjs">\n' + open(os.path.join(here, 'fw-room.js'), encoding='utf-8').read() + '</script>\n</body>')
 rep('</head>', '<style id="fw-gamesroom">\n' + open(os.path.join(here, 'fw-gamesroom.css'), encoding='utf-8').read() + '</style>\n</head>')
