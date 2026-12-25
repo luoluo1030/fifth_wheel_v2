@@ -190,15 +190,15 @@
     const pre=[];for(const q of [page+n,page+2*n-1,page-n,page-1])if(q>=1&&q<=b.pg&&(q<page||q>=page+n))pre.push(pageHTML(b,q));
     if(pre.length)setTimeout(()=>predecode(pre.join(''),0),60)}
   // 橫式卡放進直的卡袋要轉 90 度；抽出來展示時再轉正
-  const land=c=>c.land==='1'&&(c.kind==='raw'||c.kind==='promo');
+  const land=c=>c.kind==='raw'||c.kind==='promo'?({1:' land',2:' slim'}[c.land]||''):'';
   const pocket=(b,p,s)=>{const id=b.sl[`${p}-${s}`],c=id&&cardsById.get(id);
-    return c?`<button type="button" class="cbpk${land(c)?' land':''}" data-id="${E(c.id)}" data-k="${p}-${s}" aria-label="${E(c.n)}${c.rar?'，'+E(c.rar):''}">${c.f?`<img ${IMGA(E(c.f),'(max-width:880px) 30vw, 120px')} alt="" decoding="async">`:`<span class="cbph">${E(c.n)}</span>`}</button>`
+    return c?`<button type="button" class="cbpk${land(c)}" data-id="${E(c.id)}" data-k="${p}-${s}" aria-label="${E(c.n)}${c.rar?'，'+E(c.rar):''}">${c.f?`<img ${IMGA(E(c.f),'(max-width:880px) 30vw, 120px')} alt="" decoding="async">`:`<span class="cbph">${E(c.n)}</span>`}</button>`
       :(t=>`<span class="cbpk e${t?' thru':''}" aria-hidden="true">${t}</span>`)(thru(b,p,s))};
   // 同一張內頁的正反兩面：封面背後是第 1 頁，之後第 2・3 頁、第 4・5 頁……各是同一張的兩面。
   // 這面的空格會透出背面同位置那張卡的卡背；從正面看背面，左右相反（左上對到背面的右上）
   const thru=(b,p,s)=>{const q=p%2?p-1:p+1;if(q<1||q>b.pg)return '';const cols=COLS[b.pk],r=Math.floor(s/cols),k=s%cols;
     const id=b.sl[`${q}-${r*cols+cols-1-k}`],c=id&&cardsById.get(id);if(!c)return '';
-    return `<i class="cbthru${land(c)?' land':''}">${c.b?`<img ${IMGA(E(c.b),'(max-width:880px) 30vw, 120px')} alt="" decoding="async">`:'<span class="cdbk"><b>FIFTH<br>WHEEL</b><span>伍輪收藏</span></span>'}</i>`}
+    return `<i class="cbthru${land(c)}">${c.b?`<img ${IMGA(E(c.b),'(max-width:880px) 30vw, 120px')} alt="" decoding="async">`:'<span class="cdbk"><b>FIFTH<br>WHEEL</b><span>伍輪收藏</span></span>'}</i>`}
   const pageHTML=(b,p)=>p>b.pg?'<section class="cbpg blank" aria-hidden="true"></section>'
     :`<section class="cbpg" aria-label="第 ${p} 頁" style="--cols:${COLS[b.pk]}"><div class="cbgr">${Array.from({length:b.pk},(_,s)=>pocket(b,p,s)).join('')}</div><span class="cbpn">${p}</span></section>`;
   function draw(){const b=load()[sel],n=per(),box=root.querySelector('.cbopen');
@@ -219,7 +219,7 @@
     ['鑑定',c.kind==='slab'?[c.gco,c.gr].filter(Boolean).join(' '):''],['特典來源',c.src],['收藏者',WN[c.who]],['入手日',c.got]].filter(x=>x[1]);
   const where=k=>{const m=SL.exec(k);return `第 ${m[1]} 頁・第 ${+m[2]+1} 格`};
   function showHTML(c,k){const O=order(load()[sel]),i=O.findIndex(x=>x[0]===k);
-    return `<div class="cbsh-card${land(c)?' land':''}${c.holo&&c.holo!=='none'?' holo':''}">${c.f?`<img ${IMGA(E(c.f),'(max-width:760px) 70vw, 360px')} alt="${E(c.n)}" decoding="async">`:`<span class="cbph">${E(c.n)}</span>`}</div>
+    return `<div class="cbsh-card${land(c)}${c.holo&&c.holo!=='none'?' holo':''}">${c.f?`<img ${IMGA(E(c.f),'(max-width:760px) 70vw, 360px')} alt="${E(c.n)}" decoding="async">`:`<span class="cbph">${E(c.n)}</span>`}</div>
       <div class="cbsh-info"><p class="cbsh-at">📒 ${where(k)}</p><h3>${E(c.n)}</h3>
         <dl>${rows(c).map(([a,v])=>`<dt>${a}</dt><dd>${E(v)}</dd>`).join('')}</dl>${c.story?`<p class="cbsh-story">${E(c.story)}</p>`:''}
         <div class="cbsh-btn"><button class="btn" type="button" data-cbs="prev"${i<=0?' disabled':''} aria-label="上一張">‹</button><span class="small">${i+1} / ${O.length}</span><button class="btn" type="button" data-cbs="next"${i>=O.length-1?' disabled':''} aria-label="下一張">›</button>

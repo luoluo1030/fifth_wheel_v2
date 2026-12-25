@@ -192,3 +192,6 @@
 .cbpk.land img,.cbthru.land img{position:absolute;left:50%;top:50%;width:100cqh;height:100cqw;max-width:none;translate:-50% -50%;rotate:90deg}
 .cbpk.land[data-id]:hover img{transform:translateX(-9%)}
 .cbsh-card.land{aspect-ratio:88/63}
+/* 窄版卡：照原比例放進卡袋，不裁邊 */
+.cbpk.slim img,.cbthru.slim img{object-fit:contain}
+.cbsh-card.slim{aspect-ratio:54/85}

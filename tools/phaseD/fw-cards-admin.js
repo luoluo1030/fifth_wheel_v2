@@ -4,13 +4,13 @@
    類型 pack（未開封卡包，2026-12-20）：照片裁 3:5 直立包裝，張數改成包數，不用卡號／稀有度／反光／鑑定欄位。
    類型 frame（卡框展示組，2026-12-20）：整組照片不裁、照原比例（請先自己裁到貼齊卡框），inc 填框裡的卡（一行一張）；背面照上的價格要先遮掉。
    clear 透明卡（2026-12-25）：照片請用去背、透明的 png，網站會透出後面的展示櫃；沒選的卡照舊補成不透明。
-   land 橫式卡（2026-12-25）：照片裁成 88:63 橫放；只有一般卡和特典卡可以選。
+   land 卡片尺寸（2026-12-25）：'1' 橫式 88:63 橫放、'2' 窄版 54:85；只有一般卡和特典卡可以選。
    info 卡片資訊會上網站（2026-12-23 使用者決定卡牌不寫收藏小故事，拿掉 story 欄位）；memo 圖源備註（2026-12-22，原本寫在 story 的找圖紀錄）、
    pr 入手價格、shop 購入店家只留在後台，資料匯出不會放到網站（資料 repo 的 leak_check 也會擋）。 */
 let CARDS={};
 const CDF=[{k:'n',label:'卡名',max:80,ph:'例如：皮卡丘 ex'},{k:'set',label:'系列／彈數',max:80,ph:'例如：SV9 對戰搭檔'},{k:'no',label:'卡號',max:30,ph:'例如：132/100'},{k:'qty',label:'持有張數',type:'number',min:1,step:1},
   {k:'lang',label:'語言',list:[['日文','日文'],['中文','中文'],['英文','英文'],['韓文','韓文'],['其他','其他']]},{k:'rar',label:'稀有度',max:30,ph:'例如：SAR、AR、UR、PR'},
-  {k:'kind',label:'類型',list:[['raw','一般'],['slab','鑑定卡'],['promo','特典卡'],['pack','未開封卡包'],['frame','卡框展示組']]},{k:'holo',label:'反光效果',list:[['none','沒有（普卡）'],['holo','閃卡'],['rev','反閃'],['full','全圖閃／特殊亮面']]},{k:'clear',label:'透明卡（透卡）',list:[['','不是'],['1','是，照片透明的地方要透出後面']]},{k:'land',label:'卡片方向',list:[['','直式'],['1','橫式（先選這裡再上傳照片）']]},
+  {k:'kind',label:'類型',list:[['raw','一般'],['slab','鑑定卡'],['promo','特典卡'],['pack','未開封卡包'],['frame','卡框展示組']]},{k:'holo',label:'反光效果',list:[['none','沒有（普卡）'],['holo','閃卡'],['rev','反閃'],['full','全圖閃／特殊亮面']]},{k:'clear',label:'透明卡（透卡）',list:[['','不是'],['1','是，照片透明的地方要透出後面']]},{k:'land',label:'卡片尺寸（先選再上傳照片）',list:[['','直式'],['1','橫式'],['2','窄版直式（信用卡大小）']]},
   {k:'gco',label:'鑑定公司（鑑定卡才填）',max:20,ph:'例如：PSA、BGS、CGC'},{k:'gr',label:'鑑定分數（鑑定卡才填）',max:20,ph:'例如：10、9.5'},
   {k:'inc',label:'框裡的卡（一行一張）',type:'textarea',full:1,max:400,ph:'例如：夜巡靈 AR 068/064'},{k:'src',label:'特典來源（特典卡才填）',max:120,ph:'例如：電影入場特典、店舖活動'},{k:'who',label:'誰的收藏',list:[['l','珞珞'],['n','諾琳'],['b','兩個人的']]},{k:'got',label:'入手日期',type:'date'},
   {k:'shop',label:'🔒 購入店家（不會上網站）',max:80},{k:'pr',label:'🔒 入手價格（不會上網站）',max:30,ph:'例如：NT$1,280'},
@@ -19,7 +19,7 @@ const CDF=[{k:'n',label:'卡名',max:80,ph:'例如：皮卡丘 ex'},{k:'set',lab
 const CDIMG=[['f','正面',63/88,'裁切卡片正面（貼齊卡片邊緣）'],['b','背面（選填）',63/88,'裁切卡片背面'],['x','實拍照（選填，鑑定盒或包裝）',0,'']];
 const CDK={raw:'一般',slab:'鑑定',promo:'特典',pack:'卡包',frame:'卡框'};
 // 卡包：照片比例、隱藏欄位、欄位改名
-const CDPK=3/5,cdLand=(kind,land)=>land==='1'&&(kind==='raw'||kind==='promo'),cdR=(kind,land)=>kind==='pack'?CDPK:kind==='frame'?0:cdLand(kind,land)?88/63:63/88,cdAR=(kind,land)=>kind==='pack'?'3/5':kind==='frame'?'2/1':cdLand(kind,land)?'88/63':'63/88';
+const CDPK=3/5,cdLand=(kind,land)=>(land==='1'||land==='2')&&(kind==='raw'||kind==='promo'),cdR=(kind,land)=>kind==='pack'?CDPK:kind==='frame'?0:cdLand(kind,land)?(land==='2'?54/85:88/63):63/88,cdAR=(kind,land)=>kind==='pack'?'3/5':kind==='frame'?'2/1':cdLand(kind,land)?(land==='2'?'54/85':'88/63'):'63/88';
 const CDHIDE={slab:['land'],pack:['land','no','rar','holo','clear','gco','gr','src','inc'],frame:['land','holo','clear','gco','gr','src']},CDLAB={pack:{n:'卡包名稱',qty:'持有包數'},frame:{n:'卡框名稱',qty:'持有組數',no:'卡號（選填）'}};
 const cdHideBase=k=>k==='frame'?[]:['inc'];
 function cdSync(){const f=$('cdF');if(!f)return;const k=f.querySelector('[name="kind"]').value,H=(CDHIDE[k]||[]).concat(cdHideBase(k)),N=CDLAB[k]||{};

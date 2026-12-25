@@ -43,6 +43,9 @@
 /* 橫式卡（2026-12-25）：88:63 橫放，在格子裡貼著層板；檢視窗放寬，跟直式卡差不多大 */
 .cdk.land{aspect-ratio:88/63}
 .cdk.land .cdwin{border-radius:3.3cqw}
+/* 窄版卡（54:85，2026-12-25）：格子裡縮窄一點，高度跟旁邊的卡一樣 */
+.cdk.slim{aspect-ratio:54/85}
+.cdcell .cdk.slim{width:88%;margin-inline:auto}
 /* 卡框展示組：整組實拍照照原比例橫幅，照片原樣（含壓克力框），不加箔 */
 /* 照片多寬多高就照原比例顯示（正面撐出高度，背面照疊上去、等比縮放不變形） */
 .cdk.frame{aspect-ratio:auto}
@@ -148,6 +151,7 @@
 .cdt{width:min(70vw,330px);transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .08s linear;touch-action:none;cursor:grab;will-change:transform}
 .cdt:has(.slab){width:min(60vw,290px)}
 .cdt:has(.land){width:min(100%,460px)}
+.cdt:has(.slim){width:min(62vw,290px)}
 .cdt.rest{transition:transform .45s ease}
 .cdt .cdk{filter:drop-shadow(0 18px 22px rgba(0,0,0,.55))}
 .cdinfo h3{margin:0 0 6px;font-size:clamp(22px,3vw,28px)}
