@@ -677,16 +677,4 @@ html.fwpg .nav{view-transition-name:fwnav}html.fwpg #fwtab{view-transition-name:
 .fw-gpv .fw-gpb{padding:4px 14px 4px 10px;min-height:44px;box-shadow:3px 3px 0 var(--line)}
 </style>
 </head>''')
-# ===== 2026-12-25：💿 黑膠收藏間改版（珞珞選的木牌＋唱片架版型）=====
-# 主程式裡舊的黑膠段落整段換成 fw-vinyl.js（留在原位，後面的搜尋、九宮格、分享都接得上），舊樣式只留封套和唱片
-a = s.index("/* 黑膠收藏室 */\n(()=>{const box=document.getElementById('vroom')"); b = s.index('/* Phase 1：手機底部選單', a)
-s = s[:a] + open(os.path.join(here, 'fw-vinyl.js'), encoding='utf-8').read() + s[b:]
-a = s.index('<section class="band page" id="vinyl"><div class="wrap">'); b = s.index('<div id="vroom"></div>', a)
-s = s[:a] + '''<section class="band page" id="vinyl"><div class="wrap">
-  <div class="vr-crumb"><a class="btn" href="#museum"><svg class="fwfl" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-6-6 6 6 6"/></svg>回博物館大廳</a><span>博物館 / 黑膠收藏間</span></div>
-  <div class="vr-top"><div class="vr-plq"><h2>黑膠收藏間</h2><p id="vrn"></p></div>
-    <div class="vr-guide"><img src="assets/home/luoluo-face.webp" alt="" width="84" height="84" loading="lazy" decoding="async"><div><b>館長珞珞</b><input id="vq" type="search" placeholder="找專輯、歌手、曲名" aria-label="找專輯、歌手、曲名" autocomplete="off"></div></div></div>
-  ''' + s[b:]
-s, n = _re.subn(r"^(?:\.(?:vshelf|vcap|vctl|vinfo|vgn|vstory|vdtab|vc)\b[^{}\n]*\{[^{}\n]*\})+\n", "", s, flags=_re.M); assert n >= 8, n
-rep('</head>', '<style id="fw-vinylcss">\n' + open(os.path.join(here, 'fw-vinyl.css'), encoding='utf-8').read() + '</style>\n</head>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
