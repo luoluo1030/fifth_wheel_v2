@@ -13,7 +13,8 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;c
   if(r.mode==='navigate'||/\/(index\.html)?$/.test(u.pathname)){
     // 每頁用自己的網址當快取鍵（首頁、en/、museum/ 分開），離線時才不會開到別頁；?query、#hash 不分
     const key=u.origin+u.pathname.replace(/index\.html$/,'');
-    e.respondWith(fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(V).then(x=>x.put(key,c))}return res}).catch(()=>caches.open(V).then(x=>x.match(key)).then(m=>m||(key===new URL('./',location).href?caches.match('./'):undefined)).then(m=>m||Response.error())));return}
+    // 博物館頁每次都向網站確認是不是最新版：剛存完檔重新整理就要看得到
+    e.respondWith((u.pathname.includes('/museum/')?fetch(r,{cache:'no-cache'}):fetch(r)).then(res=>{if(res.ok){const c=res.clone();caches.open(V).then(x=>x.put(key,c))}return res}).catch(()=>caches.open(V).then(x=>x.match(key)).then(m=>m||(key===new URL('./',location).href?caches.match('./'):undefined)).then(m=>m||Response.error())));return}
   // app/：雜湊一樣就直接用快取；換版才下載，存好後刪掉同一支的舊版。斷線又沒有新版時，先用舊版頂著
   if(APP.test(u.pathname)){e.respondWith(caches.open(V).then(async c=>{const m=await c.match(r);if(m)return m;
     try{const res=await fetch(r);if(res.ok){await c.put(r,res.clone());for(const k of await c.keys(r,{ignoreSearch:true}))if(k.url!==r.url)await c.delete(k)}return res}
