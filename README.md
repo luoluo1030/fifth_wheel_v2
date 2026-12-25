@@ -16,7 +16,7 @@
                           ▼
                      fifth_wheel_v2（這個 repo：網站、公開資料、壓縮後的圖片）
                           ▲            │ 博物館讀 outfits/、books/、films/ 的公開 JSON
-fifth_wheel_museum ──────┘ sync-museum Action 每 6 小時複製到 museum/
+fifth_wheel_museum ──────┘ sync-museum Action 複製到 museum/（編輯器存檔後自動跑，另外每 6 小時一次）
 （博物館遊戲原始碼）
 
 Cloudflare Workers（live-worker/、spotify-worker/）：開台狀態、提問箱、投票、塗鴉、Spotify 正在聽；
