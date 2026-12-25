@@ -1,23 +1,23 @@
-/* 穿搭大衣櫃（2026-12-25）：和其他展間的胡桃木展示櫃不同，這裡是漆綠色的雙開門衣櫃（wardrobe.webp，752×1060），今日穿搭掛在裡面，旁邊是一張造型筆記；
+/* 穿搭大衣櫃（2026-12-25）：和其他展間的胡桃木展示櫃不同，這裡是橄欖綠的雙開門衣櫃（wardrobe.webp，937×1347），今日穿搭掛在裡面，旁邊是一張造型筆記；
    每一天用木衣架掛在一排排衣桿上（closetframe.webp＋lining.webp）。內容、篩選、檢視窗都照舊。共用佈景在 fw-room.css */
 #closet{--of-in:#fff3dc;--ban:#d6a447;--banI:#3f231b;--of-n:none}
 #closet[data-t="1"]{--of-n:sepia(.12) saturate(1.1)}#closet[data-t="2"]{--of-n:brightness(.9)}#closet[data-t="3"]{--of-n:brightness(.93) saturate(.92)}
 #closet .ofward{position:relative;margin-top:14px}
 #closet .ofward .ofshow{gap:18px 34px;grid-template-columns:min(50%,620px) minmax(0,1fr)}
-#closet .ofward .ofhang{--ww:100%;display:block;width:var(--ww);aspect-ratio:752/1060;padding:0;isolation:isolate;container-type:inline-size}
+#closet .ofward .ofhang{--ww:100%;display:block;width:var(--ww);aspect-ratio:937/1347;padding:0;isolation:isolate;container-type:inline-size}
 #closet .ofward .ofhang::before{content:"";position:absolute;inset:0;z-index:-1;background:url(../assets/museum/wardrobe.webp) 0 0/100% 100%;filter:var(--of-n) drop-shadow(0 14px 9px rgba(43,20,16,.45))}
-#closet .ofward .ofhang::after{content:"";position:absolute;left:21.8%;top:19.7%;width:56.4%;height:60.4%;background:radial-gradient(ellipse 80% 55% at 50% 0,rgba(255,206,120,.55),transparent);mix-blend-mode:screen;opacity:var(--glow);pointer-events:none}
-#closet .ofward .ofpic{position:absolute;left:27.6%;top:30%;width:44.8%;max-width:none}
+#closet .ofward .ofhang::after{content:"";position:absolute;left:22.8%;top:21.9%;width:54.4%;height:58.9%;background:radial-gradient(ellipse 80% 55% at 50% 0,rgba(255,206,120,.55),transparent);mix-blend-mode:screen;opacity:var(--glow);pointer-events:none}
+#closet .ofward .ofpic{position:absolute;left:26.5%;top:30.6%;width:47%;max-width:none}
 #closet .ofhook{border:0;border-radius:0;background:url(../assets/museum/hanger.webp) 50% 0/100% auto no-repeat;aspect-ratio:300/112;height:auto}
 #closet .ofhook::after{display:none}
-#closet .ofward .ofhook{left:50%;top:22.1%;width:30.5cqw}
+#closet .ofward .ofhook{left:50%;top:22.9%;width:30.5cqw}
 #closet .ofward .rm-lamps{position:absolute;right:0;top:0;width:calc(100% - min(50%,620px) - 34px);grid-template-columns:repeat(2,1fr);padding:0}
 /* 每一天：漆綠木框、奶油色小花壁布，每一排都有自己的衣桿 */
-#closet .ofrail{border:solid transparent;border-width:90px 50px 36px;border-image:url(../assets/museum/closetframe.webp) 113 62 45 62/90px 50px 36px;filter:var(--of-n) drop-shadow(0 14px 9px rgba(43,20,16,.42))}
-#closet .ofrack{margin:-2px;padding:30px 28px 34px;overflow:clip;background:linear-gradient(rgba(46,26,12,.5),transparent 70px),linear-gradient(90deg,rgba(46,26,12,.42),transparent 60px calc(100% - 60px),rgba(46,26,12,.42)),url(../assets/museum/lining.webp) 50% 0/72px}
+#closet .ofrail{border:solid transparent;border-width:100px 59px 23px;border-image:url(../assets/museum/closetframe.webp) 143 84 33 84/100px 59px 23px;filter:var(--of-n) drop-shadow(0 14px 9px rgba(43,20,16,.42))}
+#closet .ofrack{margin:-2px;padding:30px 28px 34px;overflow:clip;background:linear-gradient(rgba(46,26,12,.5),transparent 70px),linear-gradient(90deg,rgba(46,26,12,.42),transparent 60px calc(100% - 60px),rgba(46,26,12,.42)),url(../assets/museum/lining.webp) 50% 0/82px}
 #closet .ofgrid{gap:34px 22px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-#closet .ofcell{padding-top:52px;color:#4a2b26}
-#closet .ofcell::before{content:"";position:absolute;left:-60px;right:-60px;top:4px;height:12px;background:linear-gradient(#5a3410,#8a5a1c 12%,#e8be62 28%,#ffecb0 40%,#d6a447 60%,#8a5a1c 88%,#3a2108);box-shadow:0 6px 5px rgba(46,26,12,.28)}
+#closet .ofcell{padding-top:46px;color:#4a2b26}
+#closet .ofcell::before{content:"";position:absolute;left:-60px;right:-60px;top:4px;height:12px;background:linear-gradient(#4a2708,#a86414 12%,#f0b54a 28%,#ffe39a 40%,#dd9a33 60%,#96560f 88%,#3a1f06);box-shadow:0 6px 5px rgba(46,26,12,.28)}
 #closet .ofcell:last-child::before{right:-1400px}
 #closet .ofcell .ofhook{top:0;width:min(124px,84%);transform-origin:50% 10px;transition:rotate .25s}
 #closet .ofcell .ofpic{transform-origin:50% -40px;transition:rotate .25s}
@@ -52,17 +52,17 @@
 #closet .ofsel input{width:min(340px,60vw);max-width:none}#closet .ofsel input::placeholder{color:#7d5f50;opacity:1}
 #closet .ofchips .chip[aria-pressed=true]{box-shadow:none;color:#fff3dc}
 /* 衣櫃比畫面高的時候，黏住時對齊畫面底，下面的抽屜才看得到 */
-@media(min-width:1000px) and (min-height:660px){#closet .ofward .ofhang{position:sticky;top:min(84px,100vh - 890px)}}
+@media(min-width:1000px) and (min-height:660px){#closet .ofward .ofhang{position:sticky;top:min(84px,100vh - 910px)}}
 @media(min-width:761px) and (max-width:999px){#closet .ofward .ofshow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 22px}#closet .ofward .ofhang{position:sticky;top:84px}#closet .ofward .rm-lamps{width:calc(50% - 11px)}}
 @media(max-width:760px){#closet .ofchips .chip{border-width:10px 11px;border-image-width:11px;min-height:46px}#closet .ofsel :is(input,select){min-height:46px;padding:0 10px}
 #closet .ofdlg{padding:12px}#closet .ofctl{bottom:-12px}
 /* 手機：衣櫃本體放滿寬度，兩扇門只露出一點 */
 #closet .ofward{margin-inline:-16px;padding-inline:16px;overflow:clip;overflow-clip-margin:0}
 #closet .ofward .ofshow{grid-template-columns:minmax(0,1fr)}#closet .ofward .rm-lamps{display:none}
-#closet .ofward .ofhang{--ww:min(118vw,560px);justify-self:center;margin-inline:-40vw}
+#closet .ofward .ofhang{--ww:min(126vw,560px);justify-self:center;margin-inline:-40vw}
 #closet .ofward .ofinfo{margin-top:4px;padding:16px 14px}}
-@media(max-width:640px){#closet .ofrail{border-width:58px 26px 26px;border-image-width:58px 32px 26px;margin-inline:-6px}
-#closet .ofrack{padding:20px 12px 22px}#closet .ofgrid{gap:26px 12px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}#closet .ofcell{padding-top:46px}#closet .ofcell::before{height:10px}}
+@media(max-width:640px){#closet .ofrail{border-width:64px 34px 15px;border-image-width:64px 38px 15px;margin-inline:-6px}
+#closet .ofrack{padding:20px 12px 22px}#closet .ofgrid{gap:26px 12px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}#closet .ofcell{padding-top:38px}#closet .ofcell::before{height:10px}}
 @media(prefers-reduced-motion:reduce){#closet .ofcell :is(.ofhook,.ofpic){transition:none}}
 /* 地板擺設：落地鏡、人台、衣帽架、鞋凳、帽盒與皮箱 */
 #closet .rm-floor{--w:min(1080px,100vw - 32px);height:180px;margin-top:calc(var(--w)*.23 + 30px)}
