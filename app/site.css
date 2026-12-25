@@ -1472,19 +1472,25 @@ html.fwpg .nav{view-transition-name:fwnav}html.fwpg #fwtab{view-transition-name:
 :is(#games,#vinyl,#songs,#cards,#closet) .rm-halls a{font-size:14px}}
 @media(prefers-reduced-motion:reduce){:is(#games,#vinyl,#songs,#cards,#closet) *{transition:none!important}}
 /* fw-vinylroom */
-/* 黑膠收藏間（2026-12-25）：版型和操作照舊（珞珞要保留原本的輪播），只換成展間佈景。
-   上面是唱片櫃，封套立在層板上；下面抽出來的那張靠在牆上的長層板，唱片資料放在一張米色的唱片說明紙。 */
-#vinyl .rm-rack{--s:clamp(180px,17vw,236px);position:relative;margin:-2px;background:radial-gradient(ellipse 60% 80% at 50% 0,rgba(255,214,140,.5),transparent 75%),url(../assets/museum/back.webp) 0 0/640px;background-color:#2b1710}
-#vinyl:is([data-t="2"],[data-t="3"]) .rm-rack{background:radial-gradient(ellipse 60% 85% at 50% 0,rgba(255,206,120,.55),transparent 75%),url(../assets/museum/back.webp) 0 0/640px}
-#vinyl .rm-rack::before{content:"";position:absolute;inset:calc(34px + var(--s)) 0 auto;height:36px;background:url(../assets/museum/shelf.webp) 50% 0/512px 36px;box-shadow:0 12px 12px rgba(10,3,1,.6)}
-#vinyl .rm-rack::after{content:"";position:absolute;inset:0;z-index:20;pointer-events:none;box-shadow:inset 0 16px 20px -8px rgba(15,5,2,.8),inset 40px 0 34px -22px rgba(15,5,2,.9),inset -40px 0 34px -22px rgba(15,5,2,.9)}
-#vinyl .vshelf{position:relative;margin:0;padding:34px calc(50% - var(--s)/2) 18px}
+/* 黑膠收藏間（2026-12-25）：版型和操作照舊（珞珞要保留原本的輪播），外殼是一台復古點唱機，和其他展間的木展示櫃不同。
+   封套在玻璃窗裡左右轉，‹ 翻面 › 在中間的木面板上；下面抽出來的那張靠在牆上的長層板，唱片資料放在一張米色的唱片說明紙。
+   點唱機有三種比例：電腦 jukebox、平板 jukebox_m（加高）、手機 jukebox_s（拿掉兩側喇叭）。--h 是玻璃窗的高（跟著機台寬度走） */
+#vinyl .jk{--h:32.7cqw;--win:16.35% 14.75% 33.45% 15%;position:relative;isolation:isolate;container-type:inline-size;aspect-ratio:1472/960;margin-top:22px}
+#vinyl .jk::before{content:"";position:absolute;inset:0;z-index:-1;background:url(../assets/museum/jukebox.webp) 0 0/100% 100%;filter:drop-shadow(0 16px 10px rgba(43,20,16,.45))}
+#vinyl[data-t="1"] .jk::before{filter:drop-shadow(0 0 16px rgba(255,140,40,.35)) drop-shadow(0 16px 10px rgba(43,20,16,.45))}
+#vinyl[data-t="2"] .jk::before{filter:brightness(.92) drop-shadow(0 0 14px rgba(255,150,50,.6)) drop-shadow(0 0 46px rgba(255,90,30,.5))}
+#vinyl[data-t="3"] .jk::before{filter:brightness(.94) drop-shadow(0 0 14px rgba(255,150,50,.4)) drop-shadow(0 0 36px rgba(255,90,30,.3))}
+#vinyl .rm-rack{--s:clamp(140px,calc(var(--h) - 122px),236px);--p:max(16px,calc((var(--h) - var(--s) - 84px)/2));position:absolute;inset:var(--win);overflow:hidden;background:radial-gradient(ellipse 62% 78% at 50% 34%,rgba(255,196,96,.42),transparent 78%),repeating-conic-gradient(from -90deg at 50% 100%,#4a1c1c 0 6deg,#3a1416 6deg 12deg)}
+#vinyl .rm-rack::before{content:"";position:absolute;inset:calc(var(--p) + var(--s)) 0 auto;height:14px;background:linear-gradient(#5a3410,#a86414 10%,#f0b54a 24%,#ffe39a 38%,#dd9a33 60%,#96560f 88%,#3a1f06);box-shadow:0 10px 12px rgba(10,3,1,.6)}
+#vinyl .rm-rack::after{content:"";position:absolute;inset:0;z-index:20;pointer-events:none;background:linear-gradient(112deg,transparent 12%,rgba(255,246,220,.07) 12.2% 21%,transparent 21.2% 24%,rgba(255,246,220,.05) 24.2% 27%,transparent 27.2%);box-shadow:inset 0 16px 20px -8px rgba(15,5,2,.8),inset 40px 0 34px -22px rgba(15,5,2,.85),inset -40px 0 34px -22px rgba(15,5,2,.85)}
+#vinyl .vshelf{position:relative;height:100%;box-sizing:border-box;margin:0;padding:var(--p) calc(50% - var(--s)/2) 0}
 /* 按鈕預設把內容放在正中間，要靠上，封套底邊才會對齊層板 */
 #vinyl .vc{flex-basis:var(--s);align-self:flex-start;font:inherit;transform-origin:50% var(--s)}
 #vinyl .vc .fc{border-radius:2px;box-shadow:0 0 0 1px rgba(20,8,4,.6),0 4px 14px rgba(10,3,1,.7)}
 #vinyl .vcap{position:relative;width:fit-content;min-width:150px;max-width:calc(100% - 12px);margin:9px auto 0;border:solid transparent;border-width:8px 14px;border-image:url(../assets/museum/plate.webp) 46 46 fill/12px;color:#3f231b;line-height:1.35;filter:drop-shadow(0 3px 2px rgba(20,8,4,.5))}
-#vinyl .vcap b{font-size:15px}#vinyl .vcap span,#vinyl .vcap .vsub{font-size:13px;color:#5b3727}#vinyl .vcap .lpn{background:#6a3b22;color:#fff3dc}
-#vinyl .vctl{margin:20px 0 0;gap:12px}
+#vinyl .vcap b{font-size:15px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#vinyl .vcap span,#vinyl .vcap .vsub{font-size:13px;color:#5b3727}#vinyl .vcap .lpn{background:#6a3b22;color:#fff3dc}
+#vinyl .jk .vctl{position:absolute;left:32.6%;width:34.8%;top:72.4%;height:17.1%;margin:0;gap:12px;flex-wrap:nowrap;align-items:center}
+#vinyl .jk .vctl .btn{min-width:62px;min-height:62px;font-size:18px;white-space:nowrap}#vinyl .jk .vctl .btn svg{flex:none}#vinyl .jk .vctl .btn{box-sizing:border-box;height:62px;padding-block:0;align-items:center}#vinyl .jk .vctl .btn:not([data-v=flip]){font-size:28px;line-height:1}
 #vinyl .vdet{margin-top:44px;padding-top:0;border:0}
 #vinyl .vstage{margin-bottom:0;z-index:1}#vinyl[data-t="2"] .vstage{filter:brightness(.94)}
 #vinyl .rm-ledge{height:36px;position:relative;container-type:inline-size;margin:-1px auto 0;background:url(../assets/museum/shelf.webp) 50% 0/512px 36px;filter:var(--sp) drop-shadow(0 14px 8px rgba(43,20,16,.45))}
@@ -1499,7 +1505,7 @@ html.fwpg .nav{view-transition-name:fwnav}html.fwpg #fwtab{view-transition-name:
 #vinyl .fwpl .fwpb{border:1px solid #d6a447;border-radius:0;background:#6a3b22;color:#fff3dc}
 #vinyl .fw-gpv{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 12px}
 #vinyl .fw-rel h4{font:900 24px/1.3 var(--px);color:var(--ink)}
-@media(max-width:640px){#vinyl .vdet{margin-top:32px}#vinyl .rm-ledge{height:28px;background-size:400px 28px}#vinyl .rm-paper{border-width:5px;margin-inline:2px}#vinyl .rm-rack::before{height:28px;background-size:400px 28px}}
+@media(max-width:640px){#vinyl .vdet{margin-top:32px}#vinyl .rm-ledge{height:28px;background-size:400px 28px}#vinyl .rm-paper{border-width:5px;margin-inline:2px}}
 /* 層板上的擺設：左邊留聲機、耳機，右邊唱片箱、金唱片掛在箱子上方的牆上。
    兩側放不下時只留留聲機和唱片箱；手機兩側沒有空位，改站在說明紙上緣、「翻到 B 面」按鈕的左右，不會讓頁面變長。 */
 #vinyl .rm-ledge i{position:absolute;bottom:calc(100% - 1px);background:50% 100%/contain no-repeat}
@@ -1514,6 +1520,10 @@ html.fwpg .nav{view-transition-name:fwnav}html.fwpg #fwtab{view-transition-name:
 #vinyl .vdtab::before{left:12px;aspect-ratio:398/432;background-image:url(../assets/museum/gramophone.webp)}
 #vinyl .vdtab::after{right:12px;width:88px;aspect-ratio:530/364;background-image:url(../assets/museum/crate.webp)}}
 @media(max-width:480px){#vinyl .vdtab{padding-inline:80px}#vinyl .vdtab .btn{white-space:nowrap}#vinyl .vdtab::before{left:8px;width:70px}#vinyl .vdtab::after{right:8px;width:76px}}
+/* 窗口小的時候，名牌最多兩行曲名、一行藝人；完整名稱在下面的說明紙 */
+@media(max-width:1180px){#vinyl .vcap{margin-top:8px;border-width:6px 15px}#vinyl .vcap b{font-size:13.5px;line-height:1.3}#vinyl .vcap .vsub{display:none}#vinyl .vcap>span{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vinyl .jk .vctl .btn{min-width:50px;min-height:50px;height:50px;font-size:16px}}
+@media(max-width:1000px){#vinyl .jk{--h:42.9cqw;--win:14.14% 14.75% 28.96% 15%;aspect-ratio:1472/1110}#vinyl .jk::before{background-image:url(../assets/museum/jukebox_m.webp)}#vinyl .jk .vctl{top:76.1%;height:14.8%;gap:8px}}
+@media(max-width:640px){#vinyl .jk{--h:78.9cqw;--win:12.87% 23.1% 26.33% 23.5%;aspect-ratio:940/1220;margin:14px -8px 0}#vinyl .jk::before{background-image:url(../assets/museum/jukebox_s.webp)}#vinyl .rm-rack{--s:min(180px,41cqw)}#vinyl .rm-rack::after{box-shadow:inset 0 12px 14px -8px rgba(15,5,2,.8),inset 14px 0 14px -10px rgba(15,5,2,.8),inset -14px 0 14px -10px rgba(15,5,2,.8)}#vinyl .vshelf{gap:4px}#vinyl .jk .vctl{left:22.9%;width:54.5%;top:78.3%;height:13.4%;gap:4px}#vinyl .jk .vctl .btn{min-width:42px;min-height:44px;height:44px;border-width:8px 7px;border-image-width:10px;padding:0 2px;font-size:15px;gap:4px}#vinyl .vcap{min-width:0;max-width:100%;border-width:6px 9px}}
 /* fw-songsroom */
 /* 歌回典藏廳（2026-12-25）：每首歌是一張立在櫃子層板上的樂譜卡，唱片、標籤、次數、精華連結和「想聽」都照舊。共用佈景在 fw-room.css */
 #songs .sgst{gap:14px;margin:22px 0 20px}

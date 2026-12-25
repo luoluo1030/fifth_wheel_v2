@@ -687,10 +687,11 @@ FWG.lab=g=>{const w=m=>m==null?'沒有':m?hr(m):'還沒玩';const f=(rvOf(g)?'<i
 rep(""".slice(0,3).map(g=>`<div class="rc">${cover(g)}<small>${g.w?'近兩週玩了 '+hr(g.w):'最近遊玩 '+fmt(g.last)}</small><b>${esc(g.n)}</b><span>總計 ${hr(g.h)}</span></div>`)""",
     """.slice(0,3).map(g=>`<div class="rc" data-id="${g.id}">${cover(g)}<button type="button" class="rm-lab" aria-haspopup="dialog"><b>${esc(g.n)}</b><small>${g.w?'近兩週玩了 '+hr(g.w):g.last?'最近遊玩 '+fmt(g.last):''}</small><small>總計 ${hr(g.h)}</small></button></div>`)""")
 rep('list.slice(0,LIM).map(g=>`<article class="g">${cover(g)}<b>', 'list.slice(0,LIM).map(FWG.card=g=>`<article class="g" data-id="${g.id}">${cover(g)}${FWG.lab(g)}<b>')
-# 黑膠收藏間：輪播、翻面、試聽都不變，只包上唱片櫃、長層板和說明紙
+# 黑膠收藏間：輪播、翻面、試聽都不變，封套改放進點唱機的玻璃窗，下面是長層板和說明紙
 rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">黑膠收藏間</h3>', '<h3 class="rm-t">黑膠收藏間</h3>')
-rep('box.innerHTML=`<div class="vshelf" id="vsh">', 'box.innerHTML=`<div class="rm-cq"><div class="rm-lamps" aria-hidden="true"><i></i><i></i><i></i></div><div class="rm-cab"><div class="rm-rack"><div class="vshelf" id="vsh">')
-rep("""</div></button>`).join('')}</div>\n    <div class="vctl">""", """</div></button>`).join('')}</div></div></div></div>\n    <div class="vctl">""")
+rep('box.innerHTML=`<div class="vshelf" id="vsh">', 'box.innerHTML=`<div class="jk"><div class="rm-rack"><div class="vshelf" id="vsh">')
+rep("""</div></button>`).join('')}</div>\n    <div class="vctl">""", """</div></button>`).join('')}</div></div>\n    <div class="vctl">""")
+rep("""aria-label="下一張">›</button></div><div id="vdet"></div>`;""", """aria-label="下一張">›</button></div></div><div id="vdet"></div>`;""")
 rep("""${sleeve(slvOf(v,0),1)}</div>\n""", """${sleeve(slvOf(v,0),1)}</div><div class="rm-ledge" aria-hidden="true"><i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i></div>\n""")
 rep('<div class="vinfo"><div><h3 style="margin:0 0 4px;font-size:clamp(22px,3vw,30px)">', '<div class="rm-paper"><div class="vinfo"><div><h3 style="margin:0 0 4px;font-size:clamp(24px,3vw,32px)">')
 rep("""<small>點了才會連到 Spotify</small></span></button>`:''}</div>`;""", """<small>點了才會連到 Spotify</small></span></button>`:''}</div></div>`;""")
