@@ -58,7 +58,10 @@
 .ts-glass{position:absolute;inset:0;pointer-events:none;border-radius:inherit;
   background:linear-gradient(105deg,transparent 18%,rgba(255,255,255,.16) 22%,transparent 30%),linear-gradient(255deg,transparent 12%,rgba(255,255,255,.08) 15%,transparent 19%)}
 .ts-in{position:absolute;inset:0;display:grid;place-items:center}
-.ts-in model-viewer{width:100%;height:100%;background:transparent;--poster-color:transparent}
+.ts-in model-viewer{width:100%;height:100%;background:transparent;--poster-color:transparent;--progress-bar-color:transparent}
+.ts-wait{position:absolute;inset:0}
+.ts-wait img{width:100%;height:100%;object-fit:contain;opacity:.45}
+.ts-wait .ts-load{position:absolute;left:0;right:0;bottom:16px;margin:0;color:#ffe9bd;text-shadow:0 1px 4px #000}
 .ts-stage img,.ts-stage model-viewer{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .ts-load{color:#cdb88c;font-size:14px;padding:0 20px;text-align:center}
 .ts-ped{width:min(92%,430px);height:30px;margin-top:-6px;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#e8c977,#9a7230 55%,#4a3312);box-shadow:0 14px 24px rgba(0,0,0,.6)}
