@@ -1,0 +1,36 @@
+/* 歌回典藏廳（2026-12-25）：每首歌是一張立在櫃子層板上的樂譜卡，唱片、標籤、次數、精華連結和「想聽」都照舊。共用佈景在 fw-room.css */
+#songs .sgst{gap:14px;margin:22px 0 20px}
+#songs .sgst div{min-width:128px;padding:2px 12px;text-align:center;border:solid transparent;border-width:12px 16px;border-image:url(../assets/museum/plate.webp) 46 46 fill/14px;border-radius:0;background:none;color:#4a2b26;box-shadow:none;filter:drop-shadow(0 3px 2px rgba(43,20,16,.35))}
+#songs .sgst b{font-family:var(--px)}#songs .sgst span{color:#5b3727;font-weight:700}
+#songs .sgtools{margin:0 0 20px}
+#songs .sgg{position:relative;overflow:hidden;margin:-2px;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding-bottom:22px;background:radial-gradient(ellipse 70% 420px at 50% 0,rgba(255,214,140,.5),transparent 75%),url(../assets/museum/back.webp) 0 0/640px;background-color:#2b1710;box-shadow:inset 0 16px 20px -8px rgba(15,5,2,.8),inset 16px 0 20px -10px rgba(15,5,2,.7),inset -16px 0 20px -10px rgba(15,5,2,.7)}
+/* 一張卡是一格：::before 是紙，::after 是層板；最後一格的層板往右延伸，沒排滿的那一列才不會斷掉 */
+#songs .sc{isolation:isolate;padding:52px 32px 56px;align-content:start;grid-template-rows:auto auto auto 1fr;border:0;border-radius:0;box-shadow:none;background:none;color:var(--ink);--ink:#4a2b26;--soft:#5f3f31;--line:#805035;--card:#fffaf0}
+#songs .sc::before{content:"";position:absolute;z-index:-1;inset:32px 14px 35px;border:1px solid #c79f6c;outline:3px solid #fff3dc;outline-offset:-5px;box-shadow:0 0 0 1px rgba(20,8,4,.5),5px 3px 12px rgba(10,3,1,.65);
+  background:repeating-linear-gradient(#0000 0 7px,rgba(128,80,53,.17) 7px 8px) 0 calc(100% - 74px)/100% 40px no-repeat,#fff3dc;transition:translate .18s}
+#songs:is([data-t="2"],[data-t="3"]) .sc::before{background-color:#ffeccb}   /* 夜裡被壁燈照亮，不然紙會變灰 */
+#songs .sc:hover::before{filter:brightness(1.03)}
+#songs .sc::after{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:36px;background:url(../assets/museum/shelf.webp) 0 0/512px 36px;box-shadow:0 12px 12px rgba(10,3,1,.6)}
+#songs .sc:last-child::after{right:-1300px}
+#songs .sgrec{border:2px solid #2b1710;box-shadow:0 0 0 2px #d6a447,0 4px 5px rgba(43,20,16,.45)}
+#songs .sc h4{font:900 20px/1.35 var(--px)}
+#songs .sc .ar{color:var(--soft)}
+#songs .tg{display:flex;flex-wrap:wrap;gap:6px}
+#songs .tg button{min-height:26px;border:1px solid #805035;border-radius:0;background:#fffaf0;color:#4a2b26}
+#songs .scm{align-self:end;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;border-top:1px solid #c8a271}
+#songs .scm .n,#songs .scm small{grid-column:1}#songs .scm a{grid-area:1/2/3/3}
+#songs .scm a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid #d6a447;background:#6a3b22;color:#fff3dc;font-size:14px}
+#songs .scm a:hover{text-decoration:none;background:#805035}
+#songs .fw-pick{top:42px;right:26px;border:1px solid #805035;border-radius:0;box-shadow:none;background:#fffaf0;color:#4a2b26}
+#songs .fw-pick[aria-pressed=true]{background:#718449;color:#fff}
+#songs .sgg>p{grid-column:1/-1;margin:0;padding:48px 28px 26px;color:#fff3dc;text-align:center;font-weight:700}
+#songs .rm-cq+.sgd+.small{margin-top:22px;color:var(--soft)}
+#songs .sgd h3{font-size:24px}#songs .sgd a{color:#5c3420;font-weight:700}#songs .sgd li{border-bottom:1px solid #dcc198}
+#songs #sgdx{min-height:44px;padding:0 20px;border:2px solid #805035;border-radius:0;background:#805035;color:#fff3dc;box-shadow:none}
+@media(max-width:1100px){#songs .sgg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){#songs .sgst{gap:8px;margin:18px 0 16px}#songs .sgst div{min-width:0;flex:1 1 auto;padding:0;border-width:10px 8px}#songs .sgst b{font-size:19px;white-space:nowrap}
+#songs .sgtools input{max-width:none;width:100%;flex-basis:100%}
+#songs .rm-cab{border:0;border-image:none;outline:7px solid #7a4425;outline-offset:-1px;margin-inline:8px}
+#songs .sgg{grid-template-columns:minmax(0,1fr)}
+#songs .sc{padding:38px 26px 46px}#songs .sc::before{inset:20px 12px 27px}#songs .fw-pick{top:30px;right:22px}
+#songs .sc::after{height:28px;background-size:400px 28px}}
