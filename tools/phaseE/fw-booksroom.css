@@ -1,0 +1,82 @@
+/* 萬象藏書閣（2026-12-25）：在讀立在扶手椅旁的閱讀架，想讀放在木推車等上架，讀完的封面朝外放在有閣樓欄杆的書牆。
+   封面、檢視窗在 fw-books.css，共用佈景在 fw-room.css。--k 是圖的 1 像素在畫面上多寬 */
+#books .bk-bar{display:flex;flex-wrap:wrap;gap:10px 22px;margin:18px 0 0}#books .bk-bar .cdchips{margin:0}
+#books h4{margin:0 0 12px;font:900 26px/1.4 var(--px);color:var(--ink)}#books h4 small{margin-left:4px;color:var(--soft);font:700 16px/1 "Noto Sans TC",sans-serif}
+/* 上半部：閱讀角落和推車站在同一片木地板上 */
+#books .bk-scene{position:relative;z-index:0;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:0 40px;align-items:end;margin-top:26px;padding-bottom:34px}
+#books .bk-scene::after{content:"";position:absolute;z-index:-1;left:50%;bottom:0;width:100vw;height:64px;translate:-50%;box-sizing:border-box;border:solid #6b3a20;border-width:12px 0 8px;background:linear-gradient(var(--mul),var(--mul)),url(../assets/museum/floor.webp) 50% 0/420px;background-blend-mode:multiply;box-shadow:inset 0 8px 8px -2px rgba(43,20,16,.5),0 10px 12px rgba(43,20,16,.4)}
+#books .bk-seat{--k:.94px;display:flex;align-items:flex-end;min-width:0}
+#books :is(.bk-lamp,.bk-chair,.bk-pile){flex:none;background:0 0/100% 100% no-repeat;filter:var(--sp) drop-shadow(0 7px 5px rgba(43,20,16,.45))}
+#books .bk-chair{width:calc(var(--k)*311);height:calc(var(--k)*421);background-image:url(../assets/museum/bk_chair.webp)}
+#books .bk-lamp{position:relative;z-index:-1;width:calc(var(--k)*144);height:calc(var(--k)*434);margin:0 calc(var(--k)*-46) calc(var(--k)*24) 0;background-image:url(../assets/museum/bk_lamp.webp);filter:drop-shadow(0 7px 5px rgba(43,20,16,.45))}
+#books .bk-lamp::before{content:"";position:absolute;z-index:-1;left:50%;top:18%;width:460px;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(closest-side,rgba(255,206,120,.75),rgba(255,184,90,.25) 50%,transparent);opacity:calc(.12 + var(--glow)*.88)}
+#books .bk-now{display:flex;gap:26px;flex:1;min-width:0;margin-left:14px;padding:8px 4px 0;overflow-x:auto;scrollbar-width:none}
+#books .bk-r{all:unset;box-sizing:border-box;flex:1 0 min(100%,380px);display:grid;grid-template-columns:calc(var(--k)*196) minmax(0,1fr);gap:18px;align-items:center;min-width:0}
+#books :is(button.bk-r,.bk-w,.bk-book){cursor:pointer}
+#books .bk-stand{position:relative;aspect-ratio:196/417;align-self:end}
+#books .bk-stand::before{content:"";position:absolute;inset:0;background:url(../assets/museum/bk_stand.webp) 0 0/100% 100%;filter:var(--sp) drop-shadow(0 7px 5px rgba(43,20,16,.45))}
+#books .bk-stand .bk-cv{position:absolute;left:17.5%;bottom:46%;width:65%;overflow:visible}
+#books .bk-stand .bk-cv::after{content:"";position:absolute;right:12%;top:-9px;width:16%;aspect-ratio:45/150;background:url(../assets/museum/bk_ribbon.webp) 0 100%/100% auto;filter:drop-shadow(1px 2px 1px rgba(20,6,4,.5))}
+#books button:is(:hover,:focus-visible)>.bk-stand .bk-cv,#books .bk-w:is(:hover,:focus-visible) .bk-cv{transform:translateY(-6px)}
+#books .bk-ri{display:grid;gap:6px;align-self:center;margin:0 0 70px;min-width:0;color:var(--ink)}
+#books .bk-ri b{font:900 clamp(22px,2.2vw,28px)/1.35 var(--px);overflow-wrap:anywhere}
+#books .bk-ri span,#books .bk-ri small{color:var(--soft);font-size:15px;font-weight:700}
+#books .bk-ri q{margin-top:4px;font-size:16px;line-height:1.75;quotes:"「" "」"}
+#books .bk-sign{font:900 21px/1.7 var(--px)}
+#books .bk-swipe{display:none;margin:-8px 0 10px;color:var(--soft);font-size:15px;font-weight:700}#books .bk-swipe.on{display:block}
+/* 推車：上層的書站在托盤上，超過三本才用到下層 */
+#books .bk-later{--c:.95px;min-width:0}
+#books :is(.bk-top,.bk-low){position:relative;z-index:1;display:flex;align-items:flex-end;gap:9px;overflow-x:auto;scrollbar-width:none;padding:8px 4px 0}
+#books .bk-top{min-height:calc(var(--c)*51 + 10px);box-sizing:border-box;margin:0 calc(var(--c)*34) calc(var(--c)*-51)}
+#books .bk-cart{position:relative;box-sizing:border-box;min-height:calc(var(--c)*313);padding:calc(var(--c)*100) calc(var(--c)*36) calc(var(--c)*80);display:grid;align-items:end}
+#books .bk-cart::before{content:"";position:absolute;inset:0;border:solid transparent;border-width:calc(var(--c)*91) calc(var(--c)*42) calc(var(--c)*122);border-image:url(../assets/museum/bk_cart.webp) 91 42 122;filter:var(--sp) drop-shadow(0 7px 5px rgba(43,20,16,.45))}
+#books .bk-w{all:unset;flex:none;width:86px}
+#books .bk-w .bk-blank{padding:8px 5px}#books .bk-w .bk-blank b{font-size:13px}#books .bk-w .bk-blank small{display:none}
+#books .bk-pile{position:relative;justify-self:center;width:118px;aspect-ratio:230/231;background-image:url(../assets/museum/bk_stack.webp)}
+/* 有好幾本在讀：閱讀角落用整排，推車移到下一排 */
+#books .bk-scene.many{grid-template-columns:minmax(0,1fr)}
+#books .bk-scene.many .bk-nook{position:relative;padding-bottom:34px;margin-bottom:26px}
+#books .bk-scene.many .bk-nook::after{content:"";position:absolute;z-index:-1;left:50%;bottom:0;width:100vw;height:64px;translate:-50%;box-sizing:border-box;border:solid #6b3a20;border-width:12px 0 8px;background:linear-gradient(var(--mul),var(--mul)),url(../assets/museum/floor.webp) 50% 0/420px;background-blend-mode:multiply;box-shadow:inset 0 8px 8px -2px rgba(43,20,16,.5),0 10px 12px rgba(43,20,16,.4)}
+#books .bk-scene.many .bk-later{width:min(100%,620px);margin-inline:auto}
+/* 書牆：閣樓欄杆一根一根重複，立柱跟著書的排數拉長 */
+#books .bk-done{margin-top:34px}#books .bk-cq{container-type:inline-size}
+#books .bk-rail{--k:calc(100cqw/1488);display:block;height:calc(var(--k)*154);margin:0 calc(var(--k)*16) calc(var(--k)*-2);background:url(../assets/museum/bk_rail.webp) 0 0/calc(var(--k)*54) 100% round;filter:var(--sp) drop-shadow(0 4px 4px rgba(43,20,16,.35))}
+#books .bk-wall{--k:calc(100cqw/1488);position:relative;z-index:0;padding:calc(var(--k)*106) calc(var(--k)*119) calc(var(--k)*80)}
+#books .bk-wall::before{content:"";position:absolute;z-index:1;inset:0;border:solid transparent;border-width:calc(var(--k)*154) calc(var(--k)*120) calc(var(--k)*120);border-image:url(../assets/museum/bk_wall.webp) 154 120 120;filter:var(--sp) drop-shadow(0 14px 10px rgba(43,20,16,.45));pointer-events:none}
+#books .bk-case{position:relative;z-index:0;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:14px 0;min-height:260px;box-sizing:border-box;padding:30px 150px 8px 14px;color:#f6ead8;background:linear-gradient(rgba(20,6,3,.7),transparent 46px),radial-gradient(ellipse 60% 60% at 45% 0,rgba(255,200,106,.2),transparent 75%),repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 2px,transparent 2px 46px),#3f2014}
+#books .bk-book{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;min-width:0;padding:0 11px 10px;cursor:pointer}
+#books .bk-book .bk-cv{transform:rotate(var(--r,0deg))}#books .bk-book:is(:hover,:focus-visible) .bk-cv{transform:translateY(-6px)}
+#books .bk-cap{position:relative;display:grid;align-content:start;gap:2px;padding-top:40px}
+#books .bk-cap::before{content:"";position:absolute;z-index:-1;left:-100vw;right:-100vw;top:0;height:28px;background:url(../assets/museum/bk_board.webp) 50% 0/290px 28px;box-shadow:0 8px 8px rgba(10,3,1,.55)}
+#books .bk-cap b{font-size:15px;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#books .bk-cap>span:not(.bk-stars){font-size:13px;color:#dcc6aa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#books .bk-none{grid-column:1/-1;align-self:center;margin:0;text-align:center;font:900 20px/1.7 var(--px)}
+#books .bk-ladder{position:absolute;z-index:2;right:calc(var(--k)*119 + 14px);top:calc(var(--k)*70);bottom:calc(var(--k)*14);width:120px;box-sizing:border-box;border:solid transparent;border-width:70px 0 69px;border-image:url(../assets/museum/bk_ladder.webp) 94 0 92 fill/70px 0 69px/0 stretch round;filter:var(--sp) drop-shadow(8px 6px 4px rgba(10,3,1,.5));pointer-events:none}
+/* 檢視窗 */
+#books .bk-dlg{padding:18px}#books .bk-vi h3{font-family:var(--px);font-weight:900}#books .bk-big{box-shadow:0 0 0 5px #5d331d,0 10px 16px rgba(60,30,10,.45);border-radius:0}
+#books .bk-dlg .bk-stars{color:#a3520c}#books .bk-dlg .bk-stars i{background-image:linear-gradient(90deg,#a3520c 50%,#a3520c55 50%)}#books .bk-q{border-radius:0}
+#books .bk-ctl .btn{border:2px solid #7a4425;border-radius:0;background:#6a3b22;color:#fff3dc;box-shadow:none}
+/* 地板 */
+#books .rm-floor{--w:min(1080px,100vw - 32px);height:180px;margin-top:calc(var(--w)*.2 + 30px)}
+#books .rm-props{position:absolute;left:50%;bottom:64px;translate:-50%;width:var(--w);height:0;filter:var(--sp) drop-shadow(0 9px 6px rgba(43,20,16,.5))}
+#books .rm-props i{position:absolute;bottom:0;height:calc(var(--w)*var(--h));background:50% 100%/100% 100% no-repeat}
+#books .rm-props .b1{left:4%;--h:.24;aspect-ratio:198/433;background-image:url(../assets/museum/bk_globe.webp)}
+#books .rm-props .b2{left:24%;--h:.1;aspect-ratio:230/231;background-image:url(../assets/museum/bk_stack.webp)}
+#books .rm-props .b3{right:22%;--h:.17;aspect-ratio:218/298;background-image:url(../assets/museum/bk_table.webp)}
+#books .rm-props .b4{right:4%;--h:.2;aspect-ratio:200/177;background-image:url(../assets/museum/fern.webp)}
+@media(max-width:1080px){#books .bk-swipe{display:block}
+#books .bk-scene:not(#_){display:block}
+#books .bk-nook:not(#_){position:relative;padding-bottom:34px;margin-bottom:26px}
+#books .bk-nook::after{content:"";position:absolute;z-index:-1;left:50%;bottom:0;width:100vw;height:64px;translate:-50%;box-sizing:border-box;border:solid #6b3a20;border-width:12px 0 8px;background:linear-gradient(var(--mul),var(--mul)),url(../assets/museum/floor.webp) 50% 0/420px;background-blend-mode:multiply;box-shadow:inset 0 8px 8px -2px rgba(43,20,16,.5),0 10px 12px rgba(43,20,16,.4)}
+#books .bk-later{width:min(100%,560px);margin-inline:auto}}
+@media(max-width:640px){#books .bk-seat{--k:.5px;display:grid;grid-template-columns:auto 1fr;align-items:end}
+#books .bk-seat:not(#_)>.bk-lamp{grid-area:1/1;margin:0 0 12px;justify-self:start}#books .bk-seat>.bk-chair{grid-area:1/1;margin-left:32px}
+#books .bk-now{display:flex;grid-column:1/3;grid-row:1;margin:0;padding-left:0;gap:18px;--k:.78px}
+#books .bk-r{flex:0 0 100%;grid-template-columns:minmax(0,1fr) calc(var(--k)*196);gap:12px}#books .bk-stand{grid-column:2;grid-row:1}
+#books .bk-ri{grid-column:1;grid-row:1;align-self:start;margin:0 0 230px}
+#books .bk-later{--c:.86px}#books .bk-w{width:82px}
+#books .bk-cq{margin-inline:-10px}#books :is(.bk-wall,.bk-rail){--k:calc(100cqw/1108)}
+#books .bk-wall::before{border-image-source:url(../assets/museum/bk_wall_s.webp)}
+#books .bk-case{grid-template-columns:repeat(2,minmax(0,1fr));padding:22px 4px 4px}#books .bk-ladder{display:none}
+#books .rm-floor{height:120px;margin-top:calc(var(--w)*.25 + 24px)}#books .rm-props{bottom:48px}}
+@media(prefers-reduced-motion:reduce){#books .bk-cv{transition:none}}
