@@ -1,18 +1,5 @@
 /* 🧸 微奢收藏櫃（#toys，fw-toys.js）：精品櫥窗＝黑絲絨層架＋聚光燈＋銅牌；展示台＝玻璃罩＋旋轉台座 */
 #toys{--ts-vel:#1a1013;--ts-vel2:#2c1a1f;--ts-gold:#d6b25e;--ts-gold2:#f3dfae;--ts-wood:#5a1f2a}
-.ts-room{position:relative;border-radius:18px;padding:26px clamp(12px,3vw,28px) 30px;color:#f1e6d0;overflow:hidden;
-  background:radial-gradient(ellipse 120% 60% at 50% -10%,#4a3036,transparent 60%),repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 2px,transparent 2px 5px),linear-gradient(var(--ts-vel2),var(--ts-vel));
-  border:3px solid #2a1a12;box-shadow:inset 0 0 0 6px #3b2418,inset 0 0 0 8px var(--ts-gold),inset 0 0 60px rgba(0,0,0,.6)}
-.ts-sign{text-align:center;margin:0 0 16px}
-.ts-brand{display:block;font:600 12px/1 ui-serif,Georgia,serif;letter-spacing:.42em;color:var(--ts-gold)}
-.ts-sign b{display:block;font-size:clamp(22px,3.4vw,30px);letter-spacing:.22em;color:var(--ts-gold2);margin:6px 0 4px;text-shadow:0 2px 12px rgba(214,178,94,.35)}
-.ts-sum{font-size:13px;color:#cdb88c}
-.ts-sum em{font-style:normal;color:#ffd86b}
-.ts-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;margin:0 0 6px}
-.ts-chips{display:flex;flex-wrap:wrap;gap:6px}
-.ts-chips button{font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid #6b5330;background:rgba(0,0,0,.25);color:#e9d9b4;cursor:pointer}
-.ts-chips button[aria-pressed="true"]{background:var(--ts-gold);border-color:var(--ts-gold);color:#2b1a08;font-weight:700}
-.ts-chips button:focus-visible,.ts-it:focus-visible,.ts-nav:focus-visible{outline:2px solid #ffd86b;outline-offset:2px}
 .ts-none{text-align:center;color:#cdb88c}
 /* 一層櫃子 */
 .ts-shelves{display:flex;flex-wrap:wrap;gap:0 26px}
@@ -31,9 +18,6 @@
 /* 一件展品：聚光燈＋銅牌 */
 .ts-it{position:relative;flex:0 0 auto;width:clamp(104px,15vw,150px);display:flex;flex-direction:column;align-items:center;scroll-snap-align:center;
   border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0 0 6px}
-.ts-it::before{content:"";position:absolute;left:-18%;right:-18%;top:-34px;bottom:0;pointer-events:none;z-index:-1;
-  background:radial-gradient(ellipse 50% 72% at 50% 100%,rgba(255,236,180,.30),rgba(255,236,180,.08) 55%,transparent 72%),
-             linear-gradient(90deg,transparent 30%,rgba(255,240,200,.07) 50%,transparent 70%)}
 .ts-ph{width:100%;aspect-ratio:1;display:grid;place-items:end center;transition:transform .35s cubic-bezier(.2,.8,.3,1.3)}
 .ts-ph img{width:100%;height:100%;object-fit:contain;
   -webkit-mask-image:radial-gradient(ellipse 62% 64% at 50% 52%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 62% 64% at 50% 52%,#000 60%,transparent 100%);
@@ -45,7 +29,6 @@
   background:linear-gradient(#e8c977,#b88c3a);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 4px rgba(0,0,0,.5)}
 .ts-m{position:absolute;top:2px;right:4px;font:700 10px/1 ui-monospace,Consolas,monospace;padding:3px 5px;border-radius:4px;background:rgba(0,0,0,.55);color:#9fe3ff;border:1px solid rgba(159,227,255,.45)}
 .ts-it.sec .ts-ph img,.ts-it.sec .ts-ic{filter:drop-shadow(0 0 12px rgba(255,216,107,.85)) drop-shadow(0 8px 8px rgba(0,0,0,.6))}
-.ts-it.sec::before{background:radial-gradient(ellipse 52% 75% at 50% 100%,rgba(255,216,107,.45),rgba(255,216,107,.1) 55%,transparent 72%)}
 .ts-it.sec .ts-pl{background:#151012;color:#ffd86b;border:1px solid #ffd86b}
 @media (prefers-reduced-motion:no-preference){.ts-it.sec .ts-pl{animation:tsShine 2.8s ease-in-out infinite}}
 @keyframes tsShine{50%{box-shadow:0 0 10px rgba(255,216,107,.7)}}

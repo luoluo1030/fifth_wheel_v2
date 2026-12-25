@@ -24,6 +24,13 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     await page(`前台英文（${n}）`,'index.html','?lang=en',scrollAll,o);
   }
   // 裝備庫：預設兩人比較，切到一個人只剩那個人的裝備，手機不能左右捲
+  // 微奢收藏櫃：每件都在展示櫃的玻璃罩裡、同一排層板對齊、篩選有效、展示台的順序是 多角度→3D→照片，手機不能左右捲
+  for(const [n,o] of [['桌機',{viewport:{width:1400,height:900}}],['iPhone',devices['iPhone 13']]])await page(`微奢收藏櫃（${n}）`,'index.html','#toys',async pg=>{const r=await pg.evaluate(()=>{const q=s=>[...document.querySelectorAll('#toyroom '+s)],J=q('.ts-case .ts-it'),all=FWtoys.list();if(!all.length)return null;
+      const o={n:J.length,all:all.length,pd:q('.ts-it .ts-pd').length,ov:document.documentElement.scrollWidth-innerWidth},rows={};
+      q('.ts-shelf').forEach(s=>{const k=Math.round(s.getBoundingClientRect().top);(rows[k]=rows[k]||new Set()).add(Math.round(s.querySelector('.ts-board').getBoundingClientRect().top))});o.board=Object.values(rows).every(x=>x.size===1);
+      const t=all.find(x=>x.spin.length>1&&x.glb)||all[0];FWtoys.open(t.id);const m=q('#tsdlg[open] [data-tm]').map(b=>b.dataset.tm),K=['spin','3d','ph'];o.order=m.every((x,i)=>!i||K.indexOf(m[i-1])<K.indexOf(x));o.title=document.querySelector('#tsdlg[open] h3')?.textContent===t.n;document.querySelector('#tsdlg [data-tx]').click();
+      const f=q('[data-tf=k][data-v]:not([data-v=""])')[0];if(f){f.click();o.f=q('.ts-it').length===all.filter(x=>x.k===f.dataset.v).length}else o.f=true;return o});
+    if(r&&(r.n!==r.all||r.pd!==r.n||r.ov>0||!r.board||!r.order||!r.title||!r.f))throw new Error('微奢收藏櫃不對：'+JSON.stringify(r))},o);
   // 時光標本室：標本瓶都在時鐘櫃裡、指針是台北時間、點瓶子開標本卡，手機不能左右捲
   await page('時光標本室','index.html','#timeline',async pg=>{const r=await pg.evaluate(()=>{const c=document.querySelector('#tlroom .tl-case'),J=[...c.querySelectorAll('.tl-jar')],f=c.querySelector('.tl-face').style,d=new Date(Date.now()+288e5),m=d.getUTCHours()*60+d.getUTCMinutes(),
       off=(a,b,n)=>{const x=Math.abs(parseFloat(a)-b)%n;return Math.min(x,n-x)};J[0].click();const title=document.querySelector('#tldlg[open] h3')?.textContent||'';
