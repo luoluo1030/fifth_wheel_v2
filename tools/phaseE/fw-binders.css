@@ -187,3 +187,11 @@
 .cbthru img{width:100%;height:100%;object-fit:cover;display:block}
 .cbthru .cdbk{border-radius:3px}
 .cbthru::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,14,.25),rgba(10,10,14,.4))}
+/* 橫式卡（2026-12-25）：在直的卡袋裡轉 90 度，抽出來展示時轉正 */
+.cbpk.land{container-type:size}.cbthru.land{container-type:size}
+.cbpk.land img,.cbthru.land img{position:absolute;left:50%;top:50%;width:100cqh;height:100cqw;max-width:none;translate:-50% -50%;rotate:90deg}
+.cbpk.land[data-id]:hover img{transform:translateX(-9%)}
+.cbsh-card.land{aspect-ratio:88/63}
+/* 窄版卡：照原比例放進卡袋，不裁邊 */
+.cbpk.slim img,.cbthru.slim img{object-fit:contain}
+.cbsh-card.slim{aspect-ratio:54/85}
