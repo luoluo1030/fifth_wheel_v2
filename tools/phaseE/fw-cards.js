@@ -210,12 +210,14 @@ const FWcardsInit=()=>{
   const label=(c,side)=>c.kind!=='slab'?'':`<div class="cdlab"><div><b>${E(c.gco||'鑑定')}</b><small>${E(side?'CERTIFIED':[c.set,c.no].filter(Boolean).join('・'))}</small><span>${E(c.n)}</span></div>${c.gr?`<em>${E(c.gr)}</em>`:''}</div>`;
   // 透明卡（透卡）：照片透明的地方直接看到後面；彩虹箔用同一張照片當遮罩，只出現在有印刷的地方
   const isClear=c=>c.clear==='1'&&c.kind!=='pack'&&c.kind!=='frame';
+  // 去背的卡包和卡框（照片是 png）：照原本的外形顯示，後面看得到展示櫃
+  const isCut=c=>(c.kind==='pack'||c.kind==='frame')&&/\.png(?:$|[?#])/i.test(c.f||'');
   // 橫式卡：只有一般卡和特典卡可以橫放
   const isLand=c=>c.land==='1'&&(c.kind==='raw'||c.kind==='promo');
   // 窄版卡（54:85，信用卡大小）：照原比例顯示，不壓寬成 63:88
   const isSlim=c=>c.land==='2'&&(c.kind==='raw'||c.kind==='promo');
   // 格子小卡不放反光／彩虹箔圖層：近千張卡每張都疊混色圖層，iPhone 會因記憶體不足關掉分頁（2026-12-21）
-  const face=(c,side,big)=>`<div class="cdface${side?' bk':''}">${label(c,side)}<div class="cdwin">${side?back(c):front(c,big)}${big&&!side?`<i class="cdfoil"${isClear(c)&&c.f?` style="--cdm:url('${E(new URL(IMG(c.f,'f'),document.baseURI).href)}')"`:''}></i>`:''}${big?'<i class="cdglare"></i>':''}</div></div>`;
+  const face=(c,side,big)=>`<div class="cdface${side?' bk':''}">${label(c,side)}<div class="cdwin">${side?back(c):front(c,big)}${big&&!side?`<i class="cdfoil"${isClear(c)&&c.f?` style="--cdm:url('${E(new URL(IMG(c.f,'f'),document.baseURI).href)}')"`:''}></i>`:''}${big?`<i class="cdglare"${isCut(c)&&(side?c.b:c.f)?` style="--cdm:url('${E(new URL(IMG(side?c.b:c.f,'f'),document.baseURI).href)}')"`:''}></i>`:''}</div></div>`;
   // 依卡牌識別碼選擇實拍校準材質；沒有個別設定的收藏維持通用閃卡。
   const FOIL_FX=Object.freeze({
     cd_pokemon_jp_m6a_160_103:'fx-pkmn',
@@ -224,7 +226,7 @@ const FWcardsInit=()=>{
   const foilFX=c=>c.f&&c.holo!=='none'&&Object.prototype.hasOwnProperty.call(FOIL_FX,c.id)?' '+FOIL_FX[c.id]:'';
   // 卡包沒有背面照就不翻面
   const canFlip=c=>(c.kind!=='pack'&&c.kind!=='frame')||!!c.b;
-  const cardHTML=(c,big)=>`<div class="cdk${c.kind==='slab'?' slab':c.kind==='pack'?' pack':c.kind==='frame'?' frame':''} h-${c.holo}${isClear(c)?' clear':''}${isLand(c)?' land':''}${isSlim(c)?' slim':''}${foilFX(c)}"><div class="cdin">${face(c,0,big)}${big&&canFlip(c)?face(c,1,big):''}</div></div>`;
+  const cardHTML=(c,big)=>`<div class="cdk${c.kind==='slab'?' slab':c.kind==='pack'?' pack':c.kind==='frame'?' frame':''} h-${c.holo}${isClear(c)?' clear':''}${isCut(c)?' cut':''}${isLand(c)?' land':''}${isSlim(c)?' slim':''}${foilFX(c)}"><div class="cdin">${face(c,0,big)}${big&&canFlip(c)?face(c,1,big):''}</div></div>`;
 
   // ---------- 篩選 ----------
   const IN=s=>L.filter(c=>secOf(c)===s);
