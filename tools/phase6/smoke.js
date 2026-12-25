@@ -53,7 +53,8 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
   await page('歌回歌單櫃','index.html','#songs',async pg=>{await pg.waitForTimeout(600);const n=await pg.$$eval('.rm-cab #sgg .sc',x=>x.length);if(!n)return;
     const hit=await pg.evaluate(()=>[...document.querySelectorAll('#sgg .sc:first-child :is(.fw-pick,h4 button,.tg button,.scm a)')].filter(e=>{e.scrollIntoView({block:'center',behavior:'instant'});const r=e.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return!(t&&(e===t||e.contains(t)))}).map(e=>e.textContent));if(hit.length)throw new Error('按不到：'+hit);
     const t=await pg.$eval('#sgg h4',e=>e.textContent.trim());await pg.fill('#sgq2',t);const m=await pg.$$eval('#sgg .sc h4',x=>x.map(e=>e.textContent.trim()));if(!m.includes(t))throw new Error('搜尋找不到：'+t);
-    await pg.fill('#sgq2','');if(await pg.$$eval('#sgg .sc',x=>x.length)!==n)throw new Error('清空搜尋後數量不對')},{viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    await pg.fill('#sgq2','');if(await pg.$$eval('#sgg .sc',x=>x.length)!==n)throw new Error('清空搜尋後數量不對');
+    const g=await pg.evaluate(()=>{const a=document.querySelector('#songs .rm-halls').getBoundingClientRect().bottom,i=[...document.querySelectorAll('#songs .rm-stage i')].map(e=>e.getBoundingClientRect());return[i.length,Math.min(...i.map(r=>r.top))-a]});if(g[0]!==4||g[1]<0)throw new Error('小舞台少了東西或蓋到展間圖示：'+g)},{viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await page('歌回唱片大小','index.html','',async pg=>{const w=await pg.evaluate(()=>{location.hash='#songs';return new Promise(r=>setTimeout(()=>r(document.querySelector('.sgrec')?.offsetWidth||0),500))});if(w>80)throw new Error('唱片寬 '+w+'px，會蓋住歌名')});
   // 2026-12-25 健檢：3D 載入中切到照片，晚到的 3D 不能蓋上去；過去直播篩選後沒有紀錄要說清楚；舊的 40 字卡片連結還認得
   await page('展示台切換與篩選','index.html','#live',async pg=>{

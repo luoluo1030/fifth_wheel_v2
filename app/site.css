@@ -1545,6 +1545,16 @@ html.fwpg .nav{view-transition-name:fwnav}html.fwpg #fwtab{view-transition-name:
 #songs .sgg{grid-template-columns:minmax(0,1fr)}
 #songs .sc{padding:38px 26px 46px}#songs .sc::before{inset:20px 12px 27px}#songs .fw-pick{top:30px;right:22px}
 #songs .sc::after{height:28px;background-size:400px 28px}}
+/* 小舞台：站在頁尾的地板上，所有尺寸跟著舞台寬度 --w 走；晚上打一道燈在麥克風上 */
+#songs .rm-floor{--w:min(980px,100vw - 32px);height:190px;margin-top:calc(var(--w)*.27 + 40px)}
+#songs .rm-stage{position:absolute;left:50%;bottom:44px;translate:-50%;width:var(--w);aspect-ratio:1300/160;background:url(../assets/museum/stage.webp) 50% 100%/100% no-repeat;filter:var(--sp) drop-shadow(0 12px 7px rgba(43,20,16,.5))}
+#songs .rm-stage i{position:absolute;bottom:calc(100% - var(--w)*.006);background:50% 100%/contain no-repeat}
+#songs .rm-stage .s1{left:4%;height:calc(var(--w)*.265);aspect-ratio:449/424;background-image:url(../assets/museum/piano.webp)}
+#songs .rm-stage .s2{left:50%;translate:-50%;height:calc(var(--w)*.29);aspect-ratio:99/457;background-image:url(../assets/museum/mic.webp)}
+#songs .rm-stage .s3{right:22%;height:calc(var(--w)*.235);aspect-ratio:173/467;background-image:url(../assets/museum/guitar.webp)}
+#songs .rm-stage .s4{right:6%;height:calc(var(--w)*.25);aspect-ratio:194/447;background-image:url(../assets/museum/musicstand.webp)}
+#songs .rm-floor::before{content:"";position:absolute;z-index:1;left:50%;bottom:60px;translate:-50%;width:calc(var(--w)*.62);height:calc(var(--w)*.5);background:radial-gradient(closest-side,rgba(255,206,120,.62),rgba(255,184,90,.2) 55%,transparent);mix-blend-mode:screen;opacity:var(--glow);pointer-events:none}
+@media(max-width:640px){#songs .rm-floor{height:130px;margin-top:calc(var(--w)*.17 + 26px)}#songs .rm-stage{bottom:36px}}
 /* fw-gamesroom */
 /* 遊戲收藏館：展示櫃、整面遊戲架、介紹卡。共用的牆面、木櫃、名牌在 fw-room.css。架上只放封面和名牌，其他資料點開才看 */
 #games .gwho .chip{min-width:88px}
