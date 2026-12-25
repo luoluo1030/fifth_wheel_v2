@@ -206,6 +206,10 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       const r=await pg.evaluate(()=>{const R=document.getElementById('lrrm').getBoundingClientRect();return[...document.querySelectorAll('#lrrm .lr-cat')].map(a=>{const b=a.getBoundingClientRect(),g=a.querySelector('span').getBoundingClientRect(),i=getComputedStyle(a.firstChild).backgroundImage;return{id:a.dataset.pet,k:i+Math.round(b.x)+','+Math.round(b.y),inn:b.left>=R.left-1&&b.right<=R.right+1&&b.top>=R.top&&b.bottom<=R.bottom&&g.left>=R.left&&g.right<=R.right,w:b.width}})});
       for(const c of r){if(!c.inn||c.w<30)bad.push(c.id+t);(seen[c.id]??=new Set).add(c.k)}}
     if(!Object.keys(seen).length||Object.values(seen).some(s=>s.size!==4))bad.push('四個時段沒有都不一樣');
+    // 爬蟲層架：四個家都在、牠們各在自己的家裡、時段按鈕也會換動作，卡片都在層架旁邊
+    if(await pg.$('#rpsec:not([hidden])')){const rs={};for(const t of[3,0,1,2]){await pg.click(`#rptab [data-p="${t}"]`);
+        for(const c of await pg.evaluate(()=>[...document.querySelectorAll('#rprm a.rp-t')].map(a=>{const R=a.getBoundingClientRect(),b=a.querySelector('b').getBoundingClientRect();return{id:a.dataset.pet,k:a.dataset.at+Math.round(b.x-R.x),inn:b.width>15&&b.left>=R.left-2&&b.right<=R.right+2&&b.top>=R.top-2&&b.bottom<=R.bottom+2,card:!!document.querySelector(`#ptg2 .ptnow[data-pet="${a.dataset.pet}"]:not([hidden])`)}}))){if(!c.inn)bad.push('爬蟲跑出自己的家：'+c.k);if(!c.card)bad.push('爬蟲卡片不見了');(rs[c.id]??=new Set).add(c.k)}}
+      if(await pg.locator('#rprm .rp-t').count()!==4||Object.values(rs).some(s=>s.size!==4))bad.push('爬蟲層架不完整')}
     if(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))bad.push('橫向溢出');
     const id=await pg.getAttribute('#lrrm .lr-cat','data-pet');await pg.click('#lrrm .lr-cat i');await pg.waitForFunction(i=>location.hash==='#pet/'+i&&document.querySelector('#petp.on .ptnow:not([hidden]) .lr-spr'),id,{timeout:8000}).catch(()=>bad.push('點貓沒有進到牠的頁面'));
     if(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))bad.push('貓咪頁橫向溢出');
