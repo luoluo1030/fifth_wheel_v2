@@ -2739,7 +2739,7 @@ $('kpis').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(
 
 /* ---------- 動物夥伴 ---------- */
 let PETS={},PPH={},PDI={},curPet=null,assetsNS;const PETF=[
-  {k:'name',label:'名字 *',max:30},{k:'title',label:'稱號',max:40,ph:'例如：家裡真正的老大'},{k:'sp',label:'物種／品種',max:30,ph:'例如：柴犬、橘貓'},
+  {k:'name',label:'名字 *',max:30},{k:'title',label:'稱號',max:40,ph:'例如：家裡真正的老大'},{k:'kd',label:'物種',max:30,ph:'例如：貓、豹紋守宮',list:['貓','狗','豹紋守宮','肥尾守宮','侏儒鬆獅蜥','斯文豪氏攀蜥']},{k:'sp',label:'品種',max:30,ph:'例如：虎斑米克斯、柴犬'},
   {k:'sex',label:'性別',max:12,list:['男生','女生','公','母','祕密']},{k:'bday',label:'生日（YYYY-MM-DD，年份不知道可只填 MM-DD）',max:10,ph:'2021-05-20'},{k:'age',label:'年齡（沒有生日時才會用）',max:20,ph:'約 3 歲'},
   {k:'st',label:'狀態',max:30,list:['在家耍廢中','減肥中','長大中','生病休養中','小天使 🌈']},{k:'wt',label:'體重',max:20,ph:'4.2 kg'},{k:'ht',label:'身高／體長',max:20,ph:'45 cm'},
   {k:'food',label:'喜歡的食物',max:60},{k:'hobby',label:'興趣',max:60},{k:'hate',label:'討厭的東西',max:60},

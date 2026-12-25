@@ -1,6 +1,6 @@
 /* 小夥伴起居室（2026-12-25）：左邊客廳、右邊貓咪名冊；#petp 是每隻貓自己的頁面。客廳自己有一份時段（data-p），可以按按鈕看別的時段。
    疊的順序：天空 → 客廳（窗戶是洞）→ 爐火 → 貓 → 蓋在貓前面的沙發底邊／草盆／飯碗 → 燈光 → 名牌。共用佈景在 fw-room.css */
-#pets .lr{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:26px;align-items:stretch;margin-top:22px}
+#pets .lr{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:26px;align-items:stretch;margin-top:22px}
 #pets .lr-l{min-width:0}
 #pets .lr-fr{position:relative;border:22px solid transparent;border-image:url(../assets/museum/fa_wood.webp) 42/22px;filter:drop-shadow(0 12px 9px rgba(43,20,16,.45))}
 #pets .lr-rm{--f:none;--fire:0;--lit:0;position:relative;aspect-ratio:1;margin:-3px;overflow:hidden;container-type:inline-size;z-index:-1;background:#2b1410}
@@ -47,7 +47,7 @@
 #pets .ptnow{flex:1 0 100%;margin:0;font-size:16px;font-weight:700;color:#7a3414}
 :is(#pets,#petp) .ptnow b{margin-right:8px;padding:1px 7px;background:#7a3414;color:#fff3dc;font-size:14px}
 :is(#pets,#petp) .ptnow[hidden]{display:none}
-#pets .ptf{flex:1 0 100%;margin:2px 0 0;padding-top:7px;gap:3px 14px;border-top:2px solid #cfa874}
+#pets .ptf{flex:1 0 100%;margin:0;padding-top:5px;gap:1px 14px;border-top:2px solid #cfa874}
 #pets .ptf div{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}
 :is(#pets,#petp) .ptf dt{flex:0 1 auto;font-size:14px;color:#6b4a34}:is(#pets,#petp) .ptf dd{overflow-wrap:break-word;font-size:15px;color:#3b2417}
 @media(max-width:1180px){#pets .lr{grid-template-columns:minmax(0,1fr)}#pets .lr-l{max-width:720px;width:100%;margin-inline:auto}#pets .ptg{gap:14px;max-width:720px;width:100%;margin-inline:auto}#pets .ptc{grid-template-columns:168px minmax(0,1fr)}}
