@@ -2315,7 +2315,7 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 #pets .rp .ptc:hover,#pets .rp .ptc:focus-visible,#pets .rp .ptc.hi{transform:translateX(6px)}
 /* 魚缸：缸在左、介紹卡在右，缸放在木層板上；魚用 CSS 來回游，掉頭時左右翻 */
 #pets .fs{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
-#pets .fs-tk{--f:none;position:relative;z-index:1;width:min(84%,440px);margin:0 auto -6px;aspect-ratio:800/1277;container-type:inline-size;overflow:hidden}
+#pets .fs-tk{--f:none;position:relative;z-index:1;width:min(84%,440px);margin:0 auto -6px;aspect-ratio:800/1215;container-type:inline-size;overflow:hidden}
 #pets .fs-tk[data-p="1"]{--f:sepia(.1) saturate(1.08) brightness(.94)}
 #pets .fs-tk[data-p="2"]{--f:brightness(.7) saturate(.9)}
 #pets .fs-tk[data-p="3"]{--f:brightness(.85) saturate(.86)}
@@ -2324,7 +2324,7 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 #pets .fs-f i{display:block;width:100%;height:100%;background:0 0/400% 100% no-repeat;animation:lr4 2s steps(4) infinite;filter:var(--f)}
 #pets .fs-f.rv i{scale:-1 1}
 #pets .fs-f:is(:hover,.hi,:focus-visible){outline:0;filter:drop-shadow(0 0 2px #ffe9a8) drop-shadow(0 0 5px #ffd76a)}
-#pets .fs-bb{position:absolute;left:81%;top:33%;width:5%;height:42%;overflow:hidden;background:radial-gradient(circle at 30% 50%,rgba(235,250,255,.75) 0 1.6px,transparent 2.4px) 0 0/100% 46px,radial-gradient(circle at 70% 50%,rgba(235,250,255,.55) 0 1.1px,transparent 1.9px) 0 17px/100% 61px;animation:fsbb 7s linear infinite}
+#pets .fs-bb{position:absolute;left:92%;top:29%;width:5%;height:40%;overflow:hidden;background:radial-gradient(circle at 30% 50%,rgba(235,250,255,.75) 0 1.6px,transparent 2.4px) 0 0/100% 46px,radial-gradient(circle at 70% 50%,rgba(235,250,255,.55) 0 1.1px,transparent 1.9px) 0 17px/100% 61px;animation:fsbb 7s linear infinite}
 #pets .fs-bd{display:block;height:33px;border:solid transparent;border-width:16px;box-sizing:border-box;border-image:url(../assets/museum/fa_wood.webp) 42 fill/16px;filter:drop-shadow(0 12px 9px rgba(43,20,16,.45))}
 #pets .fs .ptg{align-content:center}
 #pets .fs-in{flex:1 0 100%;margin:4px 0 0;white-space:pre-line;font-size:15px;line-height:1.65;color:#3b2417}
