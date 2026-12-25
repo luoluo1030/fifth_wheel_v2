@@ -49,8 +49,8 @@
   box.innerHTML=`<div class="tl-surface"><span class="tl-grass" aria-hidden="true"></span>
       <p class="tl-now"><span aria-hidden="true">📍</span> 地表・今天 <b>${E(NOW.replace(/-/g,'.'))}</b></p>
       <p class="tl-sum">已出土 <b>${ALL.length}</b> 件標本，最深挖到 <b>${E(old)}</b> 年</p>
-      <div class="tl-bar">${KS.length>1?`<div class="cdchips" role="group" aria-label="分類"><button type="button" class="chip" data-tc="k" data-v="" aria-pressed="true">全部</button>${KS.map(k=>`<button type="button" class="chip" data-tc="k" data-v="${k}" aria-pressed="false">${K[k][0]} ${K[k][1]}</button>`).join('')}</div>`:''}
-        ${WS.length>1?`<div class="cdchips" role="group" aria-label="誰的"><button type="button" class="chip" data-tc="who" data-v="" aria-pressed="true">兩個人</button>${WS.map(w=>`<button type="button" class="chip" data-tc="who" data-v="${w}" aria-pressed="false">${WN[w]}</button>`).join('')}</div>`:''}
+      <div class="tl-bar">${KS.length>1?`<div class="cdchips" role="group" aria-label="分類"><span class="tl-lb" aria-hidden="true">類別</span><button type="button" class="chip" data-tc="k" data-v="" aria-pressed="true">全部</button>${KS.map(k=>`<button type="button" class="chip" data-tc="k" data-v="${k}" aria-pressed="false">${K[k][0]} ${K[k][1]}</button>`).join('')}</div>`:''}
+        ${WS.length>1?`<div class="cdchips" role="group" aria-label="誰的"><span class="tl-lb" aria-hidden="true">人物</span><button type="button" class="chip" data-tc="who" data-v="" aria-pressed="true">兩個人</button>${WS.map(w=>`<button type="button" class="chip" data-tc="who" data-v="${w}" aria-pressed="false">${WN[w]}</button>`).join('')}</div>`:''}
         <button type="button" class="chip tl-flip" data-tflip aria-pressed="false">⇅ 從最早開始看</button></div></div>
     <div class="tl-dig"><nav class="tl-gauge" aria-label="跳到年份"></nav><div class="tl-strata" id="tlbody" aria-live="polite"></div></div>
     <dialog class="tl-dlg" id="tldlg" aria-label="標本卡"><div id="tlview"></div></dialog>`;

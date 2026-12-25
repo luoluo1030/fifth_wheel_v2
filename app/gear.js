@@ -62,6 +62,7 @@
   const nOff=ALL.filter(g=>g.st==='off').length;
   box.innerHTML=`${CMP?`<div class="gr-tabs" role="group" aria-label="看誰的裝備">${[['l','珞珞'],['n','諾琳'],['','⚔️ 兩人比較']].map(([w,t])=>`<button type="button" data-gc="who" data-v="${w}" aria-pressed="${!w}">${t}</button>`).join('')}</div>`:''}
     <div class="gr-bar">${PCS.length&&RACK.length?`<div class="cdchips" role="group" aria-label="裝備庫分類">${[['all','全部'],['pc','🖥 電腦配備'],['rack','🎙 實況裝備']].map(([v,t])=>`<button type="button" class="chip" data-gc="tab" data-v="${v}" aria-pressed="${v==='all'}">${t}</button>`).join('')}</div>`:''}
+      ${CMP?`<div class="cdchips" role="group" aria-label="比較方式" data-eq>${[['','同款和差異都看'],['same','只看同款'],['diff','只看差異']].map(([v,t])=>`<button type="button" class="chip" data-gc="eq" data-v="${v}" aria-pressed="${!v}">${t}</button>`).join('')}</div>`:''}
       ${nOff?`<div class="cdchips" role="group" aria-label="狀態"><button type="button" class="chip" data-gc="st" data-v="on" aria-pressed="true">只看現役</button><button type="button" class="chip" data-gc="st" data-v="" aria-pressed="false">含退役（${nOff}）</button></div>`:''}</div>
     <div id="grbody"></div>
     <p class="gr-copy"><button class="btn" type="button" data-gcopy>📋 複製配備清單</button> <span class="small" role="status" id="grcp"></span></p>
@@ -85,18 +86,23 @@
   // ---------- 兩人比較 ----------
   const partOk=g=>!F.st||g.st===F.st;
   const key=g=>/神秘/.test(g.mdl||'')?'':String(g.mdl||'').toLowerCase().replace(/\s+/g,'');  // 「神秘電供」不知道型號，不算同款
+  // 兩人在同一個分類有一樣的型號＝同款；F.eq 只在兩人比較時有用
+  const usr=g=>g.pc?PCS.find(p=>p.id===g.pc)?.who:g.who;
+  const twin=g=>!!key(g)&&ALL.some(x=>x.t!=='pc'&&x.cat===g.cat&&key(x)===key(g)&&partOk(x)&&((usr(x)==='l'&&usr(g)==='n')||(usr(x)==='n'&&usr(g)==='l')));
+  const eqOk=g=>!CMP||F.who||!F.eq||('ln'.includes(usr(g)||'b')&&twin(g)===(F.eq==='same'));
   const cell=(g,same)=>`<button type="button" class="gr-ci${g.st==='off'?' off':''}" data-g="${E(g.id)}"><b>${E(g.mdl||g.n)}</b>${same?' <span class="gr-same">同款</span>':''}${g.st==='off'?' <span class="gr-off">退役</span>':''}${g.spec?`<small>${E(g.spec)}</small>`:''}${g.tag?`<span class="gr-tag">${E(g.tag)}</span>`:''}</button>`;
   const cmp=()=>{const hasP=F.tab!=='rack',hasR=F.tab!=='pc',pc=w=>PCS.filter(p=>p.who===w&&ok(p));let same=0;
     const heads=hasP&&(pc('l').length||pc('n').length)?`<div class="gr-duo">${['l','n'].map(w=>`<div>${pc(w).map(p=>`<article class="gr-pc has-img">${pch(p)}</article>`).join('')||`<p class="small gr-none">${WN[w]}還沒有登記主機。</p>`}</div>`).join('')}</div>`:'';
     const rows=(t,L)=>{const cs=CO.filter(c=>L.some(x=>x.g.cat===c));if(!cs.length)return '';  // L=[{g,w}]，w 是使用人
-      return `<tbody role="rowgroup"><tr class="gr-ch" role="row"><th role="columnheader" colspan="3">${t}</th></tr>${cs.map(c=>{const of=w=>L.filter(x=>x.g.cat===c&&x.w===w).map(x=>x.g),l=of('l'),n=of('n'),b=of('b');
+      const body=cs.map(c=>{const of=w=>L.filter(x=>x.g.cat===c&&x.w===w).map(x=>x.g),l=of('l'),n=of('n'),b=of('b');
         const dup=new Set(l.map(key).filter(k=>k&&n.some(g=>key(g)===k)));same+=dup.size;
+        const el=l.filter(eqOk),en=n.filter(eqOk),eb=b.filter(eqOk);if(F.eq&&!el.length&&!en.length&&!eb.length)return '';
         const td=(L,w)=>`<td role="cell" class="gr-c${w}">${L.map(g=>cell(g,dup.has(key(g)))).join('')||'<span class="gr-nil">還沒登記</span>'}</td>`;
-        return `<tr role="row"><th role="rowheader" scope="row"><span aria-hidden="true">${CAT[c][0]}</span> ${CAT[c][1]}</th>${l.length||n.length?td(l,'l')+td(n,'n'):''}${b.length?`<td role="cell" class="gr-cb" colspan="2"><span class="gr-nil">兩人共用</span>${b.map(g=>cell(g)).join('')}</td>`:''}</tr>`}).join('')}</tbody>`};
+        return `<tr role="row"><th role="rowheader" scope="row"><span aria-hidden="true">${CAT[c][0]}</span> ${CAT[c][1]}</th>${el.length||en.length?td(el,'l')+td(en,'n'):''}${eb.length?`<td role="cell" class="gr-cb" colspan="2"><span class="gr-nil">兩人共用</span>${eb.map(g=>cell(g)).join('')}</td>`:''}</tr>`}).join('');return body&&`<tbody role="rowgroup"><tr class="gr-ch" role="row"><th role="columnheader" colspan="3">${t}</th></tr>${body}</tbody>`};
     const P=hasP?rows('🖥 電腦配備',PCS.filter(ok).flatMap(p=>partsOf(p.id).filter(partOk).map(g=>({g,w:p.who||'b'})))):'',R=hasR?rows('🎙 實況裝備',RACK.filter(ok).map(g=>({g,w:g.who||'b'}))):'';
     if(!heads&&!P&&!R)return '<p class="small gr-none">沒有符合條件的裝備。</p>';
     return heads+(P||R?`<table class="gr-cmp" role="table"><caption class="sr-only">珞珞和諾琳的裝備比較</caption><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">${same?`${same} 件同款`:'<span class="sr-only">分類</span>'}</th><th role="columnheader" scope="col" class="gr-cl">珞珞</th><th role="columnheader" scope="col" class="gr-cn">諾琳</th></tr></thead>${P}${R}</table>`:'')};
-  const render=()=>{IO?.disconnect();const P=()=>`<div class="gr-pcs">${pcs()}</div>`,all=F.tab==='all',hp=PCS.some(ok),hr=RACK.some(ok);
+  const render=()=>{IO?.disconnect();const q=box.querySelector('[data-eq]');if(q)q.hidden=!!F.who;const P=()=>`<div class="gr-pcs">${pcs()}</div>`,all=F.tab==='all',hp=PCS.some(ok),hr=RACK.some(ok);
     body.innerHTML=CMP&&!F.who?cmp():!all?(F.tab==='pc'?P():rack()):hp||hr?[hp&&P(),hr&&rack()].filter(Boolean).join(''):rack();
     body.querySelectorAll('video').forEach(v=>IO?.observe(v))};
   box.addEventListener('click',e=>{
@@ -106,8 +112,8 @@
   body.addEventListener('keydown',e=>{const r=e.target.closest('tr[data-g]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(r.dataset.g)}});
   // 照目前的篩選複製，格式是 Markdown（Twitch 面板可以直接貼）；兩人比較時一個人一段
   const copy=async()=>{const msg=box.querySelector('#grcp'),duo=CMP&&!F.who,line=g=>`**${CAT[g.cat][1]}**｜${!g.pc&&!duo&&own(g)?own(g)+'・':''}${g.mdl||g.n}${g.spec?` ${g.spec}`:''}${g.tag?`（${g.tag}）`:''}`;
-    const list=f=>{const L=[];if(F.tab!=='rack')PCS.filter(f).forEach(p=>L.push([`**🖥 ${p.n}**`,p.tag].filter(Boolean).join('\n\n'),...partsOf(p.id).filter(partOk).map(line)));
-      if(F.tab!=='pc')L.push(...RACK.filter(f).sort((a,b)=>CO.indexOf(a.cat)-CO.indexOf(b.cat)).map(line));return L};
+    const list=f=>{const L=[];if(F.tab!=='rack')PCS.filter(f).forEach(p=>L.push([`**🖥 ${p.n}**`,p.tag].filter(Boolean).join('\n\n'),...partsOf(p.id).filter(g=>partOk(g)&&eqOk(g)).map(line)));
+      if(F.tab!=='pc')L.push(...RACK.filter(g=>f(g)&&eqOk(g)).sort((a,b)=>CO.indexOf(a.cat)-CO.indexOf(b.cat)).map(line));return L};
     const L=duo?['l','n','b'].flatMap(w=>{const x=list(g=>ok(g)&&(g.who||'b')===w);return x.length?[`## ${WN[w]}`,...x]:[]}):list(ok);
     try{await navigator.clipboard.writeText(L.join('\n\n'));msg.textContent='已複製！'}catch(e){msg.textContent='瀏覽器不讓網頁複製，請換個瀏覽器試試'}
     setTimeout(()=>{msg.textContent=''},4000)};

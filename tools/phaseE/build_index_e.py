@@ -379,7 +379,7 @@ rep('<section class="band page" id="spotify">', '''<section class="band page" id
   <h2>博物館</h2>
   <hr class="mdiv">
   <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">微奢收藏櫃</h3>
-  <p class="lede">伍輪收藏的盒玩、模型和扭蛋，一層櫃子一個系列。點一件放上玻璃罩展示台，按左右按鈕或拖著轉來看。</p>
+  <p class="lede">伍輪收藏的盒玩、模型和扭蛋，照系列分開擺。點一件放上玻璃罩展示台，按左右按鈕或拖著轉來看。</p>
   <div id="toyroom"></div>
 </div></section>
 <section class="band page" id="spotify">''')
@@ -594,13 +594,17 @@ rep('</body>', """<script id="fw-ftjs">
 # ===== 2026-12-23：收尾 =====
 # 展廳底部的「上一間／下一間」：順序跟著博物館選單（fw-tidy.js 拿掉的空展廳會自動跳過），頭尾接回大廳
 rep('</body>', """<script id="fw-hallnav">
-{const L=[...document.querySelectorAll('#ddm3 a[href^="#"]')].map(a=>[a.getAttribute('href').slice(1),a.textContent.trim()]);
-  L.forEach(([h],i)=>{const s=document.getElementById(h);if(!i||!s||!s.classList.contains('page'))return;
-    const n=document.createElement('nav');n.className='wrap hallnav';n.setAttribute('aria-label','上一間、下一間');
-    n.innerHTML=[['上一間',L[i-1]],['下一間',L[(i+1)%L.length]]].map(([t,x])=>`<a href="#${x[0]}"><small>${t}</small><b>${x[1]}</b></a>`).join('');s.append(n)})}
+{const A=FWG.HALLS.filter(([h])=>h!=='museum'),open=h=>!!document.querySelector(`#ddm3 a[href="#${h}"]`),L=A.filter(([h])=>open(h));
+  // 籌備中的展間不排進上一間／下一間，但自己的頁面也有導覽（接到前後最近的展間）；遊戲收藏館的兩個分頁，上一間是遊戲收藏館
+  const put=(h,p,x)=>{const s=document.getElementById(h);if(!s||!s.classList.contains('page')||!p||!x)return;
+    const n=document.createElement('nav');n.className='wrap hallnav';n.setAttribute('aria-label','展間導覽');
+    n.innerHTML=[['上一間',p],['',['museum','🏛 回博物館大廳']],['下一間',x]].map(([t,x])=>`<a href="#${x[0]}"${t?'':' class="hall0"'}>${t?`<small>${t}</small>`:''}<b>${x[1]}</b></a>`).join('');s.append(n)};
+  const near=(i,d)=>{for(let k=1;k<=A.length;k++){const x=A[(i+d*k+A.length*k)%A.length];if(open(x[0]))return x}};
+  A.forEach(([h],i)=>put(h,near(i,-1),near(i,1)));
+  const g=A.findIndex(([h])=>h==='games');['kuso','games-roll'].forEach(h=>put(h,A[g],near(g,1)))}
 </script>
 </body>""")
-rep('</head>', '<style id="fw-endcss">#grid{align-items:start}.hallnav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px}.hallnav a{display:grid;gap:2px;padding:12px 16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none}.hallnav a:last-child{text-align:right}.hallnav a:hover{background:var(--ban);color:var(--banI)}.hallnav small{font-size:14px}.hallnav b{font-size:17px}.ts-no3d{display:block;font-size:14px;margin-top:6px}</style>\n</head>')
+rep('</head>', '<style id="fw-endcss">.hallnav{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;margin-top:34px}.hallnav .hall0{align-content:center;text-align:center}@media (max-width:760px){.hallnav{grid-template-columns:1fr 1fr}.hallnav .hall0{grid-column:1/-1;order:3}}.hallnav a{display:grid;gap:2px;padding:12px 16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none}.hallnav a:last-child{text-align:right}.hallnav a:hover{background:var(--ban);color:var(--banI)}.hallnav small{font-size:14px}.hallnav b{font-size:17px}.ts-no3d{display:block;font-size:14px;margin-top:6px}</style>\n</head>')
 # ===== 2026-12-23：🛒 館長想入手（#want，fw-want.js／fw-want.css）=====
 # 資料 repo 匯出 WT（want 集合），照片 want/<id>.jpg；博物館珍品館的許願櫃讀同一份 want/wt.json
 rep('<section class="band page" id="spotify">', '''<section class="band page" id="want"><div class="wrap">
@@ -629,4 +633,48 @@ rep('</head>', '<style id="fw-fix1225">.gwho{flex-wrap:wrap}.gwho .chip{white-sp
 # 資料 repo 匯出 CR（crew 集合）；fw-crew.js 把「關於伍輪」兩張介紹卡換成後台的內容，要在 fw-member.js 前面。
 # fw-badge.js 是工作證卡片（和博物館共用），成員頁打開時才讀 museum-crew.json
 rep('<script id="fw-memberjs">', '<script id="fw-crdata">\nconst CR=[];\n</script>\n<script id="fw-crewjs">\n' + open(os.path.join(here, 'fw-crew.js'), encoding='utf-8').read() + '</script>\n<script id="fw-badgejs">\n' + open(os.path.join(here, 'fw-badge.js'), encoding='utf-8').read() + '</script>\n<script id="fw-memberjs">')
+# ===== 2026-12-25：博物館 UI/UX 報告（19 項修正）=====
+FLIP = '<svg class="fwfl" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5"/></svg>'
+rep('data-v="flip">↻ 翻面</button>', 'data-v="flip">' + FLIP + '翻面</button>')
+rep('data-side>↻ 翻到 B 面</button>', 'data-side>' + FLIP + '翻到 B 面</button>')
+rep("sb.textContent='↻ 翻到 '+(side?s1:s2)+' 面'", "sb.innerHTML='" + FLIP + "翻到 '+(side?s1:s2)+' 面'")
+rep('按「↻ 翻面」', '按「翻面」')
+# 換頁：舊頁先淡出再換新頁；導覽列和手機底部選單不跟著閃
+rep("window.addEventListener('hashchange',()=>FW.vt(go));", "window.addEventListener('hashchange',()=>FW.vt(go,1));")
+# 糞作輪盤頁：上方「博物館」選單也要亮；通關神作：直接捲到篩選和清單
+rep("id==='kuso'?'games':id)", "id==='kuso'||id==='games-roll'?'games':id)")
+rep("scrollIntoView();else window.scrollTo(0,0)};", "scrollIntoView();else if(h==='games-done')document.getElementById('chips').scrollIntoView({behavior:'instant'});else window.scrollTo(0,0)};")
+# 博物館大廳：遊戲框一有畫面就收掉「載入中」（原本要等所有圖片都下載完）
+rep("if(d.fw==='museum-h'&&d.h>200)f.style.height=Math.ceil(d.h)+'px';", "if(d.fw==='museum-h'&&d.h>200){f.style.height=Math.ceil(d.h)+'px';document.getElementById('musw')?.remove()}")
+# 黑膠輪播：第一張（最新的）放中間，左邊接最後面的幾張；左右按鈕頭尾相接
+rep("cards=[...sh.children];let cur=0,raf=0;", "cards=[...sh.children];let cur=0,raf=0;{const n=L.length,k=n>>1;cards.forEach((c,i)=>{c.style.order=i>=n-k?i-n:i})}")
+rep("const go=i=>{i=Math.max(0,Math.min(L.length-1,i));const el=cards[i];", "const go=(i,now)=>{i=(i+L.length)%L.length;const el=cards[i];")
+rep("behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};\n  // 滑鼠拖曳", "behavior:now||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})};\n  // 滑鼠拖曳")
+rep("setTimeout(()=>{tilt();go(0)},60)", "setTimeout(()=>{go(0,1);tilt()},60)")
+# 黑膠的九宮格按鈕：整顆都能點
+rep("${it.k==='g'?'<span class=\"a\">", "${it.k==='g'||it.k==='v'?'<span class=\"a\">")
+rep("img:v.f||''})+' 收進我的九宮格';", "img:v.f||''});")
+# 遊戲卡同一排等高；有評論、進度而特別長的那張不算，不然旁邊的卡片中間會空一大塊
+rep('</body>', '''<script id="fw-gridjs">
+{const g=document.getElementById('grid');let w=0;
+  const fit=()=>{const C=[...g.children].filter(c=>c.matches('.g'));C.forEach(c=>c.style.minHeight='');if(!g.offsetWidth)return;
+    const R=new Map();C.map(c=>[c,c.offsetTop,c.offsetHeight]).forEach(x=>R.set(x[1],[...(R.get(x[1])||[]),x]));
+    R.forEach(r=>{if(r.length<2)return;const h=r.map(x=>x[2]).sort((a,b)=>a-b),mid=h[(h.length-1)>>1],m=Math.max(...h.filter(v=>v<=mid+90));r.forEach(x=>{if(x[2]<m)x[0].style.minHeight=m+'px'})})};
+  new ResizeObserver(()=>{if(g.offsetWidth!==w){w=g.offsetWidth;fit()}}).observe(g);new MutationObserver(fit).observe(g,{childList:true});document.fonts?.ready.then(fit)}
+</script>
+</body>''')
+rep('</head>', '''<style id="fw-uiux">
+.fwfl{width:1.05em;height:1.05em;margin-right:.35em;vertical-align:-.16em;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+html.fwpg::view-transition{background:var(--bg)}
+html.fwpg::view-transition-old(root){animation:fwout .09s ease-in both;mix-blend-mode:normal}
+html.fwpg::view-transition-new(root){animation:fwin .16s ease-out .09s both;mix-blend-mode:normal}
+html.fwpg .nav{view-transition-name:fwnav}html.fwpg #fwtab{view-transition-name:fwtab}
+@keyframes fwout{to{opacity:0}}@keyframes fwin{from{opacity:0}}
+#chips{scroll-margin-top:84px}
+#grid{align-items:start}#grid .g .hrs,#grid .g .coh{margin-top:auto}#grid .g .ft{margin-top:0}
+#kusoform{max-width:680px}
+#ptg{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.fw-gpv .fw-gpb{padding:4px 14px 4px 10px;min-height:44px;box-shadow:3px 3px 0 var(--line)}
+</style>
+</head>''')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

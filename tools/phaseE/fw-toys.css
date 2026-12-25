@@ -15,7 +15,10 @@
 .ts-chips button:focus-visible,.ts-it:focus-visible,.ts-nav:focus-visible{outline:2px solid #ffd86b;outline-offset:2px}
 .ts-none{text-align:center;color:#cdb88c}
 /* 一層櫃子 */
-.ts-shelf{position:relative;margin:22px 0 0}
+.ts-shelves{display:flex;flex-wrap:wrap;gap:0 26px}
+.ts-shelf{position:relative;margin:22px 0 0;flex:1 1 100%;min-width:0}
+.ts-shelf.one{flex:1 1 280px;display:flex;flex-direction:column}.ts-shelf.one h4{margin-bottom:auto}
+.ts-shelf.one .ts-row{justify-content:center}.ts-shelf.one .ts-it{width:clamp(150px,17vw,210px)}
 .ts-shelf h4{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 2px 4px;font-size:15px;color:var(--ts-gold2);font-weight:700}
 .ts-shelf h4 small{font-size:12px;color:#b59a68;font-weight:400}
 .ts-k{font-size:11px;letter-spacing:.08em;padding:1px 7px;border:1px solid #8a6a36;border-radius:3px;color:var(--ts-gold)}

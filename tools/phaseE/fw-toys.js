@@ -64,10 +64,11 @@
     const G=new Map();
     for(const k of KO)for(const t of L.filter(t=>t.k===k)){const key=k+'|'+(t.ser||'');if(!G.has(key))G.set(key,[]);G.get(key).push(t)}
     SHOWN=[...G.values()].flat();
-    body.innerHTML=[...G.entries()].map(([key,T])=>{const k=key.split('|')[0],ser=key.slice(k.length+1),brs=[...new Set(T.map(t=>t.br).filter(Boolean))];
-      return `<section class="ts-shelf"><h4><span class="ts-k">${KIND[k][0]} ${KIND[k][1]}</span>${E(ser||(k==='fig'?'單品':'未分系列'))}${brs.length===1?`<small>${E(brs[0])}</small>`:''}<small>${T.length} 件${T.some(t=>t.sec)?'・含隱藏款':''}</small></h4>
+    // 只有一件的系列並排（.one），不然每層右邊都空一大片
+    body.innerHTML='<div class="ts-shelves">'+[...G.entries()].map(([key,T])=>{const k=key.split('|')[0],ser=key.slice(k.length+1),brs=[...new Set(T.map(t=>t.br).filter(Boolean))];
+      return `<section class="ts-shelf${T.length===1?' one':''}"><h4><span class="ts-k">${KIND[k][0]} ${KIND[k][1]}</span>${E(ser||(k==='fig'?'單品':'未分系列'))}${brs.length===1?`<small>${E(brs[0])}</small>`:''}<small>${T.length} 件${T.some(t=>t.sec)?'・含隱藏款':''}</small></h4>
         <div class="ts-rw"><button type="button" class="ts-nav l" data-sc="-1" aria-label="往左看" hidden>‹</button><div class="ts-row">${T.map(item).join('')}</div><button type="button" class="ts-nav r" data-sc="1" aria-label="往右看" hidden>›</button></div>
-        <div class="ts-board" aria-hidden="true"></div></section>`}).join('');
+        <div class="ts-board" aria-hidden="true"></div></section>`}).join('')+'</div>';
     arrows()};
   const arrows=()=>body.querySelectorAll('.ts-rw').forEach(w=>{const r=w.querySelector('.ts-row');
     w.querySelector('.l').hidden=r.scrollLeft<4;w.querySelector('.r').hidden=r.scrollLeft+r.clientWidth>=r.scrollWidth-4});

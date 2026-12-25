@@ -74,13 +74,15 @@
   let AC=null;const ac=()=>AC??=new (window.AudioContext||window.webkitAudioContext)();
   const SND='fw-sfx-v1';FW.sfxOn=()=>LS.get(SND,false)===true;
   const noise=(c,sec)=>{const b=c.createBuffer(1,Math.ceil(c.sampleRate*sec),c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b};
-  FW.sfx=kind=>{if(!FW.sfxOn())return;try{const c=ac();const t=c.currentTime,g=c.createGain();g.connect(c.destination);
+  FW.sfx=(kind,force)=>{if(!force&&!FW.sfxOn())return;try{const c=ac();const t=c.currentTime,g=c.createGain();g.connect(c.destination);
     if(kind==='slide'){// 黑膠滑出紙套：帶通濾波的沙沙聲往上掃
       const s=c.createBufferSource();s.buffer=noise(c,.45);const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(500,t);f.frequency.exponentialRampToValueAtTime(3200,t+.4);
       g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.45);s.connect(f).connect(g);s.start(t);s.stop(t+.46)}
     else if(kind==='tune'){// 調頻聲
       const o=c.createOscillator(),m=c.createOscillator(),mg=c.createGain();m.frequency.value=30;mg.gain.value=60;m.connect(mg).connect(o.frequency);o.type='triangle';o.frequency.setValueAtTime(300,t);o.frequency.exponentialRampToValueAtTime(900,t+.25);
       g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);o.start(t);m.start(t);o.stop(t+.3);m.stop(t+.3)}
+    else if(kind==='win'){// 抽中了：三個音往上
+      [523,659,784].forEach((f,i)=>{const o=c.createOscillator(),e=c.createGain(),a=t+i*.11;o.type='triangle';o.frequency.value=f;e.gain.setValueAtTime(0,a);e.gain.linearRampToValueAtTime(.12,a+.015);e.gain.exponentialRampToValueAtTime(.001,a+.35);o.connect(e).connect(c.destination);o.start(a);o.stop(a+.36)})}
     else{// 短促的點擊聲
       const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(620,t+.06);
       g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g);o.start(t);o.stop(t+.09)}
@@ -99,5 +101,6 @@
 
   /* ---------- 2.4 View Transitions（瀏覽器支援、使用者沒有關閉動態效果時才用） ---------- */
   const RM=matchMedia('(prefers-reduced-motion:reduce)');
-  FW.vt=fn=>{if(document.startViewTransition&&!RM.matches){const t=document.startViewTransition(fn);/* 換頁太快時瀏覽器會略過上一段動畫，不算錯誤 */t.ready.catch(()=>{});t.finished.catch(()=>{})}else fn()};
+  // page＝換頁：舊頁先淡出、新頁才淡入（樣式 html.fwpg），兩頁的字不會疊在一起；開視窗維持原本的交疊淡入
+  let vn=0;FW.vt=(fn,page)=>{if(document.startViewTransition&&!RM.matches){const n=++vn,H=document.documentElement.classList;H.toggle('fwpg',!!page);const t=document.startViewTransition(fn);/* 換頁太快時瀏覽器會略過上一段動畫，不算錯誤 */t.ready.catch(()=>{});t.finished.catch(()=>{}).then(()=>{if(n===vn)H.remove('fwpg')})}else fn()};
 })();

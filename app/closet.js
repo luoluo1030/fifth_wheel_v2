@@ -14,6 +14,10 @@
   // 照片放在 GitHub Pages（英文版 en/ 也讀得到）
   const GHV='https://luoluo1030.github.io/fifth_wheel_v2/',fx=p=>typeof p==='string'&&p.startsWith('outfits/')?GHV+p:p;
   const CAT={top:['👚','上衣'],outer:['🧥','外套'],bottom:['👖','下身'],dress:['👗','洋裝／連身'],shoes:['👟','鞋子'],bag:['👜','包包'],acc:['💍','配件'],other:['✨','其他']};
+  // 單品圖示：先看分類名稱（長裙、吊飾、襪子…），再看品名，都對不到才用大類的圖示
+  const ICO=[[/襪/,'🧦'],[/裙/,'👗'],[/圍巾|披肩/,'🧣'],[/手套/,'🧤'],[/帽/,'🧢'],[/墨鏡|太陽眼鏡/,'🕶'],[/眼鏡/,'👓'],[/項鍊/,'📿'],[/戒指/,'💍'],[/耳環|耳針|耳夾/,'💎'],[/手錶|腕錶/,'⌚'],[/鑰匙圈/,'🔑'],[/吊飾/,'🎀'],[/靴/,'👢'],[/高跟/,'👠'],[/後背包/,'🎒']];
+  const hit=t=>ICO.find(([r])=>r.test(t||''))?.[1];
+  const ico=i=>hit(i.cl)||(['bottom','shoes','acc'].includes(i.c)?hit(i.n):'')||CAT[i.c][0];
   const CO=Object.keys(CAT);
   const WD='日一二三四五六';
   const today=()=>new Date(Date.now()+8*36e5).toISOString().slice(0,10); // 台北日期
@@ -47,7 +51,7 @@
   const pic=(o,big)=>o.img?(big?`<img src="${E(IMG(o.img,'f'))}" alt="${E(md(o.d))}的穿搭${o.t?'：'+E(o.t):''}" loading="lazy" decoding="async">`
       :`<img ${IMGA(E(o.img),'(max-width:760px) 42vw, 200px')} alt="${E(md(o.d))}的穿搭" loading="lazy" decoding="async">`)
     :`<div class="ofph"><span>👗</span><b>${E(o.t||md(o.d))}</b></div>`;
-  const items=o=>o.items.length?`<ul class="ofitems">${[...o.items].sort((a,b)=>CO.indexOf(a.c)-CO.indexOf(b.c)).map(i=>`<li><span class="ofic" aria-hidden="true">${CAT[i.c][0]}</span><span class="ofin"><small>${E(i.cl||CAT[i.c][1])}${i.b?` · ${E(i.b)}`:''}</small><b>${E(i.n)}</b>${i.v?`<em>${E(i.v)}</em>`:''}</span>${okU(i.u)?`<a class="btn ofgo" href="${E(i.u)}" target="_blank" rel="noopener nofollow" title="${E(host(i.u))}">看單品 ↗</a>`:''}</li>`).join('')}</ul>`:'<p class="small">這套還沒有列單品。</p>';
+  const items=o=>o.items.length?`<ul class="ofitems">${[...o.items].sort((a,b)=>CO.indexOf(a.c)-CO.indexOf(b.c)).map(i=>`<li><span class="ofic" aria-hidden="true">${ico(i)}</span><span class="ofin"><small>${E(i.cl||CAT[i.c][1])}${i.b?` · ${E(i.b)}`:''}</small><b>${E(i.n)}</b>${i.v?`<em>${E(i.v)}</em>`:''}</span>${okU(i.u)?`<a class="btn ofgo" href="${E(i.u)}" target="_blank" rel="noopener nofollow" title="${E(host(i.u))}">看單品 ↗</a>`:''}</li>`).join('')}</ul>`:'<p class="small">這套還沒有列單品。</p>';
   const dots=L=>(L||[]).map(HX).filter(Boolean).map(h=>`<i style="background:${h}" title="${h}"></i>`).join('');
   // 細節圖：從主圖照記下的位置裁出來（cr 是 0～1 的比例）
   const crop=(o,cr)=>{if(!o.img||!cr||!(cr.w>0&&cr.h>0))return '';const w=Math.min(1,cr.w),h=Math.min(1,cr.h),cl=v=>Math.min(100,Math.max(0,v));

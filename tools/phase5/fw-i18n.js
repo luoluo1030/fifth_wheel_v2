@@ -5,6 +5,7 @@
 (()=>{
   const FW=window.FW;const LK='fw-lang-v1';
   const D={
+  '翻面':'Flip','🏛 回博物館大廳':'🏛 Back to the lobby','類別':'Type','人物':'Who','同款和差異都看':'Show everything','只看同款':'Same model only','只看差異':'Differences only','🔊 打開音效再複製，OBS 裡的輪盤也會有聲音。':'🔊 Turn sound on before copying and the OBS wheel will play sounds too.',
   '▶ 在這裡看直播':'▶ Watch here','珞珞・點了才會連到 Twitch':'Luoluo · loads Twitch when you click','諾琳・點了才會連到 Twitch':'Noreen · loads Twitch when you click','▶ 用 Spotify 試聽':'▶ Listen on Spotify','點了才會連到 Spotify':'Loads Spotify when you click',
     '☰ 選單':'☰ Menu','✕ 收起':'✕ Close','首頁':'Home','實況中心':'Live','📅 週表':'📅 Schedule','📺 直播卡片':'📺 Live cards','🖥 多視角':'🖥 Multi-view','🎬 精華':'🎬 Clips',
     '雙人圖鑑庫':'Archive','博物館':'Museum','博物館子選單':'Museum submenu','🏛 博物館大廳':'🏛 Museum lobby','🎮 遊戲收藏館':'🎮 Game gallery','遊戲收藏館':'Game gallery','🎤 歌回典藏廳':'🎤 Karaoke hall','💿 黑膠收藏間':'💿 Vinyl room','🐾 小夥伴起居室':'🐾 Pets\' lounge','歌回典藏廳':'Karaoke hall','黑膠收藏間':'Vinyl room','小夥伴起居室':'Pets\' lounge','← 小夥伴起居室':'← Pets\' lounge','🎮 遊戲圖鑑（含糞作）':'🎮 Games (incl. kusoge)','🎤 歌回圖鑑':'🎤 Karaoke log','💿 黑膠收藏室':'💿 Vinyl room','🐾 動物夥伴圖鑑':'🐾 Pets','🏛 像素博物館':'🏛 Pixel museum',
@@ -290,6 +291,7 @@
     [/^(週[一二三四五六日]) (\d{1,2}:\d{2})・(.+)$/,(m,a,b,c)=>`${WD[a]} ${b} · ${dn(c)}`],
     [/^(珞珞|諾琳|伍輪)鑑定・([\d/]+)$/,(m,a,b)=>`Reviewed by ${a==='伍輪'?'Fifth Wheel':dn(a)} · ${b}`],[/^(\d+)%・([\d-]+) 更新$/,(m,a,b)=>`${a}% · updated ${b}`],[/^🎮 遊玩中・(.+)$/,(m,a)=>'🎮 Playing · '+dn(a)],
     [/^資料期間 ([\d\/–]+)・合計是各平台相加，未去除重複追蹤的人$/,(m,a)=>`Data period: ${a} · The total adds up every platform, so people who follow on more than one are counted more than once`],[/^追蹤數資料期間 ([\d\/–]+)・(.+)$/,(m,a,b)=>`Follower data period: ${a} · ${b}`],
+    [/^翻到 ([A-F]) 面$/,(m,a)=>`Flip to Side ${a}`],
     [/^(\d+) 件展品・(\d+) 個系列(・?)$/,(m,a,b,c)=>`${a} ${a==='1'?'item':'items'} · ${b} series${c?' · ':''}`],
     [/^還想要 (\d+) 件・已入手 (\d+) 件$/,(m,a,b)=>`Still wanted: ${a} · Got: ${b}`],
     [/^(\d+) 個平台合計$/,(m,a)=>a+' platforms in total'],[/^玩最久的 (\d+) 款$/,(m,a)=>'Top '+a+' most played'],[/^資料日期 (\d{4}\/\d{1,2}\/\d{1,2})・(.+)$/,(m,a,b)=>'Data as of '+a+' · '+b],[/^(\d+) 分$/,(m,a)=>a+' pts'],[/^(\d+) [張包組本]$/,(m,a)=>a],[/^再顯示 (\d+) 張（還有 (\d+)）$/,(m,a,b)=>`Show ${a} more (${b} left)`],[/^約 ([\d.]+) 萬$/,(m,a)=>'≈ '+Math.round(+a*10)+'K'],[/^(.+)・(\d+) 個平台合計$/,(m,a,b)=>`${D[a]||a} · ${b} platforms`],[/^數據截至 (\d{4}\/\d{1,2}\/\d{1,2})，每週更新一次。.*$/,(m,a)=>`Data as of ${a}, updated weekly.`],

@@ -10,6 +10,8 @@
 .tl-sum{margin:0 0 12px;font-size:15px}
 .tl-sum b{font-size:20px}
 .tl-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.tl-lb{flex:none;white-space:nowrap;align-self:center;font-size:14px;font-weight:800;margin-right:2px}
+@media (min-width:761px){.tl-bar .cdchips+.cdchips,.tl-bar .tl-flip{position:relative;margin-left:14px}.tl-bar .cdchips+.cdchips::before,.tl-bar .tl-flip::before{content:'';position:absolute;left:-15px;top:15%;height:70%;border-left:2px solid #1f2a1a55}}
 .tl-surface .chip{background:#fffaf0;color:#1f2a1a;border-color:#1f2a1a}
 .tl-surface .chip[aria-pressed=true]{background:#1f2a1a;color:#fffaf0}
 /* 挖掘區：左邊深度尺、右邊地層 */

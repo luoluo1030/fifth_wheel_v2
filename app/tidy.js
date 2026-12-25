@@ -3,6 +3,7 @@
    2. 打錯的網址（#不存在的頁）會說一聲，不再默默回到首頁
    3. 每一頁有自己的標題（瀏覽器分頁、書籤、瀏覽紀錄、流量統計看得懂是哪一頁），中英文跟著切換 */
 {
+  FWG.HALLS=[...document.querySelectorAll('#ddm3 a[href^="#"]')].map(a=>[a.getAttribute('href').slice(1),a.textContent.trim()]);  // 完整順序（含籌備中），給展廳底部的導覽用
   if(!/[?&](mock=true|[a-z]*demo=1)\b/.test(location.search)){
     const len=n=>{try{return Function('return typeof '+n+'!=="undefined"&&Array.isArray('+n+')?'+n+'.length:0')()}catch(e){return 1}};
     const gone=[['gear','GR'],['books','BK'],['films','FM'],['fanart','FA'],['closet','OF'],['timeline','TL'],['toys','TS'],['want','WT']].filter(([,n])=>!len(n)).map(([h])=>h);
