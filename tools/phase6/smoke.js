@@ -63,6 +63,16 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     await pg.click('#cdgrid .cdcell');if(!await pg.$eval('#cddlg',d=>d.open))throw new Error('檢視窗打不開');await pg.keyboard.press('Escape');
     for(const t of await pg.$$('#cards .cdtab')){await t.click();if(await t.getAttribute('aria-selected')!=='true')throw new Error('分頁點不到')}
     const b=await pg.$eval('#cards .cbdlg',d=>getComputedStyle(d).backgroundColor).catch(()=>'rgba(0, 0, 0, 0)');if(b!=='rgba(0, 0, 0, 0)')throw new Error('卡冊視窗有底色：'+b)});
+  // 卡牌分批：捲到底不會自己變長，按「再顯示」才多 48 張
+  await page('卡牌再顯示','index.html','#cards',async pg=>{await pg.waitForSelector('#cdgrid .cdcell',{timeout:15000}).catch(()=>{});if(!await pg.$('#cards [data-more]'))return;
+    const n=()=>pg.$$eval('#cdgrid .cdcell',x=>x.length),a=await n();await pg.evaluate(()=>scrollTo(0,document.body.scrollHeight));await pg.waitForTimeout(500);if(await n()!==a)throw new Error('捲到底就自己載入了');
+    await pg.click('#cards [data-more]');if(await n()<=a)throw new Error('按再顯示沒有多出卡片')});
+  // 大衣櫃佈景：今日穿搭和每一天都在木櫃裡、說明在紙上；找單品篩得到也清得掉；檢視窗打得開、換得了天
+  await page('大衣櫃佈景','index.html?ofdemo=1','#closet',async pg=>{const n=await pg.$$eval('#closet .rm-cab #ofgrid .ofcell',x=>x.length);if(!n)return;
+    if(!await pg.$('#closet .ofward .rm-cab .ofinfo'))throw new Error('今日穿搭不在木櫃裡');
+    await pg.fill('#closet [data-of=q]','zzzz');if(await pg.$('#ofgrid .ofcell'))throw new Error('找單品沒有篩選');await pg.fill('#closet [data-of=q]','');if(await pg.$$eval('#ofgrid .ofcell',x=>x.length)!==n)throw new Error('清空後數量不對');
+    await pg.click('#ofgrid .ofcell');const a=await pg.textContent('#ofview .oflab');if(n>1){await pg.click('[data-ov=prev]');if(await pg.textContent('#ofview .oflab')===a)throw new Error('前一天沒有換')}
+    await pg.click('[data-ov=x]');if(await pg.$eval('#ofdlg',d=>d.open))throw new Error('檢視窗關不掉')});
   await page('歌回唱片大小','index.html','',async pg=>{const w=await pg.evaluate(()=>{location.hash='#songs';return new Promise(r=>setTimeout(()=>r(document.querySelector('.sgrec')?.offsetWidth||0),500))});if(w>80)throw new Error('唱片寬 '+w+'px，會蓋住歌名')});
   // 2026-12-25 健檢：3D 載入中切到照片，晚到的 3D 不能蓋上去；過去直播篩選後沒有紀錄要說清楚；舊的 40 字卡片連結還認得
   await page('展示台切換與篩選','index.html','#live',async pg=>{

@@ -317,7 +317,7 @@ const FWcardsInit=()=>{
     if(F.sort==='new')shown.sort((a,b)=>String(b.got||'').localeCompare(String(a.got||'')));
     else if(F.sort==='old')shown.sort((a,b)=>String(a.got||'9999').localeCompare(String(b.got||'9999')));
     else if(F.sort==='name')shown.sort((a,b)=>String(a.n).localeCompare(String(b.n),'zh-Hant'));
-    // 分批畫格子：先畫 PAGE 張，捲到底再補（全部一次畫，iPhone 會記憶體不足）
+    // 分批畫格子：先畫 PAGE 張，按「再顯示」才補，這樣捲得到頁尾（全部一次畫，iPhone 會記憶體不足）
     lim=PAGE;drawn=0;grid.innerHTML=shown.length?'':`<p class="small cdnone">${F.q?'找不到名稱符合的收藏，換個關鍵字試試看。':'沒有符合條件的收藏，換個篩選試試看。'}</p>`;more();
     if(F.ids){sumQ.textContent=`所有分頁找到 ${shown.length} 筆`;return}
     const more$=F.q?L.filter(c=>secOf(c)&&secOf(c)!==cur$()&&hit(c)).length:0;
@@ -330,8 +330,7 @@ const FWcardsInit=()=>{
     if(to>drawn){grid.insertAdjacentHTML('beforeend',shown.slice(drawn,to).map((c,k)=>cell(c,drawn+k)).join(''));drawn=to}
     tail.innerHTML=drawn<shown.length?`<button type="button" class="btn" data-more>再顯示 ${Math.min(PAGE,shown.length-drawn)} 張（還有 ${shown.length-drawn}）</button>`:''}
   const grow=()=>{if(drawn<shown.length){lim=drawn+PAGE;more()}};
-  tail.addEventListener('click',e=>{if(e.target.closest('[data-more]'))grow()});
-  if('IntersectionObserver' in window)new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting))grow()},{rootMargin:'600px 0px'}).observe(tail);
+  tail.addEventListener('click',e=>{if(!e.target.closest('[data-more]'))return;const n=drawn;grow();grid.querySelector(`[data-i="${n}"]`)?.focus({preventScroll:true})});
   const cbOn=()=>box.classList.contains('cb-on');
   box.querySelector('.cdtabs')?.addEventListener('click',e=>{
     if(e.target.closest('[data-cbtab]')){if(cbOn())return;box.classList.add('cb-on');box.querySelectorAll('.cdtab').forEach(x=>x.setAttribute('aria-selected',x.hasAttribute('data-cbtab')));

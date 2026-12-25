@@ -1,0 +1,48 @@
+/* 穿搭大衣櫃（2026-12-25）：上面的木櫃掛今日穿搭，右邊是一張造型筆記；下面的木櫃掛每一天。內容、篩選、檢視窗都照舊。共用佈景在 fw-room.css */
+#closet{--of-in:#fff3dc;--ban:#d6a447;--banI:#3f231b}
+#closet .ofward{margin-top:22px}
+#closet :is(.ofinside,.ofrack){position:relative;margin:-2px;background:radial-gradient(ellipse 70% 460px at 50% 0,rgba(255,214,140,.5),transparent 75%),url(../assets/museum/back.webp) 0 0/640px;background-color:#2b1710;box-shadow:inset 0 16px 20px -8px rgba(15,5,2,.8),inset 16px 0 20px -10px rgba(15,5,2,.7),inset -16px 0 20px -10px rgba(15,5,2,.7)}
+#closet .ofinside{padding:30px 26px 34px}
+#closet .ofrack{padding:52px 26px 34px}
+#closet .ofrod{position:absolute;left:0;right:0;top:24px;height:12px;background:linear-gradient(#8a5a1c,#ffe6a0 30%,#d6a447 55%,#7a4a16);box-shadow:0 5px 6px rgba(10,3,1,.6)}
+#closet .ofhook{border-color:#d6a447}#closet .ofhook::after{background:linear-gradient(#a5673a,#6a3b22);height:8px}
+#closet .ofward .ofshow{gap:18px 30px}
+#closet .ofward .ofhang{padding-top:26px}#closet .ofward .ofhang .ofhook{top:-6px;height:34px}
+#closet .ofpic{border:5px solid #5d331d;border-radius:0;outline:2px solid #d6a447;box-shadow:0 12px 14px rgba(20,8,4,.55)}
+#closet .ofcell .ofpic{border-width:4px;outline-width:1px}
+#closet .ofcell.now .ofpic{outline:4px solid #ffd23f;box-shadow:0 8px 12px rgba(10,3,1,.6)}
+#closet .ofcell{color:#fff2dd}#closet .ofcap span{opacity:1;color:#efcfa6}#closet .ofnone{color:#fff2dd;font-weight:700}
+/* 夜裡木櫃只暗一點點，衣服顏色和筆記才看得清楚 */
+#closet[data-t="2"] .rm-cab{filter:brightness(.94) drop-shadow(0 16px 14px rgba(8,8,30,.6))}
+#closet[data-t="3"] .rm-cab{filter:brightness(.95) saturate(.92) drop-shadow(0 16px 12px rgba(20,24,40,.5))}
+/* 造型筆記：羊皮紙 */
+#closet .ofinfo{color:#4a2b26;--ink:#4a2b26;--soft:#5f3f31;--line:#805035;--card:#fffaf0}
+#closet .ofward .ofinfo{margin-top:26px;padding:22px 24px;background:#fff3dc;border:1px solid #c79f6c;box-shadow:0 0 0 1px rgba(20,8,4,.5),5px 4px 14px rgba(10,3,1,.65)}
+#closet:is([data-t="2"],[data-t="3"]) .ofward .ofinfo{background:#ffeccb}   /* 夜裡被壁燈照亮，不然紙會變灰 */
+#closet .ofinfo h3{font-size:clamp(24px,2.6vw,32px)}
+#closet :is(.oflab span,.ofitems li,.ofcols li,.ofsec,.ofopts li,.ofcrop,.ofabc,.ofvs img,.ofhair){border-radius:0}
+#closet :is(.oflab span,.ofcols li,.ofitems li,.ofsec,.ofopts li,.ofcrop,.ofabc,.ofvs img){border:1px solid #c08d5a;background-color:#fffaf0}
+#closet .oflab .oftoday,#closet .ofopts li.me{background:#d6a447;border-color:#805035;color:#3f231b}#closet .oflab .ofno{background:#6a3b22;border-color:#6a3b22;color:#fff3dc}
+#closet .ofcols li{padding:8px 10px}
+#closet .ofitems li::before{display:none}
+#closet :is(.ofsub,.ofin small,.ofin em,.ofcols small,.oftips small,.ofai){opacity:1;color:#5f3f31}
+#closet .ofnote{border-left:4px solid #d6a447;border-radius:0;background:#fbe6bf}
+#closet .ofhair{background:#fbe6bf}
+#closet .ofgo,#closet .ofctl .btn{border:1px solid #d6a447;border-radius:0;background:#6a3b22;color:#fff3dc;box-shadow:none}
+#closet :is(.ofgo,.ofctl .btn):hover{background:#805035;color:#fff3dc}
+#closet .ofsec summary:hover{background:#fbe6bf}
+#closet .ofdlg{padding:20px;background:#fff3dc}#closet .ofctl{background:#fff3dc}
+/* 篩選列 */
+#closet .ofh small{color:var(--soft);font-family:"Noto Sans TC",sans-serif}
+#closet .ofbar{margin:14px 0 20px}
+#closet .ofsel span{color:var(--ink)}
+#closet .ofsel :is(input,select){min-height:52px;padding:0 16px;border:3px solid #7a4425;border-radius:0;background:#fffaf0;color:#4a2b26;color-scheme:light;box-shadow:inset 0 3px 5px rgba(74,43,38,.25)}
+#closet .ofsel input{width:min(340px,60vw);max-width:none}#closet .ofsel input::placeholder{color:#7d5f50;opacity:1}
+#closet .ofchips .chip[aria-pressed=true]{box-shadow:none;color:#fff3dc}
+@media(min-width:1000px){#closet .ofward .ofshow{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr)}}
+@media(min-width:761px) and (min-height:660px){#closet .ofward .ofhang{position:sticky;top:84px}}
+@media(max-width:760px){#closet .ofchips .chip{border-width:10px 11px;border-image-width:11px;min-height:46px}#closet .ofsel :is(input,select){min-height:46px;padding:0 10px}
+#closet .ofdlg{padding:12px}#closet .ofctl{bottom:-12px}}
+@media(max-width:640px){#closet .rm-cab{border:0;border-image:none;outline:7px solid #7a4425;outline-offset:-1px;margin-inline:8px}
+#closet .ofinside{padding:22px 12px 20px}#closet .ofrack{padding:46px 12px 20px}#closet .ofrod{top:18px;height:10px}
+#closet .ofward .ofinfo{margin-top:4px;padding:16px 14px}#closet .ofgrid{gap:26px 12px;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
