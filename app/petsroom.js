@@ -15,16 +15,18 @@
     petmy39onticbm9:['rp_leo',{at:[79,672,512,336],box:[10,13,1516,997]},{3:[640,790,1.2,0,2.8,'在喝水',317,150,0,1],0:[1300,830,1.15,0,4.4,'躲在岩洞裡睡覺',309,147,0,0,'1060,690 1190,680 1225,676 1290,680 1320,720 1318,815 1330,840 1330,900 1060,900'],1:[1270,632,1.15,0,3.6,'在舔眼睛',307,181],2:[1240,915,1.2,0,3.2,'撲蟋蟀又撲空',340,188,1]}],
     petmy3a4yjqqe1e:['rp_fat',{at:[601,672,512,336],box:[11,17,1516,990]},{3:[655,768,1.15,0,2.8,'在喝水',321,165],0:[725,722,.95,0,4.4,'窩在軟木洞裡睡覺',250,189,0,0,'590,600 610,520 660,478 715,470 770,500 815,550 832,620 830,690 800,735 600,760'],1:[372,705,.85,0,4,'從岩洞探頭看外面',253,202,0,0,'262,665 285,590 330,548 380,536 430,545 458,580 462,668 500,720 240,720'],2:[1060,900,1.3,0,1.6,'在散步',339,136,1]}]};
   // 魚：[圖, 格寬, 格高]；每個時段 [在做什麼, 每一隻 [左, 上, 寬, 往右游多遠, 來回秒數, 圖（同種不同色才寫）, 轉幾度]]，位置都是魚缸圖的百分比
-  const FI={red:[336,168],pink:[336,172],dani:[267,122],garr:[141,212]},FS={
+  const FI={red:[336,168],pink:[336,172],dani:[267,122],garr3:[283,119],garr0:[140,212],garr1:[144,212],garr2:[280,81]},FS={
     petmyfishbarb01:['red',{3:['浮在水面等早餐',[[10,30,25,30,15],[56,34,23,-22,19,'pink']]],0:['在沉木旁邊繞圈',[[36,33,25,32,13],[28,40,23,38,17,'pink']]],1:['追著彼此跑',[[8,41,25,58,9],[26,45,23,44,9,'pink']]],2:['停在石頭旁邊睡覺',[[62,59,25,4,24],[6,71,23,4,28,'pink']]]}],
     petmyfishdani01:['dani',{3:['從水草後面探頭',[[7,47,14,10,12],[26,45,13,12,15],[44,48,14,-9,13]]],0:['排隊游過水草上面',[[24,48,15,55,16],[11,50,14,55,16.6],[17,54,14,55,17.2]]],1:['在鵝卵石上找東西吃',[[12,88,15,24,11],[42,86,14,28,14],[72,91,15,-20,12]]],2:['躲在水草裡睡覺',[[9,58,14,2,26],[24,62,13,2,30],[35,55,14,2,28]]]}],
-    petmyfishgarr01:['garr',{3:['趴在水草葉子上',[[15,59,10,0,0,'',48]]],0:['貼在石頭上發呆',[[53,60,11]]],1:['沿著沉木往上爬',[[67,58,11,0,0,'',14]]],2:['趴在鵝卵石上睡覺',[[74,84,11,0,0,'',82]]]}]};
+    petmyfishgarr01:['garr',{3:['趴在水草葉子上',[[5,54,15]]],0:['貼在石頭上發呆',[[53,60,11]]],1:['沿著沉木往上爬',[[67,58,11,0,0,'',14]]],2:['趴在鵝卵石上睡覺',[[58,85.5,19]]]}]};
+  // 老虎小精靈四個時段姿勢不同，圖名後面加時段；尾巴擺動的秒數
+  const GS=[3.6,1.8,6,3];
   const PALL=(Array.isArray(PETS)?PETS:[]).filter(Boolean);for(const id in RP){const v=RP[id][2];CATS[id]=[RP[id][0],Object.fromEntries(ORD.map(t=>[t,[0,0,v[t][6],v[t][7],v[t][4],v[t][5]]]))]}
-  for(const id in FS){const[k,v]=FS[id];CATS[id]=['fs_'+k,Object.fromEntries(ORD.map(t=>[t,[0,0,...FI[k],k==='garr'?3.6:t===2?4:1.6,v[t][0]]]))]}
+  for(const id in FS){const[k,v]=FS[id];CATS[id]=['fs_'+k,Object.fromEntries(ORD.map(t=>[t,[0,0,...FI[k]||FI[k+t],k==='garr'?GS[t]:t===2?4:1.6,v[t][0]]]))]}
   const P=PALL.filter(p=>CATS[p.id]&&!RP[p.id]&&!FS[p.id]),rm=document.getElementById('lrrm'),tb=document.getElementById('lrtab');
   const hour=()=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'Asia/Taipei'}).format(new Date());return h<6?3:h<16?0:h<19?1:2};
   let now=hour(),pick=null;const pc=v=>(v/S*100).toFixed(3)+'%';
-  const spr=(k,t,s)=>`background-image:url(assets/museum/${k}${/^fs_/.test(k)?'':t}.webp);animation-duration:${s}s`;
+  const spr=(k,t,s)=>`background-image:url(assets/museum/${k}${/^fs_(?!garr)/.test(k)?'':t}.webp);animation-duration:${s}s`;
   rm.insertAdjacentHTML('beforeend',P.map(p=>`<a class="lr-cat" href="#pet/${encodeURIComponent(p.id)}" data-pet="${p.id}"><i aria-hidden="true"></i><span></span></a>`).join(''));
   rm.querySelectorAll('.lr-cat span').forEach((e,i)=>e.textContent=P[i].name);
   // 爬蟲的卡片移到層架旁邊；層架上每個家一定在，牠在後台公開了才會出現
@@ -42,8 +44,8 @@
   g3.append(...Object.keys(FS).map(id=>document.querySelector(`#ptg .ptnow[data-pet="${id}"]`)?.closest('.ptc')).filter(Boolean));document.getElementById('fssec').hidden=!g3.children.length;
   g3.querySelectorAll('.ptc').forEach(c=>{const p=PALL.find(p=>p.id===c.querySelector('.ptnow').dataset.pet);if(p.intro){const e=document.createElement('p');e.className='fs-in';e.textContent=p.intro;c.querySelector('.ptb').append(e)}});
   const fdraw=t=>{if(tk.dataset.p==t)return;tk.dataset.p=t;tk.querySelectorAll('.fs-f').forEach(e=>e.remove());
-    for(const id in FS){const p=PALL.find(p=>p.id===id);if(!p)continue;FS[id][1][t][1].forEach(([x,y,w,dx,s,c,r],i)=>{const k=c||FS[id][0],[fw,fh]=FI[k],a=document.createElement('a');a.className='fs-f'+(dx<0?' rv':'');a.href='#pet/'+id;a.dataset.pet=id;if(i)a.tabIndex=-1;a.setAttribute('aria-label',p.name);
-      a.style.cssText=`left:${x}%;top:${y}%;rotate:${r||0}deg;width:${w}%;aspect-ratio:${fw}/${fh}`+(dx?`;--dx:${dx}cqw;animation:fsgo ${s}s linear ${-s*i*.31}s infinite`:'');a.innerHTML=`<i style="${spr('fs_'+k,t,k==='garr'?3.6:t===2?4:k==='dani'?1:1.6)}"></i>`;tk.append(a)})}};
+    for(const id in FS){const p=PALL.find(p=>p.id===id);if(!p)continue;FS[id][1][t][1].forEach(([x,y,w,dx,s,c,r],i)=>{const g=FS[id][0]==='garr',k=c||FS[id][0]+(g?t:''),[fw,fh]=FI[k],a=document.createElement('a');a.className='fs-f'+(dx<0?' rv':'');a.href='#pet/'+id;a.dataset.pet=id;if(i)a.tabIndex=-1;a.setAttribute('aria-label',p.name);
+      a.style.cssText=`left:${x}%;top:${y}%;rotate:${r||0}deg;width:${w}%;aspect-ratio:${fw}/${fh}`+(dx?`;--dx:${dx}cqw;animation:fsgo ${s}s linear ${-s*i*.31}s infinite`:'');a.innerHTML=`<i style="${spr('fs_'+k.replace(/\d/,''),t,g?GS[t]:t===2?4:k==='dani'?1:1.6)}"></i>`;tk.append(a)})}};
   const tb2=document.getElementById('rptab'),tb3=document.getElementById('fstab');
   tb.innerHTML=tb2.innerHTML=tb3.innerHTML=ORD.map(t=>`<button type="button" data-p="${t}">${TN[t]}</button>`).join('');
   const draw=()=>{const t=pick??now;rm.dataset.p=t;rdraw(t);fdraw(t);
