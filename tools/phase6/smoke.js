@@ -69,6 +69,9 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
   await page('手機按鈕不直排','index.html','#games-roll',async pg=>{const bad=[];for(const h of ['games-roll','games']){await pg.evaluate(h=>{location.hash='#'+h},h);await pg.waitForTimeout(500);
       bad.push(...await pg.evaluate(()=>[...document.querySelectorAll('.page.on .gwho .chip')].filter(b=>b.offsetHeight>56||b.getBoundingClientRect().right>innerWidth).map(b=>b.textContent+' '+b.offsetWidth+'x'+b.offsetHeight)))}
     if(bad.length)throw new Error(bad.join('、'))},{viewport:{width:360,height:780}});
+  // 手機：黑膠唱片轉動時，頁面不能被撐寬（2026-12-25 會左右晃 7px）
+  await page('手機黑膠頁不左右晃','index.html','#vinyl',async pg=>{const w=await pg.evaluate(async()=>{let m=0;for(let i=0;i<60;i++){m=Math.max(m,document.documentElement.scrollWidth-innerWidth);await new Promise(r=>setTimeout(r,80))}return m});
+    if(w>0)throw new Error('超出 '+w+'px')},{viewport:{width:360,height:780},isMobile:true,hasTouch:true});
   // 鍵盤：第一個 Tab 是「跳到主要內容」；換頁後焦點在新頁面的大標；每一頁都剛好一個第一層標題
   await page('鍵盤與大標','index.html','',async pg=>{const at=()=>pg.evaluate(()=>{const a=document.activeElement;return a.className+'|'+a.textContent.trim().slice(0,20)});
     await pg.keyboard.press('Tab');if(!(await at()).startsWith('fwskip'))throw new Error('第一個 Tab 不是跳到主要內容：'+await at());

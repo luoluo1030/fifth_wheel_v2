@@ -141,6 +141,7 @@
     /* 2026-12-25 健檢：從 Worker 讀來才出現的字（提問箱、投票、音樂動態、特別感謝），DeepL 掃描時看不到，所以寫在這裡 */
     "想問伍輪什麼都可以，匿名送出，開台時可能會唸出來。": "Ask Fifth Wheel anything. It is anonymous, and we may read it out on stream.",
     "想說的話": "Your message",
+    "地表・今天": "Surface · today",
     "週日麻吉之夜": "Sunday Buddies Night",
     "Museum・糞作鑑定所": "Museum · Kusoge reviews",
     "選填，唸出來時會用到": "optional, used if we read it out",
@@ -287,6 +288,8 @@
     [/^(珞珞|諾琳)頻道・訂閱者$/,(m,a)=>dn(a)+"'s channel · Subscribers"],[/^(\d+) 位 Twitch 訂閱者$/,(m,a)=>`${a} Twitch ${a==='1'?'subscriber':'subscribers'}`],[/^訂閱名單每 5 分鐘自動更新・最後更新 ([\d:]+)$/,(m,a)=>'The subscriber list updates every 5 minutes · last updated '+a],
     [/^(週[一二三四五六日]) (\d{1,2}:\d{2})・(.+)$/,(m,a,b,c)=>`${WD[a]} ${b} · ${dn(c)}`],
     [/^(珞珞|諾琳|伍輪)鑑定・([\d/]+)$/,(m,a,b)=>`Reviewed by ${a==='伍輪'?'Fifth Wheel':dn(a)} · ${b}`],[/^(\d+)%・([\d-]+) 更新$/,(m,a,b)=>`${a}% · updated ${b}`],[/^🎮 遊玩中・(.+)$/,(m,a)=>'🎮 Playing · '+dn(a)],
+    [/^資料期間 ([\d\/–]+)・合計是各平台相加，未去除重複追蹤的人$/,(m,a)=>`Data period: ${a} · The total adds up every platform, so people who follow on more than one are counted more than once`],[/^追蹤數資料期間 ([\d\/–]+)・(.+)$/,(m,a,b)=>`Follower data period: ${a} · ${b}`],
+    [/^(\d+) 件展品・(\d+) 個系列(・?)$/,(m,a,b,c)=>`${a} ${a==='1'?'item':'items'} · ${b} series${c?' · ':''}`],
     [/^還想要 (\d+) 件・已入手 (\d+) 件$/,(m,a,b)=>`Still wanted: ${a} · Got: ${b}`],
     [/^(\d+) 個平台合計$/,(m,a)=>a+' platforms in total'],[/^玩最久的 (\d+) 款$/,(m,a)=>'Top '+a+' most played'],[/^資料日期 (\d{4}\/\d{1,2}\/\d{1,2})・(.+)$/,(m,a,b)=>'Data as of '+a+' · '+b],[/^(\d+) 分$/,(m,a)=>a+' pts'],[/^(\d+) [張包組本]$/,(m,a)=>a],[/^再顯示 (\d+) 張（還有 (\d+)）$/,(m,a,b)=>`Show ${a} more (${b} left)`],[/^約 ([\d.]+) 萬$/,(m,a)=>'≈ '+Math.round(+a*10)+'K'],[/^(.+)・(\d+) 個平台合計$/,(m,a,b)=>`${D[a]||a} · ${b} platforms`],[/^數據截至 (\d{4}\/\d{1,2}\/\d{1,2})，每週更新一次。.*$/,(m,a)=>`Data as of ${a}, updated weekly.`],
     [/^([\d.]+)萬$/,(m,a)=>Math.round(+a*10)+'K'],[/^(\d{4})年(\d{1,2})月$/,(m,y,mo)=>`${y}-${mo.padStart(2,'0')}`],[/^(\d{4})年(\d{1,2})月・(.+)$/,(m,y,mo,t)=>`${y}-${mo.padStart(2,'0')} · ${D[t]||t}`]];

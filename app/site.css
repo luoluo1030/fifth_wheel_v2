@@ -1371,7 +1371,7 @@ p.gr-tag{margin:12px 0 0;font-size:16px}
 .wt-none{padding:34px 0;text-align:center;font-size:17px}
 @media(max-width:640px){.wt-board{padding:30px 10px 10px}.wt-row{grid-template-columns:92px minmax(0,1fr);align-items:start;gap:8px 14px}.wt-no{display:none}.wt-ph{width:92px}.wt-ph span{font-size:38px}.wt-st{grid-column:2;justify-self:start;font-size:14px;padding:4px 10px;transform:rotate(-3deg)}}
 /* fw-fix1225 */
-.gwho{flex-wrap:wrap}.gwho .chip{white-space:nowrap}#wq{margin-top:26px}#wq input{font:16px "Noto Sans TC",sans-serif;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);box-sizing:border-box}
+.gwho{flex-wrap:wrap}.gwho .chip{white-space:nowrap}/* 唱片轉動時四個角會超出手機螢幕，讓整頁能左右晃 */#vinyl{overflow-x:clip}#wq{margin-top:26px}#wq input{font:16px "Noto Sans TC",sans-serif;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);box-sizing:border-box}
 .nav{position:sticky;top:0;z-index:5;background:var(--ban);border-bottom:2px solid var(--line)}
 .navt{display:none}
 .nav .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);flex-wrap:wrap}
