@@ -4,7 +4,7 @@
      st(done 看完／watching 追劇中) ed(看完日期 YYYY、YYYY-MM 或 YYYY-MM-DD) who(l/n/b) rate(0.5～5) plat(在哪看)
      one(一句短評) note(長心得) spo(true＝心得有雷，先摺起來) tags[] link(預告片 https) img
      私人筆記 priv 本來就不匯出
-   - 版面：老電影院。銀幕投「最近看完」的一部，追劇中的放在老電視裡，下方是從放映機拉出來的一捲橫向膠卷時間軸（依看完月份分段，追劇中的在最前面）
+   - 版面：老電影院。銀幕投「最近看完」的一部，追劇中的放在老電視裡，下方是攤開的一捲橫向膠卷時間軸（依看完月份分段，追劇中的在最前面）
      篩選：類型頁籤、誰看的、看完年份、評分、搜尋
    - 點海報打開膠卷邊框的檢視窗；有雷的心得要按按鈕才顯示
    - 同一份資料另外寫成 films/fm.json，給博物館遊戲 1F 影音館的電視讀
@@ -73,9 +73,9 @@
   const ymTxt=k=>k==='now'?'上映中':!k?'更早以前':k.length===4?k+' 年':`${k.slice(0,4)}.${k.slice(5,7)}`;
   const render=()=>{const L=list(),G=[];
     for(const f of L){const k=f.st==='watching'?'now':ym(f);const g=G[G.length-1];if(g&&g.k===k)g.L.push(f);else G.push({k,L:[f]})}
-    body.innerHTML=L.length?`<div class="fm-reel"><button type="button" class="fm-nav" data-fn="-1" aria-label="往新的片捲">◀</button>
+    body.innerHTML=L.length?`<div class="fm-reel"><i class="fm-roll" aria-hidden="true"></i><i class="fm-roll fm-roll2" aria-hidden="true"></i><button type="button" class="fm-nav" data-fn="-1" aria-label="往新的片捲">◀</button>
       <div class="fm-strip-h" tabindex="0" role="region" aria-label="片單膠卷，左右捲動">${G.map(g=>`<div class="fm-grp"><span class="fm-ym${g.k==='now'?' now':''}">${ymTxt(g.k)}</span><div class="fm-frs">${g.L.map(frame).join('')}</div></div>`).join('')}<span class="fm-tail" aria-hidden="true">THE END</span></div>
-      <button type="button" class="fm-nav" data-fn="1" aria-label="往舊的片捲">▶</button><i class="fm-take" aria-hidden="true"></i></div><p class="small fm-hint">共 ${L.length} 部・左右滑動膠卷，越右邊越早看的</p>`
+      <button type="button" class="fm-nav" data-fn="1" aria-label="往舊的片捲">▶</button></div><p class="small fm-hint">共 ${L.length} 部・左右滑動膠卷，越右邊越早看的</p>`
       :'<p class="small fm-none">沒有符合條件的片，換個篩選試試看。</p>';
     box.querySelectorAll('[data-ft]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ft===F.k))};
   // 滑鼠滾輪直向捲動時，改成橫向捲膠卷
