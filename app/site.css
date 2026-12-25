@@ -1525,22 +1525,27 @@ html.fwpg .nav{view-transition-name:fwnav}html.fwpg #fwtab{view-transition-name:
 @media(max-width:1000px){#vinyl .jk{--h:42.9cqw;--win:14.14% 14.75% 28.96% 15%;aspect-ratio:1472/1110}#vinyl .jk::before{background-image:url(../assets/museum/jukebox_m.webp)}#vinyl .jk .vctl{top:76.1%;height:14.8%;gap:8px}}
 @media(max-width:640px){#vinyl .jk{--h:78.9cqw;--win:12.87% 23.1% 26.33% 23.5%;aspect-ratio:940/1220;margin:14px -8px 0}#vinyl .jk::before{background-image:url(../assets/museum/jukebox_s.webp)}#vinyl .rm-rack{--s:min(180px,41cqw)}#vinyl .rm-rack::after{box-shadow:inset 0 12px 14px -8px rgba(15,5,2,.8),inset 14px 0 14px -10px rgba(15,5,2,.8),inset -14px 0 14px -10px rgba(15,5,2,.8)}#vinyl .vshelf{gap:4px}#vinyl .jk .vctl{left:22.9%;width:54.5%;top:78.3%;height:13.4%;gap:4px}#vinyl .jk .vctl .btn{min-width:42px;min-height:44px;height:44px;border-width:8px 7px;border-image-width:10px;padding:0 2px;font-size:15px;gap:4px}#vinyl .vcap{min-width:0;max-width:100%;border-width:6px 9px}}
 /* fw-songsroom */
-/* 歌回典藏廳（2026-12-25）：每首歌是一張立在櫃子層板上的樂譜卡，唱片、標籤、次數、精華連結和「想聽」都照舊。共用佈景在 fw-room.css */
+/* 歌回典藏廳（2026-12-25）：每首歌是一張吊在小劇場舞台上的樂譜，歌變多時布幕跟著變長，唱片、標籤、次數、精華連結和「想聽」都照舊。共用佈景在 fw-room.css */
 #songs .sgst{gap:14px;margin:22px 0 20px}
 #songs .sgst div{min-width:128px;padding:2px 12px;text-align:center;border:solid transparent;border-width:12px 16px;border-image:url(../assets/museum/plate.webp) 46 46 fill/14px;border-radius:0;background:none;color:#4a2b26;box-shadow:none;filter:drop-shadow(0 3px 2px rgba(43,20,16,.35))}
 #songs .sgst b{font-family:var(--px)}#songs .sgst span{color:#5b3727;font-weight:700}
 #songs .sgtools{margin:0 0 20px}
-#songs .sgg{position:relative;overflow:hidden;margin:-2px;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding-bottom:22px;background:radial-gradient(ellipse 70% 420px at 50% 0,rgba(255,214,140,.5),transparent 75%),url(../assets/museum/back.webp) 0 0/640px;background-color:#2b1710;box-shadow:inset 0 16px 20px -8px rgba(15,5,2,.8),inset 16px 0 20px -10px rgba(15,5,2,.7),inset -16px 0 20px -10px rgba(15,5,2,.7)}
-/* 一張卡是一格：::before 是紙，::after 是層板；最後一格的層板往右延伸，沒排滿的那一列才不會斷掉 */
-#songs .sc{isolation:isolate;padding:52px 32px 56px;align-content:start;grid-template-rows:auto auto auto 1fr;border:0;border-radius:0;box-shadow:none;background:none;color:var(--ink);--ink:#4a2b26;--soft:#5f3f31;--line:#805035;--card:#fffaf0}
+/* 小劇場：--k 是圖的 1 像素在畫面上多寬。橫楣、短幕、舞台照比例，中間的柱子和布幕是直的，直接拉長 */
+#songs .thea{--k:calc(100cqw/1470);position:relative;border:solid transparent;border-width:calc(var(--k)*252) calc(var(--k)*206) calc(var(--k)*212);border-image:url(../assets/museum/theater.webp) 252 206 212;filter:drop-shadow(0 16px 10px rgba(43,20,16,.42))}
+#songs[data-t="2"] .thea{filter:brightness(.94) saturate(.95) drop-shadow(0 16px 14px rgba(8,8,30,.6))}
+#songs[data-t="3"] .thea{filter:brightness(.95) saturate(.88) drop-shadow(0 16px 12px rgba(20,24,40,.5))}
+#songs .thea::before{content:"";position:absolute;z-index:-1;inset:-3px -3px calc(var(--k)*-34);background:radial-gradient(ellipse 60% 460px at 50% 0,rgba(255,206,130,.34),transparent 80%),linear-gradient(rgba(24,6,6,.6),rgba(24,6,6,.6)),url(../assets/museum/drape.webp) 50% 0/calc(var(--k)*188);box-shadow:inset 0 16px 20px -6px rgba(15,3,2,.85),inset 16px 0 20px -10px rgba(15,3,2,.8),inset -16px 0 20px -10px rgba(15,3,2,.8)}
+/* 腳燈往上打的光 */
+#songs .thea::after{content:"";position:absolute;inset:auto calc(var(--k)*-120) calc(var(--k)*-190);height:calc(var(--k)*520);background:radial-gradient(ellipse 50% 100% at 50% 100%,rgba(255,196,96,.75),rgba(255,170,70,.25) 55%,transparent);mix-blend-mode:screen;opacity:var(--glow);pointer-events:none}
+#songs .sgg{position:relative;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding-top:0}
+#songs .sc{isolation:isolate;padding:52px 26px 56px;align-content:start;grid-template-rows:auto auto auto 1fr;border:0;border-radius:0;box-shadow:none;background:none;color:var(--ink);--ink:#4a2b26;--soft:#5f3f31;--line:#805035;--card:#fffaf0}
 #songs .sc::before{content:"";position:absolute;z-index:-1;inset:32px 14px 35px;border:1px solid #c79f6c;outline:3px solid #fff3dc;outline-offset:-5px;box-shadow:0 0 0 1px rgba(20,8,4,.5),5px 3px 12px rgba(10,3,1,.65);
   background:repeating-linear-gradient(#0000 0 7px,rgba(128,80,53,.17) 7px 8px) 0 calc(100% - 74px)/100% 40px no-repeat,#fff3dc;transition:translate .18s}
 #songs:is([data-t="2"],[data-t="3"]) .sc::before{background-color:#ffeccb}   /* 夜裡被壁燈照亮，不然紙會變灰 */
 #songs .sc:hover::before{filter:brightness(1.03)}
-#songs .sc::after{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:36px;background:url(../assets/museum/shelf.webp) 0 0/512px 36px;box-shadow:0 12px 12px rgba(10,3,1,.6)}
-#songs .sc:last-child::after{right:-1300px}
+#songs .sc::after{content:"";position:absolute;z-index:-1;inset:0 6px;--b:25px;--c:linear-gradient(90deg,#6b3f14,#e9bd62 50%,#7d4d1b);background:linear-gradient(#6b3f14,#f0c766 25%,#d6a447 60%,#7d4d1b) 0 calc(100% - var(--b))/100% 11px no-repeat,var(--c) 18% 0/3px 34px no-repeat,var(--c) 82% 0/3px 34px no-repeat;filter:drop-shadow(0 4px 3px rgba(10,3,1,.6))}
 #songs .sgrec{border:2px solid #2b1710;box-shadow:0 0 0 2px #d6a447,0 4px 5px rgba(43,20,16,.45)}
-#songs .sc h4{font:900 20px/1.35 var(--px)}
+#songs .sc h4{font:900 20px/1.35 var(--px);text-wrap:balance}
 #songs .sc .ar{color:var(--soft)}
 #songs .tg{display:flex;flex-wrap:wrap;gap:6px}
 #songs .tg button{min-height:26px;border:1px solid #805035;border-radius:0;background:#fffaf0;color:#4a2b26}
@@ -1557,20 +1562,22 @@ html.fwpg .nav{view-transition-name:fwnav}html.fwpg #fwtab{view-transition-name:
 @media(max-width:1100px){#songs .sgg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){#songs .sgst{gap:8px;margin:18px 0 16px}#songs .sgst div{min-width:0;flex:1 1 auto;padding:0;border-width:10px 8px}#songs .sgst b{font-size:19px;white-space:nowrap}
 #songs .sgtools input{max-width:none;width:100%;flex-basis:100%}
-#songs .rm-cab{border:0;border-image:none;outline:7px solid #7a4425;outline-offset:-1px;margin-inline:8px}
 #songs .sgg{grid-template-columns:minmax(0,1fr)}
-#songs .sc{padding:38px 26px 46px}#songs .sc::before{inset:20px 12px 27px}#songs .fw-pick{top:30px;right:22px}
-#songs .sc::after{height:28px;background-size:400px 28px}}
-/* 小舞台：站在頁尾的地板上，所有尺寸跟著舞台寬度 --w 走；晚上打一道燈在麥克風上 */
-#songs .rm-floor{--w:min(980px,100vw - 32px);height:190px;margin-top:calc(var(--w)*.27 + 40px)}
-#songs .rm-stage{position:absolute;left:50%;bottom:44px;translate:-50%;width:var(--w);aspect-ratio:1300/160;background:url(../assets/museum/stage.webp) 50% 100%/100% no-repeat;filter:var(--sp) drop-shadow(0 12px 7px rgba(43,20,16,.5))}
-#songs .rm-stage i{position:absolute;bottom:calc(100% - var(--w)*.006);background:50% 100%/contain no-repeat}
-#songs .rm-stage .s1{left:4%;height:calc(var(--w)*.265);aspect-ratio:449/424;background-image:url(../assets/museum/piano.webp)}
-#songs .rm-stage .s2{left:50%;translate:-50%;height:calc(var(--w)*.29);aspect-ratio:99/457;background-image:url(../assets/museum/mic.webp)}
-#songs .rm-stage .s3{right:22%;height:calc(var(--w)*.235);aspect-ratio:173/467;background-image:url(../assets/museum/guitar.webp)}
-#songs .rm-stage .s4{right:6%;height:calc(var(--w)*.25);aspect-ratio:194/447;background-image:url(../assets/museum/musicstand.webp)}
-#songs .rm-floor::before{content:"";position:absolute;z-index:1;left:50%;bottom:60px;translate:-50%;width:calc(var(--w)*.62);height:calc(var(--w)*.5);background:radial-gradient(closest-side,rgba(255,206,120,.62),rgba(255,184,90,.2) 55%,transparent);mix-blend-mode:screen;opacity:var(--glow);pointer-events:none}
-@media(max-width:640px){#songs .rm-floor{height:130px;margin-top:calc(var(--w)*.17 + 26px)}#songs .rm-stage{bottom:36px}}
+#songs .sc::after{--b:16px}#songs .sc{padding:38px 22px 46px}#songs .sc::before{inset:20px 12px 27px}#songs .fw-pick{top:30px;right:22px}}
+@media(max-width:820px){#songs .sgg{grid-template-columns:minmax(0,1fr)}}
+/* 樂器站在舞台上，尺寸跟著舞台寬度 --w 走；晚上打一道燈在麥克風上 */
+#songs .rm-stage{--w:calc(var(--k)*1062);position:relative;z-index:1;height:calc(var(--w)*.27);margin-bottom:calc(var(--k)*-47);pointer-events:none}
+#songs .rm-stage::before{content:"";position:absolute;left:50%;bottom:0;translate:-50%;width:calc(var(--w)*.5);height:calc(var(--w)*.46);background:radial-gradient(closest-side,rgba(255,206,120,.62),rgba(255,184,90,.2) 55%,transparent);mix-blend-mode:screen;opacity:var(--glow)}
+#songs .rm-stage i{position:absolute;bottom:0;background:50% 100%/contain no-repeat;filter:drop-shadow(0 3px 3px rgba(10,3,1,.6))}
+#songs .rm-stage .s1{left:3%;height:calc(var(--w)*.235);aspect-ratio:449/424;background-image:url(../assets/museum/piano.webp)}
+#songs .rm-stage .s2{left:50%;translate:-50%;height:calc(var(--w)*.25);aspect-ratio:99/457;background-image:url(../assets/museum/mic.webp)}
+#songs .rm-stage .s3{right:22%;height:calc(var(--w)*.205);aspect-ratio:173/467;background-image:url(../assets/museum/guitar.webp)}
+#songs .rm-stage .s4{right:5%;height:calc(var(--w)*.22);aspect-ratio:194/447;background-image:url(../assets/museum/musicstand.webp)}
+@media(max-width:640px){#songs .thea{--k:calc(100cqw/1042);border-width:calc(var(--k)*252) calc(var(--k)*123) calc(var(--k)*212);border-image:url(../assets/museum/theater_s.webp) 252 123 212}
+#songs .rm-stage{--w:calc(var(--k)*794)}#songs .rm-stage{height:calc(var(--w)*.29)}#songs .rm-cq{margin-inline:-14px}}
+/* 英文的「想聽」比較長：歌名讓到按鈕下面，精華連結換到下一行 */
+html:lang(en) #songs .sc .sgrec+*{padding:34px 0 0}
+html:lang(en) #songs .scm{grid-template-columns:minmax(0,1fr)}html:lang(en) #songs .scm a{grid-area:auto;justify-self:start;margin-top:6px}
 /* fw-cardsroom */
 /* 卡牌收藏櫃（2026-12-25）：櫃子、卡片和操作都照舊，只換展間佈景和按鈕材質。共用佈景在 fw-room.css。
    櫃子和卡片不加濾鏡：近千張卡，iPhone 會因為記憶體不足關掉分頁 */
