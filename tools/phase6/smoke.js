@@ -69,6 +69,13 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
   await page('手機按鈕不直排','index.html','#games-roll',async pg=>{const bad=[];for(const h of ['games-roll','games']){await pg.evaluate(h=>{location.hash='#'+h},h);await pg.waitForTimeout(500);
       bad.push(...await pg.evaluate(()=>[...document.querySelectorAll('.page.on .gwho .chip')].filter(b=>b.offsetHeight>56||b.getBoundingClientRect().right>innerWidth).map(b=>b.textContent+' '+b.offsetWidth+'x'+b.offsetHeight)))}
     if(bad.length)throw new Error(bad.join('、'))},{viewport:{width:360,height:780}});
+  // 遊戲架：架上只有封面和名牌，點開的介紹卡要有原本的資料；卡上的標籤能篩選書架；共同遊戲庫也點得開
+  await page('遊戲架介紹卡','index.html','#games',async pg=>{const n=()=>pg.evaluate(()=>parseInt(document.getElementById('count').textContent)),all=await n();
+    await pg.click('#grid .g .cv');const r=await pg.evaluate(()=>{const d=document.querySelector('.gr-d'),q=s=>!!d.querySelector(s);return d.open&&q('h3')&&q('.hrs')&&q('.fw-gpb')&&q('a[href*="steampowered"]')&&!q('.gr-lab')});if(!r)throw new Error('介紹卡少了東西');
+    const t=await pg.evaluate(()=>{const g=FWG.G.find(g=>(g.t||[]).length);document.querySelector('.gr-d').close();return g&&g.t[0]});
+    if(t){await pg.evaluate(t=>{const c=[...document.querySelectorAll('#grid .tg button')].find(b=>b.dataset.t);c.closest('.g').querySelector('.gr-lab').click()},t);await pg.click('.gr-d .tg button');
+      if(await pg.evaluate(()=>document.querySelector('.gr-d').open||!document.getElementById('tag').value)||await n()>=all)throw new Error('標籤沒有篩選')}
+    await pg.click('#gwho [data-w="2"]');await pg.click('#recent .gr-lab');if(!await pg.evaluate(()=>!!document.querySelector('.gr-d[open] .coh')))throw new Error('共同遊戲庫打不開')});
   // 手機：黑膠唱片轉動時，頁面不能被撐寬（2026-12-25 會左右晃 7px）
   await page('手機黑膠頁不左右晃','index.html','#vinyl',async pg=>{const w=await pg.evaluate(async()=>{let m=0;for(let i=0;i<60;i++){m=Math.max(m,document.documentElement.scrollWidth-innerWidth);await new Promise(r=>setTimeout(r,80))}return m});
     if(w>0)throw new Error('超出 '+w+'px')},{viewport:{width:360,height:780},isMobile:true,hasTouch:true});

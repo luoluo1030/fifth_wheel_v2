@@ -32,7 +32,9 @@ css = []
 def style(m):
     if m[2] is None: return m[0]
     a = m[1].strip(); assert not a or re.fullmatch(r'id="[\w-]+"', a), a     # 有 media 之類的屬性就不能直接合併
-    assert '@import' not in m[2] and 'url(' not in re.sub(r'url\(["\']?(?:data:|https:|#)', '', m[2]), a   # 相對路徑搬家後會變
+    # 樣式會搬到 app/，所以相對路徑只能寫成 ../assets/…，而且檔案要真的存在
+    assert '@import' not in m[2] and 'url(' not in re.sub(r'url\(["\']?(?:data:|https:|#|\.\./assets/)', '', m[2]), a
+    for u in re.findall(r'url\(["\']?\.\./(assets/[^"\')?#]+)', m[2]): assert os.path.exists(os.path.join(root, u)), u
     css.append((f'/* {a[4:-1]} */\n' if a else '') + m[2].strip('\n') + '\n'); return '\0' if len(css) == 1 else ''
 s = TOK.sub(style, s); href = put('site.css', ''.join(css))
 s = s.replace('\0', f'<link rel="stylesheet" href="{href}">\n', 1); assert '\0' not in s

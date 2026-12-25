@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="app/site.css?v=a8173dc9f1">
+<link rel="stylesheet" href="app/site.css?v=52367e078c">
 <script id="fw-errjs">
 /* fw-err：前台錯誤回報。觀眾的瀏覽器出現 JavaScript 錯誤時，把「錯誤訊息、檔名、行號、頁面、裝置類型」送到 fw-live Worker 計數。
    不送網址參數、不送個人資料；同一個錯誤一次瀏覽只送一次，每台裝置每天最多 5 筆；外掛、跨網域、網路斷線這類跟網站無關的錯誤不送。
@@ -311,16 +311,17 @@
   <p class="musl">走進大廳逛逛：兩層樓、14 間展間，跟館長珞珞、諾琳聊天，調查展品，摸摸小夥伴（豆包很難摸到）。每走進一間就蓋一個章，集滿 10 章可以打開大廳的寶箱。</p>
   <div class="musf"><iframe id="musif" title="伍輪奇物博物館（像素 RPG）" data-src="museum/index.html?embed=1" loading="lazy" allow="fullscreen"></iframe><p class="musw" id="musw">博物館載入中……</p></div>
 </div></section>
-<section class="band page" id="games"><div class="wrap">
+<section class="band page" id="games"><div class="gr-beam" aria-hidden="true"></div><div class="gr-ivy l" aria-hidden="true"></div><div class="gr-ivy r" aria-hidden="true"></div><div class="wrap">
   <h2>博物館</h2>
   <hr class="mdiv">
   <nav class="ptabs" aria-label="遊戲圖鑑分頁"><a href="#games">🎮 全部遊戲</a><a href="#games-done">🏁 通關神作</a><a href="#kuso">💩 糞作鑑定所</a></nav>
-  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 10px">遊戲收藏館</h3>
+  <h3 class="gr-t">遊戲收藏館</h3>
   <div class="gwho" id="gwho" role="group" aria-label="切換誰的遊戲庫"><button class="chip" type="button" data-w="0" aria-pressed="true">🦍 珞珞</button><button class="chip" type="button" data-w="1" aria-pressed="false">🐺 諾琳</button><button class="chip" type="button" data-w="2" aria-pressed="false">🦍＋🐺 共同遊戲庫</button></div>
   <div class="gwho gco" id="gco" role="group" aria-label="共同遊戲庫篩選" hidden></div>
   <p class="lede" id="glede">猩猩 Steam 遊戲庫裡的每一款遊戲都在這裡，玩過的、買了還沒開的都有，時數不會說謊。</p>
-  <h3 style="font-size:20px;margin-bottom:10px" id="grt">猩猩最近在受苦</h3>
-  <div class="recent" id="recent"></div>
+  <h3 class="gr-s" id="grt">猩猩最近在受苦</h3>
+  <div class="gr-cq"><div class="gr-lamps" aria-hidden="true"><i></i><i></i><i></i></div><div class="gr-cab"><div class="recent" id="recent"></div></div></div>
+  <h3 class="gr-s">整面遊戲架</h3>
   <div class="tools">
     <input id="q" type="search" placeholder="搜尋遊戲名稱或標籤" aria-label="搜尋遊戲">
     <div id="chips" style="display:flex;gap:8px;flex-wrap:wrap"></div>
@@ -328,11 +329,11 @@
     <select id="sort" aria-label="排序" class="chip"><option value="last">最近遊玩</option><option value="h">遊玩時數</option><option value="a">成就完成度</option></select>
     <span class="count" id="count"></span>
   </div>
-  <div class="grid" id="grid"></div>
+  <div class="gr-cq gr-book"><div class="gr-cab"><div class="gr-sh"><div class="grid" id="grid"></div></div></div></div>
   <div class="fw-more" id="gmore" hidden><button class="btn" type="button">載入更多（每次 24 款）</button><small></small></div>
   <dialog class="rvd" id="rvd" aria-labelledby="rvt"><div id="rvb"></div><button type="button" class="btn" id="rvx">關閉</button></dialog>
   <p class="small"><span id="gstat"></span>。圖鑑列出 Steam 遊戲庫的所有遊戲，包含還沒玩過的（不含工具軟體與試玩版），時數與日期都是 Steam 紀錄。</p>
-</div></section>
+</div><div class="wrap gr-go"><h3 class="gr-s">去別間逛逛</h3><nav class="gr-halls" aria-label="所有展間"></nav></div><div class="gr-floor" aria-hidden="true"></div></section>
 
 <section class="band page" id="songs"><div class="wrap">
   <h2>博物館</h2>
@@ -616,7 +617,7 @@
 <script id="fw-front" src="app/front.js?v=244659bc31"></script>
 <script id="fw-live" src="app/live.js?v=adae3586a4"></script>
 <script id="fw-p4js" src="app/p4.js?v=1aa589c1f0"></script>
-<script id="fw-p5js" src="app/p5.js?v=500de1e94c"></script>
+<script id="fw-p5js" src="app/p5.js?v=b79ec59549"></script>
 <script id="fw-askjs" src="app/ask.js?v=3fd1327ecc"></script>
 <script id="fw-data">
 const SCH=[{"d":1,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":2,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":3,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":4,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":5,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":6,"who":"","t":"","g":"猩猩與大狼的補眠時間"},{"d":0,"who":"l","t":"20:00","g":"週日麻吉之夜","s":"ft. 諾琳、CC、大梅","p":["珞珞"]}];
@@ -652,7 +653,7 @@ const CV=new Set([240720, 287980, 359840, 391540, 405640, 510420, 524220, 553420
 const MK={date:'2026-12-23',x:33957,xShown:'3.4萬',ig:5179,twitch:1374,dcard:1305,yt:153,from:'2026-12-21'};
 const MK2={date:'2026-12-21',twitch:507,yt:193,x:423};
 </script>
-<script id="fw-main" src="app/main.js?v=38220c3fb0"></script>
+<script id="fw-main" src="app/main.js?v=5dd880e9cb"></script>
 <script>{const h=document.querySelector('header.nav'),b=document.getElementById('navt');const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.textContent=o?'✕ 收起':'☰ 選單'};b.addEventListener('click',()=>set(!h.classList.contains('open')));addEventListener('hashchange',()=>set(false))}</script>
 <script id="fw-foldjs" src="app/fold.js?v=e102c2d502"></script>
 <script id="fw-navjs">
@@ -764,12 +765,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-spplay]');
   A.forEach(([h],i)=>put(h,near(i,-1),near(i,1)));
   const g=A.findIndex(([h])=>h==='games');['kuso','games-roll'].forEach(h=>put(h,A[g],near(g,1)))}
 </script>
-<script id="fw-gridjs">
-{const g=document.getElementById('grid');let w=0;
-  const fit=()=>{const C=[...g.children].filter(c=>c.matches('.g'));C.forEach(c=>c.style.minHeight='');if(!g.offsetWidth)return;
-    const R=new Map();C.map(c=>[c,c.offsetTop,c.offsetHeight]).forEach(x=>R.set(x[1],[...(R.get(x[1])||[]),x]));
-    R.forEach(r=>{if(r.length<2)return;const h=r.map(x=>x[2]).sort((a,b)=>a-b),mid=h[(h.length-1)>>1],m=Math.max(...h.filter(v=>v<=mid+90));r.forEach(x=>{if(x[2]<m)x[0].style.minHeight=m+'px'})})};
-  new ResizeObserver(()=>{if(g.offsetWidth!==w){w=g.offsetWidth;fit()}}).observe(g);new MutationObserver(fit).observe(g,{childList:true});document.fonts?.ready.then(fit)}
-</script>
+<script id="fw-gamesroomjs" src="app/gamesroom.js?v=e089c7a4bd"></script>
 </body>
 </html>
