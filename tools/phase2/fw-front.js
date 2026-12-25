@@ -61,13 +61,17 @@
     setTimeout(()=>{if(a.isConnected)a.textContent='複製點歌指令'},2500)});
 
   /* ---------- 2.3 動物夥伴：今日狀態小卡、遞零食 ---------- */
-  const MOODS=['😴 睡到天荒地老','🍗 一直討罐罐','🧶 巡邏中，請勿打擾','😾 今天不給摸','💤 窩在暖暖的地方','🐾 精神超好，滿屋子跑','👀 盯著窗外看鳥','🛁 剛洗完澡，有點不爽','🎮 在鍵盤上打字（請小心）','🥰 撒嬌模式全開'];
+  // 貓（和其他動物）、爬蟲、魚各有一組，照後台填的「物種」分
+  const MOODS=['😴 睡到天荒地老','🍗 一直討罐罐','🧶 巡邏中，請勿打擾','😾 今天不給摸','💤 窩在暖暖的地方','🐾 精神超好，滿屋子跑','👀 盯著窗外看鳥','🛁 剛洗完澡，有點不爽','🎮 在鍵盤上打字（請小心）','🥰 撒嬌模式全開'],
+    MOODR=['🦗 一直在等蟋蟀','🌡️ 找到最舒服的溫度了','🪨 霸佔最喜歡的躲避屋','👅 舔一舔空氣，看有沒有好吃的','🗿 定格中，不是壞掉','👀 隔著玻璃盯著你看','✨ 剛脫完皮，全身亮晶晶','🚧 把家裡重新裝潢了一遍','😤 今天不上手','😌 肚子飽飽，不想動'],
+    MOODF=['🍽️ 看到人影就以為要開飯','🫧 跟著泡泡一起往上游','🌿 在水草裡玩捉迷藏','🪵 繞沉木巡邏第一百圈','👀 隔著玻璃打量你','💤 停在水裡發呆','✨ 今天鱗片特別亮','🪨 在鵝卵石縫裡找宵夜','💧 剛換完水，精神很好','😳 被自己的倒影嚇一跳'];
   const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
   const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());
-  FW.petToday=id=>MOODS[hash(id+'|'+today())%MOODS.length];
+  const moods=kd=>/守宮|蜥|龜|蛇|蛙/.test(kd||'')?MOODR:/魚|櫻桃燈|蝦|螺/.test(kd||'')?MOODF:MOODS;
+  FW.petToday=p=>{const m=moods(p.kd);return m[hash(p.id+'|'+today())%m.length]};
   const SK='fw-snack-v1';
   FW.snack={count:id=>LS.get(SK,{})[id]??0,give(id){const o=LS.get(SK,{});o[id]=(o[id]??0)+1;LS.set(SK,o);return o[id]}};
-  FW.petCard=p=>`<div class="fw-pet" data-pet="${esc(p.id)}"><div><b>📅 今日狀態</b><span>${esc(FW.petToday(p.id))}</span></div><button type="button" class="btn" data-snack="${esc(p.id)}">🍖 遞零食<small>你已經遞了 <b>${FW.snack.count(p.id)}</b> 次</small></button></div>`;
+  FW.petCard=p=>`<div class="fw-pet" data-pet="${esc(p.id)}"><div><b>📅 今日狀態</b><span>${esc(FW.petToday(p))}</span></div><button type="button" class="btn" data-snack="${esc(p.id)}">🍖 遞零食<small>你已經遞了 <b>${FW.snack.count(p.id)}</b> 次</small></button></div>`;
   document.addEventListener('click',e=>{const b=e.target.closest('[data-snack]');if(!b)return;const n=FW.snack.give(b.dataset.snack);b.querySelector('small b').textContent=n;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');FW.sfx('tick')});
 
   /* ---------- 2.4 介面音效（Web Audio 即時合成，預設靜音） ---------- */
