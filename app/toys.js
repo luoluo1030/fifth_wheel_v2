@@ -84,10 +84,14 @@
   const no3d=(t,msg,my)=>{if(cur!==t||my!==seq)return;stage(t,t.spin.length>1?'spin':'ph');const h=view.querySelector('.ts-hint');if(h)h.insertAdjacentHTML('beforeend',`<small class="ts-no3d" role="status">${msg}</small>`)};
   const stage=(t,m)=>{const my=++seq;stop();stop=()=>{};rot=null;const st=view.querySelector('.ts-in'),hint=view.querySelector('.ts-hint');
     view.querySelectorAll('[data-tm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tm===m));
-    if(m==='3d'){st.innerHTML='<p class="ts-load">展品搬進來中…</p>';hint.innerHTML=rotbar;const face=hint.querySelector('.ts-face');face.textContent='拖著轉・兩指縮放';
+    if(m==='3d'){st.innerHTML=`<div class="ts-wait">${t.img?`<img src="${E(IMG(t.img,'f'))}" alt="" draggable="false" decoding="async">`:''}<p class="ts-load" role="status">3D 載入中…</p></div>`;hint.innerHTML=rotbar;const face=hint.querySelector('.ts-face');face.textContent='拖著轉・兩指縮放';
       loadMV().then(()=>{if(cur!==t||my!==seq)return;  // 等待時已切到照片／多角度，或關掉又重開：晚到的 3D 不再蓋上去
-        st.innerHTML=`<model-viewer src="${E(t.glb)}" alt="${E(t.n)} 的 3D 模型" camera-controls interaction-prompt="none" touch-action="pan-y" interpolation-decay="120" shadow-intensity="1.1" shadow-softness=".8" exposure="1.05" environment-image="neutral" camera-orbit="0deg 78deg auto" min-camera-orbit="auto 20deg auto" max-camera-orbit="auto 100deg auto"></model-viewer>`;
+        st.insertAdjacentHTML('beforeend',`<model-viewer src="${E(t.glb)}" alt="${E(t.n)} 的 3D 模型" camera-controls interaction-prompt="none" touch-action="pan-y" interpolation-decay="120" shadow-intensity="1.1" shadow-softness=".8" exposure="1.05" environment-image="neutral" camera-orbit="0deg 78deg auto" min-camera-orbit="auto 20deg auto" max-camera-orbit="auto 100deg auto"></model-viewer>`);
         const mv=st.querySelector('model-viewer');let th=0;
+        // 下載期間先看照片和進度，載完才換成 3D（2026-12-25：大模型載入時展示台整片空白）
+        const wait=st.querySelector('.ts-wait'),pct=wait.querySelector('p');
+        mv.addEventListener('progress',e=>{const n=Math.round((e.detail?.totalProgress||0)*100);if(n>0&&n<100)pct.textContent=`3D 載入中 ${n}%`});
+        mv.addEventListener('load',()=>wait.remove());
         mv.addEventListener('error',()=>no3d(t,'3D 模型載入失敗，先看照片。',my));
         rot=d=>{try{th=mv.getCameraOrbit().theta*180/Math.PI}catch(x){}th-=d*90;mv.cameraOrbit=`${th}deg 78deg auto`}})
       .catch(()=>no3d(t,'3D 展示台暫時打不開（可能是網路擋住了），先看照片。',my));return}
