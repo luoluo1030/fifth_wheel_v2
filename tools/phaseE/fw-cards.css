@@ -66,6 +66,11 @@
   background:repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 1.4cqw,rgba(0,0,0,.2) 1.4cqw 2.8cqw)}
 .cdk.pack .cdwin::before{top:0;border-bottom:1px solid rgba(0,0,0,.18)}.cdk.pack .cdwin::after{bottom:0;border-top:1px solid rgba(0,0,0,.18)}
 .cdk.pack .cdglare{background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.55) calc(var(--mx,50%) - 8%),transparent calc(var(--mx,50%) + 14%)),radial-gradient(farthest-corner circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.5),transparent 45%)}
+/* 去背的卡包和卡框（2026-12-25）：照原本的外形和比例，不墊底色、不加假壓紋；反光只落在有圖的地方 */
+.cdk.cut .cdwin,.cdcell .cdk.cut .cdwin{background:transparent;border-radius:0;box-shadow:none}
+.cdk.cut .cdwin::before,.cdk.cut .cdwin::after{display:none}
+.cdk.pack.cut .cdwin>img{object-fit:contain;object-position:center bottom}
+.cdk.cut .cdglare{-webkit-mask:var(--cdm) center bottom/contain no-repeat;mask:var(--cdm) center bottom/contain no-repeat}
 .cdin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.3,1)}
 .cdk.fl .cdin{transform:rotateY(180deg)}
 .cdface{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column}
