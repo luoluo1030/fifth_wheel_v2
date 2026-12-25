@@ -71,6 +71,14 @@
 .cdk.cut .cdwin::before,.cdk.cut .cdwin::after{display:none}
 .cdk.pack.cut .cdwin>img{object-fit:contain;object-position:center bottom}
 .cdk.cut .cdglare{-webkit-mask:var(--cdm) center bottom/contain no-repeat;mask:var(--cdm) center bottom/contain no-repeat}
+/* V-UNION：四張實體卡擺成一張大圖，每張都有自己的圓角，中間留一道細縫；檢視窗可以拆得更開 */
+.cdk.union{--cdum:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 630 880' preserveAspectRatio='none'%3E%3Crect x='0' y='0' width='311.8' height='436.8' rx='14.5'/%3E%3Crect x='0' y='443.2' width='311.8' height='436.8' rx='14.5'/%3E%3Crect x='318.2' y='0' width='311.8' height='436.8' rx='14.5'/%3E%3Crect x='318.2' y='443.2' width='311.8' height='436.8' rx='14.5'/%3E%3C/svg%3E")}
+.cdk.union .cdwin,.cdcell .cdk.union .cdwin{background:transparent;border-radius:0;box-shadow:none;overflow:visible}
+.cdk.union .cdfoil,.cdk.union .cdglare{-webkit-mask:var(--cdum) center/100% 100% no-repeat;mask:var(--cdum) center/100% 100% no-repeat}
+.cdu{display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:1cqw;width:100%;height:100%;transition:gap .35s}
+.cdu>*{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:cover;border-radius:2.3cqw}
+.cdcell .cdu>*{box-shadow:0 5px 7px rgba(0,0,0,.4)}
+.cdk.apart .cdu{gap:4cqw}.cdk.apart .cdfoil,.cdk.apart .cdglare{display:none}
 .cdin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.3,1)}
 .cdk.fl .cdin{transform:rotateY(180deg)}
 .cdface{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column}
@@ -157,6 +165,7 @@
 .cdt:has(.slab){width:min(60vw,290px)}
 .cdt:has(.land){width:min(100%,460px)}
 .cdt:has(.slim){width:min(62vw,290px)}
+.cdt:has(.union){width:min(100%,440px,calc(63 / 88 * 72vh))}
 .cdt.rest{transition:transform .45s ease}
 .cdt .cdk{filter:drop-shadow(0 18px 22px rgba(0,0,0,.55))}
 .cdinfo h3{margin:0 0 6px;font-size:clamp(22px,3vw,28px)}
