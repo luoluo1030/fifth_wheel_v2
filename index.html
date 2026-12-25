@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="app/site.css?v=18fcad408a">
+<link rel="stylesheet" href="app/site.css?v=f1ca374ea4">
 <script id="fw-errjs">
 /* fw-err：前台錯誤回報。觀眾的瀏覽器出現 JavaScript 錯誤時，把「錯誤訊息、檔名、行號、頁面、裝置類型」送到 fw-live Worker 計數。
    不送網址參數、不送個人資料；同一個錯誤一次瀏覽只送一次，每台裝置每天最多 5 筆；外掛、跨網域、網路斷線這類跟網站無關的錯誤不送。
@@ -440,14 +440,16 @@
   <div class="spg" id="spg"><p class="small">讀取中…</p></div>
 </div></section>
 
-<section class="band page" id="pets"><div class="wrap">
+<section class="band page rm-room" id="pets"><div class="rm-beam" aria-hidden="true"></div><div class="rm-ivy l" aria-hidden="true"></div><div class="rm-ivy r" aria-hidden="true"></div><div class="wrap">
   <h2>博物館</h2>
   <hr class="mdiv">
-  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">小夥伴起居室</h3>
-  <p class="lede">伍輪家裡真正的主子們。滑過卡片看看另一面，點進去有相片牆和日記。</p>
-  <div class="ptg" id="ptg"></div>
-</div></section>
-<section class="band page" id="petp"><div class="wrap" id="ptd"></div></section>
+  <h3 class="rm-t">小夥伴起居室</h3>
+  <p class="lede">伍輪家裡真正的主子們，跟著台北時間換地方、做不同的事。點貓咪或牠的卡片，看相片牆和日記。</p>
+  <div class="lr"><div class="lr-l"><div class="lr-fr"><div class="lr-rm" id="lrrm" role="group" aria-label="貓咪的客廳"><i class="lr-sky"></i><i class="lr-bg"></i><i class="lr-fire"></i><i class="lr-sofa"></i><i class="lr-pot"></i><i class="lr-bowl"></i><i class="lr-glow"></i></div></div>
+    <div class="lr-tab" id="lrtab" role="group" aria-label="看其他時段"></div></div>
+  <div class="ptg" id="ptg"></div></div>
+</div><div class="wrap rm-go"><h3 class="rm-s">去別間逛逛</h3><nav class="rm-halls" aria-label="所有展間"></nav></div><div class="rm-floor" aria-hidden="true"></div></section>
+<section class="band page rm-room" id="petp"><div class="rm-beam" aria-hidden="true"></div><div class="rm-ivy l" aria-hidden="true"></div><div class="rm-ivy r" aria-hidden="true"></div><div class="wrap"><div id="ptd"></div></div><div class="wrap rm-go"><h3 class="rm-s">去別間逛逛</h3><nav class="rm-halls" aria-label="所有展間"></nav></div><div class="rm-floor" aria-hidden="true"></div></section>
 <dialog id="plb" aria-label="照片"><img id="plbi" alt=""><div class="bar"><button class="btn" type="button" id="plbp" aria-label="上一張">◀</button><p id="plbc"></p><button class="btn" type="button" id="plbn" aria-label="下一張">▶</button><button class="btn" type="button" id="plbx">關閉</button></div></dialog>
 <section class="band page rm-room" id="kuso"><div class="rm-beam" aria-hidden="true"></div><div class="rm-ivy l" aria-hidden="true"></div><div class="rm-ivy r" aria-hidden="true"></div><div class="wrap">
   <h2>博物館</h2>
@@ -656,7 +658,7 @@ const CV=new Set([240720, 287980, 359840, 391540, 405640, 510420, 524220, 553420
 const MK={date:'2026-12-23',x:33957,xShown:'3.4萬',ig:5179,twitch:1374,dcard:1305,yt:153,from:'2026-12-21'};
 const MK2={date:'2026-12-21',twitch:507,yt:193,x:423};
 </script>
-<script id="fw-main" src="app/main.js?v=2bc7839f6c"></script>
+<script id="fw-main" src="app/main.js?v=6b0ea1404b"></script>
 <script>{const h=document.querySelector('header.nav'),b=document.getElementById('navt');const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.textContent=o?'✕ 收起':'☰ 選單'};b.addEventListener('click',()=>set(!h.classList.contains('open')));addEventListener('hashchange',()=>set(false))}</script>
 <script id="fw-foldjs" src="app/fold.js?v=e102c2d502"></script>
 <script id="fw-navjs">
@@ -768,7 +770,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-spplay]');
   A.forEach(([h],i)=>put(h,near(i,-1),near(i,1)));
   const g=A.findIndex(([h])=>h==='games');['kuso','games-roll'].forEach(h=>put(h,A[g],near(g,1)))}
 </script>
-<script id="fw-roomjs" src="app/room.js?v=d3af3f683d"></script>
+<script id="fw-roomjs" src="app/room.js?v=9b9345f82a"></script>
+<script id="fw-petsroomjs" src="app/petsroom.js?v=2225a08cfe"></script>
 <script id="fw-lobbyjs" src="app/lobby.js?v=06c22e5fca"></script>
 <script id="fw-gamesroomjs" src="app/gamesroom.js?v=a73aa42ef7"></script>
 </body>

@@ -9,6 +9,6 @@
   R.forEach(P=>new MutationObserver(on).observe(P,{attributes:true,attributeFilter:['class']}));on();
   const IC=['museum','games','songs','vinyl','cards','closet','gear','books','films','fanart','timeline','toys','want','pets'];
   const L=FWG.HALLS.filter(([h])=>IC.includes(h)&&document.querySelector(`#ddm3 a[href="#${h}"]`));
-  R.forEach(P=>{P.querySelector('.rm-halls').innerHTML=L.map(([h,n])=>`<a href="#${h}"${h===P.id?' aria-current="page"':''}><i aria-hidden="true" style="background-position:${-64*IC.indexOf(h)}px 0"></i>${n.replace(/^[^\p{L}\p{N}]+/u,'')}</a>`).join('');
+  R.forEach(P=>{P.querySelector('.rm-halls').innerHTML=L.map(([h,n])=>`<a href="#${h}"${h===P.id||h==='pets'&&P.id==='petp'?' aria-current="page"':''}><i aria-hidden="true" style="background-position:${-64*IC.indexOf(h)}px 0"></i>${n.replace(/^[^\p{L}\p{N}]+/u,'')}</a>`).join('');
     P.append(P.querySelector('.rm-go'),P.querySelector('.rm-floor'))});   // 上一間／下一間是後來才加的，佈景要排在它後面
 }

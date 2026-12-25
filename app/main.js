@@ -319,7 +319,7 @@ window.addEventListener('hashchange',()=>FW.vt(go,1));go();
   const bdOf=p=>{const m=/^(?:(\d{4})-)?(\d{2})-(\d{2})$/.exec(p.bday||'');return m?`${m[1]?m[1]+'/':''}${m[2]}/${m[3]}`:(p.bday||'')};
   const fld=(l,v,w)=>v?`<div${w?' class="w"':''}><dt>${l}</dt><dd>${esc(v)}</dd></div>`:'';
   const photo=p=>{const a=IMG(p.cover),b=IMG(p.hover);return `<div class="ptph" style="--c:${col(p.color)}">${a?`<img ${fwImgA(a,'(max-width:760px) 92vw, 480px')} alt="${esc(p.name)}的照片" loading="lazy">`:`<span class="ne" aria-hidden="true">🐾</span>`}${a&&b?`<img class="h2" ${fwImgA(b,'(max-width:760px) 92vw, 480px')} alt="" loading="lazy">`:''}${p.st?`<span class="ptst">${esc(p.st)}</span>`:''}</div>`};
-  const card=p=>`<a class="ptc" href="#pet/${encodeURIComponent(p.id)}" style="--c:${col(p.color)}">${photo(p)}<div class="ptb"><h3>${esc(p.name)}</h3>${p.title?`<span class="ttl">${esc(p.title)}</span>`:''}<dl class="ptf">${fld('生日',bdOf(p))}${fld(p.rip?'享年':'年齡',ageOf(p))}${fld('性別',p.sex)}${fld('體重',p.wt)}${fld('身高／體長',p.ht)}${fld('喜歡的食物',p.food)}${fld('興趣',p.hobby,1)}</dl></div></a>`;
+  const card=p=>`<a class="ptc" href="#pet/${encodeURIComponent(p.id)}" style="--c:${col(p.color)}">${photo(p)}<div class="ptb"><h3>${esc(p.name)}</h3>${p.title?`<span class="ttl">${esc(p.title)}</span>`:''}<p class="ptnow" data-pet="${esc(p.id)}" hidden></p><dl class="ptf">${fld('生日',bdOf(p))}${fld(p.rip?'享年':'年齡',ageOf(p))}${fld('性別',p.sex)}${fld('體重',p.wt)}${fld('身高／體長',p.ht)}${fld('喜歡的食物',p.food)}${fld('興趣',p.hobby,1)}</dl></div></a>`;
   document.getElementById('ptg').innerHTML=P.length?P.map(card).join(''):'<p class="lvo">動物夥伴們正在整理儀容，敬請期待 🐾</p>';
   let LB=[],LI=0;const lb=document.getElementById('plb');const $l=id=>document.getElementById(id);
   const lbShow=()=>{const x=LB[LI];if(!x)return;const im=$l('plbi');im.onerror=()=>{im.onerror=null;im.src=x.src};im.src=fwImg(x.src,'f');$l('plbi').alt=x.cap||'照片';$l('plbc').textContent=[x.d,x.cap].filter(Boolean).join('　');$l('plbp').disabled=LB.length<2;$l('plbn').disabled=LB.length<2};
@@ -333,15 +333,15 @@ window.addEventListener('hashchange',()=>FW.vt(go,1));go();
     const ph=PH.filter(x=>x.pet===p.id).sort((a,b)=>String(b.d||'').localeCompare(a.d||''));const ds=DI.filter(x=>x.pet===p.id).sort((a,b)=>String(b.d||'').localeCompare(a.d||''));
     const i=P.indexOf(p),prev=P[(i-1+P.length)%P.length],next=P[(i+1)%P.length];
     box.innerHTML=`<p class="fbk"><a href="#pets">← 小夥伴起居室</a></p>
-      <div class="pthero" style="--c:${col(p.color)}">${photo(p)}<div class="ptb" style="padding:0"><h2 style="margin:0">${esc(p.name)}</h2>${p.title?`<span class="ttl">${esc(p.title)}</span>`:''}${(p.tags||[]).length?`<div class="pttags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}${p.intro?`<p class="ptintro">${esc(p.intro)}</p>`:''}
+      <div class="pthero" style="--c:${col(p.color)}">${photo(p)}<div class="ptb" style="padding:0"><h2 style="margin:0">${esc(p.name)}</h2>${p.title?`<span class="ttl">${esc(p.title)}</span>`:''}${(p.tags||[]).length?`<div class="pttags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<p class="ptnow" data-pet="${esc(p.id)}" hidden></p>${p.intro?`<p class="ptintro">${esc(p.intro)}</p>`:''}
         <dl class="ptf">${fld('物種／品種',p.sp)}${fld('性別',p.sex)}${fld('狀態',p.st)}${fld('生日',bdOf(p))}${fld(p.rip?'享年':'年齡',ageOf(p))}${fld('到家日',p.home)}${fld('體重',p.wt)}${fld('身高／體長',p.ht)}${fld('家人',p.owner)}${fld('喜歡的食物',p.food,1)}${fld('討厭的東西',p.hate,1)}${fld('興趣',p.hobby,1)}${fld('招牌技能',p.skill,1)}${fld('常出沒的台',p.ch,1)}${fld('回到星星的日子',p.rip,1)}</dl></div></div>
-      <h3 style="font-size:26px;margin:40px 0 0">📷 相片牆 <small style="font-size:15px;color:var(--soft)">${ph.length} 張</small></h3>
+      <h3 class="rm-s">相片牆 <small>${ph.length} 張</small></h3>
       ${ph.length?`<div class="pwall">${ph.map((x,j)=>`<button type="button" data-pw="${j}"><img ${fwImgA(x.src,'(max-width:760px) 46vw, 260px')} alt="${esc(x.cap||p.name+'的照片')}" loading="lazy">${x.cap||x.d?`<span>${esc([x.d,x.cap].filter(Boolean).join('　'))}</span>`:''}</button>`).join('')}</div>`:'<p class="lvo">照片整理中 📷</p>'}
-      <h3 style="font-size:26px;margin:40px 0 0">📔 ${esc(p.name)}的日記</h3>
+      <h3 class="rm-s">${esc(p.name)}的日記</h3>
       ${ds.length?`<div class="pdl">${ds.map((d,j)=>`<article class="pde"><time>${esc(d.d||'')}${d.who?'・'+esc(d.who)+' 記錄':''}</time>${d.t?`<h4>${esc(d.t)}</h4>`:''}${d.x?`<p>${esc(d.x)}</p>`:''}${(d.ph||[]).filter(IMG).length?`<div class="dph">${d.ph.filter(IMG).map((u,k)=>`<button type="button" data-dj="${j}" data-dk="${k}"><img ${fwImgA(u,'160px')} alt="" loading="lazy"></button>`).join('')}</div>`:''}</article>`).join('')}</div>`:'<p class="lvo">還沒有日記，下次再來看看！</p>'}
       ${P.length>1?`<div class="ptnav"><a class="btn" href="#pet/${encodeURIComponent(prev.id)}">← ${esc(prev.name)}</a><a class="btn" href="#pet/${encodeURIComponent(next.id)}">${esc(next.name)} →</a></div>`:''}`;
     box.onclick=e=>{const w=e.target.closest('[data-pw]');if(w){lbOpen(ph,+w.dataset.pw);return}const d=e.target.closest('[data-dj]');if(d){const en=ds[+d.dataset.dj];lbOpen(en.ph.filter(IMG).map(u=>({src:u,d:en.d,cap:en.t})),+d.dataset.dk)}}};
-  window.__petShow=show;
+  window.__petShow=id=>{show(id);window.FWpetnow?.()};
   const h=location.hash.slice(1);if(h.startsWith('pet/'))show(decodeURIComponent(h.slice(4)))}
 
 if(FORMS&&typeof FORMS==='object'&&FORMS.wish&&!FORMS.kuso)FORMS.kuso=FORMS.wish;
