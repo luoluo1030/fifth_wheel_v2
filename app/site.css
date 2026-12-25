@@ -2468,12 +2468,7 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 #spotify .mu-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(20px,3.4vw,48px);margin-top:8px}
 #spotify .mu-p{--me:#7b77ff;--me2:#544ed6;--txt:light-dark(#4a42d8,#b5b2ff);display:contents}
 #spotify .mu-p.nor{--me:#ff748f;--me2:#db4868;--txt:light-dark(#b8274a,#ffb0bf)}
-#spotify .mu-dv{position:relative;grid-row:1;padding-top:178px;margin-bottom:calc(-9*var(--u))}
-#spotify .mu-who{position:absolute;top:0;left:50%;width:166px;height:214px;translate:-50%;background:var(--im) 50% 0/auto 100% no-repeat;image-rendering:pixelated}
-#spotify .luo{--im:url(../assets/music/luo.webp)}#spotify .nor{--im:url(../assets/music/nor.webp)}
-#spotify .luo.play{--im:url(../assets/music/luo_on.webp)}#spotify .nor.play{--im:url(../assets/music/nor_on.webp)}
-#spotify .play .mu-who{animation:mubob .56s steps(2,jump-none) infinite alternate}#spotify .nor.play .mu-who{animation-duration:.64s}
-@keyframes mubob{to{transform:translateY(8px)}}
+#spotify .mu-dv{position:relative;grid-row:1;padding-top:132px;margin-bottom:calc(-9*var(--u))}
 #spotify .mu-dev{--f:var(--me);padding:calc(5*var(--u)) calc(5*var(--u)) calc(6*var(--u))}
 #spotify .mu-dev>i{position:absolute;z-index:-1;inset:auto calc(2*var(--u)) var(--u);height:calc(2*var(--u));background:var(--me2)}
 #spotify .mu-scr{--f:var(--scr);--line:#1c1a3d;display:grid;grid-template-columns:clamp(120px,14.4vw,196px) minmax(0,1fr);gap:20px;padding:calc(5*var(--u));color:#fff}
@@ -2516,9 +2511,8 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 @media(max-width:1180px){#spotify .mu-t{font-size:24px}}
 @media(max-width:900px){#spotify h2{font-size:60px}#spotify .mu-scr{grid-template-columns:minmax(0,1fr);gap:14px}#spotify .mu-scr>:is(img,.mu-no){max-width:190px}#spotify .mu-recs{grid-template-columns:minmax(0,1fr)}#spotify .mu-ctl{flex-wrap:wrap}}
 @media(max-width:700px){#spotify h2{font-size:48px}#spotify h3{font-size:24px}#spotify .mu-duo,#spotify .mu-ls{grid-template-columns:minmax(0,1fr)}
-  #spotify .mu-dv{grid-row:auto;padding-top:118px;margin-bottom:0}#spotify .mu-dv:last-child{margin-bottom:calc(-9*var(--u))}
-  #spotify .mu-p+.mu-p .mu-dv{padding-top:142px;margin-bottom:calc(-9*var(--u))}#spotify .mu-p+.mu-p .mu-who{top:24px}
-  #spotify .mu-who{height:150px;width:140px}
+  #spotify .mu-dv{grid-row:auto;padding-top:84px;margin-bottom:0}#spotify .mu-dv:last-child{margin-bottom:calc(-9*var(--u))}
+  #spotify .mu-p+.mu-p .mu-dv{padding-top:84px;margin-bottom:calc(-9*var(--u))}
   #spotify .mu-dev{padding:16px 16px 22px}#spotify .mu-scr{grid-template-columns:104px minmax(0,1fr);gap:14px;padding:16px}#spotify .mu-t{font-size:24px}#spotify .mu-st{font-size:14px;margin-bottom:6px}#spotify .mu-btn{padding:8px 14px;font-size:16px}}
 @media(prefers-reduced-motion:reduce){#spotify *{animation:none!important;transition:none!important}}
 .nav{position:sticky;top:0;z-index:5;background:var(--ban);border-bottom:2px solid var(--line)}

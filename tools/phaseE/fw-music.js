@@ -1,6 +1,7 @@
 /* fw-music（2026-12-26）：音樂動態（#spotify）。樣式在 fw-music.css。
    - 資料是 fw-spotify Worker 的 /api（SPW）；只有開著這頁時每 15 秒讀一次，內容沒變就不重畫
    - 播放機的螢幕：正在聽就放現在這首，沒在聽就放上一次聽的那首；按鈕播那個人的歌單（data-bgmplay 由主程式接手）
+   - 人物之後重畫好再加：放在 .mu-dv 裡、播放機後面（珞珞 2026-12-26 說先不做）
    - 背景的音量柱大樓：左半邊是珞珞、右半邊是諾琳，正在聽的那一邊才會動（裝飾，不是真的音量） */
 {const P=document.getElementById('spotify'),D=document.getElementById('mudevs'),L=document.getElementById('mulow'),C=document.getElementById('mucity');
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -8,7 +9,7 @@
   const ok=u=>/^https:\/\/open\.spotify\.com\//.test(u||''),pic=x=>/^https:\/\//.test(x?.img||'')?`<img src="${esc(x.img)}" alt="">`:'<div class="mu-no"></div>';
   const K=[['luo','珞珞','luoluo'],['nor','諾琳','noreen']],PL=window.FWPL||{};let play=[false,false],last='',picks=null;
   const dev=(p,[k,n,pl])=>{const x=p?.now||p?.recent?.[0],o=PL[pl];
-    return `<div class="mu-p ${k}${p?.now?' play':''}"><div class="mu-dv"><div class="mu-who" aria-hidden="true"></div><div class="mu-dev mu-b"><i aria-hidden="true"></i>
+    return `<div class="mu-p ${k}${p?.now?' play':''}"><div class="mu-dv"><div class="mu-dev mu-b"><i aria-hidden="true"></i>
 <div class="mu-scr mu-b">${pic(x)}<div class="mu-in"><p class="mu-st">${p?.now?'正在聽':x?`上次聽：${ago(x.at)}`:p?.ok?'現在沒在聽，可能在打糞作 🦍':'還沒連上 Spotify。'}</p>
 ${x?`<p class="mu-t">${esc(x.name)}</p><p class="mu-a">${esc(x.artist)}</p>${ok(x.url)?`<a class="mu-sp" href="${esc(x.url)}" target="_blank" rel="noopener">在 Spotify 開啟</a>`:''}`:''}</div></div>
 <div class="mu-ctl"><span class="mu-n">${n}</span>${o?`<button class="mu-btn mu-b" type="button" data-bgmplay="${esc(o.id)}" data-title="${esc(o.name)}"><i aria-hidden="true"></i><span>${esc(o.name.replace(/^[^\p{L}]+/u,''))}</span></button>`:''}</div></div></div></div>`};
