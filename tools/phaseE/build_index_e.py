@@ -753,7 +753,9 @@ rep('  <div class="ptg" id="ptg"></div>\n', '''  <div class="lr"><div class="lr-
     <div class="lr-tab" id="lrtab" role="group" aria-label="看其他時段"></div></div>
   <div class="ptg" id="ptg"></div></div>
   <div id="rpsec" hidden><h3 class="rm-s">爬蟲層架</h3><div class="lr rp"><div class="ptg" id="ptg2"></div><div class="lr-l"><div class="rp-rm" id="rprm" role="group" aria-label="爬蟲們的家"><i class="rp-rack"></i></div>
-    <div class="lr-tab" id="rptab" role="group" aria-label="看其他時段"></div></div></div></div>\n''')
+    <div class="lr-tab" id="rptab" role="group" aria-label="看其他時段"></div></div></div></div>
+  <div id="fssec" hidden><h3 class="rm-s">魚缸</h3><div class="lr fs"><div class="lr-l"><div class="fs-tk" id="fstk" role="group" aria-label="魚缸裡的魚"><i class="fs-bg"></i><i class="fs-bb" aria-hidden="true"></i></div><i class="fs-bd" aria-hidden="true"></i>
+    <div class="lr-tab" id="fstab" role="group" aria-label="看其他時段"></div></div><div class="ptg" id="ptg3"></div></div></div>\n''')
 rep('''${p.title?`<span class="ttl">${esc(p.title)}</span>`:''}<dl class="ptf">''', '''${p.title?`<span class="ttl">${esc(p.title)}</span>`:''}<p class="ptnow" data-pet="${esc(p.id)}" hidden></p><dl class="ptf">''')
 rep('''<div class="pttags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}''', '''<div class="pttags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<p class="ptnow" data-pet="${esc(p.id)}" hidden></p>''')
 rep('<h3 style="font-size:26px;margin:40px 0 0">📷 相片牆 <small style="font-size:15px;color:var(--soft)">', '<h3 class="rm-s">相片牆 <small>')

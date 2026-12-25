@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="app/site.css?v=440da2e2d7">
+<link rel="stylesheet" href="app/site.css?v=5133246c42">
 <script id="fw-errjs">
 /* fw-err：前台錯誤回報。觀眾的瀏覽器出現 JavaScript 錯誤時，把「錯誤訊息、檔名、行號、頁面、裝置類型」送到 fw-live Worker 計數。
    不送網址參數、不送個人資料；同一個錯誤一次瀏覽只送一次，每台裝置每天最多 5 筆；外掛、跨網域、網路斷線這類跟網站無關的錯誤不送。
@@ -450,6 +450,8 @@
   <div class="ptg" id="ptg"></div></div>
   <div id="rpsec" hidden><h3 class="rm-s">爬蟲層架</h3><div class="lr rp"><div class="ptg" id="ptg2"></div><div class="lr-l"><div class="rp-rm" id="rprm" role="group" aria-label="爬蟲們的家"><i class="rp-rack"></i></div>
     <div class="lr-tab" id="rptab" role="group" aria-label="看其他時段"></div></div></div></div>
+  <div id="fssec" hidden><h3 class="rm-s">魚缸</h3><div class="lr fs"><div class="lr-l"><div class="fs-tk" id="fstk" role="group" aria-label="魚缸裡的魚"><i class="fs-bg"></i><i class="fs-bb" aria-hidden="true"></i></div><i class="fs-bd" aria-hidden="true"></i>
+    <div class="lr-tab" id="fstab" role="group" aria-label="看其他時段"></div></div><div class="ptg" id="ptg3"></div></div></div>
 </div><div class="wrap rm-go"><h3 class="rm-s">去別間逛逛</h3><nav class="rm-halls" aria-label="所有展間"></nav></div><div class="rm-floor" aria-hidden="true"></div></section>
 <section class="band page rm-room" id="petp"><div class="rm-beam" aria-hidden="true"></div><div class="rm-ivy l" aria-hidden="true"></div><div class="rm-ivy r" aria-hidden="true"></div><div class="wrap"><div id="ptd"></div></div><div class="wrap rm-go"><h3 class="rm-s">去別間逛逛</h3><nav class="rm-halls" aria-label="所有展間"></nav></div><div class="rm-floor" aria-hidden="true"></div></section>
 <dialog id="plb" aria-label="照片"><img id="plbi" alt=""><div class="bar"><button class="btn" type="button" id="plbp" aria-label="上一張">◀</button><p id="plbc"></p><button class="btn" type="button" id="plbn" aria-label="下一張">▶</button><button class="btn" type="button" id="plbx">關閉</button></div></dialog>
@@ -773,7 +775,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-spplay]');
   const g=A.findIndex(([h])=>h==='games');['kuso','games-roll'].forEach(h=>put(h,A[g],near(g,1)))}
 </script>
 <script id="fw-roomjs" src="app/room.js?v=9b9345f82a"></script>
-<script id="fw-petsroomjs" src="app/petsroom.js?v=2066d5b170"></script>
+<script id="fw-petsroomjs" src="app/petsroom.js?v=9e66812e99"></script>
 <script id="fw-lobbyjs" src="app/lobby.js?v=06c22e5fca"></script>
 <script id="fw-gamesroomjs" src="app/gamesroom.js?v=a73aa42ef7"></script>
 </body>
