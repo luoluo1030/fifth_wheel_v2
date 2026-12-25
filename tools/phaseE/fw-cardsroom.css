@@ -56,3 +56,16 @@
 #cards #cdroom .cdtab .cd-art{--size:46px}#cards #cdroom .cdtab .cd-art-frame{--size:62px}
 #cards #cdroom .cdq{min-height:46px}
 #cards #cdroom .cdbar.expanded :is(.chip,select){min-height:46px}}
+/* 地板擺設：旋轉卡架、卡包木箱、鑑卡桌、高腳椅、玻璃罩展示座。大小跟著 --w 走；晚上檯燈和玻璃罩會亮 */
+#cards .rm-floor{--w:min(1080px,100vw - 32px);height:180px;margin-top:calc(var(--w)*.21 + 30px)}
+#cards .rm-props{position:absolute;left:50%;bottom:64px;translate:-50%;width:var(--w);height:0;filter:var(--sp) drop-shadow(0 9px 6px rgba(43,20,16,.5))}
+#cards .rm-props i{position:absolute;bottom:0;background:50% 100%/100% 100% no-repeat}
+#cards .rm-props .c1{left:2%;height:calc(var(--w)*0.27);aspect-ratio:141/318;background-image:url(../assets/museum/cardrack.webp)}
+#cards .rm-props .c2{left:15.5%;height:calc(var(--w)*0.14);aspect-ratio:338/291;background-image:url(../assets/museum/packchest.webp)}
+#cards .rm-props .c3{left:34%;height:calc(var(--w)*0.24);aspect-ratio:583/372;background-image:url(../assets/museum/carddesk.webp)}
+#cards .rm-props .c4{right:17.5%;height:calc(var(--w)*0.15);aspect-ratio:166/291;background-image:url(../assets/museum/stool.webp)}
+#cards .rm-props .c5{right:3%;height:calc(var(--w)*0.25);aspect-ratio:126/312;background-image:url(../assets/museum/carddome.webp)}
+#cards .rm-floor::before,#cards .rm-floor::after{content:"";position:absolute;z-index:1;bottom:64px;translate:-50% 50%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,120,.75),rgba(255,184,90,.22) 50%,transparent);mix-blend-mode:screen;opacity:var(--glow);pointer-events:none}
+#cards .rm-floor::before{left:calc(50% - var(--w)*.097);margin-bottom:calc(var(--w)*.205);width:calc(var(--w)*.26)}
+#cards .rm-floor::after{left:calc(50% + var(--w)*.42);margin-bottom:calc(var(--w)*.185);width:calc(var(--w)*.2)}
+@media(max-width:640px){#cards .rm-floor{height:120px;margin-top:calc(var(--w)*.2 + 24px)}#cards .rm-props,#cards .rm-floor::before,#cards .rm-floor::after{bottom:48px}}
