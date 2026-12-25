@@ -24,6 +24,12 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     await page(`前台英文（${n}）`,'index.html','?lang=en',scrollAll,o);
   }
   // 裝備庫：預設兩人比較，切到一個人只剩那個人的裝備，手機不能左右捲
+  // 時光標本室：標本瓶都在時鐘櫃裡、指針是台北時間、點瓶子開標本卡，手機不能左右捲
+  await page('時光標本室','index.html','#timeline',async pg=>{const r=await pg.evaluate(()=>{const c=document.querySelector('#tlroom .tl-case'),J=[...c.querySelectorAll('.tl-jar')],f=c.querySelector('.tl-face').style,d=new Date(Date.now()+288e5),m=d.getUTCHours()*60+d.getUTCMinutes(),
+      off=(a,b,n)=>{const x=Math.abs(parseFloat(a)-b)%n;return Math.min(x,n-x)};J[0].click();const title=document.querySelector('#tldlg[open] h3')?.textContent||'';
+      const o={n:J.length,all:FWtl.list().length,h:off(f.getPropertyValue('--h'),m%720/2,360),m:off(f.getPropertyValue('--m'),m%60*6,360),t:title.includes(J[0].querySelector('b').textContent),ov:document.documentElement.scrollWidth-innerWidth};
+      document.querySelector('#tldlg [data-tx]').click();document.querySelector('#tlroom [data-tc=who][data-v=n]').click();o.f=document.querySelectorAll('#tlroom .tl-jar').length;return o});
+    if(!r.n||r.n!==r.all||r.h>1||r.m>6||!r.t||r.ov>0||!(r.f<r.n))throw new Error('時光標本室不對：'+JSON.stringify(r))},devices['iPhone 13']);
   // 裝備庫：主機在電腦螢幕、零件在報表紙、實況裝備在控制台，有人開台 ON AIR 才亮
   await page('裝備庫比較','index.html','#gear',async pg=>{const r=await pg.evaluate(()=>{const q=s=>[...document.querySelectorAll('#gearroom '+s)],by=w=>{document.querySelector(`#gearroom [data-gc=who][data-v="${w}"]`).click();return q('#grbody [data-g]').map(e=>FWgear.list().find(g=>g.id===e.dataset.g))};
       const n=FWgear.list().filter(g=>g.st==='on').length,cmp=q('#grbody [data-g]').length,ov=document.documentElement.scrollWidth-innerWidth;

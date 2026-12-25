@@ -2,7 +2,7 @@
    - 資料：資料 repo 的 timeline 集合 → 匯出成 const TL=[...]（照片在網站 timeline/<id>.jpg，4:3，旁邊有 _thumb_400w／_full_1200w.webp）
      id d(日期 YYYY、YYYY-MM 或 YYYY-MM-DD) t(標題) x(說明) k(site 網站／channel 頻道／event 聯動活動／life 生活紀念)
      who(l/n/b，沒有＝伍輪) e(標本瓶裡的 emoji) star(true＝重要里程碑，瓶子比較大) img link(https)
-   - 版面：不用格子，做成「時光地層」剖面。最上面是地表（今天），往下捲就是往過去挖；每一年是一層顏色不同的土，
+   - 版面：不用格子，一座古董時鐘櫃（fw-timelineroom.css）裡面是「時光地層」剖面，櫃頂的指針走台北時間。最上面是地表（今天），往下捲就是往過去挖；每一年是一層顏色不同的土，
      里程碑是埋在土裡的玻璃標本瓶，瓶口掛著手寫標籤。左邊是深度尺，可以直接跳到某一年。
      篩選：分類、誰的；也可以切成「從最早開始」（起點在最上面）。
    - 點瓶子打開「標本卡」檢視窗（博物館典藏卡樣式，有編號 FW-年份-流水號）
@@ -46,19 +46,23 @@
   const F={k:'',who:'',asc:false};
   const KS=KO.filter(k=>ALL.some(x=>x.k===k));
   const WS=['l','n'].filter(w=>ALL.some(x=>x.who===w));
-  box.innerHTML=`<div class="tl-surface"><span class="tl-grass" aria-hidden="true"></span>
-      <p class="tl-now"><span aria-hidden="true">📍</span> 地表・今天 <b>${E(NOW.replace(/-/g,'.'))}</b></p>
-      <p class="tl-sum">已出土 <b>${ALL.length}</b> 件標本，最深挖到 <b>${E(old)}</b> 年</p>
-      <div class="tl-bar">${KS.length>1?`<div class="cdchips" role="group" aria-label="分類"><span class="tl-lb" aria-hidden="true">類別</span><button type="button" class="chip" data-tc="k" data-v="" aria-pressed="true">全部</button>${KS.map(k=>`<button type="button" class="chip" data-tc="k" data-v="${k}" aria-pressed="false">${K[k][0]} ${K[k][1]}</button>`).join('')}</div>`:''}
+  box.innerHTML=`<div class="tl-bar">${KS.length>1?`<div class="cdchips" role="group" aria-label="分類"><span class="tl-lb" aria-hidden="true">類別</span><button type="button" class="chip" data-tc="k" data-v="" aria-pressed="true">全部</button>${KS.map(k=>`<button type="button" class="chip" data-tc="k" data-v="${k}" aria-pressed="false">${K[k][0]} ${K[k][1]}</button>`).join('')}</div>`:''}
         ${WS.length>1?`<div class="cdchips" role="group" aria-label="誰的"><span class="tl-lb" aria-hidden="true">人物</span><button type="button" class="chip" data-tc="who" data-v="" aria-pressed="true">兩個人</button>${WS.map(w=>`<button type="button" class="chip" data-tc="who" data-v="${w}" aria-pressed="false">${WN[w]}</button>`).join('')}</div>`:''}
-        <button type="button" class="chip tl-flip" data-tflip aria-pressed="false">⇅ 從最早開始看</button></div></div>
-    <div class="tl-dig"><nav class="tl-gauge" aria-label="跳到年份"></nav><div class="tl-strata" id="tlbody" aria-live="polite"></div></div>
+        <button type="button" class="chip tl-flip" data-tflip aria-pressed="false">⇅ 從最早開始看</button></div>
+    <div class="tl-cq"><div class="tl-case"><div class="tl-face" aria-hidden="true"><i></i><i></i></div>
+      <div class="tl-surface"><div><p><span aria-hidden="true">📍</span> 地表・今天 <b>${E(NOW.replace(/-/g,'.'))}</b></p>
+        <p>已出土 <b>${ALL.length}</b> 件標本，最深挖到 <b>${E(old)}</b> 年</p></div></div>
+      <div class="tl-dig"><nav class="tl-gauge" aria-label="跳到年份"></nav><div class="tl-strata" id="tlbody" aria-live="polite"></div></div></div></div>
     <dialog class="tl-dlg" id="tldlg" aria-label="標本卡"><div id="tlview"></div></dialog>`;
   const body=box.querySelector('#tlbody'),gauge=box.querySelector('.tl-gauge'),dlg=box.querySelector('#tldlg'),view=box.querySelector('#tlview');
 
+  // 櫃頂的時鐘：台北時間
+  const face=box.querySelector('.tl-face'),tick=()=>{const m=Math.floor(Date.now()/6e4)+480;face.style.setProperty('--h',m%720/2+'deg');face.style.setProperty('--m',m%60*6+'deg')};
+  tick();setInterval(tick,1e4);
+
   // 標本瓶：重要的比較大；有照片的瓶子裡放照片，沒有就放 emoji
   const jar=(x,i)=>`<button type="button" class="tl-jar tl-k-${x.k}${x.star?' big':''}" data-t="${E(x.id)}" style="--r:${[-3,2,-1,3,-2,1][i%6]}deg;--y:${[0,14,4,20,8,2][i%6]}px"
-      aria-label="${E(dTxt(x.d)+'，'+x.t)}"><span class="tl-glass"><span class="tl-lid" aria-hidden="true"></span>
+      aria-label="${E(dTxt(x.d)+'，'+x.t)}"><span class="tl-glass">
       <span class="tl-in">${x.img?`<img ${IMGA(E(x.img),'120px')} alt="" loading="lazy" decoding="async">`:`<span aria-hidden="true">${E(icon(x))}</span>`}</span></span>
       <span class="tl-tag"><small>${E(tagD(x.d))}</small><b>${E(x.t)}</b>${x.who?`<i>${E(WN[x.who])}</i>`:''}</span></button>`;
   const render=()=>{const L=ALL.filter(x=>(!F.k||x.k===F.k)&&(!F.who||!x.who||x.who==='b'||x.who===F.who));
@@ -67,7 +71,7 @@
       const dep=YRS.indexOf(y);// 0＝最上面的土（今年），越大越深
       return `<section class="tl-layer${J.length?'':' empty'}" id="tl-y${y}" style="--dep:${dep};--mx:${Math.max(n-1,1)}" aria-label="${y} 年地層">
         <header class="tl-plq"><b>${y}</b><small>${J.length?`${J.length} 件標本`:'這一層還沒挖到標本'}</small></header>
-        <div class="tl-jars">${J.map(jar).join('')}</div></section>`};
+        <div class="tl-jars">${J.map(jar).join('')}<span class="tl-fs f${dep%6+1}${J.length%2?'':' ev'}" aria-hidden="true"></span></div></section>`};
     body.innerHTML=ys.map(layer).join('')+`<p class="tl-rock">${F.asc?'⬆ 往上是更早以前・⛏ 往下繼續挖到今天':'⛏ 基岩：再往下就是伍輪開始之前了'}</p>`;
     gauge.innerHTML=ys.map(y=>`<a href="#tl-y${y}" data-ty="${y}"><span>${y}</span><i aria-hidden="true">−${YRS.indexOf(y)}m</i></a>`).join('')};
   box.addEventListener('click',e=>{const c=e.target.closest('[data-tc]');if(c){F[c.dataset.tc]=c.dataset.v;box.querySelectorAll(`[data-tc="${c.dataset.tc}"]`).forEach(b=>b.setAttribute('aria-pressed',b===c));render();return}
