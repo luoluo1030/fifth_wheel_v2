@@ -1,0 +1,99 @@
+/* 光影放映室（2026-12-25）：老電影院銀幕投「最近看完」，追劇中的放在老電視裡，片單是一捲攤開的膠卷，兩端還捲著，頁尾是戲院座椅和爆米花。
+   篩選、膠卷、檢視窗的結構在 fw-films.css／.js，共用佈景在 fw-room.css。--k 是圖的 1 像素在畫面上多寬 */
+#films{--fm-gold:#e0ab4c;--fm-film:#2a130f}
+#films .fm-cq{position:relative;z-index:2;container-type:inline-size;margin-top:24px}
+/* 銀幕：燈泡那一段重複排列，不會被拉寬；左右兩側直接拉長 */
+#films .fm-scr{--k:clamp(.44px,100cqw/1486,.84px);position:relative;margin-top:calc(var(--k)*92);border:solid transparent;border-width:calc(var(--k)*100) calc(var(--k)*108) calc(var(--k)*98) calc(var(--k)*107);border-image:url(../assets/museum/screen.webp) 100 108 98 107 round stretch;color-scheme:light;color:#33201a;filter:drop-shadow(0 14px 10px rgba(43,20,16,.45)) drop-shadow(0 0 calc(var(--glow)*34px) rgba(255,214,130,.55))}
+#films .fm-crest{position:absolute;left:50%;top:calc(var(--k)*-100);width:calc(var(--k)*488);aspect-ratio:488/106;translate:-50% calc(var(--k)*-92);background:url(../assets/museum/crest.webp) 0 0/100% 100%}
+#films .fm-pic{position:relative;z-index:-1;display:grid;align-items:center;margin:calc(var(--k)*-26) calc(var(--k)*-15);min-height:min(46cqw,440px);background:radial-gradient(ellipse 75% 85% at 50% 45%,#fffdf4,#fbeed2 62%,#dcc49a)}
+#films .fm-now{all:unset;box-sizing:border-box;display:grid;grid-template-columns:clamp(180px,24cqw,270px) minmax(0,1fr);gap:clamp(20px,4cqw,52px);align-items:center;padding:28px clamp(22px,6cqw,84px);cursor:pointer}
+#films .fm-now:focus-visible{outline:3px solid #7a3b1c;outline-offset:-8px}
+#films .fm-now-p{aspect-ratio:2/3;overflow:hidden;border:6px solid #2a1710;outline:2px solid #d6a447;box-shadow:0 10px 18px rgba(60,30,10,.4);transition:transform .25s}
+#films .fm-now:hover .fm-now-p{transform:translateY(-4px)}
+#films .fm-now-t{display:grid;gap:8px;min-width:0}
+#films .fm-now-t small{justify-self:start;padding:3px 14px;background:#2a1710;color:#f6d58d;font-size:15px;font-weight:700}
+#films .fm-now-t b{font:900 clamp(28px,4.2cqw,48px)/1.25 var(--px);overflow-wrap:anywhere}
+#films .fm-now-t i{font-style:normal;color:#6b4636;font-size:17px}
+#films .fm-now-m{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:16px;font-weight:700}
+#films .fm-now-t q{margin-top:6px;font:700 clamp(17px,1.8cqw,21px)/1.7 var(--px);quotes:'「' '」'}
+#films .fm-pic .fm-stars{color:#a3520c;font-size:20px}
+#films .fm-k{padding:3px 10px;border-radius:0;background:none}
+#films .fm-soon{margin:0;padding:40px 20px;text-align:center;font:900 clamp(20px,2.6cqw,30px)/1.7 var(--px)}
+/* 放映機：站在層板上往銀幕打光 */
+#films .fm-row{position:relative;z-index:1;display:grid;grid-template-columns:236px minmax(0,1fr);gap:0 54px;align-items:center;margin-top:20px}
+#films .fm-proj{position:relative;align-self:end;margin-left:6px;aspect-ratio:351/537;background:url(../assets/museum/projector.webp) 0 0/100% 100%;filter:var(--sp) drop-shadow(0 8px 6px rgba(43,20,16,.45))}
+#films .fm-proj::before{content:"";position:absolute;z-index:-1;left:97%;top:43.5%;width:760px;height:560px;translate:0 -50%;transform-origin:0 50%;rotate:-27deg;clip-path:polygon(0 48%,100% 0,100% 100%,0 52%);background:linear-gradient(90deg,rgba(255,240,196,.75),rgba(255,232,170,.3) 45%,transparent 92%);opacity:calc(.42 + var(--glow)*.4);pointer-events:none}
+#films .fm-row:not(:has(.fm-side)){justify-content:center;grid-template-columns:236px}
+#films .fm-side{position:relative;display:grid;gap:14px;min-width:0;padding-bottom:26px}
+#films .fm-row::after{content:"";grid-column:1/-1;height:36px;margin-top:-5px;background:url(../assets/museum/shelf.webp) 50% 0/512px 36px;filter:var(--sp) drop-shadow(0 10px 7px rgba(43,20,16,.45))}
+/* 追劇中：老電視 */
+#films .fm-watch h4{margin:0 0 4px;font:900 24px/1.4 var(--px);color:var(--ink)}
+#films .fm-watch ul{display:flex;flex-wrap:wrap;gap:16px 26px;list-style:none;margin:0;padding:0}
+#films .fm-watch li{flex:0 1 210px;min-width:0}
+#films .fm-tv{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;cursor:pointer}
+#films .fm-tv:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
+#films .fm-tvs{position:relative;display:block;aspect-ratio:339/366;isolation:isolate;transition:transform .2s}
+/* 夜裡電視機變暗，螢幕還是亮的，所以機身另外畫 */
+#films .fm-tvs::before{content:"";position:absolute;z-index:-1;inset:0;background:url(../assets/museum/tv.webp) 0 0/100% 100%;filter:var(--sp) drop-shadow(0 8px 5px rgba(43,20,16,.4))}
+#films .fm-tv:hover .fm-tvs{transform:translateY(-4px)}
+#films .fm-tvs>*{position:absolute;left:13.3%;top:35.4%;width:61.6%;height:44.6%;border-radius:7%/9%;object-position:50% 22%;box-shadow:0 0 calc(4px + var(--glow)*14px) rgba(180,220,255,.7)}
+#films .fm-tvs::after{content:"";position:absolute;left:13.3%;top:35.4%;width:61.6%;height:44.6%;border-radius:7%/9%;background:linear-gradient(125deg,rgba(255,255,255,.34),transparent 38%),repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.16) 2px 4px);box-shadow:inset 0 0 14px rgba(0,0,0,.65)}
+#films .fm-tvs .fm-blank{padding:4px}#films .fm-tvs .fm-blank :is(b,small){display:none}
+#films .fm-tv b{display:block;margin-top:6px;font-size:16px;line-height:1.45;color:var(--ink)}#films .fm-tv small{color:var(--soft);font-size:14px;font-weight:700}
+/* 篩選 */
+#films .fm-tabs{margin:0}
+#films .fm-tabs [role=tab],#films .fm-bar .chip{border:solid transparent;border-width:13px 15px;border-image:url(../assets/museum/plate.webp) 46 46 fill/14px;border-radius:0;background:none;color:#4a2b26;min-height:52px;padding:0 4px;font-size:16px;font-weight:700;line-height:1.5;box-shadow:none;filter:drop-shadow(0 3px 2px rgba(43,20,16,.35))}
+#films .fm-tabs [role=tab] small{color:#6b4636;font-weight:700}
+#films .fm-tabs [aria-selected=true],#films .fm-bar .chip[aria-pressed=true]{color:#fff3dc;background:linear-gradient(#6a3b22,#6a3b22) border-box;border-image:url(../assets/museum/plate.webp) 15/5px}
+#films .fm-tabs [aria-selected=true] small{color:#fff3dc;opacity:1}
+#films .fm-bar{margin:0}#films .fm-bar .cdchips{margin:0}
+#films .fm-sel{color:var(--ink)}
+#films :is(.fm-sel select,.fm-q input){min-height:52px;border:3px solid #7a4425;border-radius:0;background:#fffaf0;color:#4a2b26;color-scheme:light;box-shadow:inset 0 3px 5px rgba(74,43,38,.25)}
+#films .fm-q input::placeholder{color:#7d5f50;opacity:1}
+/* 膠卷：攤開的一整段，齒孔透空，兩端捲成直立的片捲（箭頭放在片捲上） */
+#films .fm-reel{--rw:74px;position:relative;z-index:0;display:grid;grid-template-columns:var(--rw) minmax(0,1fr) var(--rw);gap:0;margin-top:44px}
+#films .fm-strip-h{--e:repeating-linear-gradient(90deg,var(--fm-film) 0 9px,#0000 9px 25px,var(--fm-film) 25px 34px);grid-area:1/1/2/4;margin:0 calc(var(--rw)/2);padding:44px calc(var(--rw)/2 + 12px);border-radius:0;box-shadow:none;scroll-padding-inline:calc(var(--rw)/2 + 12px);scrollbar-width:none;background:linear-gradient(#6b4334,#6b4334) 0 0/100% 2px no-repeat,linear-gradient(#6b4334,#6b4334) 0 100%/100% 2px no-repeat,linear-gradient(var(--fm-film),var(--fm-film)) 0 0/100% 11px no-repeat,var(--e) 0 11px/34px 16px repeat-x,linear-gradient(var(--fm-film),var(--fm-film)) 0 50%/100% calc(100% - 54px) no-repeat,var(--e) 0 calc(100% - 11px)/34px 16px repeat-x,linear-gradient(var(--fm-film),var(--fm-film)) 0 100%/100% 11px no-repeat;background-attachment:scroll,scroll,scroll,local,scroll,local,scroll;filter:drop-shadow(0 8px 6px rgba(43,20,16,.5))}
+#films .fm-roll{--h:repeating-linear-gradient(90deg,#0000 0 5px,#8a6150 5px 17px,#0000 17px 25px);position:absolute;z-index:2;left:0;top:-3px;bottom:-9px;width:var(--rw);border-radius:0 0 50% 50%/0 0 11px 11px;background:linear-gradient(90deg,#0009 0 8%,#0004 8% 20%,#0000 20% 30%,#fff2 30% 44%,#0000 44% 64%,#0004 64% 82%,#0009 82%),var(--h) 0 19px/100% 14px no-repeat,var(--h) 0 calc(100% - 17px)/100% 14px no-repeat,#4a271d;filter:var(--sp) drop-shadow(5px 6px 5px rgba(20,6,4,.55));pointer-events:none}
+#films .fm-roll2{left:auto;right:0;filter:var(--sp) drop-shadow(-5px 6px 5px rgba(20,6,4,.55))}
+/* 片捲上緣看得到一圈一圈的膠片 */
+#films .fm-roll::before{content:"";position:absolute;inset:-13px 0 auto;height:26px;border-radius:50%;background:repeating-radial-gradient(closest-side,#0000 0 9%,#8a5a45 9% 12%),radial-gradient(closest-side,#120605 24%,#3a1d15 25%);box-shadow:inset 0 0 0 2px #8a5a45}
+#films .fm-grp{padding:0 4px;border:0}#films .fm-frs{gap:8px;padding:0}
+#films .fm-ym{margin:0 0 10px 2px;color:#f0b85c;font:800 16px/1 var(--px);letter-spacing:.04em}#films .fm-ym.now{color:#ff9a86}
+#films .fm-fr{width:clamp(134px,15vw,178px);padding:0;gap:8px;border-radius:0;background:none;color:#fff3dc}
+#films .fm-fr:is(:hover,:focus-visible){transform:none;background:none}
+#films .fm-fr .fm-p{border-radius:8px;box-shadow:0 0 0 2px #6b4334}#films .fm-fr:is(:hover,:focus-visible) .fm-p{box-shadow:0 0 0 3px #f0b85c}
+#films .fm-cap{padding:0 2px}#films .fm-cap b{font-size:15px}
+#films .fm-tail{letter-spacing:.2em;color:#e9cf9d;font-family:var(--px)}
+#films .fm-nav{z-index:3;grid-row:1;place-self:center;width:48px;height:48px;border:2px solid #d6a447;background:#2a1710;color:#f6d58d;box-shadow:0 4px 6px rgba(20,6,4,.5)}
+#films .fm-nav[data-fn="-1"]{grid-column:1}#films .fm-nav[data-fn="1"]{grid-column:3}
+#films .fm-hint{margin-top:14px;color:var(--soft);font-size:15px;font-weight:700}#films .fm-none{color:var(--ink);font-size:17px;text-align:center}
+/* 檢視窗 */
+#films .fm-dlg{border:4px solid #d6a447;outline:0;background:#2a130f}
+#films .fm-v{border-radius:0;background:#fff3dc;color:#4a2b26}#films .fm-big{border-radius:0;border:5px solid #2a1710;outline:2px solid #d6a447}
+#films .fm-vi h3{font-family:var(--px);font-weight:900}#films .fm-dlg .fm-stars{color:#a3520c}#films .fm-note{border-radius:0}
+#films .fm-ctl .btn{border:2px solid #7a4425;border-radius:0;background:#6a3b22;color:#fff3dc;box-shadow:none}#films .fm-spo .btn{border:2px solid #7a4425;border-radius:0;background:#f6d396;color:#4a2b26;box-shadow:none}
+/* 地板上的戲院座椅 */
+#films .rm-floor{--w:min(1080px,100vw - 32px);height:180px;margin-top:calc(var(--w)*.24 + 30px)}
+#films .rm-props{position:absolute;left:50%;bottom:64px;translate:-50%;width:var(--w);height:0;filter:var(--sp) drop-shadow(0 9px 6px rgba(43,20,16,.5))}
+#films .rm-props i{position:absolute;bottom:0;height:calc(var(--w)*var(--h));background:50% 100%/100% 100% no-repeat}
+#films .rm-props .f1{left:1%;--h:.27;aspect-ratio:107/346;background-image:url(../assets/museum/decolamp.webp)}
+#films .rm-props .f2{left:12%;--h:.165;aspect-ratio:370/214;background-image:url(../assets/museum/seats.webp)}
+#films .rm-props .f3{left:42.5%;--h:.1;aspect-ratio:155/230;background-image:url(../assets/museum/popcorn.webp)}
+#films .rm-props .f4{left:51%;--h:.165;aspect-ratio:370/214;background-image:url(../assets/museum/seats.webp)}
+#films .rm-props .f5{left:81.5%;--h:.075;aspect-ratio:218/173;background-image:url(../assets/museum/cans.webp)}
+#films .rm-props .f6{right:0;bottom:0;--h:.085;aspect-ratio:223/256;background-image:url(../assets/museum/clapper.webp)}
+#films .rm-floor::before{content:"";position:absolute;z-index:1;left:calc(50% - var(--w)*.448);bottom:calc(64px + var(--w)*.235);translate:-50% 50%;width:calc(var(--w)*.3);aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,216,140,.65),rgba(255,190,100,.2) 50%,transparent);mix-blend-mode:screen;opacity:var(--glow);pointer-events:none}
+@media(max-width:900px){#films .fm-row{grid-template-columns:170px minmax(0,1fr);gap:0 34px}#films .fm-row:not(:has(.fm-side)){grid-template-columns:170px}}
+@media(max-width:640px){#films .fm-cq{margin-inline:-10px}
+#films .fm-now{grid-template-columns:minmax(0,1fr);gap:16px;padding:18px 16px 20px;justify-items:center;text-align:center}
+#films .fm-now-p{width:min(56%,190px)}#films .fm-now-t{justify-items:center}#films .fm-now-t small{justify-self:center}#films .fm-now-m{justify-content:center}
+#films .fm-row{display:block}
+#films .fm-proj{float:left;width:132px;margin:26px 14px 6px -4px}#films .fm-proj::before{width:300px;height:260px;rotate:-38deg}#films .fm-row::after{display:none}
+#films .fm-row:not(:has(.fm-side)) .fm-proj{float:none;margin:26px auto 0}
+#films .fm-side{display:block}#films .fm-watch{overflow:hidden}
+#films .fm-watch ul{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 10px}#films .fm-watch li{flex:0 0 168px;scroll-snap-align:start}
+#films .fm-tabs{clear:both;padding-top:16px}#films .fm-bar{margin-top:12px}
+#films .fm-side:not(:has(.fm-watch))::before{content:"";display:block;height:0}
+#films .fm-reel{--rw:40px;margin-inline:-10px}#films .fm-fr{width:40vw}
+#films .rm-floor{height:120px;margin-top:calc(var(--w)*.27 + 24px)}#films .rm-props{bottom:48px}#films .rm-floor::before{bottom:calc(48px + var(--w)*.235)}}
+@media(prefers-reduced-motion:reduce){#films :is(.fm-now-p,.fm-tvs){transition:none}}

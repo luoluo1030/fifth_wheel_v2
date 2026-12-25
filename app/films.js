@@ -4,7 +4,7 @@
      st(done 看完／watching 追劇中) ed(看完日期 YYYY、YYYY-MM 或 YYYY-MM-DD) who(l/n/b) rate(0.5～5) plat(在哪看)
      one(一句短評) note(長心得) spo(true＝心得有雷，先摺起來) tags[] link(預告片 https) img
      私人筆記 priv 本來就不匯出
-   - 版面：老戲院風。上方「最近看完」大看板（最新看完的一部；有追劇中的就一起列），下方一捲橫向膠卷時間軸（依看完月份分段，追劇中的在最前面）
+   - 版面：老電影院。銀幕投「最近看完」的一部，追劇中的放在老電視裡，下方是攤開的一捲橫向膠卷時間軸（依看完月份分段，追劇中的在最前面）
      篩選：類型頁籤、誰看的、看完年份、評分、搜尋
    - 點海報打開膠卷邊框的檢視窗；有雷的心得要按按鈕才顯示
    - 同一份資料另外寫成 films/fm.json，給博物館遊戲 1F 影音館的電視讀
@@ -29,7 +29,9 @@
   const SRC=(typeof FM!=='undefined'&&Array.isArray(FM))?FM:[];
   const ALL=(SRC.length?SRC:(/[?&](mock=true|fdemo=1)\b/.test(location.search)?demo():[])).filter(f=>f&&f.n)
     .map(f=>({...f,k:K[f.k]?f.k:'movie',st:f.st==='watching'?'watching':'done',tags:Array.isArray(f.tags)?f.tags.filter(Boolean):[],img:fx(f.img)}));
-  if(!ALL.length){box.innerHTML='<p class="small">放映室的片單整理中，很快就開演！</p>';return}
+  // 銀幕（內容投在上面）和放映機，沒有片單時也會擺著
+  const scr=h=>`<div class="fm-cq"><div class="fm-scr"><i class="fm-crest" aria-hidden="true"></i><div class="fm-pic">${h}</div></div></div>`,PROJ='<div class="fm-proj" aria-hidden="true"></div>';
+  if(!ALL.length){box.innerHTML=scr('<p class="fm-soon">放映室的片單整理中，很快就開演！</p>')+`<div class="fm-row">${PROJ}</div>`;return}
 
   // 沒有海報時用片名畫一張色塊海報（同一部片顏色固定）
   const HUE=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
@@ -43,24 +45,21 @@
   const done=ALL.filter(f=>f.st==='done').sort(byDate),watching=ALL.filter(f=>f.st==='watching');
   const latest=done.find(f=>f.ed)||done[0];
 
-  // ---------- 看板 ----------
-  const board=()=>{if(!latest&&!watching.length)return '';
-    return `<div class="fm-board">${latest?`<button type="button" class="fm-now" data-f="${E(latest.id)}"><span class="fm-now-p">${poster(latest,'(max-width:760px) 40vw, 220px')}</span>
-      <span class="fm-now-t"><span class="fm-marq" aria-hidden="true">NOW SHOWING</span><small>最近看完</small><b>${E(latest.n)}</b>${latest.on?`<i>${E(latest.on)}</i>`:''}
+  // ---------- 銀幕投最近看完的一部，追劇中的放在老電視裡 ----------
+  const now=()=>latest?scr(`<button type="button" class="fm-now" data-f="${E(latest.id)}"><span class="fm-now-p">${poster(latest,'(max-width:760px) 40vw, 260px')}</span>
+      <span class="fm-now-t"><small>最近看完</small><b>${E(latest.n)}</b>${latest.on?`<i>${E(latest.on)}</i>`:''}
       <span class="fm-now-m">${kTag(latest)}${latest.rate?stars(latest.rate):''}${latest.ed?`<span>${E(dTxt(latest.ed))}</span>`:''}${latest.who?`<span>${E(WN[latest.who])}</span>`:''}</span>
-      ${latest.one?`<q>${E(latest.one)}</q>`:''}</span></button>`:''}
-      ${watching.length?`<div class="fm-watch"><h4><span aria-hidden="true">⏯</span> 追劇中</h4><ul>${watching.map(f=>`<li><button type="button" data-f="${E(f.id)}"><span class="fm-wp">${poster(f,'60px')}</span><span><b>${E(f.n)}</b><small>${[K[f.k][1],f.sea,WN[f.who]].filter(Boolean).map(E).join('・')}</small></span></button></li>`).join('')}</ul></div>`:''}</div>`};
-
-  // ---------- 篩選 ----------
+      ${latest.one?`<q>${E(latest.one)}</q>`:''}</span></button>`):'';
+  const tvs=()=>watching.length?`<div class="fm-watch"><h4>追劇中</h4><ul>${watching.map(f=>`<li><button type="button" class="fm-tv" data-f="${E(f.id)}"><span class="fm-tvs">${poster(f,'220px')}</span><b>${E(f.n)}</b><small>${E([K[f.k][1],f.sea,WN[f.who]].filter(Boolean).join('・'))}</small></button></li>`).join('')}</ul></div>`:'';
   const F={k:'',who:'',yr:'',rate:0,q:''};
   const WHOS=[...new Set(ALL.map(f=>f.who).filter(w=>WN[w]))];
   const YRS=[...new Set(done.map(f=>String(f.ed||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort().reverse();
   const cnt=k=>ALL.filter(f=>!k||f.k===k).length;
-  box.innerHTML=board()+`<div class="fm-tabs" role="tablist" aria-label="放映室分類"><button type="button" role="tab" data-ft="" aria-selected="true">🎞 全部 <small>${cnt('')}</small></button>${KO.filter(k=>cnt(k)).map(k=>`<button type="button" role="tab" data-ft="${k}" aria-selected="false">${K[k][0]} ${K[k][1]} <small>${cnt(k)}</small></button>`).join('')}</div>
+  box.innerHTML=now()+`<div class="fm-row">${PROJ}<div class="fm-side">${tvs()}<div class="fm-tabs" role="tablist" aria-label="放映室分類"><button type="button" role="tab" data-ft="" aria-selected="true">🎞 全部 <small>${cnt('')}</small></button>${KO.filter(k=>cnt(k)).map(k=>`<button type="button" role="tab" data-ft="${k}" aria-selected="false">${K[k][0]} ${K[k][1]} <small>${cnt(k)}</small></button>`).join('')}</div>
     <div class="fm-bar">${WHOS.length>1?`<div class="cdchips" role="group" aria-label="誰看的"><button type="button" class="chip" data-fc="who" data-v="" aria-pressed="true">全部</button>${WHOS.map(w=>`<button type="button" class="chip" data-fc="who" data-v="${w}" aria-pressed="false">${WN[w]}</button>`).join('')}</div>`:''}
       ${YRS.length>1?`<label class="fm-sel"><span>看完年份</span><select data-fs="yr"><option value="">全部</option>${YRS.map(y=>`<option value="${y}">${y}</option>`).join('')}</select></label>`:''}
       <label class="fm-sel"><span>評分</span><select data-fs="rate"><option value="0">全部</option><option value="5">★5 神作</option><option value="4">★4 以上</option><option value="3">★3 以上</option></select></label>
-      <label class="fm-q"><span class="sr-only">搜尋片名、標籤</span><input type="search" data-fs="q" placeholder="🔍 搜尋片名、原文名、標籤" maxlength="40"></label></div>
+      <label class="fm-q"><span class="sr-only">搜尋片名、標籤</span><input type="search" data-fs="q" placeholder="🔍 搜尋片名、原文名、標籤" maxlength="40"></label></div></div></div>
     <div id="fmbody" aria-live="polite"></div>
     <dialog class="fm-dlg" id="fmdlg" aria-label="影片檢視"><div id="fmview"></div></dialog>`;
   const body=box.querySelector('#fmbody'),dlg=box.querySelector('#fmdlg'),view=box.querySelector('#fmview');
@@ -74,7 +73,7 @@
   const ymTxt=k=>k==='now'?'上映中':!k?'更早以前':k.length===4?k+' 年':`${k.slice(0,4)}.${k.slice(5,7)}`;
   const render=()=>{const L=list(),G=[];
     for(const f of L){const k=f.st==='watching'?'now':ym(f);const g=G[G.length-1];if(g&&g.k===k)g.L.push(f);else G.push({k,L:[f]})}
-    body.innerHTML=L.length?`<div class="fm-reel"><button type="button" class="fm-nav" data-fn="-1" aria-label="往新的片捲">◀</button>
+    body.innerHTML=L.length?`<div class="fm-reel"><i class="fm-roll" aria-hidden="true"></i><i class="fm-roll fm-roll2" aria-hidden="true"></i><button type="button" class="fm-nav" data-fn="-1" aria-label="往新的片捲">◀</button>
       <div class="fm-strip-h" tabindex="0" role="region" aria-label="片單膠卷，左右捲動">${G.map(g=>`<div class="fm-grp"><span class="fm-ym${g.k==='now'?' now':''}">${ymTxt(g.k)}</span><div class="fm-frs">${g.L.map(frame).join('')}</div></div>`).join('')}<span class="fm-tail" aria-hidden="true">THE END</span></div>
       <button type="button" class="fm-nav" data-fn="1" aria-label="往舊的片捲">▶</button></div><p class="small fm-hint">共 ${L.length} 部・左右滑動膠卷，越右邊越早看的</p>`
       :'<p class="small fm-none">沒有符合條件的片，換個篩選試試看。</p>';
