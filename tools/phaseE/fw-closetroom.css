@@ -1,0 +1,76 @@
+/* 穿搭大衣櫃（2026-12-25）：和其他展間的胡桃木展示櫃不同，這裡是橄欖綠的雙開門衣櫃（wardrobe.webp，937×1347），今日穿搭掛在裡面，旁邊是一張造型筆記；
+   每一天用木衣架掛在一排排衣桿上（closetframe.webp＋lining.webp）。內容、篩選、檢視窗都照舊。共用佈景在 fw-room.css */
+#closet{--of-in:#fff3dc;--ban:#d6a447;--banI:#3f231b;--of-n:none}
+#closet[data-t="1"]{--of-n:sepia(.12) saturate(1.1)}#closet[data-t="2"]{--of-n:brightness(.9)}#closet[data-t="3"]{--of-n:brightness(.93) saturate(.92)}
+#closet .ofward{position:relative;margin-top:14px}
+#closet .ofward .ofshow{gap:18px 34px;grid-template-columns:min(50%,620px) minmax(0,1fr)}
+#closet .ofward .ofhang{--ww:100%;display:block;width:var(--ww);aspect-ratio:937/1347;padding:0;isolation:isolate;container-type:inline-size}
+#closet .ofward .ofhang::before{content:"";position:absolute;inset:0;z-index:-1;background:url(../assets/museum/wardrobe.webp) 0 0/100% 100%;filter:var(--of-n) drop-shadow(0 14px 9px rgba(43,20,16,.45))}
+#closet .ofward .ofhang::after{content:"";position:absolute;left:22.8%;top:21.9%;width:54.4%;height:58.9%;background:radial-gradient(ellipse 80% 55% at 50% 0,rgba(255,206,120,.55),transparent);mix-blend-mode:screen;opacity:var(--glow);pointer-events:none}
+#closet .ofward .ofpic{position:absolute;left:26.5%;top:30.6%;width:47%;max-width:none}
+#closet .ofhook{border:0;border-radius:0;background:url(../assets/museum/hanger.webp) 50% 0/100% auto no-repeat;aspect-ratio:300/112;height:auto}
+#closet .ofhook::after{display:none}
+#closet .ofward .ofhook{left:50%;top:22.9%;width:30.5cqw}
+#closet .ofward .rm-lamps{position:absolute;right:0;top:0;width:calc(100% - min(50%,620px) - 34px);grid-template-columns:repeat(2,1fr);padding:0}
+/* 每一天：漆綠木框、奶油色小花壁布，每一排都有自己的衣桿 */
+#closet .ofrail{border:solid transparent;border-width:100px 59px 23px;border-image:url(../assets/museum/closetframe.webp) 143 84 33 84/100px 59px 23px;filter:var(--of-n) drop-shadow(0 14px 9px rgba(43,20,16,.42))}
+#closet .ofrack{margin:-2px;padding:30px 28px 34px;overflow:clip;background:linear-gradient(rgba(46,26,12,.5),transparent 70px),linear-gradient(90deg,rgba(46,26,12,.42),transparent 60px calc(100% - 60px),rgba(46,26,12,.42)),url(../assets/museum/lining.webp) 50% 0/82px}
+#closet .ofgrid{gap:34px 22px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+#closet .ofcell{padding-top:46px;color:#4a2b26}
+#closet .ofcell::before{content:"";position:absolute;left:-60px;right:-60px;top:4px;height:12px;background:linear-gradient(#4a2708,#a86414 12%,#f0b54a 28%,#ffe39a 40%,#dd9a33 60%,#96560f 88%,#3a1f06);box-shadow:0 6px 5px rgba(46,26,12,.28)}
+#closet .ofcell:last-child::before{right:-1400px}
+#closet .ofcell .ofhook{top:0;width:min(124px,84%);transform-origin:50% 10px;transition:rotate .25s}
+#closet .ofcell .ofpic{transform-origin:50% -40px;transition:rotate .25s}
+#closet .ofcell:is(:hover,:focus-visible){transform:none}#closet .ofcell:is(:hover,:focus-visible) :is(.ofhook,.ofpic){rotate:-2.5deg}
+#closet .ofpic{border:5px solid #fffaf0;border-radius:0;outline:2px solid #805035;box-shadow:0 10px 12px rgba(46,26,12,.42)}
+#closet .ofcell .ofpic{border-width:4px;outline-width:1px}
+#closet .ofcell.now .ofpic{outline:4px solid #d6a447}
+#closet .ofcap{padding:3px 6px;background:#fffaf0;border:1px solid #c08d5a}#closet .ofcap span{opacity:1;color:#5f3f31}#closet .ofnone{color:#4a2b26;font-weight:700}
+#closet .ofdlg .ofhang{padding-top:min(62px,17vw)}#closet .ofdlg .ofhook{top:0;width:min(170px,50%)}
+/* 造型筆記：羊皮紙 */
+#closet .ofinfo{color:#4a2b26;--ink:#4a2b26;--soft:#5f3f31;--line:#805035;--card:#fffaf0}
+#closet .ofward .ofinfo{margin-top:100px;padding:22px 24px;background:#fff3dc;border:1px solid #c79f6c;box-shadow:0 0 0 1px rgba(20,8,4,.5),5px 4px 14px rgba(10,3,1,.65)}
+#closet:is([data-t="2"],[data-t="3"]) .ofward .ofinfo{background:#ffeccb}   /* 夜裡被壁燈照亮，不然紙會變灰 */
+#closet .ofinfo h3{font-size:clamp(24px,2.6vw,32px)}
+#closet :is(.oflab span,.ofitems li,.ofcols li,.ofsec,.ofopts li,.ofcrop,.ofabc,.ofvs img,.ofhair){border-radius:0}
+#closet :is(.oflab span,.ofcols li,.ofitems li,.ofsec,.ofopts li,.ofcrop,.ofabc,.ofvs img){border:1px solid #c08d5a;background-color:#fffaf0}
+#closet .oflab .oftoday,#closet .ofopts li.me{background:#d6a447;border-color:#805035;color:#3f231b}#closet .oflab .ofno{background:#6a3b22;border-color:#6a3b22;color:#fff3dc}
+#closet .ofcols li{padding:8px 10px}
+#closet .ofitems li::before{display:none}
+#closet :is(.ofsub,.ofin small,.ofin em,.ofcols small,.oftips small,.ofai){opacity:1;color:#5f3f31}
+#closet .ofnote{border-left:4px solid #d6a447;border-radius:0;background:#fbe6bf}
+#closet .ofhair{background:#fbe6bf}
+#closet .ofgo,#closet .ofctl .btn{border:1px solid #d6a447;border-radius:0;background:#6a3b22;color:#fff3dc;box-shadow:none}
+#closet :is(.ofgo,.ofctl .btn):hover{background:#805035;color:#fff3dc}
+#closet .ofsec summary:hover{background:#fbe6bf}
+#closet .ofdlg{padding:20px;background:#fff3dc}#closet .ofctl{background:#fff3dc}
+/* 篩選列 */
+#closet .ofh small{color:var(--soft);font-family:"Noto Sans TC",sans-serif}
+#closet .ofbar{margin:14px 0 20px}
+#closet .ofsel span{color:var(--ink)}
+#closet .ofsel :is(input,select){min-height:52px;padding:0 16px;border:3px solid #7a4425;border-radius:0;background:#fffaf0;color:#4a2b26;color-scheme:light;box-shadow:inset 0 3px 5px rgba(74,43,38,.25)}
+#closet .ofsel input{width:min(340px,60vw);max-width:none}#closet .ofsel input::placeholder{color:#7d5f50;opacity:1}
+#closet .ofchips .chip[aria-pressed=true]{box-shadow:none;color:#fff3dc}
+/* 衣櫃比畫面高的時候，黏住時對齊畫面底，下面的抽屜才看得到 */
+@media(min-width:1000px) and (min-height:660px){#closet .ofward .ofhang{position:sticky;top:min(84px,100vh - 910px)}}
+@media(min-width:761px) and (max-width:999px){#closet .ofward .ofshow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 22px}#closet .ofward .ofhang{position:sticky;top:84px}#closet .ofward .rm-lamps{width:calc(50% - 11px)}}
+@media(max-width:760px){#closet .ofchips .chip{border-width:10px 11px;border-image-width:11px;min-height:46px}#closet .ofsel :is(input,select){min-height:46px;padding:0 10px}
+#closet .ofdlg{padding:12px}#closet .ofctl{bottom:-12px}
+/* 手機：衣櫃本體放滿寬度，兩扇門只露出一點 */
+#closet .ofward{margin-inline:-16px;padding-inline:16px;overflow:clip;overflow-clip-margin:0}
+#closet .ofward .ofshow{grid-template-columns:minmax(0,1fr)}#closet .ofward .rm-lamps{display:none}
+#closet .ofward .ofhang{--ww:min(126vw,560px);justify-self:center;margin-inline:-40vw}
+#closet .ofward .ofinfo{margin-top:4px;padding:16px 14px}}
+@media(max-width:640px){#closet .ofrail{border-width:64px 34px 15px;border-image-width:64px 38px 15px;margin-inline:-6px}
+#closet .ofrack{padding:20px 12px 22px}#closet .ofgrid{gap:26px 12px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}#closet .ofcell{padding-top:38px}#closet .ofcell::before{height:10px}}
+@media(prefers-reduced-motion:reduce){#closet .ofcell :is(.ofhook,.ofpic){transition:none}}
+/* 地板擺設：落地鏡、人台、衣帽架、鞋凳、帽盒與皮箱 */
+#closet .rm-floor{--w:min(1080px,100vw - 32px);height:180px;margin-top:calc(var(--w)*.23 + 30px)}
+#closet .rm-props{position:absolute;left:50%;bottom:64px;translate:-50%;width:var(--w);height:0;filter:var(--sp) drop-shadow(0 9px 6px rgba(43,20,16,.5))}
+#closet .rm-props i{position:absolute;bottom:0;height:calc(var(--w)*var(--h));background:50% 100%/100% 100% no-repeat}
+#closet .rm-props .w1{left:4%;--h:.27;aspect-ratio:206/576;background-image:url(../assets/museum/mirror.webp)}
+#closet .rm-props .w2{left:18.5%;--h:.255;aspect-ratio:144/576;background-image:url(../assets/museum/dressform.webp)}
+#closet .rm-props .w3{left:31%;--h:.27;aspect-ratio:228/576;background-image:url(../assets/museum/coatrack.webp)}
+#closet .rm-props .w4{right:28%;--h:.14;aspect-ratio:384/288;background-image:url(../assets/museum/shoebench.webp)}
+#closet .rm-props .w5{right:6%;--h:.14;aspect-ratio:282/288;background-image:url(../assets/museum/hatboxes.webp)}
+@media(max-width:640px){#closet .rm-floor{height:120px;margin-top:calc(var(--w)*.22 + 24px)}#closet .rm-props{bottom:48px}}

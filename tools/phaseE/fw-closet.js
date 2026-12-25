@@ -81,12 +81,12 @@
   const T=today(),hero=L.find(o=>o.d===T)||L[0],heroLab=hero.d===T?'今日穿搭':'最新一套';
   const months=[...new Set(L.map(o=>o.d.slice(0,7)))],occs=[...new Set(L.map(o=>o.occ).filter(Boolean))];
   const F={m:'',occ:'',q:''};
-  box.innerHTML=`<div class="ofward"><i class="ofdoor l" aria-hidden="true"></i><div class="ofinside">${detail(hero,1,heroLab)}</div><i class="ofdoor r" aria-hidden="true"></i></div>
-    <h3 class="ofh">衣櫃裡的每一天 <small>共 ${L.length} 套</small></h3>
+  box.innerHTML=`<div class="ofward"><div class="rm-lamps" aria-hidden="true"><i></i><i></i></div>${detail(hero,1,heroLab)}</div>
+    <h3 class="ofh rm-s">衣櫃裡的每一天 <small>共 ${L.length} 套</small></h3>
     <div class="ofbar">${occs.length>1?`<div class="ofchips" role="group" aria-label="場合"><button type="button" class="chip" data-oc="" aria-pressed="true">全部場合</button>${occs.map(o=>`<button type="button" class="chip" data-oc="${E(o)}" aria-pressed="false">${E(o)}</button>`).join('')}</div>`:''}
       <div class="ofsels">${months.length>1?`<label class="ofsel"><span>月份</span><select data-of="m"><option value="">全部</option>${months.map(m=>`<option value="${m}">${m.slice(0,4)} 年 ${+m.slice(5)} 月</option>`).join('')}</select></label>`:''}
       <label class="ofsel"><span>找單品</span><input type="search" data-of="q" placeholder="例如：毛衣、靴子" maxlength="30"></label></div></div>
-    <div class="ofrack"><div class="ofrod" aria-hidden="true"></div><div class="ofgrid" id="ofgrid"></div></div>
+    <div class="ofrail"><div class="ofrack"><div class="ofgrid" id="ofgrid"></div></div></div>
     <dialog class="ofdlg" id="ofdlg" aria-label="穿搭檢視"><div id="ofview"></div></dialog>`;
   const grid=box.querySelector('#ofgrid'),dlg=box.querySelector('#ofdlg'),view=box.querySelector('#ofview');
   let shown=[];
