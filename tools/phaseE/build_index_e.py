@@ -673,7 +673,8 @@ def room(h):   # 展間共用佈景：木樑、常春藤、頁尾圖示和地板
     a = f'<section class="band page" id="{h}"><div class="wrap">'; assert s.count(a) == 1, h
     i = s.index(a); j = s.index('</section>', i); assert s[j-6:j] == '</div>', h
     s = s[:i] + f'<section class="band page rm-room" id="{h}"><div class="rm-beam" aria-hidden="true"></div><div class="rm-ivy l" aria-hidden="true"></div><div class="rm-ivy r" aria-hidden="true"></div><div class="wrap">' + s[i+len(a):j] + '<div class="wrap rm-go"><h3 class="rm-s">去別間逛逛</h3><nav class="rm-halls" aria-label="所有展間"></nav></div><div class="rm-floor" aria-hidden="true"></div>' + s[j:]
-ROOMS = ['games', 'vinyl', 'songs', 'cards', 'closet', 'gear', 'timeline', 'toys', 'want', 'films', 'books', 'fanart', 'museum', 'kuso']
+ROOMS = ['games', 'vinyl', 'songs', 'cards', 'closet', 'gear', 'timeline', 'toys', 'want', 'films', 'books', 'fanart', 'museum', 'kuso', 'pets', 'petp']
+rep('<div class="wrap" id="ptd"></div></section>', '<div class="wrap"><div id="ptd"></div></div></section>')
 for h in ROOMS: room(h)
 rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 10px">遊戲收藏館</h3>', '<h3 class="rm-t">遊戲收藏館</h3>')
 rep('<h3 style="font-size:20px;margin-bottom:10px" id="grt">', '<h3 class="rm-s" id="grt">')
@@ -745,10 +746,22 @@ s = s[:i] + r'''    const $=i=>document.getElementById(i),nm=r=>GM.get(r.id)?.n|
     for(const t of $('kst').children){const v=top?val(top,t.dataset.k):null;t.style.setProperty('--v',Math.max(0,Math.min(10,v||0)));t.classList.toggle('on',t.dataset.k===km);t.lastElementChild.textContent=v==null?'—':v}
     $('ksr').hidden=l.length<2;
     $('kl').innerHTML=l.slice(1).map(({r},i)=>`<article class="kc">${pic(r)}${txt(r,i+2)}<div class="kb5">${K5.map(([k,l])=>{const v=val(r,k);return `<div class="${k===km?'on':''}"><span>${l}</span><u><i style="width:${v==null?0:v*10}%"></i></u><b>${v==null?'—':v}</b></div>`}).join('')}</div>${say(r)}${seal(r)}</article>`).join('')};''' + s[j:]
+# 小夥伴起居室：左邊是會動的客廳（fw-petsroom.js），右邊是貓咪名冊；每隻貓自己的頁面（#petp）用同一套佈景，資料和相片牆的程式不變
+rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">小夥伴起居室</h3>', '<h3 class="rm-t">小夥伴起居室</h3>')
+rep('伍輪家裡真正的主子們。滑過卡片看看另一面，點進去有相片牆和日記。', '伍輪家裡真正的主子們，跟著台北時間換地方、做不同的事。點貓咪或牠的卡片，看相片牆和日記。')
+rep('  <div class="ptg" id="ptg"></div>\n', '''  <div class="lr"><div class="lr-l"><div class="lr-fr"><div class="lr-rm" id="lrrm" role="group" aria-label="貓咪的客廳"><i class="lr-sky"></i><i class="lr-bg"></i><i class="lr-fire"></i><i class="lr-sofa"></i><i class="lr-pot"></i><i class="lr-bowl"></i><i class="lr-glow"></i></div></div>
+    <div class="lr-tab" id="lrtab" role="group" aria-label="看其他時段"></div></div>
+  <div class="ptg" id="ptg"></div></div>\n''')
+rep('''${p.title?`<span class="ttl">${esc(p.title)}</span>`:''}<dl class="ptf">''', '''${p.title?`<span class="ttl">${esc(p.title)}</span>`:''}<p class="ptnow" data-pet="${esc(p.id)}" hidden></p><dl class="ptf">''')
+rep('''<div class="pttags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}''', '''<div class="pttags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<p class="ptnow" data-pet="${esc(p.id)}" hidden></p>''')
+rep('<h3 style="font-size:26px;margin:40px 0 0">📷 相片牆 <small style="font-size:15px;color:var(--soft)">', '<h3 class="rm-s">相片牆 <small>')
+rep('<h3 style="font-size:26px;margin:40px 0 0">📔 ${esc(p.name)}的日記</h3>', '<h3 class="rm-s">${esc(p.name)}的日記</h3>')
+rep("window.__petShow=show;", "window.__petShow=id=>{show(id);window.FWpetnow?.()};")
 ONROOM = ':is(' + ','.join('#' + h for h in ROOMS) + ')'
-for f in ['fw-room', 'fw-vinylroom', 'fw-songsroom', 'fw-cardsroom', 'fw-closetroom', 'fw-gearroom', 'fw-timelineroom', 'fw-toysroom', 'fw-wantroom', 'fw-filmsroom', 'fw-booksroom', 'fw-fanartroom', 'fw-lobby', 'fw-kusoroom']:
+for f in ['fw-room', 'fw-vinylroom', 'fw-songsroom', 'fw-cardsroom', 'fw-closetroom', 'fw-gearroom', 'fw-timelineroom', 'fw-toysroom', 'fw-wantroom', 'fw-filmsroom', 'fw-booksroom', 'fw-fanartroom', 'fw-lobby', 'fw-kusoroom', 'fw-petsroom']:
     rep('</head>', f'<style id="{f}">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read().replace('@ROOM 由', 'ROOM 由').replace('@ROOM', ONROOM) + '</style>\n</head>')
 rep('</body>', '<script id="fw-roomjs">\n' + open(os.path.join(here, 'fw-room.js'), encoding='utf-8').read() + '</script>\n</body>')
+rep('</body>', '<script id="fw-petsroomjs">\n' + open(os.path.join(here, 'fw-petsroom.js'), encoding='utf-8').read() + '</script>\n</body>')
 rep('</body>', '<script id="fw-lobbyjs">\n' + open(os.path.join(here, 'fw-lobby.js'), encoding='utf-8').read() + '</script>\n</body>')
 rep('</head>', '<style id="fw-gamesroom">\n' + open(os.path.join(here, 'fw-gamesroom.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-gamesroomjs">\n' + open(os.path.join(here, 'fw-gamesroom.js'), encoding='utf-8').read() + '</script>\n</body>')

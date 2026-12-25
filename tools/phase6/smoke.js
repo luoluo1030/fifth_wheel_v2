@@ -199,6 +199,17 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       const f=document.querySelector('#musif'),s=f.contentDocument.querySelector('#stage').getBoundingClientRect(),w=document.querySelector('#museum .wrap').clientWidth;if(s.width<w-10)e.push(`遊戲變小了：${s.width}/${w}`);if(innerWidth<760&&Math.abs(s.width-s.height)>4)e.push('手機的遊戲畫面不是方形');
       if(f.offsetHeight<f.contentDocument.documentElement.scrollHeight)e.push('展示箱被切掉');if(document.documentElement.scrollWidth>innerWidth)e.push('左右超出畫面');
       f.style.cssText='position:fixed;inset:0;width:100vw;height:100dvh;z-index:2147483000';scrollTo(0,0);if(document.elementFromPoint(innerWidth/2,20)!==f)e.push('全螢幕被導覽列蓋住');f.style.cssText='';return e});if(r.length)throw new Error(r.join('、'))},o);
+  // 小夥伴起居室：四個時段三隻貓都在客廳裡、位置和圖都不一樣；按鈕能看別的時段；點貓能進牠的頁面
+  for(const[n,o]of[['桌機',{viewport:{width:1400,height:900}}],['iPhone',devices['iPhone 13']]])await page(`小夥伴起居室（${n}）`,'index.html','#pets',async pg=>{
+    await pg.waitForSelector('#lrrm .lr-cat');const seen={},bad=[];
+    for(const t of[3,0,1,2]){await pg.click(`#lrtab [data-p="${t}"]`);
+      const r=await pg.evaluate(()=>{const R=document.getElementById('lrrm').getBoundingClientRect();return[...document.querySelectorAll('#lrrm .lr-cat')].map(a=>{const b=a.getBoundingClientRect(),g=a.querySelector('span').getBoundingClientRect(),i=getComputedStyle(a.firstChild).backgroundImage;return{id:a.dataset.pet,k:i+Math.round(b.x)+','+Math.round(b.y),inn:b.left>=R.left-1&&b.right<=R.right+1&&b.top>=R.top&&b.bottom<=R.bottom&&g.left>=R.left&&g.right<=R.right,w:b.width}})});
+      for(const c of r){if(!c.inn||c.w<30)bad.push(c.id+t);(seen[c.id]??=new Set).add(c.k)}}
+    if(!Object.keys(seen).length||Object.values(seen).some(s=>s.size!==4))bad.push('四個時段沒有都不一樣');
+    if(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))bad.push('橫向溢出');
+    const id=await pg.getAttribute('#lrrm .lr-cat','data-pet');await pg.click('#lrrm .lr-cat i');await pg.waitForFunction(i=>location.hash==='#pet/'+i&&document.querySelector('#petp.on .ptnow:not([hidden]) .lr-spr'),id,{timeout:8000}).catch(()=>bad.push('點貓沒有進到牠的頁面'));
+    if(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))bad.push('貓咪頁橫向溢出');
+    if(bad.length)throw new Error(bad.join('；'))},o);
   // 糞作鑑定所：每個榜的第一名都在鑑定儀上，玻璃管高度等於分數，其他名次是報告；沒有紀錄的年份也不會壞
   for(const[n,o]of[['桌機',{viewport:{width:1400,height:900}}],['iPhone',devices['iPhone 13']]])await page(`糞作鑑定所（${n}）`,'index.html','#games',async pg=>{
     await pg.addInitScript(()=>{window.FWkdemo=[0,1,2,3].map(i=>({id:900000000+i,n:'測試糞作'+i,who:'珞珞',d:`2025-01-0${i+1}`,s:i?'測試':'很長的評論'.repeat(30),sc:{kuso:9-i,fun:i*3,show:5,pol:i?null:8,buy:i*2}}))});
