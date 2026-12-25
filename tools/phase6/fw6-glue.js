@@ -36,13 +36,12 @@
   document.addEventListener('click',e=>{const b=e.target.closest('[data-search],button[data-fwk]');if(!b)return;e.preventDefault();e.stopPropagation();open()},true);
 
   /* ---------- 6.1 彈窗與詳情頁鍵盤操作：←/→ 上一筆下一筆、Space 播放暫停、Esc 關閉（原生） ---------- */
-  let curV='';const fw4v=window.FW4?.vinyl;if(window.FW4)window.FW4.vinyl=(v,det)=>{curV=v?.t||'';fw4v?.(v,det)};
   addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
     const dl=[...document.querySelectorAll('dialog[open]')].filter(d=>d.id!=='fwk').pop();
     if(e.key===' '){const m=(dl||document).querySelector(dl?'audio,video':'.page.on audio, .page.on video');if(m){e.preventDefault();m.paused?m.play().catch(()=>{}):m.pause()}return}
     if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const nx=e.key==='ArrowRight';
     if(dl){if(dl.id==='plb')return;/* 相片燈箱原本就支援 */const b=dl.querySelector(nx?'[aria-label^="下一"],[data-next]':'[aria-label^="上一"],[data-prev]');if(b){b.click();e.preventDefault()}return}
-    if(location.hash==='#vinyl'&&curV&&$('vdet')?.innerHTML.trim()){const L=[...document.querySelectorAll('#vinyl [data-i][aria-label]')];const i=L.findIndex(x=>x.getAttribute('aria-label').includes(curV));const t=L[i+(nx?1:-1)];if(t){e.preventDefault();t.click()}}});
+    if(location.hash==='#vinyl'&&FW.vinStep){e.preventDefault();FW.vinStep(nx?1:-1)}});
 
   /* 分享預覽頁導回來時直接打開那張黑膠／那款遊戲 */
   {const sp=new URLSearchParams(location.search);const v=sp.get('v'),g=sp.get('g');

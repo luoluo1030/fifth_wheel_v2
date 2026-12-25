@@ -72,6 +72,13 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
   // 手機：黑膠唱片轉動時，頁面不能被撐寬（2026-12-25 會左右晃 7px）
   await page('手機黑膠頁不左右晃','index.html','#vinyl',async pg=>{const w=await pg.evaluate(async()=>{let m=0;for(let i=0;i<60;i++){m=Math.max(m,document.documentElement.scrollWidth-innerWidth);await new Promise(r=>setTimeout(r,80))}return m});
     if(w>0)throw new Error('超出 '+w+'px')},{viewport:{width:360,height:780},isMobile:true,hasTouch:true});
+  // 黑膠收藏間（2026-12-25 改版）：篩掉的唱片從全站搜尋或分享連結點進來也要打得開；換面會換到對的一面；最愛空的時候有說明
+  await page('黑膠收藏間','index.html','#vinyl',async pg=>{const w=ms=>pg.waitForTimeout(ms),t=()=>pg.evaluate(()=>document.querySelector('#vdet h3').textContent);await w(800);
+    await pg.click('#vinyl [data-g=fav]');if(!await pg.isVisible('.vr-none')||await pg.isVisible('#vdet'))throw new Error('沒有最愛時應該只看到說明');
+    const want=await pg.evaluate(()=>{const v=VN.find(v=>v.d&&v.d.length>1);[...document.querySelectorAll('#vinyl [data-i][aria-label]')].find(b=>b.getAttribute('aria-label').startsWith(v.t)).click();return v.t});await w(1500);
+    if(await t()!==want)throw new Error('點被篩掉的唱片沒有打開：'+await t());
+    await pg.click('#vinyl [data-s="3"]');await w(900);if(!await pg.evaluate(()=>document.querySelector('.vstage .dsk').classList.contains('fl')&&document.querySelector('.vr-tabs [aria-pressed=true]').dataset.s==='3'))throw new Error('換到 D 面不對');
+    await pg.evaluate(()=>document.activeElement.blur());await pg.keyboard.press('ArrowRight');await w(1300);if(await t()===want)throw new Error('鍵盤右鍵沒有換下一張')},{viewport:{width:1300,height:900}});
   // 鍵盤：第一個 Tab 是「跳到主要內容」；換頁後焦點在新頁面的大標；每一頁都剛好一個第一層標題
   await page('鍵盤與大標','index.html','',async pg=>{const at=()=>pg.evaluate(()=>{const a=document.activeElement;return a.className+'|'+a.textContent.trim().slice(0,20)});
     await pg.keyboard.press('Tab');if(!(await at()).startsWith('fwskip'))throw new Error('第一個 Tab 不是跳到主要內容：'+await at());
