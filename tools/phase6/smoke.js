@@ -58,8 +58,8 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     if(await pg.evaluate(()=>{const id='a'.repeat(42);return fwCardId([{id}],id.slice(0,40))!==id||fwCardId([{id:'x'}],'x')!=='x'}))throw new Error('舊的 40 字卡片連結認不得');
     let go;const gate=new Promise(r=>go=r);await pg.route(/model-viewer/,async r=>{await gate;r.fulfill({contentType:'text/javascript',headers:{'access-control-allow-origin':'*'},body:"customElements.define('model-viewer',class extends HTMLElement{})"})});
     const id=await pg.evaluate(()=>FWtoys.list().find(t=>t.glb)?.id);if(!id)return;
-    await pg.evaluate(id=>{location.hash='#toys';FWtoys.open(id);document.querySelector('[data-tm="3d"]').click();document.querySelector('[data-tm="ph"]').click()},id);go();await pg.waitForTimeout(600);
-    if(await pg.evaluate(()=>!!document.querySelector('.ts-in model-viewer')||document.querySelector('[data-tm="ph"]').getAttribute('aria-pressed')!=='true'))throw new Error('切到照片後又被 3D 蓋掉')});
+    await pg.evaluate(id=>{location.hash='#toys';FWtoys.open(id);document.querySelector('[data-tm="3d"]').click();document.querySelector('[data-tm="spin"],[data-tm="ph"]').click()},id);go();await pg.waitForTimeout(600);
+    if(await pg.evaluate(()=>!!document.querySelector('.ts-in model-viewer')||document.querySelector('[data-tm="spin"],[data-tm="ph"]').getAttribute('aria-pressed')!=='true'))throw new Error('切到照片後又被 3D 蓋掉')});
   // 跨年（2026-12-25 健檢）：一月的年度回顧先顯示去年，不要一打開全部是 0；「今年玩過」跟著年份走
   await page('跨年','index.html','#wrapped',async pg=>{await pg.clock.setFixedTime(new Date('2027-01-01T04:00:00Z'));await pg.reload({waitUntil:'load'});await pg.waitForTimeout(800);
     const r=await pg.evaluate(()=>{const y=document.getElementById('fw5wy');[...document.querySelectorAll('#chips .chip')].find(b=>b.textContent==='今年玩過').click();
@@ -113,7 +113,7 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     if(JSON.stringify(r)!==JSON.stringify({s0:[false,true],s1:[true,false],name:'<b>測試</b>',w:'100%',a:1,wide:0}))throw new Error(JSON.stringify(r))},devices['iPhone 13']);
   await page('館長想入手清單','index.html','?wtdemo=1#want',async pg=>{const r=await pg.evaluate(()=>({n:FWwant.list().length,rows:document.querySelectorAll('.wt-row').length,on:document.getElementById('want').offsetHeight>0,nav:!!document.querySelector('#ddm3 a[href="#want"]'),wide:document.documentElement.scrollWidth-innerWidth}));
     if(!r.n||r.rows!==r.n||!r.on||!r.nav||r.wide>0)throw new Error('清單沒有正常顯示：'+JSON.stringify(r))},devices['iPhone 13']);
-  await page('3D 載不到換成照片','index.html','?tsdemo=1#toys',async pg=>{const id=await pg.evaluate(()=>FWtoys.list().find(t=>t.glb)?.id);if(!id)return;await pg.evaluate(id=>FWtoys.open(id),id);await pg.waitForSelector('.ts-no3d',{timeout:5000});if(!await pg.$('.ts-in img'))throw new Error('沒有換成照片')});
+  await page('3D 載不到換成照片','index.html','?tsdemo=1#toys',async pg=>{const id=await pg.evaluate(()=>FWtoys.list().find(t=>t.glb)?.id);if(!id)return;await pg.evaluate(id=>{FWtoys.open(id);const b=[...document.querySelectorAll('[data-tm]')].map(b=>b.dataset.tm),w=['spin','3d','ph'].filter(k=>b.includes(k));if(b.join()!==w.join())throw new Error('展示方式順序不對：'+b);document.querySelector('[data-tm="3d"]')?.click();if(!/ChatGPT 生成，僅供參考/.test(document.querySelector('.ts-ai')?.textContent))throw new Error('3D 沒有寫上生成說明')},id);await pg.waitForSelector('.ts-no3d',{timeout:5000});if(!await pg.$('.ts-in img'))throw new Error('沒有換成照片')});
   // 投稿：Worker 說收到才顯示收到；沒收下時保留內容；Worker 連不上時改用直接送出，並說明無法確認
   for(const[n,rep,want,keep]of[['收下',{status:200,j:{ok:true}},/^收到了/,''],['沒收下',{status:422,j:{error:'Google 表單沒有收下，請檢查內容再送一次'}},/^Google 表單沒有收下.*你填的內容還在/,'測試歌'],['連不上',null,/^已經送出，但/,'']])
     await page('投稿：'+n,'index.html','',async pg=>{let direct=0;await pg.route(/docs\.google\.com/,r=>{direct++;return r.fulfill({status:200,contentType:'text/html',body:'ok'})});

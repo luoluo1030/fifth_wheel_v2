@@ -2,10 +2,13 @@
    - 資料：資料 repo 的 toys 集合 → 匯出成 const TS=[...]（照片 toys/<id>.jpg，旁邊有 _thumb_400w／_full_1200w.webp）
      id n(名稱) k(blind 盒玩／fig 模型／gacha 扭蛋) ser(系列) br(品牌) no(款號) sec(隱藏款) sc(比例) sz(尺寸) who(l/n/b)
      got(入手 YYYY-MM 或 YYYY-MM-DD) story img(主照片；去背照片匯出成 .png，櫥窗上不加邊緣淡出，直接站在層架上) spin(多視角固定 4 格 [正面,右側,背面,左側]，空格是 null；2026-12-20 起不再支援一圈 24～36 張) glb(3D 模型 toys/<id>.glb)
+     ph(實拍照，最多 6 張，2026-12-25；跟封面 img 分開)
    - 版面：精品櫥窗。黑絲絨層架＋每格一盞聚光燈，一層一個系列，層架可以左右滑；隱藏款發金光、銅牌是黑金色
    - 點一件打開「玻璃罩展示台」：按 ◀ ▶ 轉展品
        有多視角照片：按 ◀ ▶ 換面（正面／右側／背面／左側，沒放的面跳過），換面有轉台動畫
-       只有一張照片：在台上輕輕擺動
+       有實拍照：不裁切，多張用 ◀ ▶ 換
+       展示方式的順序固定是 多角度 → 3D → 照片，沒有的不出現（2026-12-25 珞珞指定）。封面只給櫥窗用，三種都沒有時才在台上輕輕擺動
+       3D 下面固定寫「由 ChatGPT 生成，僅供參考」（2026-12-25 珞珞要求）
        有 3D 模型（2026-12-20 晚上恢復）：<model-viewer>（Google 開源元件，第一次打開才載入）滑鼠或手指拖著轉、可縮放，◀ ▶ 一次轉 90 度
         降低被抓檔：不給下載、擋右鍵與長按選單；但網頁上的檔案懂技術的人還是抓得到，後台會提醒上傳減面的展示版
    - ?toy=<id> 直接打開那一件；價格、店家本來就不匯出
@@ -24,7 +27,7 @@
     {id:'d2',k:'blind',ser:'森林小動物',br:'示範品牌',no:'No.2',n:'狐狸',e:'🦊',who:'l',got:'2026-10'},
     {id:'d3',k:'blind',ser:'森林小動物',br:'示範品牌',no:'隱藏款',n:'獨角獸',e:'🦄',sec:true,who:'l',got:'2026-11',story:'第三盒就中隱藏款，那天手氣爆發，開台的時候大家一起尖叫。'},
     {id:'d4',k:'blind',ser:'森林小動物',br:'示範品牌',no:'No.4',n:'熊熊（四面示範）',e:'🐻',who:'n',got:'2026-11',img:'./toys/demo-spin/00.jpg',spin:['00','18','12','06'].map(x=>`./toys/demo-spin/${x}.jpg`),story:'示範四面展示：照正面、右側、背面、左側的順序上傳 4 張照片，按 ◀ ▶ 就會像在轉台上轉 90 度。'},
-    {id:'d5',k:'fig',ser:'伍輪原創',n:'伍輪小熊（3D＋多視角示範）',glb:'./toys/demo-bear.glb',e:'🧸',sc:'Q 版',sz:'約 8 cm',who:'b',got:'2026-12-19',img:'./toys/demo-spin/00.jpg',spin:['./toys/demo-spin/00.jpg',null,'./toys/demo-spin/12.jpg',null],story:'示範 3D 模型：拖著轉、滾輪或兩指縮放，◀ ▶ 一次轉 90 度。切到「多角度」只放了正面和背面，沒放的側面會跳過。'},
+    {id:'d5',k:'fig',ser:'伍輪原創',n:'伍輪小熊（3D＋多視角示範）',glb:'./toys/demo-bear.glb',e:'🧸',sc:'Q 版',sz:'約 8 cm',who:'b',got:'2026-12-19',img:'./toys/demo-spin/00.jpg',ph:['./toys/demo-spin/06.jpg','./toys/demo-spin/18.jpg'],spin:['./toys/demo-spin/00.jpg',null,'./toys/demo-spin/12.jpg',null],story:'示範 3D 模型：拖著轉、滾輪或兩指縮放，◀ ▶ 一次轉 90 度。切到「多角度」只放了正面和背面，沒放的側面會跳過。'},
     {id:'d6',k:'fig',ser:'機甲系列',br:'示範品牌',n:'機甲 01',e:'🤖',sc:'1/100',sz:'18 cm',who:'n',got:'2026-08',story:'組了三個晚上，最後的貼紙貼到眼睛快脫窗。'},
     {id:'d7',k:'fig',ser:'精靈之森',n:'精靈少女',e:'🧝‍♀️',sc:'1/7',sz:'24 cm',who:'n',got:'2026-05'},
     {id:'d8',k:'gacha',ser:'迷你食物',n:'飯糰',e:'🍙',who:'l',got:'2026-09'},
@@ -32,7 +35,7 @@
     {id:'d10',k:'gacha',ser:'迷你食物',n:'布丁',e:'🍮',sec:true,no:'稀有色',who:'n',got:'2026-09'}];
   const SRC=(typeof TS!=='undefined'&&Array.isArray(TS))?TS:[];
   const ALL=(SRC.length?SRC:(/[?&](mock=true|tdemo=1)\b/.test(location.search)?demo():[])).filter(t=>t&&t.n)
-    .map(t=>({...t,k:KIND[t.k]?t.k:'blind',img:fx(t.img),...faces(t.spin),glb:fx(t.glb)}));
+    .map(t=>({...t,k:KIND[t.k]?t.k:'blind',img:fx(t.img),...faces(t.spin),ph:(Array.isArray(t.ph)?t.ph:[]).filter(u=>typeof u==='string'&&u).map(fx),glb:fx(t.glb)}));
   if(!ALL.length){box.innerHTML='<p class="small">收藏櫃佈置中，展品很快就會進場！</p>';return}
   function faces(a){const FACE=['正面','右側','背面','左側'],s=[],sf=[];(Array.isArray(a)?a:[]).slice(0,4).forEach((u,i)=>{if(typeof u==='string'&&u){s.push(fx(u));sf.push(FACE[i])}});return{spin:s,sf}}  // 空格跳過
   const icon=t=>t.e||KIND[t.k][0];
@@ -78,13 +81,13 @@
   let cur=null,seq=0,stop=()=>{},rot=null;  // rot：目前展示方式的 ◀ ▶ 動作（換展示方式時換掉，避免舊的還在）
   const loadMV=()=>window.customElements?.get('model-viewer')?Promise.resolve():(window.__fwMV||(window.__fwMV=new Promise((ok,no)=>{
     const s=document.createElement('script');s.type='module';s.src=MV;s.onload=()=>customElements.whenDefined('model-viewer').then(ok);s.onerror=()=>{window.__fwMV=null;no()};document.head.append(s)})));
-  const modes=t=>[t.glb&&['3d','🧊 3D'],t.spin.length>1&&['spin','🔄 多角度'],['ph','📷 照片']].filter(Boolean);
+  const modes=t=>[t.spin.length>1&&['spin','🔄 多角度'],t.glb&&['3d','🧊 3D'],t.ph.length&&['ph','📷 照片']].filter(Boolean);
   const rotbar='<span class="ts-rotbar"><button type="button" class="ts-rot" data-rot="-1" aria-label="往左轉">◀</button><b class="ts-face" aria-live="polite"></b><button type="button" class="ts-rot" data-rot="1" aria-label="往右轉">▶</button></span>';
-  // 3D 打不開：直接換成多角度或照片，並說一聲（再按「🧊 3D」可以重試）
-  const no3d=(t,msg,my)=>{if(cur!==t||my!==seq)return;stage(t,t.spin.length>1?'spin':'ph');const h=view.querySelector('.ts-hint');if(h)h.insertAdjacentHTML('beforeend',`<small class="ts-no3d" role="status">${msg}</small>`)};
-  const stage=(t,m)=>{const my=++seq;stop();stop=()=>{};rot=null;const st=view.querySelector('.ts-in'),hint=view.querySelector('.ts-hint');
+  // 3D 打不開：直接換成多角度、照片或封面，並說一聲（再按「🧊 3D」可以重試）
+  const no3d=(t,msg,my)=>{if(cur!==t||my!==seq)return;stage(t,t.spin.length>1?'spin':t.ph.length?'ph':'img');const h=view.querySelector('.ts-hint');if(h)h.insertAdjacentHTML('beforeend',`<small class="ts-no3d" role="status">${msg}</small>`)};
+  const stage=(t,m)=>{const my=++seq;stop();stop=()=>{};rot=null;view.querySelector('.ts-dome').classList.toggle('photo',m==='ph');const st=view.querySelector('.ts-in'),hint=view.querySelector('.ts-hint');
     view.querySelectorAll('[data-tm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tm===m));
-    if(m==='3d'){st.innerHTML=`<div class="ts-wait">${t.img?`<img src="${E(IMG(t.img,'f'))}" alt="" draggable="false" decoding="async">`:''}<p class="ts-load" role="status">3D 載入中…</p></div>`;hint.innerHTML=rotbar;const face=hint.querySelector('.ts-face');face.textContent='拖著轉・兩指縮放';
+    if(m==='3d'){st.innerHTML=`<div class="ts-wait">${t.img?`<img src="${E(IMG(t.img,'f'))}" alt="" draggable="false" decoding="async">`:''}<p class="ts-load" role="status">3D 載入中…</p></div>`;hint.innerHTML=rotbar+'<small class="ts-ai">3D 模型由 ChatGPT 生成，僅供參考</small>';const face=hint.querySelector('.ts-face');face.textContent='拖著轉・兩指縮放';
       loadMV().then(()=>{if(cur!==t||my!==seq)return;  // 等待時已切到照片／多角度，或關掉又重開：晚到的 3D 不再蓋上去
         st.insertAdjacentHTML('beforeend',`<model-viewer src="${E(t.glb)}" alt="${E(t.n)} 的 3D 模型" camera-controls interaction-prompt="none" touch-action="pan-y" interpolation-decay="120" shadow-intensity="1.1" shadow-softness=".8" exposure="1.05" environment-image="neutral" camera-orbit="0deg 78deg auto" min-camera-orbit="auto 20deg auto" max-camera-orbit="auto 100deg auto"></model-viewer>`);
         const mv=st.querySelector('model-viewer');let th=0;
@@ -95,22 +98,22 @@
         mv.addEventListener('error',()=>no3d(t,'3D 模型載入失敗，先看照片。',my));
         rot=d=>{try{th=mv.getCameraOrbit().theta*180/Math.PI}catch(x){}th-=d*90;mv.cameraOrbit=`${th}deg 78deg auto`}})
       .catch(()=>no3d(t,'3D 展示台暫時打不開（可能是網路擋住了），先看照片。',my));return}
-    if(m==='spin'){const S=t.spin,N=S.length;let i=0,busy=false;
+    if(m==='spin'||m==='ph'){const P=m==='ph',S=P?t.ph:t.spin,N=S.length;let i=0,busy=false;
       // 2026-12-20：◀ ▶ 換面，用轉台動畫。多視角固定前後左右 4 格，沒放的面跳過
-      const lab=k=>t.sf[k];
-      hint.innerHTML=rotbar;
-      st.innerHTML=`<div class="ts-turn" role="img" aria-label="${E(t.n)} 的 ${N} 個角度"><img class="cur" src="${E(IMG(S[0],'f'))}" alt="" draggable="false" decoding="async"></div>`;
+      const lab=k=>P?`${k+1}／${N}`:t.sf[k];
+      hint.innerHTML=N>1?rotbar:'';
+      st.innerHTML=`<div class="ts-turn" role="img" aria-label="${E(t.n)} 的 ${N} ${P?'張實拍照':'個角度'}"><img class="cur" src="${E(IMG(S[0],'f'))}" alt="" draggable="false" decoding="async"></div>`;
       const box=st.querySelector('.ts-turn'),face=hint.querySelector('.ts-face');
       const pre=S.map(u=>{const x=new Image();x.decoding='async';x.src=IMG(u,'f');return x});
-      const setFace=()=>{face.textContent=lab(i)};setFace();
+      const setFace=()=>{if(face)face.textContent=lab(i)};setFace();
       const turn=d=>{if(busy)return;busy=true;
         {const nx=(i+d+N)%N,old=box.querySelector('img.cur'),im=document.createElement('img');
           im.src=pre[nx].src;im.alt='';im.draggable=false;im.className='in '+(d>0?'r':'l');box.append(im);
           old.className='out '+(d>0?'l':'r');i=nx;setFace();
           requestAnimationFrame(()=>requestAnimationFrame(()=>{im.className='cur'}));
           setTimeout(()=>{old.remove();busy=false},620)}};
-      rot=turn;return}
-    // 只有一張照片（或圖示）：在台上輕輕擺動
+      if(N>1)rot=turn;return}
+    // 沒有多角度、3D、實拍照：封面（或圖示）：在台上輕輕擺動
     hint.textContent='';
     st.innerHTML=`<div class="ts-tilt"><div class="ts-obj">${t.img?`<img src="${E(IMG(t.img,'f'))}" alt="${E(t.n)}" draggable="false" decoding="async">`:`<span class="ts-ic" aria-hidden="true">${icon(t)}</span>`}</div></div>`;
     const ob=st.querySelector('.ts-obj');let raf=0;const t0=performance.now();
@@ -128,7 +131,7 @@
         <div class="ts-ctl"><button class="btn" type="button" data-tn="-1"${ix<1?' disabled':''}>‹ 上一件</button><button class="btn" type="button" data-tn="1"${ix>=L.length-1?' disabled':''}>下一件 ›</button><button class="btn" type="button" data-tx>關閉</button></div></div></div>`;
     view.dataset.ix=ix;view._L=L;
     if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
-    stage(t,M[0][0]);dlg.scrollTop=0;setTimeout(()=>{dlg.scrollTop=0},60);window.FW?.sfx?.('slide')};
+    stage(t,M[0]?.[0]||'img');dlg.scrollTop=0;setTimeout(()=>{dlg.scrollTop=0},60);window.FW?.sfx?.('slide')};
   view.addEventListener('click',e=>{const r=e.target.closest('[data-rot]');if(r){rot&&rot(+r.dataset.rot);return}
     const m=e.target.closest('[data-tm]');if(m&&cur){stage(cur,m.dataset.tm);return}
     const n=e.target.closest('[data-tn]');if(n){const L=view._L||ALL,t=L[+view.dataset.ix+ +n.dataset.tn];if(t)open(t.id);return}
