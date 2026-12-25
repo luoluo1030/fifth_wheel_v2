@@ -1,0 +1,58 @@
+/* 博物館展間共用佈景（2026-12-25）：石牆、木樑、木櫃、壁燈、黃銅名牌、頁尾圖示和地板。
+   @ROOM 由 build_index_e.py 換成有套用的頁面清單（ROOMS）。圖在 assets/museum/，換圖時檔名和比例照舊就好。
+   顏色跟著台北時間分白天 0、傍晚 1、夜晚 2、凌晨 3（data-t 由 fw-room.js 設定），不跟深淺色主題。 */
+@ROOM{--mul:#fff;--sp:none;--glow:0;--ink:#4a2b26;--soft:#5f3f31;--bg:#fff3dc;--card:#fffaf0;--line:#805035;--bark:#6a3b22;--luo:#30325f;--nor:#682d3d;--px:"Noto Serif TC","PMingLiU",serif;
+  color-scheme:light;color:var(--ink);position:relative;padding:0;background:linear-gradient(var(--mul),var(--mul)),url(../assets/museum/wall.webp) 50% 0/560px;background-blend-mode:multiply}
+@ROOM.on{display:flow-root;overflow:clip}
+@ROOM[data-t="1"]{--mul:#ffc79a;--sp:sepia(.18) saturate(1.15) brightness(.97);--soft:#58341f;--glow:.45}
+@ROOM[data-t="2"]{color-scheme:dark;--mul:#465dcb;--sp:brightness(.6) saturate(.8) hue-rotate(-8deg);--ink:#fff3dc;--soft:#e6d8c4;--glow:1}
+@ROOM[data-t="3"]{color-scheme:dark;--mul:#7290d6;--sp:brightness(.74) saturate(.62);--ink:#fff8ea;--soft:#f0e8da;--glow:.7}
+@ROOM::before{content:"";position:absolute;inset:0 0 auto;height:900px;background:linear-gradient(rgba(43,20,16,.34),transparent 190px);pointer-events:none}
+@ROOM :focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
+@ROOM .rm-beam{position:relative;height:123px;margin-top:-12px;background:url(../assets/museum/beam.webp) 50% 0/325px 123px repeat-x;filter:var(--sp)}
+@ROOM .rm-ivy{position:absolute;top:-12px;z-index:1;height:420px;background:no-repeat 0 0/100%;filter:var(--sp);pointer-events:none}
+@ROOM .rm-ivy.l{left:max(-108px,50% - 800px);width:178px;background-image:url(../assets/museum/ivy_l.webp)}
+@ROOM .rm-ivy.r{right:max(-92px,50% - 800px);width:151px;background-image:url(../assets/museum/ivy_r.webp)}
+@ROOM>.wrap{position:relative;z-index:2;width:calc(100% - 2*max(5vw,16px))}
+@ROOM h2{font:700 15px/1.6 "Noto Sans TC",sans-serif;margin:20px 0 6px}
+@ROOM .mdiv{display:none}
+@ROOM h3{font-family:var(--px);font-weight:900;line-height:1.25}
+@ROOM .rm-t{font-size:clamp(42px,4.6vw,58px);margin:14px 0 8px;letter-spacing:.02em}
+@ROOM .rm-s{font-size:clamp(27px,2.6vw,32px);margin:38px 0 0}
+@ROOM .lede{max-width:44em;margin:4px 0 0}
+@ROOM .ptabs a,@ROOM .chip,@ROOM :is(#gmore,.vctl,.vdtab,.fw-gpv,.fw-crkrow) :is(.btn,.fw-gpb),@ROOM .hallnav a{border:solid transparent;border-width:13px 15px;border-image:url(../assets/museum/plate.webp) 46 46 fill/14px;border-radius:0;background:none;color:#4a2b26;font-weight:700;line-height:1.5;min-height:52px;padding:0 6px;box-shadow:none;filter:drop-shadow(0 3px 2px rgba(43,20,16,.35))}
+@ROOM .ptabs a[aria-current=page],@ROOM :is(.chip,.vdtab .btn,.fw-gpv .fw-gpb)[aria-pressed=true]{color:#fff3dc;background:linear-gradient(var(--c,#6a3b22),var(--c,#6a3b22)) border-box;border-image:url(../assets/museum/plate.webp) 15/5px}
+@ROOM .rm-cq{container-type:inline-size;position:relative}
+@ROOM .rm-cab{border:solid transparent;border-width:7.75cqw 9.2cqw 12cqw;border-image:url(../assets/museum/cabinet.webp) 150 134 215/10.3cqw 9.2cqw 14.75cqw;filter:drop-shadow(0 16px 10px rgba(43,20,16,.42))}
+@ROOM[data-t="2"] .rm-cab{filter:brightness(.8) saturate(.88) drop-shadow(0 16px 14px rgba(8,8,30,.6))}
+@ROOM[data-t="3"] .rm-cab{filter:brightness(.88) saturate(.75) drop-shadow(0 16px 12px rgba(20,24,40,.5))}
+@ROOM .rm-lamps{position:relative;z-index:1;pointer-events:none;display:grid;grid-template-columns:repeat(3,1fr);padding-inline:9.2cqw;justify-items:center;margin-bottom:6px}
+@ROOM .rm-lamps i{position:relative;width:118px;height:94px;background:url(../assets/museum/lamp_off.webp) 0 0/100% no-repeat}
+@ROOM:is([data-t="1"],[data-t="2"],[data-t="3"]) .rm-lamps i{background-image:url(../assets/museum/lamp_on.webp)}
+@ROOM .rm-lamps i::before{content:"";position:absolute;left:50%;top:62px;width:460px;height:420px;translate:calc(-50% + 27px) -46%;background:radial-gradient(closest-side,rgba(255,196,96,.6),rgba(255,180,80,.22) 45%,transparent);mix-blend-mode:screen;opacity:var(--glow)}
+@ROOM .rm-lamps i::after{content:"";position:absolute;inset:0;background:inherit}
+@ROOM .hallnav a{display:grid;padding:2px 10px}
+@ROOM .hallnav a:hover,@ROOM :is(#gmore,.vctl,.vdtab,.fw-gpv,.fw-crkrow) .btn:hover{background:none;color:#4a2b26;filter:drop-shadow(0 3px 2px rgba(43,20,16,.35)) brightness(1.08)}
+@ROOM .rm-go{margin-top:44px}
+@ROOM .rm-halls{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:18px 10px;margin-top:18px}
+@ROOM .rm-halls a{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;text-align:center;line-height:1.35}
+@ROOM .rm-halls i{width:64px;height:64px;background:url(../assets/museum/icons.webp) 0 0/896px 64px;filter:drop-shadow(0 4px 3px rgba(43,20,16,.4));transition:transform .18s}
+@ROOM .rm-halls a:hover i{transform:translateY(-4px)}
+@ROOM .rm-halls a[aria-current]{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:3px}
+@ROOM .rm-floor{position:relative;height:150px;margin-top:44px;border-top:18px solid #6b3a20;box-shadow:inset 0 10px 10px -2px rgba(43,20,16,.5);background:linear-gradient(var(--mul),var(--mul)),url(../assets/museum/floor.webp) 50% 0/420px;background-blend-mode:multiply}
+@media(max-width:1000px){@ROOM .rm-halls{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:640px){@ROOM{background-size:auto,400px}
+@ROOM .rm-beam{height:86px;background-size:228px 86px;margin-top:-9px}
+@ROOM .rm-ivy{top:-9px}
+@ROOM .rm-ivy.l{width:125px;left:-74px}
+@ROOM .rm-ivy.r{width:106px;right:-62px}
+@ROOM h2{margin-top:12px}
+@ROOM .ptabs{gap:8px 6px}
+@ROOM .ptabs a{font-size:15px;padding:0 2px}
+@ROOM .rm-cq{margin-inline:-8px}
+@ROOM .rm-cab{border-width:12.5cqw 14.6cqw 20cqw;border-image:url(../assets/museum/cabinet_s.webp) 150 134 215/16.4cqw 14.6cqw 23.4cqw}
+@ROOM .rm-lamps{grid-template-columns:1fr}
+@ROOM .rm-lamps i:nth-child(n+2){display:none}
+@ROOM .rm-halls{grid-template-columns:repeat(3,minmax(0,1fr))}
+@ROOM .rm-halls a{font-size:14px}}
+@media(prefers-reduced-motion:reduce){@ROOM *{transition:none!important}}

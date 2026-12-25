@@ -667,21 +667,39 @@ html.fwpg .nav{view-transition-name:fwnav}html.fwpg #fwtab{view-transition-name:
 .fw-gpv .fw-gpb{padding:4px 14px 4px 10px;min-height:44px;box-shadow:3px 3px 0 var(--line)}
 </style>
 </head>''')
-# ===== 2026-12-25：遊戲收藏館換成展間佈景（石牆、展示櫃、書架）=====
+# ===== 2026-12-25：展間佈景（石牆、展示櫃、書架）：遊戲收藏館、黑膠收藏間 =====
 # 架上只放封面和名牌，其他資料點開才看；搜尋、篩選、評論、九宮格都沿用原本的程式。圖在 assets/museum/
-rep('<section class="band page" id="games"><div class="wrap">', '<section class="band page" id="games"><div class="gr-beam" aria-hidden="true"></div><div class="gr-ivy l" aria-hidden="true"></div><div class="gr-ivy r" aria-hidden="true"></div><div class="wrap">')
-rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 10px">遊戲收藏館</h3>', '<h3 class="gr-t">遊戲收藏館</h3>')
-rep('<h3 style="font-size:20px;margin-bottom:10px" id="grt">', '<h3 class="gr-s" id="grt">')
-rep('  <div class="recent" id="recent"></div>\n', '  <div class="gr-cq"><div class="gr-lamps" aria-hidden="true"><i></i><i></i><i></i></div><div class="gr-cab"><div class="recent" id="recent"></div></div></div>\n  <h3 class="gr-s">整面遊戲架</h3>\n')
-rep('  <div class="grid" id="grid"></div>\n', '  <div class="gr-cq gr-book"><div class="gr-cab"><div class="gr-sh"><div class="grid" id="grid"></div></div></div></div>\n')
-rep('時數與日期都是 Steam 紀錄。</p>\n</div></section>', '時數與日期都是 Steam 紀錄。</p>\n</div><div class="wrap gr-go"><h3 class="gr-s">去別間逛逛</h3><nav class="gr-halls" aria-label="所有展間"></nav></div><div class="gr-floor" aria-hidden="true"></div></section>')
+def room(h):   # 展間共用佈景：木樑、常春藤、頁尾圖示和地板（黑膠、遊戲……要套用的頁面都加進 ROOMS）
+    global s
+    a = f'<section class="band page" id="{h}"><div class="wrap">'; assert s.count(a) == 1, h
+    i = s.index(a); j = s.index('</section>', i); assert s[j-6:j] == '</div>', h
+    s = s[:i] + f'<section class="band page rm-room" id="{h}"><div class="rm-beam" aria-hidden="true"></div><div class="rm-ivy l" aria-hidden="true"></div><div class="rm-ivy r" aria-hidden="true"></div><div class="wrap">' + s[i+len(a):j] + '<div class="wrap rm-go"><h3 class="rm-s">去別間逛逛</h3><nav class="rm-halls" aria-label="所有展間"></nav></div><div class="rm-floor" aria-hidden="true"></div>' + s[j:]
+ROOMS = ['games', 'vinyl']
+for h in ROOMS: room(h)
+rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 10px">遊戲收藏館</h3>', '<h3 class="rm-t">遊戲收藏館</h3>')
+rep('<h3 style="font-size:20px;margin-bottom:10px" id="grt">', '<h3 class="rm-s" id="grt">')
+rep('  <div class="recent" id="recent"></div>\n', '  <div class="rm-cq"><div class="rm-lamps" aria-hidden="true"><i></i><i></i><i></i></div><div class="rm-cab"><div class="recent" id="recent"></div></div></div>\n  <h3 class="rm-s">整面遊戲架</h3>\n')
+rep('  <div class="grid" id="grid"></div>\n', '  <div class="rm-cq rm-book"><div class="rm-cab"><div class="rm-sh"><div class="grid" id="grid"></div></div></div></div>\n')
 rep("window.FWG={G,G2,GC,cover};", """window.FWG={G,G2,GC,cover};
 // 架上的名牌和小標（共同遊戲庫兩個人的時數並排）
 FWG.lab=g=>{const w=m=>m==null?'沒有':m?hr(m):'還沒玩';const f=(rvOf(g)?'<i>有評論</i>':'')+(g.a&&g.a[1]&&g.a[0]===g.a[1]?'<i class="a">全成就</i>':'');
-  return `${f?`<span class="gr-fl">${f}</span>`:''}<button type="button" class="gr-lab" aria-haspopup="dialog"><b>${esc(g.n)}</b><small>${g.own?`<span>🦍 ${w(g.hl)}</span><span>🐺 ${w(g.hn)}</span>`:w(g.h)}</small></button>`};""")
+  return `${f?`<span class="rm-fl">${f}</span>`:''}<button type="button" class="rm-lab" aria-haspopup="dialog"><b>${esc(g.n)}</b><small>${g.own?`<span>🦍 ${w(g.hl)}</span><span>🐺 ${w(g.hn)}</span>`:w(g.h)}</small></button>`};""")
 rep(""".slice(0,3).map(g=>`<div class="rc">${cover(g)}<small>${g.w?'近兩週玩了 '+hr(g.w):'最近遊玩 '+fmt(g.last)}</small><b>${esc(g.n)}</b><span>總計 ${hr(g.h)}</span></div>`)""",
-    """.slice(0,3).map(g=>`<div class="rc" data-id="${g.id}">${cover(g)}<button type="button" class="gr-lab" aria-haspopup="dialog"><b>${esc(g.n)}</b><small>${g.w?'近兩週玩了 '+hr(g.w):g.last?'最近遊玩 '+fmt(g.last):''}</small><small>總計 ${hr(g.h)}</small></button></div>`)""")
+    """.slice(0,3).map(g=>`<div class="rc" data-id="${g.id}">${cover(g)}<button type="button" class="rm-lab" aria-haspopup="dialog"><b>${esc(g.n)}</b><small>${g.w?'近兩週玩了 '+hr(g.w):g.last?'最近遊玩 '+fmt(g.last):''}</small><small>總計 ${hr(g.h)}</small></button></div>`)""")
 rep('list.slice(0,LIM).map(g=>`<article class="g">${cover(g)}<b>', 'list.slice(0,LIM).map(FWG.card=g=>`<article class="g" data-id="${g.id}">${cover(g)}${FWG.lab(g)}<b>')
+# 黑膠收藏間：輪播、翻面、試聽都不變，只包上唱片櫃、長層板和說明紙
+rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">黑膠收藏間</h3>', '<h3 class="rm-t">黑膠收藏間</h3>')
+rep('box.innerHTML=`<div class="vshelf" id="vsh">', 'box.innerHTML=`<div class="rm-cq"><div class="rm-lamps" aria-hidden="true"><i></i><i></i><i></i></div><div class="rm-cab"><div class="rm-rack"><div class="vshelf" id="vsh">')
+rep("""</div></button>`).join('')}</div>\n    <div class="vctl">""", """</div></button>`).join('')}</div></div></div></div>\n    <div class="vctl">""")
+rep("""${sleeve(slvOf(v,0),1)}</div>\n""", """${sleeve(slvOf(v,0),1)}</div><div class="rm-ledge" aria-hidden="true"><i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i></div>\n""")
+rep('<div class="vinfo"><div><h3 style="margin:0 0 4px;font-size:clamp(22px,3vw,30px)">', '<div class="rm-paper"><div class="vinfo"><div><h3 style="margin:0 0 4px;font-size:clamp(24px,3vw,32px)">')
+rep("""<small>點了才會連到 Spotify</small></span></button>`:''}</div>`;""", """<small>點了才會連到 Spotify</small></span></button>`:''}</div></div>`;""")
+# 視窗寬度變了，捲動位置會跑掉，把正在看的那張放回正中間
+rep("sh.addEventListener('click',e=>{const c=e.target.closest('.vc');", "{let w=0;new ResizeObserver(()=>{const n=sh.clientWidth;if(n===w||!n)return;w=n;if(shown>=0)go(shown,1)}).observe(sh)}\n  sh.addEventListener('click',e=>{const c=e.target.closest('.vc');")
+ONROOM = ':is(' + ','.join('#' + h for h in ROOMS) + ')'
+for f in ['fw-room', 'fw-vinylroom']:
+    rep('</head>', f'<style id="{f}">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read().replace('@ROOM 由', 'ROOM 由').replace('@ROOM', ONROOM) + '</style>\n</head>')
+rep('</body>', '<script id="fw-roomjs">\n' + open(os.path.join(here, 'fw-room.js'), encoding='utf-8').read() + '</script>\n</body>')
 rep('</head>', '<style id="fw-gamesroom">\n' + open(os.path.join(here, 'fw-gamesroom.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-gamesroomjs">\n' + open(os.path.join(here, 'fw-gamesroom.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

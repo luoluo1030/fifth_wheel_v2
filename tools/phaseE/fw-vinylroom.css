@@ -1,0 +1,42 @@
+/* 黑膠收藏間（2026-12-25）：版型和操作照舊（珞珞要保留原本的輪播），只換成展間佈景。
+   上面是唱片櫃，封套立在層板上；下面抽出來的那張靠在牆上的長層板，唱片資料放在一張米色的唱片說明紙。 */
+#vinyl .rm-rack{--s:clamp(180px,17vw,236px);position:relative;margin:-2px;background:radial-gradient(ellipse 60% 80% at 50% 0,rgba(255,214,140,.5),transparent 75%),url(../assets/museum/back.webp) 0 0/640px;background-color:#2b1710}
+#vinyl:is([data-t="2"],[data-t="3"]) .rm-rack{background:radial-gradient(ellipse 60% 85% at 50% 0,rgba(255,206,120,.55),transparent 75%),url(../assets/museum/back.webp) 0 0/640px}
+#vinyl .rm-rack::before{content:"";position:absolute;inset:calc(34px + var(--s)) 0 auto;height:36px;background:url(../assets/museum/shelf.webp) 50% 0/512px 36px;box-shadow:0 12px 12px rgba(10,3,1,.6)}
+#vinyl .rm-rack::after{content:"";position:absolute;inset:0;z-index:20;pointer-events:none;box-shadow:inset 0 16px 20px -8px rgba(15,5,2,.8),inset 40px 0 34px -22px rgba(15,5,2,.9),inset -40px 0 34px -22px rgba(15,5,2,.9)}
+#vinyl .vshelf{position:relative;margin:0;padding:34px calc(50% - var(--s)/2) 18px}
+/* 按鈕預設把內容放在正中間，要靠上，封套底邊才會對齊層板 */
+#vinyl .vc{flex-basis:var(--s);align-self:flex-start;font:inherit;transform-origin:50% var(--s)}
+#vinyl .vc .fc{border-radius:2px;box-shadow:0 0 0 1px rgba(20,8,4,.6),0 4px 14px rgba(10,3,1,.7)}
+#vinyl .vcap{position:relative;width:fit-content;min-width:150px;max-width:calc(100% - 12px);margin:9px auto 0;border:solid transparent;border-width:8px 14px;border-image:url(../assets/museum/plate.webp) 46 46 fill/12px;color:#3f231b;line-height:1.35;filter:drop-shadow(0 3px 2px rgba(20,8,4,.5))}
+#vinyl .vcap b{font-size:15px}#vinyl .vcap span,#vinyl .vcap .vsub{font-size:13px;color:#5b3727}#vinyl .vcap .lpn{background:#6a3b22;color:#fff3dc}
+#vinyl .vctl{margin:20px 0 0;gap:12px}
+#vinyl .vdet{margin-top:44px;padding-top:0;border:0}
+#vinyl .vstage{margin-bottom:0;z-index:1}#vinyl[data-t="2"] .vstage{filter:brightness(.94)}
+#vinyl .rm-ledge{height:36px;position:relative;container-type:inline-size;margin:-1px auto 0;background:url(../assets/museum/shelf.webp) 50% 0/512px 36px;filter:var(--sp) drop-shadow(0 14px 8px rgba(43,20,16,.45))}
+#vinyl .vstage{aspect-ratio:auto;height:0;padding-bottom:calc(min(100%,560px)*.645)}
+#vinyl .vdtab{margin:18px 0 26px;gap:12px}
+#vinyl .rm-paper{--ink:#4a2b26;--soft:#5f3f31;--card:#fffaf0;--bg:#fff3dc;--line:#805035;--ban:#d6a447;--banI:#3f231b;color-scheme:light;color:var(--ink);background:#fff3dc;border:7px solid #5d331d;outline:3px solid #d6a447;padding:clamp(20px,3vw,36px);box-shadow:0 18px 16px rgba(43,20,16,.4)}
+#vinyl[data-t="2"] .rm-paper{background:#f0dfc2}
+#vinyl .rm-paper h4{font:900 20px/1.3 var(--px)}#vinyl .vgn span{border:1px solid #805035;border-radius:0;background:#fffaf0}
+#vinyl .vinfo ol{list-style:none;padding:0}#vinyl .vinfo li{padding:5px 0;border-bottom:1px solid #dcc198}
+#vinyl .vinfo+.vinfo{border-top:1px solid #c8a271;padding-top:22px}
+#vinyl .vsp{border-radius:0}#vinyl .fwpl.vsp{border:3px solid #5d331d;background:#2b1710 url(../assets/museum/back.webp) 0 0/640px}
+#vinyl .fwpl .fwpb{border:1px solid #d6a447;border-radius:0;background:#6a3b22;color:#fff3dc}
+#vinyl .fw-gpv{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 12px}
+#vinyl .fw-rel h4{font:900 24px/1.3 var(--px);color:var(--ink)}
+@media(max-width:640px){#vinyl .vdet{margin-top:32px}#vinyl .rm-ledge{height:28px;background-size:400px 28px}#vinyl .rm-paper{border-width:5px;margin-inline:2px}#vinyl .rm-rack::before{height:28px;background-size:400px 28px}}
+/* 層板上的擺設：左邊留聲機、耳機，右邊唱片箱、金唱片掛在箱子上方的牆上。
+   兩側放不下時只留留聲機和唱片箱；手機兩側沒有空位，改站在說明紙上緣、「翻到 B 面」按鈕的左右，不會讓頁面變長。 */
+#vinyl .rm-ledge i{position:absolute;bottom:calc(100% - 1px);background:50% 100%/contain no-repeat}
+#vinyl .rm-ledge .p1{left:1cqw;width:17cqw;aspect-ratio:398/432;background-image:url(../assets/museum/gramophone.webp)}
+#vinyl .rm-ledge .p2{left:18.3cqw;width:7.4cqw;aspect-ratio:444/412;background-image:url(../assets/museum/headphones.webp)}
+#vinyl .rm-ledge .p3{right:2.5cqw;width:19cqw;aspect-ratio:530/364;background-image:url(../assets/museum/crate.webp)}
+#vinyl .rm-ledge .p4{right:7.4cqw;bottom:calc(100% + 15cqw);width:9.2cqw;aspect-ratio:338/432;background-image:url(../assets/museum/goldrec.webp)}
+@container (max-width:1165px){#vinyl .rm-ledge :is(.p2,.p4){display:none}#vinyl .rm-ledge :is(.p1,.p3){width:calc(50cqw - 298px)}#vinyl .rm-ledge .p1{left:8px}#vinyl .rm-ledge .p3{right:8px}}
+@media(max-width:960px){#vinyl .rm-ledge i{display:none}
+#vinyl .vdtab{position:relative;margin:0;padding:22px 104px 24px;min-height:92px;align-items:center}
+#vinyl .vdtab::before,#vinyl .vdtab::after{content:"";position:absolute;bottom:3px;width:80px;background:50% 100%/contain no-repeat;filter:var(--sp) drop-shadow(0 4px 3px rgba(43,20,16,.35))}
+#vinyl .vdtab::before{left:12px;aspect-ratio:398/432;background-image:url(../assets/museum/gramophone.webp)}
+#vinyl .vdtab::after{right:12px;width:88px;aspect-ratio:530/364;background-image:url(../assets/museum/crate.webp)}}
+@media(max-width:480px){#vinyl .vdtab{padding-inline:80px}#vinyl .vdtab .btn{white-space:nowrap}#vinyl .vdtab::before{left:8px;width:70px}#vinyl .vdtab::after{right:8px;width:76px}}
