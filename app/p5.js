@@ -5,7 +5,6 @@
 (()=>{
   const FW=window.FW;const LK='fw-lang-v1';
   const D={
-  '回博物館大廳':'Back to the lobby','博物館 / 黑膠收藏間':'Museum / Vinyl room','館長珞珞':'Curator LuoLuo','找專輯、歌手、曲名':'Search albums, artists, tracks','曲風':'Genre','動畫':'Anime','遊戲':'Games','原聲配樂':'Soundtracks','流行':'Pop','搖滾':'Rock','電子':'Electronic','民謠':'Folk','爵士':'Jazz','我的最愛':'My favorites','排序':'Sort by','最近入手':'Recently added','發行年份':'Release year','專輯名稱':'Album title','正在看這張':'Now viewing','看封套背面':'See the back cover','看封套正面':'See the front cover','加入最愛':'Add to favorites','已加入最愛':'In favorites','館長的話':'Curator\'s note','入手':'Added','廠牌':'Label','片數':'Discs','收藏者':'Owner','發行':'Released','曲目':'Tracks','關於歌手':'About the artist','專輯介紹':'About the album','曲目與介紹':'Tracks and notes','選唱片的哪一面':'Pick a side','目前這張唱片':'This record','Spotify 試聽':'Listen on Spotify','還沒有最愛。打開一張唱片，按「加入最愛」就會出現在這裡。':'No favorites yet. Open a record and press “Add to favorites” to keep it here.','找不到這張。換個關鍵字，或按「全部」看整櫃。':'No match. Try another word, or press “All” to see the whole shelf.',
   '翻面':'Flip','🏛 回博物館大廳':'🏛 Back to the lobby','類別':'Type','人物':'Who','同款和差異都看':'Show everything','只看同款':'Same model only','只看差異':'Differences only','🔊 打開音效再複製，OBS 裡的輪盤也會有聲音。':'🔊 Turn sound on before copying and the OBS wheel will play sounds too.',
   '▶ 在這裡看直播':'▶ Watch here','珞珞・點了才會連到 Twitch':'Luoluo · loads Twitch when you click','諾琳・點了才會連到 Twitch':'Noreen · loads Twitch when you click','▶ 用 Spotify 試聽':'▶ Listen on Spotify','點了才會連到 Spotify':'Loads Spotify when you click',
     '☰ 選單':'☰ Menu','✕ 收起':'✕ Close','首頁':'Home','實況中心':'Live','📅 週表':'📅 Schedule','📺 直播卡片':'📺 Live cards','🖥 多視角':'🖥 Multi-view','🎬 精華':'🎬 Clips',
@@ -292,7 +291,7 @@
     [/^(週[一二三四五六日]) (\d{1,2}:\d{2})・(.+)$/,(m,a,b,c)=>`${WD[a]} ${b} · ${dn(c)}`],
     [/^(珞珞|諾琳|伍輪)鑑定・([\d/]+)$/,(m,a,b)=>`Reviewed by ${a==='伍輪'?'Fifth Wheel':dn(a)} · ${b}`],[/^(\d+)%・([\d-]+) 更新$/,(m,a,b)=>`${a}% · updated ${b}`],[/^🎮 遊玩中・(.+)$/,(m,a)=>'🎮 Playing · '+dn(a)],
     [/^資料期間 ([\d\/–]+)・合計是各平台相加，未去除重複追蹤的人$/,(m,a)=>`Data period: ${a} · The total adds up every platform, so people who follow on more than one are counted more than once`],[/^追蹤數資料期間 ([\d\/–]+)・(.+)$/,(m,a,b)=>`Follower data period: ${a} · ${b}`],
-    [/^([A-Z]) 面$/,(m,a)=>`Side ${a}`],[/^換到 ([A-Z]) 面$/,(m,a)=>`Go to Side ${a}`],[/^([A-Z]) 面，(\d+) 首$/,(m,a,b)=>`Side ${a}, ${b} ${b==='1'?'track':'tracks'}`],[/^曲目，(\d+) 首$/,(m,a)=>`${a} ${a==='1'?'track':'tracks'}`],[/^伍輪家唱片櫃，共 (\d+) 張專輯$/,(m,a)=>`Fifth Wheel's record shelf, ${a} albums`],
+    [/^翻到 ([A-F]) 面$/,(m,a)=>`Flip to Side ${a}`],
     [/^(\d+) 件展品・(\d+) 個系列(・?)$/,(m,a,b,c)=>`${a} ${a==='1'?'item':'items'} · ${b} series${c?' · ':''}`],
     [/^還想要 (\d+) 件・已入手 (\d+) 件$/,(m,a,b)=>`Still wanted: ${a} · Got: ${b}`],
     [/^(\d+) 個平台合計$/,(m,a)=>a+' platforms in total'],[/^玩最久的 (\d+) 款$/,(m,a)=>'Top '+a+' most played'],[/^資料日期 (\d{4}\/\d{1,2}\/\d{1,2})・(.+)$/,(m,a,b)=>'Data as of '+a+' · '+b],[/^(\d+) 分$/,(m,a)=>a+' pts'],[/^(\d+) [張包組本]$/,(m,a)=>a],[/^再顯示 (\d+) 張（還有 (\d+)）$/,(m,a,b)=>`Show ${a} more (${b} left)`],[/^約 ([\d.]+) 萬$/,(m,a)=>'≈ '+Math.round(+a*10)+'K'],[/^(.+)・(\d+) 個平台合計$/,(m,a,b)=>`${D[a]||a} · ${b} platforms`],[/^數據截至 (\d{4}\/\d{1,2}\/\d{1,2})，每週更新一次。.*$/,(m,a)=>`Data as of ${a}, updated weekly.`],
