@@ -654,15 +654,6 @@ rep("setTimeout(()=>{tilt();go(0)},60)", "setTimeout(()=>{go(0,1);tilt()},60)")
 # 黑膠的九宮格按鈕：整顆都能點
 rep("${it.k==='g'?'<span class=\"a\">", "${it.k==='g'||it.k==='v'?'<span class=\"a\">")
 rep("img:v.f||''})+' 收進我的九宮格';", "img:v.f||''});")
-# 遊戲卡同一排等高；有評論、進度而特別長的那張不算，不然旁邊的卡片中間會空一大塊
-rep('</body>', '''<script id="fw-gridjs">
-{const g=document.getElementById('grid');let w=0;
-  const fit=()=>{const C=[...g.children].filter(c=>c.matches('.g'));C.forEach(c=>c.style.minHeight='');if(!g.offsetWidth)return;
-    const R=new Map();C.map(c=>[c,c.offsetTop,c.offsetHeight]).forEach(x=>R.set(x[1],[...(R.get(x[1])||[]),x]));
-    R.forEach(r=>{if(r.length<2)return;const h=r.map(x=>x[2]).sort((a,b)=>a-b),mid=h[(h.length-1)>>1],m=Math.max(...h.filter(v=>v<=mid+90));r.forEach(x=>{if(x[2]<m)x[0].style.minHeight=m+'px'})})};
-  new ResizeObserver(()=>{if(g.offsetWidth!==w){w=g.offsetWidth;fit()}}).observe(g);new MutationObserver(fit).observe(g,{childList:true});document.fonts?.ready.then(fit)}
-</script>
-</body>''')
 rep('</head>', '''<style id="fw-uiux">
 .fwfl{width:1.05em;height:1.05em;margin-right:.35em;vertical-align:-.16em;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 html.fwpg::view-transition{background:var(--bg)}
@@ -671,10 +662,26 @@ html.fwpg::view-transition-new(root){animation:fwin .16s ease-out .09s both;mix-
 html.fwpg .nav{view-transition-name:fwnav}html.fwpg #fwtab{view-transition-name:fwtab}
 @keyframes fwout{to{opacity:0}}@keyframes fwin{from{opacity:0}}
 #chips{scroll-margin-top:84px}
-#grid{align-items:start}#grid .g .hrs,#grid .g .coh{margin-top:auto}#grid .g .ft{margin-top:0}
 #kusoform{max-width:680px}
 #ptg{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .fw-gpv .fw-gpb{padding:4px 14px 4px 10px;min-height:44px;box-shadow:3px 3px 0 var(--line)}
 </style>
 </head>''')
+# ===== 2026-12-25：遊戲收藏館換成展間佈景（石牆、展示櫃、書架）=====
+# 架上只放封面和名牌，其他資料點開才看；搜尋、篩選、評論、九宮格都沿用原本的程式。圖在 assets/museum/
+rep('<section class="band page" id="games"><div class="wrap">', '<section class="band page" id="games"><div class="gr-beam" aria-hidden="true"></div><div class="gr-ivy l" aria-hidden="true"></div><div class="gr-ivy r" aria-hidden="true"></div><div class="wrap">')
+rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 10px">遊戲收藏館</h3>', '<h3 class="gr-t">遊戲收藏館</h3>')
+rep('<h3 style="font-size:20px;margin-bottom:10px" id="grt">', '<h3 class="gr-s" id="grt">')
+rep('  <div class="recent" id="recent"></div>\n', '  <div class="gr-cq"><div class="gr-lamps" aria-hidden="true"><i></i><i></i><i></i></div><div class="gr-cab"><div class="recent" id="recent"></div></div></div>\n  <h3 class="gr-s">整面遊戲架</h3>\n')
+rep('  <div class="grid" id="grid"></div>\n', '  <div class="gr-cq gr-book"><div class="gr-cab"><div class="gr-sh"><div class="grid" id="grid"></div></div></div></div>\n')
+rep('時數與日期都是 Steam 紀錄。</p>\n</div></section>', '時數與日期都是 Steam 紀錄。</p>\n</div><div class="wrap gr-go"><h3 class="gr-s">去別間逛逛</h3><nav class="gr-halls" aria-label="所有展間"></nav></div><div class="gr-floor" aria-hidden="true"></div></section>')
+rep("window.FWG={G,G2,GC,cover};", """window.FWG={G,G2,GC,cover};
+// 架上的名牌和小標（共同遊戲庫兩個人的時數並排）
+FWG.lab=g=>{const w=m=>m==null?'沒有':m?hr(m):'還沒玩';const f=(rvOf(g)?'<i>有評論</i>':'')+(g.a&&g.a[1]&&g.a[0]===g.a[1]?'<i class="a">全成就</i>':'');
+  return `${f?`<span class="gr-fl">${f}</span>`:''}<button type="button" class="gr-lab" aria-haspopup="dialog"><b>${esc(g.n)}</b><small>${g.own?`<span>🦍 ${w(g.hl)}</span><span>🐺 ${w(g.hn)}</span>`:w(g.h)}</small></button>`};""")
+rep(""".slice(0,3).map(g=>`<div class="rc">${cover(g)}<small>${g.w?'近兩週玩了 '+hr(g.w):'最近遊玩 '+fmt(g.last)}</small><b>${esc(g.n)}</b><span>總計 ${hr(g.h)}</span></div>`)""",
+    """.slice(0,3).map(g=>`<div class="rc" data-id="${g.id}">${cover(g)}<button type="button" class="gr-lab" aria-haspopup="dialog"><b>${esc(g.n)}</b><small>${g.w?'近兩週玩了 '+hr(g.w):g.last?'最近遊玩 '+fmt(g.last):''}</small><small>總計 ${hr(g.h)}</small></button></div>`)""")
+rep('list.slice(0,LIM).map(g=>`<article class="g">${cover(g)}<b>', 'list.slice(0,LIM).map(FWG.card=g=>`<article class="g" data-id="${g.id}">${cover(g)}${FWG.lab(g)}<b>')
+rep('</head>', '<style id="fw-gamesroom">\n' + open(os.path.join(here, 'fw-gamesroom.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-gamesroomjs">\n' + open(os.path.join(here, 'fw-gamesroom.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

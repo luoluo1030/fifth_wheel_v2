@@ -8,6 +8,7 @@
   '翻面':'Flip','🏛 回博物館大廳':'🏛 Back to the lobby','類別':'Type','人物':'Who','同款和差異都看':'Show everything','只看同款':'Same model only','只看差異':'Differences only','🔊 打開音效再複製，OBS 裡的輪盤也會有聲音。':'🔊 Turn sound on before copying and the OBS wheel will play sounds too.',
   '▶ 在這裡看直播':'▶ Watch here','珞珞・點了才會連到 Twitch':'Luoluo · loads Twitch when you click','諾琳・點了才會連到 Twitch':'Noreen · loads Twitch when you click','▶ 用 Spotify 試聽':'▶ Listen on Spotify','點了才會連到 Spotify':'Loads Spotify when you click',
     '☰ 選單':'☰ Menu','✕ 收起':'✕ Close','首頁':'Home','實況中心':'Live','📅 週表':'📅 Schedule','📺 直播卡片':'📺 Live cards','🖥 多視角':'🖥 Multi-view','🎬 精華':'🎬 Clips',
+    '整面遊戲架':'The whole game shelf','去別間逛逛':'Visit another room','所有展間':'All rooms','有評論':'Reviewed','全成就':'100%','不到 1 小時':'Under 1 hour','🦍 不到 1 小時':'🦍 Under 1 hour','🐺 不到 1 小時':'🐺 Under 1 hour','🦍 還沒玩':'🦍 Not played','🐺 還沒玩':'🐺 Not played','🦍 沒有':'🦍 Not owned','🐺 沒有':'🐺 Not owned',
     '雙人圖鑑庫':'Archive','博物館':'Museum','博物館子選單':'Museum submenu','🏛 博物館大廳':'🏛 Museum lobby','🎮 遊戲收藏館':'🎮 Game gallery','遊戲收藏館':'Game gallery','🎤 歌回典藏廳':'🎤 Karaoke hall','💿 黑膠收藏間':'💿 Vinyl room','🐾 小夥伴起居室':'🐾 Pets\' lounge','歌回典藏廳':'Karaoke hall','黑膠收藏間':'Vinyl room','小夥伴起居室':'Pets\' lounge','← 小夥伴起居室':'← Pets\' lounge','🎮 遊戲圖鑑（含糞作）':'🎮 Games (incl. kusoge)','🎤 歌回圖鑑':'🎤 Karaoke log','💿 黑膠收藏室':'💿 Vinyl room','🐾 動物夥伴圖鑑':'🐾 Pets','🏛 像素博物館':'🏛 Pixel museum',
     '音樂動態':'Music','粉絲互動':'Fans','關於與專案':'About','🦍🐺 關於伍輪':'🦍🐺 About us','🛠 專案與伺服器':'🛠 Projects','商務與連結':'Business','🤝 合作':'🤝 Work with us','🔗 連結':'🔗 Links','🔒 後台':'🔒 Admin',
     '實況／週表':'Live','圖鑑庫':'Archive','快速搜尋':'Search',
@@ -283,7 +284,7 @@
   });
   const WD={'週一':'Monday','週二':'Tuesday','週三':'Wednesday','週四':'Thursday','週五':'Friday','週六':'Saturday','週日':'Sunday'};
   const dn=x=>D[x]||x,ago=(n,u)=>`${n} ${u}${n==='1'?'':'s'} ago`;
-  const RX=[[/^(\d+) 分鐘前$/,(m,a)=>ago(a,'minute')],[/^(\d+) 小時前$/,(m,a)=>ago(a,'hour')],[/^(\d+) 天前$/,(m,a)=>ago(a,'day')],
+  const RX=[[/^([🦍🐺]) ([\d,]+) 小時$/u,(m,a,b)=>`${a} ${b} h`],[/^(\d+) 分鐘前$/,(m,a)=>ago(a,'minute')],[/^(\d+) 小時前$/,(m,a)=>ago(a,'hour')],[/^(\d+) 天前$/,(m,a)=>ago(a,'day')],
     [/^(投票中|目前沒有開放投票)(?:・(?:截止|到) ([\d/]+))?・共 (\d+) 票(・你已經投了，點別的可以改票)?$/,(m,o,d,n,me)=>`${o==='投票中'?'Voting is open':'Voting is closed'}${d?(o==='投票中'?' · ends ':' · ended ')+d:''} · total votes: ${n}${me?' · You have voted. Pick another to change it':''}`],
     [/^(\d+) 票・(\d+)%$/,(m,a,b)=>`${a} ${a==='1'?'vote':'votes'} · ${b}%`],[/^：🏆 (.+)（(\d+) \/ (\d+) 票）$/,(m,a,b,c)=>`: 🏆 ${a} (${b} of ${c} votes)`],[/^🗳 (.+)進行中！$/,(m,a)=>`🗳 ${dn(a)} is open!`],
     [/^已回覆（(\d+)）$/,(m,a)=>`Answered (${a})`],[/^— 匿名・([\d/]+)$/,(m,a)=>'— Anonymous · '+a],
