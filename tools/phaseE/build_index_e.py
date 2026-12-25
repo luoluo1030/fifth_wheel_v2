@@ -691,7 +691,7 @@ rep('list.slice(0,LIM).map(g=>`<article class="g">${cover(g)}<b>', 'list.slice(0
 rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">黑膠收藏間</h3>', '<h3 class="rm-t">黑膠收藏間</h3>')
 rep('box.innerHTML=`<div class="vshelf" id="vsh">', 'box.innerHTML=`<div class="rm-cq"><div class="rm-lamps" aria-hidden="true"><i></i><i></i><i></i></div><div class="rm-cab"><div class="rm-rack"><div class="vshelf" id="vsh">')
 rep("""</div></button>`).join('')}</div>\n    <div class="vctl">""", """</div></button>`).join('')}</div></div></div></div>\n    <div class="vctl">""")
-rep("""${sleeve(slvOf(v,0),1)}</div>\n""", """${sleeve(slvOf(v,0),1)}</div><div class="rm-ledge" aria-hidden="true"></div>\n""")
+rep("""${sleeve(slvOf(v,0),1)}</div>\n""", """${sleeve(slvOf(v,0),1)}</div><div class="rm-ledge" aria-hidden="true"><i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i></div>\n""")
 rep('<div class="vinfo"><div><h3 style="margin:0 0 4px;font-size:clamp(22px,3vw,30px)">', '<div class="rm-paper"><div class="vinfo"><div><h3 style="margin:0 0 4px;font-size:clamp(24px,3vw,32px)">')
 rep("""<small>點了才會連到 Spotify</small></span></button>`:''}</div>`;""", """<small>點了才會連到 Spotify</small></span></button>`:''}</div></div>`;""")
 # 視窗寬度變了，捲動位置會跑掉，把正在看的那張放回正中間
