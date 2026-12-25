@@ -1,0 +1,75 @@
+/* 異想創意館（2026-12-25）：畫家的畫室。大拱窗外的天空跟著台北時間換，窗前畫架放最新作品，其他作品用鍊子掛在黃銅掛畫軌。
+   作品圖防下載和展品說明牌在 fw-fanart.css，共用佈景在 fw-room.css。--k 是圖的 1 像素在畫面上多寬 */
+#fanart .fa-ctl{display:grid;gap:12px;margin-top:18px}
+#fanart .fa-tabs,#fanart .fa-bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}#fanart .fa-tabs{gap:8px}#fanart .fa-bar .cdchips{margin:0}
+#fanart .fa-tabs [role=tab]{border:solid transparent;border-width:13px 15px;border-image:url(../assets/museum/plate.webp) 46 46 fill/14px;background:none;color:#4a2b26;min-height:52px;padding:0 4px;font:700 16px/1.5 "Noto Sans TC",sans-serif;cursor:pointer;filter:drop-shadow(0 3px 2px rgba(43,20,16,.35))}
+#fanart .fa-tabs [aria-selected=true]{color:#fff3dc;background:linear-gradient(#6a3b22,#6a3b22) border-box;border-image:url(../assets/museum/plate.webp) 15/5px}
+#fanart .fa-sel{display:flex;gap:8px;align-items:center;font-weight:700;font-size:16px;color:var(--ink)}
+#fanart .fa-sel select{font:inherit;min-height:52px;max-width:60vw;padding:4px 10px;border:3px solid #7a4425;border-radius:0;background:#fffaf0;color:#4a2b26;color-scheme:light}
+/* 畫室一角 */
+#fanart .fa-scene{position:relative;z-index:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 34px;align-items:end;margin-top:28px;padding-bottom:30px}
+#fanart .fa-scene::after{content:"";position:absolute;z-index:-1;left:50%;bottom:0;width:100vw;height:84px;translate:-50%;box-sizing:border-box;border:solid #6b3a20;border-width:12px 0 8px;background:linear-gradient(var(--mul),var(--mul)),url(../assets/museum/floor.webp) 50% 0/420px;background-blend-mode:multiply;box-shadow:inset 0 8px 8px -2px rgba(43,20,16,.5),0 10px 12px rgba(43,20,16,.4)}
+#fanart .fa-win{--e:1.34;container-type:inline-size;position:relative;aspect-ratio:1282/1112}
+#fanart .fa-win>*{--k:calc(100cqw/1282)}
+#fanart .fa-window{position:absolute;inset:0 0 auto;aspect-ratio:1282/977;background:url(../assets/museum/fa_window.webp) 0 0/100% 100%;filter:var(--sp) drop-shadow(0 10px 8px rgba(43,20,16,.4))}
+#fanart .fa-sky{position:absolute;left:calc(var(--k)*113);top:calc(var(--k)*30);width:calc(var(--k)*1056);height:calc(var(--k)*890);border-radius:50% 50% 0 0/34% 34% 0 0;background:url(../assets/museum/fa_sky.webp) 0 0/400% 100%;image-rendering:pixelated}
+#fanart[data-t="1"] .fa-sky{background-position-x:33.333%}#fanart[data-t="2"] .fa-sky{background-position-x:66.667%}#fanart[data-t="3"] .fa-sky{background-position-x:100%}
+#fanart .fa-easel{position:absolute;left:50%;bottom:0;width:calc(var(--k)*var(--e)*403);aspect-ratio:403/830;translate:-50%}
+#fanart .fa-easel::before{content:"";position:absolute;inset:0;background:url(../assets/museum/fa_easel.webp) 0 0/100% 100%;filter:var(--sp) drop-shadow(0 8px 6px rgba(43,20,16,.45))}
+#fanart .fa-hero{all:unset;box-sizing:border-box;position:absolute;left:50%;bottom:32.8%;width:min(calc(var(--k)*var(--e)*560),calc(var(--k)*var(--e)*430*var(--ar)));aspect-ratio:var(--ar);translate:-50%;border:5px solid #f3e8d2;outline:2px solid #3d2016;box-shadow:0 8px 14px rgba(30,12,8,.55);cursor:zoom-in;transition:transform .2s}
+#fanart .fa-hero .fa-art{height:100%}
+#fanart button.fa-hero:is(:hover,:focus-visible){transform:translateY(-4px)}#fanart .fa-hero:focus-visible{outline:3px solid #ffd23f}
+#fanart .fa-canvas{--ar:1.15;display:grid;place-items:center;padding:8%;background:repeating-linear-gradient(0deg,rgba(120,80,40,.07) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(120,80,40,.07) 0 1px,transparent 1px 3px),#fbf3e2;cursor:default}
+#fanart .fa-canvas p{margin:0;text-align:center;text-wrap:balance;color:#4a2b26;font:900 clamp(14px,2.7cqw,22px)/1.7 var(--px)}
+#fanart :is(.fa-stool,.fa-chest){background:0 0/100% 100% no-repeat;filter:var(--sp) drop-shadow(0 7px 5px rgba(43,20,16,.45))}
+#fanart .fa-stool{position:absolute;left:4%;bottom:1%;width:calc(var(--k)*230);aspect-ratio:246/430;background-image:url(../assets/museum/fa_stool.webp)}
+#fanart .fa-stool::before{content:"";position:absolute;left:8%;bottom:88%;width:84%;aspect-ratio:281/460;background:url(../assets/museum/fa_jar.webp) 0 0/100% 100%}
+#fanart .fa-side{display:grid;gap:26px;align-content:end;min-width:0;padding-bottom:8px}
+#fanart .fa-chest{width:300px;max-width:100%;aspect-ratio:473/384;background-image:url(../assets/museum/fa_chest.webp)}
+#fanart .fa-new{display:grid;gap:8px;color:var(--ink)}
+#fanart .fa-new small{justify-self:start;padding:3px 14px;background:#6a3b22;color:#fff3dc;font-size:15px;font-weight:700}
+#fanart .fa-new b{font:900 clamp(26px,2.6vw,34px)/1.35 var(--px);overflow-wrap:anywhere}#fanart .fa-new span{color:var(--soft);font-size:16px;font-weight:700}
+#fanart .fa-new q{font-size:17px;line-height:1.75;quotes:"「" "」"}
+/* 掛畫牆：每一排都有一條黃銅掛畫軌，畫用鍊子吊著 */
+#fanart .fa-wall{position:relative;z-index:0;display:flex;flex-wrap:wrap;justify-content:space-evenly;align-items:flex-start;gap:46px 34px;margin:52px -16px 0;padding-inline:16px;overflow-x:clip}
+#fanart .fa-pc{--h:230px;position:relative;margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:100%}
+#fanart .fa-s{--h:180px}#fanart .fa-l{--h:300px}
+#fanart .fa-pc::before{content:"";position:absolute;z-index:-1;left:-100vw;right:-100vw;top:0;height:18px;background:url(../assets/museum/fa_rail.webp) 50% 0/442px 18px;filter:var(--sp) drop-shadow(0 4px 3px rgba(43,20,16,.45))}
+#fanart .fa-hang{position:relative;max-width:100%;padding-top:calc(74px + var(--dy))}
+#fanart .fa-hang::before{content:"";position:absolute;left:14%;right:14%;top:8px;height:calc(74px + var(--dy));--c:repeating-linear-gradient(#5b3a12 0 1px,#f0c869 1px 5px,#8a5f1e 5px 7px,#0000 7px 9px);background:var(--c) 0 0/5px 100% no-repeat,var(--c) 100% 0/5px 100% no-repeat;filter:var(--sp)}
+#fanart .fa-hang::after{content:"";position:absolute;z-index:-1;left:50%;top:calc(60px + var(--dy));width:118%;height:120%;translate:-50% -14%;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,214,130,.75),rgba(255,196,96,.25) 55%,transparent);opacity:calc(.25 + var(--glow)*.6);pointer-events:none}
+#fanart .fa-lamp{position:absolute;z-index:2;left:50%;top:calc(36px + var(--dy));width:min(56%,150px);aspect-ratio:499/134;translate:-50%;background:url(../assets/museum/fa_lamp.webp) 0 0/100% 100%;filter:drop-shadow(0 4px 3px rgba(43,20,16,.5))}
+#fanart .fa-frame{all:unset;--f:.58px;box-sizing:border-box;position:relative;display:block;max-width:100%;padding:calc(var(--f)*42);box-shadow:0 12px 16px rgba(43,20,16,.45);transition:transform .2s}
+#fanart button.fa-frame{cursor:zoom-in}#fanart button.fa-frame:is(:hover,:focus-visible){transform:translateY(-4px)}#fanart .fa-frame:focus-visible{outline:3px solid #ffd23f;outline-offset:4px}
+#fanart .fa-pc .fa-art{height:var(--h);max-width:100%;aspect-ratio:var(--ar)}
+#fanart :is(.fa-frame,.fa-big)::before{content:"";position:absolute;z-index:1;inset:0;border:calc(var(--f)*96) solid transparent;pointer-events:none}
+#fanart .fa-f-gold::before{border-image:url(../assets/museum/fa_gold.webp) 96}#fanart .fa-f-paint::before{border-image:url(../assets/museum/fa_paint.webp) 96}#fanart .fa-f-wood::before{border-image:url(../assets/museum/fa_wood.webp) 96}
+#fanart .fa-frame.fa-f-oval{padding:calc(var(--f)*62) calc(var(--f)*56);border-radius:50%}#fanart .fa-f-oval .fa-art{border-radius:50%}
+#fanart .fa-frame.fa-f-oval::before{border:0;background:url(../assets/museum/fa_oval.webp) 0 0/100% 100%}
+#fanart .fa-plate{display:grid;gap:1px;max-width:min(240px,100%);box-sizing:border-box;padding:5px 14px 7px;text-align:center;color:#3f231b;background:#f6d396;border:2px solid #a5742c;box-shadow:0 4px 5px rgba(43,20,16,.35)}
+#fanart .fa-plate b{font:900 16px/1.4 var(--px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#fanart .fa-plate span{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fanart .fa-legal{margin:34px 0 0;text-align:center;color:var(--soft);font-size:15px;font-weight:700}#fanart .fa-none{margin:40px 0;text-align:center;font:900 20px/1.7 var(--px);color:var(--ink)}
+/* 展品說明牌 */
+#fanart .fa-dlg{padding:0;background:#fff3dc}#fanart .fa-stage{background:linear-gradient(rgba(43,20,16,.25),transparent 40%),url(../assets/museum/wall.webp) 50% 0/420px}
+#fanart .fa-big{--f:.62px;padding:calc(var(--f)*42);box-sizing:border-box}#fanart .fa-label{background:#fff3dc;color:#4a2b26;font-family:inherit}
+#fanart .fa-label h3{font-family:var(--px);font-style:normal;font-weight:900}#fanart .fa-label :is(.fa-no,dt,small,.fa-cr){color:#6b4636}#fanart .fa-no{font-family:inherit;font-size:14px;letter-spacing:.04em}
+#fanart .fa-one{background:#f8e3b8}#fanart .fa-nv{border-radius:0;background:#2a1710;color:#fff3dc}#fanart .fa-x .btn{border:2px solid #7a4425;border-radius:0;background:#6a3b22;color:#fff3dc;box-shadow:none}
+/* 地板 */
+#fanart .rm-floor{--w:min(1080px,100vw - 32px);height:180px;margin-top:calc(var(--w)*.22 + 30px)}
+#fanart .rm-props{position:absolute;left:50%;bottom:64px;translate:-50%;width:var(--w);height:0;filter:var(--sp) drop-shadow(0 9px 6px rgba(43,20,16,.5))}
+#fanart .rm-props i{position:absolute;bottom:0;height:calc(var(--w)*var(--h));background:50% 100%/100% 100% no-repeat}
+#fanart .rm-props .a1{left:3%;--h:.26;aspect-ratio:265/497;background-image:url(../assets/museum/fa_bust.webp)}
+#fanart .rm-props .a2{left:23%;--h:.2;aspect-ratio:558/457;background-image:url(../assets/museum/fa_canvas.webp)}
+#fanart .rm-props .a3{right:26%;--h:.14;aspect-ratio:355/433;background-image:url(../assets/museum/fa_palette.webp)}
+#fanart .rm-props .a4{right:6%;--h:.21;aspect-ratio:270/488;background-image:url(../assets/museum/fa_barrel.webp)}
+@media(max-width:1000px){#fanart .fa-scene{grid-template-columns:minmax(0,1fr);padding-bottom:0}#fanart .fa-scene::after{display:none}
+#fanart .fa-win{margin-bottom:30px}#fanart .fa-win::after{content:"";position:absolute;z-index:-1;left:50%;bottom:-30px;width:100vw;height:84px;translate:-50%;box-sizing:border-box;border:solid #6b3a20;border-width:12px 0 8px;background:linear-gradient(var(--mul),var(--mul)),url(../assets/museum/floor.webp) 50% 0/420px;background-blend-mode:multiply;box-shadow:inset 0 8px 8px -2px rgba(43,20,16,.5),0 10px 12px rgba(43,20,16,.4)}
+#fanart .fa-side{padding:26px 0 0}#fanart .fa-chest{display:none}}
+@media(max-width:640px){#fanart .fa-win{--e:1.55;margin-inline:-8px;aspect-ratio:1282/1330}#fanart .fa-window{top:auto;bottom:calc(var(--k)*150)}#fanart .fa-sky{top:auto;bottom:calc(var(--k)*207)}#fanart .fa-win>i{--k:calc(100cqw/1282)}
+#fanart .fa-stool{left:2%;width:calc(var(--k)*270)}
+#fanart .fa-pc{--h:150px;max-width:calc(50% - 8px)}#fanart .fa-s{--h:124px}#fanart .fa-l{--h:210px;max-width:100%}#fanart .fa-wall{gap:34px 14px;margin-top:40px}
+#fanart .fa-pc .fa-art{height:auto;width:calc(var(--h)*var(--ar))}
+#fanart .fa-frame{--f:.42px}#fanart .fa-pc .fa-hang{padding-top:calc(58px + var(--dy)*.5)}#fanart .fa-hang::before{height:calc(58px + var(--dy)*.5)}#fanart .fa-lamp{top:calc(28px + var(--dy)*.5)}
+#fanart .fa-big{--f:.45px}
+#fanart .rm-floor{height:120px;margin-top:calc(var(--w)*.24 + 24px)}#fanart .rm-props{bottom:48px}}
+@media(prefers-reduced-motion:reduce){#fanart :is(.fa-hero,.fa-frame){transition:none}}
