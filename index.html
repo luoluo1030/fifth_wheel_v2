@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="app/site.css?v=c81773865a">
+<link rel="stylesheet" href="app/site.css?v=8afc6cf627">
 <script id="fw-errjs">
 /* fw-err：前台錯誤回報。觀眾的瀏覽器出現 JavaScript 錯誤時，把「錯誤訊息、檔名、行號、頁面、裝置類型」送到 fw-live Worker 計數。
    不送網址參數、不送個人資料；同一個錯誤一次瀏覽只送一次，每台裝置每天最多 5 筆；外掛、跨網域、網路斷線這類跟網站無關的錯誤不送。
@@ -303,14 +303,14 @@
 
 
 
-<section class="band page" id="museum"><div class="wrap">
+<section class="band page rm-room" id="museum"><div class="rm-beam" aria-hidden="true"></div><div class="rm-ivy l" aria-hidden="true"></div><div class="rm-ivy r" aria-hidden="true"></div><div class="wrap">
+  <div class="lb-chand" aria-hidden="true"></div>
   <h2>博物館</h2>
   <hr class="mdiv">
-  <nav class="ptabs" aria-label="博物館分頁"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#timeline">⏳ 時光標本室</a><a href="#toys">🧸 微奢收藏櫃</a><a href="#want">🛒 館長想入手</a><a href="#pets">🐾 小夥伴起居室</a></nav>
-  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">伍輪奇物博物館</h3>
+  <h3 class="rm-t">伍輪奇物博物館</h3>
   <p class="musl">走進大廳逛逛：兩層樓、14 間展間，跟館長珞珞、諾琳聊天，調查展品，摸摸小夥伴（豆包很難摸到）。每走進一間就蓋一個章，集滿 10 章可以打開大廳的寶箱。</p>
-  <div class="musf"><iframe id="musif" title="伍輪奇物博物館（像素 RPG）" data-src="museum/index.html?embed=1" loading="lazy" allow="fullscreen"></iframe><p class="musw" id="musw">博物館載入中……</p></div>
-</div></section>
+  <div class="lb-case"><i class="lb-band" aria-hidden="true"></i><div class="musf"><iframe id="musif" title="伍輪奇物博物館（像素 RPG）" data-src="museum/index.html?embed=1" loading="lazy" allow="fullscreen"></iframe><p class="musw" id="musw">博物館載入中……</p></div><i class="lb-crest" aria-hidden="true"></i><div class="lb-plinth" aria-hidden="true"></div></div>
+</div><div class="wrap rm-go lb-arc"><h3 class="rm-s">走進展間</h3><nav class="rm-halls" aria-label="所有展間"></nav></div><div class="rm-floor" aria-hidden="true"><div class="rm-props"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><i class="l5"></i><i class="l6"></i></div></div></section>
 <section class="band page rm-room" id="games"><div class="rm-beam" aria-hidden="true"></div><div class="rm-ivy l" aria-hidden="true"></div><div class="rm-ivy r" aria-hidden="true"></div><div class="wrap">
   <h2>博物館</h2>
   <hr class="mdiv">
@@ -740,7 +740,7 @@ const TS=[{"id":"tsmy2shiba19","n":"19 點的柴犬先生（19時のシバさん
 const WT=[{"id":"wtmy0z3dn5an9l","n":"TOMYTEC Tomica Limited Vintage「Desktop Cruise 01","k":"toy","st":"want","lv":3,"why":"帥到不行，對這種微縮的精緻小物，毫無抵抗力！！！！","link":"https://www.ehobby.com.tw/SalePage/Index/12393728","img":"want/ghmy0z19ou8gsx0.jpg"}];
 </script>
 <script id="fw-wantjs" src="app/want.js?v=95d22b97df"></script>
-<script id="fw-tidyjs" src="app/tidy.js?v=ca6891f316"></script>
+<script id="fw-tidyjs" src="app/tidy.js?v=0e24457d8e"></script>
 <script id="fw-a11yjs" src="app/a11y.js?v=06a6019b7b"></script>
 <script id="fw-spplayjs">
 /* 黑膠頁：點了才放進 Spotify 播放器（fw-vcrk.js 看到 iframe 會自動接上黑膠底噪） */
@@ -766,6 +766,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-spplay]');
   const g=A.findIndex(([h])=>h==='games');['kuso','games-roll'].forEach(h=>put(h,A[g],near(g,1)))}
 </script>
 <script id="fw-roomjs" src="app/room.js?v=d3af3f683d"></script>
+<script id="fw-lobbyjs" src="app/lobby.js?v=06c22e5fca"></script>
 <script id="fw-gamesroomjs" src="app/gamesroom.js?v=a73aa42ef7"></script>
 </body>
 </html>
