@@ -104,6 +104,11 @@ main{min-height:calc(100svh - 140px)}
 .cdk.cut .cdwin::before,.cdk.cut .cdwin::after{display:none}
 .cdk.pack.cut .cdwin>img{object-fit:contain;object-position:center bottom}
 .cdk.cut .cdglare{-webkit-mask:var(--cdm) center bottom/contain no-repeat;mask:var(--cdm) center bottom/contain no-repeat}
+/* V-UNION：四張拼成一張大卡；檢視窗可以拆開看 */
+.cdk.union .cdwin{border-radius:2.3cqw}
+.cdu{display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));width:100%;height:100%;transition:gap .35s}
+.cdu>*{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:cover;transition:border-radius .35s}
+.cdk.apart .cdwin{background:transparent;border-radius:0}.cdk.apart .cdu{gap:3cqw}.cdk.apart .cdu>*{border-radius:2.3cqw}.cdk.apart .cdfoil{display:none}
 .cdin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.3,1)}
 .cdk.fl .cdin{transform:rotateY(180deg)}
 .cdface{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column}
@@ -190,6 +195,7 @@ main{min-height:calc(100svh - 140px)}
 .cdt:has(.slab){width:min(60vw,290px)}
 .cdt:has(.land){width:min(100%,460px)}
 .cdt:has(.slim){width:min(62vw,290px)}
+.cdt:has(.union){width:min(100%,440px,calc(63 / 88 * 72vh))}
 .cdt.rest{transition:transform .45s ease}
 .cdt .cdk{filter:drop-shadow(0 18px 22px rgba(0,0,0,.55))}
 .cdinfo h3{margin:0 0 6px;font-size:clamp(22px,3vw,28px)}
@@ -280,6 +286,10 @@ main{min-height:calc(100svh - 140px)}
 #cdgrid.fr{grid-template-columns:repeat(10,minmax(0,1fr));grid-auto-flow:row}
 #cdgrid.fr .cd-slot{grid-column:span 2}
 #cdgrid.fr .cd-slot.wide{grid-column:span 5}
+#cdgrid:not(.fr){grid-auto-flow:row dense}
+/* 大卡立在兩層架子前面，中間那條層板從後面經過 */
+#cdgrid:not(.fr) .cd-slot.un{grid-column:span 2;grid-row:span 2}
+.cd-slot.un .cd-piece{z-index:1}
 /* 同一列共用格線容器的左右邊界，最後一列僅剩一件時仍有整層木板。 */
 .cd-slot{min-width:0;display:flex;flex-direction:column;justify-content:flex-end}
 .cd-piece{position:relative;margin-bottom:calc(var(--rail) + 9px)}
@@ -380,6 +390,7 @@ main{min-height:calc(100svh - 140px)}
  #cdgrid,#cdgrid:is([data-section=slab],[data-section=pack]),#cdgrid.fr{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
  #cdgrid.fr .cd-slot.wide{grid-column:span 2}
  #cdgrid.fr .cd-slot{grid-column:span 1}
+ #cdgrid:not(.fr) .cd-slot.un{grid-row:auto}
  #cdroom .cd-add{width:32px;height:32px;right:-2px;top:-9px}
  #cdroom .cd-add::before{inset:-6px}
  #cdroom .cdcap{font-size:15px}
