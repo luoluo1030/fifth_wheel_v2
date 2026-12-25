@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="app/site.css?v=f0b6b1def7">
+<link rel="stylesheet" href="app/site.css?v=508a548691">
 <script id="fw-errjs">
 /* fw-err：前台錯誤回報。觀眾的瀏覽器出現 JavaScript 錯誤時，把「錯誤訊息、檔名、行號、頁面、裝置類型」送到 fw-live Worker 計數。
    不送網址參數、不送個人資料；同一個錯誤一次瀏覽只送一次，每台裝置每天最多 5 筆；外掛、跨網域、網路斷線這類跟網站無關的錯誤不送。
@@ -389,13 +389,13 @@
   <p class="lede">伍輪最近在讀、讀完和想讀的書。點一本看心得、評分和最喜歡的一句話。</p>
   <div id="bookroom"></div>
 </div></section>
-<section class="band page" id="films"><div class="wrap">
+<section class="band page rm-room" id="films"><div class="rm-beam" aria-hidden="true"></div><div class="rm-ivy l" aria-hidden="true"></div><div class="rm-ivy r" aria-hidden="true"></div><div class="wrap">
   <h2>博物館</h2>
   <hr class="mdiv">
-  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">光影放映室</h3>
+  <h3 class="rm-t">光影放映室</h3>
   <p class="lede">伍輪看過的動畫、電影、影集和綜藝。片單捲成一捲膠卷，越往右越早看的；點海報看評分和心得，有雷的會先摺起來。</p>
   <div id="filmroom"></div>
-</div></section>
+</div><div class="wrap rm-go"><h3 class="rm-s">去別間逛逛</h3><nav class="rm-halls" aria-label="所有展間"></nav></div><div class="rm-floor" aria-hidden="true"><div class="rm-props"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i><i class="f5"></i><i class="f6"></i></div></div></section>
 <section class="band page" id="fanart"><div class="wrap">
   <h2>博物館</h2>
   <hr class="mdiv">
@@ -717,7 +717,7 @@ const BK=[];
 <script id="fw-fmdata">
 const FM=[];
 </script>
-<script id="fw-filmsjs" src="app/films.js?v=705cc0f424"></script>
+<script id="fw-filmsjs" src="app/films.js?v=99569d5f0c"></script>
 <script id="fw-fadata">
 const FA=[];
 </script>
