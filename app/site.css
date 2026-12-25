@@ -1891,7 +1891,7 @@ html:lang(en) #songs .scm{grid-template-columns:minmax(0,1fr)}html:lang(en) #son
 #toys .ts-stage{background:radial-gradient(ellipse 46% 70% at 50% 0,rgba(255,226,160,.36),transparent 72%),repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 3px,transparent 3px 34px,rgba(255,220,180,.05) 34px 38px,transparent 38px 64px),linear-gradient(#63222c,#2c0c12)}
 #toys .ts-v.sec .ts-stage{background:radial-gradient(ellipse 46% 70% at 50% 0,rgba(255,216,107,.55),transparent 72%),linear-gradient(#63222c,#2c0c12)}
 #toys .ts-dome{width:min(100%,390px);aspect-ratio:320/440;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
-#toys .ts-dome .ts-in{inset:15% 5% 5%;overflow:hidden}
+#toys .ts-dome .ts-in{inset:15% 5% 1%;overflow:hidden}#toys .ts-modes{gap:10px}
 #toys .ts-turn img{inset:4% 4% 0;height:96%;object-position:50% 100%}#toys .ts-dome model-viewer{translate:0 5%}
 #toys .ts-glass{border-radius:0;background:url(../assets/museum/dome.webp) 0 0/100% 100%}
 #toys .ts-dome.photo{aspect-ratio:4/4.6}#toys .ts-dome.photo .ts-in{inset:0}
