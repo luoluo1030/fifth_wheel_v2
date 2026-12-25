@@ -3,7 +3,7 @@
    爬蟲層架（2026-12-26）：四個家照實際的缸畫（rp_<誰>_home.webp），四隻也跟著時段換位置（rp_<誰><時段>.webp）。
    魚缸（2026-12-26）：一種魚一張卡，缸裡照實際隻數游（fs_<魚>.webp，橫排 4 格），時段不同位置不同。
    新的動物夥伴沒有動畫也沒關係：只有卡片，不會出現在客廳裡。樣式在 fw-petsroom.css */
-{const S=1254,ORD=[3,0,1,2],TN={3:'清晨',0:'白天',1:'傍晚',2:'晚上'};
+{const S=1254,ORD=[3,0,1,2];
   // 每個時段：[中心 x, 腳底 y, 格寬, 格高, 一輪秒數, 在做什麼, 影子]，座標是客廳圖（1254×1254）的位置
   const CATS={petmxjsm0fljzk4:['pt_beast',{3:[938,1152,211,116,3.2,'在啃貓草',1],0:[600,588,237,121,1.8,'在窗邊甩尾巴',1],1:[988,726,142,139,4.4,'在壁爐前取暖',1],2:[1030,950,180,140,3.6,'在扶手椅上睡覺']}],
     petmxj7a0abm4x0:['pt_orange',{3:[625,1128,218,159,3.2,'在伸懶腰',1],0:[632,1122,236,123,2.6,'在地毯上翻肚',1],1:[262,1160,219,131,2.4,'在吃飯',1],2:[229,944,244,96,3.8,'在沙發上打呼']}],
@@ -23,9 +23,9 @@
   const GS=[3.6,1.8,6,3];
   const PALL=(Array.isArray(PETS)?PETS:[]).filter(Boolean);for(const id in RP){const v=RP[id][2];CATS[id]=[RP[id][0],Object.fromEntries(ORD.map(t=>[t,[0,0,v[t][6],v[t][7],v[t][4],v[t][5]]]))]}
   for(const id in FS){const[k,v]=FS[id];CATS[id]=['fs_'+k,Object.fromEntries(ORD.map(t=>[t,[0,0,...FI[k]||FI[k+t],k==='garr'?GS[t]:t===2?4:1.6,v[t][0]]]))]}
-  const P=PALL.filter(p=>CATS[p.id]&&!RP[p.id]&&!FS[p.id]),rm=document.getElementById('lrrm'),tb=document.getElementById('lrtab');
+  const P=PALL.filter(p=>CATS[p.id]&&!RP[p.id]&&!FS[p.id]),rm=document.getElementById('lrrm');
   const hour=()=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'Asia/Taipei'}).format(new Date());return h<6?3:h<16?0:h<19?1:2};
-  let now=hour(),pick=null;const pc=v=>(v/S*100).toFixed(3)+'%';
+  let now=hour();const pc=v=>(v/S*100).toFixed(3)+'%';
   const spr=(k,t,s)=>`background-image:url(assets/museum/${k}${/^fs_(?!garr)/.test(k)?'':t}.webp);animation-duration:${s}s`;
   rm.insertAdjacentHTML('beforeend',P.map(p=>`<a class="lr-cat" href="#pet/${encodeURIComponent(p.id)}" data-pet="${p.id}"><i aria-hidden="true"></i><span></span></a>`).join(''));
   rm.querySelectorAll('.lr-cat span').forEach((e,i)=>e.textContent=P[i].name);
@@ -46,18 +46,14 @@
   const fdraw=t=>{if(tk.dataset.p==t)return;tk.dataset.p=t;tk.querySelectorAll('.fs-f').forEach(e=>e.remove());
     for(const id in FS){const p=PALL.find(p=>p.id===id);if(!p)continue;FS[id][1][t][1].forEach(([x,y,w,dx,s,c,r],i)=>{const g=FS[id][0]==='garr',k=c||FS[id][0]+(g?t:''),[fw,fh]=FI[k],a=document.createElement('a');a.className='fs-f'+(dx<0?' rv':'');a.href='#pet/'+id;a.dataset.pet=id;if(i)a.tabIndex=-1;a.setAttribute('aria-label',p.name);
       a.style.cssText=`left:${x}%;top:${y}%;rotate:${r||0}deg;width:${w}%;aspect-ratio:${fw}/${fh}`+(dx?`;--dx:${dx}cqw;animation:fsgo ${s}s linear ${-s*i*.31}s infinite`:'');a.innerHTML=`<i style="${spr('fs_'+k.replace(/\d/,''),t,g?GS[t]:t===2?4:k==='dani'?1:1.6)}"></i>`;tk.append(a)})}};
-  const tb2=document.getElementById('rptab'),tb3=document.getElementById('fstab');
-  tb.innerHTML=tb2.innerHTML=tb3.innerHTML=ORD.map(t=>`<button type="button" data-p="${t}">${TN[t]}</button>`).join('');
-  const draw=()=>{const t=pick??now;rm.dataset.p=t;rdraw(t);fdraw(t);
+  const draw=(t=now)=>{rm.dataset.p=t;rdraw(t);fdraw(t);
     rm.querySelectorAll('.lr-cat').forEach(a=>{const [k,v]=CATS[a.dataset.pet],[x,y,w0,h0,s,,sh]=v[t],z=/beast2|doubao[01]/.test(k+t)?1:1.14,w=w0*z,h=h0*z;a.style.cssText=`left:${pc(x-w/2)};top:${pc(y-h)};width:${pc(w)};aspect-ratio:${w}/${h}`;
       a.firstChild.style.cssText=spr(k,t,s);a.classList.toggle('sh',!!sh);a.dataset.at=k+t});
-    document.querySelectorAll('#pets .lr-tab button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===t));
-    document.querySelectorAll('.ptnow').forEach(e=>{const c=CATS[e.dataset.pet],here=e.closest('#pets'),u=here?t:now;e.hidden=!c;if(!c)return;
-      const v=c[1][u],q=RP[e.dataset.pet]?.68:FS[e.dataset.pet]?.6:1;e.innerHTML=(here?'':`<i class="lr-spr" aria-hidden="true" style="width:${v[2]*q}px;height:${v[3]*q}px;${spr(c[0],u,v[4])}"></i>`)+`<b>${u===now?'現在':TN[u]}</b><span>${v[5]}</span>`})};
-  for(const T of[tb,tb2,tb3])T.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick=+b.dataset.p===now?null:+b.dataset.p;draw()});
+    document.querySelectorAll('.ptnow').forEach(e=>{const c=CATS[e.dataset.pet],here=e.closest('#pets');e.hidden=!c;if(!c)return;
+      const v=c[1][t],q=RP[e.dataset.pet]?.68:FS[e.dataset.pet]?.6:1;e.innerHTML=(here?'':`<i class="lr-spr" aria-hidden="true" style="width:${v[2]*q}px;height:${v[3]*q}px;${spr(c[0],t,v[4])}"></i>`)+`<b>現在</b><span>${v[5]}</span>`})};
   // 滑過卡片時，客廳裡的那隻也亮起來；反過來也一樣
   const on=(id,v)=>document.querySelectorAll('#pets [data-pet]').forEach(e=>{const x=e.closest('.ptc,.lr-cat,.rp-t,.fs-f');if(x)x.classList.toggle('hi',v&&e.dataset.pet===id)});
   const pet=e=>{const c=e.target.closest?.('.ptc,.lr-cat,.rp-t,.fs-f');return c&&(c.dataset.pet||c.querySelector('.ptnow')?.dataset.pet)};
   const sec=document.getElementById('pets');for(const[n,v]of[['pointerover',1],['pointerout',0],['focusin',1],['focusout',0]])sec.addEventListener(n,e=>{const id=pet(e);if(id)on(id,!!v)});
-  window.FWpetnow=draw;draw();setInterval(()=>{const n=hour();if(n!==now){now=n;pick=null;draw()}},60000);
+  window.FWpetnow=draw;draw();setInterval(()=>{const n=hour();if(n!==now){now=n;draw()}},60000);
 }
