@@ -217,6 +217,8 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     if(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))bad.push('橫向溢出');
     const id=await pg.getAttribute('#lrrm .lr-cat','data-pet');await pg.click('#lrrm .lr-cat i');await pg.waitForFunction(i=>location.hash==='#pet/'+i&&document.querySelector('#petp.on .ptnow:not([hidden]) .lr-spr'),id,{timeout:8000}).catch(()=>bad.push('點貓沒有進到牠的頁面'));
     if(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))bad.push('貓咪頁橫向溢出');
+    // 今日狀態：魚和爬蟲用自己的句子，不會出現貓的
+    bad.push(...await pg.evaluate(()=>{const cat=/罐罐|鍵盤|洗完澡|給摸|看鳥|滿屋子/,e=[];for(let i=0;i<60;i++)for(const kd of['肥尾守宮','侏儒鬆獅蜥','櫻桃燈','斑馬魚'])if(cat.test(FW.petToday({id:'t'+i,kd})))e.push(kd+'出現貓的狀態');return[...new Set(e)]}));
     if(bad.length)throw new Error(bad.join('；'))},o);
   // 糞作鑑定所：每個榜的第一名都在鑑定儀上，玻璃管高度等於分數，其他名次是報告；沒有紀錄的年份也不會壞
   for(const[n,o]of[['桌機',{viewport:{width:1400,height:900}}],['iPhone',devices['iPhone 13']]])await page(`糞作鑑定所（${n}）`,'index.html','#games',async pg=>{
