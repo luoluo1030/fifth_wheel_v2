@@ -1,77 +1,18 @@
-/* 🎨 異想創意館（#fanart，fw-fanart.js）：美術館沙龍掛畫牆＋聚光燈＋展品說明牌 */
-#fanart{--fa-wall:#2f4a43;--fa-wall2:#264039;--fa-gold:#d6b25e;--fa-gold2:#8a6a24;--fa-brass:#c9a45a;--fa-wood:#6b4423}
-/* 入口名牌＋篩選 */
-.fa-lobby{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin:0 0 16px}
-.fa-plaque{display:grid;gap:2px;padding:12px 22px;border-radius:6px;text-align:center;color:#2b1d07;font-family:Georgia,"Noto Serif TC","PMingLiU",serif;
-  background:linear-gradient(160deg,#f3dc9b,#c9a45a 45%,#f0d48a 60%,#a7832f);box-shadow:4px 4px 0 var(--line),inset 0 0 0 2px #fff6,inset 0 0 0 4px #7a5a1c55}
-.fa-plaque small{font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.35em;opacity:.75}
-.fa-plaque b{font-size:24px;letter-spacing:.2em}
-.fa-plaque span{font-size:13px;opacity:.85}
-.fa-ctl{display:grid;gap:10px;flex:1 1 320px}
-.fa-tabs{display:flex;flex-wrap:wrap;gap:8px}
-.fa-tabs [role=tab]{font:inherit;font-weight:800;font-size:16px;min-height:44px;padding:6px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer}
-.fa-tabs [role=tab] small{font-weight:600;color:var(--soft);font-size:13px}
-.fa-tabs [aria-selected=true]{background:var(--ban);color:var(--banI);box-shadow:3px 3px 0 var(--line)}
-.fa-tabs [aria-selected=true] small{color:inherit;opacity:.8}
-.fa-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
-.fa-sel{display:flex;gap:6px;align-items:center;font-weight:700;font-size:15px}
-.fa-sel select{font:inherit;min-height:42px;padding:4px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);max-width:60vw}
-/* 牆：壁紙花紋＋下方護牆板 */
-.fa-wall{--mx:50%;--my:-400px;position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:56px 46px;padding:70px 28px 120px;border-radius:14px;overflow:hidden;
-  background:
-    linear-gradient(transparent calc(100% - 64px),#3b2414 calc(100% - 64px),#3b2414 calc(100% - 58px),#5a3a22 calc(100% - 58px)),
-    radial-gradient(circle at 50% 50%,#ffffff10 0 7px,transparent 8px) 0 0/44px 44px,
-    radial-gradient(ellipse 9px 18px at 50% 50%,#00000022 0 100%,transparent) 22px 22px/44px 44px,
-    linear-gradient(90deg,var(--fa-wall),var(--fa-wall2) 50%,var(--fa-wall));
-  box-shadow:6px 6px 0 var(--line),inset 0 18px 30px #0007;isolation:isolate}
-/* 聚光燈：有滑鼠時牆變暗，滑鼠所在處亮起來（蓋在作品上面但不擋點擊） */
-.fa-wall.fa-spot::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;transition:background .15s;
-  background:radial-gradient(circle 300px at var(--mx) var(--my),#fff3d10f 0,transparent 55%,#0b0604a6 100%)}
-.fa-none{color:#f5ecd9;padding:40px 0}
-/* 一件作品 */
-.fa-pc{--h:230px;position:relative;margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;transform:translateY(var(--dy)) rotate(var(--rot));max-width:100%}
-.fa-s{--h:170px}.fa-m{--h:230px}.fa-l{--h:310px}
-/* 畫燈：一支黃銅桿，往下打一道暖光 */
-.fa-lamp{position:absolute;top:-30px;left:50%;width:58px;height:12px;margin-left:-29px;border-radius:0 0 30px 30px;background:linear-gradient(#e8c977,#8a6a24);box-shadow:0 2px 0 #0005;z-index:2}
-.fa-lamp::before{content:'';position:absolute;left:50%;top:-14px;width:4px;height:16px;margin-left:-2px;background:#8a6a24}
-.fa-lamp::after{content:'';position:absolute;left:50%;top:10px;width:calc(var(--h)*var(--ar)*1.1 + 40px);height:calc(var(--h)*.75);transform:translateX(-50%);pointer-events:none;
-  background:radial-gradient(ellipse at 50% 0,#fff2c255,transparent 70%);mix-blend-mode:screen}
-/* 畫框按鈕 */
-.fa-frame{all:unset;box-sizing:border-box;display:block;cursor:zoom-in;position:relative;max-width:100%;transition:transform .25s,box-shadow .25s}
-.fa-frame:hover,.fa-frame:focus-visible{transform:translateY(-4px) scale(1.02)}
-.fa-frame:focus-visible{outline:3px solid var(--fa-gold);outline-offset:6px}
-.fa-mat{display:block;padding:12px;background:#f6f1e4;box-shadow:inset 0 0 0 1px #0002,inset 2px 2px 6px #0003}
-.fa-art{position:relative;display:block;height:var(--h);aspect-ratio:var(--ar);max-width:min(78vw,640px);overflow:hidden;background:#111;
-  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* 🎨 異想創意館（#fanart，fw-fanart.js）：作品圖的防下載、提示和展品說明牌；畫室、畫框、掛畫軌在 fw-fanartroom.css */
+#fanart{--fa-brass:#c9a45a}
+.fa-art{position:relative;display:block;overflow:hidden;background:#e9dcc3;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .fa-art img,.fa-big img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
 /* 透明遮罩：右鍵、長按點到的是這層，不是圖 */
 .fa-art::after,.fa-big::after{content:'';position:absolute;inset:0;background:transparent}
-/* 畫框樣式 */
-.fa-f-gold{padding:16px;background:linear-gradient(135deg,#f6dc8c,#b08a32 30%,#f3d27a 50%,#8a6a24 75%,#e7c66e);
-  box-shadow:0 14px 24px #0008,inset 0 0 0 3px #fff4,inset 0 0 0 6px #6b4f1555,inset 0 0 0 9px #f3d27a88}
-.fa-f-black{padding:9px;background:#141414;box-shadow:0 12px 22px #0008,inset 0 0 0 1px #444}
-.fa-f-black .fa-mat{padding:22px;background:#fbfaf6}
-.fa-f-wood{padding:14px;background:repeating-linear-gradient(100deg,#7a4e2a 0 6px,#6b4423 6px 11px,#83552e 11px 15px);box-shadow:0 12px 22px #0008,inset 0 0 0 2px #0004,inset 0 0 0 5px #a06b3c55}
-.fa-f-white{padding:10px;background:#f4f1ea;box-shadow:0 12px 22px #0007,inset 0 0 0 1px #0002}
-.fa-f-white .fa-mat{padding:6px;background:#e8e2d3}
-.fa-f-oval{padding:14px;border-radius:50%;background:linear-gradient(135deg,#f6dc8c,#b08a32 35%,#f3d27a 55%,#8a6a24);box-shadow:0 14px 24px #0008,inset 0 0 0 4px #fff4}
-.fa-f-oval .fa-mat{border-radius:50%;padding:10px}.fa-f-oval .fa-art{border-radius:50%}
-/* 銅色名牌 */
-.fa-plate{display:grid;gap:1px;max-width:min(240px,80vw);padding:5px 14px;border-radius:3px;text-align:center;color:#2b1d07;font-family:Georgia,"Noto Serif TC","PMingLiU",serif;
-  background:linear-gradient(160deg,#ecd290,#b8924a 55%,#dcbc6c);box-shadow:0 3px 6px #0007,inset 0 0 0 1px #fff6}
-.fa-plate b{font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fa-plate span{font-size:12px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fa-legal{margin:10px 0 0;text-align:center}
 .fa-tip{position:fixed;z-index:9999;padding:8px 14px;border-radius:10px;background:#1b130c;color:#f7e7c4;font-size:14px;font-weight:700;box-shadow:3px 3px 0 #0006;pointer-events:none}
 /* 展品說明牌 */
 .fa-dlg{width:min(1040px,96vw);max-width:none;max-height:94dvh;overflow:auto;border:0;border-radius:12px;padding:0;background:#1a2622;color:var(--ink);box-shadow:8px 8px 0 var(--line)}
 .fa-dlg::backdrop{background:rgba(8,6,4,.85);backdrop-filter:blur(3px)}
 .fa-v{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:0;min-height:min(70dvh,640px)}
 .fa-stage{position:relative;display:grid;place-items:center;padding:34px;background:radial-gradient(ellipse at 50% 30%,#3a5a51,#16211d 75%)}
-.fa-big{position:relative;aspect-ratio:var(--ar);max-height:72dvh;max-width:100%;width:auto;height:min(72dvh,640px);padding:14px;
-  background:linear-gradient(135deg,#f6dc8c,#b08a32 30%,#f3d27a 50%,#8a6a24 75%,#e7c66e);box-shadow:0 20px 40px #000a;
+.fa-big{position:relative;aspect-ratio:var(--ar);max-height:72dvh;max-width:100%;width:auto;height:min(72dvh,640px);box-shadow:0 20px 40px #000a;
   -webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.fa-big img{background:#111}.fa-big::after{inset:14px}
+.fa-big img{background:#111}
 .fa-nv{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:2px solid #f3d27a;background:#0009;color:#f3d27a;font-size:28px;line-height:1;cursor:pointer}
 .fa-prev{left:10px}.fa-next{right:10px}
 .fa-nv:hover,.fa-nv:focus-visible{background:#f3d27a;color:#1a120a}
@@ -86,16 +27,7 @@
 .fa-tg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0}.fa-tg span{font:13px/1.6 system-ui,sans-serif;padding:1px 10px;border-radius:999px;border:1px solid #c9b98f}
 .fa-cr{margin:auto 0 0;padding-top:12px;border-top:1px dashed #c9b98f;font:12px/1.6 system-ui,sans-serif;color:#7d6e57}
 .fa-x{display:flex;justify-content:flex-end}
-@media (max-width:760px){
-  .fa-wall{gap:44px 18px;padding:56px 10px 96px}
-  .fa-s{--h:120px}.fa-m{--h:150px}.fa-l{--h:200px}
-  .fa-pc{transform:translateY(calc(var(--dy)*.4)) rotate(var(--rot))}
-  .fa-art{max-width:80vw}
-  .fa-f-gold,.fa-f-wood,.fa-f-oval{padding:9px}.fa-mat{padding:7px}.fa-f-black .fa-mat{padding:12px}
-  .fa-v{grid-template-columns:minmax(0,1fr)}
-  .fa-stage{padding:22px 12px}.fa-big{height:auto;width:min(100%,calc(60dvh*var(--ar)));max-height:60dvh;padding:9px}.fa-big::after{inset:9px}
-  .fa-dlg{width:100vw;max-height:100dvh}
-  .fa-plaque b{font-size:20px}
-}
-@media (prefers-reduced-motion:reduce){.fa-frame,.fa-wall.fa-spot::after{transition:none}.fa-frame:hover{transform:none}}
-@media print{.fa-wall img,.fa-big img{visibility:hidden}}
+@media (max-width:760px){.fa-v{grid-template-columns:minmax(0,1fr)}
+  .fa-stage{padding:22px 12px}.fa-big{height:auto;width:min(100%,calc(60dvh*var(--ar)));max-height:60dvh}
+  .fa-dlg{width:100vw;max-height:100dvh}}
+@media print{#fanart img{visibility:hidden}}

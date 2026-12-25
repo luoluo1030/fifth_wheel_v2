@@ -2,8 +2,8 @@
    - 資料：資料 repo 的 fanart 集合 → 匯出成 const FA=[...]（圖在網站 fanart/<id>.jpg，旁邊有 _thumb_400w／_full_1200w.webp）
      id n(作品名) ar(作者署名) al(作者連結 https) k(fan 觀眾二創／com 委託) who(l/n/b 畫的是誰) dt(日期) one(作者的話) note(伍輪的感想) tags[] img w h(圖的寬高)
      沒勾作者同意 ok 的、私人筆記 priv 本來就不匯出
-   - 版面：美術館「沙龍掛畫牆」。壁紙牆上錯落掛著大小、畫框都不一樣的作品，每幅上面有一盞畫燈、下面有銅色名牌；
-     有滑鼠的裝置，牆面暗下來，聚光燈跟著滑鼠走。點作品打開「展品說明牌」檢視窗，可以左右翻上一件／下一件
+   - 版面：畫家的畫室。大拱窗外的天空跟著台北時間變，窗前畫架放最新的一件；其他作品大小錯落，用鍊子掛在黃銅掛畫軌，
+     觀眾二創用木框、委託作品用金框，每幅上面有一盞畫燈。點作品打開「展品說明牌」檢視窗，可以左右翻上一件／下一件
    - 防下載（網頁沒辦法真的防止，只能嚇阻）：圖在後台上傳時就縮小並燒進浮水印；網站上圖片上面蓋一層透明遮罩、
      禁止右鍵、拖曳、iOS 長按選單；不提供原圖連結。截圖擋不了
    - ?art=<id>#fanart 直接打開一件
@@ -29,43 +29,42 @@
   const SRC=(typeof FA!=='undefined'&&Array.isArray(FA))?FA:[];
   const ALL=(SRC.length?SRC:(/[?&](mock=true|adem=1)\b/.test(location.search)?demo():[])).filter(a=>a&&a.img&&a.ar)
     .map(a=>({...a,n:a.n||'無題',k:K[a.k]?a.k:'fan',tags:Array.isArray(a.tags)?a.tags.filter(Boolean):[],img:fx(a.img),ar_:(+a.w>0&&+a.h>0)?Math.max(.45,Math.min(2.2,a.w/a.h)):.8}));
-  if(!ALL.length){box.innerHTML='<p class="small">異想創意館佈展中，作品很快就會掛上牆！</p>';return}
+  // 畫室一角：大拱窗、畫架、矮櫃；h 是畫架上的畫布，side 是旁邊的字
+  const scene=(h,side)=>`<div class="fa-scene"><div class="fa-win"><i class="fa-sky" aria-hidden="true"></i><i class="fa-window" aria-hidden="true"></i><i class="fa-stool" aria-hidden="true"></i><div class="fa-easel">${h}</div></div><div class="fa-side">${side}<i class="fa-chest" aria-hidden="true"></i></div></div>`;
+  if(!ALL.length){box.innerHTML=scene('<div class="fa-hero fa-canvas"><p>異想創意館佈展中，作品很快就會掛上牆！</p></div>','')
+    +`<div class="fa-wall fa-empty" aria-hidden="true">${[['gold',.8],['paint',1.3],['wood',1],['oval',.8]].map(([f,a])=>`<div class="fa-pc fa-s" style="--dy:0px;--ar:${a}"><div class="fa-hang"><span class="fa-frame fa-f-${f}"><span class="fa-art"></span></span></div></div>`).join('')}</div>`;return}
 
   const dTxt=d=>{const m=/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(d||'');if(!m)return '';return m[1]+' 年'+(m[2]?` ${+m[2]} 月`:'')+(m[3]?` ${+m[3]} 日`:'')};
-  // 每件作品的畫框、大小、歪斜角度依 id 固定，重新整理也不會亂跳
-  const FR=['gold','black','wood','white','gold','oval'];
-  const look=(a,i)=>{const h=HASH(a.id);let fr=FR[h%FR.length];if(fr==='oval'&&(a.ar_>1.3||a.ar_<.6))fr='gold';
-    const sz=i===0?'l':['m','s','m','l','s','m'][(h>>3)%6];return {fr,sz,rot:(((h>>6)%7)-3)*.35,dy:(((h>>9)%5)-2)*10}};
+  // 每件作品的畫框、大小、掛的高度依 id 固定，重新整理也不會亂跳
+  const look=a=>{const h=HASH(a.id),oval=a.ar_>=.68&&a.ar_<=.95&&h%3===0;
+    return {fr:a.k==='com'?(oval?'oval':'gold'):h%2?'wood':'paint',sz:['m','s','m','l','s','m'][(h>>3)%6],dy:((h>>9)%4)*13}};
   // 篩選
   const F={k:'',ar:'',who:''};
   const ARS=[...new Map(ALL.map(a=>[a.ar,0])).keys()].map(n=>[n,ALL.filter(a=>a.ar===n).length]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
   const WHOS=['l','n','b'].filter(w=>ALL.some(a=>a.who===w));
   const cnt=k=>ALL.filter(a=>!k||a.k===k).length;
-  box.innerHTML=`<div class="fa-lobby"><div class="fa-plaque"><small>FIFTH WHEEL MUSEUM</small><b>異想創意館</b><span>本館收藏 ${ALL.length} 件・${ARS.length} 位創作者</span></div>
-      <div class="fa-ctl"><div class="fa-tabs" role="tablist" aria-label="展區"><button type="button" role="tab" data-ak="" aria-selected="true">🖼 全部展品 <small>${cnt('')}</small></button>${Object.keys(K).filter(cnt).map(k=>`<button type="button" role="tab" data-ak="${k}" aria-selected="false">${K[k][0]} ${K[k][1]} <small>${cnt(k)}</small></button>`).join('')}</div>
+  box.innerHTML=`<div class="fa-ctl"><div class="fa-tabs" role="tablist" aria-label="展區"><button type="button" role="tab" data-ak="" aria-selected="true">全部展品 <small>${cnt('')}</small></button>${Object.keys(K).filter(cnt).map(k=>`<button type="button" role="tab" data-ak="${k}" aria-selected="false">${K[k][1]} <small>${cnt(k)}</small></button>`).join('')}</div>
       <div class="fa-bar">${ARS.length>1?`<label class="fa-sel"><span>創作者</span><select data-as="ar"><option value="">全部</option>${ARS.map(([n,c])=>`<option value="${E(n)}">${E(n)}（${c}）</option>`).join('')}</select></label>`:''}
-      ${WHOS.length>1?`<div class="cdchips" role="group" aria-label="畫的是誰"><button type="button" class="chip" data-aw="" aria-pressed="true">全部</button>${WHOS.map(w=>`<button type="button" class="chip" data-aw="${w}" aria-pressed="false">${E(w==='b'?'兩個人':WN[w])}</button>`).join('')}</div>`:''}</div></div></div>
-    <div class="fa-wall" id="fawall" aria-live="polite"></div>
+      ${WHOS.length>1?`<div class="cdchips" role="group" aria-label="畫的是誰"><button type="button" class="chip" data-aw="" aria-pressed="true">全部</button>${WHOS.map(w=>`<button type="button" class="chip" data-aw="${w}" aria-pressed="false">${E(w==='b'?'兩個人':WN[w])}</button>`).join('')}</div>`:''}</div></div>
+    <div id="fawall" aria-live="polite"></div>
     <p class="small fa-legal">🎨 每件作品的著作權都屬於原作者，經作者同意後展出。圖片有浮水印，僅供欣賞，請勿下載、轉載或商業使用。</p>
     <dialog class="fa-dlg" id="fadlg" aria-label="展品說明"><div id="faview"></div></dialog>`;
   const wall=box.querySelector('#fawall'),dlg=box.querySelector('#fadlg'),view=box.querySelector('#faview');
   const list=()=>ALL.filter(a=>(!F.k||a.k===F.k)&&(!F.ar||a.ar===F.ar)&&(!F.who||a.who===F.who||a.who==='b'));
   let cur=[];
-  const piece=(a,i)=>{const L=look(a,i);
-    return `<figure class="fa-pc fa-${L.sz}" style="--rot:${L.rot}deg;--dy:${L.dy}px;--ar:${a.ar_}"><span class="fa-lamp" aria-hidden="true"></span>
-      <button type="button" class="fa-frame fa-f-${L.fr}" data-a="${E(a.id)}" aria-label="${E(a.n+'，作者 '+a.ar+'，'+K[a.k][1])}"><span class="fa-mat"><span class="fa-art">
-      <img ${IMGA(E(a.img),'(max-width:760px) 45vw, 360px')} alt="" loading="lazy" decoding="async" draggable="false"></span></span></button>
+  const lab=a=>E(a.n+'，作者 '+a.ar+'，'+K[a.k][1]);
+  const piece=a=>{const L=look(a);
+    return `<figure class="fa-pc fa-${L.sz}" style="--dy:${L.dy}px;--ar:${a.ar_}"><div class="fa-hang"><span class="fa-lamp" aria-hidden="true"></span>
+      <button type="button" class="fa-frame fa-f-${L.fr}" data-a="${E(a.id)}" aria-label="${lab(a)}"><span class="fa-art">
+      <img ${IMGA(E(a.img),'(max-width:760px) 45vw, 360px')} alt="" loading="lazy" decoding="async" draggable="false"></span></button></div>
       <figcaption class="fa-plate"><b>${E(a.n)}</b><span>© ${E(a.ar)}</span></figcaption></figure>`};
-  const render=()=>{cur=list();
-    wall.innerHTML=cur.length?cur.map(piece).join(''):'<p class="small fa-none">這個展區還沒有作品，換個篩選看看。</p>';
+  // 畫架上放日期最新的一件（換篩選就換成那個展區最新的），其他照原本順序掛牆上
+  const render=()=>{const L=list(),top=L.reduce((m,a)=>!m||String(a.dt||'')>String(m.dt||'')?a:m,null);cur=top?[top,...L.filter(a=>a!==top)]:[];
+    wall.innerHTML=top?scene(`<button type="button" class="fa-hero" style="--ar:${top.ar_}" data-a="${E(top.id)}" aria-label="${lab(top)}"><span class="fa-art"><img ${IMGA(E(top.img),'460px')} alt="" decoding="async" draggable="false"></span></button>`,
+      `<div class="fa-new"><small>最新作品</small><b>${E(top.n)}</b><span>© ${E(top.ar)}</span>${top.one?`<q>${E(top.one)}</q>`:''}</div>`)
+      +(cur.length>1?`<div class="fa-wall">${cur.slice(1).map(piece).join('')}</div>`:''):'<p class="fa-none">這個展區還沒有作品，換個篩選看看。</p>';
     box.querySelectorAll('[data-ak]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ak===F.k))};
   render();
-
-  // 聚光燈跟著滑鼠走（只在有滑鼠的裝置；觸控裝置整面牆都亮）
-  const fine=matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
-  if(fine){wall.classList.add('fa-spot');let raf=0;
-    wall.addEventListener('pointermove',e=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const r=wall.getBoundingClientRect();wall.style.setProperty('--mx',(e.clientX-r.left)+'px');wall.style.setProperty('--my',(e.clientY-r.top)+'px')})});
-    wall.addEventListener('pointerleave',()=>{wall.style.setProperty('--mx','50%');wall.style.setProperty('--my','-400px')})}
 
   box.addEventListener('click',e=>{const t=e.target.closest('[data-ak]');if(t){F.k=t.dataset.ak;render();return}
     const w=e.target.closest('[data-aw]');if(w){F.who=w.dataset.aw;box.querySelectorAll('[data-aw]').forEach(x=>x.setAttribute('aria-pressed',x===w));render();return}
@@ -85,7 +84,7 @@
   let at=-1;
   const open=id=>{let i=cur.findIndex(x=>x.id===id),L=cur;if(i<0){L=ALL;i=ALL.findIndex(x=>x.id===id)}if(i<0)return;cur=L;at=i;const a=L[i];
     const dl=[['類型',K[a.k][0]+' '+K[a.k][1]],['主角',WN[a.who]],['日期',dTxt(a.dt)]].filter(x=>x[1]);
-    view.innerHTML=`<div class="fa-v"><div class="fa-stage"><div class="fa-big" style="--ar:${a.ar_}"><img src="${E(IMG(a.img,'f'))}" alt="${E(a.n+'，作者 '+a.ar)}" decoding="async" draggable="false"></div>
+    view.innerHTML=`<div class="fa-v"><div class="fa-stage"><div class="fa-big fa-f-${look(a).fr==='oval'?'gold':look(a).fr}" style="--ar:${a.ar_}"><img src="${E(IMG(a.img,'f'))}" alt="${E(a.n+'，作者 '+a.ar)}" decoding="async" draggable="false"></div>
       ${L.length>1?`<button type="button" class="fa-nv fa-prev" data-an="-1" aria-label="上一件">‹</button><button type="button" class="fa-nv fa-next" data-an="1" aria-label="下一件">›</button>`:''}</div>
       <div class="fa-label"><p class="fa-no">No. ${String(i+1).padStart(3,'0')} / ${String(L.length).padStart(3,'0')}</p><h3>${E(a.n)}</h3>
         <p class="fa-by">© ${E(a.ar)}${a.al&&/^https:\/\//.test(a.al)?` <a href="${E(a.al)}" target="_blank" rel="noopener">前往作者頁面 ↗</a>`:''}</p>
