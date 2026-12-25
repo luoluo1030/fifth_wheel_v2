@@ -14,7 +14,7 @@ const cdFindDup=(c,skip)=>{const k=cdKey(c);return k?Object.values(CARDS).find(x
 const cdLabel=c=>[c.n||'未命名',c.set,c.no,c.kind&&c.kind!=='raw'?CDK[c.kind]:''].filter(Boolean).join('・');
 const cdDefaults=()=>{const d={};for(const f of CDF)d[f.k]=f.type==='check'?true:f.k==='qty'?1:f.type==='number'?0:f.list?f.list[0][0]:'';
   Object.assign(d,{kind:'raw',holo:'none',lang:'日文'});for(const[k]of CDIMG)d[k]='';return d};
-function cdClean(d){if(d.kind!=='slab'){d.gco='';d.gr=''}if(d.kind==='pack'||d.kind==='frame'){d.holo='none';d.clear=''}if(d.kind!=='frame')d.inc='';return d}
+function cdClean(d){if(d.kind!=='slab'){d.gco='';d.gr=''}if(d.kind==='pack'||d.kind==='frame'){d.holo='none';d.clear=''}if(!cdLand(d.kind,d.land))d.land='';if(d.kind!=='frame')d.inc='';return d}
 const cdDay=()=>new Date(Date.now()+8*36e5).toISOString().slice(0,10).replace(/-/g,'');
 async function cdDownload(name,data,type){const b=new Blob([data],{type});try{const D=await FW.use('downloads');if(D){await D.save({filename:name,data:b});return}}catch(e){}
   const u=URL.createObjectURL(b);const a=Object.assign(document.createElement('a'),{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
@@ -166,7 +166,7 @@ async function cdImgApply(btn){const box0=$('cdImgP');const A=await getAssets();
   // 分兩步：照片檔上傳（q.aid 記住，重試時不用再傳）→ 把照片放到卡片並存檔。兩步都成功才算完成，沒成功的留在清單
   const lock=document.querySelectorAll('#cdImgP select,#cdImgP input,#cdImgP button');lock.forEach(x=>x.disabled=true);btn.disabled=true;let n=0;const up=new Map(),done=new Set();
   for(const q of todo){n++;msg.textContent=`上傳中 ${n}/${todo.length}…`;q.err='';const c=CARDS[q.id];if(!c){q.err='這張卡已經被刪掉了';continue}
-    const ratio=q.face==='x'?0:cdR(c.kind);
+    const ratio=q.face==='x'?0:cdR(c.kind,c.land);
     if(!q.aid)try{const b=hand&&ratio?await FW.cropShrink(q.file,{ratio,max:1200,title:`裁切「${cdLabel(c)}」的${q.face==='b'?'背面':'正面'}`}):await cdAutoCrop(q.file,ratio);
       q.aid=(await A.upload(FW.fileOf(b,'card'))).id}
     catch(x){console.warn(x);q.err=x&&x.fwCancel?'你取消了裁切':'照片沒有上傳成功：'+FW.gh.why(x);continue}
