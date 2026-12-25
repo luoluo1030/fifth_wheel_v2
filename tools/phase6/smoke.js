@@ -67,9 +67,9 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
   await page('卡牌再顯示','index.html','#cards',async pg=>{await pg.waitForSelector('#cdgrid .cdcell',{timeout:15000}).catch(()=>{});if(!await pg.$('#cards [data-more]'))return;
     const n=()=>pg.$$eval('#cdgrid .cdcell',x=>x.length),a=await n();await pg.evaluate(()=>scrollTo(0,document.body.scrollHeight));await pg.waitForTimeout(500);if(await n()!==a)throw new Error('捲到底就自己載入了');
     await pg.click('#cards [data-more]');if(await n()<=a)throw new Error('按再顯示沒有多出卡片')});
-  // 大衣櫃佈景：今日穿搭和每一天都在木櫃裡、說明在紙上；找單品篩得到也清得掉；檢視窗打得開、換得了天
-  await page('大衣櫃佈景','index.html?ofdemo=1','#closet',async pg=>{const n=await pg.$$eval('#closet .rm-cab #ofgrid .ofcell',x=>x.length);if(!n)return;
-    if(!await pg.$('#closet .ofward .rm-cab .ofinfo'))throw new Error('今日穿搭不在木櫃裡');
+  // 大衣櫃佈景：今日穿搭掛在雙開門衣櫃裡、每一天掛在衣桿上、地板有五件擺設；找單品篩得到也清得掉；檢視窗打得開、換得了天
+  await page('大衣櫃佈景','index.html?ofdemo=1','#closet',async pg=>{const n=await pg.$$eval('#closet .ofrail #ofgrid .ofcell',x=>x.length);if(!n)return;
+    if(!await pg.$('#closet .ofward .ofhang .ofpic')||await pg.$$eval('#closet .rm-props i',x=>x.length)!==5)throw new Error('今日穿搭不在衣櫃裡，或地板擺設少了');
     await pg.fill('#closet [data-of=q]','zzzz');if(await pg.$('#ofgrid .ofcell'))throw new Error('找單品沒有篩選');await pg.fill('#closet [data-of=q]','');if(await pg.$$eval('#ofgrid .ofcell',x=>x.length)!==n)throw new Error('清空後數量不對');
     await pg.click('#ofgrid .ofcell');const a=await pg.textContent('#ofview .oflab');if(n>1){await pg.click('[data-ov=prev]');if(await pg.textContent('#ofview .oflab')===a)throw new Error('前一天沒有換')}
     await pg.click('[data-ov=x]');if(await pg.$eval('#ofdlg',d=>d.open))throw new Error('檢視窗關不掉')});
