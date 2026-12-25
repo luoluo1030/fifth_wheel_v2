@@ -13,7 +13,7 @@
     arr(VN).forEach(v=>v&&add('黑膠',v.t,v.a,()=>after('#vinyl',()=>{const b=[...document.querySelectorAll('#vinyl [data-i][aria-label]')].find(x=>x.getAttribute('aria-label').includes(v.t));b?b.click():0})));
     arr(SG).forEach(s=>s&&add('歌回',s.t,s.a,()=>after('#songs',()=>setQ('sgq2',s.t))));
     arr(HL).forEach(c=>c&&c.title&&add('精華',c.title,c.ch||c.who||'',()=>after('#clips',()=>{const b=[...document.querySelectorAll('[data-cl]')].find(x=>(x.getAttribute('aria-label')||'').includes(c.title));b?b.click():0})));
-    arr(PETS).forEach(p=>p&&add('動物',p.name,[p.title,p.sp].filter(Boolean).join('・'),()=>{location.hash='#pet/'+encodeURIComponent(p.id)}));
+    arr(PETS).forEach(p=>p&&add('動物',p.name,[p.title,p.kd,p.sp].filter(Boolean).join('・'),()=>{location.hash='#pet/'+encodeURIComponent(p.id)}));
     const F=FAN&&typeof FAN==='object'?FAN:{};arr(F.memes).forEach(m=>m&&add('台內梗',m.w,m.d,()=>{location.hash='#fans'}));
     return L};
   const IC={'頁面':'🧭','遊戲':'🎮','黑膠':'💿','歌回':'🎤','精華':'🎬','動物':'🐾','台內梗':'💬'};

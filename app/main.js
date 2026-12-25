@@ -319,7 +319,7 @@ window.addEventListener('hashchange',()=>FW.vt(go,1));go();
   const bdOf=p=>{const m=/^(?:(\d{4})-)?(\d{2})-(\d{2})$/.exec(p.bday||'');return m?`${m[1]?m[1]+'/':''}${m[2]}/${m[3]}`:(p.bday||'')};
   const fld=(l,v,w)=>v?`<div${w?' class="w"':''}><dt>${l}</dt><dd>${esc(v)}</dd></div>`:'';
   const photo=p=>{const a=IMG(p.cover),b=IMG(p.hover);return `<div class="ptph" style="--c:${col(p.color)}">${a?`<img ${fwImgA(a,'(max-width:760px) 92vw, 480px')} alt="${esc(p.name)}的照片" loading="lazy">`:`<span class="ne" aria-hidden="true">🐾</span>`}${a&&b?`<img class="h2" ${fwImgA(b,'(max-width:760px) 92vw, 480px')} alt="" loading="lazy">`:''}${p.st?`<span class="ptst">${esc(p.st)}</span>`:''}</div>`};
-  const card=p=>`<a class="ptc" href="#pet/${encodeURIComponent(p.id)}" style="--c:${col(p.color)}">${photo(p)}<div class="ptb"><h3>${esc(p.name)}</h3>${p.title?`<span class="ttl">${esc(p.title)}</span>`:''}<p class="ptnow" data-pet="${esc(p.id)}" hidden></p><dl class="ptf">${fld('生日',bdOf(p))}${fld(p.rip?'享年':'年齡',ageOf(p))}${fld('性別',p.sex)}${fld('體重',p.wt)}${fld('身高／體長',p.ht)}${fld('喜歡的食物',p.food)}${fld('興趣',p.hobby,1)}</dl></div></a>`;
+  const card=p=>`<a class="ptc" href="#pet/${encodeURIComponent(p.id)}" style="--c:${col(p.color)}">${photo(p)}<div class="ptb"><h3>${esc(p.name)}</h3>${p.title?`<span class="ttl">${esc(p.title)}</span>`:''}<p class="ptnow" data-pet="${esc(p.id)}" hidden></p><dl class="ptf">${fld('物種',p.kd)}${fld('品種',p.sp)}${fld('生日',bdOf(p))}${fld(p.rip?'享年':'年齡',ageOf(p))}${fld('性別',p.sex)}${fld('體重',p.wt)}${fld('身高／體長',p.ht)}${fld('喜歡的食物',p.food)}${fld('興趣',p.hobby,1)}</dl></div></a>`;
   document.getElementById('ptg').innerHTML=P.length?P.map(card).join(''):'<p class="lvo">動物夥伴們正在整理儀容，敬請期待 🐾</p>';
   let LB=[],LI=0;const lb=document.getElementById('plb');const $l=id=>document.getElementById(id);
   const lbShow=()=>{const x=LB[LI];if(!x)return;const im=$l('plbi');im.onerror=()=>{im.onerror=null;im.src=x.src};im.src=fwImg(x.src,'f');$l('plbi').alt=x.cap||'照片';$l('plbc').textContent=[x.d,x.cap].filter(Boolean).join('　');$l('plbp').disabled=LB.length<2;$l('plbn').disabled=LB.length<2};
@@ -334,7 +334,7 @@ window.addEventListener('hashchange',()=>FW.vt(go,1));go();
     const i=P.indexOf(p),prev=P[(i-1+P.length)%P.length],next=P[(i+1)%P.length];
     box.innerHTML=`<p class="fbk"><a href="#pets">← 小夥伴起居室</a></p>
       <div class="pthero" style="--c:${col(p.color)}">${photo(p)}<div class="ptb" style="padding:0"><h2 style="margin:0">${esc(p.name)}</h2>${p.title?`<span class="ttl">${esc(p.title)}</span>`:''}${(p.tags||[]).length?`<div class="pttags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<p class="ptnow" data-pet="${esc(p.id)}" hidden></p>${p.intro?`<p class="ptintro">${esc(p.intro)}</p>`:''}
-        <dl class="ptf">${fld('物種／品種',p.sp)}${fld('性別',p.sex)}${fld('狀態',p.st)}${fld('生日',bdOf(p))}${fld(p.rip?'享年':'年齡',ageOf(p))}${fld('到家日',p.home)}${fld('體重',p.wt)}${fld('身高／體長',p.ht)}${fld('家人',p.owner)}${fld('喜歡的食物',p.food,1)}${fld('討厭的東西',p.hate,1)}${fld('興趣',p.hobby,1)}${fld('招牌技能',p.skill,1)}${fld('常出沒的台',p.ch,1)}${fld('回到星星的日子',p.rip,1)}</dl></div></div>
+        <dl class="ptf">${fld('物種',p.kd)}${fld('品種',p.sp)}${fld('性別',p.sex)}${fld('狀態',p.st)}${fld('生日',bdOf(p))}${fld(p.rip?'享年':'年齡',ageOf(p))}${fld('到家日',p.home)}${fld('體重',p.wt)}${fld('身高／體長',p.ht)}${fld('家人',p.owner)}${fld('喜歡的食物',p.food,1)}${fld('討厭的東西',p.hate,1)}${fld('興趣',p.hobby,1)}${fld('招牌技能',p.skill,1)}${fld('常出沒的台',p.ch,1)}${fld('回到星星的日子',p.rip,1)}</dl></div></div>
       <h3 class="rm-s">相片牆 <small>${ph.length} 張</small></h3>
       ${ph.length?`<div class="pwall">${ph.map((x,j)=>`<button type="button" data-pw="${j}"><img ${fwImgA(x.src,'(max-width:760px) 46vw, 260px')} alt="${esc(x.cap||p.name+'的照片')}" loading="lazy">${x.cap||x.d?`<span>${esc([x.d,x.cap].filter(Boolean).join('　'))}</span>`:''}</button>`).join('')}</div>`:'<p class="lvo">照片整理中 📷</p>'}
       <h3 class="rm-s">${esc(p.name)}的日記</h3>
@@ -949,7 +949,7 @@ FW.picks.bar();
     arr(VN).forEach(v=>v&&add('黑膠',v.t,v.a,()=>after('#vinyl',()=>{const b=[...document.querySelectorAll('#vinyl [data-i][aria-label]')].find(x=>x.getAttribute('aria-label').includes(v.t));b?b.click():0})));
     arr(SG).forEach(s=>s&&add('歌回',s.t,s.a,()=>after('#songs',()=>setQ('sgq2',s.t))));
     arr(HL).forEach(c=>c&&c.title&&add('精華',c.title,c.ch||c.who||'',()=>after('#clips',()=>{const b=[...document.querySelectorAll('[data-cl]')].find(x=>(x.getAttribute('aria-label')||'').includes(c.title));b?b.click():0})));
-    arr(PETS).forEach(p=>p&&add('動物',p.name,[p.title,p.sp].filter(Boolean).join('・'),()=>{location.hash='#pet/'+encodeURIComponent(p.id)}));
+    arr(PETS).forEach(p=>p&&add('動物',p.name,[p.title,p.kd,p.sp].filter(Boolean).join('・'),()=>{location.hash='#pet/'+encodeURIComponent(p.id)}));
     const F=FAN&&typeof FAN==='object'?FAN:{};arr(F.memes).forEach(m=>m&&add('台內梗',m.w,m.d,()=>{location.hash='#fans'}));
     (window.FWSX||[]).forEach(f=>{try{f(add)}catch(e){}});
     return L};
