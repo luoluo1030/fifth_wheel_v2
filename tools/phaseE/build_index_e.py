@@ -673,7 +673,7 @@ def room(h):   # 展間共用佈景：木樑、常春藤、頁尾圖示和地板
     a = f'<section class="band page" id="{h}"><div class="wrap">'; assert s.count(a) == 1, h
     i = s.index(a); j = s.index('</section>', i); assert s[j-6:j] == '</div>', h
     s = s[:i] + f'<section class="band page rm-room" id="{h}"><div class="rm-beam" aria-hidden="true"></div><div class="rm-ivy l" aria-hidden="true"></div><div class="rm-ivy r" aria-hidden="true"></div><div class="wrap">' + s[i+len(a):j] + '<div class="wrap rm-go"><h3 class="rm-s">去別間逛逛</h3><nav class="rm-halls" aria-label="所有展間"></nav></div><div class="rm-floor" aria-hidden="true"></div>' + s[j:]
-ROOMS = ['games', 'vinyl', 'songs', 'cards', 'closet', 'gear', 'timeline', 'toys', 'want', 'films', 'books', 'fanart', 'museum']
+ROOMS = ['games', 'vinyl', 'songs', 'cards', 'closet', 'gear', 'timeline', 'toys', 'want', 'films', 'books', 'fanart', 'museum', 'kuso']
 for h in ROOMS: room(h)
 rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 10px">遊戲收藏館</h3>', '<h3 class="rm-t">遊戲收藏館</h3>')
 rep('<h3 style="font-size:20px;margin-bottom:10px" id="grt">', '<h3 class="rm-s" id="grt">')
@@ -697,7 +697,7 @@ rep("""<small>點了才會連到 Spotify</small></span></button>`:''}</div>`;"""
 # 視窗寬度變了，捲動位置會跑掉，把正在看的那張放回正中間
 rep("sh.addEventListener('click',e=>{const c=e.target.closest('.vc');", "{let w=0;new ResizeObserver(()=>{const n=sh.clientWidth;if(n===w||!n)return;w=n;if(shown>=0)go(shown,1)}).observe(sh)}\n  sh.addEventListener('click',e=>{const c=e.target.closest('.vc');")
 # 站在頁尾地板上的擺設：卡牌的鑑卡桌等
-for h, c, k, n in (('cards', 'rm-props', 'c', 5), ('closet', 'rm-props', 'w', 5), ('toys', 'rm-props', 't', 5), ('films', 'rm-props', 'f', 6), ('books', 'rm-props', 'b', 4), ('fanart', 'rm-props', 'a', 4), ('museum', 'rm-props', 'l', 6)):
+for h, c, k, n in (('cards', 'rm-props', 'c', 5), ('closet', 'rm-props', 'w', 5), ('toys', 'rm-props', 't', 5), ('films', 'rm-props', 'f', 6), ('books', 'rm-props', 'b', 4), ('fanart', 'rm-props', 'a', 4), ('museum', 'rm-props', 'l', 6), ('kuso', 'rm-props', 'k', 5)):
     i = s.index(f'<section class="band page rm-room" id="{h}">'); a = '<div class="rm-floor" aria-hidden="true">'; j = s.index(a, i) + len(a); assert j < s.index('</section>', i)
     s = s[:j] + f'<div class="{c}">' + ''.join(f'<i class="{k}{x}"></i>' for x in range(1, n + 1)) + '</div>' + s[j:]
 # 歌回典藏廳：搜尋、篩選、想聽、詳情視窗都不變，歌單放上小劇場的舞台
@@ -719,8 +719,34 @@ for a, b in ((L[L.index('  <nav class="ptabs"'):L.index('</nav>') + 7], ''), ('<
              ('<div class="wrap rm-go"><h3 class="rm-s">去別間逛逛</h3>', '<div class="wrap rm-go lb-arc"><h3 class="rm-s">走進展間</h3>')):
     assert L.count(a) == 1, a[:60]; L = L.replace(a, b)
 s = s[:i] + L + s[j:]
+# 糞作鑑定所：第一名上鑑定儀（封面在螢幕、五項分數是玻璃管），第二名以後是板夾報告，推坑表單是送驗單；排行和送出的程式不變
+i = s.index('<section class="band page rm-room" id="kuso">'); j = s.index('</section>', i); L = s[i:j]
+for a, b in (('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">糞作鑑定所</h3>', '<h3 class="rm-t">糞作鑑定所</h3>'),
+             ('  <div class="ktabs" id="kt"></div>\n', ''), ('<div style="display:flex;gap:8px;align-items:center;margin-bottom:16px;flex-wrap:wrap">', '<div class="ks-tools">'),
+             ('  <div class="kl" id="kl"></div>\n', '''  <div class="ks-m"><div class="ks-top" aria-hidden="true"><i class="ks-ga"></i><i class="ks-ga"></i><i class="ks-pi"></i><i class="ks-la"></i></div>
+    <div class="ks-body"><div class="ks-scr" id="ksc" aria-live="polite"></div><div class="ks-panel"><div class="ktabs" id="kt" role="group" aria-label="排行榜"></div></div><div class="ks-slot" id="kst"></div></div>
+    <div class="ks-feet" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+  <div id="ksr" hidden><h3 class="rm-s">鑑定報告</h3><p class="ks-lg"><span><i class="ks-sp"></i>糞作指數 6 分以上</span><span><i class="ks-ss"></i>推薦購買 8 分以上</span></p><div class="kl" id="kl"></div></div>
+  <h3 class="rm-s">送驗櫃台</h3>
+  <div class="ks-desk">'''),
+             ('</form>\n', '</form><i class="ks-chest" aria-hidden="true"></i></div>\n')):
+    assert L.count(a) == 1, a[:60]; L = L.replace(a, b)
+s = s[:i] + L + s[j:]
+rep('''`<button class="chip" type="button" data-km="${k}" aria-pressed="${k===km}">${t}</button>`''', '''`<button class="ks-b" type="button" data-km="${k}" aria-pressed="${k===km}"><i></i><span>${t}</span></button>`''')
+rep("const RR=(Array.isArray(RV)?RV:[]).filter(r=>r&&r.id);", "const RR=[...(Array.isArray(RV)?RV:[]),...(window.FWkdemo||[])].filter(r=>r&&r.id);")   # FWkdemo 只有自動測試會塞
+i = s.index("    document.getElementById('kl').innerHTML=l.length?l.map(({r},i)=>{const g=GM.get(r.id)"); j = s.index("就會出現在這裡。</p>'};", i) + len("就會出現在這裡。</p>'};")
+s = s[:i] + r'''    const $=i=>document.getElementById(i),nm=r=>GM.get(r.id)?.n||r.n||'Steam '+r.id;
+    const pic=r=>`<div class="cv">${CV.has(r.id)?`<img src="covers/${r.id}.jpg" alt="" loading="lazy">`:'<div class="noc"></div>'}</div>`;
+    const txt=(r,i)=>`<small class="rk">第 ${i} 名</small><h3>${esc(nm(r))}</h3><span class="meta">${esc(r.who||'伍輪')}鑑定${r.d?'・'+esc(r.d.replace(/-/g,'/')):''}</span>`;
+    const say=r=>`${r.s?`<q>${esc(r.s)}</q>`:''}${https(r.v)?`<a href="${esc(r.v)}">看這段 VOD →</a>`:''}`;
+    const seal=r=>`<span class="ks-seals" aria-hidden="true">${val(r,'kuso')>=6?'<i class="ks-sp"></i>':''}${val(r,'buy')>=8?'<i class="ks-ss"></i>':''}</span>`;
+    const top=l[0]?.r;$('ksc').innerHTML=top?`${pic(top)}<div class="ks-i">${txt(top,1)}${say(top)}</div>${seal(top)}`:'<p class="ks-none">等待送驗<small>還沒有鑑定紀錄。成員在後台寫評論時給五項分數，就會出現在這裡。</small></p>';
+    if(!$('kst').children.length)$('kst').innerHTML=K5.map(([k,l])=>`<div class="ks-t ${k}" data-k="${k}"><b aria-hidden="true"><u></u></b><span>${l}</span><strong></strong></div>`).join('');
+    for(const t of $('kst').children){const v=top?val(top,t.dataset.k):null;t.style.setProperty('--v',Math.max(0,Math.min(10,v||0)));t.classList.toggle('on',t.dataset.k===km);t.lastElementChild.textContent=v==null?'—':v}
+    $('ksr').hidden=l.length<2;
+    $('kl').innerHTML=l.slice(1).map(({r},i)=>`<article class="kc">${pic(r)}${txt(r,i+2)}<div class="kb5">${K5.map(([k,l])=>{const v=val(r,k);return `<div class="${k===km?'on':''}"><span>${l}</span><u><i style="width:${v==null?0:v*10}%"></i></u><b>${v==null?'—':v}</b></div>`}).join('')}</div>${say(r)}${seal(r)}</article>`).join('')};''' + s[j:]
 ONROOM = ':is(' + ','.join('#' + h for h in ROOMS) + ')'
-for f in ['fw-room', 'fw-vinylroom', 'fw-songsroom', 'fw-cardsroom', 'fw-closetroom', 'fw-gearroom', 'fw-timelineroom', 'fw-toysroom', 'fw-wantroom', 'fw-filmsroom', 'fw-booksroom', 'fw-fanartroom', 'fw-lobby']:
+for f in ['fw-room', 'fw-vinylroom', 'fw-songsroom', 'fw-cardsroom', 'fw-closetroom', 'fw-gearroom', 'fw-timelineroom', 'fw-toysroom', 'fw-wantroom', 'fw-filmsroom', 'fw-booksroom', 'fw-fanartroom', 'fw-lobby', 'fw-kusoroom']:
     rep('</head>', f'<style id="{f}">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read().replace('@ROOM 由', 'ROOM 由').replace('@ROOM', ONROOM) + '</style>\n</head>')
 rep('</body>', '<script id="fw-roomjs">\n' + open(os.path.join(here, 'fw-room.js'), encoding='utf-8').read() + '</script>\n</body>')
 rep('</body>', '<script id="fw-lobbyjs">\n' + open(os.path.join(here, 'fw-lobby.js'), encoding='utf-8').read() + '</script>\n</body>')
