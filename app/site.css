@@ -70,6 +70,9 @@ main{min-height:calc(100svh - 140px)}
 /* 卡片本體 */
 .cdk{position:relative;width:100%;aspect-ratio:63/88;container-type:inline-size}
 .cdk.slab{aspect-ratio:63/106}
+/* 透明卡（透卡，2026-12-25）：照片透明的地方看得到後面，只留一層淡淡的塑膠光澤 */
+.cdk.clear .cdwin{background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 38%,rgba(255,255,255,.13) 62%,rgba(255,255,255,.04))}
+.cdk.clear .cdfoil{-webkit-mask:var(--cdm) center/cover no-repeat;mask:var(--cdm) center/cover no-repeat}
 /* 卡框展示組：整組實拍照照原比例橫幅，照片原樣（含壓克力框），不加箔 */
 /* 照片多寬多高就照原比例顯示（正面撐出高度，背面照疊上去、等比縮放不變形） */
 .cdk.frame{aspect-ratio:auto}

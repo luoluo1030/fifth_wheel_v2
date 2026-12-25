@@ -2864,12 +2864,13 @@ function startVinyl(){db.collection('vinyl').onSnapshot(s=>{VIN={};s.docs.forEac
    照片：f 正面、b 背面（裁成卡片比例 63:88，貼齊卡片邊緣）、x 實拍照（鑑定盒或特典包裝，不裁）。
    類型 pack（未開封卡包，2026-12-20）：照片裁 3:5 直立包裝，張數改成包數，不用卡號／稀有度／反光／鑑定欄位。
    類型 frame（卡框展示組，2026-12-20）：整組照片不裁、照原比例（請先自己裁到貼齊卡框），inc 填框裡的卡（一行一張）；背面照上的價格要先遮掉。
+   clear 透明卡（2026-12-25）：照片請用去背、透明的 png，網站會透出後面的展示櫃；沒選的卡照舊補成不透明。
    info 卡片資訊會上網站（2026-12-23 使用者決定卡牌不寫收藏小故事，拿掉 story 欄位）；memo 圖源備註（2026-12-22，原本寫在 story 的找圖紀錄）、
    pr 入手價格、shop 購入店家只留在後台，資料匯出不會放到網站（資料 repo 的 leak_check 也會擋）。 */
 let CARDS={};
 const CDF=[{k:'n',label:'卡名',max:80,ph:'例如：皮卡丘 ex'},{k:'set',label:'系列／彈數',max:80,ph:'例如：SV9 對戰搭檔'},{k:'no',label:'卡號',max:30,ph:'例如：132/100'},{k:'qty',label:'持有張數',type:'number',min:1,step:1},
   {k:'lang',label:'語言',list:[['日文','日文'],['中文','中文'],['英文','英文'],['韓文','韓文'],['其他','其他']]},{k:'rar',label:'稀有度',max:30,ph:'例如：SAR、AR、UR、PR'},
-  {k:'kind',label:'類型',list:[['raw','一般'],['slab','鑑定卡'],['promo','特典卡'],['pack','未開封卡包'],['frame','卡框展示組']]},{k:'holo',label:'反光效果',list:[['none','沒有（普卡）'],['holo','閃卡'],['rev','反閃'],['full','全圖閃／特殊亮面']]},
+  {k:'kind',label:'類型',list:[['raw','一般'],['slab','鑑定卡'],['promo','特典卡'],['pack','未開封卡包'],['frame','卡框展示組']]},{k:'holo',label:'反光效果',list:[['none','沒有（普卡）'],['holo','閃卡'],['rev','反閃'],['full','全圖閃／特殊亮面']]},{k:'clear',label:'透明卡（透卡）',list:[['','不是'],['1','是，照片透明的地方要透出後面']]},
   {k:'gco',label:'鑑定公司（鑑定卡才填）',max:20,ph:'例如：PSA、BGS、CGC'},{k:'gr',label:'鑑定分數（鑑定卡才填）',max:20,ph:'例如：10、9.5'},
   {k:'inc',label:'框裡的卡（一行一張）',type:'textarea',full:1,max:400,ph:'例如：夜巡靈 AR 068/064'},{k:'src',label:'特典來源（特典卡才填）',max:120,ph:'例如：電影入場特典、店舖活動'},{k:'who',label:'誰的收藏',list:[['l','珞珞'],['n','諾琳'],['b','兩個人的']]},{k:'got',label:'入手日期',type:'date'},
   {k:'shop',label:'🔒 購入店家（不會上網站）',max:80},{k:'pr',label:'🔒 入手價格（不會上網站）',max:30,ph:'例如：NT$1,280'},
@@ -2879,7 +2880,7 @@ const CDIMG=[['f','正面',63/88,'裁切卡片正面（貼齊卡片邊緣）'],[
 const CDK={raw:'一般',slab:'鑑定',promo:'特典',pack:'卡包',frame:'卡框'};
 // 卡包：照片比例、隱藏欄位、欄位改名
 const CDPK=3/5,cdR=kind=>kind==='pack'?CDPK:kind==='frame'?0:63/88,cdAR=kind=>kind==='pack'?'3/5':kind==='frame'?'2/1':'63/88';
-const CDHIDE={pack:['no','rar','holo','gco','gr','src','inc'],frame:['holo','gco','gr','src']},CDLAB={pack:{n:'卡包名稱',qty:'持有包數'},frame:{n:'卡框名稱',qty:'持有組數',no:'卡號（選填）'}};
+const CDHIDE={pack:['no','rar','holo','clear','gco','gr','src','inc'],frame:['holo','clear','gco','gr','src']},CDLAB={pack:{n:'卡包名稱',qty:'持有包數'},frame:{n:'卡框名稱',qty:'持有組數',no:'卡號（選填）'}};
 const cdHideBase=k=>k==='frame'?[]:['inc'];
 function cdSync(){const f=$('cdF');if(!f)return;const k=f.querySelector('[name="kind"]').value,H=(CDHIDE[k]||[]).concat(cdHideBase(k)),N=CDLAB[k]||{};
   f.querySelectorAll('[data-f]').forEach(l=>{const n=l.dataset.f;l.hidden=H.includes(n);const sp=l.querySelector('span');const base=CDF.find(x=>x.k===n);if(sp&&base&&l.className!=='ck')sp.textContent=N[n]||base.label});
@@ -2937,7 +2938,7 @@ function startCards(){if(!$('cdList'))return;db.collection('cards').onSnapshot(s
     if(!d.n){$('cdMsg').textContent=pk?'請填卡包名稱':'請填卡名';return}
     if(!Number.isSafeInteger(d.qty)||d.qty<1||d.qty>9999){$('cdMsg').textContent=(pk?'持有包數':'持有張數')+'須為 1 到 9999 的整數';return}
     if(d.kind!=='slab'){d.gco='';d.gr=''}
-    if(pk||d.kind==='frame')d.holo='none';
+    if(pk||d.kind==='frame'){d.holo='none';d.clear=''}
     if(d.kind!=='frame')d.inc='';
     // 新增時比對重複（卡名＋卡號＋系列＋語言＋類型），已經有就問要不要改成張數相加（fw-cards-bulk.js）
     if(!e.target.dataset.id&&!e.target.dataset.force&&typeof cdFindDup==='function'){const hit=cdFindDup(d);if(hit){
@@ -2959,7 +2960,7 @@ const cdFindDup=(c,skip)=>{const k=cdKey(c);return k?Object.values(CARDS).find(x
 const cdLabel=c=>[c.n||'未命名',c.set,c.no,c.kind&&c.kind!=='raw'?CDK[c.kind]:''].filter(Boolean).join('・');
 const cdDefaults=()=>{const d={};for(const f of CDF)d[f.k]=f.type==='check'?true:f.k==='qty'?1:f.type==='number'?0:f.list?f.list[0][0]:'';
   Object.assign(d,{kind:'raw',holo:'none',lang:'日文'});for(const[k]of CDIMG)d[k]='';return d};
-function cdClean(d){if(d.kind!=='slab'){d.gco='';d.gr=''}if(d.kind==='pack'||d.kind==='frame')d.holo='none';if(d.kind!=='frame')d.inc='';return d}
+function cdClean(d){if(d.kind!=='slab'){d.gco='';d.gr=''}if(d.kind==='pack'||d.kind==='frame'){d.holo='none';d.clear=''}if(d.kind!=='frame')d.inc='';return d}
 const cdDay=()=>new Date(Date.now()+8*36e5).toISOString().slice(0,10).replace(/-/g,'');
 async function cdDownload(name,data,type){const b=new Blob([data],{type});try{const D=await FW.use('downloads');if(D){await D.save({filename:name,data:b});return}}catch(e){}
   const u=URL.createObjectURL(b);const a=Object.assign(document.createElement('a'),{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}

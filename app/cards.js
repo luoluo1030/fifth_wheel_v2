@@ -2,7 +2,7 @@
    - 資料：資料 repo 的 cards 集合 → 匯出成 const CD=[...]（照片在網站 cards/<id>.jpg，旁邊有 _thumb_400w／_full_1200w.webp）
      欄位：id n(卡名) f/b(正面/背面照) x(實拍照，選填) set(系列) no(卡號) lang(語言) rar(稀有度)
            kind(raw 一般／slab 鑑定／promo 特典／pack 未開封卡包／frame 卡框展示組) inc(卡框裡的卡，一行一張) holo(none／holo 閃卡／rev 反閃／full 全圖) gco/gr(鑑定公司／分數)
-           src(特典來源) who(l/n/b) got(入手日) info(卡片資訊：繪師、版本、標誌)
+           clear('1' 透明卡：照片是有透明的 png，透出後面的展示櫃，2026-12-25) src(特典來源) who(l/n/b) got(入手日) info(卡片資訊：繪師、版本、標誌)
    - 版面：木框玻璃展示櫃格子；點一張卡打開檢視窗，滑鼠移動、手指拖曳或手機陀螺儀讓卡片傾斜反光，↻ 翻面看背面
    - 展示櫃與卡背都是伍輪自己的樣式，不模仿任何卡牌遊戲的官方外觀；卡片照片照原樣顯示
    - 上方四個藏品分頁：🃏 卡片（一般＋特典）／🏅 鑑定卡／📦 卡包／🖼 卡框展示組（整組實拍照原比例，可翻面），篩選和搜尋只作用在目前分頁（2026-12-20）
@@ -208,8 +208,10 @@ const FWcardsInit=()=>{
     :`<div class="cdph"><b data-noi18n>${E(c.n)}</b><span>照片準備中</span></div>`;
   const grade=c=>c.kind==='slab'?[c.gco,c.gr].filter(Boolean).join(' '):'';
   const label=(c,side)=>c.kind!=='slab'?'':`<div class="cdlab"><div><b>${E(c.gco||'鑑定')}</b><small>${E(side?'CERTIFIED':[c.set,c.no].filter(Boolean).join('・'))}</small><span>${E(c.n)}</span></div>${c.gr?`<em>${E(c.gr)}</em>`:''}</div>`;
+  // 透明卡（透卡）：照片透明的地方直接看到後面；彩虹箔用同一張照片當遮罩，只出現在有印刷的地方
+  const isClear=c=>c.clear==='1'&&c.kind!=='pack'&&c.kind!=='frame';
   // 格子小卡不放反光／彩虹箔圖層：近千張卡每張都疊混色圖層，iPhone 會因記憶體不足關掉分頁（2026-12-21）
-  const face=(c,side,big)=>`<div class="cdface${side?' bk':''}">${label(c,side)}<div class="cdwin">${side?back(c):front(c,big)}${big&&!side?'<i class="cdfoil"></i>':''}${big?'<i class="cdglare"></i>':''}</div></div>`;
+  const face=(c,side,big)=>`<div class="cdface${side?' bk':''}">${label(c,side)}<div class="cdwin">${side?back(c):front(c,big)}${big&&!side?`<i class="cdfoil"${isClear(c)&&c.f?` style="--cdm:url('${E(new URL(IMG(c.f,'f'),document.baseURI).href)}')"`:''}></i>`:''}${big?'<i class="cdglare"></i>':''}</div></div>`;
   // 依卡牌識別碼選擇實拍校準材質；沒有個別設定的收藏維持通用閃卡。
   const FOIL_FX=Object.freeze({
     cd_pokemon_jp_m6a_160_103:'fx-pkmn',
@@ -218,7 +220,7 @@ const FWcardsInit=()=>{
   const foilFX=c=>c.f&&c.holo!=='none'&&Object.prototype.hasOwnProperty.call(FOIL_FX,c.id)?' '+FOIL_FX[c.id]:'';
   // 卡包沒有背面照就不翻面
   const canFlip=c=>(c.kind!=='pack'&&c.kind!=='frame')||!!c.b;
-  const cardHTML=(c,big)=>`<div class="cdk${c.kind==='slab'?' slab':c.kind==='pack'?' pack':c.kind==='frame'?' frame':''} h-${c.holo}${foilFX(c)}"><div class="cdin">${face(c,0,big)}${big&&canFlip(c)?face(c,1,big):''}</div></div>`;
+  const cardHTML=(c,big)=>`<div class="cdk${c.kind==='slab'?' slab':c.kind==='pack'?' pack':c.kind==='frame'?' frame':''} h-${c.holo}${isClear(c)?' clear':''}${foilFX(c)}"><div class="cdin">${face(c,0,big)}${big&&canFlip(c)?face(c,1,big):''}</div></div>`;
 
   // ---------- 篩選 ----------
   const IN=s=>L.filter(c=>secOf(c)===s);

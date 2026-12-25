@@ -14,7 +14,7 @@ const cdFindDup=(c,skip)=>{const k=cdKey(c);return k?Object.values(CARDS).find(x
 const cdLabel=c=>[c.n||'未命名',c.set,c.no,c.kind&&c.kind!=='raw'?CDK[c.kind]:''].filter(Boolean).join('・');
 const cdDefaults=()=>{const d={};for(const f of CDF)d[f.k]=f.type==='check'?true:f.k==='qty'?1:f.type==='number'?0:f.list?f.list[0][0]:'';
   Object.assign(d,{kind:'raw',holo:'none',lang:'日文'});for(const[k]of CDIMG)d[k]='';return d};
-function cdClean(d){if(d.kind!=='slab'){d.gco='';d.gr=''}if(d.kind==='pack'||d.kind==='frame')d.holo='none';if(d.kind!=='frame')d.inc='';return d}
+function cdClean(d){if(d.kind!=='slab'){d.gco='';d.gr=''}if(d.kind==='pack'||d.kind==='frame'){d.holo='none';d.clear=''}if(d.kind!=='frame')d.inc='';return d}
 const cdDay=()=>new Date(Date.now()+8*36e5).toISOString().slice(0,10).replace(/-/g,'');
 async function cdDownload(name,data,type){const b=new Blob([data],{type});try{const D=await FW.use('downloads');if(D){await D.save({filename:name,data:b});return}}catch(e){}
   const u=URL.createObjectURL(b);const a=Object.assign(document.createElement('a'),{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
