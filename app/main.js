@@ -278,7 +278,7 @@ document.querySelector('#gmore button').addEventListener('click',()=>{LIM+=24;re
 const PG=[...document.querySelectorAll('.page')].map(x=>x.id);FWG.PG=PG;
 const HS=[...document.querySelectorAll('.page-home[id]')].map(x=>x.id);
 const AL={buddies:'crew',about:'crew',projects:'crew','games-done':'games',dex:'museum'};FWG.AL=AL;
-const go=()=>{const h=location.hash.slice(1);const isPet=h.startsWith('pet/');const id=isPet?'petp':PG.includes(h)?h:(AL[h]||'home');if(isPet&&window.__petShow)window.__petShow(decodeURIComponent(h.slice(4)));const sub=HS.includes(h)?h:'';document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===id));document.querySelectorAll('.page-home').forEach(x=>x.classList.toggle('on',id==='home'));document.querySelectorAll('.page-crew').forEach(x=>x.classList.toggle('on',id==='crew'));document.querySelectorAll('.nav nav a').forEach(a=>a.getAttribute('href')==='#'+(sub||(id==='petp'?'pets':h==='projects'?'projects':id==='kuso'?'games':id))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));document.querySelectorAll('.nav .dd').forEach(d=>{if(d.querySelector('.sub a[aria-current]'))d.querySelector(':scope>a').setAttribute('aria-current','page')});document.querySelectorAll('.ptabs a').forEach(a=>a.getAttribute('href')==='#'+(h==='games-done'?h:id)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(sub)document.getElementById(sub).scrollIntoView();else if(AL[h]&&document.getElementById(h))document.getElementById(h).scrollIntoView();else window.scrollTo(0,0)};
+const go=()=>{const h=location.hash.slice(1);const isPet=h.startsWith('pet/');const id=isPet?'petp':PG.includes(h)?h:(AL[h]||'home');if(isPet&&window.__petShow)window.__petShow(decodeURIComponent(h.slice(4)));const sub=HS.includes(h)?h:'';document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===id));document.querySelectorAll('.page-home').forEach(x=>x.classList.toggle('on',id==='home'));document.querySelectorAll('.page-crew').forEach(x=>x.classList.toggle('on',id==='crew'));document.querySelectorAll('.nav nav a').forEach(a=>a.getAttribute('href')==='#'+(sub||(id==='petp'?'pets':h==='projects'?'projects':id==='kuso'||id==='games-roll'?'games':id))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));document.querySelectorAll('.nav .dd').forEach(d=>{if(d.querySelector('.sub a[aria-current]'))d.querySelector(':scope>a').setAttribute('aria-current','page')});document.querySelectorAll('.ptabs a').forEach(a=>a.getAttribute('href')==='#'+(h==='games-done'?h:id)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(sub)document.getElementById(sub).scrollIntoView();else if(AL[h]&&document.getElementById(h))document.getElementById(h).scrollIntoView();else if(h==='games-done')document.getElementById('chips').scrollIntoView({behavior:'instant'});else window.scrollTo(0,0)};
 const DDS=[...document.querySelectorAll('.nav .dd')];const dset=(d,o)=>DDS.forEach(x=>{const on=x===d&&o;x.querySelector('.sub').classList.toggle('on',on);x.querySelector(':scope>button').setAttribute('aria-expanded',on)});
 DDS.forEach(d=>{const b=d.querySelector(':scope>button'),m=d.querySelector('.sub');b.addEventListener('click',e=>{e.stopPropagation();dset(d,!m.classList.contains('on'))});
   m.addEventListener('click',e=>{dset(null,false);const l=e.target.closest('a');if(l&&l.getAttribute('href')===location.hash)go()})});
@@ -293,7 +293,7 @@ FWG.D={HL,SG,MK,MK2,span:(...M)=>{const d=M.flatMap(m=>[m?.from,m?.date]).filter
   document.getElementById('mkd').textContent=`資料期間 ${FWG.D.span(MK,MK2)}（各平台更新日不同），每週更新一次。珞珞的 X 依平台顯示為約略數字。合計是各平台追蹤數相加，未去除重複追蹤的人。`}
 const cpm=document.getElementById('cpm');cpm.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('cheryl.hsieh.1030@gmail.com');cpm.textContent='已複製'}catch(e){cpm.textContent='請手動複製'}setTimeout(()=>cpm.textContent='複製信箱',2000)});
 (()=>{const f=document.getElementById('musif');if(!f)return;const load=()=>{if(location.hash==='#museum'&&!f.src){f.src=f.dataset.src}};f.addEventListener('load',()=>{const w=document.getElementById('musw');if(w)w.remove()});addEventListener('hashchange',load);load();
-  addEventListener('message',e=>{if(e.source!==f.contentWindow||!e.data)return;const d=e.data;if(d.fw==='museum-h'&&d.h>200)f.style.height=Math.ceil(d.h)+'px';if(d.fw==='museum-go'&&/^#[a-z][a-z0-9-]{0,30}$/.test(d.hash)){location.hash=d.hash;scrollTo({top:0});if(d.hash==='#films'&&typeof d.film==='string'&&/^[\w-]{1,40}$/.test(d.film))setTimeout(()=>window.FWfilms?.open(d.film),120)}})})();
+  addEventListener('message',e=>{if(e.source!==f.contentWindow||!e.data)return;const d=e.data;if(d.fw==='museum-h'&&d.h>200){f.style.height=Math.ceil(d.h)+'px';document.getElementById('musw')?.remove()}if(d.fw==='museum-go'&&/^#[a-z][a-z0-9-]{0,30}$/.test(d.hash)){location.hash=d.hash;scrollTo({top:0});if(d.hash==='#films'&&typeof d.film==='string'&&/^[\w-]{1,40}$/.test(d.film))setTimeout(()=>window.FWfilms?.open(d.film),120)}})})();
 (()=>{const box=document.getElementById('dayban');if(!box)return;
   const t=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Taipei'}));const md=String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');const key='fw-dayban-'+t.getFullYear()+md;
   try{if(localStorage.getItem(key))return}catch(e){}
@@ -303,7 +303,7 @@ const cpm=document.getElementById('cpm');cpm.addEventListener('click',async()=>{
   box.querySelector('.dbx').addEventListener('click',()=>{box.hidden=true;try{localStorage.setItem(key,'1')}catch(e){}})})();
 (()=>{if(typeof GCODE!=='string'||!/^[a-z0-9-]{2,40}$/.test(GCODE)||!/github\.io$/.test(location.hostname))return;const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.v5.js';s.crossOrigin='anonymous';s.integrity='sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ';s.dataset.goatcounter='https://'+GCODE+'.goatcounter.com/count';s.dataset.goatcounterSettings='{"allow_local":false}';document.body.appendChild(s);
   window.addEventListener('hashchange',()=>{try{window.goatcounter&&window.goatcounter.count({path:location.pathname+location.hash.replace(/^#/,'')})}catch(e){}})})();
-window.addEventListener('hashchange',()=>FW.vt(go));go();
+window.addEventListener('hashchange',()=>FW.vt(go,1));go();
 {/* 動物夥伴圖鑑 */
   const IMG=u=>/^pets\/[\w-]+\.(jpg|jpeg|png|webp)$/.test(u||'')?u:'';
   const P=(Array.isArray(PETS)?PETS:[]).filter(x=>x&&x.id&&x.name);
@@ -504,11 +504,11 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
   const back=(v,z)=>v.b?`<div class="fc bk" style="background-image:url('${esc(fwImg(v.b,z?'f':'t'))}')"></div>`:`<div class="fc bk"><div class="gbk"><b>${esc(v.t)}</b><span>${esc(v.a)}${v.y?'・'+esc(v.y):''}</span>${(v.tr||[]).length?`<ol>${v.tr.slice(0,20).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${v.lb?`<span style="margin-top:auto;opacity:.6">${esc(v.lb)}</span>`:''}</div></div>`;
   const sleeve=(v,z)=>`<div class="slv">${v.f?`<div class="fc" style="background-image:url('${esc(fwImg(v.f,z?'f':'t'))}')" role="img" aria-label="${esc(v.t)} 封面"></div>`:`<div class="fc"><div class="gbk" style="background:linear-gradient(160deg,${/^#[0-9a-f]{6}$/i.test(v.col||'')?v.col:'#3b2f0c'},#111);justify-content:flex-end"><b style="font-size:1.5em">${esc(v.t)}</b><span>${esc(v.a)}</span><span style="opacity:.6">封面照片準備中</span></div></div>`}${back(v,z)}</div>`;
   box.innerHTML=`<div class="vshelf" id="vsh">${L.map((v,i)=>`<button class="vc" type="button" data-i="${i}" aria-label="${esc(v.t)}／${esc(v.a)}">${sleeve(v)}<div class="vcap"><b>${esc(v.t)}${(v.d||[]).length>1?`<span class="lpn">${v.d.length}LP</span>`:''}</b>${v.sub?`<span class="vsub">${esc(v.sub)}</span>`:''}<span>${esc(v.a)}</span></div></button>`).join('')}</div>
-    <div class="vctl"><button class="btn" type="button" data-v="prev" aria-label="上一張">‹</button><button class="btn" type="button" data-v="flip">↻ 翻面</button><button class="btn" type="button" data-v="next" aria-label="下一張">›</button></div><div id="vdet"></div>`;
-  const sh=box.querySelector('#vsh'),cards=[...sh.children];let cur=0,raf=0;
+    <div class="vctl"><button class="btn" type="button" data-v="prev" aria-label="上一張">‹</button><button class="btn" type="button" data-v="flip"><svg class="fwfl" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5"/></svg>翻面</button><button class="btn" type="button" data-v="next" aria-label="下一張">›</button></div><div id="vdet"></div>`;
+  const sh=box.querySelector('#vsh'),cards=[...sh.children];let cur=0,raf=0;{const n=L.length,k=n>>1;cards.forEach((c,i)=>{c.style.order=i>=n-k?i-n:i})}
   const tilt=()=>{raf=0;const c=sh.scrollLeft+sh.clientWidth/2;let best=0,bd=1e9;cards.forEach((el,i)=>{const m=el.offsetLeft+el.offsetWidth/2,d=(m-c)/el.offsetWidth;if(Math.abs(d)<bd){bd=Math.abs(d);best=i}const k=Math.max(-1.5,Math.min(1.5,d));el.style.transform=`rotateY(${-k*32}deg) scale(${1-Math.min(1,Math.abs(k))*.14})`;el.style.zIndex=10-Math.round(Math.abs(d))});cur=best;clearTimeout(tilt.t);tilt.t=setTimeout(()=>{if(cur!==shown&&dx===null)open(cur)},260)};let shown=-1;
   sh.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(tilt)},{passive:true});addEventListener('resize',tilt);
-  const go=i=>{i=Math.max(0,Math.min(L.length-1,i));const el=cards[i];sh.scrollTo({left:el.offsetLeft+el.offsetWidth/2-sh.clientWidth/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+  const go=(i,now)=>{i=(i+L.length)%L.length;const el=cards[i];sh.scrollTo({left:el.offsetLeft+el.offsetWidth/2-sh.clientWidth/2,behavior:now||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})};
   // 滑鼠拖曳（手機用原生滑動）
   let dx=null,sl=0,moved=0;
   sh.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;dx=e.clientX;sl=sh.scrollLeft;moved=0;sh.classList.add('drag')});
@@ -521,7 +521,7 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
   const slvOf=(v,n)=>{const d=(v.d||[])[n]||{};return d.s?{...v,f:d.s,b:d.sb||''}:v};
   const open=i=>{shown=i;const v=L[i],id=spId(v.sp),det=box.querySelector('#vdet'),D=(v.d&&v.d.length?v.d:[{}]);let n=0,side=0;
     det.innerHTML=`<div class="vdet"><div class="vstage">${discHtml(v,0)}${sleeve(slvOf(v,0),1)}</div>
-      <div class="vdtab">${D.length>1?D.map((_,k)=>`<button class="btn" type="button" data-dn="${k}" aria-pressed="${k===0}">${esc(D[k].n||`第 ${k+1} 張`)}</button>`).join(''):''}<button class="btn" type="button" data-side>↻ 翻到 B 面</button></div>
+      <div class="vdtab">${D.length>1?D.map((_,k)=>`<button class="btn" type="button" data-dn="${k}" aria-pressed="${k===0}">${esc(D[k].n||`第 ${k+1} 張`)}</button>`).join(''):''}<button class="btn" type="button" data-side><svg class="fwfl" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5"/></svg>翻到 B 面</button></div>
       <div class="vinfo"><div><h3 style="margin:0 0 4px;font-size:clamp(22px,3vw,30px)">${esc(v.t)}</h3>${v.sub?`<p style="margin:0 0 4px;font-weight:700">${esc(v.sub)}</p>`:''}<p style="margin:0 0 10px;color:var(--soft)">${esc(v.a)}</p>${v.gn?`<div class="vgn">${String(v.gn).split(/[,，、]/).map(x=>x.trim()).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
         <dl>${[['發行',v.y],['唱片公司',v.lb],['版本',v.fmt],['黑膠',D.length>1?D.length+' 張':''],['收藏者',WN[v.who]],['入手日',v.got]].filter(x=>x[1]).map(([k,x])=>`<dt>${k}</dt><dd>${esc(x)}</dd>`).join('')}</dl>${v.story?`<p class="vstory">${esc(v.story)}</p>`:''}</div>
         ${(v.tr||[]).length?`<div><h4 style="margin:0 0 8px">曲目</h4><ol>${v.tr.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}</div>
@@ -531,7 +531,7 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
     window.FWrel?.afterVinyl(v,det);window.FW4?.vinyl(v,det);FW.sfx('slide');
     const stage=det.querySelector('.vstage'),sb=det.querySelector('[data-side]');
     const slide=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>stage.querySelector('.disc').classList.add('out')));
-    const sideLbl=()=>{const s1='ACE'[n]||'A',s2='BDF'[n]||'B';sb.textContent='↻ 翻到 '+(side?s1:s2)+' 面'};
+    const sideLbl=()=>{const s1='ACE'[n]||'A',s2='BDF'[n]||'B';sb.innerHTML='<svg class="fwfl" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5"/></svg>翻到 '+(side?s1:s2)+' 面'};
     // 換面／換張：先滑回封套，在裡面換好，再抽出來
     let busy=false;const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
     const swap=fn=>{const n0=n;if(busy)return;busy=true;const d=stage.querySelector('.disc');d.classList.remove('out');d.classList.add('back');
@@ -545,7 +545,7 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
   box.querySelector('.vctl').addEventListener('click',e=>{const a=e.target.closest('[data-v]');if(!a)return;const v=a.dataset.v;
     if(v==='prev')go(cur-1);else if(v==='next')go(cur+1);else if(v==='flip')cards[cur].querySelector('.slv').classList.toggle('flip')});
   sh.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){go(cur+1);e.preventDefault()}if(e.key==='ArrowLeft'){go(cur-1);e.preventDefault()}});
-  const once=()=>{if(location.hash==='#vinyl'){setTimeout(()=>{tilt();go(0)},60)}};addEventListener('hashchange',once);once();
+  const once=()=>{if(location.hash==='#vinyl'){setTimeout(()=>{go(0,1);tilt()},60)}};addEventListener('hashchange',once);once();
 })();
 /* Phase 1：手機底部選單（目前位置、開台紅點、快速搜尋） */
 (()=>{const bar=document.getElementById('fwtab');if(!bar)return;
@@ -826,7 +826,7 @@ FW.picks.bar();
       list.querySelectorAll('.wi').forEach(it=>{const s=it.querySelector('.wst')?.textContent.trim()||'';it.hidden=!!b.dataset.wf&&!s.includes(b.dataset.wf)})})};
 
   /* 黑膠頁：計入護照、可加入九宮格 */
-  window.FW4={vinyl(v,det){if(!v)return;FW.pass.vinyl(v.id||v.t);if(det&&!det.querySelector('.fw-gpb')){const p=document.createElement('p');p.className='fw-gpv';p.innerHTML=FW.gpick.btn({k:'v',id:v.id||v.t,n:v.t+(v.a?' — '+v.a:''),img:v.f||''})+' 收進我的九宮格';const h=det.querySelector('h2,h3');h?h.after(p):det.prepend(p)}}};
+  window.FW4={vinyl(v,det){if(!v)return;FW.pass.vinyl(v.id||v.t);if(det&&!det.querySelector('.fw-gpb')){const p=document.createElement('p');p.className='fw-gpv';p.innerHTML=FW.gpick.btn({k:'v',id:v.id||v.t,n:v.t+(v.a?' — '+v.a:''),img:v.f||''});const h=det.querySelector('h2,h3');h?h.after(p):det.prepend(p)}}};
 
   quiz();pass();grid();ticket();art();loot();wf();
   addEventListener('hashchange',()=>{if(location.hash==='#fans'){pass();grid()}});

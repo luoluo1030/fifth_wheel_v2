@@ -21,13 +21,14 @@
   const pool=(who,p,tag)=>{const f=(POOLS[p]||POOLS.dust)[1];return list(who).filter(g=>f(g)&&(!tag||g.t.includes(tag)))};
   const hrs=g=>[g.hl!=null?`🦍 ${HR(g.hl)}`:'',g.hn!=null?`🐺 ${HR(g.hn)}`:''].filter(Boolean).join('　');
   const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+  // snd＝一定出聲（OBS 網址帶 snd=1）；沒帶就跟著網站的音效開關
   // 轉盤動畫：名字快速輪播、越轉越慢，最後停在抽中的那款
-  function spin(box,arr,done){if(box._spin)return;if(!arr.length){done(null);return}
+  function spin(box,arr,done,snd){if(box._spin)return;if(!arr.length){done(null);return}
     const win=arr[rnd(arr.length)];const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(reduce||arr.length===1){done(win);return}
     box._spin=1;let i=0,d=30;const steps=18+rnd(5);
-    const tick=()=>{const g=i>=steps?win:arr[rnd(arr.length)];box.innerHTML=`<div class="rl-reel"><b>${E(g.n)}</b></div>`;
-      if(i++>=steps){box._spin=0;done(win);return}d=Math.min(220,d*1.22);setTimeout(tick,d)};tick()}
+    const tick=()=>{const g=i>=steps?win:arr[rnd(arr.length)];box.innerHTML=`<div class="rl-reel"><b>${E(g.n)}</b></div>`;window.FW?.sfx?.('tick',snd);
+      if(i++>=steps){box._spin=0;done(win);window.FW?.sfx?.('win',snd);return}d=Math.min(220,d*1.22);setTimeout(tick,d)};tick()}
 
   /* ---------- OBS 輪盤 ---------- */
   const q=new URLSearchParams(location.search);
@@ -43,7 +44,7 @@
 .fw-obs-roll .rl-w small{display:block;font-size:20px;opacity:.9;margin-top:6px}.fw-obs-roll .rl-s{min-height:120px;display:flex;align-items:center;justify-content:center}`;document.head.append(st);
     o.innerHTML=`<div class="rl-o"><p class="rl-h">🎲 伍輪糞作輪盤・${E(POOLS[p][0].replace(/^\S+ /,''))}${tag?'・'+E(tag):''}</p><div class="rl-s"></div></div>`;
     const s=o.querySelector('.rl-s');
-    const go=()=>spin(s,arr,g=>{s.innerHTML=g?`<div class="rl-w">${COV(g)}<b>${E(g.n)}</b><small>${E(hrs(g))}</small></div>`:'<div class="rl-w"><b>這個範圍沒有遊戲</b></div>';if(g)window.FW?.confetti?.(1500)});
+    const go=()=>spin(s,arr,g=>{s.innerHTML=g?`<div class="rl-w">${COV(g)}<b>${E(g.n)}</b><small>${E(hrs(g))}</small></div>`:'<div class="rl-w"><b>這個範圍沒有遊戲</b></div>';if(g)window.FW?.confetti?.(1500)},q.get('snd')==='1');
     o.addEventListener('click',go);addEventListener('keydown',e=>{if(e.code==='Space'||e.key==='Enter'){e.preventDefault();go()}});
     setTimeout(go,400);return}
 
@@ -59,7 +60,8 @@
     <div class="rl-ctl"><select class="chip" data-rpool aria-label="抽的範圍">${Object.entries(POOLS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select>
       <select class="chip" data-rtag aria-label="標籤"><option value="">所有標籤</option></select><span class="count" data-rn></span></div>
     <div class="rl-stage" aria-live="polite"><p class="note">按下面的按鈕開始抽</p></div>
-    <div class="rl-act"><button class="btn p rl-go" type="button" data-rgo>🎲 抽一款！</button><button class="btn" type="button" data-robs>📺 複製 OBS 輪盤網址</button></div>
+    <div class="rl-act"><button class="btn p rl-go" type="button" data-rgo>🎲 抽一款！</button><button class="btn" type="button" data-robs>📺 複製 OBS 輪盤網址</button><button class="btn" type="button" data-sfx></button></div>
+    <p class="small">🔊 打開音效再複製，OBS 裡的輪盤也會有聲音。</p>
   </div>
   <h3 style="font-size:clamp(22px,2.6vw,28px);margin:28px 0 6px">🕸 積灰遊戲榜</h3>
   <p class="lede">買了還沒玩、或玩不到 1 小時的遊戲。按「⭐」丟進輪盤的候選清單，再用「⭐ 候選清單」來抽。</p>
@@ -88,6 +90,7 @@
     if(e.target.closest('[data-rgo]')){spin($('.rl-stage'),cur(),win);return}
     if(e.target.closest('[data-robs]')){const u=new URL('obs/roll/',location.href.split('#')[0].replace(/[^/]*$/,''));u.searchParams.set('who',who);u.searchParams.set('pool',$('[data-rpool]').value);
       if($('[data-rtag]').value)u.searchParams.set('tag',$('[data-rtag]').value);if($('[data-rpool]').value==='pick')u.searchParams.set('ids',pick().join(','));
+      if(window.FW?.sfxOn?.())u.searchParams.set('snd','1');
       navigator.clipboard?.writeText(u.href).then(()=>alertish('已複製 OBS 網址，貼到 OBS「瀏覽器來源」')).catch(()=>prompt('複製這個網址到 OBS「瀏覽器來源」',u.href));return}
     const s=e.target.closest('[data-star]');if(s){const id=+s.dataset.star,p=pick();setPick(p.includes(id)?p.filter(x=>x!==id):[...p,id]);dust();count();return}
     const m=e.target.closest('[data-more]');if(m){m.closest('[data-dust]').dataset.all='1';dust()}});
@@ -96,7 +99,7 @@
   function dust(){const P=pick();sec.querySelectorAll('[data-dust]').forEach(box=>{const k=box.dataset.dust;const L=list(k).filter(g=>g.h<60).sort((a,b)=>a.h-b.h||a.n.localeCompare(b.n,'zh-Hant'));
     const z=L.filter(g=>!g.h).length;const all=box.dataset.all==='1';const show=all?L:L.slice(0,15);
     box.innerHTML=`<h4 style="margin:0">${WHO[k]}：還沒玩 ${z} 款、玩不到 1 小時 ${L.length-z} 款</h4><ol>${show.map(g=>`<li><a href="${STEAM(g)}" target="_blank" rel="noopener">${E(g.n)}</a><small>${g.h?'不到 1 小時':'還沒玩'}</small><button type="button" data-star="${g.id}" aria-pressed="${P.includes(g.id)}" aria-label="${P.includes(g.id)?'從候選清單移除':'丟進輪盤候選清單'}：${E(g.n)}">⭐</button></li>`).join('')}</ol>${!all&&L.length>15?`<p style="margin:10px 0 0"><button class="btn" type="button" data-more>顯示全部 ${L.length} 款</button></p>`:''}`})}
-  tags();count();dust();
+  tags();count();dust();window.FW?.sfxSync?.();
   // 網址是 #games-roll 時重新觸發一次換頁（這一頁是載入後才加上的）
   if(location.hash==='#games-roll')dispatchEvent(new HashChangeEvent('hashchange'));
 })();

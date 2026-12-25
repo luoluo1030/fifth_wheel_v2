@@ -111,3 +111,6 @@ p.gr-tag{margin:12px 0 0;font-size:16px}
   .gr-pch{grid-template-columns:72px 1fr}.gr-pch .gr-ph{width:72px}
 }
 @media (prefers-reduced-motion:reduce){.gr-item{transition:none}.gr-item:hover{transform:none}}
+/* 桌面版比較：主機照縮成小圖放左邊，規格對照表才會早一點出現 */
+@media (min-width:900px){.gr-duo .gr-pc.has-img .gr-pch{flex-direction:row;align-items:center}.gr-duo .gr-pc.has-img .gr-pch .gr-ph{width:200px;flex:none}}
+.cdchips[hidden]{display:none}
