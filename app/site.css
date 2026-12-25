@@ -1082,6 +1082,7 @@ p.gr-tag{margin:12px 0 0;font-size:16px}
   background:radial-gradient(ellipse at 50% 100%,rgba(255,255,255,.06),transparent 60%);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 0 30px rgba(255,255,255,.06)}
 .ts-glass{position:absolute;inset:0;pointer-events:none;border-radius:inherit;
   background:linear-gradient(105deg,transparent 18%,rgba(255,255,255,.16) 22%,transparent 30%),linear-gradient(255deg,transparent 12%,rgba(255,255,255,.08) 15%,transparent 19%)}
+.ts-dome.photo{border-radius:10px}.ts-dome.photo .ts-glass{display:none}  /* 實拍照：不用圓頂玻璃罩，四角才不會被切掉 */
 .ts-in{position:absolute;inset:0;display:grid;place-items:center}
 .ts-in model-viewer{width:100%;height:100%;background:transparent;--poster-color:transparent;--progress-bar-color:transparent}
 .ts-wait{position:absolute;inset:0}
@@ -1091,6 +1092,7 @@ p.gr-tag{margin:12px 0 0;font-size:16px}
 .ts-load{color:#cdb88c;font-size:14px;padding:0 20px;text-align:center}
 .ts-ped{width:min(92%,430px);height:30px;margin-top:-6px;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#e8c977,#9a7230 55%,#4a3312);box-shadow:0 14px 24px rgba(0,0,0,.6)}
 .ts-hint{margin:12px 0 0;font-size:12.5px;color:#cdb88c}
+.ts-ai{display:block;margin-top:8px;text-align:center;font-size:12.5px;color:#cdb88c}
 .ts-modes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
 .ts-modes button{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid #6b5330;background:transparent;color:#e9d9b4;cursor:pointer}
 .ts-modes button[aria-pressed="true"]{background:var(--ts-gold);color:#2b1a08;border-color:var(--ts-gold);font-weight:700}
