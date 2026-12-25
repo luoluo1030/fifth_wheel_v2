@@ -767,4 +767,18 @@ rep('</body>', '<script id="fw-petsroomjs">\n' + open(os.path.join(here, 'fw-pet
 rep('</body>', '<script id="fw-lobbyjs">\n' + open(os.path.join(here, 'fw-lobby.js'), encoding='utf-8').read() + '</script>\n</body>')
 rep('</head>', '<style id="fw-gamesroom">\n' + open(os.path.join(here, 'fw-gamesroom.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-gamesroomjs">\n' + open(os.path.join(here, 'fw-gamesroom.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-26：音樂動態（#spotify）改成像素音樂城市：兩人各一台播放機，背後的音量柱大樓在那個人聽歌時會動（fw-music.js／.css）
+i = s.index('<section class="band page" id="spotify">'); j = s.index('</section>', i)
+s = s[:i] + '''<section class="band page" id="spotify"><div class="mu-stage"><canvas class="mu-city" id="mucity" aria-hidden="true"></canvas><div class="wrap">
+  <h2>音樂動態</h2>
+  <p class="mu-lede">珞珞和諾琳的 Spotify 現在播什麼、最近聽了什麼。這頁開著時每 15 秒更新一次。</p>
+  <div class="mu-duo" id="mudevs"></div>
+</div></div><div class="wrap mu-low" id="mulow"><p>讀取中…</p></div>''' + s[j:]
+i = s.index('/* Spotify 正在聽 */\n(()=>{'); j = s.index('\n})();', i) + 6; s = s[:i] + s[j:]
+rep("const x=document.getElementById('fwspx');\n", "window.FWPL=Object.fromEntries(Object.entries(PL).map(([k,o])=>[k,{id:spid(o.url),name:o.name}]).filter(x=>x[1].id));\n")
+i = s.index("  if(x)x.innerHTML=Object.values(PL)"); j = s.index("/* Phase 3.1", i)
+s = s[:i] + "  window.FWspPicks=()=>picks().map(v=>({id:spid(v.sp),t:v.t,a:v.a||'',f:v.f||''}))}\n" + s[j:]
+for f in ['fw-music']:
+    rep('</head>', f'<style id="{f}">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-musicjs">\n' + open(os.path.join(here, 'fw-music.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
