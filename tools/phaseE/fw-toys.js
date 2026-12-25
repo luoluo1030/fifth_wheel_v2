@@ -3,7 +3,7 @@
      id n(名稱) k(blind 盒玩／fig 模型／gacha 扭蛋) ser(系列) br(品牌) no(款號) sec(隱藏款) sc(比例) sz(尺寸) who(l/n/b)
      got(入手 YYYY-MM 或 YYYY-MM-DD) story img(主照片；去背照片匯出成 .png，櫥窗上不加邊緣淡出，直接站在層架上) spin(多視角固定 4 格 [正面,右側,背面,左側]，空格是 null；2026-12-20 起不再支援一圈 24～36 張) glb(3D 模型 toys/<id>.glb)
      ph(實拍照，最多 6 張，2026-12-25；跟封面 img 分開)
-   - 版面：精品櫥窗。黑絲絨層架＋每格一盞聚光燈，一層一個系列，層架可以左右滑；隱藏款發金光、銅牌是黑金色
+   - 版面：一座法式精品展示櫃（fw-toysroom.css），每件站在黃銅底座的玻璃罩裡，一層一個系列，層架可以左右滑；隱藏款發金光、銅牌是黑金色
    - 點一件打開「玻璃罩展示台」：按 ◀ ▶ 轉展品
        有多視角照片：按 ◀ ▶ 換面（正面／右側／背面／左側，沒放的面跳過），換面有轉台動畫
        有實拍照：不裁切，多張用 ◀ ▶ 換
@@ -46,17 +46,15 @@
   const F={k:'',who:''};
   const WHOS=[...new Set(ALL.map(t=>t.who).filter(w=>w==='l'||w==='n'))];
   const nSer=new Set(ALL.map(t=>t.k+'|'+(t.ser||''))).size,nSec=ALL.filter(t=>t.sec).length;
-  box.innerHTML=`<div class="ts-room">
-    <header class="ts-sign"><span class="ts-brand">FIFTH WHEEL</span><b>微 奢 收 藏 櫃</b>
-      <span class="ts-sum">${ALL.length} 件展品・${nSer} 個系列${nSec?`・<em>${nSec} 件隱藏款</em>`:''}</span></header>
-    <div class="ts-bar"><div class="ts-chips" role="group" aria-label="類型"><button type="button" data-tf="k" data-v="" aria-pressed="true">全部</button>${KO.filter(k=>ALL.some(t=>t.k===k)).map(k=>`<button type="button" data-tf="k" data-v="${k}" aria-pressed="false">${KIND[k][0]} ${KIND[k][1]}</button>`).join('')}</div>
-      ${WHOS.length>1?`<div class="ts-chips" role="group" aria-label="收藏人"><button type="button" data-tf="who" data-v="" aria-pressed="true">全部</button>${WHOS.map(w=>`<button type="button" data-tf="who" data-v="${w}" aria-pressed="false">${WN[w]}</button>`).join('')}</div>`:''}</div>
-    <div id="tsbody"></div></div>
+  box.innerHTML=`<div class="ts-room"><div class="ts-bar"><div class="ts-chips" role="group" aria-label="類型"><button type="button" class="chip" data-tf="k" data-v="" aria-pressed="true">全部</button>${KO.filter(k=>ALL.some(t=>t.k===k)).map(k=>`<button type="button" class="chip" data-tf="k" data-v="${k}" aria-pressed="false">${KIND[k][0]} ${KIND[k][1]}</button>`).join('')}</div>
+      ${WHOS.length>1?`<div class="ts-chips" role="group" aria-label="收藏人"><button type="button" class="chip" data-tf="who" data-v="" aria-pressed="true">全部</button>${WHOS.map(w=>`<button type="button" class="chip" data-tf="who" data-v="${w}" aria-pressed="false">${WN[w]}</button>`).join('')}</div>`:''}</div>
+    <p class="ts-sum">${ALL.length} 件展品・${nSer} 個系列${nSec?`・<em>${nSec} 件隱藏款</em>`:''}</p>
+    <div class="ts-cq"><div class="ts-case"><div class="ts-lamps" aria-hidden="true"><i></i><i></i><i></i></div><div id="tsbody"></div></div></div></div>
     <dialog class="ts-dlg" id="tsdlg" aria-label="展品展示台"><div id="tsview"></div></dialog>`;
   const body=box.querySelector('#tsbody'),dlg=box.querySelector('#tsdlg'),view=box.querySelector('#tsview');
   let SHOWN=[];
   const item=t=>{const m=mode(t);return `<button type="button" class="ts-it${t.sec?' sec':''}${/\.png$/i.test(t.img||'')?' cut':''}" data-t="${E(t.id)}" aria-label="${E(t.n)}${t.sec?'（隱藏款）':''}">
-      <span class="ts-ph">${t.img?`<img ${IMGA(E(t.img),'(max-width:760px) 34vw, 170px')} alt="" loading="lazy" decoding="async">`:`<span class="ts-ic" aria-hidden="true">${icon(t)}</span>`}</span>
+      <span class="ts-ph">${t.img?`<img ${IMGA(E(t.img),'(max-width:760px) 34vw, 170px')} alt="" loading="lazy" decoding="async">`:`<span class="ts-ic" aria-hidden="true">${icon(t)}</span>`}</span><span class="ts-pd" aria-hidden="true"></span>
       ${m?`<span class="ts-m">${m}</span>`:''}<span class="ts-pl">${t.sec?'★ ':''}${E(t.no&&t.k!=='fig'?t.no+' '+t.n:t.n)}</span></button>`};
   const render=()=>{
     const L=ALL.filter(t=>(!F.k||t.k===F.k)&&(!F.who||t.who===F.who||t.who==='b'));SHOWN=L;
