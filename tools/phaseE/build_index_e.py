@@ -697,13 +697,13 @@ rep('<div class="vinfo"><div><h3 style="margin:0 0 4px;font-size:clamp(22px,3vw,
 rep("""<small>點了才會連到 Spotify</small></span></button>`:''}</div>`;""", """<small>點了才會連到 Spotify</small></span></button>`:''}</div></div>`;""")
 # 視窗寬度變了，捲動位置會跑掉，把正在看的那張放回正中間
 rep("sh.addEventListener('click',e=>{const c=e.target.closest('.vc');", "{let w=0;new ResizeObserver(()=>{const n=sh.clientWidth;if(n===w||!n)return;w=n;if(shown>=0)go(shown,1)}).observe(sh)}\n  sh.addEventListener('click',e=>{const c=e.target.closest('.vc');")
-# 站在頁尾地板上的擺設：歌回的小舞台、卡牌的鑑卡桌等
-for h, c, k, n in (('songs', 'rm-stage', 's', 4), ('cards', 'rm-props', 'c', 5), ('closet', 'rm-props', 'w', 5)):
+# 站在頁尾地板上的擺設：卡牌的鑑卡桌等
+for h, c, k, n in (('cards', 'rm-props', 'c', 5), ('closet', 'rm-props', 'w', 5)):
     i = s.index(f'<section class="band page rm-room" id="{h}">'); a = '<div class="rm-floor" aria-hidden="true">'; j = s.index(a, i) + len(a); assert j < s.index('</section>', i)
     s = s[:j] + f'<div class="{c}">' + ''.join(f'<i class="{k}{x}"></i>' for x in range(1, n + 1)) + '</div>' + s[j:]
-# 歌回典藏廳：搜尋、篩選、想聽、詳情視窗都不變，歌單放進木櫃
+# 歌回典藏廳：搜尋、篩選、想聽、詳情視窗都不變，歌單放上小劇場的舞台
 rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">歌回典藏廳</h3>', '<h3 class="rm-t">歌回典藏廳</h3>')
-rep('  <div class="sgg" id="sgg"></div>\n', '  <div class="rm-cq"><div class="rm-lamps" aria-hidden="true"><i></i><i></i><i></i></div><div class="rm-cab"><div class="sgg" id="sgg"></div></div></div>\n')
+rep('  <div class="sgg" id="sgg"></div>\n', '  <div class="rm-cq"><div class="thea"><div class="sgg" id="sgg"></div><div class="rm-stage" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i></div></div></div>\n')
 rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">穿搭大衣櫃</h3>', '<h3 class="rm-t">穿搭大衣櫃</h3>')
 ONROOM = ':is(' + ','.join('#' + h for h in ROOMS) + ')'
 for f in ['fw-room', 'fw-vinylroom', 'fw-songsroom', 'fw-cardsroom', 'fw-closetroom']:
