@@ -620,6 +620,19 @@ rep("'timeline','toys','pets']};", "'timeline','toys','want','pets']};")
 # 要放在 fw-tidy.js 前面：空清單時它才知道要收進「籌備中」
 rep('<script id="fw-tidyjs">', '<script id="fw-wtdata">\nconst WT=[];\n</script>\n<script id="fw-wantjs">\n' + open(os.path.join(here, 'fw-want.js'), encoding='utf-8').read() + '</script>\n<script id="fw-tidyjs">')
 rep("const IC={'卡牌':'🃏',", "const IC={'想入手':'🛒','卡牌':'🃏',")
+# ===== 2026-12-26：🧁 私房藏寶庫（#treasure，fw-treasure.js／fw-treasureroom.css）=====
+# 資料 repo 匯出 EA（eats 集合），照片 eats/<id>.jpg。造型是彎玻璃甜點櫃（珞珞給的參考圖）：上層飲料、下層美食、櫃台下開放架放餐廳菜單卡
+rep('<section class="band page" id="spotify">', '''<section class="band page" id="treasure"><div class="wrap">
+  <h2>博物館</h2>
+  <hr class="mdiv">
+  <h3 class="rm-t">私房藏寶庫</h3>
+  <p class="lede">珞珞和諾琳私心推薦的飲料、甜點和餐廳，全部擺進這座甜點櫃。點一樣東西看店家收據卡：怎麼點、好吃在哪、店在哪一區。</p>
+  <div id="trroom"></div>
+</div></section>
+<section class="band page" id="spotify">''')
+rep('<a href="#want">🛒 館長想入手</a>', '<a href="#want">🛒 館長想入手</a><a href="#treasure">🧁 私房藏寶庫</a>', 2)
+rep("'timeline','toys','want','pets']};", "'timeline','toys','want','treasure','pets']};")
+rep('<script id="fw-tidyjs">', '<script id="fw-eadata">\nconst EA=[];\n</script>\n<script id="fw-treasurejs">\n' + open(os.path.join(here, 'fw-treasure.js'), encoding='utf-8').read() + '</script>\n<script id="fw-tidyjs">')
 # ===== 2026-12-25：推出前健檢 =====
 # Discord 邀請連結只寫在這裡，換連結改這一行就好（週表、社群連結、粉絲專區三處一起換）
 DISCORD = 'https://discord.gg/QuZtyZVXHB'
@@ -673,7 +686,7 @@ def room(h):   # 展間共用佈景：木樑、常春藤、頁尾圖示和地板
     a = f'<section class="band page" id="{h}"><div class="wrap">'; assert s.count(a) == 1, h
     i = s.index(a); j = s.index('</section>', i); assert s[j-6:j] == '</div>', h
     s = s[:i] + f'<section class="band page rm-room" id="{h}"><div class="rm-beam" aria-hidden="true"></div><div class="rm-ivy l" aria-hidden="true"></div><div class="rm-ivy r" aria-hidden="true"></div><div class="wrap">' + s[i+len(a):j] + '<div class="wrap rm-go"><h3 class="rm-s">去別間逛逛</h3><nav class="rm-halls" aria-label="所有展間"></nav></div><div class="rm-floor" aria-hidden="true"></div>' + s[j:]
-ROOMS = ['games', 'vinyl', 'songs', 'cards', 'closet', 'gear', 'timeline', 'toys', 'want', 'films', 'books', 'fanart', 'museum', 'kuso', 'pets', 'petp']
+ROOMS = ['games', 'vinyl', 'songs', 'cards', 'closet', 'gear', 'timeline', 'toys', 'want', 'treasure', 'films', 'books', 'fanart', 'museum', 'kuso', 'pets', 'petp']
 rep('<div class="wrap" id="ptd"></div></section>', '<div class="wrap"><div id="ptd"></div></div></section>')
 for h in ROOMS: room(h)
 rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 10px">遊戲收藏館</h3>', '<h3 class="rm-t">遊戲收藏館</h3>')
@@ -698,7 +711,7 @@ rep("""<small>點了才會連到 Spotify</small></span></button>`:''}</div>`;"""
 # 視窗寬度變了，捲動位置會跑掉，把正在看的那張放回正中間
 rep("sh.addEventListener('click',e=>{const c=e.target.closest('.vc');", "{let w=0;new ResizeObserver(()=>{const n=sh.clientWidth;if(n===w||!n)return;w=n;if(shown>=0)go(shown,1)}).observe(sh)}\n  sh.addEventListener('click',e=>{const c=e.target.closest('.vc');")
 # 站在頁尾地板上的擺設：卡牌的鑑卡桌等
-for h, c, k, n in (('cards', 'rm-props', 'c', 5), ('closet', 'rm-props', 'w', 5), ('toys', 'rm-props', 't', 5), ('films', 'rm-props', 'f', 6), ('books', 'rm-props', 'b', 4), ('fanart', 'rm-props', 'a', 4), ('museum', 'rm-props', 'l', 6), ('kuso', 'rm-props', 'k', 5)):
+for h, c, k, n in (('cards', 'rm-props', 'c', 5), ('closet', 'rm-props', 'w', 5), ('toys', 'rm-props', 't', 5), ('films', 'rm-props', 'f', 6), ('books', 'rm-props', 'b', 4), ('fanart', 'rm-props', 'a', 4), ('museum', 'rm-props', 'l', 6), ('kuso', 'rm-props', 'k', 5), ('treasure', 'rm-props', 'e', 5)):
     i = s.index(f'<section class="band page rm-room" id="{h}">'); a = '<div class="rm-floor" aria-hidden="true">'; j = s.index(a, i) + len(a); assert j < s.index('</section>', i)
     s = s[:j] + f'<div class="{c}">' + ''.join(f'<i class="{k}{x}"></i>' for x in range(1, n + 1)) + '</div>' + s[j:]
 # 歌回典藏廳：搜尋、篩選、想聽、詳情視窗都不變，歌單放上小劇場的舞台
@@ -760,7 +773,7 @@ rep('<h3 style="font-size:26px;margin:40px 0 0">📷 相片牆 <small style="fon
 rep('<h3 style="font-size:26px;margin:40px 0 0">📔 ${esc(p.name)}的日記</h3>', '<h3 class="rm-s">${esc(p.name)}的日記</h3>')
 rep("window.__petShow=show;", "window.__petShow=id=>{show(id);window.FWpetnow?.()};")
 ONROOM = ':is(' + ','.join('#' + h for h in ROOMS) + ')'
-for f in ['fw-room', 'fw-vinylroom', 'fw-songsroom', 'fw-cardsroom', 'fw-closetroom', 'fw-gearroom', 'fw-timelineroom', 'fw-toysroom', 'fw-wantroom', 'fw-filmsroom', 'fw-booksroom', 'fw-fanartroom', 'fw-lobby', 'fw-kusoroom', 'fw-petsroom']:
+for f in ['fw-room', 'fw-vinylroom', 'fw-songsroom', 'fw-cardsroom', 'fw-closetroom', 'fw-gearroom', 'fw-timelineroom', 'fw-toysroom', 'fw-wantroom', 'fw-treasureroom', 'fw-filmsroom', 'fw-booksroom', 'fw-fanartroom', 'fw-lobby', 'fw-kusoroom', 'fw-petsroom']:
     rep('</head>', f'<style id="{f}">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read().replace('@ROOM 由', 'ROOM 由').replace('@ROOM', ONROOM) + '</style>\n</head>')
 rep('</body>', '<script id="fw-roomjs">\n' + open(os.path.join(here, 'fw-room.js'), encoding='utf-8').read() + '</script>\n</body>')
 rep('</body>', '<script id="fw-petsroomjs">\n' + open(os.path.join(here, 'fw-petsroom.js'), encoding='utf-8').read() + '</script>\n</body>')
