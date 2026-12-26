@@ -5,7 +5,7 @@
    - 長椅上的兩人：電車進站時回頭看（.look），停好開門就回到原本的動作 */
 {const P=[...document.querySelectorAll('.sta')],$=s=>document.querySelector(s);
   const tick=()=>{const [h,m]=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Taipei'}).format(new Date()).split(':').map(Number);
-    P.forEach(p=>{p.dataset.t=h<6?3:h<16?0:h<19?1:2;p.style.setProperty('--hh',(h%12*30+m/2)+'deg');p.style.setProperty('--mm',m*6+'deg')})};
+    P.forEach(p=>{p.dataset.t=FWper();p.style.setProperty('--hh',(h%12*30+m/2)+'deg');p.style.setProperty('--mm',m*6+'deg')})};
   const dark=()=>{const s=document.createElement('i');s.style.color='light-dark(#000,#fff)';document.body.append(s);const d=getComputedStyle(s).color.includes('255');s.remove();P.forEach(p=>p.classList.toggle('dk',d))};
   tick();setInterval(tick,20000);dark();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',dark);
   new MutationObserver(dark).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','style','class']});

@@ -1,5 +1,5 @@
 /* 小夥伴起居室（2026-12-25）：會動的客廳。三隻貓依台北時間換位置和動作，圖是 assets/museum/pt_<貓><時段>.webp（橫排 4 格）。
-   時段 3 清晨（0–6）、0 白天（6–16）、1 傍晚（16–19）、2 晚上（19–24），和 fw-room.js 一樣。
+   時段 3 凌晨（03–07）、0 早上（07–15）、1 傍晚（15–19）、2 晚上（19–隔天 03），分界在 fw-room.js 的 FWper。
    爬蟲層架（2026-12-26）：四個家照實際的缸畫（rp_<誰>_home.webp），四隻也跟著時段換位置（rp_<誰><時段>.webp）。
    魚缸（2026-12-26）：一種魚一張卡，缸裡照實際隻數游（fs_<魚>.webp，橫排 4 格），時段不同位置不同。
    新的動物夥伴沒有動畫也沒關係：只有卡片，不會出現在客廳裡。樣式在 fw-petsroom.css */
@@ -24,7 +24,7 @@
   const PALL=(Array.isArray(PETS)?PETS:[]).filter(Boolean);for(const id in RP){const v=RP[id][2];CATS[id]=[RP[id][0],Object.fromEntries(ORD.map(t=>[t,[0,0,v[t][6],v[t][7],v[t][4],v[t][5]]]))]}
   for(const id in FS){const[k,v]=FS[id];CATS[id]=['fs_'+k,Object.fromEntries(ORD.map(t=>[t,[0,0,...FI[k]||FI[k+t],k==='garr'?GS[t]:t===2?4:1.6,v[t][0]]]))]}
   const P=PALL.filter(p=>CATS[p.id]&&!RP[p.id]&&!FS[p.id]),rm=document.getElementById('lrrm');
-  const hour=()=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'Asia/Taipei'}).format(new Date());return h<6?3:h<16?0:h<19?1:2};
+  const hour=()=>FWper();
   let now=hour();const pc=v=>(v/S*100).toFixed(3)+'%';
   const spr=(k,t,s)=>`background-image:url(assets/museum/${k}${/^fs_(?!garr)/.test(k)?'':t}.webp);animation-duration:${s}s`;
   rm.insertAdjacentHTML('beforeend',P.map(p=>`<a class="lr-cat" href="#pet/${encodeURIComponent(p.id)}" data-pet="${p.id}"><i aria-hidden="true"></i><span></span></a>`).join(''));

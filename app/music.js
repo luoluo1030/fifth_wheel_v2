@@ -61,7 +61,7 @@ ${x?`<p class="mu-t">${esc(x.name)}</p><p class="mu-a">${esc(x.artist)}</p>`:''}
   const load=async()=>{if(location.hash!=='#spotify'||document.hidden)return;theme();
     try{const r=(window.__fwSp?await window.__fwSp.finally(()=>{window.__fwSp=null}):null)??await fetch(SPW,{cache:'no-store'});draw(await r.json())}catch(e){if(!last)draw({},true)}};
   // 車廂亮度跟著主題，窗外的時段照台北時間；像素音量條一格 3px、間隔 1px，11 條、4 格高
-  const theme=()=>{const d=+getComputedStyle(P).color.match(/\d+/)[0]>128;P.classList.toggle('dk',d);P.classList.toggle('lt',!d);const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'Asia/Taipei'}).format(new Date());P.dataset.t=h<6?3:h<16?0:h<19?1:2};let f=0;
+  const theme=()=>{const d=+getComputedStyle(P).color.match(/\d+/)[0]>128;P.classList.toggle('dk',d);P.classList.toggle('lt',!d);P.dataset.t=FWper()};let f=0;
   const tick=now=>{if(!P.classList.contains('on')||document.hidden)return;if(now)theme();if(!now&&(still.matches||!play.some(Boolean)))return;f++;
     D.querySelectorAll('.mu-eq').forEach((c,s)=>{const g=c.getContext('2d');g.clearRect(0,0,44,18);for(let i=0;i<11;i++){const t=play[s]?1+Math.round(3*Math.abs(Math.sin(f*.42+i*1.7+s)*Math.cos(f*.17+i*.6))):1;for(let y=0;y<t;y++){g.fillStyle=play[s]?'#1ed760':'#3a3a3a';g.fillRect(i*4,14-y*4,3,3)}}})};
   setInterval(tick,130);tick(true);new MutationObserver(()=>tick(true)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
