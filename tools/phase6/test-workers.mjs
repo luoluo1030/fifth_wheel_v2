@@ -103,4 +103,18 @@ const spc=(env,p)=>sp.default.fetch(new Request('https://s.test'+p),env,{});
   const F=globalThis.fetch;globalThis.fetch=async()=>Response.json({refresh_token:'SECRET</script>'});const c=await spc({...E,SETUP:'1'},'/callback?code=1&state=nor'),h=await c.text();globalThis.fetch=F;
   ok(h.includes('RT_NOR')&&!h.split('<script>')[0].includes('SECRET')&&!h.includes('SECRET</script>'),'授權成功後憑證不直接顯示，按複製才拿得到');ok(c.headers.get('cache-control')==='no-store','授權結果不會被快取');
   const m=h.match(/<script>([\s\S]*)<\/script>/)[1];let copied;const el={};new Function('document','navigator',m)({getElementById:()=>el},{clipboard:{writeText:async t=>{copied=t}}});await el.onclick();ok(copied==='SECRET</script>','複製到的內容正確')}
+// ---- Spotify 次數限制（2026-12-26）
+{const E={CLIENT_ID:'i',CLIENT_SECRET:'s',RT_LUO:'a',RT_NOR:'b'},F=globalThis.fetch,N=Date.now;let t=1e12,calls=[],lim=0,song='A',rec='A';Date.now=()=>t;
+  const T=n=>({name:n,artists:[{name:'X'}],external_urls:{spotify:'https://open.spotify.com/'+n}});
+  globalThis.fetch=async u=>{u=String(u);if(u.includes('/api/token'))return Response.json({access_token:'t',expires_in:3600});calls.push(u);if(lim)return new Response('',{status:429,headers:lim>1?{'Retry-After':String(lim)}:{}});
+    return u.includes('currently')?(song?Response.json({is_playing:true,currently_playing_type:'track',item:T(song)}):new Response(null,{status:204})):Response.json({items:[{track:T(rec),played_at:'2026-12-26T00:00:00Z'}]})};
+  const m=new Map(),store={get:async k=>structuredClone(m.get(k)),put:async(k,v)=>{store.w++;m.set(k,structuredClone(v))},w:0};let hub=new sp.Hub({storage:store},E);const go=async()=>(await hub.fetch()).json(),n=()=>calls.splice(0).length;
+  await Promise.all([go(),go(),go()]);ok(n()===4,'Spotify：三個人同時來也只問一輪');await go();ok(n()===0,'Spotify：15 秒內不重問');
+  t+=16e3;await go();ok(n()===2,'Spotify：平常只問正在聽');const w=store.w;t+=16e3;await go();n();ok(store.w===w,'Spotify：內容沒變就不寫入');song='B';rec='B';t+=16e3;const b=await go();ok(n()===4&&b.people[0].recent[0].name==='B','Spotify：換歌時馬上更新最近聽過');
+  lim=600;t+=16e3;let d=await go();ok(n()===1&&d.people.every(p=>p.err==='spotify:429'&&p.stale&&!p.now&&p.recent.length===1)&&d.retry===t+601e3,'Spotify：被擋時停手，兩人都給上一次的紀錄');
+  hub=new sp.Hub({storage:store},E);t+=300e3;d=await go();ok(n()===0&&d.people[1].recent[0].name==='B','Spotify：重新部署後仍記得要等多久和上一次的紀錄');
+  lim=0;t+=302e3;d=await go();ok(n()>0&&!d.people[0].err&&!d.retry&&d.people[0].now.name==='B','Spotify：時間到自動恢復');
+  lim=1;t+=16e3;d=await go();const g1=d.retry-t;t+=g1+1;n();d=await go();ok(g1===61e3&&d.retry-t===121e3,'Spotify：沒說要等多久時，越等越久');
+  lim=0;const env={...E,HUB:{idFromName:x=>x,get:()=>({fetch:()=>{throw new Error('壞了')}})}};d=await(await sp.default.fetch(new Request('https://s.test/api'),env,{})).json();ok(d.people[0].recent.length===1,'Spotify：Hub 壞掉時退回自己問');
+  globalThis.fetch=F;Date.now=N}
 console.log(fails?`${fails} 項沒過`:'全部通過');process.exit(fails?1:0);

@@ -76,6 +76,10 @@ jobs:
       - name: fw-live 計數器綁定（防洗版、短網址點擊不佔 KV 寫入額度）
         if: contains(steps.pick.outputs.list, 'fw-live')
         run: python3 tools/phase6/bind_guard.py
+      # Spotify 的次數限制是整個 App 一起算，所以全部交給同一個 Hub 去問；同樣只要綁一次
+      - name: fw-spotify 綁定 Hub（只有一個地方問 Spotify，並記住上一次的紀錄）
+        if: contains(steps.pick.outputs.list, 'fw-spotify')
+        run: python3 tools/phase6/bind_guard.py fw-spotify
       - name: 同步 Twitch 金鑰到 fw-live（特別感謝的訂閱者名單用）
         if: contains(steps.pick.outputs.list, 'fw-live') && env.TW_ID != '' && env.TW_SEC != ''
         run: |
