@@ -171,6 +171,14 @@
     "投太快了，10 分鐘後再試": "Too many votes. Please try again in 10 minutes",
     "現在沒在聽，可能在打糞作 🦍": "Not listening right now. Probably busy with a kusoge 🦍",
     "最近聽過": "Recently played",
+    "珞珞和諾琳的 Spotify 現在播什麼、最近聽了什麼。這頁開著時每 15 秒更新一次。": "What LuoLuo and Noreen are playing on Spotify, and what they played recently. Updates every 15 seconds while this page is open.",
+    "在 Spotify 開啟": "Open Spotify",
+    "歌曲資料和封面來自 Spotify": "Song data and cover art from Spotify",
+    "伍輪精選推薦": "Fifth Wheel picks",
+    "兩位現在都沒在聽歌，先聽聽黑膠收藏間裡的這幾張。": "Neither of them is listening right now. Try these from our vinyl room.",
+    "暫時連不上 Spotify，15 秒後會再試一次。": "Can't reach Spotify right now. Trying again in 15 seconds.",
+    "珞珞的深夜歌單": "LuoLuo's late-night playlist",
+    "諾琳的活力歌單": "Noreen's energetic playlist",
     "正在聽": "Listening now",
     "還沒連上 Spotify。": "Spotify is not connected yet.",
     "🎁 贈訂天使": "🎁 Gift sub angels",
@@ -285,6 +293,7 @@
   const WD={'週一':'Monday','週二':'Tuesday','週三':'Wednesday','週四':'Thursday','週五':'Friday','週六':'Saturday','週日':'Sunday'};
   const dn=x=>D[x]||x,ago=(n,u)=>`${n} ${u}${n==='1'?'':'s'} ago`;
   const RX=[[/^([🦍🐺]) ([\d,]+) 小時$/u,(m,a,b)=>`${a} ${b} h`],[/^(\d+) 分鐘前$/,(m,a)=>ago(a,'minute')],[/^(\d+) 小時前$/,(m,a)=>ago(a,'hour')],[/^(\d+) 天前$/,(m,a)=>ago(a,'day')],
+    [/^上次聽：(\d+) (分鐘|小時|天)前$/,(m,a,u)=>'Last played '+ago(a,{分鐘:'minute',小時:'hour',天:'day'}[u])],[/^(珞珞|諾琳)最近聽過$/,(m,a)=>dn(a)+' recently played'],
     [/^(投票中|目前沒有開放投票)(?:・(?:截止|到) ([\d/]+))?・共 (\d+) 票(・你已經投了，點別的可以改票)?$/,(m,o,d,n,me)=>`${o==='投票中'?'Voting is open':'Voting is closed'}${d?(o==='投票中'?' · ends ':' · ended ')+d:''} · total votes: ${n}${me?' · You have voted. Pick another to change it':''}`],
     [/^(\d+) 票・(\d+)%$/,(m,a,b)=>`${a} ${a==='1'?'vote':'votes'} · ${b}%`],[/^：🏆 (.+)（(\d+) \/ (\d+) 票）$/,(m,a,b,c)=>`: 🏆 ${a} (${b} of ${c} votes)`],[/^🗳 (.+)進行中！$/,(m,a)=>`🗳 ${dn(a)} is open!`],
     [/^已回覆（(\d+)）$/,(m,a)=>`Answered (${a})`],[/^— 匿名・([\d/]+)$/,(m,a)=>'— Anonymous · '+a],
