@@ -17,7 +17,7 @@
     if(J.n==='hl'){go('hl');O.ED.hl.open(null,{url:J.url,title:J.title,pub:true,...(J.who?{p:[J.who]}:{})});show('hlEdit',J.url?'[name=title]':'[name=url]')}
     else if(J.n==='song'){go('song');O.sg(null);if(J.who&&$('sgForm').elements.who.querySelector(`[value="${J.who}"]`))$('sgForm').elements.who.value=J.who;
       if(J.d){document.querySelector('#sgForm [data-addp=""]')?.click();set(document.querySelector('#sgPerf [data-f="d"]'),J.d)}show('sgEdit','[name=t]')}
-    else{go('rv');if(J.g)set($('rvq'),J.g);else $('rvq').focus()}}
+    else{go('gp');if(J.g)O.game(J.g);else $('gmQ').focus()}}
   let n=0;const t=setInterval(()=>{const ready=FW._open?.ED?.hl&&FW._open.sg&&FW.sch?.mem?.().length&&!$('ghLogin');
     if(!ready){if(++n>400)clearInterval(t);return}
     clearInterval(t);sessionStorage.removeItem(K);setTimeout(()=>{try{run()}catch(e){console.warn(e);(window.toast||console.warn)('打不開新增畫面，請從選單進去')}},400)},300);

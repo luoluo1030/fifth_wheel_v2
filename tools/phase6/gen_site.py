@@ -1,4 +1,4 @@
-"""每次資料更新後執行：產生 sitemap.xml、robots.txt、分享預覽頁（share/）、tags_master.json、public_stats.json、rq.json、museum-data.json、museum-gene.json、museum-board.json、museum-crew.json、museum-bots.json，還有八個重要頁面（gen_pages.py）
+"""每次資料更新後執行：產生 sitemap.xml、robots.txt、分享預覽頁（share/）、tags_master.json、public_stats.json、rq.json、museum-data.json、games-lib.json、museum-gene.json、museum-board.json、museum-crew.json、museum-bots.json，還有八個重要頁面（gen_pages.py）
 用法：python3 tools/phase6/gen_site.py"""
 import datetime,json,os,re,subprocess,html as H
 from sitedata import ROOT,html,const,site
@@ -51,6 +51,9 @@ def _bots():
      ('museum','🏛','博物館重建','編輯器存檔後','把編輯器存的場景重新組成博物館，再同步到網站',['場景編輯器','重建房間','博物館'],None,None)]
   return {'at':now,'bots':[dict({k:v for k,v in zip(('id','e','n','when','x','flow','h','last'),b) if v is not None}) for b in B]}
 W('museum-bots.json',json.dumps(_bots(),ensure_ascii=False,separators=(',',':'))+'\n')
+
+# 兩人各自的遊戲庫（給後台「遊戲進度與評論」的封面牆讀，2026-12-27）；標籤跟首頁一樣拿掉不顯示的
+W('games-lib.json',json.dumps({k:[{**pick(g,('id','n','h','w','last')),'t':[t for t in arr(g.get('t')) if t not in gen_pages.HIDE]} for g in arr(const(s,c)) if isinstance(g,dict) and g.get('n') and g.get('id') is not None] for k,c in (('l','G'),('n','G2'))},ensure_ascii=False,separators=(',',':'))+'\n')
 
 # 公開統計（脫敏：只有公開追蹤數、平均觀看、已公開的合作案例標題）
 num=lambda d:sum(v for k,v in d.items() if isinstance(v,(int,float)) and k!='date')

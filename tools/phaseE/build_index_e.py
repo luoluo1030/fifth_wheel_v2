@@ -784,13 +784,13 @@ rep('</body>', '<script id="fw-gamesroomjs">\n' + open(os.path.join(here, 'fw-ga
 i = s.index('<section class="band page" id="spotify">'); j = s.index('</section>', i)
 s = s[:i] + '''<section class="band page" id="spotify"><div class="mu-top"><div class="wrap">
   <h2>音樂動態</h2>
-  <p class="mu-lede">珞珞和諾琳的 Spotify 現在播什麼、最近聽了什麼。這頁開著時每 15 秒更新一次。</p>
+  <p class="mu-lede">珞珞和諾琳的 Spotify 現在播什麼、最近聽了什麼。這頁開著時會自動更新。</p>
   <button class="mu-rail" type="button" data-rail aria-pressed="false"><i aria-hidden="true">🔇</i><span>打開車聲</span></button>
 </div></div><div class="mu-stage"><div class="mu-duo" id="mudevs"></div><div class="mu-view"><div class="mu-scene"><div class="out"><i class="far"></i><i class="near"></i></div><img class="car" src="assets/music/car.webp" alt="">''' + ''.join(f'<img class="mu-hg" src="assets/music/strap.webp" alt="" style="--x:{x/15.36:.2f}%;--d:-{(k * 7 % 9) * .37:.2f}s">' for k, x in enumerate([119, 248, 377, 646, 773, 900, 1165, 1295, 1425])) + '''''' + ''.join(f'<img class="mu-it" src="assets/music/{n}.webp" alt="" style="--x:{x}%;--iw:{w}%">' for n, x, w in [('bag', 7.6, 5), ('suitcase', 17.6, 8.6), ('records', 28, 6.6), ('player', 75.5, 8), ('headphones', 89, 6.4)]) + '''<button class="mu-ch luo" type="button" data-who="0" aria-controls="mutalk" aria-label="問珞珞最近在聽什麼"><i></i></button><button class="mu-ch nor" type="button" data-who="1" aria-controls="mutalk" aria-label="問諾琳最近在聽什麼"><i></i></button><div class="mu-bub" id="mubub" aria-live="polite"></div></div></div></div><div class="mu-talk"><div class="wrap" id="mutalk"></div></div><div class="wrap mu-low" id="mulow"><p>讀取中…</p></div>''' + s[j:]
 i = s.index('/* Spotify 正在聽 */\n(()=>{'); j = s.index('\n})();', i) + 6; s = s[:i] + s[j:]
 rep("const x=document.getElementById('fwspx');\n", "window.FWPL=Object.fromEntries(Object.entries(PL).map(([k,o])=>[k,{id:spid(o.url),name:o.name}]).filter(x=>x[1].id));\n")
 i = s.index("  if(x)x.innerHTML=Object.values(PL)"); j = s.index("/* Phase 3.1", i)
-s = s[:i] + "  window.FWspPicks=()=>picks().map(v=>({id:spid(v.sp),t:v.t,a:v.a||'',f:v.f||''}))}\n" + s[j:]
+s = s[:i] + "  window.FWspPicks=()=>picks().map(v=>({id:spid(v.sp),t:v.t,a:v.a||'',f:v.f||'',d:v.d?.[0]?.a||'',c:v.d?.[0]?.c||''}))}\n" + s[j:]
 for f in ['fw-music']:
     rep('</head>', f'<style id="{f}">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-musicjs">\n' + open(os.path.join(here, 'fw-music.js'), encoding='utf-8').read() + '</script>\n</body>')
@@ -852,6 +852,9 @@ pj = s[i:j]; s = s[:i] + s[j:]; rep('<!--ab-pj-->', pj)
 i = s.index('</div></section>', s.index('data-ch="kitoseshiria"')); s = s[:i] + '</div><button class="ab-more" id="abmore" type="button" aria-expanded="true" aria-controls="abbook">看整間房</button>\n' + s[i:]
 rep('</head>', '<style id="fw-aboutroom">\n' + open(os.path.join(here, 'fw-aboutroom.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-aboutroomjs">\n' + open(os.path.join(here, 'fw-aboutroom.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-26：粉絲專區（#fans）改成博物館紀念品店（fw-shop.js／.css）
+rep('</head>', '<style id="fw-shop">\n' + open(os.path.join(here, 'fw-shop.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-shopjs">\n' + open(os.path.join(here, 'fw-shop.js'), encoding='utf-8').read() + '</script>\n</body>')
 # 2026-12-26：首頁改成洋館門廳，只換樣式、不動架構（fw-home.css）
 rep('</head>', '<style id="fw-home">\n' + open(os.path.join(here, 'fw-home.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('<meta name="theme-color" content="#ffd23f">', '<meta name="theme-color" content="#3b2112">')
