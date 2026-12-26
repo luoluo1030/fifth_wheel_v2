@@ -2511,9 +2511,10 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 #spotify .mu-hd span+span{font-weight:400;font-variant-numeric:tabular-nums}
 #spotify .mu-who{--f:122px;position:relative;width:var(--f);padding-bottom:19px}
 /* 頭像：4 欄是時段，4 列是平常、反應一、反應二閉嘴、反應二張嘴 */
-#spotify .mu-who i{display:block;box-sizing:border-box;width:var(--f);aspect-ratio:122/155;border:6px solid #b98a42;border-radius:4px;box-shadow:0 0 0 2px #4a3318;background:url(../assets/music/face-luo.webp) var(--col,33.333%) 0/400% 400%,linear-gradient(#4a3318 0 3px,#0000 0),linear-gradient(#7c3230,#4d1c1c);background-origin:padding-box}
+#spotify .mu-who i{position:relative;display:block;box-sizing:border-box;width:var(--f);aspect-ratio:122/155;border:6px solid #b98a42;border-radius:4px;box-shadow:0 0 0 2px #4a3318;background:url(../assets/music/face-luo.webp) var(--col,33.333%) 0/400% 400%,linear-gradient(#4a3318 0 3px,#0000 0),linear-gradient(#7c3230,#4d1c1c);background-origin:padding-box}
 #spotify .nor .mu-who i{background-image:url(../assets/music/face-nor.webp),linear-gradient(#4a3318 0 3px,#0000 0),linear-gradient(#35604f,#1b382d)}
 #spotify .mu-box.s1 .mu-who i{background-position-y:33.333%}#spotify .mu-box.s2 .mu-who i{background-position-y:66.667%;animation:musp .26s steps(1) var(--k)}@keyframes musp{0%{background-position-y:100%}50%,100%{background-position-y:66.667%}}
+#spotify .mu-who .gh{position:absolute;left:0;top:0}
 #spotify .mu-box .mu-who h3{text-align:center;position:absolute;left:50%;bottom:0;translate:-50%;white-space:nowrap;min-width:76px;box-sizing:border-box;margin:0;padding:3px 14px 5px;font-size:16px;line-height:1.35;color:#2b1c08;background:#d9ab58;box-shadow:inset 0 2px 0 #f3d591,inset 0 -3px 0 #a3762f,0 0 0 2px #4a3318}
 #spotify .mu-tk>:is(img,.mu-no){width:116px;height:116px;border-radius:4px;object-fit:cover;background:#2a2a2a;box-shadow:0 0 0 6px #fffaf0,0 0 0 8px #b79c68}
 #spotify .mu-say:last-child{grid-column:2/-1}#spotify .mu-say{min-width:0;padding-left:4px}
@@ -2578,6 +2579,7 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 @media(max-width:900px){
   /* 手機、小平板：兩面螢幕上下排在牆上（黃銅框用九宮格切圖拉伸），下面只露出中間那扇窗和座位 */
   #spotify{--w:calc(100vw*1536/560)}
+  #spotify .mu-p:not(.play) .mu-eq{display:none}#spotify .mu-p:not(.play) .mu-st{padding-right:0}
   #spotify .mu-stage{border-top:6px solid var(--brass);padding-top:18px}
   #spotify .mu-duo{position:relative;inset:auto;display:grid;gap:26px;width:min(680px,100% - 28px);margin:0 auto 20px}
   #spotify .mu-dev{position:relative;left:auto!important;top:auto;width:100%;height:auto;aspect-ratio:1.95;box-sizing:border-box;border:24px solid;border-image:url(../assets/music/frame.webp) 50 fill/40px/8px;background:none}
