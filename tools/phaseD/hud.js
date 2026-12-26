@@ -1,6 +1,6 @@
 /* 場控 HUD 頁（admin/hud/）：PRD 3.3「雙人副螢幕提詞與場控模式」
    - 工商必念、序號池、點歌排隊：登入後從私人 repo 讀（fw-gh.js），序號送出／點歌唱完會存回去（一次一個 commit）
-   - 計數器、賓果：直接寫 fw-live Worker（fw-live.js），密碼和網站「場控遙控器」共用同一個 localStorage 欄位
+   - 休假模式：直接寫 fw-live Worker（fw-live.js），密碼和網站「場控遙控器」共用同一個 localStorage 欄位
    頁面本身不含任何資料。 */
 (async()=>{
   const FW=window.FW,$=id=>document.getElementById(id);
@@ -17,36 +17,26 @@
   let wake=null;const keepAwake=async()=>{try{if(document.visibilityState==='visible'&&navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}};
   document.addEventListener('visibilitychange',keepAwake);
 
-  /* ---------- 計數器與賓果（Worker；用 GitHub 登入就有權限，小工具密碼當備用） ---------- */
+  /* ---------- 休假模式（Worker；用 GitHub 登入就有權限，小工具密碼當備用） ---------- */
   const TK='fw-live-token';const own=()=>ls.get(TK)||'';
   let ghBad=false;const ghT=()=>{if(ghBad)return'';try{const a=JSON.parse(ls.get('fw-gh-auth')||'null');if(a&&a.t)return!a.exp||a.exp>Date.now()+60e3?a.t:'';return ls.get('fw-gh-token')||''}catch(e){return''}};
   const tok=()=>own()||ghT();
   async function atok(){if(own())return own();if(ghBad)return'';try{if(FW.gh&&FW.gh.token){const t=await FW.gh.token();if(t)return t}}catch(e){}return ghT()}
   let LIVE=null,busy=false;
-  const st=(t,cls)=>{const e=$('livest');e.textContent=t;e.className=cls||''};
-  function drawLive(){const box=$('live');$('tok').hidden=!!tok();
-    if(!LIVE){box.innerHTML=`<p class="m err">連不到直播小工具 Worker，稍後會自動再試。</p>`;return}
-    box.innerHTML=`<div class="fw-ctrs">${FW.live.counterHTML(LIVE,true)}</div>${FW.live.bingoHTML(LIVE,true)||'<p class="m">還沒設定賓果盤，到下面「編輯」填格子。</p>'}`;
+  const st=(t,cls)=>{const e=$('livest');e.textContent=t;e.className='m '+(cls||'')};
+  function drawLive(){$('tok').hidden=!!tok();
+    if(!LIVE){st('連不到直播小工具 Worker，稍後會自動再試。','err');return}
+    if(/^連不到/.test($('livest').textContent))st('');
     const r=$('rc'),m=LIVE.recharge_mode;if(!r.contains(document.activeElement)){r.on.checked=m.active;r.elements.title.value=m.title;r.msg.value=m.message;r.ret.value=(m.return_date||'').slice(0,10);r.img.value=m.postcard_image||''}
-    $('rcst').textContent=m.active?`開啟中${m.return_date?`・${m.return_date.slice(0,10)} 回來`:''}`:'正常開台';
-    const f=$('cfg');if(!f.contains(document.activeElement)){f.ctr.value=LIVE.counters.map(c=>c.label).join('\n');f.bt.value=LIVE.bingo.title;f.bs.value=String(LIVE.bingo.size);f.bc.value=LIVE.bingo.cells.map(c=>c.t).join('\n')}}
+    $('rcst').textContent=m.active?`開啟中${m.return_date?`・${m.return_date.slice(0,10)} 回來`:''}`:'正常開台'}
   async function post(body){
     if(busy)return null;busy=true;
     try{const tk=await atok();if(!tk){$('tok').hidden=false;$('tok').t.focus();st('請先用 GitHub 登入，或輸入小工具密碼','err');return null}
       LIVE=await FW.live.post(body,tk);drawLive();st('已更新 ✓','ok');return LIVE}
     catch(e){if(/密碼不對/.test(e.message||'')){if(own())ls.del(TK);else{ghBad=true;e.message='GitHub 登入沒有權限（或 Worker 還沒更新），請先輸入小工具密碼'}drawLive()}st(e.message||'更新失敗','err');return null}
     finally{busy=false}}
-  const bump=FW.live.bump(()=>LIVE,drawLive,post);
-  $('live').addEventListener('click',e=>{const c=e.target.closest('[data-ctr]');if(c){bump(c.dataset.ctr,+c.dataset.d);return}
-    const g=e.target.closest('[data-cell]');if(g)post({op:'cell',i:+g.dataset.cell})});
   $('tok').addEventListener('submit',e=>{e.preventDefault();const ok=ls.set(TK,e.target.t.value.trim());ghBad=false;e.target.t.value='';drawLive();st(ok?'密碼已存在這台裝置':'沒有存到密碼（瀏覽器可能封鎖了儲存）',ok?'ok':'err')});
   $('tokout').onclick=()=>{ls.del(TK);drawLive();$('tok').t.focus();st('請輸入新的小工具密碼','')};
-  $('clear').onclick=()=>{if(LIVE)post({op:'set',patch:{bingo:{...LIVE.bingo,cells:LIVE.bingo.cells.map(x=>({...x,on:false}))}}})};
-  $('cfg').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
-    const labels=f.ctr.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);const size=f.bs.value==='5'?5:3;const old=LIVE||FW.live.norm({});
-    const counters=labels.map((l,i)=>{const o=old.counters.find(c=>c.label===l);return{id:o?.id||'c'+i+Date.now().toString(36).slice(-3),label:l,n:o?.n||0}});
-    const cells=f.bc.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,size*size).map(t=>({t,on:!!old.bingo.cells.find(c=>c.t===t)?.on}));
-    post({op:'set',patch:{counters,bingo:{title:f.bt.value.trim(),size,cells}}}).then(r=>r&&toast('計數器與賓果已更新'))});
   let saveRc=null; // 登入後才有：把休假設定也存一份到資料 repo 的 cfg/recharge
   $('rc').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const img=f.img.value.trim();
     if(img&&!/^https:\/\//.test(img)){st('明信片圖片要是 https:// 開頭','err');return}
