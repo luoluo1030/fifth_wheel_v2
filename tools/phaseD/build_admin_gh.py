@@ -417,6 +417,63 @@ rep("const dt=f.dataset.date,data={", "FW.gh.editing(f);const dt=f.dataset.date,
 rep("  const ok=await save(db.doc('projects/'+f.dataset.id),{name:", "  FW.gh.editing(f);const ok=await save(db.doc('projects/'+f.dataset.id),{name:")
 rep("唱片已存檔，今晚 00:30 會同步到網站", "唱片已存檔，約 3 分鐘後會更新到網站")
 rep('<style id="fw-rm">', '<style id="fw-cdno">.petc .cdno{font-size:13px;font-weight:700;overflow-wrap:anywhere}</style>\n<style id="fw-rm">')
+# 44. 🎮 遊戲進度與評論合成一頁（2026-12-27，fw-games-admin.js）：封面牆，點一款同時填進度和評論，一次存檔
+rep('data-p="gp">遊戲進度<small>誰在玩什麼、玩到哪</small></button>', 'data-p="gp">遊戲進度與評論<small>點封面就能填，一次存檔</small></button>')
+s, k = re.subn(r'\n\s*<button role="tab" aria-selected="false" data-p="rv">遊戲評論<small>[^<]*</small></button>', '', s); assert k == 1, k
+i = s.index('<section class="panel" id="p-gp" role="tabpanel">'); j = s.index('<section class="panel" id="p-rv" role="tabpanel">'); j = s.index('</section>', j) + 10
+s = s[:i] + '''<section class="panel" id="p-gp" role="tabpanel">
+    <div id="gmWall">
+      <div class="bar"><h2>🎮 遊戲進度與評論</h2><span class="note" style="margin:0">跟網站的遊戲收藏館一樣，一款遊戲一格。點封面就能一起填進度和評論，勾「公開」的才會出現在網站上。</span></div>
+      <div class="days gmw" id="gmWho" role="group" aria-label="切換誰的遊戲庫"></div>
+      <div class="cdfind"><input id="gmQ" type="search" placeholder="搜尋遊戲名稱或標籤" aria-label="搜尋遊戲" autocomplete="off" data-nodraft><select id="gmSo" aria-label="排序" data-nodraft><option value="last">最近遊玩</option><option value="h">遊玩時數</option><option value="at">最近填寫</option><option value="n">名稱</option></select><b id="gmN"></b></div>
+      <div class="days" id="gmF" role="group" aria-label="篩選" style="margin-bottom:12px"></div>
+      <div class="gmg" id="gmGrid"></div>
+      <p style="text-align:center"><button class="btn" type="button" id="gmMore" hidden></button></p>
+      <details class="card"><summary>找不到遊戲？用 Steam 代碼新增</summary><label>貼上 Steam 代碼（到網站控制頁 /obs/control/ 抓）<input id="fw6St" placeholder="FWS1.…" autocomplete="off"><span class="note" id="fw6StI" style="margin:0"></span></label></details>
+    </div>
+    <div id="gmEd" hidden>
+      <button class="btn" type="button" id="gmBack">← 回遊戲牆</button>
+      <div class="card gmhd" id="gmHead"></div>
+      <div class="gm2"><div id="gpEdit"></div><div id="rvEdit"></div></div>
+      <div class="gmbar" id="gmBar"><button class="btn p" type="button" id="gmOk">存檔</button><button class="btn" type="button" id="gmNext">存檔，填下一款 →</button></div>
+    </div>
+  </section>''' + s[j:]
+rep('<style id="fw-rm">', '''<style id="fw-games">
+#gmEd,#rvEdit{scroll-margin-top:120px}
+#gmWall[hidden],#gmEd[hidden],#p-gp label[hidden]{display:none}
+.gmw{margin-bottom:12px}.gmw button{min-height:44px;padding:4px 18px;font-size:15px}
+.gmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.gmc{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:6px;align-content:start;padding:0 0 10px;overflow:hidden;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;cursor:pointer}
+.gmc:hover{border-color:var(--pur)}
+.gmc>b,.gmc>small{grid-column:1/-1;margin:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gmc>b{font-size:14px}.gmc>small{color:var(--soft);font-size:12px;margin-top:-4px}
+.gmcv{grid-column:1/-1;display:block;aspect-ratio:460/215;background:repeating-linear-gradient(135deg,#3a2a1c 0 10px,#46331f 10px 20px)}.gmcv img{display:block;width:100%;height:100%;object-fit:cover}
+.gms{margin:0 0 0 10px;padding:3px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1.5px dashed color-mix(in srgb,var(--line) 45%,transparent);border-radius:7px;font-size:12px;font-weight:700;color:var(--soft);text-align:center}.gms+.gms{margin:0 10px 0 0}
+.gms.on{border:1.5px solid var(--line);color:var(--ink);background:var(--bg)}
+.gmhd{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:center;margin:12px 0}.gmhd h3{font-size:22px}.gmhd .gmcv{grid-column:auto;border-radius:8px;overflow:hidden}
+.gm2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;align-items:start}
+.gmf .rvh h3{display:none}.gmh{font-size:18px}#gpForm .rvf{grid-template-columns:1fr 1fr}
+.gmbar{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;padding:12px;background:var(--bg);border-top:2px solid var(--line)}.gmbar .btn{min-height:46px;padding:6px 22px}
+@media(max-width:999px){.gm2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.gmg{grid-template-columns:1fr 1fr;gap:10px}.gmhd{grid-template-columns:1fr;gap:10px}#rvForm .rvf{grid-template-columns:1fr 1fr}.gmc{grid-template-columns:minmax(0,1fr)}.gms,.gms+.gms{margin:0 8px}.gmbar .btn{flex:1;padding:6px 10px;justify-content:center}}
+</style>
+<style id="fw-rm">''')
+rep("$('rvgl').innerHTML=GL.map(([id,n])=>`<option value=\"${esc(n)}\"></option>`).join('');$('rvn').textContent=GL.length;", '')
+for k in ('rv', 'gp'):
+    s, c = re.subn(r"\$\('%sq'\)\.addEventListener\('change'.*\n" % k, '', s); assert c == 1, (k, c)
+    rep("\n  $('%sEdit').scrollIntoView({behavior:'smooth',block:'start'});}" % k, '}')
+    rep("toast('已刪除');$('%sEdit').innerHTML=''}" % k, "toast('已刪除');setTimeout(gmFill,0)}")
+    rep("if(e.target.closest('[data-cancel]')){$('%sEdit').innerHTML='';return}\n  " % k, '')
+    a, b = {'rv': ("renderRv(){const box=$('rvList')", "$('rvList').addEventListener("), 'gp': ("renderGp(){const all=", "$('gpf').addEventListener(")}[k]
+    i = s.index('async function ' + a); j = s.index(b, i); s = s[:i] + s[j:]
+    s, c = re.subn(r"\$\('(%s)'\)\.addEventListener\('click'.*\n" % ('rvList' if k == 'rv' else 'gpf|gpList'), '', s); assert c == (1 if k == 'rv' else 2), (k, c)
+rep("$('rvEdit').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const v=", "$('rvEdit').addEventListener('submit',e=>{e.preventDefault();gmSave()});\nasync function rvSave(f){const v=")
+rep("  if(ok)$('rvEdit').innerHTML=''});", "  return ok}")
+rep("$('gpEdit').addEventListener('submit',async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));", "$('gpEdit').addEventListener('submit',e=>{e.preventDefault();gmSave()});\nasync function gpSave(f){const v=Object.fromEntries(new FormData(f));")
+rep("  if(ok)$('gpEdit').innerHTML=''});", "  return ok}")
+rep("FW._open={rv:openRv,gp:openGp,", "FW._open={rv:(id,w)=>gmOpen(id,w,'rv'),gp:(id,w)=>gmOpen(id,w),game:gmFind,")
+rep('wn:whoName,openRv};', "wn:whoName,openRv:id=>gmOpen(id,undefined,'rv')};")
+rep('function startPets(){', open(os.path.join(here, 'fw-games-admin.js'), encoding='utf-8').read() + 'function startPets(){')
+rep('startTreasure();', 'startTreasure();startGames();')
 # 34. 後台只能連到必要的服務（CSP，2026-12-22）：就算混進惡意內容，也不能把登入憑證送到別的網站
 def csp(connect, script='', img='', frame=''):
     return ('<meta http-equiv="Content-Security-Policy" content="' + "; ".join([
