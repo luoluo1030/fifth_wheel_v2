@@ -1,6 +1,6 @@
 /* fw-guild（2026-12-26）：合作與委託（#biz）、社群連結（#links）、Media Kit（#mediakit）改成冒險公會。
    - 不改原本的內容和 id，只把節點搬進場景：合作類型＝布告欄上的委託書、追蹤數＝左邊畫框、信箱＝右邊畫框、流程＝地板上的銘牌
-   - 櫃台後面是珞珞和諾琳（assets/guild/luo.webp、nor.webp，8 格動作橫排，見 P）；點委託書、道具、複製信箱或兩人，會換動作和台詞
+   - 配色融合博物館（石牆、胡桃木）和音樂電車（墨綠烤漆、黃銅、皮革紅）；櫃台後面是珞珞和諾琳（assets/guild/luo.webp、nor.webp，8 格動作橫排，見 P）；點委託書、道具、複製信箱或兩人，會換動作和台詞
    - 要在 fw-fold、fw-mkit 之後執行（四個折疊區和 Media Kit 按鈕由它們產生） */
 (()=>{
   const biz=document.getElementById('biz'),old=biz?.querySelector('.wrap.biz');if(!old)return;
