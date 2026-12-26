@@ -43,14 +43,14 @@
 .sta .dial{left:calc(50% + 410*var(--u));top:calc(132*var(--u));width:calc(136*var(--u));height:calc(138*var(--u));background:url(../assets/station/dial.webp) 0 0/100% 100%;filter:drop-shadow(0 calc(5*var(--u)) calc(4*var(--u)) #0006)}
 .sta .dial::before,.sta .dial::after{content:"";position:absolute;left:50%;top:50%;width:3.8%;height:25%;background:#22302a;translate:-50% -100%;transform-origin:50% 100%;rotate:var(--hh)}
 .sta .dial::after{width:2.4%;height:35%;rotate:var(--mm)}
-/* 長椅上的兩人：每個時段一張四格圖（duo-0～3.webp：平常一、平常二、電車進站、車門打開）；平常兩格輪流顯示，電車來時 fw-station.js 加 .look、.hi 換第三、四格 */
+/* 長椅上的兩人：每個時段一張三格圖（duo-0～3.webp：平常一、平常二、電車進站）；平常兩格輪流顯示，電車來時 fw-station.js 加 .look 換第三格 */
 .sta .duo{left:calc(50% + 240*var(--u));bottom:calc(46*var(--u));width:calc(400*var(--u));height:calc(276*var(--u))}
 .sta .duo::before{inset:auto 2% calc(-2*var(--u));height:calc(26*var(--u))}
 .sta .seat{position:absolute;inset:auto 0 0;height:calc(246*var(--u));background:url(../assets/station/bench.webp) 0 0/100% 100%}
 .sta .who2{position:absolute;bottom:calc(-13.7*var(--u));left:calc(85*var(--u));width:calc(277.5*var(--u));height:calc(296*var(--u))}
-.sta .who2 i{position:absolute;inset:0;background:url(../assets/station/duo-0.webp) 0 0/400% 100%;opacity:0}.sta[data-t="1"] .who2 i{background-image:url(../assets/station/duo-1.webp)}.sta[data-t="2"] .who2 i{background-image:url(../assets/station/duo-2.webp)}.sta[data-t="3"] .who2 i{background-image:url(../assets/station/duo-3.webp)}
-.sta .who2 .a{opacity:1;animation:sta 9s steps(1) infinite}.sta .who2 .b{background-position-x:33.333%;animation:stb 9s steps(1) infinite}.sta .who2 .c{background-position-x:66.667%}.sta .who2 .d{background-position-x:100%}
-.sta .duo:is(.look,.hi) :is(.a,.b){animation:none;opacity:0}.sta .duo.look .c,.sta .duo.hi .d{opacity:1}
+.sta .who2 i{position:absolute;inset:0;background:url(../assets/station/duo-0.webp) 0 0/300% 100%;opacity:0}.sta[data-t="1"] .who2 i{background-image:url(../assets/station/duo-1.webp)}.sta[data-t="2"] .who2 i{background-image:url(../assets/station/duo-2.webp)}.sta[data-t="3"] .who2 i{background-image:url(../assets/station/duo-3.webp)}
+.sta .who2 .a{opacity:1;animation:sta 9s steps(1) infinite}.sta .who2 .b{background-position-x:50%;animation:stb 9s steps(1) infinite}.sta .who2 .c{background-position-x:100%}
+.sta .duo.look :is(.a,.b){animation:none;opacity:0}.sta .duo.look .c{opacity:1}
 @keyframes sta{0%,100%{opacity:1}62%{opacity:0}}@keyframes stb{0%,100%{opacity:0}62%{opacity:1}}
 .sta .bag{left:calc(50% - 440*var(--u));bottom:calc(56*var(--u));width:calc(138*var(--u));aspect-ratio:260/240;background:url(../assets/music/suitcase.webp) 0 0/100% 100%}
 /* 內容 */
