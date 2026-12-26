@@ -3080,6 +3080,13 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 html[lang^=en] #wkblk .mw>div{grid-template-columns:5.4em minmax(0,1fr)}html[lang^=en] #wkblk .mw .t{font-size:16px}
 #fanblk .fbg{gap:10px}#fanblk .fbg a{border-width:16px;border-image-width:22px;padding:0 2px 14px}#fanblk .fbg span{width:60px;height:60px}}
 @media(prefers-reduced-motion:reduce){#fanblk .fbg a{transition:none}}
+/* 全站最上面的選單列、手機底部選單：胡桃木＋金邊（2026-12-26）。只換 --ban／--banI，選單原本的寫法都沿用 */
+header.nav,.fw-tabbar{--ban:#4a2716;--banI:#f8dc93}
+header.nav{background:linear-gradient(#0003,#0003),url(../assets/museum/back.webp) 0 0/auto 72px #3b2112;border-bottom:5px solid #d6a447}
+header.nav :focus-visible,.fw-tabbar :focus-visible{outline:3px solid #fff;outline-offset:2px}
+.fw-tabbar{--line:#d6a447;--card:#2e180d;--ink:#f0dcc0;border-top-width:4px}
+#fwtab a[aria-current=page]{background:#f8dc93;color:#3a221d}
+@media(min-width:1181px){.nav .sub{--ink:#3a221d;color-scheme:light;border:3px solid #d6a447;border-radius:0;background:#fff3dc;box-shadow:0 6px 8px #0006}.nav .sub :is(a,button){border-radius:0}.nav nav .sub a:hover{background:#f8dc93}}
 .nav{position:sticky;top:0;z-index:5;background:var(--ban);border-bottom:2px solid var(--line)}
 .navt{display:none}
 .nav .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);flex-wrap:wrap}
