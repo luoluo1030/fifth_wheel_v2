@@ -316,6 +316,24 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
 #wk .day.rest{grid-template-columns:auto minmax(0,1fr) auto auto}#wk .day.rest [data-add]{grid-column:3;grid-row:1}#wk .day.rest [data-save]{grid-column:4;grid-row:1}}
 </style>
 <style id="fw-cdno">.petc .cdno{font-size:13px;font-weight:700;overflow-wrap:anywhere}</style>
+<style id="fw-games">
+#gmEd,#rvEdit{scroll-margin-top:120px}
+#gmWall[hidden],#gmEd[hidden],#p-gp label[hidden]{display:none}
+.gmw{margin-bottom:12px}.gmw button{min-height:44px;padding:4px 18px;font-size:15px}
+.gmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.gmc{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:6px;align-content:start;padding:0 0 10px;overflow:hidden;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;cursor:pointer}
+.gmc:hover{border-color:var(--pur)}
+.gmc>b,.gmc>small{grid-column:1/-1;margin:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gmc>b{font-size:14px}.gmc>small{color:var(--soft);font-size:12px;margin-top:-4px}
+.gmcv{grid-column:1/-1;display:block;aspect-ratio:460/215;background:repeating-linear-gradient(135deg,#3a2a1c 0 10px,#46331f 10px 20px)}.gmcv img{display:block;width:100%;height:100%;object-fit:cover}
+.gms{margin:0 0 0 10px;padding:3px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1.5px dashed color-mix(in srgb,var(--line) 45%,transparent);border-radius:7px;font-size:12px;font-weight:700;color:var(--soft);text-align:center}.gms+.gms{margin:0 10px 0 0}
+.gms.on{border:1.5px solid var(--line);color:var(--ink);background:var(--bg)}
+.gmhd{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:center;margin:12px 0}.gmhd h3{font-size:22px}.gmhd .gmcv{grid-column:auto;border-radius:8px;overflow:hidden}
+.gm2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;align-items:start}
+.gmf .rvh h3{display:none}.gmh{font-size:18px}#gpForm .rvf{grid-template-columns:1fr 1fr}
+.gmbar{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;padding:12px;background:var(--bg);border-top:2px solid var(--line)}.gmbar .btn{min-height:46px;padding:6px 22px}
+@media(max-width:999px){.gm2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.gmg{grid-template-columns:1fr 1fr;gap:10px}.gmhd{grid-template-columns:1fr;gap:10px}#rvForm .rvf{grid-template-columns:1fr 1fr}.gmc{grid-template-columns:minmax(0,1fr)}.gms,.gms+.gms{margin:0 8px}.gmbar .btn{flex:1;padding:6px 10px;justify-content:center}}
+</style>
 <style id="fw-rm">@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto!important}}</style>
 </head>
 <body>
@@ -335,8 +353,7 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
     </div></div>
     <div class="grp" data-g="game"><button type="button" class="gt" aria-expanded="false" aria-haspopup="true">🎮 遊戲中控台 <i>▾</i></button><div class="menu" role="group" aria-label="🎮 遊戲中控台">
       <button role="tab" aria-selected="false" data-p="game">🎮 遊戲中控台<small>一款遊戲的所有資料</small></button>
-      <button role="tab" aria-selected="false" data-p="gp">遊戲進度<small>誰在玩什麼、玩到哪</small></button>
-      <button role="tab" aria-selected="false" data-p="rv">遊戲評論<small>推薦度、糞作鑑定分數</small></button>
+      <button role="tab" aria-selected="false" data-p="gp">遊戲進度與評論<small>點封面就能填，一次存檔</small></button>
       <button role="tab" aria-selected="false" data-p="mail">遊戲相關信件<small>每天早上自動整理</small></button>
       <button role="tab" aria-selected="false" data-p="key" data-adm hidden>序號<small>試玩序號管理（管理員）</small></button>
     </div></div>
@@ -425,27 +442,21 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
     <div id="fwHub"></div>
   </section>
   <section class="panel" id="p-gp" role="tabpanel">
-    <div class="bar"><h2>遊戲進度</h2><span class="note" style="margin:0">記錄每款遊戲玩到哪；勾「公開」的會在每天同步時出現在網站的遊戲圖鑑卡片上。</span></div>
-    <div class="card" style="margin-bottom:16px">
-      <label>選一款遊戲（輸入名稱，從清單選）<input id="gpq" list="rvgl" placeholder="例如：Enshrouded" autocomplete="off"></label>
+    <div id="gmWall">
+      <div class="bar"><h2>🎮 遊戲進度與評論</h2><span class="note" style="margin:0">跟網站的遊戲收藏館一樣，一款遊戲一格。點封面就能一起填進度和評論，勾「公開」的才會出現在網站上。</span></div>
+      <div class="days gmw" id="gmWho" role="group" aria-label="切換誰的遊戲庫"></div>
+      <div class="cdfind"><input id="gmQ" type="search" placeholder="搜尋遊戲名稱或標籤" aria-label="搜尋遊戲" autocomplete="off" data-nodraft><select id="gmSo" aria-label="排序" data-nodraft><option value="last">最近遊玩</option><option value="h">遊玩時數</option><option value="at">最近填寫</option><option value="n">名稱</option></select><b id="gmN"></b></div>
+      <div class="days" id="gmF" role="group" aria-label="篩選" style="margin-bottom:12px"></div>
+      <div class="gmg" id="gmGrid"></div>
+      <p style="text-align:center"><button class="btn" type="button" id="gmMore" hidden></button></p>
+      <details class="card"><summary>找不到遊戲？用 Steam 代碼新增</summary><label>貼上 Steam 代碼（到網站控制頁 /obs/control/ 抓）<input id="fw6St" placeholder="FWS1.…" autocomplete="off"><span class="note" id="fw6StI" style="margin:0"></span></label></details>
     </div>
-    <div id="gpEdit"></div>
-    <h3 style="font-size:18px;margin:18px 0 10px">進度清單 <span class="note" id="gpc"></span></h3>
-    <div class="days" id="gpf" style="margin-bottom:10px"></div>
-    <div class="pj" id="gpList"></div>
-  </section>
-
-  <section class="panel" id="p-rv" role="tabpanel">
-    <div class="bar"><h2>遊戲評論</h2><span class="note" style="margin:0">勾「公開」的評論會在每天同步時出現在網站的遊戲圖鑑卡片上。</span></div>
-    <div class="card" style="margin-bottom:16px">
-      <label>找一款遊戲來寫評論（輸入名稱，從清單選）<input id="rvq" list="rvgl" placeholder="例如：Garry's Mod" autocomplete="off"></label>
-      <label>清單裡沒有？貼上 Steam 代碼（到網站控制頁 /obs/control/ 抓）<input id="fw6St" placeholder="FWS1.…" autocomplete="off"><span class="note" id="fw6StI" style="margin:0"></span></label>
-      <datalist id="rvgl"></datalist>
-      <p class="note" style="margin:6px 0 0">清單是 Steam 遊戲庫裡的 <span id="rvn"></span> 款遊戲。</p>
+    <div id="gmEd" hidden>
+      <button class="btn" type="button" id="gmBack">← 回遊戲牆</button>
+      <div class="card gmhd" id="gmHead"></div>
+      <div class="gm2"><div id="gpEdit"></div><div id="rvEdit"></div></div>
+      <div class="gmbar" id="gmBar"><button class="btn p" type="button" id="gmOk">存檔</button><button class="btn" type="button" id="gmNext">存檔，填下一款 →</button></div>
     </div>
-    <div id="rvEdit"></div>
-    <h3 style="font-size:18px;margin:18px 0 10px">已寫的評論 <span class="note" id="rvc"></span></h3>
-    <div class="pj" id="rvList"></div>
   </section>
 
   <section class="panel" id="p-song" role="tabpanel">
@@ -2378,7 +2389,7 @@ function startAll(){
   db.collection('sched').onSnapshot(s=>{SCH={};s.docs.forEach(d=>SCH[d.id]=d.data());FW.schw?.overlay(SCH);renderSch();queueAct()},err);
   db.collection('progress').onSnapshot(s=>{GPS={};s.docs.forEach(d=>GPS[d.id]=d.data());renderGp();queueAct()},err);
   db.doc('cfg/wish').onSnapshot(s=>{WCFG=s.exists?{...s.data()}:{};if(!$('wishCfg').contains(document.activeElement))renderWishCfg()},err);
-  startPets();startVinyl();startCards();startOutfits();startGear();startFilms();startBooks();startFanart();startTimeline();startThanks();startToys();startWants();startGenes();startCrews();startTreasure();startBinders();
+  startPets();startVinyl();startCards();startOutfits();startGear();startFilms();startBooks();startFanart();startTimeline();startThanks();startToys();startWants();startGenes();startCrews();startTreasure();startGames();startBinders();
   ['hl','ann','cases','wish','req'].forEach(c=>db.collection(c).onSnapshot(s=>{DATA[c]={};s.docs.forEach(d=>DATA[c][d.id]=d.data());renderList(c);queueAct()},err));
   if(ADMIN){document.querySelectorAll('nav [data-adm]').forEach(b=>b.hidden=false);
     ['keys','deals'].forEach(c=>db.collection(c).onSnapshot(s=>{DATA[c]={};s.docs.forEach(d=>DATA[c][d.id]=d.data());renderList(c)},e=>console.warn(e)));
@@ -2404,9 +2415,8 @@ const GL=[[500,"Left 4 Dead"],[550,"Left 4 Dead 2"],[620,"Portal 2"],[4000,"Garr
 const GN={};GL.forEach(([id,n])=>GN[id]=n);
 let RVS={},rvCur=null,rvGame=null;
 const rvKey=(id,who)=>{const hit=Object.entries(RVS).find(([k,r])=>String(r.id)===String(id)&&(r.who||'')===who);return hit?hit[0]:`${id}_${who}`};
-$('rvgl').innerHTML=GL.map(([id,n])=>`<option value="${esc(n)}"></option>`).join('');$('rvn').textContent=GL.length;
+
 const findGame=v=>{v=v.trim();const hit=GL.find(([id,n])=>n===v)||GL.find(([id,n])=>n.toLowerCase()===v.toLowerCase());return hit?hit[0]:null};
-$('rvq').addEventListener('change',()=>{const id=findGame($('rvq').value);if(id){openRv(id);$('rvq').value=''}else toast('清單裡找不到這款，請從下拉清單選')});
 const sel=(n,mx,ch,v)=>Array.from({length:mx-n+1},(_,i)=>i+n).map(k=>`<option value="${k}"${k===v?' selected':''}>${k?ch.repeat(k):'0（意外地正常）'}</option>`).join('');
 const SC5=[['fun','趣味性','越高越好玩'],['kuso','糞作指數','越高越糞'],['pol','精神污染','越高越崩潰'],['show','節目效果','越高越好笑'],['buy','推薦購買','越高越推']];
 document.addEventListener('input',e=>{const x=e.target.closest('.scr input');if(!x)return;x.dataset.set='1';x.nextElementSibling.textContent=x.value});
@@ -2431,25 +2441,14 @@ function openRv(id,w){rvGame=String(id);const mine=(PEOPLE[myId]||{}).k||'';
         <button class="btn p">存檔</button><button class="btn" type="button" data-pv="rv">👀 預覽前台</button><button class="btn" type="button" data-fwfmt="steam">📋 Steam 鑑賞家</button><button class="btn" type="button" data-fwfmt="baha">📋 巴哈 BBCode</button><button class="btn" type="button" data-cancel>收起</button>${RVS[rvCur]?'<button class="btn d" type="button" data-del>刪除這篇評論</button>':''}
       </div></div></form>`;
   $('rvEdit').querySelector('h3').textContent=GN[rvGame]||('Steam '+rvGame);
-  $('rvEdit').querySelector('[data-rvwho]').addEventListener('change',e=>openRv(rvGame,e.target.value));
-  $('rvEdit').scrollIntoView({behavior:'smooth',block:'start'});}
-$('rvEdit').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const v=Object.fromEntries(new FormData(f));
+  $('rvEdit').querySelector('[data-rvwho]').addEventListener('change',e=>openRv(rvGame,e.target.value));}
+$('rvEdit').addEventListener('submit',e=>{e.preventDefault();gmSave()});
+async function rvSave(f){const v=Object.fromEntries(new FormData(f));
   const sc={};f.querySelectorAll('.scr input').forEach(x=>{if(x.dataset.set==='1')sc[x.name.slice(3)]=+x.value});const vu=(v.v||'').trim();if(vu&&!/^https:\/\//.test(vu)){toast('連結要是 https:// 開頭');return}
   const ok=await save(db.doc('reviews/'+rvCur),{id:+rvGame,n:GN[rvGame]||'',r:+v.r,f:+v.f,who:v.who,s:v.s.trim(),t:v.t.trim(),pub:!!v.pub,...(Object.keys(sc).length?{sc}:{}),...(vu?{v:vu}:{}),...(f.dataset.tg?{tg:JSON.parse(f.dataset.tg)}:(RVS[rvCur]?.tg?{tg:RVS[rvCur].tg}:{}))},v.pub?'已存檔，約 3 分鐘後就會出現在網站':'已存成草稿（不公開）');
-  if(ok)$('rvEdit').innerHTML=''});
-$('rvEdit').addEventListener('click',async e=>{if(e.target.closest('[data-cancel]')){$('rvEdit').innerHTML='';return}
-  const b=e.target.closest('[data-del]');if(!b)return;if(!twoStep(b,'再按一次確定刪除'))return;
-  try{await (async r=>{await FW.tm?.snap(r,'刪除');return r.delete()})(db.doc('reviews/'+rvCur));toast('已刪除');$('rvEdit').innerHTML=''}catch(x){toast('刪除失敗：你可能沒有權限')}});
-async function renderRv(){const box=$('rvList');const list=Object.entries(RVS).map(([k,r])=>({...r,_k:k})).sort((a,b)=>(b.at||0)-(a.at||0));
-  $('rvc').textContent=list.length?`（${list.length} 篇，公開 ${list.filter(r=>r.pub).length} 篇）`:'';
-  if(!list.length){box.innerHTML='<p class="msg">還沒有評論。在上面選一款遊戲開始寫吧！</p>';return}
-  const ps=await names(list.map(r=>r.by));const wn=k=>k==='w'?'伍輪全員':((MEM.find(m=>m.k===k)||{}).name||'');
-  box.innerHTML=list.map(r=>`<div class="card rvi"><div class="rvh"><b data-n></b><span class="badge${r.pub?' adm':''}">${r.pub?'公開':'草稿'}</span></div>
-    <span>${'⭐'.repeat(r.r||0)}${r.f?' 💩×'+r.f:''}　${esc(wn(r.who))}評</span>${r.s?`<span>「${esc(r.s)}」</span>`:''}
-    <span class="note">${esc((ps[r.by]||{}).name||'某位成員')}・${fmtT(r.at)}</span>
-    <div><button class="btn" type="button" data-open="${r.id}" data-w="${esc(r.who||'')}">編輯</button></div></div>`).join('');
-  box.querySelectorAll('[data-n]').forEach((x,i)=>x.textContent=GN[list[i].id]||list[i].n||('Steam '+list[i].id));}
-$('rvList').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openRv(b.dataset.open,b.dataset.w)});
+  return ok}
+$('rvEdit').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;if(!twoStep(b,'再按一次確定刪除'))return;
+  try{await (async r=>{await FW.tm?.snap(r,'刪除');return r.delete()})(db.doc('reviews/'+rvCur));toast('已刪除');setTimeout(gmFill,0)}catch(x){toast('刪除失敗：你可能沒有權限')}});
 
 
 /* ---------- 歌回圖鑑 ---------- */
@@ -4275,6 +4274,99 @@ function startCrews(){if(!$('cwList'))return;db.collection('crew').onSnapshot(s=
     for(const f of CWF){const v=String(F.get(f.k)||'').trim();d[f.k]=f.type==='number'?(v===''?null:Math.max(0,Math.min(100,Math.round(+v)||0))):v;
       if(f.req&&!v){msg('請填'+f.label);return}if(f.url&&v&&!/^https:\/\//.test(v)){msg(f.label+' 連結要是 https:// 開頭的網址');return}}
     if(await save(db.doc('crew/'+id),d,'已存檔，約 5 分鐘後會更新到網站和博物館'))$('cwEdit').innerHTML=''})}
+/* 🎮 遊戲進度與評論（2026-12-27）：原本兩個分頁合成一個。畫面跟網站的遊戲收藏館一樣是一面封面牆，
+   點一款就同時打開進度（progress 集合）和評論（reviews 集合），按一次存檔兩邊一起存。資料格式沒有變。
+   build_admin_gh.py 把這段放進後台主程式，所以可以直接用 GN、GL、RVS、GPS、openGp、openRv、gpSave、rvSave、esc、toast。
+   遊戲清單讀 ../games-lib.json（gen_site.py 產生，公開資料）；讀不到就用後台內建的 GL，只是不分是誰的。 */
+let GM={lib:{l:null,n:null},w:'',f:'',q:'',so:'last',n:48,id:'',who:'',sig:{},y:0,busy:false,list:[]};
+const GMW={l:'🦍 珞珞',n:'🐺 諾琳',w:'🦍＋🐺 共同遊戲'};
+const gmMine=()=>{const k=(PEOPLE[myId]||{}).k;return k==='n'?'n':'l'};
+const gmHas=(k,id)=>!!GM.lib[k]?.has(String(id));
+/* 某人這款的紀錄；只有「伍輪全員」那份時就用那份（網站也是這樣顯示） */
+const gmRec=(S,id,w)=>{let own=null,all=null;for(const r of Object.values(S)){if(String(r.id)!==String(id))continue;if(r.who===w)own=r;else if(r.who==='w')all=r}return own||all};
+const gmName=id=>GN[id]||Object.values(RVS).concat(Object.values(GPS)).find(r=>String(r.id)===String(id)&&r.n)?.n||('Steam '+id);
+const gmInfo=(id,w)=>GM.lib[w==='w'?'l':w]?.get(String(id))||GM.lib.l?.get(String(id))||GM.lib.n?.get(String(id))||{};
+const gmMin=m=>m>=60?Math.round(m/60)+' 小時':m>0?m+' 分鐘':'還沒玩過';
+const gmCv=id=>`<span class="gmcv"><img src="../covers/${+id}_thumb_400w.webp" alt="" width="460" height="215" loading="lazy" decoding="async" onerror="this.remove()"></span>`;
+function gmShelf(w){ // 這個人的遊戲庫，加上手動加進來（不在遊戲庫）的紀錄
+  const own=GM.lib.l?(w==='w'?[...GM.lib.l.keys()].filter(id=>gmHas('n',id)):[...GM.lib[w].keys()]):GL.map(g=>String(g[0]));
+  const s=new Set(own);for(const r of Object.values(RVS).concat(Object.values(GPS)))if(r.id&&!gmHas('l',r.id)&&!gmHas('n',r.id)&&(r.who===w||r.who==='w'))s.add(String(r.id));
+  return[...s]}
+const GMF={'':()=>true,todo:(g,p,r)=>!r&&(g.h>0||!!p),rv:(g,p,r)=>!!r};
+const gmTest=(id,w,f)=>{const p=gmRec(GPS,id,w),r=gmRec(RVS,id,w);return GMF[f]?GMF[f](gmInfo(id,w),p,r):p?.st===f};
+function gmList(){const w=GM.w,q=GM.q.trim().toLowerCase();let L=gmShelf(w);
+  if(q){const hit=id=>gmName(id).toLowerCase().includes(q)||id===q||(gmInfo(id,w).t||[]).some(t=>t.toLowerCase().includes(q));
+    const s=new Set(L);L=[...L,...Object.keys(GN).filter(id=>!s.has(id))].filter(hit)} // 打字搜尋時，別人架上的也找得到
+  L=L.filter(id=>gmTest(id,w,GM.f));
+  const at=id=>Math.max(gmRec(GPS,id,w)?.at||0,gmRec(RVS,id,w)?.at||0),G=id=>gmInfo(id,w);
+  const K={last:(a,b)=>(G(b).w||0)-(G(a).w||0)||String(G(b).last||'').localeCompare(String(G(a).last||''))||(G(b).h||0)-(G(a).h||0),h:(a,b)=>(G(b).h||0)-(G(a).h||0),at:(a,b)=>at(b)-at(a),n:(a,b)=>gmName(a).localeCompare(gmName(b),'zh-Hant')};
+  return L.sort(K[GM.so])}
+function gmDraw(){const box=$('gmGrid');if(!box||!ME)return;if(!GM.w)GM.w=gmMine();const w=GM.w;
+  $('gmWho').innerHTML=Object.entries(GMW).map(([k,l])=>`<button type="button" data-gmw="${k}" aria-pressed="${k===w}">${l}</button>`).join('');
+  const S=gmShelf(w),c=f=>S.filter(id=>gmTest(id,w,f)).length;
+  $('gmF').innerHTML=[['','全部'],['todo','📝 還沒評論'],['rv','💬 已評論'],...GPST.map(x=>[x,GPI[x]+' '+x])].map(([f,l])=>{const n=c(f);return f&&!n&&GM.f!==f?'':`<button type="button" data-gmf="${f}" aria-pressed="${GM.f===f}">${l}（${n}）</button>`}).join('');
+  const L=GM.list=gmList();$('gmN').textContent=`${L.length} 款`;
+  box.innerHTML=L.slice(0,GM.n).map(id=>{const g=gmInfo(id,w),p=gmRec(GPS,id,w),r=gmRec(RVS,id,w),other=w!=='w'&&GM.lib.l&&!gmHas(w,id)&&gmHas(w==='l'?'n':'l',id);
+    return `<button type="button" class="gmc" data-gm="${esc(id)}">${gmCv(id)}<b>${esc(gmName(id))}</b><small>${other?(w==='l'?'諾琳':'珞珞')+'的遊戲':gmMin(g.h||0)}</small>
+      <span class="gms${p?' on':''}">${p?`${GPI[p.st]||'🎮'} ${esc(p.st)} ${p.pc|0}%${p.pub===false?'・不公開':''}`:'＋ 進度'}</span><span class="gms${r?' on':''}">${r?`⭐${r.r|0} 💩${r.f|0}${r.pub?'':'・草稿'}`:'＋ 評論'}</span></button>`}).join('')||'<p class="msg">這裡沒有符合的遊戲。</p>';
+  $('gmMore').hidden=L.length<=GM.n;$('gmMore').textContent=`再顯示 48 款（還有 ${L.length-GM.n} 款）`}
+function renderRv(){gmDraw()}
+function renderGp(){gmDraw()}
+
+/* ---------- 填寫畫面 ---------- */
+const gmSig=f=>f?JSON.stringify([[...new FormData(f)],[...f.querySelectorAll('.scr input')].map(x=>x.dataset.set),f.dataset.tg||'']):'';
+const gmDirty=k=>{const f=$(k+'Form');return!!f&&gmSig(f)!==GM.sig[k]};
+function gmGp(w){openGp(GM.id,w);const f=$('gpForm'),r=GPS[gpCur],who=GM.who;f.dataset.id=gpCur;f.classList.add('gmf');
+  f.querySelector('.rvh').insertAdjacentHTML('afterbegin','<b class="gmh">🎮 遊戲進度</b>');f.querySelector('.btn.p').remove();f.querySelector('[data-cancel]').remove();
+  if(!r){f.elements.st.insertAdjacentHTML('afterbegin','<option value="">（還沒記錄）</option>');f.elements.st.value=''}
+  const s=f.elements.who,lab=s.closest('label');s.dataset.nodraft='';[...s.options].forEach(o=>{if(o.value!==who&&o.value!=='w')o.remove();else o.textContent=o.value==='w'?'伍輪全員（兩人共用）':'只有'+o.textContent});
+  lab.firstChild.textContent='這份進度算誰的';if(who==='w')lab.hidden=true;f.querySelector('p.note').remove();GM.sig.gp=gmSig(f)}
+function gmRv(){openRv(GM.id,GM.who);const f=$('rvForm'),r=RVS[rvCur];f.dataset.id=rvCur;f.classList.add('gmf');
+  f.querySelector('.rvh').insertAdjacentHTML('afterbegin','<b class="gmh">💬 遊戲評論</b>');f.querySelector('.btn.p').remove();f.querySelector('[data-cancel]').remove();
+  if(!r){f.elements.r.insertAdjacentHTML('afterbegin','<option value="">（還沒評）</option>');f.elements.r.value=''}
+  f.elements.who.dataset.nodraft='';f.elements.who.closest('label').hidden=true;f.querySelector('p.note').remove();GM.sig.rv=gmSig(f)}
+function gmFill(){const id=GM.id,w=GM.who,g=gmInfo(id,w);
+  $('gmHead').innerHTML=`${gmCv(id)}<div><h3>${esc(gmName(id))}</h3><p class="note">${gmMin(g.h||0)}${g.last?'・最近 '+esc(g.last):''}　<a href="https://store.steampowered.com/app/${+id}/" target="_blank" rel="noopener">Steam ↗</a></p>
+    <div class="days" role="group" aria-label="填誰的">${[...MEM.filter(m=>m.k==='l'||m.k==='n').map(m=>[m.k,m.name]),['w','伍輪全員']].map(([k,n])=>`<button type="button" data-gmp="${esc(k)}" aria-pressed="${k===w}">${esc(n)}${gmOwn(RVS,id,k)||gmOwn(GPS,id,k)?' ✓':''}</button>`).join('')}</div></div>`;
+  gmGp(gmOwn(GPS,id,w)?w:gmOwn(GPS,id,'w')?'w':w);gmRv();
+  const i=GM.list.indexOf(id);$('gmNext').hidden=i<0||i>=GM.list.length-1}
+const gmOwn=(S,id,k)=>Object.values(S).some(r=>String(r.id)===String(id)&&r.who===k);
+function gmOpen(id,w,sec){id=String(id);if(!gmLeave())return false;if($('gmEd').hidden)GM.y=scrollY;
+  GM.id=id;GM.who=w||(GM.w&&GM.w!=='w'?GM.w:gmMine());$('gmWall').hidden=true;$('gmEd').hidden=false;gmFill();
+  const t=sec==='rv'&&innerWidth<1000?$('rvEdit'):$('gmEd');t.scrollIntoView({block:'start'});return true}
+function gmClose(){GM.id='';$('gpEdit').innerHTML=$('rvEdit').innerHTML='';$('gmEd').hidden=true;$('gmWall').hidden=false;gmDraw();scrollTo(0,GM.y)}
+/* 有沒存的內容：第一次按只提醒，4 秒內再按一次才放棄 */
+function gmLeave(){if(!GM.id||!(gmDirty('gp')||gmDirty('rv')))return true;if(Date.now()-(GM.ask||0)<4000){GM.ask=0;return true}
+  GM.ask=Date.now();toast('還有沒存檔的內容，再按一次就放棄修改');return false}
+/* 只存有改過的那一邊；兩邊一起送，會合成同一次存檔 */
+async function gmSave(next){if(GM.busy||!GM.id)return;const gf=$('gpForm'),rf=$('rvForm'),g=gmDirty('gp'),r=gmDirty('rv');
+  if(!g&&!r){toast('沒有改到東西，不用存檔');return}
+  if(g&&!gf.elements.st.value){toast('進度要先選「狀態」');gf.elements.st.focus();return}
+  if(r&&!rf.elements.r.value){toast('評論要先選「推薦度」');rf.elements.r.focus();return}
+  if(r&&rf.elements.v.value.trim()&&!/^https:\/\//.test(rf.elements.v.value.trim())){toast('連結要是 https:// 開頭');rf.elements.v.focus();return}
+  if(!gf.reportValidity()||!rf.reportValidity())return;
+  const id=GM.id,L=GM.list,i=L.indexOf(id),nx=next?L[i+1]:'',who=GM.who,B=document.querySelectorAll('#gmBar button');GM.busy=true;B.forEach(b=>b.disabled=true);
+  FW.gh?.editing?.(gf);let ok;try{ok=(await Promise.all([g?gpSave(gf):true,r?rvSave(rf):true])).every(Boolean)}finally{GM.busy=false;B.forEach(b=>b.disabled=false)}
+  if(!ok||GM.id!==id)return;GM.sig={gp:gmSig(gf),rv:gmSig(rf)};
+  if(nx)gmOpen(nx,who);else gmClose()}
+function gmFind(name){const n=String(name||'').trim(),id=findGame(n)||Object.keys(GN).find(k=>GN[k].toLowerCase()===n.toLowerCase());
+  if(id)return gmOpen(id,undefined,'rv');GM.q=n;$('gmQ').value=n;gmDraw();toast('架上找不到完全同名的遊戲，請從搜尋結果挑');return false}
+function startGames(){
+  $('gmQ').addEventListener('input',e=>{GM.q=e.target.value;GM.n=48;gmDraw()});
+  $('gmSo').addEventListener('change',e=>{GM.so=e.target.value;gmDraw()});
+  $('gmMore').addEventListener('click',()=>{GM.n+=48;gmDraw()});
+  $('p-gp').addEventListener('click',e=>{const t=e.target,b=t.closest('button');if(!b)return;const d=b.dataset;
+    if('gmw' in d){GM.w=d.gmw;GM.f='';GM.n=48;gmDraw()}
+    else if('gmf' in d){GM.f=d.gmf;GM.n=48;gmDraw()}
+    else if(d.gm)gmOpen(d.gm);
+    else if(d.gmp){if(d.gmp!==GM.who&&gmLeave()){GM.who=d.gmp;gmFill()}}
+    else if(b.id==='gmBack'){if(gmLeave())gmClose()}
+    else if(b.id==='gmOk')gmSave();else if(b.id==='gmNext')gmSave(true)});
+  // 換「這份進度算誰的」會重新載入那一份，有沒存的進度就先擋下來
+  $('gpEdit').addEventListener('change',e=>{if(!e.target.matches('[data-gpwho]'))return;e.stopPropagation();const s=e.target,v=s.value,old=[...s.options].find(o=>o.defaultSelected)?.value;
+    s.value=old;if(gmDirty('gp')){toast('這份進度還沒存檔，請先存檔再換');return}gmGp(v)},true);
+  fetch('../games-lib.json').then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{for(const k of['l','n'])GM.lib[k]=new Map(j[k].map(g=>[String(g.id),g]));
+    for(const k of['l','n'])for(const g of j[k])if(!GN[g.id]){GN[g.id]=g.n;GL.push([g.id,g.n])}gmDraw()}).catch(e=>console.warn('讀不到遊戲清單，改用內建的',e))}
 function startPets(){db.collection('pets').onSnapshot(s=>{PETS={};s.docs.forEach(d=>PETS[d.id]=d.data());renderPets();queueAct()},err);
   db.collection('petph').onSnapshot(s=>{PPH={};s.docs.forEach(d=>PPH[d.id]=d.data());renderPets()},err);
   db.collection('petdiary').onSnapshot(s=>{PDI={};s.docs.forEach(d=>PDI[d.id]=d.data());renderPets();queueAct()},err)}
@@ -4319,7 +4411,6 @@ const GPST=['遊玩中','暫停中','已破關','全成就','棄坑','想玩'];
 const GPI={'遊玩中':'🎮','暫停中':'⏸️','已破關':'🏁','全成就':'💯','棄坑':'🪦','想玩':'📌'};
 let GPS={},gpCur=null,gpGame=null,gpFilter='';
 const gpKey=(id,who)=>{const hit=Object.entries(GPS).find(([k,r])=>String(r.id)===String(id)&&(r.who||'')===who);return hit?hit[0]:`${id}_${who}`};
-$('gpq').addEventListener('change',()=>{const id=findGame($('gpq').value);if(id){openGp(id);$('gpq').value=''}else toast('清單裡找不到這款，請從下拉清單選')});
 function openGp(id,w){gpGame=String(id);const mine=(PEOPLE[myId]||{}).k||(MEM[0]||{}).k||'';
   const has=k=>Object.values(GPS).some(x=>String(x.id)===gpGame&&x.who===k);
   const who=w||(has(mine)?mine:has('w')?'w':mine);gpCur=gpKey(gpGame,who);const r=GPS[gpCur]||{};
@@ -4337,30 +4428,15 @@ function openGp(id,w){gpGame=String(id);const mine=(PEOPLE[myId]||{}).k||(MEM[0]
         <button class="btn p">存檔</button><button class="btn" type="button" data-pv="gp">👀 預覽前台</button><button class="btn" type="button" data-cancel>收起</button>${GPS[gpCur]?'<button class="btn d" type="button" data-del>刪除這筆進度</button>':''}
       </div></div></form>`;
   $('gpEdit').querySelector('h3').textContent=GN[gpGame]||('Steam '+gpGame);
-  $('gpEdit').querySelector('[data-gpwho]').addEventListener('change',e=>openGp(gpGame,e.target.value));
-  $('gpEdit').scrollIntoView({behavior:'smooth',block:'start'});}
+  $('gpEdit').querySelector('[data-gpwho]').addEventListener('change',e=>openGp(gpGame,e.target.value));}
 $('gpEdit').addEventListener('change',e=>{if(e.target.name==='st'){const pc=$('gpEdit').querySelector('[name=pc]');if(['已破關','全成就'].includes(e.target.value))pc.value=100}});
-$('gpEdit').addEventListener('submit',async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));
+$('gpEdit').addEventListener('submit',e=>{e.preventDefault();gmSave()});
+async function gpSave(f){const v=Object.fromEntries(new FormData(f));
   const pc=Math.max(0,Math.min(100,Math.round(+v.pc||0)));
   const ok=await save(db.doc('progress/'+gpCur),{id:+gpGame,n:GN[gpGame]||'',st:v.st,pc,who:v.who,where:v.at2.trim(),note:v.note.trim(),pub:!!v.pub},'進度已存檔');
-  if(ok)$('gpEdit').innerHTML=''});
-$('gpEdit').addEventListener('click',async e=>{if(e.target.closest('[data-cancel]')){$('gpEdit').innerHTML='';return}
-  const b=e.target.closest('[data-del]');if(!b)return;if(!twoStep(b,'再按一次確定刪除'))return;
-  try{await (async r=>{await FW.tm?.snap(r,'刪除');return r.delete()})(db.doc('progress/'+gpCur));toast('已刪除');$('gpEdit').innerHTML=''}catch(x){toast('刪除失敗：你可能沒有權限')}});
-async function renderGp(){const all=Object.values(GPS).sort((a,b)=>(b.at||0)-(a.at||0));
-  $('gpc').textContent=all.length?`（${all.length} 筆）`:'';
-  const cnt={};all.forEach(r=>cnt[r.st]=(cnt[r.st]||0)+1);
-  $('gpf').innerHTML=`<button type="button" data-f="" aria-pressed="${!gpFilter}">全部</button>`+GPST.filter(x=>cnt[x]).map(x=>`<button type="button" data-f="${x}" aria-pressed="${gpFilter===x}">${GPI[x]} ${x}（${cnt[x]}）</button>`).join('');
-  const list=gpFilter?all.filter(r=>r.st===gpFilter):all;const box=$('gpList');
-  if(!all.length){box.innerHTML='<p class="msg">還沒有任何進度。在上面選一款遊戲開始記錄吧！</p>';return}
-  const ps=await names(list.map(r=>r.by));const wn=k=>k==='w'?'伍輪全員':((MEM.find(m=>m.k===k)||{}).name||'');
-  box.innerHTML=list.map(r=>`<div class="card rvi"><div class="rvh"><b data-n></b><span class="badge${r.pub!==false?' adm':''}">${r.pub!==false?'公開':'不公開'}</span></div>
-    <span>${GPI[r.st]||''} ${esc(r.st)}・${esc(wn(r.who))}${r.where?`・${esc(r.where)}`:''}</span>
-    <i class="gpb"><u style="width:${Math.max(0,Math.min(100,r.pc|0))}%"></u></i><span class="note">${r.pc|0}%　${esc((ps[r.by]||{}).name||'某位成員')}・${fmtT(r.at)}</span>
-    <div><button class="btn" type="button" data-open="${r.id}" data-w="${esc(r.who||'')}">更新進度</button></div></div>`).join('');
-  box.querySelectorAll('[data-n]').forEach((x,i)=>x.textContent=GN[list[i].id]||list[i].n||('Steam '+list[i].id));}
-$('gpf').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;gpFilter=b.dataset.f;renderGp()});
-$('gpList').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openGp(b.dataset.open,b.dataset.w)});
+  return ok}
+$('gpEdit').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;if(!twoStep(b,'再按一次確定刪除'))return;
+  try{await (async r=>{await FW.tm?.snap(r,'刪除');return r.delete()})(db.doc('progress/'+gpCur));toast('已刪除');setTimeout(gmFill,0)}catch(x){toast('刪除失敗：你可能沒有權限')}});
 
 /* ---------- 身分管理 ---------- */
 async function renderPeople(){
@@ -4666,7 +4742,7 @@ function scInit2(){
   $('scCtl').addEventListener('change',e=>{if(e.target.id==='scOne'){scPick.idx=+e.target.value;scDrawOne()}if(e.target.id==='scSD'){scSongDate=e.target.value;scDrawSongs()}});
 }
 
-FW._open={rv:openRv,gp:openGp,ED,sg:openSg};FW.lkUrl=()=>LK?'https://luoluo1030.github.io/fifth_wheel_v2/?tp='+lkB64(lkMin(LK)):'';FW.gdb=()=>db;FW._A5={get RVS(){return RVS},get VIN(){return VIN},GN,get fmt(){return SC_FMT[scFmt]},base:scCanvasBase,foot:scFooter,fit:scFit,rr:scRR,wrap:scWrap,blob,wn:whoName,openRv};
+FW._open={rv:(id,w)=>gmOpen(id,w,'rv'),gp:(id,w)=>gmOpen(id,w),game:gmFind,ED,sg:openSg};FW.lkUrl=()=>LK?'https://luoluo1030.github.io/fifth_wheel_v2/?tp='+lkB64(lkMin(LK)):'';FW.gdb=()=>db;FW._A5={get RVS(){return RVS},get VIN(){return VIN},GN,get fmt(){return SC_FMT[scFmt]},base:scCanvasBase,foot:scFooter,fit:scFit,rr:scRR,wrap:scWrap,blob,wn:whoName,openRv:id=>gmOpen(id,undefined,'rv')};
 /* ===== 追蹤數：手動補登 ===== */
 let MKC=null;
 const MK_KEYS=[['l','x','珞珞','X'],['l','ig','珞珞','Instagram'],['l','twitch','珞珞','Twitch'],['l','dcard','珞珞','Dcard'],['l','yt','珞珞','YouTube'],['n','twitch','諾琳','Twitch'],['n','yt','諾琳','YouTube'],['n','x','諾琳','X']];
@@ -5319,7 +5395,7 @@ $('mailBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset
     return L.filter(g=>t[g.k]).sort((a,b)=>t[b.k]-t[a.k]).slice(0,12)}
   function pick(q){const L=games();const n=norm(q);const g=L.find(g=>g.n===q)||L.find(g=>norm(g.n)===n)||L.find(g=>g.id===q.trim())||null;
     if(g&&cur&&g.k===cur.k)return; // 同一款（例如離開輸入框時又觸發一次）就不要重畫
-    if(!g&&n)T('找不到這款遊戲；可以先到「遊戲進度」或「遊戲評論」新增');cur=g;tab='gp';drawHub()}
+    if(!g&&n)T('找不到這款遊戲；可以先到「遊戲進度與評論」新增');cur=g;tab='gp';drawHub()}
   document.addEventListener('change',e=>{if(e.target.id==='fwHubQ')pick(e.target.value)});
   document.addEventListener('keydown',e=>{if(e.target.id==='fwHubQ'&&e.key==='Enter'){e.preventDefault();pick(e.target.value)}});
   document.addEventListener('click',e=>{const t=e.target;
@@ -5327,11 +5403,11 @@ $('mailBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset
     if(t.closest('[data-hubx]')){cur=null;const q=$('fwHubQ');if(q){q.value='';q.focus()}drawHub();return}
     const tb=t.closest('[data-hubt]');if(tb){tab=tb.dataset.hubt;drawHub();return}
     const a=t.closest('[data-hgp]');if(a){go('gp');setTimeout(()=>O().gp?.(a.dataset.hgp,a.dataset.who||undefined),60);return}
-    const b=t.closest('[data-hrv]');if(b){go('rv');setTimeout(()=>O().rv?.(b.dataset.hrv,b.dataset.who||undefined),60);return}
+    const b=t.closest('[data-hrv]');if(b){go('gp');setTimeout(()=>O().rv?.(b.dataset.hrv,b.dataset.who||undefined),60);return}
     const c=t.closest('[data-hed]');if(c){const E=O().ED?.[c.dataset.hed];go(c.dataset.p);if(E)setTimeout(()=>E.open(c.dataset.id),60);return}
     const d=t.closest('[data-hadd]');if(d&&cur){const k=d.dataset.hadd,E=O().ED||{};
-      if(k==='gp'){if(!cur.id)return T('要有 Steam 代碼才能新增進度，請到「遊戲進度」搜尋這款遊戲');go('gp');setTimeout(()=>O().gp?.(cur.id),60)}
-      else if(k==='rv'){if(!cur.id)return T('要有 Steam 代碼才能寫評論，請到「遊戲評論」搜尋這款遊戲');go('rv');setTimeout(()=>O().rv?.(cur.id),60)}
+      if(k==='gp'){if(!cur.id)return T('要有 Steam 代碼才能新增進度，請到「遊戲進度與評論」搜尋這款遊戲');go('gp');setTimeout(()=>O().gp?.(cur.id),60)}
+      else if(k==='rv'){if(!cur.id)return T('要有 Steam 代碼才能寫評論，請到「遊戲進度與評論」搜尋這款遊戲');go('gp');setTimeout(()=>O().rv?.(cur.id),60)}
       else if(k==='keys'){go('key');setTimeout(()=>E.keys?.open(null,{game:cur.n}),60)}
       else if(k==='wish'){go('wish');setTimeout(()=>E.wish?E.wish.open(null,{n:cur.n,...(cur.id?{appid:+cur.id}:{})}):T('請在許願池新增'),60)}
       else if(k==='deals'){go('deal');setTimeout(()=>E.deals?.open(null,{title:cur.n}),60)}}});
@@ -5601,7 +5677,7 @@ header.mopen .gh-out{margin:12px 0 4px}
     const WHO={l:'珞珞',n:'諾琳',w:'伍輪全員'};
     const GN=FW._A5?.GN||{},gn=(r,id)=>{const g=String(r.id||id).split('_')[0];return r.n||GN[g]||('Steam '+g)};
     R.progress.forEach(([id,r])=>add('🎮 進度',gn(r,id),[r.st,WHO[r.who]||r.who,r.at2].filter(Boolean).join('・'),()=>{go('gp');later(()=>{if(!O().gp)return false;O().gp(String(r.id||id).split('_')[0],r.who);return true})}));
-    R.reviews.forEach(([id,r])=>add('✍️ 評論',gn(r,id),[WHO[r.who]||'',r.s].filter(Boolean).join('・'),()=>{go('rv');later(()=>{if(!O().rv)return false;O().rv(String(r.id||id).split('_')[0],r.who);return true})}));
+    R.reviews.forEach(([id,r])=>add('✍️ 評論',gn(r,id),[WHO[r.who]||'',r.s].filter(Boolean).join('・'),()=>{go('gp');later(()=>{if(!O().rv)return false;O().rv(String(r.id||id).split('_')[0],r.who);return true})}));
     R.songs.forEach(([id,r])=>add('🎤 歌',r.t,r.a,()=>{go('song');later(()=>{if(O().sg){O().sg(id);return true}return false})},r.a));
     R.wish.forEach(([id,r])=>add('🙏 許願',r.n,[r.st,r.to,r.v?r.v+' 票':''].filter(Boolean).join('・'),()=>{go('wish');later(()=>{const b=document.querySelector(`#wishList [data-open="${CSS.escape(id)}"]`);if(!b)return false;flash(b.closest('.card,article,div'));b.click();return true})}));
     R.req.forEach(([id,r])=>add('🎵 點歌',r.t,[r.a,r.st].filter(Boolean).join('・'),()=>{go('wish');later(()=>{const b=document.querySelector(`#reqList [data-open="${CSS.escape(id)}"]`);if(!b)return false;flash(b.closest('.card,article,div'));b.click();return true})},r.a));
@@ -5666,7 +5742,7 @@ header.mopen .gh-out{margin:12px 0 4px}
     if(J.n==='hl'){go('hl');O.ED.hl.open(null,{url:J.url,title:J.title,pub:true,...(J.who?{p:[J.who]}:{})});show('hlEdit',J.url?'[name=title]':'[name=url]')}
     else if(J.n==='song'){go('song');O.sg(null);if(J.who&&$('sgForm').elements.who.querySelector(`[value="${J.who}"]`))$('sgForm').elements.who.value=J.who;
       if(J.d){document.querySelector('#sgForm [data-addp=""]')?.click();set(document.querySelector('#sgPerf [data-f="d"]'),J.d)}show('sgEdit','[name=t]')}
-    else{go('rv');if(J.g)set($('rvq'),J.g);else $('rvq').focus()}}
+    else{go('gp');if(J.g)O.game(J.g);else $('gmQ').focus()}}
   let n=0;const t=setInterval(()=>{const ready=FW._open?.ED?.hl&&FW._open.sg&&FW.sch?.mem?.().length&&!$('ghLogin');
     if(!ready){if(++n>400)clearInterval(t);return}
     clearInterval(t);sessionStorage.removeItem(K);setTimeout(()=>{try{run()}catch(e){console.warn(e);(window.toast||console.warn)('打不開新增畫面，請從選單進去')}},400)},300);

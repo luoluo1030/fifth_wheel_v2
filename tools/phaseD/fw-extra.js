@@ -85,7 +85,7 @@
     return L.filter(g=>t[g.k]).sort((a,b)=>t[b.k]-t[a.k]).slice(0,12)}
   function pick(q){const L=games();const n=norm(q);const g=L.find(g=>g.n===q)||L.find(g=>norm(g.n)===n)||L.find(g=>g.id===q.trim())||null;
     if(g&&cur&&g.k===cur.k)return; // 同一款（例如離開輸入框時又觸發一次）就不要重畫
-    if(!g&&n)T('找不到這款遊戲；可以先到「遊戲進度」或「遊戲評論」新增');cur=g;tab='gp';drawHub()}
+    if(!g&&n)T('找不到這款遊戲；可以先到「遊戲進度與評論」新增');cur=g;tab='gp';drawHub()}
   document.addEventListener('change',e=>{if(e.target.id==='fwHubQ')pick(e.target.value)});
   document.addEventListener('keydown',e=>{if(e.target.id==='fwHubQ'&&e.key==='Enter'){e.preventDefault();pick(e.target.value)}});
   document.addEventListener('click',e=>{const t=e.target;
@@ -93,11 +93,11 @@
     if(t.closest('[data-hubx]')){cur=null;const q=$('fwHubQ');if(q){q.value='';q.focus()}drawHub();return}
     const tb=t.closest('[data-hubt]');if(tb){tab=tb.dataset.hubt;drawHub();return}
     const a=t.closest('[data-hgp]');if(a){go('gp');setTimeout(()=>O().gp?.(a.dataset.hgp,a.dataset.who||undefined),60);return}
-    const b=t.closest('[data-hrv]');if(b){go('rv');setTimeout(()=>O().rv?.(b.dataset.hrv,b.dataset.who||undefined),60);return}
+    const b=t.closest('[data-hrv]');if(b){go('gp');setTimeout(()=>O().rv?.(b.dataset.hrv,b.dataset.who||undefined),60);return}
     const c=t.closest('[data-hed]');if(c){const E=O().ED?.[c.dataset.hed];go(c.dataset.p);if(E)setTimeout(()=>E.open(c.dataset.id),60);return}
     const d=t.closest('[data-hadd]');if(d&&cur){const k=d.dataset.hadd,E=O().ED||{};
-      if(k==='gp'){if(!cur.id)return T('要有 Steam 代碼才能新增進度，請到「遊戲進度」搜尋這款遊戲');go('gp');setTimeout(()=>O().gp?.(cur.id),60)}
-      else if(k==='rv'){if(!cur.id)return T('要有 Steam 代碼才能寫評論，請到「遊戲評論」搜尋這款遊戲');go('rv');setTimeout(()=>O().rv?.(cur.id),60)}
+      if(k==='gp'){if(!cur.id)return T('要有 Steam 代碼才能新增進度，請到「遊戲進度與評論」搜尋這款遊戲');go('gp');setTimeout(()=>O().gp?.(cur.id),60)}
+      else if(k==='rv'){if(!cur.id)return T('要有 Steam 代碼才能寫評論，請到「遊戲進度與評論」搜尋這款遊戲');go('gp');setTimeout(()=>O().rv?.(cur.id),60)}
       else if(k==='keys'){go('key');setTimeout(()=>E.keys?.open(null,{game:cur.n}),60)}
       else if(k==='wish'){go('wish');setTimeout(()=>E.wish?E.wish.open(null,{n:cur.n,...(cur.id?{appid:+cur.id}:{})}):T('請在許願池新增'),60)}
       else if(k==='deals'){go('deal');setTimeout(()=>E.deals?.open(null,{title:cur.n}),60)}}});
