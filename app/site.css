@@ -2449,7 +2449,7 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 #games .rm-fl{top:16px;left:5px}}
 /* fw-music */
 /* 音樂動態（#spotify，2026-12-26）：傍晚的復古歐式電車。牆上兩面黃銅框螢幕放正在聽的歌，窗外風景往後跑、吊環輕輕晃。
-   車廂、風景、小物是 ChatGPT 畫的圖（原檔和處理程式在專案檔案 music-page/）；深色主題窗外換成晚上。
+   車廂、風景、小物是 ChatGPT 畫的圖（原檔和處理程式在專案檔案 music-page/）；窗外照台北時間換（data-t：3 清晨、0 白天、1 傍晚、2 晚上，和小夥伴起居室一樣），深色主題只把車廂調暗。
    .mu-scene 是整張 3:2 的車廂，裡面的位置都用原圖 1536×1024 的百分比；--w 是它顯示的寬度。 */
 #spotify{--ink:light-dark(#2b322c,#efe6d2);--soft:light-dark(#5f6158,#b9b3a3);--bg:light-dark(#f6f0e2,#171d1a);--wall:light-dark(#28453a,#1d322a);--ceil:light-dark(#e9dcc2,#8f8570);--rule:light-dark(#ddd2ba,#33403a);--brass:light-dark(#a87a35,#8b6a35);--on:#1ed760;--w:100vw;
   padding:0;background:var(--bg);color:var(--ink)}
@@ -2469,14 +2469,16 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 #spotify .mu-scene :is(.car,.far,.near,.mu-hg,.mu-it){position:absolute;display:block}
 #spotify .car{inset:0;width:100%;height:100%}
 #spotify .out{position:absolute;left:1.5%;right:1.5%;top:48%;height:25%;overflow:hidden;background:light-dark(#5f7793,#1d2a40)}
-#spotify .far{inset:0 auto 0 0;width:calc(var(--w)*2);background:0 50%/calc(var(--w)*.66) auto repeat-x;animation:mufar 160s linear infinite}
-#spotify.lt .far{background-image:url(../assets/music/far-dusk.webp)}#spotify.dk .far{background-image:url(../assets/music/far-night.webp)}
-#spotify .near{left:0;bottom:0;height:62%;aspect-ratio:var(--na,30);background:url(../assets/music/near.webp) 0 100%/50% 100% repeat-x;animation:munear 75s linear infinite}
-#spotify.dk .near{filter:brightness(.62) saturate(.85)}#spotify.dk :is(.car,.mu-hg,.mu-it){filter:brightness(.7) saturate(.92)}
-@keyframes mufar{to{transform:translateX(calc(var(--w)*-.66))}}@keyframes munear{to{transform:translateX(-50%)}}
-#spotify .mu-hg{left:var(--x);top:44.3%;width:3.2%;translate:-50%;transform-origin:50% 4%;animation:must 3.4s ease-in-out infinite alternate;animation-delay:var(--d)}
+#spotify .far{inset:0 auto 0 0;width:calc(var(--w)*2);background:url(../assets/music/far-dusk.webp) 0 40%/calc(var(--w)*.654) auto repeat-x;animation:mufar 240s linear infinite}
+#spotify[data-t="2"] .far{background-image:url(../assets/music/far-night.webp)}
+#spotify .near{left:0;bottom:3.5%;height:70%;aspect-ratio:9072/321;background:url(../assets/music/near-dusk.webp) 0 100%/50% 100% repeat-x;animation:munear 110s linear infinite}
+#spotify[data-t="2"] .near{filter:brightness(.66) saturate(.85)}#spotify.dk :is(.car,.mu-hg,.mu-it){filter:brightness(.7) saturate(.92)}
+/* 深色主題：燈照樣亮著 */
+#spotify.dk .mu-scene::after{content:"";position:absolute;inset:0;background:url(../assets/music/car.webp) 0 0/100% 100%;-webkit-mask:radial-gradient(calc(var(--w)*.075) calc(var(--w)*.06) at 13.61% 4.6%,#000 25%,#0000),radial-gradient(calc(var(--w)*.075) calc(var(--w)*.06) at 38.54% 4.6%,#000 25%,#0000),radial-gradient(calc(var(--w)*.075) calc(var(--w)*.06) at 63.67% 4.6%,#000 25%,#0000),radial-gradient(calc(var(--w)*.075) calc(var(--w)*.06) at 87.89% 4.6%,#000 25%,#0000);mask:radial-gradient(calc(var(--w)*.075) calc(var(--w)*.06) at 13.61% 4.6%,#000 25%,#0000),radial-gradient(calc(var(--w)*.075) calc(var(--w)*.06) at 38.54% 4.6%,#000 25%,#0000),radial-gradient(calc(var(--w)*.075) calc(var(--w)*.06) at 63.67% 4.6%,#000 25%,#0000),radial-gradient(calc(var(--w)*.075) calc(var(--w)*.06) at 87.89% 4.6%,#000 25%,#0000)}
+@keyframes mufar{to{transform:translateX(calc(var(--w)*-.654))}}@keyframes munear{to{transform:translateX(-50%)}}
+#spotify .mu-hg{left:var(--x);top:44.4%;width:2.9%;translate:-50%;transform-origin:50% 4%;animation:must 3.4s ease-in-out infinite alternate;animation-delay:var(--d)}
 @keyframes must{from{rotate:-3.2deg}to{rotate:3.2deg}}
-#spotify .mu-it{left:var(--x);width:var(--iw);bottom:var(--b,13.6%);translate:-50%}
+#spotify .mu-it{filter:drop-shadow(3px 3px 2px #0006);left:var(--x);width:var(--iw);bottom:var(--b,13.6%);translate:-50%}
 /* 螢幕 */
 #spotify .mu-duo{position:absolute;z-index:1;inset:0;pointer-events:none}#spotify .mu-dev{pointer-events:auto}
 #spotify .mu-dev{position:absolute;top:calc(var(--w)*.0944);width:41.9%;height:calc(var(--w)*.1680);container-type:size;color:#fff;background:#000}
@@ -2531,7 +2533,7 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
   #spotify .mu-stage{border-top:6px solid var(--brass);padding-top:18px}
   #spotify .mu-duo{position:relative;inset:auto;display:grid;gap:26px;width:min(680px,100% - 28px);margin:0 auto 20px}
   #spotify .mu-dev{position:relative;left:auto!important;top:auto;width:100%;height:auto;aspect-ratio:1.95;box-sizing:border-box;border:24px solid;border-image:url(../assets/music/frame.webp) 50 fill/40px/8px;background:none}
-  #spotify .mu-scr{inset:-4px}#spotify .mu-go{flex-wrap:wrap}#spotify .mu-eq{right:4px;top:4px}
+  #spotify .mu-scr{inset:-4px}#spotify .mu-go{flex-wrap:wrap}#spotify .mu-eq{right:4px;top:4px}#spotify .mu-st{padding-right:25%}
   #spotify .mu-view{height:calc(var(--w)*.372)}#spotify .mu-scene{position:absolute;left:calc(var(--w)*-.3177);top:calc(var(--w)*-.2904)}}
 @media(max-width:760px){#spotify h3{font-size:22px}#spotify .mu-ls{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){#spotify .mu-dev{aspect-ratio:1.62}#spotify .mu-scr{grid-template:minmax(0,1fr) auto/auto minmax(0,1fr);gap:12px;padding:8px}#spotify .mu-in{display:contents}
