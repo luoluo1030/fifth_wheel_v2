@@ -1,6 +1,7 @@
 /* fw-shop（2026-12-26）：粉絲專區（#fans）改成博物館紀念品店。樣式在 fw-shop.css，圖在 assets/shop/。
    - 不改原本的內容和 id，只把節點搬進場景：公約＝牆上的告示板，許願和點歌＝明信片，護照＝攤開的護照本，默契測驗＝扭蛋紙條，
-     九宮格＝金框，梗詞典＝旅遊指南，投稿進度＝包裹單；店裡每樣東西點下去會到下面對應的那一張，郵筒和瓷盤直接換頁
+     九宮格＝金框，梗詞典＝旅遊指南，投稿進度＝包裹單；店裡的東西點下去，對應的那一張直接在店裡攤開（.sh-pan），瓷盤直接換頁
+   - 沒有固定位置的格子（支持、規範、登機證…）留在店面下方
    - 櫃台店員 assets/shop/clerk.webp 是 8 格動作橫排（見 P），滑過或點東西會換動作和台詞，答題時也會跟著反應
    - 要在 fw-wishq 之後執行（投稿進度那格由它產生） */
 (()=>{
@@ -46,14 +47,14 @@
   if(rules)ob('rule',put(mk('div','sh-rule'),rules),28,160,300,236);
   const gf=ob('grid',hot('grid','#fw4grid','推坑九宮格','gf'),1212,148,304,284);gf.prepend(mk('div','sh-nine'));
   ob('song',hot('song','#shsong','點歌敲碗'),40,556,240,338);
-  ob('ask',hot('ask','#>ask','匿名提問箱'),281,584,134,316);
+  ob('ask',hot('ask','#shask','匿名提問箱'),281,584,134,316);
   ob('quiz',hot('quiz','#fw4quiz','默契大考驗'),1264,440,180,236);
   ob('year',hot('year','#>wrapped','年度回顧','yr'),98,394,156,156);
   ob('wq',hot('wq','#wq','投稿進度'),1102,644,180,244);
   const tb=ob('pass',hot('pass','#fw4pass','粉絲護照','tb'),1290,664,224,276);tb.prepend(Object.assign(new Image(),{src:'assets/shop/stamper.webp',alt:'',className:'s'}),Object.assign(new Image(),{src:'assets/shop/pass0.webp',alt:'',className:'p'}));
   put(sh,mid,obs);
 
-  /* ---- 展示桌：原本的每一格，換成攤在桌上的紙 ---- */
+  /* ---- 原本的每一格換成紙，點了才在店裡攤開；一次只攤一張 ---- */
   const tab=mk('div','sh-tab'),inn=mk('div','sh-tin'),lede=old.querySelector('.lede');
   [quiz,pass,grid,wq,...f4.querySelectorAll('.fbox')].forEach(b=>{const t=b?.querySelector('h3');if(t&&b!==wq)t.textContent=t.textContent.replace(/^[^\p{L}\p{N}]+/u,'')});
   wish?.classList.add('pc');song?.classList.add('pc');pass.classList.add('ps');memes?.classList.add('bk');
@@ -64,8 +65,12 @@
   const qz=put(mk('div','sh-quiz'),qk,quiz,Object.assign(new Image(),{src:'assets/shop/cap.webp',alt:'',className:'cap',loading:'lazy'}));
   const fr=mk('div','sh-fr');fr.setAttribute('aria-hidden','true');
   const env=mk('div','sh-env','<h3>匿名提問箱</h3><p>想問什麼都可以，不會留下名字。</p><a class="btn p" href="#ask">寫一封信</a>');
-  put(inn,lede,fg,put(mk('div','sh-r two'),wish,song),pass,put(mk('div','sh-r two'),put(mk('div','sh-c'),qz,memes),put(mk('div','sh-c'),fr,grid)),put(mk('div','sh-r two'),clip,env),f4);
-  put(tab,inn);old.remove();const w=put(mk('div','shw'),sh);pg.prepend(w,tab);pg.classList.add('shop');
+  const pan=mk('div','sh-pan'),st=mk('div','sh-st','<button type="button" class="sh-x" aria-label="收起來">✕</button>'),pin=mk('div','sh-in sh-tin');
+  const pg1=(k,...n)=>{n=n.filter(Boolean);if(!n.length)return;const d=put(mk('div','sh-pg'),...n);d.dataset.p=k;d.hidden=true;d.tabIndex=-1;d.setAttribute('role','group');pin.append(d)};
+  pg1('wish',wish);pg1('song',song);pg1('pass',pass);pg1('quiz',qz);pg1('meme',memes);pg1('grid',fr,grid);pg1('wq',clip);env.id='shask';pg1('ask',env);
+  pan.hidden=true;put(pan,put(st,pin));
+  put(inn,lede,fg,f4);
+  put(tab,inn);old.remove();const w=put(mk('div','shw'),sh,pan);pg.prepend(w,tab);pg.classList.add('shop');
   if(!fg.children.length)fg.classList.add('none');
 
   /* ---- 金框：挑好的封面放進格子 ---- */
@@ -86,8 +91,21 @@
   let i=0;const L=['a','wish','b','meme','c','pass','hi'],next=()=>say(L[i++%L.length]);
   const hello=()=>{if(location.hash!=='#fans')return;let q=[];try{q=JSON.parse(localStorage.getItem('fw-wq')||'[]')}catch(e){}now='';say(Array.isArray(q)&&q[0]&&Date.now()-q[0].at<6e5?'sent':'hi')};
   addEventListener('hashchange',hello);txt.textContent=SAY.hi[0];hello();
-  const go=id=>{const t=$(id);if(!t)return;(t.closest('.sh-quiz,.sh-clip')||(t===grid?fr:t)).scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'start'});t.tabIndex=-1;t.focus({preventScroll:true})};
-  w.addEventListener('click',e=>{const s=e.target.closest('[data-say]'),g=e.target.closest('[data-go]');if(e.target.closest('.sh-ck,.sh-bell')){if(e.target.closest('.sh-bell'))window.FW?.sfx?.('pop');return next()}if(s)say(s.dataset.say);if(g)go(g.dataset.go)});
+  let cur='',from=null;
+  const shut=back=>{if(!cur)return;cur='';pan.hidden=true;w.classList.remove('open');w.querySelectorAll('.sh-hot.sel').forEach(b=>b.classList.remove('sel'));if(back)from?.focus({preventScroll:true})};
+  const open=(k,b)=>{const p=[...pin.children].find(d=>d.dataset.p===k);if(!p)return;
+    for(const d of pin.children)d.hidden=d!==p;cur=k;from=b||null;st.dataset.p=k;pan.hidden=false;w.classList.add('open');w.querySelectorAll('.sh-hot').forEach(h=>h.classList.toggle('sel',h.dataset.say===k));
+    pin.scrollTop=0;if(!calm.matches)st.animate([{opacity:0,scale:.94,translate:'0 24px'},{}],{duration:220,easing:'ease-out'});p.focus({preventScroll:true});st.scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'})};
+  addEventListener('hashchange',()=>shut());
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur&&!document.querySelector('dialog[open]'))shut(1)});
+  document.addEventListener('click',e=>{if(e.target.closest?.('#fw-gpt'))setTimeout(()=>open('grid'),120)});   // 別頁的「九宮格 n/9」點過來，直接打開金框
+  // 紙的底圖平常藏著不會載入，進到這頁先抓好，點開才不會空白一下
+  const warm=()=>{if(warm.d||!pg.classList.contains('on'))return;warm.d=1;setTimeout(()=>['card','note','pass',innerWidth>640?'marks':'pass1','book','frame','env','pad','marks'].forEach(n=>{new Image().src=`assets/shop/${n}.webp`}),1200)};
+  addEventListener('hashchange',()=>setTimeout(warm,60));setTimeout(warm,300);
+  w.addEventListener('click',e=>{const t=e.target;if(t.closest('.sh-x'))return shut(1);if(e.composedPath().some(n=>n.parentNode?.classList?.contains('sh-pg')))return;   // 用路徑認：測驗選項按下去就重畫，原本那顆已經不在頁面上
+   
+    const s=t.closest('[data-say]'),g=t.closest('[data-go]');if(t.closest('.sh-ck,.sh-bell')){if(t.closest('.sh-bell'))window.FW?.sfx?.('pop');shut();return next()}
+    if(s)say(s.dataset.say);if(g)return cur===g.dataset.say?shut(1):open(g.dataset.say,g);if(!s)shut(1)});
   const pre=e=>{const s=e.target.closest?.('[data-say]');if(s)say(s.dataset.say)};
   if(matchMedia('(hover:hover)').matches)w.addEventListener('pointerover',pre);w.addEventListener('focusin',pre);
   // 答題：答對揮手、答錯閉眼，考完拿著證書
