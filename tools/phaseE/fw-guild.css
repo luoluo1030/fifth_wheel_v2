@@ -60,7 +60,7 @@
 /* 下半部：委託書填寫說明＋四件道具打開的內容 */
 #biz .gd-low{padding:clamp(26px,3vw,44px) max(5vw,16px) 48px}
 #biz .gd-lw{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:26px 32px;align-items:start;max-width:1240px;margin:0 auto;padding:0;width:auto}
-#biz .gd-low .apply{box-sizing:border-box;border:26px solid transparent;border-image:url(../assets/museum/ks_form.webp) 40 fill/26px stretch;color:var(--gk);filter:drop-shadow(0 4px 3px #0004)}
+#biz .gd-low .apply{box-sizing:border-box;border:26px solid transparent;border-image:url(../assets/museum/ks_form.webp) 40 fill/26px stretch;background:#fbe9c6 padding-box;color:var(--gk);filter:drop-shadow(0 4px 3px #0004)}
 #biz .gd-low .apply h3{margin-top:0!important}#biz .gd-low .apply .small{color:#5e4230}
 #biz .gd-low #fw5biz{display:block;margin:0;padding:0;width:auto;max-width:none}#biz .gd-low .fwfolds{display:grid;gap:12px}
 #biz .gd-low .fwfold{scroll-margin-top:90px;border:4px solid #1e4a3a;border-radius:0;box-shadow:0 0 0 3px #d6a447;background:light-dark(#fbf4e2,#1a3028);margin:3px}
