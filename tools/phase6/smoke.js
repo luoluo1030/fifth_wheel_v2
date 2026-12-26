@@ -6,17 +6,18 @@ const path=require('path');const ROOT=path.resolve(__dirname,'..','..');
 const url=(p,q='')=>'file://'+path.join(ROOT,p)+q;
 const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/net::/i,/AbortError/i];
 (async()=>{
-  const px=process.env.HTTPS_PROXY;const br=await chromium.launch({args:['--allow-file-access-from-files'],...px?{proxy:{server:px,bypass:'localhost'}}:{}});const bad=[];let checked=0;
+  const px=process.env.HTTPS_PROXY;const LO=px?{proxy:{server:px,bypass:'localhost'}}:{},br=await chromium.launch(LO);const bad=[];let checked=0;
   async function page(name,p,q,fn,ctxOpt={}){
     if(process.argv[2]&&!name.includes(process.argv[2]))return;
-    const {fonts,...co}=ctxOpt;const c=await br.newContext({...co,...(fonts&&px?{ignoreHTTPSErrors:true}:{})});const pg=await c.newPage();const errs=[];
+    // files：要讀回畫布內容的測試另外開一個瀏覽器，file:// 的圖片畫上去才讀得到；其他測試照舊
+    const {fonts,files,...co}=ctxOpt;const b=files?await chromium.launch({...LO,args:['--allow-file-access-from-files']}):br;const c=await b.newContext({...co,...(fonts&&px?{ignoreHTTPSErrors:true}:{})});const pg=await c.newPage();const errs=[];
     pg.on('pageerror',e=>{if(!IGNORE.some(r=>r.test(e.message)))errs.push(e.message)});
     pg.on('dialog',d=>d.dismiss().catch(()=>{}));
     await pg.route(/^(https?|wss?):\/\//,r=>ctxOpt.fonts&&/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(r.request().url())?r.continue():r.abort());
     try{await pg.goto(url(p,q),{waitUntil:'load'});await pg.waitForTimeout(1500);if(fn)await fn(pg)}catch(e){errs.push('測試本身失敗：'+e.message)}
     await pg.waitForTimeout(300);checked++;
     if(errs.length){bad.push([name,errs]);console.log('❌',name);errs.slice(0,5).forEach(e=>console.log('   ',e))}else console.log('✅',name);
-    await c.close()}
+    await c.close();if(files)await b.close()}
   const scrollAll=async pg=>{await pg.evaluate(async()=>{for(let y=0;y<document.body.scrollHeight;y+=600){scrollTo(0,y);await new Promise(r=>setTimeout(r,40))}})};
   for(const [n,o] of [['桌機',{viewport:{width:1400,height:900}}],['iPhone',devices['iPhone 13']]]){
     await page(`前台（${n}）`,'index.html','',async pg=>{await scrollAll(pg);
@@ -37,7 +38,7 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       o.pj=q('#pjs .card h3').filter(e=>e.getClientRects().length).length;
       const tw=window.__tw;document.dispatchEvent(new CustomEvent('twitch',{detail:{st:{kitoseshiria:'x'}}}));o.live=q('.ab-bells em:not([hidden])').length+q('.ab-room.live').length+q('.ab-room.live .ab-man').filter(m=>m.style.getPropertyValue('--p')==='4').length;document.dispatchEvent(new CustomEvent('twitch',{detail:tw||{st:{}}}));
       B[0].click();location.hash='#buddies';await W(500);o.bud=vis();o.ov=document.documentElement.scrollWidth-innerWidth;return o});
-    if(r.n!==5||r.first!=='luoluo1030'||r.pick!=='luoluo1030|noreen_cani|plumulq|kitoseshiria|'||!r.run||r.press!==1||r.go!==2||r.live!==3||!r.pj||r.bud!=='plumulq'||r.ov>0)throw new Error('關於與專案不對：'+JSON.stringify(r))},o);
+    if(r.n!==5||r.first!=='luoluo1030'||r.pick!=='luoluo1030|noreen_cani|plumulq|kitoseshiria|'||!r.run||r.press!==1||r.go!==2||r.live!==3||!r.pj||r.bud!=='plumulq'||r.ov>0)throw new Error('關於與專案不對：'+JSON.stringify(r))},{...o,files:true});
   // 時光標本室：標本瓶都在時鐘櫃裡、指針是台北時間、點瓶子開標本卡，手機不能左右捲
   await page('時光標本室','index.html','#timeline',async pg=>{const r=await pg.evaluate(()=>{const c=document.querySelector('#tlroom .tl-case'),J=[...c.querySelectorAll('.tl-jar')],f=c.querySelector('.tl-face').style,d=new Date(Date.now()+288e5),m=d.getUTCHours()*60+d.getUTCMinutes(),
       off=(a,b,n)=>{const x=Math.abs(parseFloat(a)-b)%n;return Math.min(x,n-x)};J[0].click();const title=document.querySelector('#tldlg[open] h3')?.textContent||'';
