@@ -703,7 +703,7 @@ FW.picks.bar();
   if(word)document.addEventListener('input',e=>{if(e.target.matches?.('input[type=search]')&&e.target.value.trim().toLowerCase()===word){e.target.value='';e.target.dispatchEvent(new Event('input',{bubbles:true}));FW.egg.show()}});
 
   /* ---------- 4.2 默契大考驗 ---------- */
-  const qBank=()=>{const Q=[];const add=(q,a,o)=>{o=[...new Set(o.map(String).filter(x=>x&&x!==String(a)))];if(o.length)Q.push({q,a:String(a),o:shuf([String(a),...shuf(o).slice(0,3)])})};
+  const qBank=()=>{const Q=[];const add=(q,a,o)=>{o=[...new Set(o.filter(Boolean).map(String).filter(x=>x!==String(a)))];if(o.length)Q.push({q,a:String(a),o:shuf([String(a),...shuf(o).slice(0,3)])})};
     const vn=arr(VN).filter(v=>v&&v.t&&v.a);const arts=[...new Set(vn.map(v=>v.a))];
     if(arts.length>=3)shuf(vn).slice(0,6).forEach(v=>add(`黑膠《${v.t}》是誰的作品？`,v.a,arts));
     const sg=arr(SG).filter(x=>x&&x.t&&x.a);const sa=[...new Set(sg.map(x=>x.a))];

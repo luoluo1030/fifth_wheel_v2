@@ -272,6 +272,7 @@
     "投稿進度": "Submissions",
     "寫一張明信片": "Write a postcard",
     "寫一封信": "Write a letter",
+    "收起來": "Close",
     "想問什麼都可以，不會留下名字。": "Ask anything. No name attached.",
     "看遊戲許願池": "See the game wishlist",
     "和店員說話": "Talk to the clerk",
