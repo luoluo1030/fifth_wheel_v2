@@ -2488,6 +2488,8 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 #spotify .mu-ch i{position:absolute;left:50%;top:0;height:100%;aspect-ratio:3/4;translate:-50%;background:url(../assets/music/luo.webp) var(--col,33.333%) 0/400% 200%;filter:drop-shadow(4px 3px 3px #0008);animation:musit 4.6s steps(1) infinite}
 #spotify .mu-ch.nor i{background-image:url(../assets/music/nor.webp);animation-duration:5.4s;animation-delay:-2s}
 #spotify[data-t="3"]{--col:0%}#spotify[data-t="1"]{--col:66.667%}#spotify[data-t="2"]{--col:100%}
+#spotify .mu-ch.act i{background-image:url(../assets/music/luo-act.webp);background-position-y:100%;animation:muact 3.2s steps(1) 1}#spotify .mu-ch.nor.act i{background-image:url(../assets/music/nor-act.webp)}
+@keyframes muact{0%{background-position-y:0}34%,100%{background-position-y:100%}}
 @keyframes musit{0%{background-position-y:0}62%,100%{background-position-y:100%}}
 #spotify.dk .mu-ch i{filter:brightness(.82) drop-shadow(4px 3px 3px #0008)}
 #spotify .mu-ch::before{content:"…";position:absolute;left:50%;top:3%;translate:-50% -100%;min-width:34px;height:28px;padding:0 6px;box-sizing:border-box;display:grid;place-items:center;border-radius:4px;background:#f6ecd4;border:2px solid #4a3318;color:#2b1d0c;font:900 17px/1 "Noto Sans TC",sans-serif;opacity:0;transition:opacity .15s}
