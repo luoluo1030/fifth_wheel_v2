@@ -25,14 +25,15 @@ const trk = t => t && { name: t.name, artist: (t.artists || []).map(a => a.name)
 
 // 2026-12-26：Spotify 有次數限制（429，整個 App 一起算）。以前每台 Cloudflare 機器各問各的，被擋後還每 10 秒繼續問，紀錄就整個不見。現在：
 // - 全部交給同一個 Hub（Durable Object）問，不管多少人開網頁、分散在幾台機器，都只算一份；沒有綁定 HUB 時退回各台自己問
-// - 正在聽 15 秒問一次；最近聽過 60 秒問一次（換歌、停播時馬上問）
+// - 每人分開計時：在聽歌時 30 秒問一次、沒在聽時 60 秒、出錯時 60 秒；最近聽過 5 分鐘問一次（換歌、停播時馬上問）
+//   兩人整天有人看頁面時，每分鐘約 2.4 次（沒在聽）到 4.4 次（都在聽），原本固定 10 次（2026-12-27，避免再被擋）
 // - 被擋（429）就照 Retry-After 等，等的時候完全不問；時間記在 Hub，重新部署也不會忘
 // - 讀不到時給上一次成功的紀錄（stale），原因寫在 err；now 給 null，不把舊的歌說成正在聽
-const TTL = 15000, REC = 60000;
+const TTL = 15000, PLAY = 28000, IDLE = 58000, REC = 300000; // PLAY、IDLE 比 30、60 秒少一點，剛好對上網頁每 15 秒讀一次
 const fresh = () => ({ last: {}, recAt: {}, until: 0, miss: 0 }); // 要存起來的；memo、憑證只放記憶體
 
 class Core {
-  constructor(env, store) { this.env = env; this.store = store; this.at = {}; this.memo = null; this.st = null; }
+  constructor(env, store) { this.env = env; this.store = store; this.at = {}; this.next = {}; this.memo = null; this.st = null; }
   async access(key) {
     const c = this.at[key];
     if (c && c.exp > Date.now()) return c.at;
@@ -56,6 +57,8 @@ class Core {
     if (!this.env['RT_' + key.toUpperCase()]) return { who: WHO[key], ok: false };
     const st = this.st, old = st.last[key], wait = err => ({ who: WHO[key], ok: true, now: null, recent: old?.recent || [], ...(old && { stale: true }), err });
     if (st.until > Date.now()) return wait('spotify:429');
+    const nx = this.next[key]; // 還沒到下次該問的時間：給剛剛的結果
+    if (nx && nx.t > Date.now()) return nx.err ? wait(nx.err) : old;
     try {
       const n = await this.api(key, 'currently-playing');
       const now = n && n.is_playing && n.currently_playing_type === 'track' && n.item ? trk(n.item) : null;
@@ -64,9 +67,14 @@ class Core {
         const r = await this.api(key, 'recently-played?limit=10');
         recent = (r?.items || []).map(i => ({ ...trk(i.track), at: i.played_at })); st.recAt[key] = Date.now();
       }
-      st.miss = 0;
+      st.miss = 0; this.next[key] = { t: Date.now() + (now ? PLAY : IDLE) };
       return (st.last[key] = { who: WHO[key], ok: true, now, recent });
-    } catch (e) { return wait(String(e.message || e)); }
+    } catch (e) {
+      const err = String(e.message || e);
+      // 被擋時由 until 決定等多久；其他錯誤（Spotify 當機、憑證失效）也不要一直重試
+      if (err !== 'spotify:429') this.next[key] = { t: Date.now() + IDLE, err };
+      return wait(err);
+    }
   }
   async run() {
     this.st ??= { ...fresh(), ...(await this.store?.get('st')) };

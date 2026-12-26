@@ -7,7 +7,7 @@ from sitedata import ROOT,html,const
 OFF='--offline' in sys.argv
 S=html();arr=lambda x:x if isinstance(x,list) else []
 TPE=datetime.timezone(datetime.timedelta(hours=8));today=datetime.datetime.now(TPE).date()
-out={'at':datetime.datetime.now(TPE).isoformat(timespec='minutes'),'images':[],'fields':[],'dead':[],'days':[],'milestones':[],'spotify':[]}
+out={'at':datetime.datetime.now(TPE).isoformat(timespec='minutes'),'images':[],'fields':[],'dead':[],'days':[],'milestones':[],'spotify':[],'spotify_wait':''}
 # 1. 本機圖片
 for name,keys in (('VN',('f','b')),('PETS',('cover',))):
     for x in arr(const(S,name)):
@@ -77,18 +77,20 @@ for who,name in (('珞珞','MK'),('諾琳','MK2')):
         if isinstance(v,int) and v>0:
             t=mile(v)
             if (t-v)/t<0.02:out['milestones'].append({'who':who,'platform':k,'now':v,'goal':t})
-# 6. Spotify「正在聽」授權（只看授權類錯誤；Spotify 暫時當機不算）
+# 6. Spotify「正在聽」授權（只看授權類錯誤；Spotify 暫時當機不算）；被 Spotify 限制次數（429）超過一小時也提醒，寫在 spotify_wait
 SPW=re.search(r"^const SPW='([^']+)'",S,re.M)
 def spotify():
     try:
         r=urllib.request.Request(SPW.group(1),headers={'User-Agent':'Mozilla/5.0 (site-health-check)'})
-        return [{'who':p.get('who'),'err':str(p.get('err') or '還沒授權')} for p in json.load(urllib.request.urlopen(r,timeout=20)).get('people',[])
+        j=json.load(urllib.request.urlopen(r,timeout=20));w=(j.get('retry') or 0)/1000
+        out['spotify_wait']=datetime.datetime.fromtimestamp(w,TPE).strftime('%m/%d %H:%M') if w-time.time()>3600 else ''
+        return [{'who':p.get('who'),'err':str(p.get('err') or '還沒授權')} for p in j.get('people',[])
                 if p.get('ok') is False or re.match(r'token:invalid|spotify:40[13]',str(p.get('err') or ''))]
     except Exception as e:print('Spotify 小後端讀不到（不算警報）：',type(e).__name__);return []
 if SPW and not OFF:
     out['spotify']=spotify()
     if out['spotify']:time.sleep(15);out['spotify']=spotify()  # 剛好換憑證時可能誤判，隔 15 秒再確認一次
 json.dump(out,open(os.path.join(ROOT,'health.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=1)
-n=len(out['images'])+len(out['dead'])+len(out['spotify'])
-print(f"圖片 404：{len(out['images'])}，連結失效：{len(out['dead'])}，缺欄位：{len(out['fields'])}，近期紀念日：{len(out['days'])}，里程碑：{len(out['milestones'])}，Spotify 授權失效：{len(out['spotify'])}")
+n=len(out['images'])+len(out['dead'])+len(out['spotify'])+bool(out['spotify_wait'])
+print(f"圖片 404：{len(out['images'])}，連結失效：{len(out['dead'])}，缺欄位：{len(out['fields'])}，近期紀念日：{len(out['days'])}，里程碑：{len(out['milestones'])}，Spotify 授權失效：{len(out['spotify'])}，Spotify 限制到：{out['spotify_wait'] or '沒有'}")
 open(os.environ.get('GITHUB_OUTPUT','/dev/null'),'a').write(f"problems={n}\nnotice={len(out['days'])+len(out['milestones'])}\n")
