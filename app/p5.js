@@ -179,7 +179,7 @@
     "投太快了，10 分鐘後再試": "Too many votes. Please try again in 10 minutes",
     "現在沒在聽，可能在打糞作 🦍": "Not listening right now. Probably busy with a kusoge 🦍",
     "最近聽過": "Recently played",
-    "珞珞和諾琳的 Spotify 現在播什麼、最近聽了什麼。這頁開著時每 15 秒更新一次。": "What LuoLuo and Noreen are playing on Spotify, and what they played recently. Updates every 15 seconds while this page is open.",
+    "珞珞和諾琳的 Spotify 現在播什麼、最近聽了什麼。這頁開著時會自動更新。": "What LuoLuo and Noreen are playing on Spotify, and what they played recently. Updates automatically while this page is open.",
     "在 Spotify 開啟": "Open Spotify",
     "歌曲資料和封面來自 Spotify": "Song data and cover art from Spotify",
     "伍輪精選推薦": "Fifth Wheel picks",
