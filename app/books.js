@@ -6,7 +6,7 @@
    - 版面：在讀立在扶手椅旁的閱讀架、想讀放在推車、讀完封面朝外放在閣樓書牆，三區同時看得到；誰讀的＋標籤篩選一起套用
    - 點一本打開檢視窗：封面、作者、日期、★評分、一句心得、金句、心得、標籤
    - 同一份資料另外寫成 books/bk.json，給博物館遊戲 2F 藏書閣讀
-   - ?mock=true 或 ?bdemo=1 且沒有資料時，用內建示範資料 */
+   - ?mock=true 且沒有資料時用內建示範資料；?bdemo=1 一律用示範資料（自動測試用，有真的書之後也測得到三區） */
 (()=>{
   const box=document.getElementById('bookroom');if(!box)return;
   const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -24,7 +24,7 @@
     {id:'b6',n:'底層邏輯',au:'劉潤',st:'want',who:'l',tags:['商業']},
     {id:'b7',n:'小王子',au:'聖修伯里',st:'done',who:'l',ed:'2026-08',rate:4.5,quote:'真正重要的東西，用眼睛是看不見的。',tags:['經典','溫暖']}];
   const SRC=(typeof BK!=='undefined'&&Array.isArray(BK))?BK:[];
-  const ALL=(SRC.length?SRC:(/[?&](mock=true|bdemo=1)\b/.test(location.search)?demo():[])).filter(b=>b&&b.n)
+  const ALL=(/[?&]bdemo=1\b/.test(location.search)?demo():SRC.length?SRC:/[?&]mock=true\b/.test(location.search)?demo():[]).filter(b=>b&&b.n)
     .map(b=>({...b,st:ST[b.st]?b.st:'done',tags:Array.isArray(b.tags)?b.tags.filter(Boolean):[],img:fx(b.img)}));
 
   // 書脊顏色：用書名算一個固定的顏色，沒有封面的書也有自己的樣子
