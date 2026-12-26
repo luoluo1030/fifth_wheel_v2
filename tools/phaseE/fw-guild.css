@@ -35,7 +35,7 @@
 #biz .gd :is(.btn,p a):hover{filter:brightness(1.07)}#biz .gd :is(.btn,p a):active{border-style:inset}
 /* 櫃台和人物 */
 #biz .gd-desk{position:relative}#biz .gd-desk img{display:block;width:100%;height:auto}#biz .gd-desk .ft{position:absolute;inset:0;pointer-events:none}#biz .gd-desk .bk{filter:drop-shadow(0 6px 4px #0005)}
-#biz .gd-ch{all:unset;position:absolute;bottom:48.6%;width:var(--cw,31%);aspect-ratio:3/4;translate:-50% 0;cursor:pointer}#biz .gd-ch.luo{left:35%;bottom:46.4%}#biz .gd-ch.nor{left:63%}
+#biz .gd-ch{all:unset;position:absolute;bottom:44%;width:24%;aspect-ratio:3/4;translate:-50% 0;cursor:pointer}#biz .gd-ch.luo{left:35.5%}#biz .gd-ch.nor{left:58.5%}
 #biz .gd-ch:focus-visible{outline:4px solid #f8dc93}
 #biz .gd-ch i{position:absolute;inset:0;background:url(../assets/guild/luo.webp) calc(var(--f,0)*100%/7) 0/800% 100%;image-rendering:auto}#biz .gd-ch.nor i{background-image:url(../assets/guild/nor.webp)}
 #biz .gd-ch i.in{animation:gdin .22s both}@keyframes gdin{from{opacity:0}}
@@ -82,8 +82,8 @@
 #biz .gd-win{left:calc(var(--u)*1060);display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*11)}
 #biz .gd-win h3{font-size:calc(var(--u)*30);line-height:1.2}#biz .gd-win .mail a{font-size:calc(var(--u)*16);margin-inline:calc(var(--u)*-6)}#biz .gd-win .mail .btn{margin-top:calc(var(--u)*9)}
 #biz .gd-win :is(.btn,p a){min-height:calc(var(--u)*46);padding:0;font-size:calc(var(--u)*19)}#biz .gd-win .gd-no{font-size:calc(var(--u)*17)}
-#biz .gd-desk{left:calc(var(--u)*442);top:calc(var(--u)*546);width:calc(var(--u)*652)}#biz .gd-mk b{font-size:calc(var(--u)*25)}#biz .gd-mk span{font-size:calc(var(--u)*16)}
-#biz .gd-bub{bottom:calc(var(--u)*318);width:calc(var(--u)*252);padding:calc(var(--u)*7) calc(var(--u)*12);font-size:calc(var(--u)*17)}#biz .gd-bub.l{left:calc(var(--u)*186)}#biz .gd-bub.n{left:calc(var(--u)*1098)}
+#biz .gd-desk{left:calc(var(--u)*438);top:calc(var(--u)*541);width:calc(var(--u)*660)}#biz .gd-mk b{font-size:calc(var(--u)*26)}#biz .gd-mk span{font-size:calc(var(--u)*16)}
+#biz .gd-bub{bottom:calc(var(--u)*318);width:calc(var(--u)*248);padding:calc(var(--u)*7) calc(var(--u)*12);font-size:calc(var(--u)*17)}#biz .gd-bub.l{left:calc(var(--u)*186)}#biz .gd-bub.n{left:calc(var(--u)*1102)}
 #biz .gd-bub .btn{min-height:calc(var(--u)*36);font-size:calc(var(--u)*17);padding:0}
 #biz .gd-tools{top:calc(var(--u)*728);width:calc(var(--u)*264);height:calc(var(--u)*184);display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*8)}#biz .gd-tools.tl{left:calc(var(--u)*176)}#biz .gd-tools.tr{left:calc(var(--u)*1096)}
 #biz .gd-tools img{width:calc(var(--u)*118);height:calc(var(--u)*126);margin-bottom:calc(var(--u)*6)}#biz .gd-tools span{font-size:calc(var(--u)*17);padding:calc(var(--u)*6) 0}
@@ -98,7 +98,7 @@
 #biz .gd-sign{width:min(100%,520px);margin:0 auto -26px;z-index:2}#biz .gd-sign h2{font-size:min(43px,10.4cqw)}
 #biz .gd-board{border-width:44px 24px 24px}#biz .gd-board .types{gap:8px}#biz .gd-board .types>div{padding:62px 16px 44px;min-height:290px;box-sizing:border-box}#biz .gd-board .types b{font-size:26px}#biz .gd-board .types span{font-size:16px;margin-bottom:10px}
 #biz .gd-bub{padding:8px 12px;margin:3px;align-self:end}#biz .gd .gd-bub.l{grid-column:1}#biz .gd .gd-bub.n{grid-column:2}#biz .gd-bub{font-size:16px}#biz .gd-bub::after{left:50%!important;right:auto!important;top:calc(100% + 3px);bottom:auto;rotate:90deg;scale:1!important}#biz .gd-bub .btn{min-height:44px;font-size:16px}
-#biz .gd-board{order:1}#biz .gd-sign{order:0}#biz .gd-bub{order:2}#biz .gd-desk{order:3;width:min(100%,680px);margin:min(3cqw,22px) auto 0}#biz .gd-win{order:4}#biz .gd-tools{order:5}#biz .gd .steps{order:6}#biz .gd-data{order:7}
+#biz .gd-board{order:1}#biz .gd-sign{order:0}#biz .gd-bub{order:2}#biz .gd-desk{order:3;width:min(100%,680px);margin:min(3cqw,18px) auto 0}#biz .gd-win{order:4}#biz .gd-tools{order:5}#biz .gd .steps{order:6}#biz .gd-data{order:7}
 #biz .gd-mk b{font-size:min(26px,4.3cqw)}#biz .gd-mk span{font-size:min(16px,3cqw)}
 #biz .gd-fr{border-width:26px;padding:0}#biz .gd-fr>*{margin-inline:12px!important}
 #biz .gd-win{display:grid;gap:12px;padding-block:0}#biz .gd-win>:first-child{padding-top:8px}#biz .gd-win>:last-child{padding-bottom:8px}#biz .gd-win h3{font-size:26px}#biz .gd-win .mail a{font-size:min(18px,4.6cqw);min-height:32px}#biz .gd-win .mail .btn{margin-top:8px}#biz .gd-win :is(.btn,p a){min-height:48px;font-size:17px}
