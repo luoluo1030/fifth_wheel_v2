@@ -35,7 +35,7 @@
 #biz .gd :is(.btn,p a):hover{filter:brightness(1.07)}#biz .gd :is(.btn,p a):active{border-style:inset}
 /* 櫃台和人物 */
 #biz .gd-desk{position:relative}#biz .gd-desk img{display:block;width:100%;height:auto}#biz .gd-desk .ft{position:absolute;inset:0;pointer-events:none}#biz .gd-desk .bk{filter:drop-shadow(0 6px 4px #0005)}
-#biz .gd-ch{all:unset;position:absolute;bottom:44%;width:24%;aspect-ratio:3/4;translate:-50% 0;cursor:pointer}#biz .gd-ch.luo{left:35.5%}#biz .gd-ch.nor{left:58.5%}
+#biz .gd-ch{all:unset;position:absolute;bottom:44%;width:24%;aspect-ratio:3/4;translate:-50% 0;cursor:pointer}#biz .gd-ch.luo{left:35.5%}/* 諾琳照頭頂對齊珞珞，耳朵不算身高 */#biz .gd-ch.nor{left:59%;width:26.55%}
 #biz .gd-ch:focus-visible{outline:4px solid #f8dc93}
 #biz .gd-ch i{position:absolute;inset:0;background:url(../assets/guild/luo.webp) calc(var(--f,0)*100%/7) 0/800% 100%;image-rendering:auto}#biz .gd-ch.nor i{background-image:url(../assets/guild/nor.webp)}
 #biz .gd-ch i.in{animation:gdin .22s both}@keyframes gdin{from{opacity:0}}
