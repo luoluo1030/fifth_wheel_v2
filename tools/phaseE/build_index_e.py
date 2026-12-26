@@ -824,4 +824,7 @@ rep("'目前沒有開台，下次見！'", "'還沒發車，下次見！'")
 rep('content:"上面選幾台想看的頻道，就會出現在這裡。"', 'content:"在下面的操作台選幾台想看的頻道，就會出現在這裡。"')
 rep('</head>', '<style id="fw-station">\n' + open(os.path.join(here, 'fw-station.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-stationjs">\n' + open(os.path.join(here, 'fw-station.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-26：合作與委託、社群連結、Media Kit 改成冒險公會（fw-guild.js／.css）
+rep('</head>', '<style id="fw-guild">\n' + open(os.path.join(here, 'fw-guild.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-guildjs">\n' + open(os.path.join(here, 'fw-guild.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
