@@ -1,0 +1,66 @@
+/* 首頁：洋館門廳（2026-12-26）。只換外觀，區塊、順序、文字和操作都不變，所以沒有對應的 .js。
+   圖沿用 assets/museum、guild、about、station 已經有的素材。跟著網站的深淺色主題；紙張、名牌、車票固定用淺色，字才讀得清楚。 */
+#home,#wkblk,#fanblk,#intro,#bizgo,#fwto{--g:#1e4a3a;--gold:#f8dc93;--br:#d6a447;--pa:#fff3dc;--ik:#3a221d}
+:is(#home,#wkblk,#fanblk,#intro,#bizgo,#fwto) .btn,#home .hdots button{color-scheme:light;border:3px solid;border-color:#fff #b98f57 #b98f57 #fff;border-radius:0;background:var(--pa);color:var(--ik);box-shadow:0 4px 0 #0003}
+:is(#home,#wkblk,#fanblk,#intro,#bizgo,#fwto) .btn.p,#home .hdots button[aria-pressed=true]{background:var(--g);color:var(--gold);border-color:var(--br) #6d4a18 #6d4a18 var(--br)}
+:is(#home,#wkblk,#fanblk,#intro,#bizgo,#fwto) .btn:hover,#home .hdots button:hover{filter:brightness(1.1)}
+:is(#home,#wkblk,#fanblk,#intro,#bizgo,#fwto) :focus-visible{outline:4px solid #30325f;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+/* 主視覺：石牆、木樑、常春藤、墨綠牆裙、木地板；主圖放進拱窗 */
+#home{--ink:light-dark(#3a221d,#fff3dc);--banI:var(--ink);--dk:light-dark(#0000,#0b0a1c8c);position:relative;isolation:isolate;overflow:hidden;border:0;color:var(--ink);padding-top:96px;padding-bottom:150px;
+  background:linear-gradient(var(--dk),var(--dk)),url(../assets/museum/beam.webp) 50% -34px/325px 123px repeat-x,linear-gradient(#0000 calc(100% - 104px),var(--br) 0 calc(100% - 99px),var(--g) 0 calc(100% - 56px),var(--br) 0 calc(100% - 51px),#0000 0),url(../assets/museum/wall.webp) 50% 0/560px}
+#home::before{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:51px;background:linear-gradient(var(--dk),var(--dk)),url(../assets/museum/floor.webp) 0 100%/240px}
+#home::after{content:"";position:absolute;z-index:-1;left:-66px;top:-58px;width:178px;height:420px;background:url(../assets/museum/ivy_l.webp) 0 0/100% no-repeat;clip-path:inset(58px 0 0);pointer-events:none}
+#home .next{color-scheme:light;border:solid #0000;border-width:16px 18px;border-image:url(../assets/museum/plate.webp) 46 46 fill/16px;border-radius:0;background:none;box-shadow:none;padding:2px 6px;color:var(--ik);filter:drop-shadow(0 4px 3px #0006)}
+#home .slide{width:100%;box-sizing:border-box}
+#home .next b{color:var(--ik)}
+#home .next span{color:#5f3f31}
+#home .scene:not(.is-live){box-sizing:border-box;border:12px solid #6a3b22;outline:4px solid var(--br);outline-offset:-1px;border-radius:300px 300px 0 0/270px 270px 0 0;overflow:hidden;background:#3c2219;box-shadow:0 14px 14px #0005}
+#home .scene:not(.is-live)>.hero-art{object-fit:cover;scale:1.17}
+#home .scene.is-live{border:12px solid #6a3b22;outline:4px solid var(--br);outline-offset:-1px;border-radius:0;box-shadow:0 14px 14px #0005}
+/* 正在直播時的那一條 */
+#fwto{background:#4b1720;color:var(--pa)}
+#fwto .fw-toh{color-scheme:light;border:3px solid;border-color:#fff #b98f57 #b98f57 #fff;border-radius:0;background:var(--pa);color:var(--ik);box-shadow:none}
+#fwto .fw-toh b{color:var(--ik)}
+/* 週表：木框告示板，一天一張車票 */
+#wkblk{position:relative;border-block:6px solid #b98a42;padding-block:56px;background:linear-gradient(#0000,#0003),url(../assets/museum/leather.webp) 0 0/384px;color:var(--pa)}
+:is(#wkblk,#intro,#bizgo) h2{color:var(--gold)}
+#wkblk .small{color:#d9ceb4}
+#wkblk .mw{color-scheme:light;border:solid #0000;border-width:30px;border-image:url(../assets/guild/board.webp) 74 74 fill/44px;padding:20px 20px 14px;filter:drop-shadow(0 10px 8px #0007)}
+#wkblk .mw>div{--ink:#3a221d;--soft:#5f4a38;--line:#805035;border:0;border-radius:0;background:#ffe6a3;color:var(--ink);padding:14px 12px;min-height:118px;box-sizing:border-box;box-shadow:inset 0 5px 0 #b98a42;
+  mask:radial-gradient(circle 8px at 0 50%,#0000 97%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 8px at 100% 50%,#0000 97%,#000) 100% 0/51% 100% no-repeat}
+#wkblk .mw>div.off{background:#d9caa6;color:#5a4735}
+#wkblk .mw>div.today{box-shadow:inset 0 5px 0 #a02f2a,inset 0 0 0 3px #a02f2a}
+#wkblk .mw .d,#wkblk .mw .d *{color:inherit}
+/* 來伍輪玩：壁紙牆上的紙卡，表情符號換成像素小物 */
+#fanblk{--h:light-dark(#3a221d,#f8dc93);position:relative;padding-block:56px 92px;background:linear-gradient(light-dark(#fff3dc66,#1c1420d9),light-dark(#fff3dc66,#1c1420d9)),url(../assets/museum/lining.webp) 0 0/122px;color:var(--h)}
+#fanblk::after{content:"";position:absolute;inset:auto 0 0;height:36px;background:url(../assets/museum/lb_panel.webp) 50% 0/auto 100% repeat-x}
+#fanblk h2{color:var(--h)}
+#fanblk .fbg{gap:18px}
+#fanblk .fbg a{color-scheme:light;border:solid #0000;border-width:20px;border-image:url(../assets/about/paper.webp) 40 fill/28px;border-radius:0;background:none;color:var(--ik);padding:2px 4px;column-gap:16px;filter:drop-shadow(0 5px 3px #0005);transition:translate .15s}
+#fanblk .fbg a:hover{translate:0 -4px;box-shadow:none}
+#fanblk .fbg small{color:#5f3f31}
+#fanblk .fbg span{width:74px;height:74px;font-size:0;background:50%/contain no-repeat}
+#fanblk a[href="#museum"] span{background-image:url(../assets/museum/lb_shut.webp)}
+#fanblk a[href="#ask"] span{background-image:url(../assets/guild/letter.webp)}
+#fanblk a[href="#wishform"] span{background-image:url(../assets/museum/ks_cup.webp)}
+#fanblk a[href="#songform"] span{background-image:url(../assets/museum/mic.webp)}
+#fanblk a[href="#games-roll"] span{background-image:url(../assets/museum/gachapon.webp)}
+#fanblk a[href="#fans"] span{background-image:url(../assets/museum/lb_stamp.webp)}
+/* 入坑必看：酒紅壁紙、黃銅框 */
+#intro{padding-block:56px;background:linear-gradient(#0002,#0000 60px),repeating-linear-gradient(90deg,#4b1720 0 46px,#541b25 46px 92px);color:var(--pa)}
+#intro .mwh p{color:#e8c9a0!important}
+#intro .clg>*{--soft:#5f4a38;color-scheme:light;box-sizing:border-box;border:solid #0000;border-width:26px;border-image:url(../assets/station/frame.webp) 40/32px;border-radius:0;background:#efe4c9 padding-box;color:var(--ik);box-shadow:none;filter:drop-shadow(0 8px 6px #0008)}
+/* 合作入口：深色木板 */
+#bizgo{border-top:6px solid #b98a42;padding-block:34px;background:url(../assets/museum/back.webp) 0 0/auto 100%;color:var(--pa)}
+@media(max-width:760px){#home{padding-top:104px;padding-bottom:110px}#home::after{display:none}
+#wkblk .mw{border-width:20px;border-image-width:30px;padding:16px 10px 10px;margin-inline:-6px}#wkblk .mw>div{min-height:0}
+html[lang^=en] #wkblk .mw>div{grid-template-columns:5.4em minmax(0,1fr)}html[lang^=en] #wkblk .mw .t{font-size:16px}
+#fanblk .fbg{gap:10px}#fanblk .fbg a{border-width:16px;border-image-width:22px;padding:0 2px 14px}#fanblk .fbg span{width:60px;height:60px}}
+@media(prefers-reduced-motion:reduce){#fanblk .fbg a{transition:none}}
+/* 全站最上面的選單列、手機底部選單：胡桃木＋金邊（2026-12-26）。只換 --ban／--banI，選單原本的寫法都沿用 */
+header.nav,.fw-tabbar{--ban:#4a2716;--banI:#f8dc93}
+header.nav{background:linear-gradient(#0003,#0003),url(../assets/museum/back.webp) 0 0/auto 72px #3b2112;border-bottom:5px solid #d6a447}
+header.nav :focus-visible,.fw-tabbar :focus-visible{outline:3px solid #fff;outline-offset:2px}
+.fw-tabbar{--line:#d6a447;--card:#2e180d;--ink:#f0dcc0;border-top-width:4px}
+#fwtab a[aria-current=page]{background:#f8dc93;color:#3a221d}
+@media(min-width:1181px){.nav .sub{--ink:#3a221d;color-scheme:light;border:3px solid #d6a447;border-radius:0;background:#fff3dc;box-shadow:0 6px 8px #0006}.nav .sub :is(a,button){border-radius:0}.nav nav .sub a:hover{background:#f8dc93}}
