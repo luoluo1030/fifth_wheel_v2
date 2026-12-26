@@ -30,15 +30,15 @@
   const win=put(mk('div','gd-fr gd-win'),mk('h3','','委託窗口'),$('.mail'),mk('button','btn gd-w','自動寫委託信'),en,mk('p','gd-no','不接活動出席'));
   win.querySelector('.gd-w').type='button';win.querySelector('.gd-w').dataset.open='letter';
   const lede=$('.lede');
-  const desk=mk('div','gd-desk',`<img class="bk" src="assets/guild/desk.webp" alt="" width="1471" height="863">
+  const desk=mk('div','gd-desk',`<img class="bk" loading="lazy" src="assets/guild/desk.webp" alt="" width="1471" height="863">
     <button class="gd-ch luo" type="button" data-who="0" aria-label="跟珞珞說話"><i></i></button><button class="gd-ch nor" type="button" data-who="1" aria-label="跟諾琳說話"><i></i></button>
-    <img class="ft" src="assets/guild/deskf.webp" alt="" width="1471" height="863">
+    <img class="ft" loading="lazy" src="assets/guild/deskf.webp" alt="" width="1471" height="863">
     <a class="gd-mk" href="#mediakit"><b>完整 Media Kit</b><span>翻開公會名冊，可存成 PDF</span></a>`);
   $('.fw-mkgo')?.remove();
   const bub=(c,nm,t)=>{const b=mk('div','gd-bub '+c,`<b>${nm}</b><p></p>`);b.setAttribute('aria-live','polite');if(t)b.querySelector('p').replaceWith(t);else b.querySelector('p').textContent='來信附上預算和希望檔期，三個工作天內回覆。';return b};
   const bl=bub('l','珞珞',lede),bn=bub('n','諾琳');bl.append(mk('p','say'));bl.lastChild.hidden=true;
   const T=[['letter','詢問信產生器',0],['book','合作常見問題',1],['chest','獨立遊戲投遞',2],['crate','媒體素材包',3]];
-  const tools=c=>mk('div','gd-tools '+c,(c==='tl'?T.slice(0,2):T.slice(2)).map(([k,t])=>`<button type="button" data-open="${k}"><img src="assets/guild/${k}.webp" alt=""><span>${t}</span></button>`).join(''));
+  const tools=c=>mk('div','gd-tools '+c,(c==='tl'?T.slice(0,2):T.slice(2)).map(([k,t])=>`<button type="button" data-open="${k}"><img loading="lazy" src="assets/guild/${k}.webp" alt=""><span>${t}</span></button>`).join(''));
   const steps=$('ol.steps'),apply=$('.apply'),mkd=$('#mkd'),folds=$('#fw5biz');
   put(gd,board,sign,data,win,bl,bn,desk,tools('tl'),tools('tr'),mk('h3','gd-sr','合作流程'),steps);
   const lw=put(mk('div','wrap gd-lw'),apply,folds);folds.classList.remove('wrap');if(mkd)lw.append(mkd);low.append(lw);
@@ -71,5 +71,5 @@
 
   /* ---- 社群連結：三座傳送門 ---- */
   const lk=document.querySelector('#links .wrap');if(lk){const g=mk('div','gt');[...lk.querySelectorAll('h3.llh')].forEach((h,i)=>{const l=h.nextElementSibling;if(!l?.matches('.ll'))return;
-    const d=mk('div','gt-d');d.append(h,Object.assign(mk('img','gt-g'),{src:`assets/guild/gate_${['b','y','r'][i%3]}.webp`,alt:'',loading:'lazy',width:407,height:465}),l);g.append(d)});lk.append(g);document.getElementById('links').classList.add('guild')}
+    const d=mk('div','gt-d');d.append(h,Object.assign(mk('img','gt-g'),{loading:'lazy',width:407,height:465,src:`assets/guild/gate_${['b','y','r'][i%3]}.webp`,alt:''}),l);g.append(d)});lk.append(g);document.getElementById('links').classList.add('guild')}
 })();

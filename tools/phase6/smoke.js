@@ -267,6 +267,18 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     if(seen.has(r.t)||r.n<150||!r.c.endsWith('/'+d+'/')||r.w>0||r.bad.length||r.ld!==2)throw new Error(JSON.stringify(r));seen.add(r.t);
     await pg.goto(url('index.html','#'+r.go));await pg.waitForTimeout(900);const q=await pg.evaluate(()=>({h:location.hash.slice(1),b:document.getElementById('ftshare').hidden}));
     if(q.h!==r.go||q.b)throw new Error('互動版連結或分享按鈕不對：'+JSON.stringify(q))},{viewport:{width:360,height:780}})}
+  // 首頁只能載首頁自己的圖：別頁場景裡的 <img> 忘了加 loading="lazy" 時，藏著也會下載（2026-12-27 多載了約 1.1 MB）
+  await page('首頁不載別頁的圖','index.html','',async pg=>{const L=await pg.evaluate(()=>[...new Set([...document.querySelectorAll('.page:not(.on) img')].filter(i=>i.currentSrc&&i.naturalWidth&&i.loading!=='lazy'&&/assets\/(about|guild|music|shop|station)\//.test(i.currentSrc)).map(i=>i.currentSrc.split('assets/')[1]))]);
+    if(L.length)throw new Error('首頁多載了別頁的圖：'+L.join('、'))},devices['iPhone 13']);
+  // 卡牌收藏櫃：資料載入前後版面不能大幅跳動（Google 建議 0.1 以下）
+  await page('卡牌頁載入不跳版','index.html','',async pg=>{const v=await pg.evaluate(async()=>{const b=document.getElementById('cdroom'),h=b.innerHTML;location.hash='#cards';b.innerHTML='<p class="small">載入中</p>';await new Promise(r=>setTimeout(r,100));const a=b.offsetHeight;b.innerHTML=h;return a/innerHeight});
+    if(v<.99)throw new Error('載入中沒有先留高度：'+v.toFixed(2))},devices['iPhone 13']);
+  // 無障礙：每一頁用 axe-core 檢查 WCAG 2.2 AA 的自動規則（圖片背景上的字量不出對比，要人看；label-content-name-mismatch 還是實驗規則，先不擋）
+  let axe;try{axe=require('fs').readFileSync(require.resolve('axe-core/axe.min.js'),'utf8')}catch(e){if(process.env.CI)throw e;console.log('⏭ 沒裝 axe-core，跳過無障礙檢查')}
+  if(axe)for(const [n,o] of [['桌機',{viewport:{width:1366,height:850}}],['iPhone',devices['iPhone 13']]])await page(`無障礙（${n}）`,'index.html','',async pg=>{await pg.evaluate(axe);const bad=[];
+    for(const h of await pg.evaluate(()=>FWG.PG)){await pg.evaluate(h=>{location.hash='#'+h},h);await pg.waitForTimeout(700);
+      bad.push(...(await pg.evaluate(async()=>(await axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'],rules:{'label-content-name-mismatch':{enabled:false}},resultTypes:['violations']})).violations.map(v=>`${v.id}（${v.nodes.length} 處）${v.nodes.slice(0,2).map(x=>x.target.join(' ')+(v.id==='color-contrast'?' '+x.any[0]?.data?.contrastRatio+' '+x.any[0]?.data?.fgColor+'/'+x.any[0]?.data?.bgColor:'')).join('、')}`))).map(x=>'#'+h+' '+x))}
+    if(bad.length)throw new Error('無障礙問題：\n      '+bad.slice(0,40).join('\n      '))},o);
   await page('英文媒體頁','en/index.html','',scrollAll);
   await page('博物館','museum/index.html','',scrollAll);
   for(const o of ['ask','bingo','control','counter','doodle','now-playing','roll','schedule-ticker','vote'])await page('OBS '+o,`obs/${o}/index.html`);

@@ -786,7 +786,7 @@ s = s[:i] + '''<section class="band page" id="spotify"><div class="mu-top"><div 
   <h2>音樂動態</h2>
   <p class="mu-lede">珞珞和諾琳的 Spotify 現在播什麼、最近聽了什麼。這頁開著時會自動更新。</p>
   <button class="mu-rail" type="button" data-rail aria-pressed="false"><i aria-hidden="true">🔇</i><span>打開車聲</span></button>
-</div></div><div class="mu-stage"><div class="mu-duo" id="mudevs"></div><div class="mu-view"><div class="mu-scene"><div class="out"><i class="far"></i><i class="near"></i></div><img class="car" src="assets/music/car.webp" alt="">''' + ''.join(f'<img class="mu-hg" src="assets/music/strap.webp" alt="" style="--x:{x/15.36:.2f}%;--d:-{(k * 7 % 9) * .37:.2f}s">' for k, x in enumerate([119, 248, 377, 646, 773, 900, 1165, 1295, 1425])) + '''''' + ''.join(f'<img class="mu-it" src="assets/music/{n}.webp" alt="" style="--x:{x}%;--iw:{w}%">' for n, x, w in [('bag', 7.6, 5), ('suitcase', 17.6, 8.6), ('records', 28, 6.6), ('player', 75.5, 8), ('headphones', 89, 6.4)]) + '''<button class="mu-ch luo" type="button" data-who="0" aria-controls="mutalk" aria-label="問珞珞最近在聽什麼"><i></i></button><button class="mu-ch nor" type="button" data-who="1" aria-controls="mutalk" aria-label="問諾琳最近在聽什麼"><i></i></button><div class="mu-bub" id="mubub" aria-live="polite"></div></div></div></div><div class="mu-talk"><div class="wrap" id="mutalk"></div></div><div class="wrap mu-low" id="mulow"><p>讀取中…</p></div>''' + s[j:]
+</div></div><div class="mu-stage"><div class="mu-duo" id="mudevs"></div><div class="mu-view"><div class="mu-scene"><div class="out"><i class="far"></i><i class="near"></i></div><img class="car" loading="lazy" src="assets/music/car.webp" alt="">''' + ''.join(f'<img class="mu-hg" loading="lazy" src="assets/music/strap.webp" alt="" style="--x:{x/15.36:.2f}%;--d:-{(k * 7 % 9) * .37:.2f}s">' for k, x in enumerate([119, 248, 377, 646, 773, 900, 1165, 1295, 1425])) + '''''' + ''.join(f'<img class="mu-it" loading="lazy" src="assets/music/{n}.webp" alt="" style="--x:{x}%;--iw:{w}%">' for n, x, w in [('bag', 7.6, 5), ('suitcase', 17.6, 8.6), ('records', 28, 6.6), ('player', 75.5, 8), ('headphones', 89, 6.4)]) + '''<button class="mu-ch luo" type="button" data-who="0" aria-controls="mutalk" aria-label="問珞珞最近在聽什麼"><i></i></button><button class="mu-ch nor" type="button" data-who="1" aria-controls="mutalk" aria-label="問諾琳最近在聽什麼"><i></i></button><div class="mu-bub" id="mubub" aria-live="polite"></div></div></div></div><div class="mu-talk"><div class="wrap" id="mutalk"></div></div><div class="wrap mu-low" id="mulow"><p>讀取中…</p></div>''' + s[j:]
 i = s.index('/* Spotify 正在聽 */\n(()=>{'); j = s.index('\n})();', i) + 6; s = s[:i] + s[j:]
 rep("const x=document.getElementById('fwspx');\n", "window.FWPL=Object.fromEntries(Object.entries(PL).map(([k,o])=>[k,{id:spid(o.url),name:o.name}]).filter(x=>x[1].id));\n")
 i = s.index("  if(x)x.innerHTML=Object.values(PL)"); j = s.index("/* Phase 3.1", i)
@@ -842,7 +842,7 @@ rep('''<section class="band page crew" id="crew"><div class="wrap">
 ''', '''<section class="band page crew" id="crew"><div class="wrap">
   <div class="ab-sign"><h2>關於伍輪</h2><div class="vals"><span>好玩最重要</span><span>拒絕任何情緒勒索</span></div></div>
   <div class="ab-bells" id="abbells" role="group" aria-label="按鈴換房間"></div>
-  <div class="ab-scene" id="abscene"><div class="ab-in"></div></div>
+  <div class="ab-scene" id="abscene" tabindex="0"><div class="ab-in"></div></div>
   <!--ab-pj-->
   <div class="ab-book" id="abbook">
   <div class="ab-hallc"><h3>歡迎光臨</h3><p>伍輪 Fifth Wheel 是一群想輕鬆玩遊戲的實況主。按上面的鈴，去看看每個人的房間。</p><div id="abdir"></div></div>
