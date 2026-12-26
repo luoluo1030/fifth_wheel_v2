@@ -767,4 +767,18 @@ rep('</body>', '<script id="fw-petsroomjs">\n' + open(os.path.join(here, 'fw-pet
 rep('</body>', '<script id="fw-lobbyjs">\n' + open(os.path.join(here, 'fw-lobby.js'), encoding='utf-8').read() + '</script>\n</body>')
 rep('</head>', '<style id="fw-gamesroom">\n' + open(os.path.join(here, 'fw-gamesroom.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-gamesroomjs">\n' + open(os.path.join(here, 'fw-gamesroom.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-26：音樂動態（#spotify）改成傍晚的復古歐式電車：牆上兩面螢幕放兩人正在聽的歌，窗外風景會動（fw-music.js／.css）
+i = s.index('<section class="band page" id="spotify">'); j = s.index('</section>', i)
+s = s[:i] + '''<section class="band page" id="spotify"><div class="mu-top"><div class="wrap">
+  <h2>音樂動態</h2>
+  <p class="mu-lede">珞珞和諾琳的 Spotify 現在播什麼、最近聽了什麼。這頁開著時每 15 秒更新一次。</p>
+  <button class="mu-rail" type="button" data-rail aria-pressed="false"><i aria-hidden="true">🔇</i><span>打開車聲</span></button>
+</div></div><div class="mu-stage"><div class="mu-duo" id="mudevs"></div><div class="mu-view"><div class="mu-scene"><div class="out"><i class="far"></i><i class="near"></i></div><img class="car" src="assets/music/car.webp" alt="">''' + ''.join(f'<img class="mu-hg" src="assets/music/strap.webp" alt="" style="--x:{x/15.36:.2f}%;--d:-{(k * 7 % 9) * .37:.2f}s">' for k, x in enumerate([119, 248, 377, 646, 773, 900, 1165, 1295, 1425])) + '''''' + ''.join(f'<img class="mu-it" src="assets/music/{n}.webp" alt="" style="--x:{x}%;--iw:{w}%">' for n, x, w in [('bag', 7.6, 5), ('suitcase', 17.6, 8.6), ('records', 28, 6.6), ('player', 75.5, 8), ('headphones', 89, 6.4)]) + '''<button class="mu-ch luo" type="button" data-who="0" aria-controls="mutalk" aria-label="問珞珞最近在聽什麼"><i></i></button><button class="mu-ch nor" type="button" data-who="1" aria-controls="mutalk" aria-label="問諾琳最近在聽什麼"><i></i></button><div class="mu-bub" id="mubub" aria-live="polite"></div></div></div></div><div class="mu-talk"><div class="wrap" id="mutalk"></div></div><div class="wrap mu-low" id="mulow"><p>讀取中…</p></div>''' + s[j:]
+i = s.index('/* Spotify 正在聽 */\n(()=>{'); j = s.index('\n})();', i) + 6; s = s[:i] + s[j:]
+rep("const x=document.getElementById('fwspx');\n", "window.FWPL=Object.fromEntries(Object.entries(PL).map(([k,o])=>[k,{id:spid(o.url),name:o.name}]).filter(x=>x[1].id));\n")
+i = s.index("  if(x)x.innerHTML=Object.values(PL)"); j = s.index("/* Phase 3.1", i)
+s = s[:i] + "  window.FWspPicks=()=>picks().map(v=>({id:spid(v.sp),t:v.t,a:v.a||'',f:v.f||''}))}\n" + s[j:]
+for f in ['fw-music']:
+    rep('</head>', f'<style id="{f}">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-musicjs">\n' + open(os.path.join(here, 'fw-music.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

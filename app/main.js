@@ -610,11 +610,8 @@ FW.picks.bar();
     b.classList.remove('min');b.innerHTML=`<header><span>🎧 ${esc(title)}</span><span><button class="btn" type="button" data-bgm="min">收合</button> <button class="btn" type="button" data-bgm="x" aria-label="關閉背景音樂">✕</button></span></header><iframe title="Spotify：${esc(title)}" src="https://open.spotify.com/embed/${id}?utm_source=generator" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;FW.sfx('tune')};
   document.addEventListener('click',e=>{const b=e.target.closest('[data-bgm]');if(b){const box=document.getElementById('fw-bgm');if(b.dataset.bgm==='x')box?.remove();else{box.classList.toggle('min');b.textContent=box.classList.contains('min')?'展開':'收合'}return}
     const p=e.target.closest('[data-bgmplay]');if(p)play(p.dataset.bgmplay,p.dataset.title)});
-  const x=document.getElementById('fwspx');
-  if(x)x.innerHTML=Object.values(PL).map(o=>spid(o.url)?`<button class="btn p" type="button" data-bgmplay="${spid(o.url)}" data-title="${esc(o.name)}">▶ ${esc(o.name)}</button>`:`<button class="btn" type="button" disabled title="還沒設定歌單網址">${esc(o.name)}（準備中）</button>`).join('')+'<span class="small">播放器會固定在角落，換頁也不會中斷。</span>';
-  // 兩人都沒在聽（或連不上）時，補上伍輪精選推薦
-  window.FWspFallback=d=>{const ppl=d?.people??[];if(ppl.some(p=>p?.ok&&p?.now))return'';const L=picks();if(!L.length)return'';
-    return `<div class="spc" style="grid-column:1/-1"><h4>🎲 伍輪精選隨機推薦</h4><p class="small">兩位現在都沒在聽歌，先聽聽黑膠收藏室裡的這幾張：</p><div class="fw-rec">${L.map(v=>`<button class="btn" type="button" data-bgmplay="${spid(v.sp)}" data-title="${esc(v.t)}">▶ ${esc(v.t)}<small>　${esc(v.a||'')}</small></button>`).join('')}</div></div>`}}
+  window.FWPL=Object.fromEntries(Object.entries(PL).map(([k,o])=>[k,{id:spid(o.url),name:o.name}]).filter(x=>x[1].id));
+  window.FWspPicks=()=>picks().map(v=>({id:spid(v.sp),t:v.t,a:v.a||'',f:v.f||''}))}
 /* Phase 3.1：開台接管首頁（聊天室折疊面板＋收合直播，收合狀態記在 sessionStorage） */
 {const hero=document.getElementById('home'),box=document.getElementById('fwto'),inf=document.getElementById('fwtoi'),cb=document.getElementById('fwtoc');
   const CHS=[['luoluo1030','🦍 珞珞'],['noreen_cani','🐺 諾琳']],K='fw-takeover-off',H=location.hostname,CAN=!/claude/i.test(H);
@@ -1016,15 +1013,5 @@ FW.picks.bar();
     api(null)}}
 }
 
-/* Spotify 正在聽 */
-(()=>{const g=document.getElementById('spg');if(!g)return;let t=0;
-  const ago=s=>{const m=Math.round((Date.now()-Date.parse(s))/6e4);return m<60?m+' 分鐘前':m<1440?Math.round(m/60)+' 小時前':Math.round(m/1440)+' 天前'};
-  const lk=(x,h)=>x.url&&/^https:\/\/open\.spotify\.com\//.test(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${h}</a>`:h;
-  const img=x=>x.img&&/^https:\/\//.test(x.img)?`<img src="${esc(x.img)}" alt="" loading="lazy">`:'<img alt="">';
-  const card=p=>`<div class="spc"><h4>${esc(p.who)}</h4>${!p.ok?'<p class="small">還沒連上 Spotify。</p>':`
-    ${p.now?`<div class="spn">${img(p.now)}<div><span class="small"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>正在聽</span>${lk(p.now,`<b>${esc(p.now.name)}</b>`)}<span class="small">${esc(p.now.artist)}</span></div></div>`:'<p class="small">現在沒在聽，可能在打糞作 🦍</p>'}
-    ${(p.recent||[]).length?`<h5 style="margin:6px 0 8px">最近聽過</h5><ul class="spr">${p.recent.map(x=>`<li>${img(x)}<span>${lk(x,esc(x.name))}<br><small>${esc(x.artist)}</small></span><small>${esc(ago(x.at))}</small></li>`).join('')}</ul>`:''}`}</div>`;
-  const load=async()=>{if(location.hash!=='#spotify'||document.hidden)return;try{const r=(window.__fwSp?await window.__fwSp.finally(()=>{window.__fwSp=null}):null)??await fetch(SPW,{cache:'no-store'});const d=await r.json();g.innerHTML=(d.people||[]).map(card).join('')+(window.FWspFallback?.(d)??'')}catch(e){g.innerHTML='<p class="small">Spotify 連線準備中，先聽聽伍輪精選：</p>'+(window.FWspFallback?.({})??'')}};
-  addEventListener('hashchange',load);document.addEventListener('visibilitychange',load);setInterval(load,15000);load();
-})();
+
 }

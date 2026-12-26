@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="app/site.css?v=c277deee4a">
+<link rel="stylesheet" href="app/site.css?v=c552d1a559">
 <script id="fw-errjs">
 /* fw-err：前台錯誤回報。觀眾的瀏覽器出現 JavaScript 錯誤時，把「錯誤訊息、檔名、行號、頁面、裝置類型」送到 fw-live Worker 計數。
    不送網址參數、不送個人資料；同一個錯誤一次瀏覽只送一次，每台裝置每天最多 5 筆；外掛、跨網域、網路斷線這類跟網站無關的錯誤不送。
@@ -431,14 +431,11 @@
   <p class="lede">館長最近看上的東西，還沒收進博物館。入手之後會蓋上「已入手」。</p>
   <div id="wantroom"></div>
 </div><div class="wrap rm-go"><h3 class="rm-s">去別間逛逛</h3><nav class="rm-halls" aria-label="所有展間"></nav></div><div class="rm-floor" aria-hidden="true"></div></section>
-<section class="band page" id="spotify"><div class="wrap">
+<section class="band page" id="spotify"><div class="mu-top"><div class="wrap">
   <h2>音樂動態</h2>
-  <hr class="mdiv">
-  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">伍輪正在聽什麼</h3>
-  <div class="fw-spx" id="fwspx"></div>
-  <p class="lede">直接連到珞珞和諾琳的 Spotify：現在正在播的歌，還有最近聽過的 10 首。打開這頁時每 15 秒自動更新。</p>
-  <div class="spg" id="spg"><p class="small">讀取中…</p></div>
-</div></section>
+  <p class="mu-lede">珞珞和諾琳的 Spotify 現在播什麼、最近聽了什麼。這頁開著時每 15 秒更新一次。</p>
+  <button class="mu-rail" type="button" data-rail aria-pressed="false"><i aria-hidden="true">🔇</i><span>打開車聲</span></button>
+</div></div><div class="mu-stage"><div class="mu-duo" id="mudevs"></div><div class="mu-view"><div class="mu-scene"><div class="out"><i class="far"></i><i class="near"></i></div><img class="car" src="assets/music/car.webp" alt=""><img class="mu-hg" src="assets/music/strap.webp" alt="" style="--x:7.75%;--d:-0.00s"><img class="mu-hg" src="assets/music/strap.webp" alt="" style="--x:16.15%;--d:-2.59s"><img class="mu-hg" src="assets/music/strap.webp" alt="" style="--x:24.54%;--d:-1.85s"><img class="mu-hg" src="assets/music/strap.webp" alt="" style="--x:42.06%;--d:-1.11s"><img class="mu-hg" src="assets/music/strap.webp" alt="" style="--x:50.33%;--d:-0.37s"><img class="mu-hg" src="assets/music/strap.webp" alt="" style="--x:58.59%;--d:-2.96s"><img class="mu-hg" src="assets/music/strap.webp" alt="" style="--x:75.85%;--d:-2.22s"><img class="mu-hg" src="assets/music/strap.webp" alt="" style="--x:84.31%;--d:-1.48s"><img class="mu-hg" src="assets/music/strap.webp" alt="" style="--x:92.77%;--d:-0.74s"><img class="mu-it" src="assets/music/bag.webp" alt="" style="--x:7.6%;--iw:5%"><img class="mu-it" src="assets/music/suitcase.webp" alt="" style="--x:17.6%;--iw:8.6%"><img class="mu-it" src="assets/music/records.webp" alt="" style="--x:28%;--iw:6.6%"><img class="mu-it" src="assets/music/player.webp" alt="" style="--x:75.5%;--iw:8%"><img class="mu-it" src="assets/music/headphones.webp" alt="" style="--x:89%;--iw:6.4%"><button class="mu-ch luo" type="button" data-who="0" aria-controls="mutalk" aria-label="問珞珞最近在聽什麼"><i></i></button><button class="mu-ch nor" type="button" data-who="1" aria-controls="mutalk" aria-label="問諾琳最近在聽什麼"><i></i></button><div class="mu-bub" id="mubub" aria-live="polite"></div></div></div></div><div class="mu-talk"><div class="wrap" id="mutalk"></div></div><div class="wrap mu-low" id="mulow"><p>讀取中…</p></div></section>
 
 <section class="band page rm-room" id="pets"><div class="rm-beam" aria-hidden="true"></div><div class="rm-ivy l" aria-hidden="true"></div><div class="rm-ivy r" aria-hidden="true"></div><div class="wrap">
   <h2>博物館</h2>
@@ -624,7 +621,7 @@
 <script id="fw-front" src="app/front.js?v=c4d353953a"></script>
 <script id="fw-live" src="app/live.js?v=adae3586a4"></script>
 <script id="fw-p4js" src="app/p4.js?v=1aa589c1f0"></script>
-<script id="fw-p5js" src="app/p5.js?v=b79ec59549"></script>
+<script id="fw-p5js" src="app/p5.js?v=5e53849adf"></script>
 <script id="fw-askjs" src="app/ask.js?v=3fd1327ecc"></script>
 <script id="fw-data">
 const SCH=[{"d":1,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":2,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":3,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":4,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":5,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":6,"who":"","t":"","g":"猩猩與大狼的補眠時間"},{"d":0,"who":"l","t":"20:00","g":"週日麻吉之夜","s":"ft. 諾琳、CC、大梅","p":["珞珞"]}];
@@ -660,7 +657,7 @@ const CV=new Set([240720, 287980, 359840, 391540, 405640, 510420, 524220, 553420
 const MK={date:'2026-12-23',x:33957,xShown:'3.4萬',ig:5179,twitch:1374,dcard:1305,yt:153,from:'2026-12-21'};
 const MK2={date:'2026-12-21',twitch:507,yt:193,x:423};
 </script>
-<script id="fw-main" src="app/main.js?v=0ea3e65597"></script>
+<script id="fw-main" src="app/main.js?v=8b22676c4c"></script>
 <script>{const h=document.querySelector('header.nav'),b=document.getElementById('navt');const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.textContent=o?'✕ 收起':'☰ 選單'};b.addEventListener('click',()=>set(!h.classList.contains('open')));addEventListener('hashchange',()=>set(false))}</script>
 <script id="fw-foldjs" src="app/fold.js?v=e102c2d502"></script>
 <script id="fw-navjs">
@@ -776,5 +773,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-spplay]');
 <script id="fw-petsroomjs" src="app/petsroom.js?v=24f6b0aef4"></script>
 <script id="fw-lobbyjs" src="app/lobby.js?v=06c22e5fca"></script>
 <script id="fw-gamesroomjs" src="app/gamesroom.js?v=a73aa42ef7"></script>
+<script id="fw-musicjs" src="app/music.js?v=ff561ab94b"></script>
 </body>
 </html>
