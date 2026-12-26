@@ -20,14 +20,39 @@ W('tags_master.json',json.dumps({'tags':[{'t':t,'n':n} for t,n in sorted(cnt.ite
 RQ=arr(const(s,'RQ'))
 W('rq.json',json.dumps({'date':MK.get('date') or MK2.get('date'),'top':[{k:q.get(k) for k in ('t','a','v') if q.get(k) not in (None,'')} for q in RQ[:5] if isinstance(q,dict) and q.get('t')]},ensure_ascii=False,indent=1)+'\n')
 
-# 遊戲收藏、時數、糞作評論、動物夥伴、頻道里程碑（給博物館遊戲讀，2026-12-23）；只放遊戲裡會用到的欄位，全都已經公開在首頁
+# 年度之最（2026-12-27，給博物館的年度獎盃架）：和網站 #wrapped 年度回顧同一套算法，一年一筆，新的在前
+def _yr():
+    from collections import Counter
+    SG=[x for x in arr(const(s,'SG')) if isinstance(x,dict)];GN={g.get('id'):g.get('n') for g in G if isinstance(g,dict)}
+    rvs=[r for r in RV if isinstance(r,dict)];vns=[v for v in VN if isinstance(v,dict)]
+    def kv(r):
+        sc=r.get('sc')
+        if isinstance(sc,dict) and sc.get('kuso') is not None:
+            try:return float(sc['kuso'])
+            except (TypeError,ValueError):return None
+        return r['f']*2 if isinstance(r.get('f'),(int,float)) else None
+    yrs=sorted({y for y in [str(r.get('d') or '')[:4] for r in rvs]+[str(v.get('got') or '')[:4] for v in vns]+[str(p.get('d') or '')[:4] for x in SG for p in arr(x.get('p')) if isinstance(p,dict)] if re.fullmatch(r'\d{4}',y)},reverse=True)
+    out=[]
+    for y in yrs:
+        ks=sorted([r for r in rvs if str(r.get('d') or '').startswith(y) and (kv(r) or 0)>0],key=lambda r:-kv(r))
+        pf=[x for x in SG for p in arr(x.get('p')) if isinstance(p,dict) and str(p.get('d') or '').startswith(y)]
+        art=Counter(x.get('a') for x in pf if x.get('a')).most_common(1)
+        w=ks[0] if ks else None;wv=kv(w) if w else 0
+        o={'y':y,'kuso':len(ks),'worst':(GN.get(w.get('id')) or w.get('n') or '') if w else '','worstV':int(wv) if wv==int(wv) else round(wv,1),
+           'vn':sum(1 for v in vns if str(v.get('got') or '').startswith(y)),'sing':len(pf),'songs':len({id(x) for x in pf}),'art':art[0][0] if art else ''}
+        out.append({k:v for k,v in o.items() if v not in ('',0) or k=='y'})
+    return out
+
+# 遊戲收藏、時數、糞作評論、動物夥伴、頻道里程碑、年度之最（給博物館遊戲讀，2026-12-23）；只放遊戲裡會用到的欄位，全都已經公開在首頁
 pick=lambda x,ks:{k:x[k] for k in ks if x.get(k) not in (None,'')}
 W('museum-data.json',json.dumps({'games':[pick(g,('n','id','h')) for g in G if isinstance(g,dict) and g.get('n') and g.get('id') is not None],
   'reviews':[pick(r,('id','f','s','who')) for r in RV if isinstance(r,dict) and r.get('id') is not None and isinstance(r.get('f'),(int,float)) and r.get('s') and r.get('who')],
   # 動物夥伴（2026-12-27）：博物館的造景箱、魚缸用名字和物種算「今日狀態」，和網站 FW.petToday 同一套
   'pets':[pick(p,('id','name','kd')) for p in PETS if isinstance(p,dict) and p.get('id') and p.get('name')],
   # 頻道里程碑（2026-12-27）：時光標本室年表裡「頻道」和「聯動活動」的條目，給遊戲館的實況成就牆，新的在前
-  'ms':sorted([pick(t,('id','d','t','e','who','star')) for t in arr(const(s,'TL')) if isinstance(t,dict) and t.get('k') in ('channel','event') and t.get('t') and t.get('d')],key=lambda t:str(t['d']),reverse=True)},ensure_ascii=False,separators=(',',':'))+'\n')
+  'ms':sorted([pick(t,('id','d','t','e','who','star')) for t in arr(const(s,'TL')) if isinstance(t,dict) and t.get('k') in ('channel','event') and t.get('t') and t.get('d')],key=lambda t:str(t['d']),reverse=True),
+  # 年度之最（2026-12-27）：給博物館的年度獎盃架
+  'yr':_yr()},ensure_ascii=False,separators=(',',':'))+'\n')
 
 # 自動化小幫手清單（2026-12-27，給博物館 2F 實驗室的自動化控制室）：只有名稱、排程、做什麼、流程，和看得到的「上次時間」
 # h＝多久該跑一次（小時），超過兩倍沒動靜，博物館就亮黃燈；last 沒有＝這台的紀錄在私人 repo，網站看不到，只顯示排程
