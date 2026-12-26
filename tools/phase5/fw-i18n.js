@@ -239,6 +239,8 @@
     "第一次來看台？先看這裡。伍輪的理念只有兩條：好玩最重要，拒絕任何情緒勒索。": "First time here? Start with this. We only have two rules: fun comes first, and no guilt-tripping.",
     "聊天室公約": "Chat rules",
     "好玩最重要": "Fun comes first",
+    "普露梅莉亞": "Plumeria", "塞西莉亞": "Cecilia", "專案布告板": "Projects", "按鈴換房間": "Ring a bell to change rooms", "歡迎光臨": "Welcome", "看整間房": "See the whole room", "打開介紹": "Show the bio", "🔴 看直播": "🔴 Watch live", "看珞珞的直播": "Watch 珞珞 live", "看諾琳的直播": "Watch 諾琳 live", "看普露梅莉亞的直播": "Watch Plumeria live", "看塞西莉亞的直播": "Watch Cecilia live",
+    "伍輪 Fifth Wheel 是一群想輕鬆玩遊戲的實況主。按上面的鈴，去看看每個人的房間。": "Fifth Wheel is a group of streamers who just want to enjoy games. Ring a bell above to visit someone's room.",
     "拒絕任何情緒勒索": "No guilt-tripping, ever",
     "台內梗詞典": "Inside jokes, explained",
     "蛋腸": "Egg sausage",

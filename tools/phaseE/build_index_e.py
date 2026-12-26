@@ -834,4 +834,22 @@ rep('</body>', '<script id="fw-stationjs">\n' + open(os.path.join(here, 'fw-stat
 # 2026-12-26：合作與委託、社群連結、Media Kit 改成冒險公會（fw-guild.js／.css）
 rep('</head>', '<style id="fw-guild">\n' + open(os.path.join(here, 'fw-guild.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-guildjs">\n' + open(os.path.join(here, 'fw-guild.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-26：關於與專案（#crew、#buddies、#projects）改成走進房間（fw-aboutroom.js／.css）。四張介紹卡原封不動，搬進右邊的紙卡；#projects 整區搬到大廳的布告板
+rep('''<section class="band page crew" id="crew"><div class="wrap">
+  <h2>關於伍輪</h2>
+  <p class="lede">伍輪 Fifth Wheel 是一群想輕鬆玩遊戲的實況主。理念只有兩條：</p>
+  <div class="vals"><span>🎮 好玩最重要</span><span>🙅 拒絕任何情緒勒索</span></div>
+''', '''<section class="band page crew" id="crew"><div class="wrap">
+  <div class="ab-sign"><h2>關於伍輪</h2><div class="vals"><span>好玩最重要</span><span>拒絕任何情緒勒索</span></div></div>
+  <div class="ab-bells" id="abbells" role="group" aria-label="按鈴換房間"></div>
+  <div class="ab-scene" id="abscene"><div class="ab-in"></div></div>
+  <!--ab-pj-->
+  <div class="ab-book" id="abbook">
+  <div class="ab-hallc"><h3>歡迎光臨</h3><p>伍輪 Fifth Wheel 是一群想輕鬆玩遊戲的實況主。按上面的鈴，去看看每個人的房間。</p><div id="abdir"></div></div>
+''')
+i = s.index('<section class="proj band page-crew" id="projects">'); j = s.index('</section>', i) + len('</section>')
+pj = s[i:j]; s = s[:i] + s[j:]; rep('<!--ab-pj-->', pj)
+i = s.index('</div></section>', s.index('data-ch="kitoseshiria"')); s = s[:i] + '</div><button class="ab-more" id="abmore" type="button" aria-expanded="true" aria-controls="abbook">看整間房</button>\n' + s[i:]
+rep('</head>', '<style id="fw-aboutroom">\n' + open(os.path.join(here, 'fw-aboutroom.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-aboutroomjs">\n' + open(os.path.join(here, 'fw-aboutroom.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
