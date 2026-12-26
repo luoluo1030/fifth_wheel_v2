@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="app/site.css?v=5836e50893">
+<link rel="stylesheet" href="app/site.css?v=d61676ad98">
 <script id="fw-errjs">
 /* fw-err：前台錯誤回報。觀眾的瀏覽器出現 JavaScript 錯誤時，把「錯誤訊息、檔名、行號、頁面、裝置類型」送到 fw-live Worker 計數。
    不送網址參數、不送個人資料；同一個錯誤一次瀏覽只送一次，每台裝置每天最多 5 筆；外掛、跨網域、網路斷線這類跟網站無關的錯誤不送。
@@ -156,19 +156,17 @@
 
 
 
-<section class="band page crew" id="crew"><i class="ab-far"></i><i class="ab-lawn"></i><div class="wrap">
-  <div class="ab-house">
-    <div class="ab-roof"><h2>關於伍輪</h2><div class="vals"><span>好玩最重要</span><span>拒絕任何情緒勒索</span></div></div>
-    <div class="ab-mid" id="abrooms" role="group" aria-label="洋館的房間"></div>
-    <div class="ab-hall"><div class="ab-hbk" aria-hidden="true"><img src="assets/museum/lb_shut.webp" alt="" loading="lazy" style="--x:11;--b:34;--w:152;--mx:20"><img class="m0" src="assets/museum/lb_umb.webp" alt="" loading="lazy" style="--x:24;--b:26;--w:54"><img src="assets/about/fireplace.webp" alt="" loading="lazy" style="--x:86;--b:36;--w:208;--mx:77"><i class="ab-fire" style="--x:86;--b:56;--w:80;--mx:77"></i><img class="m0" src="assets/museum/fa_gold.webp" alt="" loading="lazy" style="--x:86;--b:256;--w:88"><img class="m0" src="assets/museum/lb_crest.webp" alt="" loading="lazy" style="--x:86;--b:276;--w:54"></div><section class="proj band page-crew" id="projects"><div class="wrap">
+<section class="band page crew" id="crew"><div class="wrap">
+  <div class="ab-sign"><h2>關於伍輪</h2><div class="vals"><span>好玩最重要</span><span>拒絕任何情緒勒索</span></div></div>
+  <div class="ab-bells" id="abbells" role="group" aria-label="按鈴換房間"></div>
+  <div class="ab-scene" id="abscene"><div class="ab-in"></div></div>
+  <section class="proj band page-crew" id="projects"><div class="wrap">
   <h2>專案與伺服器</h2>
   <p class="lede">長期企劃和聯動都記在這。</p>
   <div class="two" id="pjs"></div>
-</div></section></div>
-    <div class="ab-yard" aria-hidden="true"><img src="assets/museum/topiary.webp" alt="" loading="lazy" style="--x:3;--b:-4;--w:120"><img src="assets/museum/fern.webp" alt="" loading="lazy" style="--x:33;--b:-2;--w:110"><img src="assets/museum/fern.webp" alt="" loading="lazy" style="--x:52;--b:-8;--w:120"><img src="assets/museum/fern.webp" alt="" loading="lazy" style="--x:69;--b:0;--w:100"><img src="assets/museum/topiary.webp" alt="" loading="lazy" style="--x:97;--b:-4;--w:120"></div>
-  </div>
-  <div class="ab-book" id="abbook"><h3 class="ab-bh" tabindex="-1">住客名冊<span></span></h3>
-  <p class="lede">伍輪 Fifth Wheel 是一群想輕鬆玩遊戲的實況主。點一間房，看看是誰住在裡面。</p>
+</div></section>
+  <div class="ab-book" id="abbook">
+  <div class="ab-hallc"><h3>歡迎光臨</h3><p>伍輪 Fifth Wheel 是一群想輕鬆玩遊戲的實況主。按上面的鈴，去看看每個人的房間。</p><div id="abdir"></div></div>
   <div class="pcg">
     <article class="pc" style="--c:#b7b8ff" data-ch="luoluo1030">
       <div class="pcb" aria-hidden="true"><span>🦍</span></div>
@@ -223,7 +221,7 @@
     </article>
     </div>
   </div>
-<div class="ab-ot"><h3>其他住客</h3><div></div></div></div>
+</div><button class="ab-more" id="abmore" type="button" aria-expanded="true" aria-controls="abbook">看整間房</button>
 </div></section>
 
 <section class="band page" id="fans"><div class="wrap">
@@ -627,7 +625,7 @@
 <script id="fw-front" src="app/front.js?v=c4d353953a"></script>
 <script id="fw-live" src="app/live.js?v=adae3586a4"></script>
 <script id="fw-p4js" src="app/p4.js?v=1aa589c1f0"></script>
-<script id="fw-p5js" src="app/p5.js?v=cae5b2eec2"></script>
+<script id="fw-p5js" src="app/p5.js?v=ecf1207ed7"></script>
 <script id="fw-askjs" src="app/ask.js?v=3fd1327ecc"></script>
 <script id="fw-data">
 const SCH=[{"d":1,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":2,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":3,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":4,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":5,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":6,"who":"","t":"","g":"猩猩與大狼的補眠時間"},{"d":0,"who":"l","t":"20:00","g":"週日麻吉之夜","s":"ft. 諾琳、CC、大梅","p":["珞珞"]}];
@@ -779,7 +777,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-spplay]');
 <script id="fw-petsroomjs" src="app/petsroom.js?v=24f6b0aef4"></script>
 <script id="fw-lobbyjs" src="app/lobby.js?v=06c22e5fca"></script>
 <script id="fw-gamesroomjs" src="app/gamesroom.js?v=a73aa42ef7"></script>
-<script id="fw-musicjs" src="app/music.js?v=fe6437a243"></script>
-<script id="fw-aboutroomjs" src="app/aboutroom.js?v=e678482122"></script>
+<script id="fw-musicjs" src="app/music.js?v=771a752ad8"></script>
+<script id="fw-guildjs" src="app/guild.js?v=fd7a3793df"></script>
+<script id="fw-aboutroomjs" src="app/aboutroom.js?v=9f4860a8d4"></script>
 </body>
 </html>
