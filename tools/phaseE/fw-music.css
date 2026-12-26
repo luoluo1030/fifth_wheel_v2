@@ -85,5 +85,5 @@
   #spotify .mu-view{height:calc(var(--w)*.372)}#spotify .mu-scene{position:absolute;left:calc(var(--w)*-.3177);top:calc(var(--w)*-.2904)}}
 @media(max-width:760px){#spotify h3{font-size:22px}#spotify .mu-ls{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){#spotify .mu-dev{aspect-ratio:1.62}#spotify .mu-scr{grid-template:minmax(0,1fr) auto/auto minmax(0,1fr);gap:12px;padding:8px}#spotify .mu-in{display:contents}
-  #spotify .mu-tx{align-self:center}#spotify .mu-go{flex-wrap:nowrap;grid-column:1/-1;margin:0;justify-content:space-between}#spotify .mu-t{font-size:20px}#spotify .mu-tx{min-width:0;max-width:100%}#spotify .mu-st{flex-wrap:wrap;padding:0;font-size:14px;gap:0 8px}#spotify .mu-st .mu-n{flex-basis:100%}#spotify .mu-eq{display:none}}
+  #spotify .mu-tx{align-self:center}#spotify .mu-go{flex-wrap:nowrap;grid-column:1/-1;margin:0;justify-content:space-between}#spotify .mu-t{font-size:20px}#spotify .mu-tx{min-width:0;max-width:100%}#spotify .mu-st{flex-wrap:wrap;padding:0;font-size:14px;gap:0 8px}#spotify .mu-st .mu-n{flex-basis:100%}#spotify .mu-p:not(.play) .mu-st i{display:none}#spotify .mu-eq{display:none}}
 @media(prefers-reduced-motion:reduce){#spotify *{animation:none!important;transition:none!important}}
