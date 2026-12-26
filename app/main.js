@@ -559,7 +559,7 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
 })();
 /* Phase 1：手機底部選單（目前位置、開台紅點、快速搜尋） */
 (()=>{const bar=document.getElementById('fwtab');if(!bar)return;
-  const GRP={home:['home','','annsec','intro','wkblk','biz','links','crew','projects','buddies','about'],live:['schedule','live','multi','clips'],dex:['museum','games','games-done','games-roll','kuso','songs','vinyl','cards','closet','gear','books','films','fanart','timeline','toys','want','pets']};
+  const GRP={home:['home','','annsec','intro','wkblk','biz','links','crew','projects','buddies','about'],live:['schedule','live','multi','clips'],dex:['museum','games','games-done','games-roll','kuso','songs','vinyl','cards','closet','gear','books','films','fanart','timeline','toys','want','treasure','pets']};
   const cur=()=>{const h=location.hash.slice(1);const k=h.startsWith('pet/')?'dex':Object.keys(GRP).find(k=>GRP[k].includes(h))??'';
     bar.querySelectorAll('a').forEach(a=>a.dataset.tab===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
   addEventListener('hashchange',cur);cur();
