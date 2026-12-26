@@ -641,10 +641,6 @@ FW.picks.bar();
     ['intro','wkblk'].forEach(id=>document.getElementById(id)?.classList.toggle('fw-rc-hide',on));
     if(on){rcb.innerHTML=card(m)+vods();rc2.innerHTML=card(m)}else{rcb.innerHTML='';rc2.innerHTML=''}};
   if(FW.live.on())FW.live.subscribe(set,120000,()=>document.getElementById('home')?.classList.contains('on')||location.hash==='#schedule')}
-/* Phase 3.3：直播頁側邊的計數器與賓果（只在直播頁時更新） */
-{const w=document.getElementById('fwlw');
-  if(w&&FW.live.on())FW.live.subscribe(d=>{const has=!!d&&(d.counters.length>0||d.bingo.cells.length>0);w.hidden=!has;
-    w.innerHTML=has?`<h3>🎯 實況互動</h3>${d.counters.length?`<div class="fw-ctrs">${FW.live.counterHTML(d)}</div>`:''}${FW.live.bingoHTML(d)}`:''},10000,()=>location.hash==='#live')}
 /* Phase 3.3：場控遙控頁（?ctl=1 或 /obs/control/）。後台是 Claude 頁面，不能直接連 Worker，所以按鈕放在網站上；密碼只存在這台裝置 */
 {const q=new URLSearchParams(location.search);if(q.get('ctl')==='1'){
   document.documentElement.classList.add('fw-ctl');const o=document.createElement('main');o.id='fwctl';document.body.append(o);

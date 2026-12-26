@@ -800,7 +800,6 @@ station('schedule', """
 station('live', """
   <div class="sta-fr"><div class="bh"><div><h3>現在誰在開台</h3><p>伍輪和實況夥伴的直播，點了才會開始播放。</p></div></div>
     <p id="lvn" hidden></p>
-    <aside class="fw-lvw" id="fwlw" hidden aria-label="實況互動"></aside>
     <div class="lvg" id="lvg"></div></div>""", '<div class="wrap sta-low"><p class="small" id="lvt">每分鐘自動檢查一次開台狀態。</p></div>')
 station('multi', """
   <p id="mvn" hidden></p>

@@ -36,9 +36,6 @@ rep('<style id="fw-p2">','''<style id="fw-p3">
 .fw-vod small{color:var(--soft);font-weight:400}
 @media(max-width:640px){.fw-pc{grid-template-columns:1fr}.fw-pct{border-left:0;border-top:2px dashed #c9b9a0}}
 /* 3.3 計數器與賓果（直播頁側邊、OBS、後台 HUD 共用） */
-.fw-lvw{float:right;width:300px;margin:0 0 16px 20px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;box-shadow:4px 4px 0 var(--line)}
-.fw-lvw h3{margin:0 0 10px;font-size:18px}
-@media(max-width:760px){.fw-lvw{float:none;width:auto;margin:0 0 16px}}
 .fw-ctrs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .fw-ctr{flex:1 1 120px;display:grid;gap:2px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
 .fw-ctr span{font-size:13px;font-weight:700}.fw-ctr b{font:900 30px Bungee,"Noto Sans TC",sans-serif;line-height:1.1}
@@ -84,7 +81,6 @@ rep('<section class="band page-home" id="intro"',
     '<section class="band page-home" id="fwrc" hidden aria-label="休台公告"><div class="wrap" id="fwrcb"></div></section>\n'
     '<section class="band page-home" id="intro"')
 rep('<div class="wrap sched">','<div class="wrap" id="fwrc2" hidden></div><div class="wrap sched">')
-rep('<p class="lvn" id="lvn" hidden></p>','<p class="lvn" id="lvn" hidden></p>\n  <aside class="fw-lvw" id="fwlw" hidden aria-label="實況互動"></aside>')
 
 # ---------- 3.2 多視角：聲道快捷鍵與 75/25 畫中畫 ----------
 rep('<div class="mvrow"><span>排版</span>',
@@ -131,10 +127,6 @@ GLUE=r'''/* Phase 3.1：開台接管首頁（聊天室折疊面板＋收合直�
     ['intro','wkblk'].forEach(id=>document.getElementById(id)?.classList.toggle('fw-rc-hide',on));
     if(on){rcb.innerHTML=card(m)+vods();rc2.innerHTML=card(m)}else{rcb.innerHTML='';rc2.innerHTML=''}};
   if(FW.live.on())FW.live.subscribe(set,120000,()=>document.getElementById('home')?.classList.contains('on')||location.hash==='#schedule')}
-/* Phase 3.3：直播頁側邊的計數器與賓果（只在直播頁時更新） */
-{const w=document.getElementById('fwlw');
-  if(w&&FW.live.on())FW.live.subscribe(d=>{const has=!!d&&(d.counters.length>0||d.bingo.cells.length>0);w.hidden=!has;
-    w.innerHTML=has?`<h3>🎯 實況互動</h3>${d.counters.length?`<div class="fw-ctrs">${FW.live.counterHTML(d)}</div>`:''}${FW.live.bingoHTML(d)}`:''},10000,()=>location.hash==='#live')}
 /* Phase 3.3：場控遙控頁（?ctl=1 或 /obs/control/）。後台是 Claude 頁面，不能直接連 Worker，所以按鈕放在網站上；密碼只存在這台裝置 */
 {const q=new URLSearchParams(location.search);if(q.get('ctl')==='1'){
   document.documentElement.classList.add('fw-ctl');const o=document.createElement('main');o.id='fwctl';document.body.append(o);
