@@ -1,4 +1,4 @@
-"""每次資料更新後執行：產生 sitemap.xml、robots.txt、分享預覽頁（share/）、tags_master.json、public_stats.json、rq.json、museum-data.json、games-lib.json、museum-gene.json、museum-board.json、museum-crew.json，還有八個重要頁面（gen_pages.py）
+"""每次資料更新後執行：產生 sitemap.xml、robots.txt、分享預覽頁（share/）、tags_master.json、public_stats.json、rq.json、museum-data.json、games-lib.json、museum-gene.json、museum-board.json、museum-crew.json、museum-bots.json，還有八個重要頁面（gen_pages.py）
 用法：python3 tools/phase6/gen_site.py"""
 import datetime,json,os,re,subprocess,html as H
 from sitedata import ROOT,html,const,site
@@ -20,10 +20,37 @@ W('tags_master.json',json.dumps({'tags':[{'t':t,'n':n} for t,n in sorted(cnt.ite
 RQ=arr(const(s,'RQ'))
 W('rq.json',json.dumps({'date':MK.get('date') or MK2.get('date'),'top':[{k:q.get(k) for k in ('t','a','v') if q.get(k) not in (None,'')} for q in RQ[:5] if isinstance(q,dict) and q.get('t')]},ensure_ascii=False,indent=1)+'\n')
 
-# 遊戲收藏、時數、糞作評論（給博物館遊戲讀，2026-12-23）；只放遊戲裡會用到的欄位，全都已經公開在首頁
+# 遊戲收藏、時數、糞作評論、動物夥伴、頻道里程碑（給博物館遊戲讀，2026-12-23）；只放遊戲裡會用到的欄位，全都已經公開在首頁
 pick=lambda x,ks:{k:x[k] for k in ks if x.get(k) not in (None,'')}
 W('museum-data.json',json.dumps({'games':[pick(g,('n','id','h')) for g in G if isinstance(g,dict) and g.get('n') and g.get('id') is not None],
-  'reviews':[pick(r,('id','f','s','who')) for r in RV if isinstance(r,dict) and r.get('id') is not None and isinstance(r.get('f'),(int,float)) and r.get('s') and r.get('who')]},ensure_ascii=False,separators=(',',':'))+'\n')
+  'reviews':[pick(r,('id','f','s','who')) for r in RV if isinstance(r,dict) and r.get('id') is not None and isinstance(r.get('f'),(int,float)) and r.get('s') and r.get('who')],
+  # 動物夥伴（2026-12-27）：博物館的造景箱、魚缸用名字和物種算「今日狀態」，和網站 FW.petToday 同一套
+  'pets':[pick(p,('id','name','kd')) for p in PETS if isinstance(p,dict) and p.get('id') and p.get('name')],
+  # 頻道里程碑（2026-12-27）：時光標本室年表裡「頻道」和「聯動活動」的條目，給遊戲館的實況成就牆，新的在前
+  'ms':sorted([pick(t,('id','d','t','e','who','star')) for t in arr(const(s,'TL')) if isinstance(t,dict) and t.get('k') in ('channel','event') and t.get('t') and t.get('d')],key=lambda t:str(t['d']),reverse=True)},ensure_ascii=False,separators=(',',':'))+'\n')
+
+# 自動化小幫手清單（2026-12-27，給博物館 2F 實驗室的自動化控制室）：只有名稱、排程、做什麼、流程，和看得到的「上次時間」
+# h＝多久該跑一次（小時），超過兩倍沒動靜，博物館就亮黃燈；last 沒有＝這台的紀錄在私人 repo，網站看不到，只顯示排程
+def _bots():
+  tw=datetime.timezone(datetime.timedelta(hours=8));now=datetime.datetime.now(tw).strftime('%Y-%m-%dT%H:%M+08:00')
+  def jf(path,f):
+    try:return f(json.load(open(os.path.join(ROOT,path),encoding='utf-8')))
+    except Exception:return None
+  hz=jf('health.json',lambda d:d.get('at'))
+  of=jf('outfits/of.json',lambda d:max((o.get('d') for o in d if isinstance(o,dict) and o.get('d')),default=None))
+  B=[('export','📦','資料匯出','後台存檔後','把後台存的資料整理成網站要用的公開版本，順便擋掉不該公開的欄位',['後台存檔','檢查與篩選','網站資料'],24*7,now),
+     ('outfit','👗','每日穿搭匯入','每天 08:00','讀雲端硬碟裡當天的穿搭 PDF，拆成單品放進穿搭大衣櫃',['穿搭 PDF','拆單品','穿搭大衣櫃'],24,of),
+     ('twitch','📡','Twitch 同步','每 30 分鐘','看兩個頻道有沒有開台，下播後記下這場直播、補上 VOD 和剪輯',['Twitch','整理直播紀錄','過去直播'],0.5,None),
+     ('endbot','🔔','下播小幫手','每次下播後','在 Discord 提醒補精華、歌單和評論',['下播','列出缺什麼','Discord 提醒'],None,None),
+     ('notify','📬','每日通知','每天 09:00、週一摘要','把待回的信、待審的投稿、快到期的東西整理成一則通知',['後台資料','找出待辦','Discord＋Issue'],24,None),
+     ('health','🩺','健康檢查','每天 09:00','檢查網站圖片、必填欄位、壞掉的連結',['整個網站','逐項檢查','健康報告'],24,hz),
+     ('steam','🎮','Steam 圖鑑更新','每週','更新遊戲的時數、評價和商店資訊',['Steam','比對遊戲收藏','遊戲收藏館'],24*7,None),
+     ('spotify','🎧','Spotify 正在聽','隨時','珞珞和諾琳正在聽的歌，每 15 秒更新一次',['Spotify','整理成卡片','黑膠收藏間'],None,None),
+     ('backup','💾','每週備份','週一','把全部資料和原圖備份到雲端硬碟',['全部資料','打包','雲端硬碟'],None,None),
+     ('token','🔑','憑證到期檢查','週一','檢查各種登入憑證快不快到期，快到期就提醒',['憑證清單','算到期日','提醒'],None,None),
+     ('museum','🏛','博物館重建','編輯器存檔後','把編輯器存的場景重新組成博物館，再同步到網站',['場景編輯器','重建房間','博物館'],None,None)]
+  return {'at':now,'bots':[dict({k:v for k,v in zip(('id','e','n','when','x','flow','h','last'),b) if v is not None}) for b in B]}
+W('museum-bots.json',json.dumps(_bots(),ensure_ascii=False,separators=(',',':'))+'\n')
 
 # 兩人各自的遊戲庫（給後台「遊戲進度與評論」的封面牆讀，2026-12-27）；標籤跟首頁一樣拿掉不顯示的
 W('games-lib.json',json.dumps({k:[{**pick(g,('id','n','h','w','last')),'t':[t for t in arr(g.get('t')) if t not in gen_pages.HIDE]} for g in arr(const(s,c)) if isinstance(g,dict) and g.get('n') and g.get('id') is not None] for k,c in (('l','G'),('n','G2'))},ensure_ascii=False,separators=(',',':'))+'\n')
