@@ -103,11 +103,13 @@
 #spotify h3{font-size:28px;line-height:1.3;letter-spacing:0;margin:0}
 #spotify .mu-rec{margin-bottom:48px}#spotify .mu-rec p{margin:6px 0 18px;color:var(--soft)}
 #spotify .mu-recs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-#spotify .mu-rc{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:148px minmax(0,1fr);gap:8px;align-items:center}
+#spotify .mu-rc{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:164px minmax(0,1fr);gap:12px;align-items:center}
 #spotify .mu-sl{position:relative;width:104px;height:104px}
-#spotify .mu-sl::before{content:"";position:absolute;inset:4px -36px 4px auto;width:96px;border-radius:50%;background:radial-gradient(circle,#2a2826 0 5px,#c9b08a 5px 17px,transparent 17px),repeating-radial-gradient(circle,#2a2826 0 4px,#45423d 4px 6px);transition:translate .2s steps(3)}
-#spotify .mu-rc:hover .mu-sl::before{translate:8px}
-#spotify .mu-sl img{position:relative;display:block;width:104px;height:104px;object-fit:cover;box-shadow:0 0 0 1px #0002,3px 4px 0 #0002}
+/* 盤面用黑膠收藏間同一張唱片的照片；沒有照片時用資料裡的盤面顏色畫 */
+#spotify .mu-lp{position:absolute;top:4px;left:60px;width:96px;height:96px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px #ffffff2e;background:radial-gradient(circle,#2a2826 0 3px,#c9b08a 3px 17px,transparent 17px),repeating-radial-gradient(circle,#0000 0 4px,#ffffff24 4px 5px),var(--lp,#2a2826);transition:translate .2s steps(3)}
+#spotify .mu-lp img{display:block;width:100%;height:100%;object-fit:cover;scale:1.08}
+#spotify .mu-rc:hover .mu-lp{translate:8px}
+#spotify .mu-cv{position:relative;display:block;width:104px;height:104px;object-fit:cover;box-shadow:0 0 0 1px #0002,3px 4px 0 #0002}
 #spotify .mu-rc b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:17px;line-height:1.4}#spotify .mu-rc small{font-size:14px;color:var(--soft)}
 /* 最近聽過 */
 #spotify .mu-by{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:14px;font-size:15px;color:var(--soft)}

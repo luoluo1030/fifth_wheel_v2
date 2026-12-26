@@ -39,7 +39,7 @@
   let msg='';
   async function draw(){
     const a=all();const rows=await Promise.all(a.map(async x=>({...x,r:Q[await hash(x.c)]})));
-    box.innerHTML=`<h3>🔎 我的投稿進度</h3><p style="margin:0 0 8px;color:var(--soft)">推薦糞作、點歌送出後會拿到 6 碼查詢碼。表單匯入後台、網站更新要幾分鐘，狀態一有變化這裡就會跟著變。</p>
+    box.innerHTML=`<h3>我的投稿進度</h3><p style="margin:0 0 8px;color:var(--soft)">推薦糞作、點歌送出後會拿到 6 碼查詢碼。表單匯入後台、網站更新要幾分鐘，狀態一有變化這裡就會跟著變。</p>
       ${rows.length?rows.map(x=>{const s=x.r&&ST[x.r[1]];const ic=s?s[0]:'⏳';const lb=s?s[1]:x.r?'已收到':'還在路上';const ds=s?s[2]:x.r?'我們看到了':'剛送出的稿要幾分鐘才會出現，晚點再來看';
         return `<div class="wqi"><span class="ic" aria-hidden="true">${ic}</span><b>${E(x.n||'我的投稿')}</b><span><b>${lb}</b></span>
           <small>${KIND[x.r?.[0]||x.k]||''}・查詢碼 <code>${x.c}</code>・${x.at?new Date(x.at).toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'}):'手動加入'}・${E(ds)}${s&&x.r[1]==='已受苦'?'・<a href="#kuso">糞作鑑定所</a>':''}${s&&x.r[1]==='已唱'?'・<a href="#songs">歌回圖鑑</a>':''} <button class="wqx" type="button" data-rm="${x.c}">移除</button></small></div>`}).join(''):'<p class="lvo">這台裝置還沒有投稿紀錄。</p>'}

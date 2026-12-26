@@ -6,7 +6,7 @@
   FWG.HALLS=[...document.querySelectorAll('#ddm3 a[href^="#"]')].map(a=>[a.getAttribute('href').slice(1),a.textContent.trim()]);  // 完整順序（含籌備中），給展廳底部的導覽用
   if(!/[?&](mock=true|[a-z]*demo=1)\b/.test(location.search)){
     const len=n=>{try{return Function('return typeof '+n+'!=="undefined"&&Array.isArray('+n+')?'+n+'.length:0')()}catch(e){return 1}};
-    const gone=[['gear','GR'],['books','BK'],['films','FM'],['fanart','FA'],['closet','OF'],['timeline','TL'],['toys','TS'],['want','WT']].filter(([,n])=>!len(n)).map(([h])=>h);
+    const gone=[['gear','GR'],['books','BK'],['films','FM'],['fanart','FA'],['closet','OF'],['timeline','TL'],['toys','TS'],['want','WT'],['treasure','EA']].filter(([,n])=>!len(n)).map(([h])=>h);
     gone.forEach(h=>document.querySelectorAll(`#ddm3 a[href="#${h}"],.ptabs a[href="#${h}"]`).forEach(a=>a.remove()));
   }
   const known=h=>!h||h.startsWith('pet/')||FWG.PG.includes(h)||h in FWG.AL||!!document.getElementById(h);

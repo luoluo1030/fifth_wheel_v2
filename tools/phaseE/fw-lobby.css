@@ -18,7 +18,7 @@
 #museum .lb-halls a>b{display:grid;place-items:center;min-height:42px;box-sizing:border-box;padding:0 4px;border:solid transparent;border-width:9px 12px;border-image:url(../assets/museum/plate.webp) 46 46 fill/12px;font-size:16px;line-height:1.4;white-space:nowrap;filter:drop-shadow(0 3px 2px rgba(43,20,16,.35))}
 #museum .lb-door{position:relative;width:146px;aspect-ratio:346/468;background:url(../assets/museum/lb_open.webp) 0 0/100% 100%}
 #museum .lb-door::before{content:"";position:absolute;z-index:-1;inset:-6% -26%;background:radial-gradient(closest-side,rgba(255,212,120,.85),rgba(255,190,96,.25) 60%,transparent);opacity:calc(.1 + var(--glow)*.6)}
-#museum .lb-door i{position:absolute;left:50%;top:27%;width:56px;height:56px;translate:-50%;background:url(../assets/museum/icons.webp) 0 0/1400% 100%;filter:drop-shadow(0 4px 2px rgba(110,60,10,.45));transition:transform .18s}
+#museum .lb-door i{position:absolute;left:50%;top:27%;width:56px;height:56px;translate:-50%;background:url(../assets/museum/icons.webp) 0 0/1500% 100%;filter:drop-shadow(0 4px 2px rgba(110,60,10,.45));transition:transform .18s}
 #museum .lb-halls a:not(.u) i{top:42%}
 #museum .lb-halls a:hover i{transform:translateY(-5px)}#museum .lb-halls a:hover>b{text-decoration:underline;text-underline-offset:4px}
 #museum .shut .lb-door{background:none}#museum .shut .lb-door::before{inset:0;background:url(../assets/museum/lb_shut.webp) 0 0/100% 100%;opacity:1;filter:var(--sp)}
