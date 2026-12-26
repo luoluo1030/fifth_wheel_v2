@@ -15,7 +15,7 @@
 #books :is(button.bk-r,.bk-w,.bk-book){cursor:pointer}
 #books .bk-stand{position:relative;aspect-ratio:196/417;align-self:end}
 #books .bk-stand::before{content:"";position:absolute;inset:0;background:url(../assets/museum/bk_stand.webp) 0 0/100% 100%;filter:var(--sp) drop-shadow(0 7px 5px rgba(43,20,16,.45))}
-#books .bk-stand .bk-cv{position:absolute;left:17.5%;bottom:46%;width:65%;overflow:visible}
+#books .bk-stand .bk-slot{position:absolute;left:17.5%;bottom:46%;width:65%}#books .bk-stand .bk-cv{position:relative;overflow:visible}
 #books .bk-stand .bk-cv::after{content:"";position:absolute;right:12%;top:-9px;width:16%;aspect-ratio:45/150;background:url(../assets/museum/bk_ribbon.webp) 0 100%/100% auto;filter:drop-shadow(1px 2px 1px rgba(20,6,4,.5))}
 #books button:is(:hover,:focus-visible)>.bk-stand .bk-cv,#books .bk-w:is(:hover,:focus-visible) .bk-cv{transform:translateY(-6px)}
 #books .bk-ri{display:grid;gap:6px;align-self:center;margin:0 0 70px;min-width:0;color:var(--ink)}

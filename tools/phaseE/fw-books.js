@@ -1,5 +1,5 @@
 /* fw-books：博物館「📚 萬象藏書閣」（#books，2026-12-19）
-   - 資料：資料 repo 的 books 集合 → 匯出成 const BK=[...]（封面在網站 books/<id>.jpg，2:3，旁邊有 _thumb_400w／_full_1200w.webp）
+   - 資料：資料 repo 的 books 集合 → 匯出成 const BK=[...]（封面在網站 books/<id>.jpg，照原圖比例，旁邊有 _thumb_400w／_full_1200w.webp）
      id n(書名) au(作者) press(出版社) isbn st(reading 在讀／done 讀完／want 想讀) who(l/n/b) sd(開始) ed(讀完) YYYY、YYYY-MM 或 YYYY-MM-DD
      rate(0.5～5) one(一句心得) note(心得) quote(金句) tags[] link(https) img
      私人筆記 priv 本來就不匯出
@@ -35,6 +35,10 @@
   const cover=(b,sz)=>b.img?`<img ${IMGA(E(b.img),sz)} alt="" loading="lazy" decoding="async">`
     :`<span class="bk-blank" style="--h:${HUE(b.n)}"><b>${E(b.n)}</b>${b.au?`<small>${E(b.au)}</small>`:''}</span>`;
 
+  // 書的外形跟著封面圖的比例走，不裁切；圖還沒載入前先當 2:3
+  const cv=(b,sz)=>`<span class="bk-slot"><span class="bk-cv">${cover(b,sz)}</span></span>`;
+  box.addEventListener('load',e=>{const i=e.target,c=i.closest?.('.bk-cv');if(c&&i.naturalWidth&&i.naturalHeight)c.style.setProperty('--ar',(i.naturalWidth/i.naturalHeight).toFixed(4))},true);
+
   // ---------- 三個位置：閱讀架（在讀）、推車（想讀）、書牆（讀完） ----------
   const F={who:'',tag:''};
   const WHOS=[...new Set(ALL.map(b=>b.who).filter(w=>WN[w]))],TAGS=[...new Set(ALL.flatMap(b=>b.tags))];
@@ -46,11 +50,11 @@
   const body=box.querySelector('#bkbody'),dlg=box.querySelector('#bkdlg'),view=box.querySelector('#bkview');
   const pick=st=>ALL.filter(b=>b.st===st&&(!F.who||!b.who||b.who===F.who||b.who==='b')&&(!F.tag||b.tags.includes(F.tag)));
   const lab=b=>E(b.n+(b.au?'，'+b.au:'')),head=(st,L)=>`<h4>${ST[st][1]}${ALL.length?` <small>${L.length}</small>`:''}</h4>`;
-  const now=b=>`<button type="button" class="bk-r" data-b="${E(b.id)}" aria-label="${lab(b)}"><span class="bk-stand"><span class="bk-cv">${cover(b,'150px')}</span></span>
+  const now=b=>`<button type="button" class="bk-r" data-b="${E(b.id)}" aria-label="${lab(b)}"><span class="bk-stand">${cv(b,'150px')}</span>
     <span class="bk-ri"><b>${E(b.n)}</b>${b.au?`<span>${E(b.au)}</span>`:''}${b.who||b.sd?`<small>${E([WN[b.who],b.sd&&dTxt(b.sd)+' 開始讀'].filter(Boolean).join('，'))}</small>`:''}${b.one?`<q>${E(b.one)}</q>`:''}</span></button>`;
   const sign=t=>`<div class="bk-r"><span class="bk-stand"></span><p class="bk-ri bk-sign">${t}</p></div>`;
-  const small=b=>`<button type="button" class="bk-w" data-b="${E(b.id)}" aria-label="${lab(b)}" title="${E(b.n)}"><span class="bk-cv">${cover(b,'100px')}</span></button>`;
-  const book=b=>`<button type="button" class="bk-book" style="--r:${(HUE(b.n)%5-2)*.6}deg" data-b="${E(b.id)}" aria-label="${lab(b)}"><span class="bk-cv">${cover(b,'(max-width:760px) 30vw, 150px')}</span>
+  const small=b=>`<button type="button" class="bk-w" data-b="${E(b.id)}" aria-label="${lab(b)}" title="${E(b.n)}">${cv(b,'100px')}</button>`;
+  const book=b=>`<button type="button" class="bk-book" style="--r:${(HUE(b.n)%5-2)*.6}deg" data-b="${E(b.id)}" aria-label="${lab(b)}">${cv(b,'(max-width:760px) 40vw, 170px')}
     <span class="bk-cap"><b>${E(b.n)}</b>${b.au?`<span>${E(b.au)}</span>`:''}${b.rate?stars(b.rate):''}</span></button>`;
   const render=()=>{const R=pick('reading'),W=pick('want'),D=pick('done'),none=F.who||F.tag?'沒有符合條件的書':'';
     const half=W.length>3?Math.ceil(W.length/2):W.length,low=W.slice(half);
@@ -69,7 +73,7 @@
   // ---------- 檢視窗 ----------
   const open=id=>{const b=ALL.find(x=>x.id===id);if(!b)return;const n=days(b.sd,b.ed);
     const dl=[['作者',b.au],['出版社',b.press],['誰讀的',WN[b.who]],['開始讀',dTxt(b.sd)],['讀完',b.ed&&dTxt(b.ed)+(n?`（讀了 ${n} 天）`:'')],['ISBN',b.isbn]].filter(x=>x[1]);
-    view.innerHTML=`<div class="bk-v"><div class="bk-big">${b.img?`<a href="${E(IMG(b.img,'f'))}" target="_blank" rel="noopener"><img src="${E(IMG(b.img,'f'))}" alt="${E(b.n)} 封面" decoding="async"></a>`:cover(b)}</div>
+    view.innerHTML=`<div class="bk-v"><div class="bk-big${b.img?'':' no'}">${b.img?`<a href="${E(IMG(b.img,'f'))}" target="_blank" rel="noopener"><img src="${E(IMG(b.img,'f'))}" alt="${E(b.n)} 封面" decoding="async"></a>`:cover(b)}</div>
       <div class="bk-vi"><p class="bk-st">${ST[b.st][0]} ${ST[b.st][1]}</p><h3>${E(b.n)}</h3>${b.rate?`<p class="bk-rate">${stars(b.rate)} <small>${b.rate} / 5</small></p>`:''}
       ${b.one?`<p class="bk-one">${E(b.one)}</p>`:''}<dl>${dl.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>
       ${b.quote?`<blockquote class="bk-q">${E(b.quote)}</blockquote>`:''}${b.note?`<p class="bk-note">${E(b.note)}</p>`:''}

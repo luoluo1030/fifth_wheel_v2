@@ -616,7 +616,9 @@ p.gr-tag{margin:12px 0 0;font-size:16px}
 .cdchips[hidden]{display:none}
 /* fw-books */
 /* 📚 萬象藏書閣（#books，fw-books.js）：封面、檢視窗；書牆、閱讀角落和推車在 fw-booksroom.css */
-.bk-cv{display:block;aspect-ratio:2/3;border-radius:2px 5px 5px 2px;overflow:hidden;background:#0003;box-shadow:-3px 0 0 #0004 inset,3px 4px 8px #000a;transform-origin:50% 100%;transition:transform .2s}
+/* 每本書站在 2:3 的位子裡，書本身照封面原圖的比例（--ar，fw-books.js 載入圖片後填）：方的書矮一點，瘦長的書窄一點，底邊都貼著層板 */
+.bk-slot{display:flex;align-items:flex-end;justify-content:center;aspect-ratio:2/3}
+.bk-cv{display:block;flex:none;width:min(100%,150% * var(--ar,.6667));aspect-ratio:var(--ar,.6667);border-radius:2px 5px 5px 2px;overflow:hidden;background:#0003;box-shadow:-3px 0 0 #0004 inset,3px 4px 8px #000a;transform-origin:50% 100%;transition:transform .2s}
 .bk-cv img{width:100%;height:100%;object-fit:cover;display:block}
 /* 沒有封面：用書名算出顏色，畫一本布面精裝書 */
 .bk-blank{display:flex;flex-direction:column;justify-content:center;gap:8px;width:100%;height:100%;padding:12px 10px;box-sizing:border-box;text-align:center;
@@ -627,8 +629,8 @@ p.gr-tag{margin:12px 0 0;font-size:16px}
 .bk-dlg{width:min(860px,96vw);max-width:none;max-height:94dvh;overflow:auto;border:2px solid var(--line);border-radius:18px;padding:18px;background:var(--card);color:var(--ink);box-shadow:6px 6px 0 var(--line)}
 .bk-dlg::backdrop{background:rgba(18,12,7,.78);backdrop-filter:blur(3px)}
 .bk-v{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px 24px;align-items:start}
-.bk-big{aspect-ratio:2/3;border-radius:4px 10px 10px 4px;overflow:hidden;box-shadow:6px 8px 0 var(--line)}
-.bk-big a,.bk-big img{display:block;width:100%;height:100%;object-fit:cover}
+.bk-big{border-radius:4px 10px 10px 4px;overflow:hidden;box-shadow:6px 8px 0 var(--line)}
+.bk-big.no{aspect-ratio:2/3}.bk-big a,.bk-big img{display:block;width:100%;height:auto}
 .bk-big .bk-blank b{font-size:22px}
 .bk-st{margin:0 0 4px;font-weight:800;color:var(--soft);font-size:14px}
 .bk-vi h3{margin:0 0 6px;font-size:clamp(22px,3vw,30px)}
@@ -1956,7 +1958,7 @@ html:lang(en) #songs .scm{grid-template-columns:minmax(0,1fr)}html:lang(en) #son
 #books :is(button.bk-r,.bk-w,.bk-book){cursor:pointer}
 #books .bk-stand{position:relative;aspect-ratio:196/417;align-self:end}
 #books .bk-stand::before{content:"";position:absolute;inset:0;background:url(../assets/museum/bk_stand.webp) 0 0/100% 100%;filter:var(--sp) drop-shadow(0 7px 5px rgba(43,20,16,.45))}
-#books .bk-stand .bk-cv{position:absolute;left:17.5%;bottom:46%;width:65%;overflow:visible}
+#books .bk-stand .bk-slot{position:absolute;left:17.5%;bottom:46%;width:65%}#books .bk-stand .bk-cv{position:relative;overflow:visible}
 #books .bk-stand .bk-cv::after{content:"";position:absolute;right:12%;top:-9px;width:16%;aspect-ratio:45/150;background:url(../assets/museum/bk_ribbon.webp) 0 100%/100% auto;filter:drop-shadow(1px 2px 1px rgba(20,6,4,.5))}
 #books button:is(:hover,:focus-visible)>.bk-stand .bk-cv,#books .bk-w:is(:hover,:focus-visible) .bk-cv{transform:translateY(-6px)}
 #books .bk-ri{display:grid;gap:6px;align-self:center;margin:0 0 70px;min-width:0;color:var(--ink)}

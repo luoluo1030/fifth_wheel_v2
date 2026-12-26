@@ -180,6 +180,10 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       const o={all:ok(),inside:[...document.querySelectorAll('.bk-book')].every(e=>{const b=e.getBoundingClientRect();return b.left>W.left&&b.right<W.right&&b.bottom<W.bottom}),wide:document.documentElement.scrollWidth-innerWidth<=0};
       document.querySelector('[data-bc=who][data-v=n]').click();o.who=ok('n');document.querySelector('.bk-book').click();o.dlg=document.getElementById('bkdlg').open&&!!document.querySelector('#bkview h3').textContent;return o});
     if(Object.values(r).includes(false))throw new Error(JSON.stringify(r))},o);
+  // 書封照原圖比例，不裁切：放一張方形和一張瘦長的圖，書的外形要跟著變，而且不超出原本的位子
+  await page('萬象藏書閣書封比例','index.html','?bdemo=1#books',async pg=>{const r=await pg.evaluate(async()=>{const L=[...document.querySelectorAll('#books .bk-book .bk-cv')].slice(0,2),out=[];
+      for(const[i,[w,h]]of[[400,400],[300,620]].entries()){const c=document.createElement('canvas');c.width=w;c.height=h;const im=new Image();L[i].replaceChildren(im);im.src=c.toDataURL();await im.decode();await new Promise(f=>setTimeout(f,100));
+        const e=L[i],p=e.parentElement;out.push(Math.abs(e.offsetWidth/e.offsetHeight-w/h)<.02&&e.offsetWidth<=p.offsetWidth&&e.offsetHeight<=p.offsetHeight+1)}return out});if(r.length!==2||r.includes(false))throw new Error('書封沒有照原圖比例：'+JSON.stringify(r))});
   await page('萬象藏書閣還沒有書','index.html','#books',async pg=>{const r=await pg.evaluate(()=>FWbooks.list().length||(/整理中/.test(document.querySelector('.bk-sign')?.textContent)&&document.querySelector('.bk-wall').offsetHeight>200&&document.documentElement.scrollWidth<=innerWidth));if(!r)throw new Error('沒有書時佈景不見了')},devices['iPhone 13']);
   // 異想創意館：最新一件在畫架上、其他都掛在牆上，二創木框、委託金框；點畫架打開說明牌；還沒有作品時畫室照樣在
   for(const[n,o]of[['桌機',{viewport:{width:1400,height:900}}],['iPhone',devices['iPhone 13']]])await page(`異想創意館（${n}）`,'index.html','?adem=1#fanart',async pg=>{const r=await pg.evaluate(()=>{const N=q=>document.querySelectorAll('#fanart '+q).length,L=FWart.list(),c=k=>L.filter(a=>a.k===k).length,e=[];
