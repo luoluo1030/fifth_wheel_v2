@@ -2705,8 +2705,9 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 .sta[data-t="3"] .sky{background-image:url(../assets/music/far-dawn.webp),linear-gradient(#a9c3dc,#cdd9e0 calc(100% - 520*var(--u)))}
 .sta:is([data-t="1"],[data-t="2"]) .near{background-image:url(../assets/music/near-dusk.webp)}
 .sta[data-t="2"] .near{filter:brightness(.66)}.sta[data-t="3"] .near{filter:saturate(.75) brightness(1.08)}
-.sta .rail{left:0;right:0;bottom:calc(244*var(--u));height:calc(84*var(--u));background:url(../assets/station/rail.webp) 50% 0/auto 100% repeat-x}
-.sta .tram{left:0;bottom:calc(281*var(--u));width:calc(1628*var(--u));transform:translateX(-101%);will-change:transform}.sta .tram img{display:block;width:100%;height:auto;max-width:none}
+/* 靠月台這條鐵軌的上緣在底部往上約 282，和電車車輪底部同高；改 .rail 或 .tram 的 bottom 要一起改 */
+.sta .rail{left:0;right:0;bottom:calc(258*var(--u));height:calc(84*var(--u));background:url(../assets/station/rail.webp) 50% 0/auto 100% repeat-x}
+.sta .tram{left:0;bottom:calc(279*var(--u));width:calc(1628*var(--u));transform:translateX(-101%);will-change:transform}.sta .tram img{display:block;width:100%;height:auto;max-width:none}
 .sta .tram b{position:absolute;bottom:calc(49*var(--u));width:3.125%;height:calc(145.5*var(--u));overflow:hidden}
 .sta .tram b i{position:absolute;inset:0 50% 0 0;background:url(../assets/station/door.webp) 0 0/200% 100%;transition:transform 1s ease-in-out}.sta .tram b i+i{inset:0 0 0 50%;background-position:100% 0}
 .sta .tram.open b i{transform:translateX(-94%)}.sta .tram.open b i+i{transform:translateX(94%)}
