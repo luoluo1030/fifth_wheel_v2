@@ -217,7 +217,6 @@
     "伍輪・大狼": "Fifth Wheel · Big Wolf",
     "實況夥伴・大梅": "Stream buddy · Plum",
     "實況夥伴・CC": "Stream buddy · CC",
-    "🎯 實況互動": "🎯 Stream extras",
     "迷路次數": "Times lost",
     "破防瞬間": "Meltdowns",
     "珞珞・猩猩，糞作與模擬器擔當": "LuoLuo the Gorilla, kusoge and simulator specialist",

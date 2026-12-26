@@ -35,19 +35,6 @@ rep('<style id="fw-p2">','''<style id="fw-p3">
 .fw-vod a{display:grid;gap:4px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-weight:700;text-decoration:none}
 .fw-vod small{color:var(--soft);font-weight:400}
 @media(max-width:640px){.fw-pc{grid-template-columns:1fr}.fw-pct{border-left:0;border-top:2px dashed #c9b9a0}}
-/* 3.3 計數器與賓果（直播頁側邊、OBS、後台 HUD 共用） */
-.fw-lvw{float:right;width:300px;margin:0 0 16px 20px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;box-shadow:4px 4px 0 var(--line)}
-.fw-lvw h3{margin:0 0 10px;font-size:18px}
-@media(max-width:760px){.fw-lvw{float:none;width:auto;margin:0 0 16px}}
-.fw-ctrs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.fw-ctr{flex:1 1 120px;display:grid;gap:2px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
-.fw-ctr span{font-size:13px;font-weight:700}.fw-ctr b{font:900 30px Bungee,"Noto Sans TC",sans-serif;line-height:1.1}
-.fw-ctrb{display:flex;gap:6px}.fw-ctrb button{flex:1;min-height:40px;font:900 20px sans-serif;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
-.fw-bgo p{display:flex;justify-content:space-between;gap:8px;margin:0 0 6px}.fw-bgok{font-weight:900;color:#c0392b}
-.fw-bgg{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
-.fw-bgg>*{aspect-ratio:1;display:flex;align-items:center;justify-content:center;text-align:center;font:700 12px/1.2 "Noto Sans TC",sans-serif;padding:3px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);overflow:hidden}
-.fw-bgg .on,.fw-bgg [aria-pressed=true]{background:#ffd54a;color:#1b1410;text-decoration:line-through 2px}
-.fw-bgg button{cursor:pointer}
 /* 3.2 多視角畫中畫 */
 .tile.fw-pip{width:25%;justify-self:end;align-self:end;margin:0 12px 12px 0;z-index:2;position:relative;transform:translateY(calc(var(--k,0) * -105%));box-shadow:0 6px 18px rgb(0 0 0/.5)}
 /* 3.3 OBS 透明頁 */
@@ -62,12 +49,8 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 #fwctl label{display:grid;gap:4px;font-weight:700;font-size:14px}
 #fwctl input,#fwctl textarea,#fwctl select{font:16px "Noto Sans TC",sans-serif;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 #fwctl .fw-ctlst{font-size:14px;color:var(--soft);margin:0}#fwctl .fw-ctlok{color:#1d7a3a}#fwctl .fw-ctlerr{color:#c0392b}
-#fwctl .fw-ctrb button{min-height:52px}#fwctl .fw-bgg button{font-size:14px}
 #fwctl details{margin-top:12px}#fwctl .fw-chk{display:flex;gap:8px;align-items:center}
 #fwobs{font-family:"Noto Sans TC",sans-serif;color:#fff;padding:10px;text-shadow:0 2px 4px rgb(0 0 0/.8)}
-#fwobs .fw-ctr{flex:0 0 auto;min-width:160px;background:rgb(0 0 0/.55);border:0;color:#fff}#fwobs .fw-ctr span{font-size:18px}#fwobs .fw-ctr b{font-size:52px}
-#fwobs .fw-bgo{background:rgb(0 0 0/.5);padding:10px;border-radius:14px;width:360px}#fwobs .fw-bgg>*{background:rgb(255 255 255/.12);color:#fff;border-color:rgb(255 255 255/.5);font-size:14px}
-#fwobs .fw-bgg .on{background:#ffd54a;color:#1b1410;text-shadow:none}
 .fw-np{display:flex;gap:12px;align-items:center;background:rgb(0 0 0/.55);border-radius:14px;padding:10px 14px;margin-bottom:8px;max-width:520px}
 .fw-np img{width:64px;height:64px;border-radius:8px}.fw-np span{display:grid}.fw-np b{font-size:22px}.fw-np i{font-style:normal;opacity:.85}
 .fw-tk{display:flex;align-items:center;background:rgb(0 0 0/.6);border-radius:99px;overflow:hidden;font-size:22px;font-weight:700}
@@ -84,7 +67,6 @@ rep('<section class="band page-home" id="intro"',
     '<section class="band page-home" id="fwrc" hidden aria-label="休台公告"><div class="wrap" id="fwrcb"></div></section>\n'
     '<section class="band page-home" id="intro"')
 rep('<div class="wrap sched">','<div class="wrap" id="fwrc2" hidden></div><div class="wrap sched">')
-rep('<p class="lvn" id="lvn" hidden></p>','<p class="lvn" id="lvn" hidden></p>\n  <aside class="fw-lvw" id="fwlw" hidden aria-label="實況互動"></aside>')
 
 # ---------- 3.2 多視角：聲道快捷鍵與 75/25 畫中畫 ----------
 rep('<div class="mvrow"><span>排版</span>',
@@ -131,23 +113,12 @@ GLUE=r'''/* Phase 3.1：開台接管首頁（聊天室折疊面板＋收合直�
     ['intro','wkblk'].forEach(id=>document.getElementById(id)?.classList.toggle('fw-rc-hide',on));
     if(on){rcb.innerHTML=card(m)+vods();rc2.innerHTML=card(m)}else{rcb.innerHTML='';rc2.innerHTML=''}};
   if(FW.live.on())FW.live.subscribe(set,120000,()=>document.getElementById('home')?.classList.contains('on')||location.hash==='#schedule')}
-/* Phase 3.3：直播頁側邊的計數器與賓果（只在直播頁時更新） */
-{const w=document.getElementById('fwlw');
-  if(w&&FW.live.on())FW.live.subscribe(d=>{const has=!!d&&(d.counters.length>0||d.bingo.cells.length>0);w.hidden=!has;
-    w.innerHTML=has?`<h3>🎯 實況互動</h3>${d.counters.length?`<div class="fw-ctrs">${FW.live.counterHTML(d)}</div>`:''}${FW.live.bingoHTML(d)}`:''},10000,()=>location.hash==='#live')}
 /* Phase 3.3：場控遙控頁（?ctl=1 或 /obs/control/）。後台是 Claude 頁面，不能直接連 Worker，所以按鈕放在網站上；密碼只存在這台裝置 */
 {const q=new URLSearchParams(location.search);if(q.get('ctl')==='1'){
   document.documentElement.classList.add('fw-ctl');const o=document.createElement('main');o.id='fwctl';document.body.append(o);
   const TK='fw-live-token';const tok=()=>{try{return localStorage.getItem(TK)||''}catch(e){return''}};let D=null,busy=false;
-  o.innerHTML=`<h1>🎛 伍輪場控遙控器</h1><p class="fw-ctlst">計數器、賓果、休假模式都在這裡按，前台和 OBS 幾秒內會跟著變。</p>
-  <form id="fwctok"><label>小工具密碼（Worker 的 ADMIN_TOKEN 或 MOD_TOKEN，只存在這台裝置）<input name="t" type="password" autocomplete="off"></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p">存在這台裝置</button><button class="btn" type="button" data-ctlout>登出這台裝置</button></div><p class="fw-ctlst" id="fwctst"></p></form>
-  <h2>🎯 計數器與賓果</h2><div id="fwctlv"><p class="fw-ctlst">讀取中…</p></div>
-  <details><summary>編輯計數器與賓果盤（需要管理員密碼）</summary><form id="fwccfg">
-    <label>計數器（一行一個，最多 8 個）<textarea name="ctr" rows="3"></textarea></label>
-    <label>賓果標題<input name="bt" maxlength="40"></label>
-    <label>賓果大小<select name="bs"><option value="3">3 x 3</option><option value="5">5 x 5</option></select></label>
-    <label>賓果格子（一行一格）<textarea name="bc" rows="6"></textarea></label>
-    <button class="btn p">更新</button><button class="btn" type="button" data-ctlclear>賓果全部取消劃記</button></form></details>
+  o.innerHTML=`<h1>🎛 伍輪場控遙控器</h1><p class="fw-ctlst">休假模式、Steam 資料和短網址都在這裡設定。</p>
+  <form id="fwctok"><label>管理員密碼（Worker 的 ADMIN_TOKEN，只存在這台裝置）<input name="t" type="password" autocomplete="off"></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p">存在這台裝置</button><button class="btn" type="button" data-ctlout>登出這台裝置</button></div><p class="fw-ctlst" id="fwctst"></p></form>
   <h2>🧳 休假／旅行模式（需要管理員密碼）</h2><form id="fwcrc">
     <label class="fw-chk"><input type="checkbox" name="on" style="width:22px;height:22px"> 開啟休假模式（首頁與週表換成旅行明信片）</label>
     <label>標題<input name="title" maxlength="60" placeholder="例如：伍輪充電旅行中"></label>
@@ -156,32 +127,23 @@ GLUE=r'''/* Phase 3.1：開台接管首頁（聊天室折疊面板＋收合直�
     <label>明信片圖片網址（選填，https://）<input name="img" type="url"></label>
     <button class="btn p">存檔並切換</button></form>`;
   const st=(t,ok)=>{const e=document.getElementById('fwctst');e.textContent=t;e.className='fw-ctlst '+(ok?'fw-ctlok':'fw-ctlerr')};
-  const fill=()=>{const v=document.getElementById('fwctlv');if(!D){v.innerHTML=`<p class="fw-ctlst fw-ctlerr">${FW.live.on()?'連不到直播小工具 Worker，稍後再試。':'還沒設定 Worker 網址。'}</p>`;return}
-    v.innerHTML=`<div class="fw-ctrs">${FW.live.counterHTML(D,true)}</div>${FW.live.bingoHTML(D,true)||'<p class="fw-ctlst">還沒設定賓果盤。</p>'}`;
-    const c=document.getElementById('fwccfg');if(!c.contains(document.activeElement)){c.ctr.value=D.counters.map(x=>x.label).join('\n');c.bt.value=D.bingo.title;c.bs.value=String(D.bingo.size);c.bc.value=D.bingo.cells.map(x=>x.t).join('\n')}
+  const fill=()=>{if(!D){st(FW.live.on()?'連不到直播小工具 Worker，稍後再試。':'還沒設定 Worker 網址。',false);return}
+    if(/^連不到/.test(document.getElementById('fwctst').textContent))st('',true);
     const r=document.getElementById('fwcrc'),m=D.recharge_mode;if(!r.contains(document.activeElement)){r.on.checked=m.active;r.elements.title.value=m.title;r.msg.value=m.message;r.ret.value=(m.return_date||'').slice(0,10);r.img.value=m.postcard_image||''}};
   const post=async b=>{if(busy)return null;if(!tok()&&!FW.mock){st('請先輸入密碼',false);return null}busy=true;
     try{D=await FW.live.post(b,tok());fill();st('已更新 ✓',true);return D}catch(e){st(e.message||'更新失敗',false);return null}finally{busy=false}};
-  const bump=FW.live.bump(()=>D,fill,post);
-  o.addEventListener('click',e=>{const c=e.target.closest('[data-ctr]');if(c){bump(c.dataset.ctr,+c.dataset.d);return}
-    const g=e.target.closest('[data-cell]');if(g){post({op:'cell',i:+g.dataset.cell});return}
-    if(e.target.closest('[data-ctlout]')){try{localStorage.removeItem(TK)}catch(x){}st('已登出這台裝置',true);return}
-    if(e.target.closest('[data-ctlclear]')&&D)post({op:'set',patch:{bingo:{...D.bingo,cells:D.bingo.cells.map(x=>({...x,on:false}))}}})});
+  o.addEventListener('click',e=>{
+    if(e.target.closest('[data-ctlout]')){try{localStorage.removeItem(TK)}catch(x){}st('已登出這台裝置',true)}});
   o.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
     if(f.id==='fwctok'){try{localStorage.setItem(TK,f.t.value.trim())}catch(x){}f.t.value='';st(tok()?'密碼已存在這台裝置':'沒有存到密碼（瀏覽器可能封鎖了儲存）',!!tok());return}
-    if(f.id==='fwccfg'){const labels=f.ctr.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);const size=f.bs.value==='5'?5:3;const old=D||FW.live.norm({});
-      const counters=labels.map((l,i)=>{const x=old.counters.find(c=>c.label===l);return{id:x?.id||'c'+i+Date.now().toString(36).slice(-3),label:l,n:x?.n||0}});
-      const cells=f.bc.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,size*size).map(t=>({t,on:!!old.bingo.cells.find(c=>c.t===t)?.on}));
-      post({op:'set',patch:{counters,bingo:{title:f.bt.value.trim(),size,cells}}});return}
     if(f.id==='fwcrc'){const img=f.img.value.trim();if(img&&!/^https:\/\//.test(img)){st('明信片圖片要是 https:// 開頭',false);return}
       post({op:'set',patch:{recharge_mode:{active:f.on.checked,title:f.elements.title.value.trim(),message:f.msg.value.trim(),return_date:f.ret.value||null,postcard_image:img||null}}})}});
   if(!tok()&&!FW.mock)st('第一次使用請先輸入密碼',false);
   FW.live.subscribe(d=>{if(!busy){D=d;fill()}},4000)}}
-/* Phase 3.3：OBS 透明頁（?obs=counter｜bingo｜now-playing｜schedule-ticker，也可以用 /obs/xxx/ 路徑） */
+/* Phase 3.3：OBS 透明頁（?obs=now-playing｜schedule-ticker，也可以用 /obs/xxx/ 路徑） */
 {const q=new URLSearchParams(location.search),k=q.get('obs');
-  if(['counter','bingo','now-playing','schedule-ticker'].includes(k)){
+  if(['now-playing','schedule-ticker'].includes(k)){
     document.documentElement.classList.add('fw-obs');const o=document.createElement('div');o.id='fwobs';o.className='fw-obs-'+k;document.body.append(o);
-    if(k==='counter'||k==='bingo')FW.live.subscribe(d=>{o.innerHTML=!d?'':k==='counter'?`<div class="fw-ctrs">${FW.live.counterHTML(d)}</div>`:FW.live.bingoHTML(d)},3000);
     if(k==='now-playing'){const who=q.get('who');const nm=who==='nor'?'諾琳':who==='luo'?'珞珞':'';
       const t=async()=>{try{const d=await(await fetch(SPW,{cache:'no-store'})).json();
         o.innerHTML=(d.people||[]).filter(p=>p?.ok&&p.now&&(!nm||p.who===nm)).map(p=>`<div class="fw-np">${p.now.img?`<img src="${esc(p.now.img)}" alt="">`:''}<span><small>🎧 ${esc(p.who)} 正在聽</small><b>${esc(p.now.name)}</b><i>${esc(p.now.artist||'')}</i></span></div>`).join('')}catch(e){o.innerHTML=''}};
