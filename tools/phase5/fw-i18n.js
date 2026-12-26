@@ -180,6 +180,7 @@
     "珞珞的深夜歌單": "LuoLuo's late-night playlist",
     "諾琳的活力歌單": "Noreen's energetic playlist",
     "正在聽": "Listening now",
+    "伍輪號列車": "Fifth Wheel Express",
     "再問一首": "Ask about another",
     "從頭再問一次": "Start over",
     "播放歌單": "Play the playlist",
@@ -306,7 +307,7 @@
   const WD={'週一':'Monday','週二':'Tuesday','週三':'Wednesday','週四':'Thursday','週五':'Friday','週六':'Saturday','週日':'Sunday'};
   const dn=x=>D[x]||x,ago=(n,u)=>`${n} ${u}${n==='1'?'':'s'} ago`;
   const ag=t=>t.replace(/^(\d+) (分鐘|小時|天)前$/,(m,a,u)=>ago(a,{分鐘:'minute',小時:'hour',天:'day'}[u]));
-  const RX=[[/^我現在正在聽 (.+) 的〈(.+)〉。$/,(m,a,b)=>`I'm listening to “${b}” by ${a}.`],[/^噓，我正在聽 (.+) 的〈(.+)〉。$/,(m,a,b)=>`Shh, I'm listening to “${b}” by ${a}.`],[/^我上次聽的是 (.+) 的〈(.+)〉，(\d+ \S+)。$/,(m,a,b,t)=>`Last time it was “${b}” by ${a}, ${ag(t)}.`],[/^上次聽的啊？(.+) 的〈(.+)〉，(\d+ \S+)。$/,(m,a,b,t)=>`The last one? “${b}” by ${a}, ${ag(t)}.`],[/^又是 (.+)，這首叫〈(.+)〉。$/,(m,a,b)=>`${a} again. This one is “${b}”.`],[/^還是 (.+)，換成〈(.+)〉。$/,(m,a,b)=>`Still ${a}, this time “${b}”.`],[/^(?:再來是|然後聽了) (.+) 的〈(.+)〉。$/,(m,a,b)=>`Then “${b}” by ${a}.`],[/^(?:還有|也聽了) (.+) 的〈(.+)〉，(\d+ \S+)聽的。$/,(m,a,b,t)=>`Also “${b}” by ${a}, ${ag(t)}.`],[/^(珞珞|諾琳)最近也聽了 (.+)。$/,(m,w,a)=>`${dn(w)} played ${a} lately too.`],
+  const RX=[[/^第 (\d+) 首，共 (\d+) 首$/,(m,a,b)=>`Song ${a} of ${b}`],[/^我現在正在聽 (.+) 的〈(.+)〉。$/,(m,a,b)=>`I'm listening to “${b}” by ${a}.`],[/^噓，我正在聽 (.+) 的〈(.+)〉。$/,(m,a,b)=>`Shh, I'm listening to “${b}” by ${a}.`],[/^我上次聽的是 (.+) 的〈(.+)〉，(\d+ \S+)。$/,(m,a,b,t)=>`Last time it was “${b}” by ${a}, ${ag(t)}.`],[/^上次聽的啊？(.+) 的〈(.+)〉，(\d+ \S+)。$/,(m,a,b,t)=>`The last one? “${b}” by ${a}, ${ag(t)}.`],[/^又是 (.+)，這首叫〈(.+)〉。$/,(m,a,b)=>`${a} again. This one is “${b}”.`],[/^還是 (.+)，換成〈(.+)〉。$/,(m,a,b)=>`Still ${a}, this time “${b}”.`],[/^(?:再來是|然後聽了) (.+) 的〈(.+)〉。$/,(m,a,b)=>`Then “${b}” by ${a}.`],[/^(?:還有|也聽了) (.+) 的〈(.+)〉，(\d+ \S+)聽的。$/,(m,a,b,t)=>`Also “${b}” by ${a}, ${ag(t)}.`],[/^(珞珞|諾琳)最近也聽了 (.+)。$/,(m,w,a)=>`${dn(w)} played ${a} lately too.`],
     [/^([🦍🐺]) ([\d,]+) 小時$/u,(m,a,b)=>`${a} ${b} h`],[/^(\d+) 分鐘前$/,(m,a)=>ago(a,'minute')],[/^(\d+) 小時前$/,(m,a)=>ago(a,'hour')],[/^(\d+) 天前$/,(m,a)=>ago(a,'day')],
     [/^上次聽：(\d+) (分鐘|小時|天)前$/,(m,a,u)=>'Last played '+ago(a,{分鐘:'minute',小時:'hour',天:'day'}[u])],[/^(珞珞|諾琳)最近聽過$/,(m,a)=>dn(a)+' recently played'],
     [/^(投票中|目前沒有開放投票)(?:・(?:截止|到) ([\d/]+))?・共 (\d+) 票(・你已經投了，點別的可以改票)?$/,(m,o,d,n,me)=>`${o==='投票中'?'Voting is open':'Voting is closed'}${d?(o==='投票中'?' · ends ':' · ended ')+d:''} · total votes: ${n}${me?' · You have voted. Pick another to change it':''}`],

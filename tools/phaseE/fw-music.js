@@ -3,7 +3,7 @@
    - 車廂螢幕：正在聽就放現在這首，沒在聽就放上一次聽的那首；按鈕播那個人的歌單（data-bgmplay 由主程式接手）
    - Spotify 元素照官方規定（developer.spotify.com/documentation/design）：標誌不能重畫、像素化、改色或蓋在封面上；綠色標誌只放黑底或白底；封面不裁切、圓角 4px
    - 最近聽過的歌用對話講：點座位上的人物，或按「再問一首」。台詞在 SAY，只講 Spotify 查得到的事（歌名、歌手、什麼時候聽的）；英文在 fw-i18n.js 的 RX
-   - 人物之後重畫好再加：坐在 .mu-scene 的長椅上（珞珞 2026-12-26 說先不做）
+   - 對話框是一張火車票：左邊票身（頭像、封面、台詞），右邊票根（按鈕），手機票根在下面；上面的小三角指向正在講話的人
    - 螢幕右上角是像素音量條，那個人正在聽歌時才會跳（裝飾，不是真的音量） */
 {const P=document.getElementById('spotify'),D=document.getElementById('mudevs'),L=document.getElementById('mulow'),T=document.getElementById('mutalk');
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -23,8 +23,8 @@ ${x?`<p class="mu-t">${esc(x.name)}</p><p class="mu-a">${esc(x.artist)}</p>`:''}
   const talk=anim=>{const p=Q[who],S=SAY[who],o=PL[K[who][2]],all=[...(p?.now?[p.now]:[]),...(p?.recent||[])],n=all.length;at=n?at%(n+1):0;
     const x=all[at],y=all[at-1],line=!n?S.no:!x?S.end:at===0?(p.now?S.now(x):S.first(x)):y.artist===x.artist?S.same(x):S.more[at%2](x);
     const b=Q[1-who],also=x&&[b?.now,...(b?.recent||[])].some(z=>z&&z.artist===x.artist);
-    const h=`<div class="mu-box">${x?pic(x):''}<div class="mu-tk"><h3>${K[who][1]}</h3><p class="mu-line">${esc(line)}</p>${also?`<p class="mu-also">${K[1-who][1]}最近也聽了 ${esc(x.artist)}。</p>`:''}
-<div class="mu-ask">${n?`<button type="button" data-next>${x?'再問一首':'從頭再問一次'}</button>`:''}${!x&&n&&o?`<button type="button" data-bgmplay="${esc(o.id)}" data-title="${esc(o.name)}">播放歌單</button>`:''}${!x&&n&&who?'<a href="#songform">點一首歌</a>':''}<button type="button" data-who="${1-who}">換問${K[1-who][1]}</button>${ok(x?.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">在 Spotify 開啟</a>`:''}</div></div></div>`;
+    const h=`<div class="mu-box ${K[who][0]}"><div class="mu-tk"><div class="mu-hd"><span>伍輪號列車</span>${x?`<span>第 ${at+1} 首，共 ${n} 首</span>`:''}</div><div class="mu-who"><i aria-hidden="true"></i><h3>${K[who][1]}</h3></div>${x?pic(x):''}<div class="mu-say"><p class="mu-line">${esc(line)}</p>${also?`<p class="mu-also">${K[1-who][1]}最近也聽了 ${esc(x.artist)}。</p>`:''}</div></div>
+<div class="mu-ask">${n?`<button type="button" data-next>${x?'再問一首':'從頭再問一次'}</button>`:''}${!x&&n&&o?`<button type="button" data-bgmplay="${esc(o.id)}" data-title="${esc(o.name)}">播放歌單</button>`:''}${!x&&n&&who?'<a href="#songform">點一首歌</a>':''}<button type="button" data-who="${1-who}">換問${K[1-who][1]}</button>${ok(x?.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">在 Spotify 開啟</a>`:''}</div></div>`;
     if(said!==h){said=h;T.innerHTML=h}if(anim){T.firstChild.classList.add('in');T.scrollIntoView({block:'nearest',behavior:still.matches?'auto':'smooth'})}
     P.querySelectorAll('.mu-ch').forEach((c,i)=>{c.classList.toggle('on',i===who);c.classList.toggle('play',play[i])})};
   P.addEventListener('click',e=>{const b=e.target.closest('[data-who],[data-next]');if(!b)return;const ch=b.classList.contains('mu-ch');

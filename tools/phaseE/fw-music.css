@@ -41,16 +41,29 @@
 #spotify .mu-ch::before{content:"…";position:absolute;left:50%;top:3%;translate:-50% -100%;min-width:34px;height:28px;padding:0 6px;box-sizing:border-box;display:grid;place-items:center;border-radius:4px;background:#f6ecd4;border:2px solid #4a3318;color:#2b1d0c;font:900 17px/1 "Noto Sans TC",sans-serif;opacity:0;transition:opacity .15s}
 #spotify .mu-ch.play::before{content:"♪"}#spotify .mu-ch:is(.on,.play,:hover,:focus-visible)::before{opacity:1}
 #spotify .mu-ch.on::before{background:#1e3a30;border-color:#d0a452;color:#fff}
-#spotify .mu-talk{position:relative;z-index:2;margin-top:calc(var(--w)*-.007)}
-#spotify .mu-box{position:relative;box-sizing:border-box;max-width:940px;min-height:190px;margin:0 auto;display:flex;gap:24px;padding:24px;border-radius:6px;background:light-dark(#f8efda,#e0d4b8);color:#24190c;border:5px solid #a87a35;box-shadow:inset 0 0 0 2px #5e431b,0 0 0 2px #4a3318,0 8px 0 #0003}
-#spotify .mu-box>:is(img,.mu-no){flex:none;width:132px;height:132px;border-radius:4px;object-fit:cover;background:#2a2a2a}
-#spotify .mu-tk{flex:1;min-width:0;display:flex;flex-direction:column}
-#spotify .mu-tk h3{font-size:17px;line-height:1.3;color:#1e4a3a}
-#spotify .mu-line{margin:4px 0 0;font-size:clamp(18px,1.7vw,23px);font-weight:700;line-height:1.55;overflow-wrap:anywhere;text-wrap:pretty}
-#spotify .mu-also{margin:4px 0 0;font-size:15px;color:#5d4a2c}
+/* 對話框：復古火車票。票身和票根各自切出階梯狀的凹角，靠在一起就是撕票線的缺口 */
+#spotify .mu-talk{position:relative;z-index:2;margin-top:18px}
+#spotify .mu-box{--pa:light-dark(#f8efda,#e3d7bb);position:relative;max-width:1000px;margin:0 auto;display:flex;color:#24190c;filter:drop-shadow(2px 0 #4a3318) drop-shadow(-2px 0 #4a3318) drop-shadow(0 2px #4a3318) drop-shadow(0 -2px #4a3318) drop-shadow(0 6px #0003)}
+#spotify .mu-box::before{content:"";position:absolute;left:calc(50% + var(--w)*var(--tx));top:-16px;width:32px;height:17px;translate:-50%;background:#1e4a3a;clip-path:polygon(0 100%,0 75%,4px 75%,4px 50%,8px 50%,8px 25%,12px 25%,12px 0,20px 0,20px 25%,24px 25%,24px 50%,28px 50%,28px 75%,100% 75%,100% 100%)}
+#spotify .mu-box.luo{--tx:-.074}#spotify .mu-box.nor{--tx:.072}
+#spotify .mu-box>*{box-sizing:border-box;background:conic-gradient(#a87a3514 25%,#0000 0 50%,#a87a3514 0 75%,#0000 0) 0 0/8px 8px var(--pa);--a:calc(100% - 8px);--b:calc(100% - 12px);clip-path:polygon(0 12px,8px 12px,8px 8px,12px 8px,12px 0,var(--b) 0,var(--b) 8px,var(--a) 8px,var(--a) 12px,100% 12px,100% var(--b),var(--a) var(--b),var(--a) var(--a),var(--b) var(--a),var(--b) 100%,12px 100%,12px var(--a),8px var(--a),8px var(--b),0 var(--b))}
+#spotify .mu-tk{flex:1;min-width:0;min-height:228px;padding:0 26px 24px;display:grid;grid-template:auto 1fr/auto auto minmax(0,1fr);gap:20px 22px;align-items:center}
+#spotify .mu-hd{grid-column:1/-1;margin:0 -26px;padding:9px 26px 10px;display:flex;justify-content:space-between;gap:12px;background:#1e4a3a;color:#f3e3b8;font-size:15px;font-weight:700;line-height:1.4;box-shadow:inset 0 -3px 0 #c89a4a}
+#spotify .mu-hd span+span{font-weight:400;font-variant-numeric:tabular-nums}
+#spotify .mu-who{--f:104px;width:var(--f)}
+/* 頭像直接用座位上那張人物圖，放大到臉，動作跟著時段換 */
+#spotify .mu-who i{display:block;box-sizing:border-box;background-origin:border-box!important;width:var(--f);height:var(--f);border:6px solid #b98a42;border-radius:4px;box-shadow:inset 0 0 0 2px #4a3318,inset 0 6px 0 2px #0004;background:url(../assets/music/luo.webp) calc(var(--f)*(var(--n,1)*-384 - 72)/240) calc(var(--f)*-.03)/calc(var(--f)*6.4) auto #5a2020;image-rendering:auto}
+#spotify .nor .mu-who i{background-image:url(../assets/music/nor.webp)}
+#spotify[data-t="3"]{--n:0}#spotify[data-t="1"]{--n:2}#spotify[data-t="2"]{--n:3}
+#spotify .mu-box .mu-who h3{text-align:center;position:relative;width:fit-content;min-width:72px;box-sizing:border-box;margin:-10px auto 0;padding:3px 14px 5px;font-size:16px;line-height:1.35;color:#2b1c08;background:#d9ab58;box-shadow:inset 0 2px 0 #f3d591,inset 0 -3px 0 #a3762f,0 0 0 2px #4a3318}
+#spotify .mu-tk>:is(img,.mu-no){width:116px;height:116px;border-radius:4px;object-fit:cover;background:#2a2a2a;box-shadow:0 0 0 6px #fffaf0,0 0 0 8px #b79c68}
+#spotify .mu-say{grid-column-end:-1;min-width:0;padding-left:4px}
+#spotify .mu-line{margin:0;font-size:clamp(18px,1.6vw,22px);font-weight:700;line-height:1.55;overflow-wrap:anywhere;text-wrap:pretty}
+#spotify .mu-also{margin:6px 0 0;font-size:15px;color:#5d4a2c}
 #spotify .mu-box.in .mu-line{animation:musay .5s steps(14) both}@keyframes musay{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
-#spotify .mu-ask{margin-top:auto;padding-top:16px;display:flex;flex-wrap:wrap;gap:10px 12px}
-#spotify .mu-ask>*{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:4px;font:700 16px/1.3 "Noto Sans TC",sans-serif;color:#24190c;box-shadow:inset 0 0 0 2px #a87a35}
+#spotify .mu-ask{position:relative;flex:none;width:212px;padding:22px 20px;display:flex;flex-direction:column;justify-content:center;gap:12px;box-shadow:inset 3px 0 0 var(--pa)}
+#spotify .mu-ask::before{content:"";position:absolute;left:-1px;top:16px;bottom:16px;width:3px;background:repeating-linear-gradient(#8a6a3a 0 6px,#0000 0 12px)}
+#spotify .mu-ask>*{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 12px;border-radius:4px;font:700 16px/1.3 "Noto Sans TC",sans-serif;color:#24190c;box-shadow:inset 0 0 0 2px #a87a35}
 #spotify .mu-ask>:hover{background:#ecd9ac}#spotify .mu-ask>:focus-visible{outline:3px solid #0b6b31;outline-offset:2px}
 #spotify .mu-ask>:first-child{background:#1e4a3a;color:#fff;box-shadow:inset 0 -3px 0 #10291f}#spotify .mu-ask>:first-child:hover{background:#28604c}
 #spotify .mu-all summary{cursor:pointer;width:fit-content;padding:10px 0;font-size:17px;font-weight:700}#spotify .mu-all .mu-ls{margin-top:22px}
@@ -110,8 +123,11 @@
   #spotify .mu-dev{position:relative;left:auto!important;top:auto;width:100%;height:auto;aspect-ratio:1.95;box-sizing:border-box;border:24px solid;border-image:url(../assets/music/frame.webp) 50 fill/40px/8px;background:none}
   #spotify .mu-scr{inset:-4px}#spotify .mu-go{flex-wrap:wrap}#spotify .mu-eq{right:4px;top:4px}#spotify .mu-st{padding-right:25%}
   #spotify .mu-view{height:calc(var(--w)*.372)}#spotify .mu-scene{position:absolute;left:calc(var(--w)*-.3177);top:calc(var(--w)*-.2904)}}
+@media(max-width:760px){#spotify .mu-box{flex-direction:column}#spotify .mu-tk{min-height:0;padding:0 18px 20px;gap:16px 18px}#spotify .mu-hd{margin:0 -18px;padding-inline:18px;font-size:14px}#spotify .mu-who{--f:84px}#spotify .mu-tk>:is(img,.mu-no){width:88px;height:88px}
+  #spotify .mu-ask{width:100%;flex-flow:wrap;justify-content:flex-start;padding:18px 16px;gap:10px}#spotify .mu-ask::before{left:16px;right:16px;top:-1px;bottom:auto;width:auto;height:3px;background:repeating-linear-gradient(90deg,#8a6a3a 0 6px,#0000 0 12px)}#spotify .mu-ask>*{padding:4px 14px;font-size:15px}}
+@media(max-width:560px){#spotify .mu-say{grid-column:1/-1;padding:0}}
 @media(max-width:760px){#spotify h3{font-size:22px}#spotify .mu-ls{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){#spotify .mu-talk .wrap{width:calc(100% - 20px)}#spotify .mu-box{flex-wrap:wrap;gap:12px 14px;padding:16px}#spotify .mu-box>:is(img,.mu-no){width:72px;height:72px}#spotify .mu-tk{display:contents}#spotify .mu-tk h3{width:100%;order:-1}#spotify .mu-line{flex:1;min-width:0;margin:0;font-size:17px}#spotify .mu-also{width:100%;margin:0}#spotify .mu-ask{width:100%;padding-top:4px;gap:8px}#spotify .mu-ask>*{padding:0 13px;font-size:15px}
+@media(max-width:560px){#spotify .mu-talk .wrap{width:calc(100% - 20px)}
   #spotify .mu-dev{aspect-ratio:1.62}#spotify .mu-scr{grid-template:minmax(0,1fr) auto/auto minmax(0,1fr);gap:12px;padding:8px}#spotify .mu-in{display:contents}
   #spotify .mu-tx{align-self:center}#spotify .mu-go{flex-wrap:nowrap;grid-column:1/-1;margin:0;justify-content:space-between}#spotify .mu-t{font-size:20px}#spotify .mu-tx{min-width:0;max-width:100%}#spotify .mu-st{flex-wrap:wrap;padding:0;font-size:14px;gap:0 8px}#spotify .mu-st .mu-n{flex-basis:100%}#spotify .mu-p:not(.play) .mu-st i{display:none}#spotify .mu-eq{display:none}}
 @media(prefers-reduced-motion:reduce){#spotify *{animation:none!important;transition:none!important}}
