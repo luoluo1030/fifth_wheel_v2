@@ -41,7 +41,7 @@
     const WHO={l:'珞珞',n:'諾琳',w:'伍輪全員'};
     const GN=FW._A5?.GN||{},gn=(r,id)=>{const g=String(r.id||id).split('_')[0];return r.n||GN[g]||('Steam '+g)};
     R.progress.forEach(([id,r])=>add('🎮 進度',gn(r,id),[r.st,WHO[r.who]||r.who,r.at2].filter(Boolean).join('・'),()=>{go('gp');later(()=>{if(!O().gp)return false;O().gp(String(r.id||id).split('_')[0],r.who);return true})}));
-    R.reviews.forEach(([id,r])=>add('✍️ 評論',gn(r,id),[WHO[r.who]||'',r.s].filter(Boolean).join('・'),()=>{go('rv');later(()=>{if(!O().rv)return false;O().rv(String(r.id||id).split('_')[0],r.who);return true})}));
+    R.reviews.forEach(([id,r])=>add('✍️ 評論',gn(r,id),[WHO[r.who]||'',r.s].filter(Boolean).join('・'),()=>{go('gp');later(()=>{if(!O().rv)return false;O().rv(String(r.id||id).split('_')[0],r.who);return true})}));
     R.songs.forEach(([id,r])=>add('🎤 歌',r.t,r.a,()=>{go('song');later(()=>{if(O().sg){O().sg(id);return true}return false})},r.a));
     R.wish.forEach(([id,r])=>add('🙏 許願',r.n,[r.st,r.to,r.v?r.v+' 票':''].filter(Boolean).join('・'),()=>{go('wish');later(()=>{const b=document.querySelector(`#wishList [data-open="${CSS.escape(id)}"]`);if(!b)return false;flash(b.closest('.card,article,div'));b.click();return true})}));
     R.req.forEach(([id,r])=>add('🎵 點歌',r.t,[r.a,r.st].filter(Boolean).join('・'),()=>{go('wish');later(()=>{const b=document.querySelector(`#reqList [data-open="${CSS.escape(id)}"]`);if(!b)return false;flash(b.closest('.card,article,div'));b.click();return true})},r.a));
