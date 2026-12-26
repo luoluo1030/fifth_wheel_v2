@@ -279,6 +279,7 @@
     "這麼晚還沒睡呀？歡迎光臨紀念品店，店裡的東西都可以點點看。": "Still up? Welcome to the gift shop. Try clicking anything.",
     "早安！歡迎光臨紀念品店，店裡的東西都可以點點看。": "Good morning! Welcome to the gift shop. Try clicking anything.",
     "午安！歡迎光臨紀念品店，店裡的東西都可以點點看。": "Good afternoon! Welcome to the gift shop. Try clicking anything.",
+    "傍晚好！歡迎光臨紀念品店，店裡的東西都可以點點看。": "Good evening! Welcome to the gift shop. Try clicking anything.",
     "晚安！歡迎光臨紀念品店，店裡的東西都可以點點看。": "Good evening! Welcome to the gift shop. Try clicking anything.",
     "想看哪款遊戲，寫在明信片上交給我就好。": "Want us to play something? Write it on a postcard and hand it to me.",
     "想聽大狼唱什麼？留聲機旁邊可以點歌。": "What should Big Wolf sing? Request it by the gramophone.",

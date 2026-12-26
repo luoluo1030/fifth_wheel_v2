@@ -14,7 +14,7 @@
   if(memes)memes.id='shmeme';if(wish)wish.id='shwish';if(song)song.id='shsong';
   const P={idle:0,blink:1,hi:2,talk:3,shut:4,card:5,stamp:6,parcel:7};
   const h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',hourCycle:'h23'}).format(new Date());
-  const hey=h<5?'這麼晚還沒睡呀？':h<11?'早安！':h<18?'午安！':'晚安！';
+  const hey=['','傍晚好！','晚安！','這麼晚還沒睡呀？'][FWper()]||(h<11?'早安！':'午安！');
   const SAY={hi:[hey+'歡迎光臨紀念品店，店裡的東西都可以點點看。','hi'],
     wish:['想看哪款遊戲，寫在明信片上交給我就好。','card'],song:['想聽大狼唱什麼？留聲機旁邊可以點歌。','talk'],
     ask:['不想留名字的話，投進那個紅色郵筒。','talk'],year:['瓷盤是年度紀念款，一年只出一個。','talk'],
