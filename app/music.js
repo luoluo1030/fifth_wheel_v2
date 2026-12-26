@@ -4,6 +4,7 @@
    - Spotify 元素照官方規定（developer.spotify.com/documentation/design）：標誌不能重畫、像素化、改色或蓋在封面上；綠色標誌只放黑底或白底；封面不裁切、圓角 4px
    - 最近聽過的歌用對話講：點座位上的人物，或按「再問一首」。台詞在 SAY，只講 Spotify 查得到的事（歌名、歌手、什麼時候聽的）；英文在 fw-i18n.js 的 RX
    - 對話框是一張火車票：左邊票身（頭像、封面、台詞），右邊票根（按鈕），手機票根在下面；上面的小三角指向正在講話的人
+   - 車聲：程式即時合成（低沉的輪軌聲＋每 1.6 秒一次的喀噠喀噠），跟全站的介面音效同一個開關、預設靜音；只在這頁播，切走、切分頁或開始播歌單就淡出
    - 螢幕右上角是像素音量條，那個人正在聽歌時才會跳（裝飾，不是真的音量） */
 {const P=document.getElementById('spotify'),D=document.getElementById('mudevs'),L=document.getElementById('mulow'),T=document.getElementById('mutalk');
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -42,4 +43,17 @@ ${x?`<p class="mu-t">${esc(x.name)}</p><p class="mu-a">${esc(x.artist)}</p>`:''}
   setInterval(tick,130);tick(true);new MutationObserver(()=>tick(true)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>tick(true));
   addEventListener('hashchange',load);document.addEventListener('visibilitychange',load);setInterval(load,15000);load();
+  // 車聲：6.4 秒一圈。底聲頭尾交疊，接回開頭時聽不出斷點
+  const loop=c=>{const R=c.sampleRate,n=Math.round(R*6.4),x=R>>1,b=c.createBuffer(1,n,R),d=b.getChannelData(0),w=new Float32Array(n+x);let a=0,h=0;
+    for(let i=0;i<n+x;i++){const r=Math.random()*2-1;a+=(r-a)*.018;h+=(r-h)*.12;w[i]=a*.9+(h-a)*.03}
+    for(let i=0;i<n;i++){const k=i/x,v=i<x?w[i]*Math.sqrt(k)+w[n+i]*Math.sqrt(1-k):w[i];d[i]=v*(1+.18*Math.sin(i/n*Math.PI*8))}
+    for(let j=0;j<4;j++)[[.12,1],[.27,.8],[.74,.62],[.89,.5]].forEach(([t,v])=>{const s=Math.round((j*1.6+t)*R),f=88+(j%2)*7;let p=0,q=0;
+      for(let i=0;i<R*.16;i++){const u=i/R,r=Math.random()*2-1;p+=(r-p)*.22;q+=(p-q)*.05;d[(s+i)%n]+=v*Math.min(1,u*900)*(Math.sin(6.283*f*u)*Math.exp(-u*30)*.34+(p-q)*Math.exp(-u*75)*.8)}});return b};
+  const S=P.querySelector('[data-rail]');let au=null,vol=0;
+  const rail=()=>{const on=!!FW.sfxOn?.(),want=on&&navigator.userActivation?.hasBeenActive!==false&&location.hash==='#spotify'&&!document.hidden&&!document.getElementById('fw-bgm');
+    S.setAttribute('aria-pressed',on);const l=on?'關掉車聲':'打開車聲';if(S.lastChild.textContent!==l)S.lastChild.textContent=l;S.firstChild.textContent=on?'🔊':'🔇';
+    try{if(want&&!au){const c=new (window.AudioContext||window.webkitAudioContext)(),g=c.createGain(),src=c.createBufferSource();g.gain.value=0;src.buffer=loop(c);src.loop=true;src.connect(g).connect(c.destination);src.start();au={c,g}}
+      if(!au)return;if(want&&au.c.state==='suspended')au.c.resume();
+      if(want!==!!vol){vol=want?.28:0;au.g.gain.setTargetAtTime(vol,au.c.currentTime,want?.6:.15);if(!want)setTimeout(()=>{if(!vol)au.c.suspend()},900)}}catch(e){}};
+  S.addEventListener('click',()=>FW.sfxToggle());document.addEventListener('click',()=>setTimeout(rail));document.addEventListener('visibilitychange',rail);addEventListener('hashchange',rail);setInterval(rail,1000);rail();window.__fwRail={loop,get vol(){return vol},get st(){return au?.c.state}};
 }

@@ -180,6 +180,8 @@
     "珞珞的深夜歌單": "LuoLuo's late-night playlist",
     "諾琳的活力歌單": "Noreen's energetic playlist",
     "正在聽": "Listening now",
+    "打開車聲": "Turn on train sounds",
+    "關掉車聲": "Turn off train sounds",
     "伍輪號列車": "Fifth Wheel Express",
     "再問一首": "Ask about another",
     "從頭再問一次": "Start over",
