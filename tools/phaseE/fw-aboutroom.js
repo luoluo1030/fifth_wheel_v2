@@ -1,6 +1,6 @@
 /* fw-aboutroom（2026-12-26）：關於與專案＝走進房間。樣式在 fw-aboutroom.css，圖在 assets/about/（ChatGPT 的原圖去背，man_*：每人 5 欄 2 列，凌晨、白天、傍晚、晚上、開台坐在電腦前，上下列輪流播；chair_*：人不在時的空椅子；s_*：螢幕裡的畫面）。
    - 介紹、暱稱、連結都還在原本的 .pc 卡片裡（後台「館員證」、成員頁、Media Kit 也讀那幾張），這裡只負責畫房間、切換要看哪一張
-   - 依台北時間換白天 0／傍晚 1／夜晚 2／凌晨 3（6、16、19、0 點，和博物館一樣）
+   - 依台北時間換白天 0／傍晚 1／夜晚 2／凌晨 3（分界在 fw-room.js 的 FWper）
    - 座標都是房間原圖（1536×1024）的像素。scr：螢幕 [左,上,右,下,播什麼]，第一個是主螢幕，開台時放直播畫面；其他時候播 SHOW 裡的節目；at：五個姿勢的腳站在哪 [中間 x, 腳底 y]，順序同 man_* 的欄
    - 房間圖的窗玻璃和螢幕是透明的，後面墊風景和螢幕畫面 */
 {const P=document.getElementById('crew'),bk=document.getElementById('abbook'),sc=document.getElementById('abscene'),bells=document.getElementById('abbells'),more=document.getElementById('abmore');
@@ -34,7 +34,7 @@
   const route=()=>{const h=location.hash;if(h==='#m/l'||h==='#m/n')pick(h[3]);else if(h==='#projects'){pick('h');if(!matchMedia('(max-width:1180px)').matches)scrollTo(0,0)}else if(h==='#buddies'){if(cur!=='p'&&cur!=='k')pick('p');scrollTo(0,0)}else if(h==='#crew'&&cur==='h')pick('l')};
   addEventListener('hashchange',route);route();
   document.addEventListener('twitch',e=>{st=e.detail?.st||{};lit()});if(window.__tw){st=window.__tw.st||{};lit()}
-  const time=()=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'Asia/Taipei'}).format(new Date());P.dataset.t=h<6?3:h<16?0:h<19?1:2;lit()};
+  const time=()=>{P.dataset.t=FWper();lit()};
   time();setInterval(time,60000);
   // 螢幕上的畫面：底圖 s_*.webp 加上會動的零件 s_bits.webp（6 欄×4 列，每格 128），一秒畫 15 次，只畫正在看的那間；要換節目改 scr 的最後一個字
   // 每個節目都是 (g 畫布, t 秒數, V 看得到的範圍)，座標一律用 768×512 的底圖；螢幕比例不同就裁掉多的邊，[左右, 上下] 靠哪邊寫在 FOCUS
