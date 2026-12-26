@@ -12,6 +12,7 @@
   const wide=()=>{const n=cl.querySelectorAll('.clc').length;if(n===1&&!cl.querySelector('.mt'))cl.insertAdjacentHTML('beforeend','<div class="mt"><p>下一張海報<br>還在印</p></div>');
     P.forEach(p=>p.querySelector('.sta-hall').classList.toggle('wide',nar.matches||p.id==='multi'||p.id==='live'&&(lv.querySelectorAll('.lc.on').length>1||!!lv.querySelector('.lc.on.wc'))||p.id==='clips'&&n>2))};
   [lv,cl].forEach(e=>new MutationObserver(wide).observe(e,{childList:true,subtree:true,attributes:true,attributeFilter:['class']}));nar.addEventListener('change',wide);wide();
+  /* 停的位置：中間那節的後門對準看板右邊的空位（滿版時對準畫面中間），開關門才看得到 */
   const DOORS=[165,563,995.2,1393.2,1879.4,2277.4],T={open:.5,stay:4.6,close:2.1};
   const wait=s=>new Promise(r=>setTimeout(r,s*1000));
   const calm=matchMedia('(prefers-reduced-motion:reduce)');let TM=0,run=null;
@@ -19,7 +20,7 @@
     const k=Math.random()<.5?'a':'b',el=document.createElement('div'),im=new Image();run=el;el.className='tram';im.alt='';im.src='assets/station/tram-'+k+'.webp';
     el.append(im);DOORS.forEach(x=>el.insertAdjacentHTML('beforeend',`<b style="left:${x/24.94}%"><i></i><i></i></b>`));
     try{await Promise.all([im.decode(),new Promise(r=>{const d=new Image();d.onload=d.onerror=r;d.src='assets/station/door.webp'})]);if(!p.classList.contains('on'))return;p.querySelector('.rail').after(el);
-      const w=el.offsetWidth,W=p.clientWidth,x=[W+10,(W-w)/2,-w-10],v=w/2440*400,d1=(x[0]-x[1])/v*1.8,d2=(x[1]-x[2])/v*1.8,mv=(a,b,d,e)=>el.animate([{transform:`translateX(${a}px)`},{transform:`translateX(${b}px)`}],{duration:d*1000,easing:e,fill:'forwards'}).finished;
+      const w=el.offsetWidth,W=p.clientWidth,u=w/2440,x=[W+10,W/2+(p.querySelector('.wide')?0:440)*u-1388*u,-w-10],v=w/2440*400,d1=(x[0]-x[1])/v*1.8,d2=(x[1]-x[2])/v*1.8,mv=(a,b,d,e)=>el.animate([{transform:`translateX(${a}px)`},{transform:`translateX(${b}px)`}],{duration:d*1000,easing:e,fill:'forwards'}).finished;
       await mv(x[0],x[1],d1,'cubic-bezier(.3,.6,.4,1)');await wait(T.open);el.classList.add('open');await wait(T.stay);el.classList.remove('open');await wait(T.close);
       await mv(x[1],x[2],d2,'cubic-bezier(.6,0,.75,.45)')}catch{}
     finally{el.remove();run=null;next(45000+Math.random()*45000)}};
