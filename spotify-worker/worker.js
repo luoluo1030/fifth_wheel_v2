@@ -23,52 +23,78 @@ const page = (body, status = 200) => new Response('<!doctype html><html lang="zh
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const trk = t => t && { name: t.name, artist: (t.artists || []).map(a => a.name).join('、'), album: t.album?.name, img: t.album?.images?.[1]?.url || t.album?.images?.[0]?.url, url: t.external_urls?.spotify };
 
-// 2026-12-19：workers.dev 上 Cache API 沒作用，改用記憶體快取（同一台 Cloudflare 機器內共用）
-// - 登入憑證（access token）記到過期前 1 分鐘，不再每次都換
-// - 整包結果記 10 秒；Spotify 暫時出錯時沿用上一次成功的資料，並在 err 寫原因
-const AT = {}, LAST = {};
-let MEMO = null;
-const TTL = 10000;
+// 2026-12-26：Spotify 有次數限制（429，整個 App 一起算）。以前每台 Cloudflare 機器各問各的，被擋後還每 10 秒繼續問，紀錄就整個不見。現在：
+// - 全部交給同一個 Hub（Durable Object）問，不管多少人開網頁、分散在幾台機器，都只算一份；沒有綁定 HUB 時退回各台自己問
+// - 正在聽 15 秒問一次；最近聽過 60 秒問一次（換歌、停播時馬上問）
+// - 被擋（429）就照 Retry-After 等，等的時候完全不問；時間記在 Hub，重新部署也不會忘
+// - 讀不到時給上一次成功的紀錄（stale），原因寫在 err；now 給 null，不把舊的歌說成正在聽
+const TTL = 15000, REC = 60000;
+const fresh = () => ({ last: {}, recAt: {}, until: 0, miss: 0 }); // 要存起來的；memo、憑證只放記憶體
 
-async function access(env, key) {
-  const c = AT[key];
-  if (c && c.exp > Date.now()) return c.at;
-  const j = await token(env, { grant_type: 'refresh_token', refresh_token: env['RT_' + key.toUpperCase()] });
-  if (!j.access_token) throw new Error('token:' + (j.error || 'fail'));
-  AT[key] = { at: j.access_token, exp: Date.now() + ((j.expires_in || 3600) - 60) * 1000 };
-  return j.access_token;
-}
-
-async function person(env, key) {
-  if (!env['RT_' + key.toUpperCase()]) return { who: WHO[key], ok: false };
-  try {
-    const h = { Authorization: 'Bearer ' + await access(env, key) };
-    const [now, rec] = await Promise.all([
-      fetch('https://api.spotify.com/v1/me/player/currently-playing', { headers: h }),
-      fetch('https://api.spotify.com/v1/me/player/recently-played?limit=10', { headers: h }),
-    ]);
-    if (now.status === 401 || rec.status === 401) delete AT[key];
-    const bad = [now, rec].find(r => r.status !== 200 && r.status !== 204);
-    if (bad) throw new Error('spotify:' + bad.status);
-    const n = now.status === 200 ? await now.json() : null;
-    const r = await rec.json();
-    const out = {
-      who: WHO[key], ok: true,
-      now: n && n.is_playing && n.currently_playing_type === 'track' && n.item ? trk(n.item) : null,
-      recent: (r.items || []).map(i => ({ ...trk(i.track), at: i.played_at })),
-    };
-    LAST[key] = out;
-    return out;
-  } catch (e) {
-    const err = String(e.message || e);
-    return LAST[key] ? { ...LAST[key], stale: true, err } : { who: WHO[key], ok: true, now: null, recent: [], err };
+class Core {
+  constructor(env, store) { this.env = env; this.store = store; this.at = {}; this.memo = null; this.st = null; }
+  async access(key) {
+    const c = this.at[key];
+    if (c && c.exp > Date.now()) return c.at;
+    const j = await token(this.env, { grant_type: 'refresh_token', refresh_token: this.env['RT_' + key.toUpperCase()] });
+    if (!j.access_token) throw new Error('token:' + (j.error || 'fail'));
+    this.at[key] = { at: j.access_token, exp: Date.now() + ((j.expires_in || 3600) - 60) * 1000 };
+    return j.access_token;
+  }
+  async api(key, path) {
+    const r = await fetch('https://api.spotify.com/v1/me/player/' + path, { headers: { Authorization: 'Bearer ' + await this.access(key) } });
+    if (r.status === 429) {
+      // 沒寫要等多久就自己拉長：1、2、4……最多 60 分鐘
+      const s = parseInt(r.headers.get('Retry-After')) || Math.min(3600, 60 * 2 ** this.st.miss);
+      this.st.miss = Math.min(this.st.miss + 1, 6); this.st.until = Date.now() + (s + 1) * 1000;
+    }
+    if (r.status === 401) delete this.at[key];
+    if (r.status !== 200 && r.status !== 204) throw new Error('spotify:' + r.status);
+    return r.status === 200 ? r.json() : null;
+  }
+  async person(key) {
+    if (!this.env['RT_' + key.toUpperCase()]) return { who: WHO[key], ok: false };
+    const st = this.st, old = st.last[key], wait = err => ({ who: WHO[key], ok: true, now: null, recent: old?.recent || [], ...(old && { stale: true }), err });
+    if (st.until > Date.now()) return wait('spotify:429');
+    try {
+      const n = await this.api(key, 'currently-playing');
+      const now = n && n.is_playing && n.currently_playing_type === 'track' && n.item ? trk(n.item) : null;
+      let recent = old?.recent;
+      if (!recent || Date.now() - (st.recAt[key] || 0) >= REC || (old.now?.url || '') !== (now?.url || '')) {
+        const r = await this.api(key, 'recently-played?limit=10');
+        recent = (r?.items || []).map(i => ({ ...trk(i.track), at: i.played_at })); st.recAt[key] = Date.now();
+      }
+      st.miss = 0;
+      return (st.last[key] = { who: WHO[key], ok: true, now, recent });
+    } catch (e) { return wait(String(e.message || e)); }
+  }
+  async run() {
+    this.st ??= { ...fresh(), ...(await this.store?.get('st')) };
+    const saved = s => JSON.stringify([s.last, s.until]), before = saved(this.st), people = [];
+    for (const k of Object.keys(WHO)) people.push(await this.person(k)); // 一個一個問：第一個就被擋時，後面不會再問
+    if (this.store && saved(this.st) !== before) await this.store.put('st', this.st); // 內容有變才寫
+    return (this.memo = { at: Date.now(), people, ...(this.st.until > Date.now() && { retry: this.st.until }) });
+  }
+  // 同時很多人來也只問一次
+  data() {
+    if (this.memo && Date.now() - this.memo.at < TTL) return this.memo;
+    return (this.busy ??= this.run().finally(() => { this.busy = null; }));
   }
 }
-
+export class Hub {
+  constructor(state, env) { this.core = new Core(env, state.storage); }
+  async fetch() { return Response.json(await this.core.data()); }
+}
+let CORE = null, SEEN = null; // 沒有 Hub 時的備援；這台機器剛拿到的結果先用 5 秒，不必每次都叫 Hub
 async function data(env) {
-  if (MEMO && Date.now() - MEMO.at < TTL) return MEMO;
-  const people = await Promise.all(Object.keys(WHO).map(k => person(env, k)));
-  return (MEMO = { at: Date.now(), people });
+  if (env.HUB) {
+    if (SEEN && Date.now() - SEEN.t < 5000) return SEEN.d;
+    try {
+      const r = await env.HUB.get(env.HUB.idFromName('hub')).fetch('https://hub/');
+      if (r.ok) { SEEN = { t: Date.now(), d: await r.json() }; return SEEN.d; }
+    } catch (e) { console.warn('Hub 暫時不能用', String(e.message || e)); }
+  }
+  return (CORE ??= new Core(env)).data();
 }
 
 export default {
