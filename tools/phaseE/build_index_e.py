@@ -839,4 +839,7 @@ pj = s[i:j]; s = s[:i] + s[j:]; rep('<!--ab-pj-->', pj)
 i = s.index('</div></section>', s.index('data-ch="kitoseshiria"')); s = s[:i] + '</div><button class="ab-more" id="abmore" type="button" aria-expanded="true" aria-controls="abbook">看整間房</button>\n' + s[i:]
 rep('</head>', '<style id="fw-aboutroom">\n' + open(os.path.join(here, 'fw-aboutroom.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-aboutroomjs">\n' + open(os.path.join(here, 'fw-aboutroom.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-26：粉絲專區（#fans）改成博物館紀念品店（fw-shop.js／.css）
+rep('</head>', '<style id="fw-shop">\n' + open(os.path.join(here, 'fw-shop.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-shopjs">\n' + open(os.path.join(here, 'fw-shop.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
