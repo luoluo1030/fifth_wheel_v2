@@ -767,4 +767,24 @@ rep('</body>', '<script id="fw-petsroomjs">\n' + open(os.path.join(here, 'fw-pet
 rep('</body>', '<script id="fw-lobbyjs">\n' + open(os.path.join(here, 'fw-lobby.js'), encoding='utf-8').read() + '</script>\n</body>')
 rep('</head>', '<style id="fw-gamesroom">\n' + open(os.path.join(here, 'fw-gamesroom.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-gamesroomjs">\n' + open(os.path.join(here, 'fw-gamesroom.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 關於與專案：一棟剖開的洋館（fw-aboutroom）。四張介紹卡原封不動搬進右邊的住客名冊，#projects 整區搬進一樓大廳的布告板
+rep('''<section class="band page crew" id="crew"><div class="wrap">
+  <h2>關於伍輪</h2>
+  <p class="lede">伍輪 Fifth Wheel 是一群想輕鬆玩遊戲的實況主。理念只有兩條：</p>
+  <div class="vals"><span>🎮 好玩最重要</span><span>🙅 拒絕任何情緒勒索</span></div>
+''', '''<section class="band page crew" id="crew"><i class="ab-far"></i><i class="ab-lawn"></i><div class="wrap">
+  <div class="ab-house">
+    <div class="ab-roof"><h2>關於伍輪</h2><div class="vals"><span>好玩最重要</span><span>拒絕任何情緒勒索</span></div></div>
+    <div class="ab-mid" id="abrooms" role="group" aria-label="洋館的房間"></div>
+    <div class="ab-hall"><div class="ab-hbk" aria-hidden="true"><img src="assets/museum/lb_shut.webp" alt="" loading="lazy" style="--x:11;--b:34;--w:152;--mx:20"><img class="m0" src="assets/museum/lb_umb.webp" alt="" loading="lazy" style="--x:24;--b:26;--w:54"><img src="assets/about/fireplace.webp" alt="" loading="lazy" style="--x:86;--b:36;--w:208;--mx:77"><i class="ab-fire" style="--x:86;--b:56;--w:80;--mx:77"></i><img class="m0" src="assets/museum/fa_gold.webp" alt="" loading="lazy" style="--x:86;--b:256;--w:88"><img class="m0" src="assets/museum/lb_crest.webp" alt="" loading="lazy" style="--x:86;--b:276;--w:54"></div><!--ab-pj--></div>
+    <div class="ab-yard" aria-hidden="true"><img src="assets/museum/topiary.webp" alt="" loading="lazy" style="--x:3;--b:-4;--w:120"><img src="assets/museum/fern.webp" alt="" loading="lazy" style="--x:33;--b:-2;--w:110"><img src="assets/museum/fern.webp" alt="" loading="lazy" style="--x:52;--b:-8;--w:120"><img src="assets/museum/fern.webp" alt="" loading="lazy" style="--x:69;--b:0;--w:100"><img src="assets/museum/topiary.webp" alt="" loading="lazy" style="--x:97;--b:-4;--w:120"></div>
+  </div>
+  <div class="ab-book" id="abbook"><h3 class="ab-bh" tabindex="-1">住客名冊<span></span></h3>
+  <p class="lede">伍輪 Fifth Wheel 是一群想輕鬆玩遊戲的實況主。點一間房，看看是誰住在裡面。</p>
+''')
+i = s.index('<section class="proj band page-crew" id="projects">'); j = s.index('</section>', i) + len('</section>')
+pj = s[i:j]; s = s[:i] + s[j:]; rep('<!--ab-pj-->', pj)
+i = s.index('</div></section>', s.index('data-ch="kitoseshiria"')); s = s[:i] + '<div class="ab-ot"><h3>其他住客</h3><div></div></div></div>\n' + s[i:]
+rep('</head>', '<style id="fw-aboutroom">\n' + open(os.path.join(here, 'fw-aboutroom.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-aboutroomjs">\n' + open(os.path.join(here, 'fw-aboutroom.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

@@ -203,6 +203,8 @@
     "第一次來看台？先看這裡。伍輪的理念只有兩條：好玩最重要，拒絕任何情緒勒索。": "First time here? Start with this. We only have two rules: fun comes first, and no guilt-tripping.",
     "聊天室公約": "Chat rules",
     "好玩最重要": "Fun comes first",
+    "伍輪 Fifth Wheel 是一群想輕鬆玩遊戲的實況主。點一間房，看看是誰住在裡面。": "Fifth Wheel is a group of streamers who just want to enjoy games. Pick a room to see who lives there.",
+    "普露梅莉亞": "Plumeria", "塞西莉亞": "Cecilia", "住客名冊": "Residents", "其他住客": "Other residents", "洋館的房間": "Rooms in the house", "三樓左": "3F left", "三樓右": "3F right", "二樓左": "2F left", "二樓右": "2F right",
     "拒絕任何情緒勒索": "No guilt-tripping, ever",
     "台內梗詞典": "Inside jokes, explained",
     "蛋腸": "Egg sausage",
