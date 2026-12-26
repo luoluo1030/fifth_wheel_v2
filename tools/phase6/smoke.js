@@ -6,7 +6,7 @@ const path=require('path');const ROOT=path.resolve(__dirname,'..','..');
 const url=(p,q='')=>'file://'+path.join(ROOT,p)+q;
 const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/net::/i,/AbortError/i];
 (async()=>{
-  const px=process.env.HTTPS_PROXY;const br=await chromium.launch(px?{proxy:{server:px,bypass:'localhost'}}:{});const bad=[];let checked=0;
+  const px=process.env.HTTPS_PROXY;const br=await chromium.launch({args:['--allow-file-access-from-files'],...px?{proxy:{server:px,bypass:'localhost'}}:{}});const bad=[];let checked=0;
   async function page(name,p,q,fn,ctxOpt={}){
     if(process.argv[2]&&!name.includes(process.argv[2]))return;
     const {fonts,...co}=ctxOpt;const c=await br.newContext({...co,...(fonts&&px?{ignoreHTTPSErrors:true}:{})});const pg=await c.newPage();const errs=[];
@@ -33,11 +33,11 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     if(r&&(r.n!==r.all||r.pd!==r.n||r.ov>0||!r.board||!r.order||!r.title||!r.f))throw new Error('微奢收藏櫃不對：'+JSON.stringify(r))},o);
   // 關於與專案（走進房間）：五個鈴、按鈴只剩那個人的卡片、螢幕一直有東西在跑、開台時鈴和房間會亮、專案在大廳、#buddies 到夥伴的房間，手機不能左右捲
   for(const [n,o] of [['桌機',{viewport:{width:1400,height:900}}],['iPhone',devices['iPhone 13']]])await page(`關於與專案（${n}）`,'index.html','#crew',async pg=>{const r=await pg.evaluate(async()=>{const q=s=>[...document.querySelectorAll('#crew '+s)],W=t=>new Promise(r=>setTimeout(r,t)),vis=()=>q('.pc').filter(c=>c.offsetHeight).map(c=>c.dataset.ch).join(),B=q('.ab-bells button'),o={n:B.length,first:vis()},shot=()=>q('.ab-room.on canvas').map(c=>c.toDataURL());
-      o.pick=[];o.run=1;for(const b of B){b.click();o.pick.push(vis());await W(150);const a=shot();await W(1200);const z=shot();if(a.some((x,i)=>x===z[i]))o.run=0}o.pick=o.pick.join('|');o.press=q('.ab-bells [aria-pressed=true]').length;o.go=q('.pc .mbgo').length;
+      o.pick=[];o.run=1;for(const b of B){b.click();o.pick.push(vis());for(let i=0;i<30&&q('.ab-room.on canvas').some(c=>!c.done);i++)await W(100);const a=shot();await W(1900);const z=shot();if(a.some((x,i)=>x===z[i]))o.run=0}o.pick=o.pick.join('|');o.press=q('.ab-bells [aria-pressed=true]').length;o.go=q('.pc .mbgo').length;
       o.pj=q('#pjs .card h3').filter(e=>e.getClientRects().length).length;
-      const tw=window.__tw;document.dispatchEvent(new CustomEvent('twitch',{detail:{st:{kitoseshiria:'x'}}}));o.live=q('.ab-bells em:not([hidden])').length+q('.ab-room.live').length;document.dispatchEvent(new CustomEvent('twitch',{detail:tw||{st:{}}}));
+      const tw=window.__tw;document.dispatchEvent(new CustomEvent('twitch',{detail:{st:{kitoseshiria:'x'}}}));o.live=q('.ab-bells em:not([hidden])').length+q('.ab-room.live').length+q('.ab-room.live .ab-man').filter(m=>m.style.getPropertyValue('--p')==='4').length;document.dispatchEvent(new CustomEvent('twitch',{detail:tw||{st:{}}}));
       B[0].click();location.hash='#buddies';await W(500);o.bud=vis();o.ov=document.documentElement.scrollWidth-innerWidth;return o});
-    if(r.n!==5||r.first!=='luoluo1030'||r.pick!=='luoluo1030|noreen_cani|plumulq|kitoseshiria|'||!r.run||r.press!==1||r.go!==2||r.live!==2||!r.pj||r.bud!=='plumulq'||r.ov>0)throw new Error('關於與專案不對：'+JSON.stringify(r))},o);
+    if(r.n!==5||r.first!=='luoluo1030'||r.pick!=='luoluo1030|noreen_cani|plumulq|kitoseshiria|'||!r.run||r.press!==1||r.go!==2||r.live!==3||!r.pj||r.bud!=='plumulq'||r.ov>0)throw new Error('關於與專案不對：'+JSON.stringify(r))},o);
   // 時光標本室：標本瓶都在時鐘櫃裡、指針是台北時間、點瓶子開標本卡，手機不能左右捲
   await page('時光標本室','index.html','#timeline',async pg=>{const r=await pg.evaluate(()=>{const c=document.querySelector('#tlroom .tl-case'),J=[...c.querySelectorAll('.tl-jar')],f=c.querySelector('.tl-face').style,d=new Date(Date.now()+288e5),m=d.getUTCHours()*60+d.getUTCMinutes(),
       off=(a,b,n)=>{const x=Math.abs(parseFloat(a)-b)%n;return Math.min(x,n-x)};J[0].click();const title=document.querySelector('#tldlg[open] h3')?.textContent||'';

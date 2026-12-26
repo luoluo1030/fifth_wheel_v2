@@ -2669,6 +2669,7 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 .sta .week .w b{font-size:23px;line-height:1.35;font-weight:900}.sta .week .w :is(span:not(.who,.sst),.pp){font-size:15px;color:#e2d5b5}
 .sta .week li:not(.off,.wkx){min-height:88px;background:#2c220d;color:#ffd77a}
 .sta .week li.off :is(.d,.t,.w b){color:#bdb7a4}.sta .week li.off .d{font-weight:700}.sta .week li.off .t{font-size:17px;font-weight:400}.sta .week li.off .w b{font-size:17px;font-weight:400}
+.sta .week li.off.today{background:#3a2c10}.sta .week li.off.today :is(.d,.d small,.t,.w b){color:#f6e6bd}
 .sta .week .cal{color:#ffd77a;font-size:15px;font-weight:700;text-underline-offset:4px}
 .sta .week li.wkx{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:22px 12px;border:0}.sta .week .wkx b{font-size:24px;color:#ffd77a}.sta .week .wkx span{color:#cfc6ae}
 .sta .bf{padding:12px;border-top:2px solid #2b2c27;font-size:15px}.sta #legend{display:flex;flex-wrap:wrap;gap:4px 18px;color:#cfc6ae;font-size:14px}.sta #legend:empty{display:none}
@@ -2903,14 +2904,11 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 #crew .ab-room .bg{inset:0;width:100%;height:100%;max-width:none}
 #crew .ab-room::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--tint)}
 #crew :is(.ab-scr,.ab-go){left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));width:calc(var(--u)*var(--w));height:calc(var(--u)*var(--h))}
-#crew .ab-scr{display:block;background:#0c0d10 50%/cover;image-rendering:pixelated;box-shadow:0 0 calc(var(--u)*30) calc(var(--u)*2) #9fe0d233}
+#crew .ab-scr{display:block;background:#0c0d10 50%/cover;box-shadow:0 0 calc(var(--u)*30) calc(var(--u)*2) #9fe0d233}
 #crew .live .ab-scr{box-shadow:0 0 calc(var(--u)*46) calc(var(--u)*6) #6fe0d255}
-#crew .ab-scr.tv{image-rendering:auto}
-#crew .ab-chair{left:calc(var(--u)*var(--x));top:calc(var(--u)*574);width:calc(var(--u)*240);height:auto;max-width:none}
-#crew .ab-sofa{left:calc(var(--u)*88);top:calc(var(--u)*456);width:calc(var(--u)*258);height:calc(var(--u)*344);background:0 0/400% 200%;filter:drop-shadow(0 calc(var(--u)*4) calc(var(--u)*3) #0007);animation:abidle 5s steps(1) infinite}
-#crew .ab-sofa.luo{background-image:url(../assets/music/luo.webp)}#crew .ab-sofa.nor{background-image:url(../assets/music/nor.webp)}
-#crew .live .ab-sofa{display:none}
-#crew[data-t="0"] .ab-sofa{background-position-x:33.333%}#crew[data-t="1"] .ab-sofa{background-position-x:66.667%}#crew[data-t="2"] .ab-sofa{background-position-x:100%}
+#crew .ab-chair{left:calc(var(--u)*(var(--x) - 92));top:calc(var(--u)*(var(--y) - 227));width:calc(var(--u)*184);height:auto;max-width:none;filter:drop-shadow(0 calc(var(--u)*5) calc(var(--u)*4) #0008)}
+#crew .ab-man{left:calc(var(--u)*(var(--x) - 163));top:calc(var(--u)*(var(--y) - 415));width:calc(var(--u)*326);height:calc(var(--u)*435);background:calc(var(--p,1)*25%) 0/500% 200% no-repeat;filter:drop-shadow(0 calc(var(--u)*5) calc(var(--u)*4) #0008);animation:abidle 5s steps(1) infinite;pointer-events:none}
+#crew .live .ab-chair{display:none}
 @keyframes abidle{0%{background-position-y:0}62%{background-position-y:100%}}
 #crew .ab-go{display:grid;place-items:end center;text-decoration:none;z-index:1}
 #crew .ab-go[hidden]{display:none}
@@ -3020,7 +3018,7 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 :root[lang^=en] #crew .vals{display:flex;gap:0 14px;margin:0}
 :root[lang^=en] #crew .vals span{font-size:12.5px}
 @media(max-width:640px){:root[lang^=en] #crew .ab-sign h2{font-size:22px}:root[lang^=en] #crew .vals span{font-size:11px}:root[lang^=en] #crew .vals{gap:0 8px}}
-@media(prefers-reduced-motion:reduce){#crew .ab-bells .b,#crew .ab-sofa{animation:none!important}#crew .ab-room{transition:none!important}}
+@media(prefers-reduced-motion:reduce){#crew .ab-bells .b,#crew .ab-man{animation:none!important}#crew .ab-room{transition:none!important}}
 .nav{position:sticky;top:0;z-index:5;background:var(--ban);border-bottom:2px solid var(--line)}
 .navt{display:none}
 .nav .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);flex-wrap:wrap}
