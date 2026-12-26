@@ -29,6 +29,27 @@
 #spotify .mu-hg{left:var(--x);top:44.4%;width:2.9%;translate:-50%;transform-origin:50% 4%;animation:must 3.4s ease-in-out infinite alternate;animation-delay:var(--d)}
 @keyframes must{from{rotate:-3.2deg}to{rotate:3.2deg}}
 #spotify .mu-it{filter:drop-shadow(3px 3px 2px #0006);left:var(--x);width:var(--iw);bottom:var(--b,13.6%);translate:-50%}
+/* 座位上的人物（可以點）和下面的對話框 */
+#spotify .mu-ch{all:unset;box-sizing:border-box;position:absolute;left:var(--cx);bottom:3.6%;width:13%;height:35%;translate:-50%;cursor:pointer;pointer-events:auto;display:flex;align-items:flex-end;justify-content:center}
+#spotify .mu-ch.luo{--cx:43%}#spotify .mu-ch.nor{--cx:57%}
+#spotify .mu-ch img{max-width:100%;max-height:100%;filter:drop-shadow(3px 3px 2px #0006)}
+#spotify.dk .mu-ch img{filter:brightness(.8)}
+#spotify .mu-ch::before{content:"…";position:absolute;left:50%;top:-4%;translate:-50% -100%;min-width:34px;height:28px;padding:0 6px;box-sizing:border-box;display:grid;place-items:center;border-radius:4px;background:#f6ecd4;border:2px solid #4a3318;color:#2b1d0c;font:900 17px/1 "Noto Sans TC",sans-serif;opacity:0;transition:opacity .15s}
+#spotify .mu-ch.play::before{content:"♪"}#spotify .mu-ch:is(.on,.play,:hover,:focus-visible)::before{opacity:1}
+#spotify .mu-ch.on::before{background:#1e3a30;border-color:#d0a452;color:#fff}
+#spotify .mu-talk{position:relative;z-index:2;margin-top:calc(var(--w)*-.028)}
+#spotify .mu-box{position:relative;box-sizing:border-box;max-width:940px;min-height:190px;margin:0 auto;display:flex;gap:24px;padding:24px;border-radius:6px;background:light-dark(#f8efda,#e0d4b8);color:#24190c;border:5px solid #a87a35;box-shadow:inset 0 0 0 2px #5e431b,0 0 0 2px #4a3318,0 8px 0 #0003}
+#spotify .mu-box>:is(img,.mu-no){flex:none;width:132px;height:132px;border-radius:4px;object-fit:cover;background:#2a2a2a}
+#spotify .mu-tk{flex:1;min-width:0;display:flex;flex-direction:column}
+#spotify .mu-tk h3{font-size:17px;line-height:1.3;color:#1e4a3a}
+#spotify .mu-line{margin:4px 0 0;font-size:clamp(18px,1.7vw,23px);font-weight:700;line-height:1.55;overflow-wrap:anywhere;text-wrap:pretty}
+#spotify .mu-also{margin:4px 0 0;font-size:15px;color:#5d4a2c}
+#spotify .mu-box.in .mu-line{animation:musay .5s steps(14) both}@keyframes musay{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+#spotify .mu-ask{margin-top:auto;padding-top:16px;display:flex;flex-wrap:wrap;gap:10px 12px}
+#spotify .mu-ask>*{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:4px;font:700 16px/1.3 "Noto Sans TC",sans-serif;color:#24190c;box-shadow:inset 0 0 0 2px #a87a35}
+#spotify .mu-ask>:hover{background:#ecd9ac}#spotify .mu-ask>:focus-visible{outline:3px solid #0b6b31;outline-offset:2px}
+#spotify .mu-ask>:first-child{background:#1e4a3a;color:#fff;box-shadow:inset 0 -3px 0 #10291f}#spotify .mu-ask>:first-child:hover{background:#28604c}
+#spotify .mu-all summary{cursor:pointer;width:fit-content;padding:10px 0;font-size:17px;font-weight:700}#spotify .mu-all .mu-ls{margin-top:22px}
 /* 螢幕 */
 #spotify .mu-duo{position:absolute;z-index:1;inset:0;pointer-events:none}#spotify .mu-dev{pointer-events:auto}
 #spotify .mu-dev{position:absolute;top:calc(var(--w)*.0944);width:41.9%;height:calc(var(--w)*.1680);container-type:size;color:#fff;background:#000}
@@ -66,7 +87,7 @@
 #spotify .mu-sl img{position:relative;display:block;width:104px;height:104px;object-fit:cover;box-shadow:0 0 0 1px #0002,3px 4px 0 #0002}
 #spotify .mu-rc b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:17px;line-height:1.4}#spotify .mu-rc small{font-size:14px;color:var(--soft)}
 /* 最近聽過 */
-#spotify .mu-by{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:34px;font-size:15px;color:var(--soft)}
+#spotify .mu-by{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:14px;font-size:15px;color:var(--soft)}
 #spotify .mu-by i{width:112px;height:35px;background:light-dark(#000,#fff);-webkit-mask:url(../assets/music/spotify.svg) 0/100% 100%;mask:url(../assets/music/spotify.svg) 0/100% 100%}
 #spotify .mu-ls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(20px,3.4vw,48px)}
 #spotify .mu-ls h3{padding-bottom:14px;border-bottom:3px solid var(--brass)}
@@ -86,6 +107,7 @@
   #spotify .mu-scr{inset:-4px}#spotify .mu-go{flex-wrap:wrap}#spotify .mu-eq{right:4px;top:4px}#spotify .mu-st{padding-right:25%}
   #spotify .mu-view{height:calc(var(--w)*.372)}#spotify .mu-scene{position:absolute;left:calc(var(--w)*-.3177);top:calc(var(--w)*-.2904)}}
 @media(max-width:760px){#spotify h3{font-size:22px}#spotify .mu-ls{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){#spotify .mu-dev{aspect-ratio:1.62}#spotify .mu-scr{grid-template:minmax(0,1fr) auto/auto minmax(0,1fr);gap:12px;padding:8px}#spotify .mu-in{display:contents}
+@media(max-width:560px){#spotify .mu-talk .wrap{width:calc(100% - 20px)}#spotify .mu-box{flex-wrap:wrap;gap:12px 14px;padding:16px}#spotify .mu-box>:is(img,.mu-no){width:72px;height:72px}#spotify .mu-tk{display:contents}#spotify .mu-tk h3{width:100%;order:-1}#spotify .mu-line{flex:1;min-width:0;margin:0;font-size:17px}#spotify .mu-also{width:100%;margin:0}#spotify .mu-ask{width:100%;padding-top:4px;gap:8px}#spotify .mu-ask>*{padding:0 13px;font-size:15px}
+  #spotify .mu-dev{aspect-ratio:1.62}#spotify .mu-scr{grid-template:minmax(0,1fr) auto/auto minmax(0,1fr);gap:12px;padding:8px}#spotify .mu-in{display:contents}
   #spotify .mu-tx{align-self:center}#spotify .mu-go{flex-wrap:nowrap;grid-column:1/-1;margin:0;justify-content:space-between}#spotify .mu-t{font-size:20px}#spotify .mu-tx{min-width:0;max-width:100%}#spotify .mu-st{flex-wrap:wrap;padding:0;font-size:14px;gap:0 8px}#spotify .mu-st .mu-n{flex-basis:100%}#spotify .mu-p:not(.play) .mu-st i{display:none}#spotify .mu-eq{display:none}}
 @media(prefers-reduced-motion:reduce){#spotify *{animation:none!important;transition:none!important}}
