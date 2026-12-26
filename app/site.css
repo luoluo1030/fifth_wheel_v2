@@ -1419,6 +1419,7 @@ html:lang(en) #songs .scm{grid-template-columns:minmax(0,1fr)}html:lang(en) #son
 #cards:is([data-t="2"],[data-t="3"]){--purI:#ffdc8c}
 /* 卡牌資料還沒載完時先留一整個畫面高，不然頁尾會先跳上來、載完又被推下去 */
 #cdroom:not(:has(.cd-top)){min-height:100vh}
+#cards>.wrap:has(#cdroom):not(:has(.cd-top)){display:flex;flex-direction:column}#cards>.wrap:has(#cdroom):not(:has(.cd-top))>:is(h2,hr){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}#cards>.wrap:has(#cdroom):not(:has(.cd-top))>p{order:1}   /* 載入中就先照載入後的順序排：櫃子在上、說明在下 */
 #cards #cdroom .cd-top{margin:16px 0 20px}
 #cards #cdroom .cd-top h2{font-family:var(--px);font-size:clamp(40px,4.4vw,56px);letter-spacing:.02em}
 #cards #cdroom .cd-art-cabinet{--size:clamp(72px,6.6vw,88px)}
