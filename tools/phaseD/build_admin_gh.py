@@ -192,7 +192,7 @@ i = s.rindex('</body>'); s = s[:i] + '<script id="fw-sch30a">\n' + s30 + '</scri
 i = s.index('<section class="panel fw-hud" id="p-hud" role="tabpanel">'); j = s.index('</section>', i) + len('</section>')
 s = s[:i] + '''<section class="panel" id="p-hud" role="tabpanel">
     <div class="bar"><h2>🎛 場控 HUD</h2></div>
-    <div class="card"><p>開台時把場控 HUD 開在手機或第二螢幕：工商必念、抽獎序號池、點歌排隊、計數器與賓果都在同一頁，深色大按鈕，單手就能按。</p>
+    <div class="card"><p>開台時把場控 HUD 開在手機或第二螢幕：工商必念、抽獎序號池、點歌排隊、休假模式都在同一頁，深色大按鈕，單手就能按。</p>
       <p>登入和後台共用；序號和工商內容只在登入後從私人 repo 讀取，不會同步到網站或 OBS。</p>
       <p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn p" href="./hud/" target="_blank" rel="noopener">🎛 打開場控 HUD</a><a class="btn" href="https://luoluo1030.github.io/fifth_wheel/obs/control/" target="_blank" rel="noopener">網站上的場控遙控器</a></p></div>
   </section>''' + s[j:]

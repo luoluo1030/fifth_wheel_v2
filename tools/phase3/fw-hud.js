@@ -19,7 +19,7 @@
 
   // 小工具密碼：只存在這台裝置；mock 模式不需要
   const needTok=()=>false; // 正式使用時密碼改在場控遙控器輸入
-  const post=async body=>{try{LIVE=await FW.live.post(body,token());drawLive();return LIVE}catch(e){toast(e.message||'更新失敗');if(/密碼/.test(e.message))drawTok(true);return null}};
+  const post=async body=>{try{LIVE=await FW.live.post(body,token());return LIVE}catch(e){toast(e.message||'更新失敗');if(/密碼/.test(e.message))drawTok(true);return null}};
   function drawTok(force){const b=$('fwHudTok');if(!b)return;const show=force||needTok();b.hidden=!show}
 
   /* ---------- 工商必念 ---------- */
@@ -59,19 +59,6 @@
   async function sang(id){const r=D().req?.[id];if(!r)return;
     try{await db.doc('req/'+id).update({st:'已唱',at:Date.now(),by:myId});toast(`「${r.t}」標成已唱`)}catch(e){toast('沒能更新點歌狀態')}}
 
-  /* ---------- 計數器與賓果 ---------- */
-  function drawLive(){const box=$('fwHudLive');if(!box)return;
-    if(!DIRECT()){box.innerHTML=`<p class="fw-hm">計數器、賓果和休假模式在網站上的「場控遙控器」按（Claude 後台頁面連不到 Worker）。可以用手機打開，前台和 OBS 幾秒內會跟著變。</p>${ctlLink('🎛 打開場控遙控器')}`;return}
-    if(!LIVE){box.innerHTML='<p class="fw-hm">讀取中…</p>';return}
-    box.innerHTML=`<div class="fw-ctrs">${FW.live.counterHTML(LIVE,true)}</div>${FW.live.bingoHTML(LIVE,true)||'<p class="fw-hm">還沒設定賓果盤，到下面「編輯」填格子。</p>'}`;
-    const f=$('fwHudCfg');if(f&&!f.contains(document.activeElement)){f.elements.ctr.value=LIVE.counters.map(c=>c.label).join('\n');f.elements.bt.value=LIVE.bingo.title;f.elements.bs.value=String(LIVE.bingo.size);f.elements.bc.value=LIVE.bingo.cells.map(c=>c.t).join('\n')}}
-  async function saveCfg(f){const labels=f.elements.ctr.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);const size=f.elements.bs.value==='5'?5:3;
-    const cells=f.elements.bc.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,size*size);
-    const old=LIVE||FW.live.norm({});
-    const counters=labels.map((l,i)=>{const o=old.counters.find(c=>c.label===l);return{id:o?.id||'c'+i+Date.now().toString(36).slice(-3),label:l,n:o?.n||0}});
-    const bingo={title:f.elements.bt.value.trim(),size,cells:cells.map(t=>({t,on:!!old.bingo.cells.find(c=>c.t===t)?.on}))};
-    if(await post({op:'set',patch:{counters,bingo}}))toast('計數器與賓果已更新')}
-
   /* ---------- 休假／旅行模式（週表分頁） ---------- */
   async function loadRc(){const f=$('fwRc');if(!f)return;let m=LIVE?.recharge_mode;
     if(!m){try{const s=await db.doc('cfg/recharge').get();m=s.exists?s.data():null}catch(e){}}
@@ -88,8 +75,6 @@
 
   /* ---------- 事件 ---------- */
   document.addEventListener('click',e=>{const t=e.target;
-    const c=t.closest('#p-hud [data-ctr]');if(c){post({op:'inc',id:c.dataset.ctr,d:+c.dataset.d});return}
-    const g=t.closest('#p-hud [data-cell]');if(g){post({op:'cell',i:+g.dataset.cell});return}
     const k=t.closest('[data-hkey]');if(k){takeKey(k.dataset.hkey);return}
     const kg=t.closest('[data-hkg]');if(kg){keyGame=kg.dataset.hkg;drawKeys();return}
     const s=t.closest('[data-hsang]');if(s){sang(s.dataset.hsang);return}
@@ -99,17 +84,16 @@
     if(t.id==='fwHudDs'){dealSel=t.value;drawDeal();return}
     const h=t.closest('[data-hck]');if(h&&dealSel){const i=+h.dataset.hck;const L=new Set(ckGet(dealSel));h.checked?L.add(i):L.delete(i);try{localStorage.setItem(ckKey(dealSel),JSON.stringify([...L]))}catch(x){}drawDeal()}});
   document.addEventListener('submit',e=>{const f=e.target;
-    if(f.id==='fwHudCfg'){e.preventDefault();saveCfg(f)}
     if(f.id==='fwRc'){e.preventDefault();saveRc(f)}
     if(f.id==='fwHudTok'){e.preventDefault();try{localStorage.setItem(TK,f.elements.tok.value.trim())}catch(x){}f.elements.tok.value='';drawTok();toast('小工具密碼已存在這台裝置');hud.pull()}});
 
   const vis=()=>$('p-hud')?.classList.contains('on');
   let started=false;
   const hud={
-    render(){if(!vis())return;if(!LIVE&&DIRECT())hud.pull();drawTok();drawDeal();drawKeys();drawReq();drawLive();const c=$('fwHudClock');if(c)c.textContent=new Date().toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false})},
-    async pull(){LIVE=await FW.live.get();drawLive();loadRc()},
+    render(){if(!vis())return;if(!LIVE&&DIRECT())hud.pull();drawTok();drawDeal();drawKeys();drawReq();const c=$('fwHudClock');if(c)c.textContent=new Date().toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false})},
+    async pull(){LIVE=await FW.live.get();loadRc()},
     start(){if(started)return;started=true;
-      if(DIRECT())FW.live.subscribe(d=>{LIVE=d;drawLive();loadRc()},4000,()=>vis()||$('p-sch')?.classList.contains('on'));else loadRc();
+      if(DIRECT())FW.live.subscribe(d=>{LIVE=d;loadRc()},4000,()=>vis()||$('p-sch')?.classList.contains('on'));else loadRc();
       setInterval(()=>{if(vis())hud.render()},30000);
       if(location.hash==='#hud')setTimeout(()=>document.querySelector('nav [data-p="hud"]')?.click(),300)}};
   FW.hud=hud;

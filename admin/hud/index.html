@@ -6,7 +6,7 @@
 <title>伍輪場控 HUD</title>
 <link rel="icon" type="image/png" href="../icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <!-- 場控 HUD（PRD 3.3 /admin/hud）：開台時放手機或第二螢幕單手操作。
-     這個檔案不含任何資料：工商、序號、點歌都是登入後才從私人 repo 讀進記憶體；計數器與賓果直接寫到 fw-live Worker。 -->
+     這個檔案不含任何資料：工商、序號、點歌都是登入後才從私人 repo 讀進記憶體；休假模式直接寫到 fw-live Worker。 -->
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;background:#111317;color:#f3f3f3;font:16px/1.5 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
@@ -45,16 +45,6 @@ label{display:block;margin:6px 0}
 .req li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:#262a33}
 .req li>span:not(.n){display:grid;flex:1;min-width:0}.req b{font-size:18px}.req small{color:#b9bcc6}.req i{font-style:normal;font-size:13px;color:#ffd54a}
 .req .n{font:900 20px ui-monospace,monospace;color:#b9bcc6;min-width:1.4em;flex:none;text-align:center}
-/* 計數器與賓果（FW.live.counterHTML / bingoHTML 產生的結構） */
-.fw-ctrs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.fw-ctr{flex:1 1 140px;display:grid;gap:4px;border:2px solid #3a3f4b;border-radius:12px;padding:8px 12px;background:#262a33}
-.fw-ctr b{font:900 38px ui-monospace,monospace}
-.fw-ctrb{display:flex;gap:6px}.fw-ctrb button{flex:1;min-height:56px;font:900 26px sans-serif;border:2px solid #3a3f4b;border-radius:12px;background:#323744;color:#fff;cursor:pointer;touch-action:manipulation}
-.fw-ctrb button:last-child{background:#ffd54a;color:#1b1410;border-color:#ffd54a}
-.fw-bgo p{display:flex;justify-content:space-between;margin:0 0 6px}.fw-bgok{font-weight:900;color:#ffd54a}
-.fw-bgg{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px}
-.fw-bgg>*{aspect-ratio:1;display:flex;align-items:center;justify-content:center;text-align:center;font:700 14px/1.2 sans-serif;padding:3px;border:2px solid #3a3f4b;border-radius:10px;background:#262a33;color:#f3f3f3;cursor:pointer;touch-action:manipulation}
-.fw-bgg [aria-pressed=true]{background:#ffd54a;color:#1b1410;text-decoration:line-through 2px}
 details{margin-top:10px}summary{cursor:pointer;color:#b9bcc6}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#f3f3f3;color:#111317;padding:10px 16px;border-radius:12px;font-weight:700;max-width:calc(100% - 24px);z-index:20;box-shadow:0 6px 24px #0008}
@@ -75,23 +65,14 @@ details{margin-top:10px}summary{cursor:pointer;color:#b9bcc6}
 <div id="gate" hidden></div>
 <main id="hud" hidden>
   <section class="card"><h2>📣 本場工商必念</h2><div id="deal"></div></section>
-  <section class="card"><h2>🎯 計數器與賓果<small id="livest"></small></h2>
-    <form id="tok" hidden><label>用 GitHub 登入就不用填。備用：直播小工具密碼（Worker 的 ADMIN_TOKEN 或 MOD_TOKEN；和「場控遙控器」共用，只存在這台裝置）<input name="t" type="password" autocomplete="off" required></label><button class="btn p">存在這台裝置</button></form>
-    <div id="live"><p class="m">讀取中…</p></div>
-    <details><summary>編輯計數器與賓果盤（需要管理員密碼）</summary><form id="cfg">
-      <label>計數器（一行一個，最多 8 個）<textarea name="ctr" rows="3"></textarea></label>
-      <label>賓果標題<input name="bt" maxlength="40"></label>
-      <label>賓果大小<select name="bs"><option value="3">3 x 3</option><option value="5">5 x 5</option></select></label>
-      <label>賓果格子（一行一格，3x3 填 9 行、5x5 填 25 行）<textarea name="bc" rows="6"></textarea></label>
-      <div class="row"><button class="btn p">更新到前台與 OBS</button><button class="btn" type="button" id="clear">賓果全部取消劃記</button><button class="btn" type="button" id="tokout">換小工具密碼</button></div></form></details>
-  </section>
   <section class="card"><h2>🧳 休假模式<small id="rcst"></small></h2>
+    <form id="tok" hidden><label>用 GitHub 登入就不用填。備用：管理員密碼（Worker 的 ADMIN_TOKEN；和「場控遙控器」共用，只存在這台裝置）<input name="t" type="password" autocomplete="off" required></label><button class="btn p">存在這台裝置</button></form>
     <form id="rc"><label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" name="on" style="width:26px;height:26px;flex:none"> 開啟休假模式（前台首頁與週表換成旅行明信片）</label>
       <label>標題<input name="title" maxlength="60" placeholder="例如：伍輪充電旅行中"></label>
       <label>給觀眾的話<textarea name="msg" maxlength="400" rows="2"></textarea></label>
       <label>預計回歸日期<input name="ret" type="date"></label>
       <label>明信片圖片網址（選填，https://）<input name="img" type="url"></label>
-      <button class="btn p">存檔並切換（需要管理員密碼）</button></form></section>
+      <div class="row"><button class="btn p">存檔並切換（需要管理員密碼）</button><button class="btn" type="button" id="tokout">換小工具密碼</button></div><p class="m" id="livest" role="status"></p></form></section>
   <section class="card"><h2>🎁 抽獎序號池</h2><div id="keys"></div></section>
   <section class="card"><h2>🎤 點歌排隊</h2><div id="req"></div></section>
 </main>
@@ -524,7 +505,7 @@ details{margin-top:10px}summary{cursor:pointer;color:#b9bcc6}
 </script>
 <script id="fw-live-js">
 /* fw-live：Phase 3 直播小工具共用層（前台、OBS 頁、後台 HUD 共用）
-   資料來源是 live-worker（Cloudflare KV）。只放公開資訊：休假模式、計數器、賓果盤。 */
+   資料來源是 live-worker（Cloudflare KV）。只放公開資訊：休假模式。 */
 (()=>{
   const FW=window.FW;
   // 部署 live-worker 之後把網址填在這裡，例如 https://fw-live.<你的帳號>.workers.dev/api/live
@@ -536,29 +517,20 @@ details{margin-top:10px}summary{cursor:pointer;color:#b9bcc6}
   // Fallback：缺哪一層補哪一層（和 Worker 端 clean() 同一套規則）
   const norm=s=>{
     const r=s?.recharge_mode||{};
-    const size=s?.bingo?.size===5?5:3;
     return{
       at:parseInt(s?.at)||0,
       recharge_mode:{active:!!r.active,title:str(r.title,60),message:str(r.message,400),
         return_date:/^\d{4}-\d{2}-\d{2}/.test(r.return_date||'')?String(r.return_date).slice(0,25):null,
-        postcard_image:/^https:\/\//.test(r.postcard_image||'')?str(r.postcard_image,500):null},
-      counters:(Array.isArray(s?.counters)?s.counters:[{id:'lost',label:'迷路次數',n:0},{id:'tilt',label:'破防瞬間',n:0}]).slice(0,8)
-        .map((c,i)=>({id:str(c?.id||'c'+i,20),label:str(c?.label,20),n:Math.max(0,Math.min(99999,parseInt(c?.n)||0))})),
-      bingo:{title:str(s?.bingo?.title,40),size,cells:(Array.isArray(s?.bingo?.cells)?s.bingo.cells:[]).slice(0,size*size).map(c=>({t:str(c?.t,30),on:!!c?.on}))}};
+        postcard_image:/^https:\/\//.test(r.postcard_image||'')?str(r.postcard_image,500):null}};
   };
   const apply=(s,b)=>{
-    if(b.op==='inc'){const c=s.counters.find(x=>x.id===b.id);if(c)c.n=Math.max(0,c.n+(b.d===-1?-1:1))}
-    else if(b.op==='add'){const c=s.counters.find(x=>x.id===b.id);if(c)c.n=Math.max(0,c.n+(parseInt(b.n)||0))}
-    else if(b.op==='cell'){const c=s.bingo.cells[+b.i];if(c)c.on=!c.on}
-    else if(b.op==='set'){for(const k of ['recharge_mode','counters','bingo'])if(b.patch&&k in b.patch)s[k]=b.patch[k]}
+    if(b.op==='set'&&b.patch&&'recharge_mode' in b.patch)s.recharge_mode=b.patch.recharge_mode;
     s.at=Date.now();return norm(s)};
 
   // mock：存在這台瀏覽器的 localStorage，前台／OBS 頁／後台開在同一台電腦會互相同步
   const SAMPLE=()=>{const q=new URLSearchParams(location.search);const rc=q.get('recharge')==='1';
     return norm({at:Date.now(),
-      recharge_mode:{active:rc,title:'🧳 伍輪充電旅行中',message:'珞珞和諾琳出門充電一下，回來帶土產給大家！這段時間可以先看看補檔。',return_date:new Date(Date.now()+5*864e5).toISOString().slice(0,10),postcard_image:null},
-      counters:[{id:'lost',label:'迷路次數',n:3},{id:'tilt',label:'破防瞬間',n:1}],
-      bingo:{title:'今晚實況賓果',size:3,cells:['又迷路','說「等一下」','被嚇到尖叫','隊友陣亡','撿到垃圾','笑到停不下來','忘記存檔','聊天室刷 W','又開新存檔'].map(t=>({t,on:false}))}})};
+      recharge_mode:{active:rc,title:'🧳 伍輪充電旅行中',message:'珞珞和諾琳出門充電一下，回來帶土產給大家！這段時間可以先看看補檔。',return_date:new Date(Date.now()+5*864e5).toISOString().slice(0,10),postcard_image:null}})};
   const mockGet=()=>{try{const v=localStorage.getItem(MK);if(v)return norm(JSON.parse(v))}catch(e){}const s=SAMPLE();try{localStorage.setItem(MK,JSON.stringify(s))}catch(e){}return s};
 
   const url=()=>FW.mock?'mock':URL0;
@@ -574,43 +546,22 @@ details{margin-top:10px}summary{cursor:pointer;color:#b9bcc6}
       if(!URL0)throw new Error('還沒設定直播小工具的 Worker 網址');
       const r=await fetch(URL0,{method:'POST',headers:{Authorization:'Bearer '+(token||''),'Content-Type':'application/json'},body:JSON.stringify(body)});
       if(r.status===401)throw new Error('小工具密碼不對');
-      if(r.status===403&&body.op==='add'){ // 舊版 Worker 還不認得 add：改回一下一下送
-        let s=null;for(let i=0;i<Math.min(Math.abs(body.n|0),50);i++)s=await live.post({op:'inc',id:body.id,d:body.n<0?-1:1},token);return s}
-      if(r.status===403)throw new Error('Mod 密碼只能按計數器和賓果');
+      if(r.status===403)throw new Error('這要用管理員密碼');
       if(!r.ok)throw new Error('更新失敗（'+r.status+'）');
       return norm(await r.json())},
     // 定時拉資料，有變才呼叫 fn；mock 時另外監聽其他分頁的改動
     // when()：只有在需要的頁面才去拉，省 Worker 流量
     subscribe(fn,ms=5000,when){let last=null;
-      const tick=async()=>{if(when&&!when())return;if(live._pend)return; // 計數器還有沒送出的點擊，先不要用舊資料蓋掉畫面
-const d=await live.get();const k=JSON.stringify(d);if(k!==last){last=k;fn(d)}};
+      const tick=async()=>{if(when&&!when())return;
+        const d=await live.get();const k=JSON.stringify(d);if(k!==last){last=k;fn(d)}};
       tick();const t=setInterval(()=>{if(!document.hidden)tick()},ms);
       const onS=e=>{if(e.key===MK)tick()};addEventListener('storage',onS);
       if(when)addEventListener('hashchange',tick);
       return()=>{clearInterval(t);removeEventListener('storage',onS);removeEventListener('hashchange',tick)}},
-    // 計數器連按合併（省 Cloudflare KV 每天 1,000 次寫入額度）：畫面馬上變，停手 0.6 秒才把累計的次數送一次
-    // getD：目前的資料物件；redraw：重畫；send：頁面自己的 post（失敗回傳 null）
-    bump(getD,redraw,send){const pend={};let t=null;
-      const flush=async()=>{t=null;
-        for(const id of Object.keys(pend)){const n=pend[id];delete pend[id];if(!n)continue;
-          let r=await send({op:'add',id,n});if(!r){await new Promise(ok=>setTimeout(ok,800));r=await send({op:'add',id,n})}}
-        live._pend=Object.keys(pend).length};
-      return(id,d)=>{const c=getD()?.counters?.find(x=>x.id===id);if(!c)return;
-        const v=Math.max(0,Math.min(99999,c.n+(d===-1?-1:1))),e=v-c.n;if(!e)return;
-        c.n=v;pend[id]=(pend[id]||0)+e;live._pend=1;redraw();clearTimeout(t);t=setTimeout(flush,600)}},
     // 回歸倒數：還剩幾天（今天回來 = 0；日期空或已過 = null）
     daysLeft(date,now=new Date()){const d=Date.parse(String(date||'').slice(0,10));if(isNaN(d))return null;
       const today=Date.parse(new Date(now.getTime()+8*36e5).toISOString().slice(0,10)); // 以台灣時間的日期計算
-      const n=Math.round((d-today)/864e5);return n<0?null:n},
-    // 賓果連線數（橫、直、兩條斜線）
-    lines(b){const n=b.size,on=i=>!!b.cells[i]?.on;if(b.cells.length<n*n)return 0;let k=0;
-      for(let i=0;i<n;i++){if([...Array(n)].every((_,j)=>on(i*n+j)))k++;if([...Array(n)].every((_,j)=>on(j*n+i)))k++}
-      if([...Array(n)].every((_,j)=>on(j*n+j)))k++;if([...Array(n)].every((_,j)=>on(j*n+n-1-j)))k++;return k},
-    counterHTML(d,btn){return d.counters.map(c=>`<div class="fw-ctr"><span>${esc(c.label)}</span><b>${c.n}</b>${btn?`<span class="fw-ctrb"><button type="button" data-ctr="${esc(c.id)}" data-d="-1" aria-label="${esc(c.label)} 減一">−</button><button type="button" data-ctr="${esc(c.id)}" data-d="1" aria-label="${esc(c.label)} 加一">＋</button></span>`:''}</div>`).join('')},
-    bingoHTML(d,btn){const b=d.bingo;if(!b.cells.length)return'';const k=live.lines(b);
-      return `<div class="fw-bgo"><p><b>${esc(b.title||'實況賓果')}</b>${k?`<span class="fw-bgok">🎉 ${k} 條連線</span>`:''}</p><div class="fw-bgg" style="--n:${b.size}">${b.cells.map((c,i)=>btn
-        ?`<button type="button" data-cell="${i}" aria-pressed="${c.on}">${esc(c.t)}</button>`
-        :`<span class="${c.on?'on':''}">${esc(c.t)}</span>`).join('')}</div></div>`}
+      const n=Math.round((d-today)/864e5);return n<0?null:n}
   };
   FW.live=live;
 })();
@@ -619,7 +570,7 @@ const d=await live.get();const k=JSON.stringify(d);if(k!==last){last=k;fn(d)}};
 <script id="fw-hud-page">
 /* 場控 HUD 頁（admin/hud/）：PRD 3.3「雙人副螢幕提詞與場控模式」
    - 工商必念、序號池、點歌排隊：登入後從私人 repo 讀（fw-gh.js），序號送出／點歌唱完會存回去（一次一個 commit）
-   - 計數器、賓果：直接寫 fw-live Worker（fw-live.js），密碼和網站「場控遙控器」共用同一個 localStorage 欄位
+   - 休假模式：直接寫 fw-live Worker（fw-live.js），密碼和網站「場控遙控器」共用同一個 localStorage 欄位
    頁面本身不含任何資料。 */
 (async()=>{
   const FW=window.FW,$=id=>document.getElementById(id);
@@ -636,36 +587,26 @@ const d=await live.get();const k=JSON.stringify(d);if(k!==last){last=k;fn(d)}};
   let wake=null;const keepAwake=async()=>{try{if(document.visibilityState==='visible'&&navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}};
   document.addEventListener('visibilitychange',keepAwake);
 
-  /* ---------- 計數器與賓果（Worker；用 GitHub 登入就有權限，小工具密碼當備用） ---------- */
+  /* ---------- 休假模式（Worker；用 GitHub 登入就有權限，小工具密碼當備用） ---------- */
   const TK='fw-live-token';const own=()=>ls.get(TK)||'';
   let ghBad=false;const ghT=()=>{if(ghBad)return'';try{const a=JSON.parse(ls.get('fw-gh-auth')||'null');if(a&&a.t)return!a.exp||a.exp>Date.now()+60e3?a.t:'';return ls.get('fw-gh-token')||''}catch(e){return''}};
   const tok=()=>own()||ghT();
   async function atok(){if(own())return own();if(ghBad)return'';try{if(FW.gh&&FW.gh.token){const t=await FW.gh.token();if(t)return t}}catch(e){}return ghT()}
   let LIVE=null,busy=false;
-  const st=(t,cls)=>{const e=$('livest');e.textContent=t;e.className=cls||''};
-  function drawLive(){const box=$('live');$('tok').hidden=!!tok();
-    if(!LIVE){box.innerHTML=`<p class="m err">連不到直播小工具 Worker，稍後會自動再試。</p>`;return}
-    box.innerHTML=`<div class="fw-ctrs">${FW.live.counterHTML(LIVE,true)}</div>${FW.live.bingoHTML(LIVE,true)||'<p class="m">還沒設定賓果盤，到下面「編輯」填格子。</p>'}`;
+  const st=(t,cls)=>{const e=$('livest');e.textContent=t;e.className='m '+(cls||'')};
+  function drawLive(){$('tok').hidden=!!tok();
+    if(!LIVE){st('連不到直播小工具 Worker，稍後會自動再試。','err');return}
+    if(/^連不到/.test($('livest').textContent))st('');
     const r=$('rc'),m=LIVE.recharge_mode;if(!r.contains(document.activeElement)){r.on.checked=m.active;r.elements.title.value=m.title;r.msg.value=m.message;r.ret.value=(m.return_date||'').slice(0,10);r.img.value=m.postcard_image||''}
-    $('rcst').textContent=m.active?`開啟中${m.return_date?`・${m.return_date.slice(0,10)} 回來`:''}`:'正常開台';
-    const f=$('cfg');if(!f.contains(document.activeElement)){f.ctr.value=LIVE.counters.map(c=>c.label).join('\n');f.bt.value=LIVE.bingo.title;f.bs.value=String(LIVE.bingo.size);f.bc.value=LIVE.bingo.cells.map(c=>c.t).join('\n')}}
+    $('rcst').textContent=m.active?`開啟中${m.return_date?`・${m.return_date.slice(0,10)} 回來`:''}`:'正常開台'}
   async function post(body){
     if(busy)return null;busy=true;
     try{const tk=await atok();if(!tk){$('tok').hidden=false;$('tok').t.focus();st('請先用 GitHub 登入，或輸入小工具密碼','err');return null}
       LIVE=await FW.live.post(body,tk);drawLive();st('已更新 ✓','ok');return LIVE}
     catch(e){if(/密碼不對/.test(e.message||'')){if(own())ls.del(TK);else{ghBad=true;e.message='GitHub 登入沒有權限（或 Worker 還沒更新），請先輸入小工具密碼'}drawLive()}st(e.message||'更新失敗','err');return null}
     finally{busy=false}}
-  const bump=FW.live.bump(()=>LIVE,drawLive,post);
-  $('live').addEventListener('click',e=>{const c=e.target.closest('[data-ctr]');if(c){bump(c.dataset.ctr,+c.dataset.d);return}
-    const g=e.target.closest('[data-cell]');if(g)post({op:'cell',i:+g.dataset.cell})});
   $('tok').addEventListener('submit',e=>{e.preventDefault();const ok=ls.set(TK,e.target.t.value.trim());ghBad=false;e.target.t.value='';drawLive();st(ok?'密碼已存在這台裝置':'沒有存到密碼（瀏覽器可能封鎖了儲存）',ok?'ok':'err')});
   $('tokout').onclick=()=>{ls.del(TK);drawLive();$('tok').t.focus();st('請輸入新的小工具密碼','')};
-  $('clear').onclick=()=>{if(LIVE)post({op:'set',patch:{bingo:{...LIVE.bingo,cells:LIVE.bingo.cells.map(x=>({...x,on:false}))}}})};
-  $('cfg').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
-    const labels=f.ctr.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);const size=f.bs.value==='5'?5:3;const old=LIVE||FW.live.norm({});
-    const counters=labels.map((l,i)=>{const o=old.counters.find(c=>c.label===l);return{id:o?.id||'c'+i+Date.now().toString(36).slice(-3),label:l,n:o?.n||0}});
-    const cells=f.bc.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,size*size).map(t=>({t,on:!!old.bingo.cells.find(c=>c.t===t)?.on}));
-    post({op:'set',patch:{counters,bingo:{title:f.bt.value.trim(),size,cells}}}).then(r=>r&&toast('計數器與賓果已更新'))});
   let saveRc=null; // 登入後才有：把休假設定也存一份到資料 repo 的 cfg/recharge
   $('rc').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const img=f.img.value.trim();
     if(img&&!/^https:\/\//.test(img)){st('明信片圖片要是 https:// 開頭','err');return}

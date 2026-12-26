@@ -6,13 +6,6 @@ rep('<section class="panel" id="p-deal" role="tabpanel">','''<section class="pan
     <form id="fwHudTok" class="card" hidden><label>直播小工具密碼（Worker 的 ADMIN_TOKEN 或 MOD_TOKEN，只存在這台裝置）<input name="tok" type="password" autocomplete="off" required></label><button class="btn p">存在這台裝置</button></form>
     <div class="fw-hg">
       <div class="card"><h3>📣 本場工商必念</h3><div id="fwHudDeal"></div></div>
-      <div class="card"><h3>🎯 計數器與賓果</h3><div id="fwHudLive"></div>
-        <details><summary>編輯計數器與賓果盤</summary><form id="fwHudCfg">
-          <label>計數器（一行一個，最多 8 個）<textarea name="ctr" rows="3" data-nodraft></textarea></label>
-          <label>賓果標題<input name="bt" maxlength="40" data-nodraft></label>
-          <label>賓果大小<select name="bs" data-nodraft><option value="3">3 x 3</option><option value="5">5 x 5</option></select></label>
-          <label>賓果格子（一行一格，3x3 填 9 行、5x5 填 25 行）<textarea name="bc" rows="6" data-nodraft></textarea></label>
-          <button class="btn p">更新到前台與 OBS</button></form></details></div>
       <div class="card"><h3>🎁 抽獎序號池</h3><div id="fwHudKey"></div></div>
       <div class="card"><h3>🎤 點歌排隊</h3><div id="fwHudReq"></div></div>
     </div>
@@ -51,11 +44,5 @@ rep(".fw-crop label{margin-bottom:10px}",""".fw-crop label{margin-bottom:10px}
 .fw-hkeys .gone button{text-decoration:line-through;opacity:.45;cursor:default}
 .fw-hreq{margin:0;padding-left:1.4em;display:grid;gap:10px}.fw-hreq li{font-size:17px}.fw-hreq li span{display:grid}
 .fw-hreq small{color:#b9bcc6}.fw-hreq i{font-style:normal;font-size:13px;color:#ffd54a}.fw-hreq button{margin-top:4px}
-.fw-hud .fw-ctrs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.fw-hud .fw-ctr{flex:1 1 130px;display:grid;gap:4px;border:2px solid #3a3f4b;border-radius:12px;padding:8px 12px;background:#262a33}
-.fw-hud .fw-ctr b{font:900 34px ui-monospace,monospace}.fw-ctrb{display:flex;gap:6px}.fw-ctrb button{flex:1;min-height:48px;font:900 24px sans-serif;border:2px solid #3a3f4b;border-radius:10px;background:#323744;color:#fff;cursor:pointer}
-.fw-bgo p{display:flex;justify-content:space-between;margin:0 0 6px}.fw-bgok{font-weight:900;color:#ffd54a}
-.fw-bgg{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
-.fw-bgg>*{aspect-ratio:1;display:flex;align-items:center;justify-content:center;text-align:center;font:700 13px/1.2 sans-serif;padding:3px;border:2px solid #3a3f4b;border-radius:8px;background:#262a33;color:#f3f3f3;cursor:pointer}
-.fw-bgg [aria-pressed=true]{background:#ffd54a;color:#1b1410;text-decoration:line-through 2px}
 .fw-hud details{margin-top:10px}.fw-hud details label{display:block;margin:6px 0}
 .fw-rcf label{display:block;margin:6px 0}.fw-rcon{font-weight:700}""")
