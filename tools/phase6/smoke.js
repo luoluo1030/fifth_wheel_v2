@@ -39,6 +39,16 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       const tw=window.__tw;document.dispatchEvent(new CustomEvent('twitch',{detail:{st:{kitoseshiria:'x'}}}));o.live=q('.ab-bells em:not([hidden])').length+q('.ab-room.live').length+q('.ab-room.live .ab-man').filter(m=>m.style.getPropertyValue('--p')==='4').length;document.dispatchEvent(new CustomEvent('twitch',{detail:tw||{st:{}}}));
       B[0].click();location.hash='#buddies';await W(500);o.bud=vis();o.ov=document.documentElement.scrollWidth-innerWidth;return o});
     if(r.n!==5||r.first!=='luoluo1030'||r.pick!=='luoluo1030|noreen_cani|plumulq|kitoseshiria|'||!r.run||r.press!==1||r.go!==2||r.live!==3||!r.pj||r.bud!=='plumulq'||r.ov>0)throw new Error('關於與專案不對：'+JSON.stringify(r))},{...o,files:true});
+  // 粉絲專區（紀念品店）：八樣東西都點得到對應的那一張、店員會換台詞、測驗能考完、九宮格放進金框、查詢碼查得到，手機不能左右捲
+  for(const [n,o,q] of [['桌機',{viewport:{width:1400,height:900}},''],['iPhone',devices['iPhone 13'],''],['英文',{viewport:{width:1100,height:800}},'?lang=en']])await page(`粉絲專區（${n}）`,'index.html',q+'#fans',async pg=>{const r=await pg.evaluate(async()=>{const q=s=>[...document.querySelectorAll('#fans '+s)],W=t=>new Promise(r=>setTimeout(r,t)),o={};
+      o.hot=q('.sh-hot').length;o.miss=q('[data-go]').filter(b=>!document.getElementById(b.dataset.go)?.getClientRects().length).length+q('.sh a').filter(a=>!document.querySelector(a.getAttribute('href'))).length;
+      o.hid=q('.sh-hot,.sh-ck.at,.sh-bell,.sh-pc').filter(b=>{const c=b.getBoundingClientRect();scrollTo({top:c.top+scrollY-300,behavior:'instant'});const d=b.getBoundingClientRect(),e=document.elementFromPoint(d.x+d.width/2,d.y+d.height/2);return !e||!b.contains(e)}).map(b=>b.textContent||b.className);
+      const p=q('.sh-bub p')[0],a=p.textContent;q('.sh-bell')[0].click();await W(30);o.say=p.textContent!==a;
+      q('.sh-hot[data-say=quiz]')[0].click();await W(900);const t=document.getElementById('fw4quiz').getBoundingClientRect();o.go=t.top<innerHeight&&t.bottom>0;
+      q('[data-q=start]')[0].click();for(let i=0;i<10&&q('[data-qo]')[0];i++){q('[data-qo]')[0].click();await W(760)}o.quiz=!!q('.fw-qs')[0];
+      for(let i=0;i<3;i++)FW.gpick.toggle({k:'g',id:'t'+i,n:'測試'+i,img:'assets/shop/front.webp'});o.nine=q('.sh-fr i b').length+q('.sh-nine i b').length;o.dl=!q('[data-gd=make]')[0].disabled;FW.gpick.clear();
+      const f=q('#wq form')[0];f.querySelector('input').value='ABCDEF';f.requestSubmit();await W(300);o.wq=q('#wq .wqi').length;o.ov=document.documentElement.scrollWidth-innerWidth;return o});
+    if(r.hot!==8||r.miss||r.hid.length||!r.say||!r.go||!r.quiz||r.nine!==6||!r.dl||!r.wq||r.ov>0)throw new Error('粉絲專區不對：'+JSON.stringify(r))},o);
   // 時光標本室：標本瓶都在時鐘櫃裡、指針是台北時間、點瓶子開標本卡，手機不能左右捲
   await page('時光標本室','index.html','#timeline',async pg=>{const r=await pg.evaluate(()=>{const c=document.querySelector('#tlroom .tl-case'),J=[...c.querySelectorAll('.tl-jar')],f=c.querySelector('.tl-face').style,d=new Date(Date.now()+288e5),m=d.getUTCHours()*60+d.getUTCMinutes(),
       off=(a,b,n)=>{const x=Math.abs(parseFloat(a)-b)%n;return Math.min(x,n-x)};J[0].click();const title=document.querySelector('#tldlg[open] h3')?.textContent||'';
