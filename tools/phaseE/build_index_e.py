@@ -781,6 +781,44 @@ s = s[:i] + "  window.FWspPicks=()=>picks().map(v=>({id:spid(v.sp),t:v.t,a:v.a||
 for f in ['fw-music']:
     rep('</head>', f'<style id="{f}">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-musicjs">\n' + open(os.path.join(here, 'fw-music.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-26：實況中心四個分頁（#schedule 週表、#live 直播卡片、#multi 多視角、#clips 精華）改成復古電車的月台（fw-station.js／.css）
+ST_NAV = '<nav class="ptabs" aria-label="實況中心分頁"><a href="#schedule">週表</a><a href="#live">直播卡片</a><a href="#multi">多視角</a><a href="#clips">精華</a></nav>'
+def station(id, body, after=''):
+    global s
+    i = s.index(f'<section class="band page" id="{id}">'); j = s.index('</section>', i)
+    bg = ''.join(f'<i class="{c}"></i>' for c in ('sky', 'near', 'rail', 'plat', 'ceil', 'col l', 'col m', 'col r'))
+    fg = '<i class="awn"></i><i class="dial"></i><i class="bag"></i><i class="duo"><i class="seat"></i><i class="who2"><i class="a"></i><i class="b"></i><i class="c"></i></i></i>'
+    s = s[:i] + f'<section class="band page sta" id="{id}"><div class="sta-head"><h2>實況中心</h2>{ST_NAV}</div>\n  <div class="sta-hall"><div class="sta-bg" aria-hidden="true">{bg}</div><div class="sta-fg" aria-hidden="true">{fg}</div>\n  <div class="sta-in">{body}</div></div>{after}' + s[j:]
+station('schedule', """
+  <div class="sta-fr"><div id="fwrc2" hidden></div><div class="bh"><div><h3>本週實況週表</h3><p>平日晚上 8 點開台，休假日也有正當理由，請看清楚。</p></div>
+    <div class="wtabs" id="wtabs" aria-label="選擇要看誰的週表"></div></div>
+    <ul class="week" id="week"></ul>
+    <div class="bf"><div id="legend"></div>
+      <div class="sbs"><b>訂閱週表，開台時間會自己更新</b><a class="btn" href="https://calendar.google.com/calendar/r?cid=webcal://luoluo1030.github.io/fifth_wheel_v2/schedule.ics">Google 日曆</a><a class="btn" href="webcal://luoluo1030.github.io/fifth_wheel_v2/schedule.ics">iPhone／Mac／Outlook</a><button class="btn" type="button" id="icscp">複製訂閱網址</button><a class="btn" href="https://discord.gg/QuZtyZVXHB">加入 Discord</a></div>
+      <p hidden>訂閱網址：<code id="icsu">https://luoluo1030.github.io/fifth_wheel_v2/schedule.ics</code></p></div>
+  </div>""", '<div class="wrap s30" id="sch30"></div>')
+station('live', """
+  <div class="sta-fr"><div class="bh"><div><h3>現在誰在開台</h3><p>伍輪和實況夥伴的直播，點了才會開始播放。</p></div></div>
+    <p id="lvn" hidden></p>
+    <aside class="fw-lvw" id="fwlw" hidden aria-label="實況互動"></aside>
+    <div class="lvg" id="lvg"></div></div>""", '<div class="wrap sta-low"><p class="small" id="lvt">每分鐘自動檢查一次開台狀態。</p></div>')
+station('multi', """
+  <p id="mvn" hidden></p>
+  <div class="mvwrap" id="mvwrap"><div class="stage" id="stage"></div><div class="mvcbox" id="mvcbox" hidden></div></div>
+  <div class="mvbar desk">
+    <div class="pn"><h3>要看哪幾台</h3><div class="mvrow" id="mvpick"></div><form id="mvadd"><input id="mvin" placeholder="加其他 Twitch 帳號" aria-label="其他 Twitch 帳號" autocomplete="off" spellcheck="false"><button class="btn" type="submit">加入</button></form></div>
+    <div class="pn"><h3>聲音和聊天室</h3><div class="mvrow" id="fwmvaud"><button class="chip" type="button" data-aud="luoluo1030">只聽珞珞</button><button class="chip" type="button" data-aud="noreen_cani">只聽諾琳</button><button class="chip" type="button" data-aud="both">雙聲道</button></div>
+      <div class="mvrow"><label for="mvchat">聊天室</label><select id="mvchat" aria-label="顯示哪一台的聊天室"></select></div></div>
+    <div class="pn wide2"><h3>排版</h3><div class="mvrow"><div class="mvrow" id="mvlay"></div><i class="sep"></i><button class="chip" type="button" id="mvfs">全螢幕</button><button class="chip" type="button" id="mvshare">複製這組視角的連結</button></div></div></div>""", """<div class="wrap sta-low sta-help"><div><h3>怎麼用</h3><p>拖曳標題列或用 ◀ ▶ 換位置，⭐ 設成主畫面，🔊 決定要聽哪幾台，可以同時開好幾台、各自調音量。你的設定會記在這台裝置上。</p></div>
+  <div><h3>卡頓或沒聲音</h3><p>同時開越多台越吃網路和電腦效能，建議 4 台以內。按了 🔊 還是沒聲音，在那台畫面上點一下播放器的喇叭就好。</p></div></div>""")
+station('clips', """
+  <div class="chips" id="clf"></div>
+  <div class="clg" id="clg"></div>""")
+rep("on?stT(r):SCHST.st==='unpub'?'未定':'休'}", "on?stT(r):SCHST.st==='unpub'?'未定':'停駛'}")
+rep("'目前沒有開台，下次見！'", "'還沒發車，下次見！'")
+rep('content:"上面選幾台想看的頻道，就會出現在這裡。"', 'content:"在下面選幾台想看的頻道，就會出現在這裡。"')
+rep('</head>', '<style id="fw-station">\n' + open(os.path.join(here, 'fw-station.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-stationjs">\n' + open(os.path.join(here, 'fw-station.js'), encoding='utf-8').read() + '</script>\n</body>')
 # 2026-12-26：合作與委託、社群連結、Media Kit 改成冒險公會（fw-guild.js／.css）
 rep('</head>', '<style id="fw-guild">\n' + open(os.path.join(here, 'fw-guild.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-guildjs">\n' + open(os.path.join(here, 'fw-guild.js'), encoding='utf-8').read() + '</script>\n</body>')
