@@ -26,6 +26,9 @@
       const s=r.el.querySelector('.ab-scr');if(!on){s.classList.remove('tv');s.style.backgroundImage='';r.sh=''}else if(r.k===cur&&P.classList.contains('on')){const u=`https://static-cdn.jtvnw.net/previews-ttv/live_user_${r.ch}-640x360.jpg?t=${Math.floor(Date.now()/3e5)}`;if(r.sh!==u){r.sh=u;const im=new Image;im.onload=()=>{if(r.sh!==u)return;s.style.backgroundImage=`url(${u})`;s.classList.add('tv');s.width=s.width};im.src=u}}}};
   const pick=k=>{cur=k;P.dataset.k=k;for(const r of R){const on=r.k===k;if(on)load(r);r.el.classList.toggle('on',on);r.b.setAttribute('aria-pressed',on);if(r.ch)card(r).classList.toggle('ab-cur',on)}
     lit();if(matchMedia('(max-width:1180px)').matches)sc.scrollLeft=(k==='h'?581:Math.min(765,R.find(r=>r.k===k).x+165))/1536*sc.scrollWidth-sc.clientWidth/2}; // 手機一次看不到整間房，先停在人在的那一邊
+  // 換螢幕或拉視窗時，有字的東西跟著房間一起放大縮小；太窄時最多縮到 0.9，字才看得清楚
+  const mob=matchMedia('(max-width:1180px)');let pw=0;
+  new ResizeObserver(()=>{const w=P.clientWidth;if(!w||w===pw)return;pw=w;P.style.setProperty('--z',mob.matches?1:Math.max(.9,w/1500).toFixed(3));if(mob.matches)pick(cur)}).observe(P);
   bk.classList.add('ab-js');
   P.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||b===P||!(bells.contains(b)||dir.contains(b)))return;pick(b.dataset.k);if(dir.contains(b)){const h=card(R.find(r=>r.k===cur)).querySelector('h3');h.tabIndex=-1;h.focus({preventScroll:true})}});
   more.addEventListener('click',()=>{const o=P.classList.toggle('ab-open');more.setAttribute('aria-expanded',!o);more.firstChild.nodeValue=o?'打開介紹':'看整間房'});
