@@ -1,80 +1,79 @@
-/* 音樂動態（#spotify，2026-12-26）：像素音樂城市。兩人各一台播放機，背後的音量柱大樓只在那個人正在聽歌時會動（fw-music.js）。
-   城市、播放機外殼、小擺設是 ChatGPT 畫的圖（原檔和處理程式在專案檔案 music-page/）。一格像素 = --u。顏色跟網站的深淺色主題。圖在 assets/music/。 */
-#spotify{--u:4px;--ink:light-dark(#1c1a3d,#f1f0ff);--soft:light-dark(#55527c,#b9b6e0);--bg:light-dark(#f4f4fd,#121129);--sky:light-dark(#d8dbfe,#15113e);--card:light-dark(#fff,#211f49);--line:light-dark(#1c1a3d,#0a0920);--rule:light-dark(#d5d5f0,#37346b);--scr:#000;--on:#1ed760;
+/* 音樂動態（#spotify，2026-12-26）：日式公寓的窗邊，無印風配色。兩人各一台米白色收錄音機站在桌上，螢幕放正在聽的歌。
+   房間、播放機、小物是 ChatGPT 畫的圖（原檔和處理程式在專案檔案 music-page/），白天／晚上跟網站的深淺色主題。
+   --ih 是房間圖顯示的高度，播放機的腳要踩在圖上 87% 高的桌面，所以離底部 13%。 */
+#spotify{--ink:light-dark(#3d3a36,#f0ebe2);--soft:light-dark(#6b655c,#bdb5a8);--bg:light-dark(#faf7f1,#1f1d1b);--wall:light-dark(#eee6dd,#3d3937);--rule:light-dark(#e3dccf,#3b3733);--on:#1ed760;--ih:max(66.67vw,760px);
   padding:0;background:var(--bg);color:var(--ink)}
 #spotify.on{display:flow-root;overflow:clip}
-#spotify .wrap{position:relative;width:calc(100% - 2*max(5vw,16px))}
-#spotify :focus-visible{outline:4px solid light-dark(#5a50f0,#ffd23f);outline-offset:4px}
-#spotify :is(h2,h3,.mu-t){font-family:"Noto Sans TC",system-ui,sans-serif;font-weight:900}
-/* 像素缺角：外框 --line、裡面 --f */
-#spotify .mu-b{position:relative;isolation:isolate;--c:var(--u);--n:polygon(0 calc(2*var(--c)),var(--c) calc(2*var(--c)),var(--c) var(--c),calc(2*var(--c)) var(--c),calc(2*var(--c)) 0,calc(100% - 2*var(--c)) 0,calc(100% - 2*var(--c)) var(--c),calc(100% - var(--c)) var(--c),calc(100% - var(--c)) calc(2*var(--c)),100% calc(2*var(--c)),100% calc(100% - 2*var(--c)),calc(100% - var(--c)) calc(100% - 2*var(--c)),calc(100% - var(--c)) calc(100% - var(--c)),calc(100% - 2*var(--c)) calc(100% - var(--c)),calc(100% - 2*var(--c)) 100%,calc(2*var(--c)) 100%,calc(2*var(--c)) calc(100% - var(--c)),var(--c) calc(100% - var(--c)),var(--c) calc(100% - 2*var(--c)),0 calc(100% - 2*var(--c)))}
-#spotify .mu-b::before,#spotify .mu-b::after{content:"";position:absolute;z-index:-3;inset:0;background:var(--line);clip-path:var(--n);pointer-events:none}
-#spotify .mu-b::after{z-index:-2;inset:var(--c);background:var(--f)}
-/* 舞台 */
-#spotify .mu-stage{position:relative;background:url(../assets/music/city-day.webp) 50% 100%/1536px auto repeat-x,url(../assets/music/cloud-day.webp) calc(5vw - 265px) 24px/1536px auto repeat-x var(--sky);padding:clamp(28px,4vw,52px) 0 0}
-#spotify.dk .mu-stage{background-image:url(../assets/music/city-night.webp),url(../assets/music/cloud-night.webp)}
-#spotify .mu-city{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-#spotify h2{font-size:64px;line-height:1.15;margin:0 0 14px;letter-spacing:0}
-#spotify .mu-lede{margin:0;max-width:30em;font-size:17px;line-height:1.7}
-#spotify .mu-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(20px,3.4vw,48px);margin-top:8px}
-#spotify .mu-p{--me:#7b77ff;--me2:#544ed6;--txt:light-dark(#4a42d8,#b5b2ff);display:contents}
-#spotify .mu-p.nor{--me:#ff748f;--me2:#db4868;--txt:light-dark(#b8274a,#ffb0bf)}
-#spotify .mu-dv{position:relative;grid-row:1;padding-top:150px;margin-bottom:calc(-9*var(--u))}
-#spotify .mu-dev{--k:.5px;position:relative;isolation:isolate;padding:25px 20px 40px}
-#spotify .mu-dev::before{content:"";position:absolute;z-index:-1;inset:0;border:1px solid transparent;border-image:url(../assets/music/case-luo.webp) 49 93 74 112 fill/calc(49*var(--k)) calc(93*var(--k)) calc(74*var(--k)) calc(112*var(--k))}
-#spotify .nor .mu-dev::before{border-image-source:url(../assets/music/case-nor.webp)}
-/* 沒在聽時把指示燈關掉 */
-#spotify .mu-dev>i{position:absolute;z-index:-1;right:calc(67*var(--k));bottom:calc(35*var(--k));width:calc(17*var(--k));height:calc(17*var(--k));background:#2a2560}#spotify .play .mu-dev>i{display:none}
-/* 站在播放機上的小擺設 */
-#spotify .mu-pr{position:absolute;inset:auto 28px 100%;display:flex;align-items:flex-end;justify-content:flex-end;gap:22px;height:132px;pointer-events:none}
-#spotify .mu-pr img{flex:none;height:calc(var(--h)*1%);width:auto;margin-bottom:-2px}#spotify .mu-pr img:first-child{margin-right:auto}
-#spotify .play .mu-pr img{animation:mubob .6s steps(2,jump-none) infinite alternate}#spotify .play .mu-pr img:nth-child(2){animation-delay:-.3s}
-@keyframes mubob{to{translate:0 -4px}}
-#spotify .mu-scr{background:var(--scr);border:5px solid #1c1440;display:grid;grid-template-columns:clamp(120px,14.4vw,196px) minmax(0,1fr);gap:20px;padding:16px;color:#fff}
-#spotify .mu-scr>:is(img,.mu-no){border-radius:4px;width:100%;aspect-ratio:1;object-fit:cover;background:#2a2a2a}
-#spotify .mu-in{display:flex;flex-direction:column;align-items:flex-start}
-#spotify .mu-st{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:16px;line-height:1.5;color:#c4c4c4}
-#spotify .mu-st::before{content:"";flex:none;width:12px;height:12px;background:#7a7a7a}
-#spotify .play .mu-st{color:var(--on)}#spotify .play .mu-st::before{background:var(--on);animation:mublink 1.2s steps(2,jump-none) infinite}
-@keyframes mublink{to{opacity:.25}}
-#spotify .mu-t{margin:0;font-size:30px;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-#spotify .mu-a{margin:8px 0 0;font-size:16px;line-height:1.5;color:#d6d6d6;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-#spotify .mu-sp{display:inline-flex;align-items:center;gap:12px;margin-top:auto;padding-top:12px;text-decoration:none;color:#fff;font-size:15px;font-weight:700;text-underline-offset:4px}
-#spotify .mu-sp img{width:28px;height:28px}#spotify .mu-sp:hover{text-decoration:underline}
-#spotify .mu-ctl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
-#spotify .mu-btn span{background:var(--f)}
-#spotify .mu-n{background:#746cfc;font:900 22px/1.3 "Noto Sans TC",sans-serif;color:#1c1a3d}
-#spotify .nor .mu-n{background:#fd6d90}
-#spotify .mu-btn{--f:#000;--line:#000;all:unset;box-sizing:border-box;position:relative;isolation:isolate;cursor:pointer;display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:8px 20px 8px 10px;color:#fff;font:700 16px/1.4 "Noto Sans TC",sans-serif}
-#spotify .mu-btn:hover{--f:#242424}#spotify .mu-btn:active{translate:0 4px}
-#spotify .mu-btn i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#1ed760}#spotify .mu-btn i::before{content:"";width:15px;height:20px;margin-left:4px;background:#000;clip-path:polygon(0% 0%,20% 0%,20% 10%,40% 10%,40% 20%,60% 20%,60% 30%,80% 30%,80% 40%,100% 40%,100% 60%,80% 60%,80% 70%,60% 70%,60% 80%,40% 80%,40% 90%,20% 90%,20% 100%,0% 100%)}
+#spotify .wrap{position:relative;max-width:none;width:min(1500px,100% - 2*max(5vw,16px))}
+#spotify :focus-visible{outline:3px solid light-dark(#0b6b31,#1ed760);outline-offset:3px}
+#spotify :is(h2,h3,.mu-t){font-family:"Noto Sans TC",system-ui,sans-serif;font-weight:900;letter-spacing:0}
+/* 牆的上半截和一條橡木長押 */
+#spotify .mu-top{background:var(--wall);padding:clamp(20px,2.6vw,36px) 0 clamp(16px,1.8vw,24px);border-bottom:10px solid light-dark(#d8c6a8,#6f5f4b);box-shadow:inset 0 -1px 0 light-dark(#b7a383,#2b2520)}
+#spotify .mu-top .wrap{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 28px}
+#spotify h2{font-size:clamp(36px,3.8vw,54px);line-height:1.2;margin:0}
+#spotify .mu-lede{margin:0;font-size:16px;line-height:1.7;color:light-dark(#57514a,#d3cbbf)}
+/* 房間 */
+#spotify .mu-stage{position:relative;padding:clamp(150px,18.5vw,330px) 0 calc(var(--ih)*.115);background:var(--wall) 50% 100%/auto var(--ih) no-repeat}
+#spotify.lt .mu-stage{background-image:url(../assets/music/room-day.webp)}#spotify.dk .mu-stage{background-image:url(../assets/music/room-night.webp)}
+#spotify .mu-stage::before{content:"";position:absolute;inset:0 0 auto;height:14px;background:linear-gradient(#0003,#0000)}
+#spotify .mu-duo{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(16px,4.4vw,72px)}
+#spotify .mu-dev{position:relative;aspect-ratio:1469/935;container-type:inline-size;color:#fff}
+#spotify .mu-dev::before{content:"";position:absolute;z-index:-1;inset:auto -3% -5%;height:12%;background:radial-gradient(50% 50%,light-dark(#5a422699,#000b) 55%,#0000)}
+#spotify .mu-dev{isolation:isolate}
+#spotify .mu-body{position:absolute;inset:0;width:100%;height:100%}
+#spotify.dk :is(.mu-body,.mu-pr img,.mu-mug){filter:brightness(.74) saturate(.9)}#spotify.dk .mu-pr .lamp{filter:drop-shadow(0 0 26px #ffdf9f88)}
+#spotify .mu-led{position:absolute;left:86.4%;top:3.6%;width:2.4%;aspect-ratio:1;border-radius:50%;background:light-dark(#a9a49b,#5d5953)}
+#spotify .play .mu-led{background:none;box-shadow:0 0 10px 3px #1ed76099}
+/* 站在播放機上的小物，--x 左邊位置、--w 寬度（都以播放機寬度計） */
+#spotify .mu-pr img{position:absolute;left:var(--x);width:var(--w);height:auto;bottom:92.6%;filter:drop-shadow(3px 3px 1px #3a2c1a40)}
+#spotify :is(.mu-pr,.mu-mug,.mu-led){pointer-events:none}
+#spotify .mu-mug{position:absolute;z-index:2;left:50%;bottom:calc(var(--ih)*-.045);width:clamp(76px,8vw,130px);translate:-50%;filter:drop-shadow(5px 4px 2px #3a2c1a4d)}
+/* 螢幕和面板：位置照播放機的圖 */
+#spotify .mu-scr{position:absolute;left:9.7%;top:18.5%;width:80.5%;height:49.7%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3.4cqw;padding:2.2cqw;background:#000}
+#spotify .mu-scr>:is(img,.mu-no){border-radius:4px;height:100%;aspect-ratio:1;object-fit:cover;background:#2a2a2a;min-height:0}
+#spotify .mu-in{display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:0}
+#spotify .mu-st{display:flex;align-items:center;gap:8px;margin:0 0 1cqw;font-size:clamp(13px,2.5cqw,17px);line-height:1.4;color:#c4c4c4}
+#spotify .mu-st:has(+.mu-t){white-space:nowrap}
+#spotify .mu-st::before{content:"";flex:none;width:10px;height:10px;background:#7a7a7a}
+#spotify .play .mu-st{color:var(--on)}#spotify .play .mu-st::before{background:var(--on)}
+#spotify :is(.mu-t,.mu-a){display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;-webkit-line-clamp:1}
+#spotify .mu-t{margin:0;font-size:clamp(17px,4.6cqw,32px);line-height:1.3;-webkit-line-clamp:2}
+#spotify .mu-a{margin:.6cqw 0 0;font-size:clamp(13px,2.6cqw,18px);line-height:1.45;color:#d6d6d6}
+#spotify .mu-sp{display:inline-flex;align-items:center;gap:10px;margin-top:auto;text-decoration:none;color:#fff;font-size:clamp(13px,2.4cqw,16px);font-weight:700;text-underline-offset:4px}
+#spotify .mu-sp img{width:clamp(21px,4.4cqw,30px);height:auto}#spotify .mu-sp:hover{text-decoration:underline}
+#spotify .mu-n{position:absolute;left:5.5%;top:76.8%;width:20.4%;height:11.6%;display:grid;place-items:center;border-radius:3px;background:#ebe6dc;box-shadow:inset 0 1px 0 #fff,0 2px 0 #0004;color:#3d3a36;font-weight:900;font-size:clamp(14px,3.2cqw,22px);line-height:1}
+#spotify .mu-eq{position:absolute;left:29.2%;top:77.2%;width:17.1%;height:10.8%;image-rendering:pixelated}
+#spotify .mu-btn{all:unset;box-sizing:border-box;position:absolute;left:49.6%;top:76.7%;width:45%;height:11.8%;display:flex;align-items:center;justify-content:center;gap:1.6cqw;padding:0 1.6cqw;cursor:pointer;border-radius:4px;background:#2c2a28;box-shadow:inset 0 1px 0 #6b6762,inset 0 -3px 0 #151413,0 2px 3px #0006;color:#fff;font:700 clamp(12px,2.6cqw,17px)/1.2 "Noto Sans TC",sans-serif}
+#spotify .mu-btn::after{content:"";position:absolute;inset:-9px 0}
+#spotify .mu-btn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#2c2a28}
+#spotify .mu-btn:hover,#spotify .mu-btn:hover span{background:#3b3835}#spotify .mu-btn:active{translate:0 2px;box-shadow:inset 0 2px 3px #000}
+#spotify .mu-btn i{flex:none;display:grid;place-items:center;width:clamp(20px,5cqw,34px);aspect-ratio:1;border-radius:50%;background:#1ed760}
+#spotify .mu-btn i::before{content:"";width:34%;height:44%;margin-left:12%;background:#000;clip-path:polygon(0 0,100% 50%,0 100%)}
 /* 兩人都沒在聽：黑膠推薦 */
-#spotify .mu-low{padding:calc(9*var(--u) + 44px) 0 clamp(48px,6vw,80px)}
+#spotify .mu-low{padding:clamp(36px,4vw,56px) 0 clamp(48px,6vw,80px)}
 #spotify h3{font-size:28px;line-height:1.3;letter-spacing:0;margin:0}
 #spotify .mu-rec{margin-bottom:48px}#spotify .mu-rec p{margin:6px 0 18px;color:var(--soft)}
 #spotify .mu-recs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 #spotify .mu-rc{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:148px minmax(0,1fr);gap:8px;align-items:center}
 #spotify .mu-sl{position:relative;width:104px;height:104px}
-#spotify .mu-sl::before{content:"";position:absolute;inset:4px -36px 4px auto;width:96px;border-radius:50%;background:radial-gradient(circle,#1c1a3d 0 5px,#ffd23f 5px 17px,transparent 17px),repeating-radial-gradient(circle,#1c1a3d 0 4px,#33306a 4px 6px);transition:translate .2s steps(3)}
+#spotify .mu-sl::before{content:"";position:absolute;inset:4px -36px 4px auto;width:96px;border-radius:50%;background:radial-gradient(circle,#2a2826 0 5px,#c9b08a 5px 17px,transparent 17px),repeating-radial-gradient(circle,#2a2826 0 4px,#45423d 4px 6px);transition:translate .2s steps(3)}
 #spotify .mu-rc:hover .mu-sl::before{translate:8px}
-#spotify .mu-sl img{position:relative;display:block;width:104px;height:104px;object-fit:cover;outline:4px solid light-dark(#1c1a3d,#0a0920);outline-offset:-4px}
+#spotify .mu-sl img{position:relative;display:block;width:104px;height:104px;object-fit:cover;box-shadow:0 0 0 1px #0002,3px 4px 0 #0002}
 #spotify .mu-rc b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:17px;line-height:1.4}#spotify .mu-rc small{font-size:14px;color:var(--soft)}
 /* 最近聽過 */
 #spotify .mu-by{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:34px;font-size:15px;color:var(--soft)}
 #spotify .mu-by i{width:112px;height:35px;background:light-dark(#000,#fff);-webkit-mask:url(../assets/music/spotify.svg) 0/100% 100%;mask:url(../assets/music/spotify.svg) 0/100% 100%}
 #spotify .mu-ls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(20px,3.4vw,48px)}
-#spotify .mu-ls h3{padding-bottom:14px;border-bottom:4px solid var(--me)}
-#spotify .mu-l.luo{--me:#7b77ff}#spotify .mu-l.nor{--me:#ff748f}
+#spotify .mu-ls h3{padding-bottom:14px;border-bottom:3px solid light-dark(#cdb892,#8d7a5c)}
 #spotify .mu-l ol{list-style:none;margin:0;padding:0}
-#spotify .mu-l li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 0;border-bottom:2px solid var(--rule)}
+#spotify .mu-l li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
 #spotify .mu-l img{border-radius:4px;display:block;width:52px;height:52px;object-fit:cover;background:var(--rule)}
 #spotify .mu-l b{display:block;font-size:16px;line-height:1.45;overflow-wrap:anywhere}#spotify .mu-l a{color:inherit;text-decoration:none}#spotify .mu-l a:hover{text-decoration:underline;text-underline-offset:4px}
 #spotify .mu-l :is(span,time){font-size:14px;color:var(--soft)}#spotify .mu-l time{white-space:nowrap}
 #spotify .mu-tip{margin:28px 0 0;font-size:14px;color:var(--soft)}
-@media(max-width:1180px){#spotify .mu-pr{height:104px;gap:12px}#spotify .mu-dv{padding-top:124px}#spotify .mu-t{font-size:22px}}
-@media(max-width:900px){#spotify .mu-pr{height:84px;inset-inline:16px}#spotify .mu-dv{padding-top:104px}#spotify h2{font-size:52px}#spotify .mu-scr{grid-template-columns:minmax(0,1fr);gap:14px}#spotify .mu-scr>:is(img,.mu-no){max-width:190px}#spotify .mu-recs{grid-template-columns:minmax(0,1fr)}#spotify .mu-ctl{flex-wrap:wrap}}
-@media(max-width:700px){#spotify h2{font-size:42px}#spotify h3{font-size:22px}#spotify .mu-duo,#spotify .mu-ls{grid-template-columns:minmax(0,1fr)}
-  #spotify .mu-dv{grid-row:auto;padding-top:92px;margin-bottom:0}
-  #spotify .mu-p+.mu-p .mu-dv{margin-bottom:calc(-9*var(--u))}
-  #spotify .mu-dev{--k:.38px;padding:20px 14px 32px}#spotify .mu-pr{height:78px;inset-inline:16px;gap:12px}#spotify .mu-scr{grid-template-columns:104px minmax(0,1fr);gap:14px;padding:12px}#spotify .mu-t{font-size:22px}#spotify .mu-st{font-size:14px;margin-bottom:6px}#spotify .mu-btn{padding:8px 14px 8px 8px;font-size:16px}}
+@media(max-width:900px){#spotify .mu-recs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){#spotify{--ih:calc(127vw + 250px)}#spotify h3{font-size:22px}#spotify .mu-ls,#spotify .mu-duo{grid-template-columns:minmax(0,1fr)}
+  /* 手機：兩台疊起來，小物只放在上面那台 */
+  #spotify .mu-stage{padding-top:128px}#spotify .mu-duo{row-gap:0}#spotify .mu-p.luo{position:relative;z-index:1;margin-bottom:-4.5%}#spotify .mu-p.nor .mu-pr{display:none}
+  #spotify .mu-mug{display:none}#spotify .mu-t{-webkit-line-clamp:1}#spotify .mu-st{margin:0}}
 @media(prefers-reduced-motion:reduce){#spotify *{animation:none!important;transition:none!important}}
