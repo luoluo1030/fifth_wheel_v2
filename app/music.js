@@ -4,6 +4,7 @@
    - Spotify 元素照官方規定（developer.spotify.com/documentation/design）：標誌不能重畫、像素化、改色或蓋在封面上；綠色標誌只放黑底或白底；封面不裁切、圓角 4px
    - 最近聽過的歌用對話講：點座位上的人物，或按「再問一首」。台詞在 SAY，只講 Spotify 查得到的事（歌名、歌手、什麼時候聽的）；英文在 fw-i18n.js 的 RX
    - 對話框是一張火車票：左邊票身（頭像、歌名、封面），右邊票根（按鈕），手機票根在下面
+   - 頭像 4 欄是表情（聽歌、聊天、想一想、聊完了，--e），2 列是閉嘴和張嘴，剛講話時輪流播
    - 台詞在說話的人頭上（#mubub），珞珞的往左長、諾琳的往右長，不會蓋到另一個人
    - 車聲：程式即時合成（低沉的輪軌聲＋每 1.6 秒一次的喀噠喀噠），跟全站的介面音效同一個開關、預設靜音；只在這頁播，切走、切分頁或開始播歌單就淡出
    - 螢幕右上角是像素音量條，那個人正在聽歌時才會跳（裝飾，不是真的音量） */
@@ -27,10 +28,10 @@ ${x?`<p class="mu-t">${esc(x.name)}</p><p class="mu-a">${esc(x.artist)}</p>`:''}
   const talk=anim=>{const p=Q[who],S=SAY[who],o=PL[K[who][2]],all=[...(p?.now?[p.now]:[]),...(p?.recent||[])],n=all.length;at=n?at%(n+1):0;
     const x=all[at],y=all[at-1],z=x&&short(x),line=!n?S.no:!x?S.end:at===0?(p.now?S.now(z):S.first(z)):y.artist===x.artist?S.same(z):S.more[at%2](z);
     const b=Q[1-who],also=x&&[b?.now,...(b?.recent||[])].some(z=>z&&z.artist===x.artist);
-    const h=`<div class="mu-box ${K[who][0]}"><div class="mu-tk"><div class="mu-hd"><span>伍輪號列車</span>${x?`<span>第 ${at+1} 首，共 ${n} 首</span>`:''}</div><div class="mu-who"><i aria-hidden="true"></i><h3>${K[who][1]}</h3></div><div class="mu-say"><p class="mu-now">${x?`<b>${esc(x.name)}</b><span>${esc(x.artist)}</span><small>${at===0&&p.now?'正在聽':ago(x.at)}</small>`:n&&o?`<b>${esc(o.name.replace(/^[^\p{L}]+/u,''))}</b>`:''}</p>${also?`<p class="mu-also">${K[1-who][1]}最近也聽了 ${esc(z.artist)}。</p>`:''}</div>${x?pic(x):''}</div>
+    const h=`<div class="mu-box ${K[who][0]}"><div class="mu-tk"><div class="mu-hd"><span>伍輪號列車</span>${x?`<span>第 ${at+1} 首，共 ${n} 首</span>`:''}</div><div class="mu-who" style="--e:${!n?2:!x?3:at===0?(p.now?0:1):at%2?2:1};--k:${Math.min(9,Math.ceil(line.length/4))}"><i aria-hidden="true"></i><h3>${K[who][1]}</h3></div><div class="mu-say"><p class="mu-now">${x?`<b>${esc(x.name)}</b><span>${esc(x.artist)}</span><small>${at===0&&p.now?'正在聽':ago(x.at)}</small>`:n&&o?`<b>${esc(o.name.replace(/^[^\p{L}]+/u,''))}</b>`:''}</p>${also?`<p class="mu-also">${K[1-who][1]}最近也聽了 ${esc(z.artist)}。</p>`:''}</div>${x?pic(x):''}</div>
 <div class="mu-ask">${n?`<button type="button" data-next>${x?'再問一首':'從頭再問一次'}</button>`:''}${!x&&n&&o?`<button type="button" data-bgmplay="${esc(o.id)}" data-title="${esc(o.name)}">播放歌單</button>`:''}${!x&&n&&who?'<a href="#songform">點一首歌</a>':''}<button type="button" data-who="${1-who}">換問${K[1-who][1]}</button>${ok(x?.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">在 Spotify 開啟</a>`:''}</div></div>`;
     if(said!==h+line){if(said.slice(0,h.length)!==h||!T.firstChild)T.innerHTML=h;said=h+line;B.className='mu-bub '+K[who][0];B.innerHTML=`<p class="mu-line">${esc(line)}</p>`}
-    if(anim){B.classList.remove('in');void B.offsetWidth;B.classList.add('in');const m=innerWidth<901?72:12,t=B.getBoundingClientRect().top-(document.querySelector('header')?.offsetHeight||64)-22,e=T.getBoundingClientRect().bottom+m-innerHeight,y=t<0?t:e>0?Math.min(e,t):0;if(y)scrollBy({top:y,behavior:still.matches?'auto':'smooth'})}
+    if(anim){[B,T.firstChild].forEach(b=>b.classList.remove('in'));void B.offsetWidth;[B,T.firstChild].forEach(b=>b.classList.add('in'));const m=innerWidth<901?72:12,t=B.getBoundingClientRect().top-(document.querySelector('header')?.offsetHeight||64)-22,e=T.getBoundingClientRect().bottom+m-innerHeight,y=t<0?t:e>0?Math.min(e,t):0;if(y)scrollBy({top:y,behavior:still.matches?'auto':'smooth'})}
     P.querySelectorAll('.mu-ch').forEach((c,i)=>{c.classList.toggle('on',i===who);c.classList.toggle('play',play[i])})};
   P.addEventListener('click',e=>{const b=e.target.closest('[data-who],[data-next]');if(!b)return;const ch=b.classList.contains('mu-ch');
     if('next' in b.dataset||+b.dataset.who===who)at++;else{who=+b.dataset.who;at=0}talk(true);if(!ch)(T.querySelector('next' in b.dataset?'[data-next]':'[data-who]')||T.querySelector('button'))?.focus({preventScroll:true})});
