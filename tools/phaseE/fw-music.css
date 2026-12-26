@@ -61,9 +61,10 @@
 #spotify .mu-hd span+span{font-weight:400;font-variant-numeric:tabular-nums}
 #spotify .mu-who{--f:122px;position:relative;width:var(--f);padding-bottom:19px}
 /* 頭像：4 欄是時段，4 列是平常、反應一、反應二閉嘴、反應二張嘴 */
-#spotify .mu-who i{display:block;box-sizing:border-box;width:var(--f);aspect-ratio:122/155;border:6px solid #b98a42;border-radius:4px;box-shadow:0 0 0 2px #4a3318;background:url(../assets/music/face-luo.webp) var(--col,33.333%) 0/400% 400%,linear-gradient(#4a3318 0 3px,#0000 0),linear-gradient(#7c3230,#4d1c1c);background-origin:padding-box}
+#spotify .mu-who i{position:relative;display:block;box-sizing:border-box;width:var(--f);aspect-ratio:122/155;border:6px solid #b98a42;border-radius:4px;box-shadow:0 0 0 2px #4a3318;background:url(../assets/music/face-luo.webp) var(--col,33.333%) 0/400% 400%,linear-gradient(#4a3318 0 3px,#0000 0),linear-gradient(#7c3230,#4d1c1c);background-origin:padding-box}
 #spotify .nor .mu-who i{background-image:url(../assets/music/face-nor.webp),linear-gradient(#4a3318 0 3px,#0000 0),linear-gradient(#35604f,#1b382d)}
 #spotify .mu-box.s1 .mu-who i{background-position-y:33.333%}#spotify .mu-box.s2 .mu-who i{background-position-y:66.667%;animation:musp .26s steps(1) var(--k)}@keyframes musp{0%{background-position-y:100%}50%,100%{background-position-y:66.667%}}
+#spotify .mu-who .gh{position:absolute;left:0;top:0}
 #spotify .mu-box .mu-who h3{text-align:center;position:absolute;left:50%;bottom:0;translate:-50%;white-space:nowrap;min-width:76px;box-sizing:border-box;margin:0;padding:3px 14px 5px;font-size:16px;line-height:1.35;color:#2b1c08;background:#d9ab58;box-shadow:inset 0 2px 0 #f3d591,inset 0 -3px 0 #a3762f,0 0 0 2px #4a3318}
 #spotify .mu-tk>:is(img,.mu-no){width:116px;height:116px;border-radius:4px;object-fit:cover;background:#2a2a2a;box-shadow:0 0 0 6px #fffaf0,0 0 0 8px #b79c68}
 #spotify .mu-say:last-child{grid-column:2/-1}#spotify .mu-say{min-width:0;padding-left:4px}
@@ -124,16 +125,6 @@
 #spotify .mu-l b{display:block;font-size:16px;line-height:1.45;overflow-wrap:anywhere}#spotify .mu-l a{color:inherit;text-decoration:none}#spotify .mu-l a:hover{text-decoration:underline;text-underline-offset:4px}
 #spotify .mu-l :is(span,time){font-size:14px;color:var(--soft)}#spotify .mu-l time{white-space:nowrap}
 #spotify .mu-tip{margin:28px 0 0;font-size:14px;color:var(--soft)}
-/* 電腦版：車廂不滿版，收成置中的一張畫，標題、車票、推薦都跟它同寬。寬度也看視窗高度，讓整節車廂盡量一眼看完；最窄 1000px，螢幕裡的字才放得下 */
-@media(min-width:901px){
-  #spotify{--w:min(1240px,100vw - 64px,max(1000px,(100vh - 200px)*1.5))}
-  #spotify .wrap{width:var(--w)}
-  #spotify .mu-top{background:none;color:var(--ink);padding:clamp(22px,2.6vw,36px) 0 28px}
-  #spotify .mu-stage{width:var(--w);margin:0 auto;box-shadow:0 0 0 3px #3a2712,0 0 0 9px var(--brass),0 0 0 12px #3a2712,0 18px 0 6px #0002}
-  #spotify .mu-talk{margin-top:36px}
-  /* 螢幕縮小後，封面讓出一點寬度，歌單名稱才不會被截斷 */
-  @container (max-width:500px){#spotify .mu-scr{gap:5.5cqh}#spotify .mu-scr>:is(img,.mu-no){height:78%}#spotify .mu-go{gap:10px}#spotify .mu-sp{gap:6px}#spotify .mu-btn{gap:7px;padding-inline:9px 10px}#spotify .mu-p:not(.play) .mu-eq{display:none}#spotify .mu-p:not(.play) .mu-st{padding-right:0}}
-  @container (max-width:405px){#spotify .mu-scr{padding:6cqh}#spotify .mu-scr>:is(img,.mu-no){height:60%}#spotify .mu-go{gap:7px}#spotify .mu-btn{gap:5px;padding-inline:7px 8px}}}
 @media(max-width:900px){#spotify .mu-recs{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){
   /* 手機、小平板：兩面螢幕上下排在牆上（黃銅框用九宮格切圖拉伸），下面只露出中間那扇窗和座位 */
