@@ -2574,10 +2574,21 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 #spotify .mu-l b{display:block;font-size:16px;line-height:1.45;overflow-wrap:anywhere}#spotify .mu-l a{color:inherit;text-decoration:none}#spotify .mu-l a:hover{text-decoration:underline;text-underline-offset:4px}
 #spotify .mu-l :is(span,time){font-size:14px;color:var(--soft)}#spotify .mu-l time{white-space:nowrap}
 #spotify .mu-tip{margin:28px 0 0;font-size:14px;color:var(--soft)}
+/* 電腦版：車廂不滿版，收成置中的一張畫，標題、車票、推薦都跟它同寬。寬度也看視窗高度，讓整節車廂盡量一眼看完；最窄 1000px，螢幕裡的字才放得下 */
+@media(min-width:901px){
+  #spotify{--w:min(1240px,100vw - 64px,max(1000px,(100vh - 200px)*1.5))}
+  #spotify .wrap{width:var(--w)}
+  #spotify .mu-top{background:none;color:var(--ink);padding:clamp(22px,2.6vw,36px) 0 28px}
+  #spotify .mu-stage{width:var(--w);margin:0 auto;box-shadow:0 0 0 3px #3a2712,0 0 0 9px var(--brass),0 0 0 12px #3a2712,0 18px 0 6px #0002}
+  #spotify .mu-talk{margin-top:36px}
+  /* 螢幕縮小後，封面讓出一點寬度，歌單名稱才不會被截斷 */
+  @container (max-width:500px){#spotify .mu-scr{gap:5.5cqh}#spotify .mu-scr>:is(img,.mu-no){height:78%}#spotify .mu-go{gap:10px}#spotify .mu-sp{gap:6px}#spotify .mu-btn{gap:7px;padding-inline:9px 10px}#spotify .mu-p:not(.play) .mu-eq{display:none}#spotify .mu-p:not(.play) .mu-st{padding-right:0}}
+  @container (max-width:405px){#spotify .mu-scr{padding:6cqh}#spotify .mu-scr>:is(img,.mu-no){height:60%}#spotify .mu-go{gap:7px}#spotify .mu-btn{gap:5px;padding-inline:7px 8px}}}
 @media(max-width:900px){#spotify .mu-recs{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){
   /* 手機、小平板：兩面螢幕上下排在牆上（黃銅框用九宮格切圖拉伸），下面只露出中間那扇窗和座位 */
   #spotify{--w:calc(100vw*1536/560)}
+  #spotify .mu-p:not(.play) .mu-eq{display:none}#spotify .mu-p:not(.play) .mu-st{padding-right:0}
   #spotify .mu-stage{border-top:6px solid var(--brass);padding-top:18px}
   #spotify .mu-duo{position:relative;inset:auto;display:grid;gap:26px;width:min(680px,100% - 28px);margin:0 auto 20px}
   #spotify .mu-dev{position:relative;left:auto!important;top:auto;width:100%;height:auto;aspect-ratio:1.95;box-sizing:border-box;border:24px solid;border-image:url(../assets/music/frame.webp) 50 fill/40px/8px;background:none}
