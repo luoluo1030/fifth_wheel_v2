@@ -28,24 +28,36 @@ ${x?`<p class="mu-t">${esc(x.name)}</p><p class="mu-a">${esc(x.artist)}</p>`:''}
   const talk=anim=>{const p=Q[who],S=SAY[who],o=PL[K[who][2]],all=[...(p?.now?[p.now]:[]),...(p?.recent||[])],n=all.length;at=n?at%(n+1):0;
     const x=all[at],y=all[at-1],z=x&&short(x),line=!n?(p?.err?S.err:S.no):!x?S.end:at===0?(p.now?S.now(z):S.first(z)):y.artist===x.artist?S.same(z):S.more[at%2](z);
     const b=Q[1-who],also=x&&[b?.now,...(b?.recent||[])].some(z=>z&&z.artist===x.artist);
-    const h=`<div class="mu-box ${K[who][0]}"><div class="mu-tk"><div class="mu-hd"><span>伍輪號列車</span>${x?`<span>第 ${at+1} 首，共 ${n} 首</span>`:''}</div><div class="mu-who" style="--k:${Math.min(9,Math.ceil(line.length/4))}"><i aria-hidden="true"></i><h3>${K[who][1]}</h3></div><div class="mu-say"><p class="mu-now">${x?`<b>${esc(x.name)}</b><span>${esc(x.artist)}</span><small>${at===0&&p.now?'正在聽':ago(x.at)}</small>`:n&&o?`<b>${esc(o.name.replace(/^[^\p{L}]+/u,''))}</b>`:''}</p>${also?`<p class="mu-also">${K[1-who][1]}最近也聽了 ${esc(z.artist)}。</p>`:''}</div>${x?pic(x):''}</div>
+    const h=`<div class="mu-box ${K[who][0]}"><div class="mu-tk"><div class="mu-hd"><span>伍輪號列車</span>${x?`<span>第 ${at+1} 首，共 ${n} 首</span>`:''}</div><div class="mu-who"><i aria-hidden="true"></i><h3>${K[who][1]}</h3></div><div class="mu-say"><p class="mu-now">${x?`<b>${esc(x.name)}</b><span>${esc(x.artist)}</span><small>${at===0&&p.now?'正在聽':ago(x.at)}</small>`:n&&o?`<b>${esc(o.name.replace(/^[^\p{L}]+/u,''))}</b>`:''}</p>${also?`<p class="mu-also">${K[1-who][1]}最近也聽了 ${esc(z.artist)}。</p>`:''}</div>${x?pic(x):''}</div>
 <div class="mu-ask">${n?`<button type="button" data-next>${x?'再問一首':'從頭再問一次'}</button>`:''}${!x&&n&&o?`<button type="button" data-bgmplay="${esc(o.id)}" data-title="${esc(o.name)}">播放歌單</button>`:''}${!x&&n&&who?'<a href="#songform">點一首歌</a>':''}<button type="button" data-who="${1-who}">換問${K[1-who][1]}</button>${ok(x?.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">在 Spotify 開啟</a>`:''}</div></div>`;
     if(said!==h+line){if(said.slice(0,h.length)!==h||!T.firstChild)T.innerHTML=h;said=h+line;B.className='mu-bub '+K[who][0];B.innerHTML=`<p class="mu-line">${esc(line)}</p>`}
     if(anim){[B,T.firstChild].forEach(b=>b.classList.remove('in'));void B.offsetWidth;[B,T.firstChild].forEach(b=>b.classList.add('in'));const m=innerWidth<901?72:12,t=B.getBoundingClientRect().top-(document.querySelector('header')?.offsetHeight||64)-22,e=T.getBoundingClientRect().bottom+m-innerHeight,y=t<0?t:e>0?Math.min(e,t):0;if(y)scrollBy({top:y,behavior:still.matches?'auto':'smooth'})}
-    P.querySelectorAll('.mu-ch').forEach((c,i)=>{c.classList.toggle('on',i===who);c.classList.toggle('play',play[i])});show()};
+    P.querySelectorAll('.mu-ch').forEach((c,i)=>{c.classList.toggle('on',i===who);c.classList.toggle('play',play[i])});flaps=Math.min(9,Math.ceil(line.length/4));paint()};
   // 點到人物：反應一 → 反應二（講話）→ 收回一 → 收回二 → 平常，每次換姿勢都疊化過去，不會突然跳一下。座位上的人和車票頭像用同一個狀態，所以會同步
-  // mood 0 是平常，1–4 照上面的順序（class s1–s4）。諾琳清晨跳過收回一：那格手是鬆開的，接在兩格抱緊的中間會一鬆一緊
-  const fade=c=>{const e=c.querySelector('i:not(.gh)');if(!e||still.matches)return;const s=getComputedStyle(e),g=e.cloneNode();c.querySelector('.gh')?.remove();g.className='gh';
-    Object.assign(g.style,{backgroundImage:s.backgroundImage,backgroundPosition:s.backgroundPosition,backgroundSize:s.backgroundSize,animation:'none'});e.before(g);
-    e.animate({opacity:[0,1]},{duration:260,easing:'steps(6)'});g.animate({opacity:[1,1,0]},{duration:520,easing:'steps(12)'}).finished.then(()=>g.remove(),()=>g.remove())};
-  let mood=0,moodT;const show=()=>[...P.querySelectorAll('.mu-ch'),T.firstChild].forEach((c,i)=>{if(!c)return;const m=i===2||i===who?mood:0,l=c.classList;if(m!==+(c.className.match(/\bs(\d)/)?.[1]||0))fade(c);for(let k=1;k<5;k++)l.toggle('s'+k,m===k)});
-  const act=m=>{clearTimeout(moodT);mood=m;show();if(m)moodT=setTimeout(()=>act(m===2&&who&&P.dataset.t==='3'?4:(m+1)%5),[0,1100,2500,900,900][m])};
+  // mood 0 是平常，1–4 照上面的順序。諾琳清晨跳過收回一：那格手是鬆開的，接在兩格抱緊的中間會一鬆一緊
+  // 人物和頭像都畫在 canvas 上，換姿勢在同一張 canvas 裡疊化（2026-12-26）。以前是換背景圖再疊一層複本，iPhone 的 Safari 每次都要重新解碼整張大圖，人物會先消失 0.1 秒，看起來一直閃
+  // 圖只留現在這個時段的那一欄，先切成一格一格；還沒載入的姿勢就維持原本的樣子，不會空掉
+  const CUT={},cells=(n,rows)=>{const c={3:0,1:2,2:3}[P.dataset.t]??1,k=n+c;if(k in CUT)return CUT[k];CUT[k]=null;
+    const m=new Image();m.onload=()=>{const w=m.width/4,h=m.height/rows;for(let j=0;j<4;j++)if(j!==c)delete CUT[n+j];CUT[k]=Array.from({length:rows},(_,y)=>{const v=document.createElement('canvas');v.width=w;v.height=h;v.getContext('2d').drawImage(m,c*w,y*h,w,h,0,0,w,h);return v});paint()};
+    m.onerror=()=>setTimeout(()=>{delete CUT[k]},15000);m.src=`assets/music/${n}.webp`;return null};
+  const SP=[{},{},{}];let mood=0,moodT,moodAt=0,flaps=0,raf=0; // SP：珞珞、諾琳、車票頭像
+  const paint=()=>{const now=performance.now(),dt=now-moodAt,els=[...P.querySelectorAll('.mu-ch i'),T.querySelector('.mu-who i')];let busy=false;
+    els.forEach((el,j)=>{if(!el)return;const o=SP[j],w=j<2?j:who,m=w===who?mood:0,n=K[w][0];
+      if(!el.firstChild){const old=o.w===w&&o.cv;o.cv=el.appendChild(document.createElement('canvas'));[o.cv.width,o.cv.height]=j<2?[384,512]:[264,344];o.g=o.cv.getContext('2d');if(old)o.g.drawImage(old,0,0);else o.to=o.t0=null;o.w=w}
+      const [L,d]=w?[5400,2000]:[4600,0],blink=!still.matches&&((w===who?dt:now)+d)%L>L*.62?1:0,open=!still.matches&&dt<flaps*260&&dt%260<130?1:0;
+      const c=j<2?(m?cells(n+'-act',4)?.[m-1]:cells(n,2)?.[blink]):cells('face-'+n,6)?.[[0,1,2+open,4,5][m]];
+      if(c&&c!==o.to){if(o.to&&o.m!==m&&!still.matches){o.old??=document.createElement('canvas');o.old.width=o.cv.width;o.old.height=o.cv.height;o.old.getContext('2d').drawImage(o.cv,0,0);o.t0=now}o.to=c;o.m=m;o.dirty=true}
+      if(!o.to||!(o.dirty||o.t0))return;const t=o.t0?Math.min(1,(now-o.t0)/320):1,g=o.g;o.dirty=false;if(t===1)o.t0=null;else busy=true;
+      g.globalCompositeOperation='copy';g.globalAlpha=t;g.drawImage(o.to,0,0);if(t<1){g.globalCompositeOperation='lighter';g.globalAlpha=1-t;g.drawImage(o.old,0,0)}});
+    if(busy||(mood===2&&dt<flaps*260&&!still.matches))raf||=requestAnimationFrame(()=>{raf=0;paint()})};
+  const act=m=>{clearTimeout(moodT);mood=m;moodAt=performance.now();paint();if(m)moodT=setTimeout(()=>act(m===2&&who&&P.dataset.t==='3'?4:(m+1)%5),[0,1100,2500,900,900][m])};
+  setInterval(()=>{if(P.classList.contains('on')&&!document.hidden)paint()},130);
   P.addEventListener('click',e=>{const b=e.target.closest('[data-who],[data-next]');if(!b)return;const ch=b.classList.contains('mu-ch');
     if('next' in b.dataset||+b.dataset.who===who)at++;else{who=+b.dataset.who;at=0}talk(true);act('who' in b.dataset||!mood?1:2);if(!ch)(T.querySelector('next' in b.dataset?'[data-next]':'[data-who]')||T.querySelector('button'))?.focus({preventScroll:true})});
   const rec=()=>{picks??=window.FWspPicks?.()||[];return picks.length?`<section class="mu-rec"><h3>伍輪精選推薦</h3><p>${Q.some(p=>p?.err)?'先聽聽黑膠收藏間裡的這幾張。':'兩位現在都沒在聽歌，先聽聽黑膠收藏間裡的這幾張。'}</p><div class="mu-recs">${picks.map(v=>`<button class="mu-rc" type="button" data-bgmplay="${esc(v.id)}" data-title="${esc(v.t)}"><span class="mu-sl"><img src="${esc(v.f)}" alt=""></span><span><b>${esc(v.t)}</b><small>${esc(v.a)}</small></span></button>`).join('')}</div></section>`:''};
   const draw=(d,bad)=>{Q=K.map((k,i)=>{const p=(d.people||[]).find(p=>p?.who===k[1]);return p?.err&&!p.recent?.length&&Q[i]?.recent?.length?{...Q[i],now:null}:p});play=Q.map(p=>!!p?.now);
     const h=[K.map((k,i)=>dev(Q[i],k)).join(''),(play.some(Boolean)?'':rec())+`<div class="mu-by"><i role="img" aria-label="Spotify"></i><span>歌曲資料和封面來自 Spotify</span></div><details class="mu-all"><summary>看完整清單</summary><div class="mu-ls">${K.map((k,i)=>list(Q[i],k)).join('')}</div></details>`+(bad||Q.some(p=>p?.err&&!p.recent?.length)?`<p class="mu-tip">${bad?'暫時連不上 Spotify，15 秒後會再試一次。':'Spotify 暫時不讓我們讀取，恢復後會自動出現。'}</p>`:'')];
-    if(last!==h.join()){const op=L.querySelector('.mu-all')?.open;last=h.join();[D.innerHTML,L.innerHTML]=h;for(const k of K)for(const f of [k[0]+'-act','face-'+k[0]])new Image().src=`assets/music/${f}.webp`;if(op)L.querySelector('.mu-all').open=true}talk();tick(true)};
+    if(last!==h.join()){const op=L.querySelector('.mu-all')?.open;last=h.join();[D.innerHTML,L.innerHTML]=h;for(const [k] of K){cells(k+'-act',4);cells('face-'+k,6)}if(op)L.querySelector('.mu-all').open=true}talk();tick(true)};
   const load=async()=>{if(location.hash!=='#spotify'||document.hidden)return;theme();
     try{const r=(window.__fwSp?await window.__fwSp.finally(()=>{window.__fwSp=null}):null)??await fetch(SPW,{cache:'no-store'});draw(await r.json())}catch(e){if(!last)draw({},true)}};
   // 車廂亮度跟著主題，窗外的時段照台北時間；像素音量條一格 3px、間隔 1px，11 條、4 格高
