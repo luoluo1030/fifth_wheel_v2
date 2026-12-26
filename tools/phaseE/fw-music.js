@@ -33,11 +33,15 @@ ${x?`<p class="mu-t">${esc(x.name)}</p><p class="mu-a">${esc(x.artist)}</p>`:''}
     if(said!==h+line){if(said.slice(0,h.length)!==h||!T.firstChild)T.innerHTML=h;said=h+line;B.className='mu-bub '+K[who][0];B.innerHTML=`<p class="mu-line">${esc(line)}</p>`}
     if(anim){[B,T.firstChild].forEach(b=>b.classList.remove('in'));void B.offsetWidth;[B,T.firstChild].forEach(b=>b.classList.add('in'));const m=innerWidth<901?72:12,t=B.getBoundingClientRect().top-(document.querySelector('header')?.offsetHeight||64)-22,e=T.getBoundingClientRect().bottom+m-innerHeight,y=t<0?t:e>0?Math.min(e,t):0;if(y)scrollBy({top:y,behavior:still.matches?'auto':'smooth'})}
     P.querySelectorAll('.mu-ch').forEach((c,i)=>{c.classList.toggle('on',i===who);c.classList.toggle('play',play[i])});show()};
-  // 點到人物（或按「換問」）：反應一 → 反應二（講話）→ 平常；按「再問一首」直接從反應二開始。座位上的人和車票頭像用同一個狀態，所以會同步
-  let mood=0,moodT;const show=()=>[...P.querySelectorAll('.mu-ch'),T.firstChild].forEach((c,i)=>{if(!c)return;const m=i===2||i===who?mood:0;c.classList.toggle('s1',m===1);c.classList.toggle('s2',m===2)});
-  const act=m=>{clearTimeout(moodT);mood=m;show();moodT=setTimeout(()=>m===1?act(2):act(0),m===1?1100:2500);if(!m)clearTimeout(moodT)};
+  // 點到人物：反應一 → 反應二（講話）→ 倒回反應一 → 平常，每次換姿勢都疊化過去，不會突然跳一下。座位上的人和車票頭像用同一個狀態，所以會同步
+  // mood：0 平常、1 反應一、2 反應二、3 收回去（用反應一的圖）。諾琳清晨的反應一是嚇醒，倒回去會怪，直接睡回去
+  const fade=c=>{const e=c.querySelector('i:not(.gh)');if(!e||still.matches)return;const s=getComputedStyle(e),g=e.cloneNode();c.querySelector('.gh')?.remove();g.className='gh';
+    Object.assign(g.style,{backgroundImage:s.backgroundImage,backgroundPosition:s.backgroundPosition,animation:'none'});e.before(g);
+    e.animate({opacity:[0,1]},{duration:260,easing:'steps(6)'});g.animate({opacity:[1,1,0]},{duration:520,easing:'steps(12)'}).finished.then(()=>g.remove(),()=>g.remove())};
+  let mood=0,moodT;const show=()=>[...P.querySelectorAll('.mu-ch'),T.firstChild].forEach((c,i)=>{if(!c)return;const m=i===2||i===who?mood===3?1:mood:0,l=c.classList;if(m!==(l.contains('s1')?1:l.contains('s2')?2:0))fade(c);l.toggle('s1',m===1);l.toggle('s2',m===2)});
+  const act=m=>{clearTimeout(moodT);mood=m;show();if(m)moodT=setTimeout(()=>act(m===1?2:m===2&&!(who&&P.dataset.t==='3')?3:0),[0,1100,2500,900][m])};
   P.addEventListener('click',e=>{const b=e.target.closest('[data-who],[data-next]');if(!b)return;const ch=b.classList.contains('mu-ch');
-    if('next' in b.dataset||+b.dataset.who===who)at++;else{who=+b.dataset.who;at=0}talk(true);act('who' in b.dataset?1:2);if(!ch)(T.querySelector('next' in b.dataset?'[data-next]':'[data-who]')||T.querySelector('button'))?.focus({preventScroll:true})});
+    if('next' in b.dataset||+b.dataset.who===who)at++;else{who=+b.dataset.who;at=0}talk(true);act('who' in b.dataset||!mood?1:2);if(!ch)(T.querySelector('next' in b.dataset?'[data-next]':'[data-who]')||T.querySelector('button'))?.focus({preventScroll:true})});
   const rec=()=>{picks??=window.FWspPicks?.()||[];return picks.length?`<section class="mu-rec"><h3>伍輪精選推薦</h3><p>兩位現在都沒在聽歌，先聽聽黑膠收藏間裡的這幾張。</p><div class="mu-recs">${picks.map(v=>`<button class="mu-rc" type="button" data-bgmplay="${esc(v.id)}" data-title="${esc(v.t)}"><span class="mu-sl"><img src="${esc(v.f)}" alt=""></span><span><b>${esc(v.t)}</b><small>${esc(v.a)}</small></span></button>`).join('')}</div></section>`:''};
   const draw=(d,bad)=>{Q=K.map(k=>(d.people||[]).find(p=>p?.who===k[1]));play=Q.map(p=>!!p?.now);
     const h=[K.map((k,i)=>dev(Q[i],k)).join(''),(play.some(Boolean)?'':rec())+`<div class="mu-by"><i role="img" aria-label="Spotify"></i><span>歌曲資料和封面來自 Spotify</span></div><details class="mu-all"><summary>看完整清單</summary><div class="mu-ls">${K.map((k,i)=>list(Q[i],k)).join('')}</div></details>`+(bad?'<p class="mu-tip">暫時連不上 Spotify，15 秒後會再試一次。</p>':'')];
