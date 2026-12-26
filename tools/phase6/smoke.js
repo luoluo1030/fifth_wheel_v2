@@ -289,7 +289,7 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       const y=i=>document.getElementById(i).getBoundingClientRect().top,c=document.querySelector('#fwRc [name=on]');document.getElementById('fwRcD').open=true;return{ord:y('wk')<y('fwRcD'),w:document.documentElement.scrollWidth-innerWidth,cb:c.offsetWidth}});
     if(!r.ord||r.w>0||r.cb>30)throw new Error(JSON.stringify(r))},o);
   await page('後台手機選單','admin/index.html','?mock=true',async pg=>{await pg.evaluate(()=>document.getElementById('ghLogin')?.remove());
-    await pg.click('.fw-mb');await pg.click('nav .grp[data-g=game] .gt');await pg.click('nav button[data-p=rv]')},devices['iPhone 13']);
+    await pg.click('.fw-mb');await pg.click('nav .grp[data-g=game] .gt');await pg.click('nav button[data-p=gp]')},devices['iPhone 13']);
   // HUD：換成假資料庫（不用登入），按一次「唱了」
   const fake=()=>{const store=new Map([['req/r1',{t:'測試歌',a:'測試',st:'收到了',v:1}],['deals/d1',{title:'測試工商',st:'進行中'}],['keys/k1',{game:'測試',code:'AAAA'}]]);
     const doc=p=>({set:async v=>{store.set(p,v)},update:async v=>{store.set(p,{...(store.get(p)||{}),...v})},get:async()=>({exists:store.has(p),data:()=>store.get(p)})});

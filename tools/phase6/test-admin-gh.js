@@ -136,4 +136,19 @@ function repo(login,people,more={},push=true){ // 最小的假 GitHub
   const t1=await o.pg.innerText('#cdTool');o.S.down=0;const kept=!o.all().A.f&&/沒有存到卡片/.test(t1)&&/再試一次/.test(t1);if(kept){await o.pg.click('#cdImgGo');await wait(1500)}ok(kept&&o.all().A.f&&o.all().B.f,'批量照片存檔失敗會留在清單，再試一次就存好');await o.cx.close();
   o=await go({[P]:{A:card('A',{f:'x1',no:'040/095'})}});ok(/040\/095/.test(await o.pg.innerText('#cdList [data-cd=A]')),'卡牌清單看得到卡號');await o.pg.focus('#cdList [data-cd=A]');await o.pg.keyboard.press('Enter');await o.pg.focus('#cdX');await o.pg.keyboard.press('Enter');
   ok(await o.pg.evaluate(()=>document.activeElement?.dataset?.cd==='A'),'關掉編輯視窗後，鍵盤焦點回到原本那張卡');ok(!o.pg.errs.length,'卡牌工具沒有程式錯誤'+o.pg.errs.join());await o.cx.close()}
+  // 遊戲進度與評論（2026-12-27）：同一頁一起填、一次存檔；只改一邊就只存那一邊
+  {const{S,pg,cx}=await open('luoluo1030',{[me('luoluo1030')]:on});const set=(p,d)=>pg.evaluate(([p,d])=>FW.gh.db.doc(p).set(d),[p,d]);
+  const G=()=>({p:JSON.parse(S.files['data/progress.json']||'{}'),r:JSON.parse(S.files['data/reviews.json']||'{}')});
+  await set('progress/1203620',{id:1203620,n:'Enshrouded',st:'遊玩中',pc:90,who:'w',where:'餘燼搖籃',note:'私人備註',pub:true});await wait(700);
+  await pg.evaluate(()=>document.querySelector('nav button[data-p=gp]').click());await pg.waitForSelector('#gmGrid .gmc');ok(await pg.locator('#gmGrid .gmc').count()===48&&/416/.test(await pg.textContent('#gmF [data-gmf=""]')),'遊戲牆讀得到珞珞的遊戲庫');
+  let n1=S.log.length;await pg.fill('#gmQ','Portal 2');await pg.click('[data-gm="620"]');await pg.selectOption('#rvForm [name=r]','4');await pg.fill('#rvForm [name=s]','好玩');await pg.click('#gmOk');await pg.waitForSelector('#gmGrid .gmc');
+  ok(G().r['620_l']?.r===4&&G().r['620_l'].s==='好玩'&&!Object.values(G().p).some(x=>x.id===620)&&S.log.length===n1+1,'只寫評論：只存評論，不會多一筆空的進度');
+  await pg.click('[data-gm="620"]');await pg.selectOption('#gpForm [name=st]','已破關');await pg.fill('#rvForm [name=t]','完整評論');await pg.click('#gmOk');await pg.waitForSelector('#gmGrid .gmc');
+  ok(G().p['620_l']?.pc===100&&G().r['620_l'].t==='完整評論'&&G().r['620_l'].s==='好玩'&&S.log.length===n1+2,'進度和評論一起改：合成一次存檔');
+  await pg.fill('#gmQ','Enshrouded');await pg.click('[data-gm="1203620"]');await pg.fill('#gpForm [name=pc]','95');await pg.click('#gmBack');ok(await pg.isVisible('#gmEd'),'有沒存的內容時，第一次按返回只提醒');
+  await pg.click('#gmOk');await pg.waitForSelector('#gmGrid .gmc');ok(G().p['1203620'].pc===95&&G().p['1203620'].who==='w'&&G().p['1203620'].note==='私人備註'&&Object.keys(G().p).length===2,'共用的進度改在原本那一筆，備註沒掉');
+  await pg.click('[data-gm="1203620"]');await pg.fill('#gpForm [name=pc]','10');S.down=true;await pg.click('#gmOk');await wait(1500);S.down=false;ok(await pg.inputValue('#gpForm [name=pc]')==='10'&&G().p['1203620'].pc===95,'存檔失敗時，填的內容還在');
+  await pg.click('#gmOk');await pg.waitForSelector('#gmGrid .gmc');ok(G().p['1203620'].pc===10,'再按一次就存成功');
+  await pg.fill('#gmQ','Portal 2');await pg.click('[data-gm="620"]');await pg.click('#rvForm [data-del]');await pg.click('#rvForm [data-del]');await wait(1200);ok(!G().r['620_l']&&!!G().p['620_l']&&await pg.isVisible('#gmEd'),'刪評論不會動到進度');await pg.click('#gmBack');
+  ok(!pg.errs.length,'遊戲頁沒有程式錯誤 '+pg.errs.slice(0,2).join(' | '));await cx.close()}
   await br.close();srv.close();console.log(fails?`${fails} 項沒過`:'全部通過');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});

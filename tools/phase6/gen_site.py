@@ -1,4 +1,4 @@
-"""每次資料更新後執行：產生 sitemap.xml、robots.txt、分享預覽頁（share/）、tags_master.json、public_stats.json、rq.json、museum-data.json、museum-gene.json、museum-board.json、museum-crew.json，還有八個重要頁面（gen_pages.py）
+"""每次資料更新後執行：產生 sitemap.xml、robots.txt、分享預覽頁（share/）、tags_master.json、public_stats.json、rq.json、museum-data.json、games-lib.json、museum-gene.json、museum-board.json、museum-crew.json，還有八個重要頁面（gen_pages.py）
 用法：python3 tools/phase6/gen_site.py"""
 import datetime,json,os,re,subprocess,html as H
 from sitedata import ROOT,html,const,site
@@ -24,6 +24,9 @@ W('rq.json',json.dumps({'date':MK.get('date') or MK2.get('date'),'top':[{k:q.get
 pick=lambda x,ks:{k:x[k] for k in ks if x.get(k) not in (None,'')}
 W('museum-data.json',json.dumps({'games':[pick(g,('n','id','h')) for g in G if isinstance(g,dict) and g.get('n') and g.get('id') is not None],
   'reviews':[pick(r,('id','f','s','who')) for r in RV if isinstance(r,dict) and r.get('id') is not None and isinstance(r.get('f'),(int,float)) and r.get('s') and r.get('who')]},ensure_ascii=False,separators=(',',':'))+'\n')
+
+# 兩人各自的遊戲庫（給後台「遊戲進度與評論」的封面牆讀，2026-12-27）；標籤跟首頁一樣拿掉不顯示的
+W('games-lib.json',json.dumps({k:[{**pick(g,('id','n','h','w','last')),'t':[t for t in arr(g.get('t')) if t not in gen_pages.HIDE]} for g in arr(const(s,c)) if isinstance(g,dict) and g.get('n') and g.get('id') is not None] for k,c in (('l','G'),('n','G2'))},ensure_ascii=False,separators=(',',':'))+'\n')
 
 # 公開統計（脫敏：只有公開追蹤數、平均觀看、已公開的合作案例標題）
 num=lambda d:sum(v for k,v in d.items() if isinstance(v,(int,float)) and k!='date')
