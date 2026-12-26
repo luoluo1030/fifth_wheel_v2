@@ -19,8 +19,7 @@ ${x?`<p class="mu-t">${esc(x.name)}</p><p class="mu-a">${esc(x.artist)}</p>${ok(
   const draw=(d,bad)=>{const Q=K.map(k=>(d.people||[]).find(p=>p?.who===k[1]));play=Q.map(p=>!!p?.now);
     const h=[K.map((k,i)=>dev(Q[i],k)).join(''),(play.some(Boolean)?'':rec())+`<div class="mu-by"><i role="img" aria-label="Spotify"></i><span>歌曲資料和封面來自 Spotify</span></div><div class="mu-ls">${K.map((k,i)=>list(Q[i],k)).join('')}</div>`+(bad?'<p class="mu-tip">暫時連不上 Spotify，15 秒後會再試一次。</p>':'')];
     if(last!==h.join()){last=h.join();[D.innerHTML,L.innerHTML]=h}city(true)};
-  // 像素字型切成小塊，打開這頁才下載用到的
-  let font=0;const load=async()=>{if(location.hash!=='#spotify'||document.hidden)return;if(!font){font=1;const l=document.createElement('link');l.rel='stylesheet';l.href='assets/music/font/px.css';document.head.append(l)}
+  const load=async()=>{if(location.hash!=='#spotify'||document.hidden)return;
     try{const r=(window.__fwSp?await window.__fwSp.finally(()=>{window.__fwSp=null}):null)??await fetch(SPW,{cache:'no-store'});draw(await r.json())}catch(e){if(!last)draw({},true)}};
   // 音量柱大樓：一格 12px，每棟樓的高度固定，正在聽的那一邊會跳動
   const G=12,g=C.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)'),rnd=i=>{const x=Math.sin(i*91.7)*43758.5;return x-Math.floor(x)};let f=0;

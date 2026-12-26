@@ -1,11 +1,11 @@
 /* 音樂動態（#spotify，2026-12-26）：像素音樂城市。兩人各一台播放機，背後的音量柱大樓只在那個人正在聽歌時會動（fw-music.js）。
    城市、播放機外殼、小擺設是 ChatGPT 畫的圖（原檔和處理程式在專案檔案 music-page/）。一格像素 = --u。顏色跟網站的深淺色主題。圖在 assets/music/。 */
-#spotify{--u:4px;--ink:light-dark(#1c1a3d,#f1f0ff);--soft:light-dark(#55527c,#b9b6e0);--bg:light-dark(#f4f4fd,#121129);--sky:light-dark(#d8dbfe,#15113e);--card:light-dark(#fff,#211f49);--line:light-dark(#1c1a3d,#0a0920);--rule:light-dark(#d5d5f0,#37346b);--scr:#000;--on:#1ed760;--px:FWpx,"Noto Sans TC",sans-serif;
+#spotify{--u:4px;--ink:light-dark(#1c1a3d,#f1f0ff);--soft:light-dark(#55527c,#b9b6e0);--bg:light-dark(#f4f4fd,#121129);--sky:light-dark(#d8dbfe,#15113e);--card:light-dark(#fff,#211f49);--line:light-dark(#1c1a3d,#0a0920);--rule:light-dark(#d5d5f0,#37346b);--scr:#000;--on:#1ed760;
   padding:0;background:var(--bg);color:var(--ink)}
 #spotify.on{display:flow-root;overflow:clip}
 #spotify .wrap{position:relative;width:calc(100% - 2*max(5vw,16px))}
 #spotify :focus-visible{outline:4px solid light-dark(#5a50f0,#ffd23f);outline-offset:4px}
-#spotify :is(h2,h3,.mu-t){font-family:var(--px);font-weight:400;-webkit-font-smoothing:none}
+#spotify :is(h2,h3,.mu-t){font-family:"Noto Sans TC",system-ui,sans-serif;font-weight:900}
 /* 像素缺角：外框 --line、裡面 --f */
 #spotify .mu-b{position:relative;isolation:isolate;--c:var(--u);--n:polygon(0 calc(2*var(--c)),var(--c) calc(2*var(--c)),var(--c) var(--c),calc(2*var(--c)) var(--c),calc(2*var(--c)) 0,calc(100% - 2*var(--c)) 0,calc(100% - 2*var(--c)) var(--c),calc(100% - var(--c)) var(--c),calc(100% - var(--c)) calc(2*var(--c)),100% calc(2*var(--c)),100% calc(100% - 2*var(--c)),calc(100% - var(--c)) calc(100% - 2*var(--c)),calc(100% - var(--c)) calc(100% - var(--c)),calc(100% - 2*var(--c)) calc(100% - var(--c)),calc(100% - 2*var(--c)) 100%,calc(2*var(--c)) 100%,calc(2*var(--c)) calc(100% - var(--c)),var(--c) calc(100% - var(--c)),var(--c) calc(100% - 2*var(--c)),0 calc(100% - 2*var(--c)))}
 #spotify .mu-b::before,#spotify .mu-b::after{content:"";position:absolute;z-index:-3;inset:0;background:var(--line);clip-path:var(--n);pointer-events:none}
@@ -14,7 +14,7 @@
 #spotify .mu-stage{position:relative;background:url(../assets/music/city-day.webp) 50% 100%/1536px auto repeat-x,url(../assets/music/cloud-day.webp) calc(5vw - 265px) 24px/1536px auto repeat-x var(--sky);padding:clamp(28px,4vw,52px) 0 0}
 #spotify.dk .mu-stage{background-image:url(../assets/music/city-night.webp),url(../assets/music/cloud-night.webp)}
 #spotify .mu-city{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-#spotify h2{font-size:84px;line-height:1;margin:0 0 14px;letter-spacing:0}
+#spotify h2{font-size:64px;line-height:1.15;margin:0 0 14px;letter-spacing:0}
 #spotify .mu-lede{margin:0;max-width:30em;font-size:17px;line-height:1.7}
 #spotify .mu-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(20px,3.4vw,48px);margin-top:8px}
 #spotify .mu-p{--me:#7b77ff;--me2:#544ed6;--txt:light-dark(#4a42d8,#b5b2ff);display:contents}
@@ -37,20 +37,20 @@
 #spotify .mu-st::before{content:"";flex:none;width:12px;height:12px;background:#7a7a7a}
 #spotify .play .mu-st{color:var(--on)}#spotify .play .mu-st::before{background:var(--on);animation:mublink 1.2s steps(2,jump-none) infinite}
 @keyframes mublink{to{opacity:.25}}
-#spotify .mu-t{margin:0;font-size:36px;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#spotify .mu-t{margin:0;font-size:30px;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #spotify .mu-a{margin:8px 0 0;font-size:16px;line-height:1.5;color:#d6d6d6;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #spotify .mu-sp{display:inline-flex;align-items:center;gap:12px;margin-top:auto;padding-top:12px;text-decoration:none;color:#fff;font-size:15px;font-weight:700;text-underline-offset:4px}
 #spotify .mu-sp img{width:28px;height:28px}#spotify .mu-sp:hover{text-decoration:underline}
 #spotify .mu-ctl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
 #spotify .mu-btn span{background:var(--f)}
-#spotify .mu-n{background:#746cfc;font:400 24px/1.2 var(--px);color:#1c1a3d}
+#spotify .mu-n{background:#746cfc;font:900 22px/1.3 "Noto Sans TC",sans-serif;color:#1c1a3d}
 #spotify .nor .mu-n{background:#fd6d90}
 #spotify .mu-btn{--f:#000;--line:#000;all:unset;box-sizing:border-box;position:relative;isolation:isolate;cursor:pointer;display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:8px 20px 8px 10px;color:#fff;font:700 16px/1.4 "Noto Sans TC",sans-serif}
 #spotify .mu-btn:hover{--f:#242424}#spotify .mu-btn:active{translate:0 4px}
 #spotify .mu-btn i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#1ed760}#spotify .mu-btn i::before{content:"";width:15px;height:20px;margin-left:4px;background:#000;clip-path:polygon(0% 0%,20% 0%,20% 10%,40% 10%,40% 20%,60% 20%,60% 30%,80% 30%,80% 40%,100% 40%,100% 60%,80% 60%,80% 70%,60% 70%,60% 80%,40% 80%,40% 90%,20% 90%,20% 100%,0% 100%)}
 /* 兩人都沒在聽：黑膠推薦 */
 #spotify .mu-low{padding:calc(9*var(--u) + 44px) 0 clamp(48px,6vw,80px)}
-#spotify h3{font-size:36px;line-height:1.3;letter-spacing:0;margin:0}
+#spotify h3{font-size:28px;line-height:1.3;letter-spacing:0;margin:0}
 #spotify .mu-rec{margin-bottom:48px}#spotify .mu-rec p{margin:6px 0 18px;color:var(--soft)}
 #spotify .mu-recs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 #spotify .mu-rc{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:148px minmax(0,1fr);gap:8px;align-items:center}
@@ -71,10 +71,10 @@
 #spotify .mu-l b{display:block;font-size:16px;line-height:1.45;overflow-wrap:anywhere}#spotify .mu-l a{color:inherit;text-decoration:none}#spotify .mu-l a:hover{text-decoration:underline;text-underline-offset:4px}
 #spotify .mu-l :is(span,time){font-size:14px;color:var(--soft)}#spotify .mu-l time{white-space:nowrap}
 #spotify .mu-tip{margin:28px 0 0;font-size:14px;color:var(--soft)}
-@media(max-width:1180px){#spotify .mu-pr{height:104px;gap:12px}#spotify .mu-dv{padding-top:124px}#spotify .mu-t{font-size:24px}}
-@media(max-width:900px){#spotify .mu-pr{height:84px;inset-inline:16px}#spotify .mu-dv{padding-top:104px}#spotify h2{font-size:60px}#spotify .mu-scr{grid-template-columns:minmax(0,1fr);gap:14px}#spotify .mu-scr>:is(img,.mu-no){max-width:190px}#spotify .mu-recs{grid-template-columns:minmax(0,1fr)}#spotify .mu-ctl{flex-wrap:wrap}}
-@media(max-width:700px){#spotify h2{font-size:48px}#spotify h3{font-size:24px}#spotify .mu-duo,#spotify .mu-ls{grid-template-columns:minmax(0,1fr)}
+@media(max-width:1180px){#spotify .mu-pr{height:104px;gap:12px}#spotify .mu-dv{padding-top:124px}#spotify .mu-t{font-size:22px}}
+@media(max-width:900px){#spotify .mu-pr{height:84px;inset-inline:16px}#spotify .mu-dv{padding-top:104px}#spotify h2{font-size:52px}#spotify .mu-scr{grid-template-columns:minmax(0,1fr);gap:14px}#spotify .mu-scr>:is(img,.mu-no){max-width:190px}#spotify .mu-recs{grid-template-columns:minmax(0,1fr)}#spotify .mu-ctl{flex-wrap:wrap}}
+@media(max-width:700px){#spotify h2{font-size:42px}#spotify h3{font-size:22px}#spotify .mu-duo,#spotify .mu-ls{grid-template-columns:minmax(0,1fr)}
   #spotify .mu-dv{grid-row:auto;padding-top:92px;margin-bottom:0}
   #spotify .mu-p+.mu-p .mu-dv{margin-bottom:calc(-9*var(--u))}
-  #spotify .mu-dev{--k:.38px;padding:20px 14px 32px}#spotify .mu-pr{height:78px;inset-inline:16px;gap:12px}#spotify .mu-scr{grid-template-columns:104px minmax(0,1fr);gap:14px;padding:12px}#spotify .mu-t{font-size:24px}#spotify .mu-st{font-size:14px;margin-bottom:6px}#spotify .mu-btn{padding:8px 14px 8px 8px;font-size:16px}}
+  #spotify .mu-dev{--k:.38px;padding:20px 14px 32px}#spotify .mu-pr{height:78px;inset-inline:16px;gap:12px}#spotify .mu-scr{grid-template-columns:104px minmax(0,1fr);gap:14px;padding:12px}#spotify .mu-t{font-size:22px}#spotify .mu-st{font-size:14px;margin-bottom:6px}#spotify .mu-btn{padding:8px 14px 8px 8px;font-size:16px}}
 @media(prefers-reduced-motion:reduce){#spotify *{animation:none!important;transition:none!important}}
