@@ -787,7 +787,7 @@ def station(id, body, after=''):
     global s
     i = s.index(f'<section class="band page" id="{id}">'); j = s.index('</section>', i)
     bg = ''.join(f'<i class="{c}"></i>' for c in ('sky', 'near', 'rail', 'plat', 'ceil', 'col l', 'col m', 'col r'))
-    fg = '<i class="awn"></i><i class="dial"></i><i class="bag"></i><i class="duo"><i class="seat"></i><i class="who2"><i class="a"></i><i class="b"></i></i><i class="who2 n"><i class="a"></i><i class="b"></i></i></i>'
+    fg = '<i class="awn"></i><i class="dial"></i><i class="bag"></i><i class="duo"><i class="seat"></i><i class="who2"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></i></i>'
     s = s[:i] + f'<section class="band page sta" id="{id}"><div class="sta-head"><h2>實況中心</h2>{ST_NAV}</div>\n  <div class="sta-hall"><div class="sta-bg" aria-hidden="true">{bg}</div><div class="sta-fg" aria-hidden="true">{fg}</div>\n  <div class="sta-in">{body}</div></div>{after}' + s[j:]
 station('schedule', """
   <div class="sta-fr"><div id="fwrc2" hidden></div><div class="bh"><div><h3>本週實況週表</h3><p>平日晚上 8 點開台，休假日也有正當理由，請看清楚。</p></div>

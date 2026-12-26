@@ -2636,17 +2636,15 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 .sta .dial{left:calc(50% + 410*var(--u));top:calc(132*var(--u));width:calc(136*var(--u));height:calc(138*var(--u));background:url(../assets/station/dial.webp) 0 0/100% 100%;filter:drop-shadow(0 calc(5*var(--u)) calc(4*var(--u)) #0006)}
 .sta .dial::before,.sta .dial::after{content:"";position:absolute;left:50%;top:50%;width:3.8%;height:25%;background:#22302a;translate:-50% -100%;transform-origin:50% 100%;rotate:var(--hh)}
 .sta .dial::after{width:2.4%;height:35%;rotate:var(--mm)}
-/* 長椅上的兩人：動作跟音樂動態一樣分四個時段；.b 是第二格（眨眼、抬頭），和 .a 輪流顯示 */
+/* 長椅上的兩人：每個時段一張四格圖（duo-0～3.webp：平常一、平常二、電車進站、車門打開）；平常兩格輪流顯示，電車來時 fw-station.js 加 .look、.hi 換第三、四格 */
 .sta .duo{left:calc(50% + 240*var(--u));bottom:calc(46*var(--u));width:calc(400*var(--u));height:calc(276*var(--u))}
 .sta .duo::before{inset:auto 2% calc(-2*var(--u));height:calc(26*var(--u))}
 .sta .seat{position:absolute;inset:auto 0 0;height:calc(246*var(--u));background:url(../assets/station/bench.webp) 0 0/100% 100%}
-.sta .who2{position:absolute;bottom:calc(-20*var(--u));left:calc(42*var(--u));width:calc(222*var(--u));height:calc(296*var(--u))}.sta .who2.n{left:calc(156*var(--u))}
-.sta .who2 i{position:absolute;inset:0;background:url(../assets/music/luo.webp) var(--cx,33.333%) 0/400% 200%}.sta .who2.n i{background-image:url(../assets/music/nor.webp)}
-.sta .who2 .b{background-position-y:100%;animation:stb 6.4s steps(1) infinite}.sta .who2 .a{animation:sta 6.4s steps(1) infinite}.sta .who2.n i{animation-delay:-2.7s}
-@keyframes stb{0%,100%{opacity:0}96.5%{opacity:1}}@keyframes sta{0%,100%{opacity:1}96.5%{opacity:0}}
-.sta:is([data-t="0"],[data-t="1"]) .who2 .b{animation-name:stb2}.sta:is([data-t="0"],[data-t="1"]) .who2 .a{animation-name:sta2}
-@keyframes stb2{0%,100%{opacity:0}72%{opacity:1}}@keyframes sta2{0%,100%{opacity:1}72%{opacity:0}}
-.sta[data-t="1"] .who2{--cx:66.667%}.sta[data-t="2"] .who2{--cx:100%}.sta[data-t="3"] .who2{--cx:0%}
+.sta .who2{position:absolute;bottom:calc(-13.7*var(--u));left:calc(85*var(--u));width:calc(277.5*var(--u));height:calc(296*var(--u))}
+.sta .who2 i{position:absolute;inset:0;background:url(../assets/station/duo-0.webp) 0 0/400% 100%;opacity:0}.sta[data-t="1"] .who2 i{background-image:url(../assets/station/duo-1.webp)}.sta[data-t="2"] .who2 i{background-image:url(../assets/station/duo-2.webp)}.sta[data-t="3"] .who2 i{background-image:url(../assets/station/duo-3.webp)}
+.sta .who2 .a{opacity:1;animation:sta 9s steps(1) infinite}.sta .who2 .b{background-position-x:33.333%;animation:stb 9s steps(1) infinite}.sta .who2 .c{background-position-x:66.667%}.sta .who2 .d{background-position-x:100%}
+.sta .duo:is(.look,.hi) :is(.a,.b){animation:none;opacity:0}.sta .duo.look .c,.sta .duo.hi .d{opacity:1}
+@keyframes sta{0%,100%{opacity:1}62%{opacity:0}}@keyframes stb{0%,100%{opacity:0}62%{opacity:1}}
 .sta .bag{left:calc(50% - 440*var(--u));bottom:calc(56*var(--u));width:calc(138*var(--u));aspect-ratio:260/240;background:url(../assets/music/suitcase.webp) 0 0/100% 100%}
 /* 內容 */
 .sta-in{position:relative;width:calc(1296*var(--u));max-width:calc(100% - 28px);margin:0 auto;padding:calc(192*var(--u)) 0 calc(var(--pb)*var(--u));display:grid;grid-template-columns:calc(800*var(--u)) minmax(0,1fr);align-items:start}
@@ -2735,7 +2733,7 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
   .sta .bf{padding-inline:6px}.sta .sbs>*{flex:1 1 40%}.sta .sbs b{flex-basis:100%}.sta #legend{display:grid;gap:8px}.sta #legend>*{margin:0;min-height:0}
   .sta .lc,.sta .lc.on{padding-inline:6px}.sta .tile,.sta .mvcbox{border-width:12px;border-image-width:16px}
   .sta .desk{grid-template-columns:minmax(0,1fr);padding:16px 14px;margin-inline:6px}.sta-help{grid-template-columns:minmax(0,1fr)}.sta .clg .mt{display:none}}
-@media(prefers-reduced-motion:reduce){.sta *{animation:none!important}.sta .who2 .b{opacity:0}}
+@media(prefers-reduced-motion:reduce){.sta *{animation:none!important}}
 /* fw-guild */
 /* 冒險公會（#biz、#links、#mediakit，2026-12-26）。圖是 ChatGPT 畫的，原檔和處理程式在專案檔案 biz-page/。
    電腦版 .gd 是整張 3:2 的大廳，位置都用原圖 1536×1024 的座標：calc(var(--u)*N)；1180px 以下改成由上往下排。 */
