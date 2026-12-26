@@ -3668,7 +3668,7 @@ function startGear(){if(!$('grList'))return;db.collection('gear').onSnapshot(s=>
     if(await save(db.doc('gear/'+d.id),d,(t==='pc'?'主機':'裝備')+'已存檔，約 3 分鐘後會更新到網站'))$('grEdit').innerHTML=''})}
 /* 📚 萬象藏書閣（2026-12-19）：資料在 books 集合，網站「博物館 → 萬象藏書閣」（#books），博物館遊戲 2F 藏書閣也會讀
    build_admin_gh.py 把這段放進後台主程式（跟卡牌同一層），所以可以直接用 db、save、shrink、getAssets、blob、bg、esc、toast、twoStep、newId。
-   st：reading 在讀／done 讀完／want 想讀。封面 img 裁成 2:3。
+   st：reading 在讀／done 讀完／want 想讀。封面 img 照原圖比例，不裁切。
    priv 私人筆記只留在後台，資料匯出不會放到網站（資料 repo 的 leak_check 也會擋）。 */
 let BOOKS={};
 const BKS=[['reading','📖 在讀'],['done','✅ 讀完'],['want','🔖 想讀']];
@@ -3686,8 +3686,9 @@ const BKF=[{k:'n',label:'書名',max:120,ph:'例如：原子習慣'},{k:'au',lab
   {k:'priv',label:'🔒 私人筆記（不會上網站）',type:'textarea',full:1,max:2000},
   {k:'order',label:'排序（數字小的在前，0 就照日期）',type:'number'},{k:'pub',label:'公開到網站',type:'check'}];
 const bkSort=(a,b)=>(+a.order||0)-(+b.order||0)||String(b.ed||b.sd||'').localeCompare(String(a.ed||a.sd||''))||String(a.n).localeCompare(String(b.n));
+const bkBg=id=>`background-size:contain${id?`;background-image:url('${blob(id)}')`:''}`;
 function renderBooks(){const A=Object.values(BOOKS);
-  const tile=b=>`<button class="card petc" type="button" data-bk="${esc(b.id)}"><div class="ph" ${bg(b.img)} style="aspect-ratio:2/3">${b.img?'':'📕'}</div><b>${esc(b.n||'未命名')}</b><span>${esc([b.au,b.rate?'★'+b.rate:'',b.ed||''].filter(Boolean).join('・'))}${b.pub===false?'・不公開':''}</span></button>`;
+  const tile=b=>`<button class="card petc" type="button" data-bk="${esc(b.id)}"><div class="ph" style="aspect-ratio:2/3;${bkBg(b.img)}">${b.img?'':'📕'}</div><b>${esc(b.n||'未命名')}</b><span>${esc([b.au,b.rate?'★'+b.rate:'',b.ed||''].filter(Boolean).join('・'))}${b.pub===false?'・不公開':''}</span></button>`;
   $('bkList').innerHTML=BKS.map(([s,n])=>{const L=A.filter(b=>(BKSN[b.st]?b.st:'done')===s).sort(bkSort);
     return `<h3 style="margin:16px 0 8px">${n} <small class="note">${L.length} 本</small></h3><div class="pphg">${L.map(tile).join('')||'<p class="note">還沒有書。</p>'}</div>`}).join('')}
 function bookForm(b){b=b||{id:'',pub:true,st:'reading'};
@@ -3697,8 +3698,8 @@ function bookForm(b){b=b||{id:'',pub:true,st:'reading'};
     if(f.list)return `<label>${lab}<select name="${f.k}">${f.list.map(([k,n])=>`<option value="${k}"${String(val)===k?' selected':''}>${n}</option>`).join('')}</select></label>`;
     return `<label${f.full?' class="full"':''}>${lab}<input name="${f.k}" type="${f.type||'text'}"${f.max?` maxlength="${f.max}"`:''}${f.ph?` placeholder="${esc(f.ph)}"`:''} value="${esc(val)}"></label>`};
   $('bkEdit').innerHTML=`<form class="card" id="bkF" data-id="${esc(b.id)}" style="margin-bottom:14px"><h3 style="margin:0 0 10px">${b.id?'編輯':'新增'}書籍</h3>
-    <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px"><label class="pthumb" style="display:grid;gap:6px;cursor:pointer;width:120px"><div class="ph" ${bg(b.img)} style="aspect-ratio:2/3;border:2px solid var(--line);border-radius:8px;background:var(--bg) center/cover no-repeat;display:grid;place-items:center">${b.img?'':'📕'}</div><span class="note" style="margin:0">封面（裁成 2:3）</span><input type="file" accept="image/*" data-bkimg hidden></label><input type="hidden" name="img" value="${esc(b.img||'')}">
-    <p class="note" style="margin:0;flex:1;min-width:200px">封面可以拍實體書，或存書店網站的封面圖再上傳。沒有封面時，網站會用書名畫一本布面書。「讀完」要填讀完日期，網站才會排在最前面。🔒 欄位只存在後台。</p></div>
+    <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px"><label class="pthumb" style="display:grid;gap:6px;cursor:pointer;width:120px"><div class="ph" style="aspect-ratio:2/3;border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;background:var(--bg) center/contain no-repeat;${bkBg(b.img)}">${b.img?'':'📕'}</div><span class="note" style="margin:0">封面（照原圖比例）</span><input type="file" accept="image/*" data-bkimg hidden></label><input type="hidden" name="img" value="${esc(b.img||'')}">
+    <p class="note" style="margin:0;flex:1;min-width:200px">封面可以拍實體書，或存書店網站的封面圖再上傳，會照原圖比例完整顯示，不會裁切；照片邊緣有桌面的話請先裁掉。沒有封面時，網站會用書名畫一本布面書。「讀完」要填讀完日期，網站才會排在最前面。🔒 欄位只存在後台。</p></div>
     <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">${BKF.map(fld).join('')}</div>
     <p class="note" id="bkMsg"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" type="submit">存檔</button><button class="btn" type="button" id="bkX">取消</button>${b.id?'<button class="btn" type="button" id="bkDel">刪除</button>':''}</div></form>`;
   $('bkF').scrollIntoView({block:'start',behavior:'smooth'})}
@@ -3709,7 +3710,7 @@ function startBooks(){if(!$('bkList'))return;db.collection('books').onSnapshot(s
     if(e.target.name==='st'&&e.target.value==='done'){const ed=$('bkF').querySelector('[name="ed"]');if(!ed.value)ed.value=new Date(Date.now()+8*36e5).toISOString().slice(0,10)}
     if(!e.target.matches('[data-bkimg]')||!e.target.files[0])return;const A=await getAssets();if(!A){toast('這個帳號不能上傳照片（需要編輯權限）');return}
     $('bkMsg').textContent='上傳中…';
-    const G=FW.up($('bkF'),'img');try{const b=await shrink(e.target.files[0],{ratio:2/3,max:1200,title:'裁切書封（2:3）'});const up=await A.upload(FW.fileOf(b,'book'));if(!G.ok())return;
+    const G=FW.up($('bkF'),'img');try{const b=await shrink(e.target.files[0],{max:1200});const up=await A.upload(FW.fileOf(b,'book'));if(!G.ok())return;
       $('bkF').querySelector('[name="img"]').value=up.id;const ph=e.target.closest('label').querySelector('.ph');ph.style.backgroundImage=`url('${blob(up.id)}')`;ph.textContent='';$('bkMsg').textContent='已上傳，記得按存檔'}
     catch(x){if(!G.ok())return;console.warn(x);$('bkMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}finally{G.end()}e.target.value=''});
   $('bkEdit').addEventListener('click',async e=>{if(e.target.id==='bkX'){$('bkEdit').innerHTML='';return}
