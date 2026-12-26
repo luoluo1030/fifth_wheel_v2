@@ -5,6 +5,14 @@
 (()=>{
   const FW=window.FW;const LK='fw-lang-v1';
   const D={
+  "委託窗口":"Get in touch","自動寫委託信":"Write my email","寫委託信":"Write my email","不接活動出席":"No event appearances",
+  "完整 Media Kit":"Full Media Kit","翻開公會名冊，可存成 PDF":"Read it or save as PDF","詢問信產生器":"Email writer","合作常見問題":"FAQ",
+  "獨立遊戲投遞":"Send a game","各平台追蹤數":"Followers by platform","跟珞珞說話":"Talk to LuoLuo","跟諾琳說話":"Talk to Noreen",
+  "來信附上預算和希望檔期，三個工作天內回覆。":"Include your budget and preferred dates. We reply within 3 working days.","歡迎光臨！想委託哪一種，點布告欄上的委託書。":"Welcome! Pick a quest from the board.","預算和檔期寫清楚，回信就快。":"Clear budget and dates get faster replies.","遊戲業配：我會真的玩給大家看，越怪的遊戲我越認真。":"Sponsored games: I really play them. The weirder, the harder I try.",
+  "先跟我說遊戲名稱和希望的月份。":"Tell me the game and the month you want.","產品業配：可以開箱，也可以在直播裡自然帶到。":"Products: we can unbox them or work them into a stream.","必提資訊列給我們，台詞我們自己講。":"List what we must mention. We use our own words.","聯動：多人合作、對戰都可以，人多比較熱鬧。":"Collabs: co-op or versus, the more the merrier.",
+  "我唱歌、玩遊戲都行。時間要先約。":"Singing or games, both work. Book me early.","不知道怎麼寫？勾一勾，信我們幫你寫好。":"Not sure what to write? Tick a few boxes and we'll write it.","寫好記得寄出，不要只存著。":"Remember to actually send it.","大家常問的都在這本。":"The usual questions are all in this book.",
+  "費用、授權、檔期，先翻這本再問我。":"Fees, rights, dates: check here before asking me.","自己做的遊戲也歡迎丟過來！":"Made your own game? Send it over!","序號先不要寫，我們回信再說。":"Don't include a key yet. Wait for our reply.","Logo、頭像、色碼都在箱子裡。":"Logos, avatars and colors are in the crate.",
+  "拿去用可以，不要改顏色。":"Use them, but don't change the colors.","信箱給你了，等你的信！":"You've got our email. Write soon!","收到信，三個工作天內回。":"We reply within 3 working days.",
   '翻面':'Flip','🏛 回博物館大廳':'🏛 Back to the lobby','類別':'Type','人物':'Who','同款和差異都看':'Show everything','只看同款':'Same model only','只看差異':'Differences only','🔊 打開音效再複製，OBS 裡的輪盤也會有聲音。':'🔊 Turn sound on before copying and the OBS wheel will play sounds too.',
   '▶ 在這裡看直播':'▶ Watch here','珞珞・點了才會連到 Twitch':'Luoluo · loads Twitch when you click','諾琳・點了才會連到 Twitch':'Noreen · loads Twitch when you click','▶ 用 Spotify 試聽':'▶ Listen on Spotify','點了才會連到 Spotify':'Loads Spotify when you click',
     '☰ 選單':'☰ Menu','✕ 收起':'✕ Close','首頁':'Home','實況中心':'Live','📅 週表':'📅 Schedule','📺 直播卡片':'📺 Live cards','🖥 多視角':'🖥 Multi-view','🎬 精華':'🎬 Clips',

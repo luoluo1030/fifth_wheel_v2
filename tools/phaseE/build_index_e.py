@@ -781,4 +781,7 @@ s = s[:i] + "  window.FWspPicks=()=>picks().map(v=>({id:spid(v.sp),t:v.t,a:v.a||
 for f in ['fw-music']:
     rep('</head>', f'<style id="{f}">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-musicjs">\n' + open(os.path.join(here, 'fw-music.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-26：合作與委託、社群連結、Media Kit 改成冒險公會（fw-guild.js／.css）
+rep('</head>', '<style id="fw-guild">\n' + open(os.path.join(here, 'fw-guild.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-guildjs">\n' + open(os.path.join(here, 'fw-guild.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

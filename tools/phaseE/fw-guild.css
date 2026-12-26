@@ -1,0 +1,146 @@
+/* 冒險公會（#biz、#links、#mediakit，2026-12-26）。圖是 ChatGPT 畫的，原檔和處理程式在專案檔案 biz-page/。
+   電腦版 .gd 是整張 3:2 的大廳，位置都用原圖 1536×1024 的座標：calc(var(--u)*N)；1180px 以下改成由上往下排。 */
+.guild{--gk:#3a221d;--gs:#745238;--gr:#7a2f42;--pa:#fff3dc;--u:calc(100cqw/1536)}
+#biz.guild{padding:0;background:light-dark(#efdcb8,#231813);color:light-dark(#3a221d,#f3e4c8)}#biz.guild.on{display:block;overflow:clip}
+#biz.guild :focus-visible,#links.guild :focus-visible{outline:4px solid #30325f;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+#biz .gdw{container-type:inline-size}
+#biz .gd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+#biz .gd{position:relative;color:var(--gk);font-family:"Noto Sans TC",system-ui,sans-serif}
+#biz .gd :is(h2,h3,h4,p,ol){margin:0}
+#biz .gd :is(h2,h3,h4,b){font-family:"Noto Sans TC",system-ui,sans-serif;font-weight:900;letter-spacing:0}
+#biz .gd :is(button,a){-webkit-tap-highlight-color:transparent}
+/* 招牌、布告欄 */
+#biz .gd-sign{background:url(../assets/guild/sign.webp) 0 0/100% 100%;aspect-ratio:1158/349;position:relative;filter:drop-shadow(0 6px 4px #0006)}
+#biz .gd-sign h2{position:absolute;inset:55% 5% 13%;display:flex;align-items:center;justify-content:center;color:#f8dc93;text-shadow:0 .06em 0 #2c1713;line-height:1;white-space:nowrap}
+#biz .gd-board{position:relative;border-style:solid;border-color:transparent;border-image:url(../assets/guild/board.webp) 100 80 78 80 fill/1 stretch;filter:drop-shadow(0 8px 5px #0006)}
+#biz .gd-board .types{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));margin:0}
+#biz .gd-board .types>div{border:0;border-radius:0;background:url(../assets/guild/quest.webp) 0 0/100% 100%;text-align:center;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(2px 4px 2px #0006);transition:translate .15s}
+#biz .gd-board .types span{color:var(--gs);font-weight:500}
+#biz .gd-board .types>div::after{content:"";flex:1;width:100%;min-height:0;background:url(../assets/guild/stick.webp) center/contain no-repeat}
+#biz .gd-board .types>div:nth-child(3n+2)::after{background-image:url(../assets/guild/crate.webp)}#biz .gd-board .types>div:nth-child(3n)::after{background-image:url(../assets/guild/shield.webp)}
+#biz .gd-qs{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}#biz .gd-qs button{all:unset;cursor:pointer}#biz .gd-qs button:focus-visible{outline:4px solid #f8dc93;outline-offset:-4px}
+#biz .gd-board:has(button:nth-child(1):hover) .types>div:nth-child(1),#biz .gd-board:has(button:nth-child(2):hover) .types>div:nth-child(2),#biz .gd-board:has(button:nth-child(3):hover) .types>div:nth-child(3){translate:0 -5px}
+/* 畫框 */
+#biz .gd-fr{border-style:solid;border-color:transparent;border-image:url(../assets/museum/fa_gold.webp) 60/1 stretch;background:linear-gradient(var(--pa),var(--pa)) center/calc(100% - 22px) calc(100% - 22px) no-repeat border-box;filter:drop-shadow(0 5px 4px #0006)}
+#biz .gd-data :is(#mkall,.gd-who,.mk){display:block}#biz .gd-data .mk div{border:0;border-radius:0;background:none;padding:0;color:inherit;display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:nowrap}
+#biz .gd-data .mk b{font-family:"Noto Sans TC",sans-serif;font-weight:900;line-height:inherit}#biz .gd-data .mk span{color:var(--gs);font-weight:500;opacity:1}
+#biz .gd-data #mkall .tot{flex-direction:column;align-items:flex-start;gap:0}#biz .gd-data #mkall b,#biz .gd-who .tot b{color:var(--gr)}
+#biz .gd-who{position:relative;border-top:3px solid #d6a447}#biz .gd-who .mk .tot{position:absolute;right:0;top:0}#biz .gd-who .tot span{display:none}
+#biz .gd-win{text-align:center}
+#biz .gd-win .mail{display:block;border:0;padding:0;margin:0;background:none;color:inherit}#biz .gd-win .mail span{display:none}#biz .gd-win .mail a{color:var(--gk);display:block;overflow-wrap:normal}
+#biz .gd-win p{margin-block:0!important}#biz .gd-win p a{color:var(--gk);display:flex;align-items:center;justify-content:center}
+#biz .gd-win .gd-no{color:var(--gs);font-weight:500}
+#biz .gd-win :is(.btn,p a),#biz .gd-bub .btn{box-sizing:border-box;width:100%;min-width:0;display:flex;align-items:center;justify-content:center;border:3px solid;border-color:#f8dc93 #8f6420 #8f6420 #f8dc93;border-radius:0;background:#d6a447;color:#2c1713;font-weight:700;box-shadow:none;cursor:pointer;text-decoration:none;translate:none}
+#biz .gd-win>.gd-w{width:auto}#biz .gd-win .gd-w,#biz .gd-bub .btn{background:var(--gr);color:#fff3dc;border-color:#b0647a #451825 #451825 #b0647a}#biz .gd .gd-win p{padding:0}#biz .gd .gd-win p a{background:#fff;border-color:#fff #c9ad7a #c9ad7a #fff;margin:0}
+#biz .gd :is(.btn,p a):hover{filter:brightness(1.07)}#biz .gd :is(.btn,p a):active{border-style:inset}
+/* 櫃台和人物 */
+#biz .gd-desk{position:relative}#biz .gd-desk img{display:block;width:100%;height:auto}#biz .gd-desk .ft{position:absolute;inset:0;pointer-events:none}#biz .gd-desk .bk{filter:drop-shadow(0 6px 4px #0005)}
+#biz .gd-ch{all:unset;position:absolute;bottom:54.4%;width:var(--cw,31%);aspect-ratio:3/4;translate:-50% 0;cursor:pointer}#biz .gd-ch.luo{left:35%}#biz .gd-ch.nor{left:63%}
+#biz .gd-ch:focus-visible{outline:4px solid #f8dc93}
+#biz .gd-ch i{position:absolute;inset:0;background:url(../assets/guild/luo.webp) calc(var(--f,0)*100%/7) 0/800% 100%;image-rendering:auto}#biz .gd-ch.nor i{background-image:url(../assets/guild/nor.webp)}
+#biz .gd-ch i.in{animation:gdin .22s both}@keyframes gdin{from{opacity:0}}
+#biz .gd-ch:hover i{filter:brightness(1.05)}
+#biz .gd-mk{position:absolute;left:31.2%;top:67%;width:37.8%;height:16.5%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#2c1713;text-decoration:none;line-height:1.25;text-align:center}#biz .gd-mk:hover b{text-decoration:underline;text-underline-offset:.2em}
+#biz .gd-mk span{font-weight:700}
+/* 對話框 */
+#biz .gd-bub{position:relative;box-sizing:border-box;background:var(--pa);border:4px solid #4a2b26;box-shadow:0 0 0 3px #d6a447,0 6px 0 3px #0003;z-index:3}
+#biz .gd-bub>b{display:block;color:var(--gr)}#biz .gd-bub p{color:var(--gk);font-weight:500;line-height:1.45}#biz .gd-bub .btn{margin-top:6px}
+#biz .gd-bub::after{content:"";position:absolute;width:16px;height:16px;background:#4a2b26;box-shadow:0 0 0 0 #0000;bottom:22px;clip-path:polygon(0 0,50% 0,50% 25%,75% 25%,75% 50%,100% 50%,75% 50%,75% 75%,50% 75%,50% 100%,0 100%)}
+#biz .gd-bub.l::after{left:calc(100% + 3px)}#biz .gd-bub.n::after{right:calc(100% + 3px);scale:-1 1}
+/* 道具 */
+#biz .gd-tools button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+#biz .gd-tools img{display:block;filter:drop-shadow(0 4px 2px #0006);transition:translate .15s;object-fit:contain;object-position:50% 100%}#biz .gd-tools button:hover img{translate:0 -5px}
+#biz .gd-tools span{box-sizing:border-box;width:100%;text-align:center;font-weight:900;color:#f8dc93;background:#5c3224;border:3px solid;border-color:#f8dc93 #8f6420 #8f6420 #f8dc93;white-space:nowrap}
+#biz .gd-tools button:focus-visible{outline:4px solid #30325f;outline-offset:2px}
+/* 流程 */
+#biz .gd .steps{display:grid;padding:0;list-style:none}
+#biz .gd .steps li{display:flex;align-items:center;border-style:solid;border-color:transparent;border-image:url(../assets/museum/plate.webp) 40 fill/1 stretch;padding:0;filter:drop-shadow(0 4px 2px #0005)}
+#biz .gd .steps li::before{flex:none;background:url(../assets/museum/ks_btn.webp) 0 0/100% 100%;border-radius:0;color:#2c1713;font-family:"Noto Sans TC",sans-serif;font-weight:900}
+#biz .gd .steps .small{color:#6b4a33;font-weight:500}#biz .gd .steps br{display:none}#biz .gd .steps li :is(b,.small){display:block;line-height:1.35}
+/* 下半部：委託書填寫說明＋四件道具打開的內容 */
+#biz .gd-low{padding:clamp(26px,3vw,44px) max(5vw,16px) 48px}
+#biz .gd-lw{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:26px 32px;align-items:start;max-width:1240px;margin:0 auto;padding:0;width:auto}
+#biz .gd-low .apply{box-sizing:border-box;border:26px solid transparent;border-image:url(../assets/museum/ks_form.webp) 40 fill/26px stretch;color:var(--gk);filter:drop-shadow(0 4px 3px #0004)}
+#biz .gd-low .apply h3{margin-top:0!important}#biz .gd-low .apply .small{color:#5e4230}
+#biz .gd-low #fw5biz{display:block;margin:0;padding:0;width:auto;max-width:none}#biz .gd-low .fwfolds{display:grid;gap:12px}
+#biz .gd-low .fwfold{scroll-margin-top:90px;border:4px solid #4a2b26;border-radius:0;box-shadow:0 0 0 3px #d6a447;background:light-dark(#fff6e4,#33241c);margin:3px}
+#biz .gd-low .fwfold>summary{min-height:72px;box-sizing:border-box;padding:10px 18px 10px 88px;align-items:center;background:var(--ic) 16px 50%/54px 54px no-repeat}
+#biz .gd-low .fwfold>summary b,#biz .gd-low .fwfold>summary span{flex-basis:auto}
+#biz .gd-low #mkd{grid-column:1/-1;margin:0;color:light-dark(#6b4a33,#cdb594)}
+/* ---- 電腦：整張大廳 ---- */
+@media(min-width:1181px){
+#biz .gd{height:calc(var(--u)*1024);background:linear-gradient(light-dark(#0000,#0b0a1c73),light-dark(#0000,#0b0a1c73)),url(../assets/guild/hall.webp) 0 0/100% 100%}
+#biz .gd>*:not(.gd-sr){position:absolute;box-sizing:border-box}
+#biz .gd-sign{left:calc(var(--u)*478);top:calc(var(--u)*4);width:calc(var(--u)*580);z-index:2}#biz .gd-sign h2{font-size:calc(var(--u)*50)}
+#biz .gd-board{left:calc(var(--u)*486);top:calc(var(--u)*160);width:calc(var(--u)*564);height:calc(var(--u)*330);border-width:calc(var(--u)*34) calc(var(--u)*28) calc(var(--u)*26)}
+#biz .gd-board .types{height:calc(var(--u)*270);gap:calc(var(--u)*5)}#biz .gd-board .types>div{padding:calc(var(--u)*56) calc(var(--u)*14) calc(var(--u)*34)}
+#biz .gd-board .types b{font-size:calc(var(--u)*28);line-height:1.3}#biz .gd-board .types span{font-size:calc(var(--u)*17);line-height:1.4;margin-bottom:calc(var(--u)*6)}
+#biz .gd-fr{top:calc(var(--u)*138);width:calc(var(--u)*300);height:calc(var(--u)*380);border-width:calc(var(--u)*21);padding:0}#biz .gd-fr>*{margin-inline:calc(var(--u)*10)!important}
+#biz .gd-data{left:calc(var(--u)*176);font-size:calc(var(--u)*17);line-height:1.36}#biz .gd-data .mk :is(span,b){font-size:inherit}
+#biz .gd-data #mkall{padding:calc(var(--u)*4) 0 calc(var(--u)*3)}#biz .gd-data #mkall b{font-size:calc(var(--u)*40);line-height:1.1}
+#biz .gd-who{padding:calc(var(--u)*3) 0 calc(var(--u)*4)}#biz .gd-who h4{font-size:calc(var(--u)*19)}#biz .gd-who .mk .tot{top:calc(var(--u)*3)}#biz .gd-who .tot b{font-size:calc(var(--u)*19)!important}
+#biz .gd-win{left:calc(var(--u)*1060);display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*11)}
+#biz .gd-win h3{font-size:calc(var(--u)*30);line-height:1.2}#biz .gd-win .mail a{font-size:calc(var(--u)*16);margin-inline:calc(var(--u)*-6)}#biz .gd-win .mail .btn{margin-top:calc(var(--u)*9)}
+#biz .gd-win :is(.btn,p a){min-height:calc(var(--u)*46);padding:0;font-size:calc(var(--u)*19)}#biz .gd-win .gd-no{font-size:calc(var(--u)*17)}
+#biz .gd-desk{left:calc(var(--u)*442);top:calc(var(--u)*546);width:calc(var(--u)*652)}#biz .gd-mk b{font-size:calc(var(--u)*25)}#biz .gd-mk span{font-size:calc(var(--u)*16)}
+#biz .gd-bub{bottom:calc(var(--u)*318);width:calc(var(--u)*252);padding:calc(var(--u)*7) calc(var(--u)*12);font-size:calc(var(--u)*17)}#biz .gd-bub.l{left:calc(var(--u)*186)}#biz .gd-bub.n{left:calc(var(--u)*1098)}
+#biz .gd-bub .btn{min-height:calc(var(--u)*36);font-size:calc(var(--u)*17);padding:0}
+#biz .gd-tools{top:calc(var(--u)*728);width:calc(var(--u)*264);height:calc(var(--u)*184);display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*8)}#biz .gd-tools.tl{left:calc(var(--u)*176)}#biz .gd-tools.tr{left:calc(var(--u)*1096)}
+#biz .gd-tools img{width:calc(var(--u)*118);height:calc(var(--u)*126);margin-bottom:calc(var(--u)*6)}#biz .gd-tools span{font-size:calc(var(--u)*17);padding:calc(var(--u)*6) 0}
+#biz .gd .steps{left:calc(var(--u)*40);right:calc(var(--u)*40);bottom:calc(var(--u)*10);grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*14)}
+#biz .gd .steps li{height:calc(var(--u)*86);border-width:calc(var(--u)*14);gap:calc(var(--u)*12)}#biz .gd .steps li::before{width:calc(var(--u)*50);height:calc(var(--u)*50);font-size:calc(var(--u)*25)}
+#biz .gd .steps b{font-size:calc(var(--u)*21)}#biz .gd .steps .small{font-size:calc(var(--u)*16)}
+}
+/* ---- 平板、手機：由上往下 ---- */
+@media(max-width:1180px){
+#biz .gd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:0 max(3vw,12px) 24px;background:url(../assets/museum/bk_board.webp) 0 0/100% 22px no-repeat,linear-gradient(light-dark(#0000,#0b0a1c73),light-dark(#0000,#0b0a1c73)),url(../assets/museum/wall.webp) 0 0/420px}
+#biz .gd>*:not(.gd-sr){grid-column:1/-1;box-sizing:border-box}
+#biz .gd-sign{width:min(100%,520px);margin:0 auto -26px;z-index:2}#biz .gd-sign h2{font-size:min(43px,10.4cqw)}
+#biz .gd-board{border-width:44px 24px 24px}#biz .gd-board .types{gap:8px}#biz .gd-board .types>div{padding:62px 16px 44px;min-height:290px;box-sizing:border-box}#biz .gd-board .types b{font-size:26px}#biz .gd-board .types span{font-size:16px;margin-bottom:10px}
+#biz .gd-bub{padding:8px 12px;margin:3px;align-self:end}#biz .gd .gd-bub.l{grid-column:1}#biz .gd .gd-bub.n{grid-column:2}#biz .gd-bub{font-size:16px}#biz .gd-bub::after{left:50%!important;right:auto!important;top:calc(100% + 3px);bottom:auto;rotate:90deg;scale:1!important}#biz .gd-bub .btn{min-height:44px;font-size:16px}
+#biz .gd-board{order:1}#biz .gd-sign{order:0}#biz .gd-bub{order:2}#biz .gd-desk{order:3;width:min(100%,680px);margin:min(3cqw,22px) auto 0}#biz .gd-win{order:4}#biz .gd-tools{order:5}#biz .gd .steps{order:6}#biz .gd-data{order:7}
+#biz .gd-mk b{font-size:min(26px,4.3cqw)}#biz .gd-mk span{font-size:min(16px,3cqw)}
+#biz .gd-fr{border-width:26px;padding:0}#biz .gd-fr>*{margin-inline:12px!important}
+#biz .gd-win{display:grid;gap:12px;padding-block:0}#biz .gd-win>:first-child{padding-top:8px}#biz .gd-win>:last-child{padding-bottom:8px}#biz .gd-win h3{font-size:26px}#biz .gd-win .mail a{font-size:min(18px,4.6cqw);min-height:32px}#biz .gd-win .mail .btn{margin-top:8px}#biz .gd-win :is(.btn,p a){min-height:48px;font-size:17px}
+#biz .gd-data{font-size:17px;line-height:1.7}#biz .gd-data .mk :is(span,b){font-size:17px}#biz .gd-data #mkall b{font-size:40px;line-height:1.2}#biz .gd-data #mkall{padding:8px 0}#biz .gd-who{padding:8px 0}#biz .gd-who h4{font-size:19px}#biz .gd-who .mk .tot{top:8px}
+#biz .gd-tools{display:grid;grid-template-columns:1fr 1fr;gap:14px}#biz .gd-tools img{width:100px;height:104px;margin-bottom:6px}#biz .gd-tools span{font-size:16px;padding:9px 0}
+#biz .gd .steps{grid-template-columns:1fr 1fr;gap:12px}#biz .gd .steps li{border-width:14px;gap:12px}#biz .gd .steps li::before{width:44px;height:44px;font-size:21px}#biz .gd .steps b{font-size:19px}#biz .gd .steps .small{font-size:15px}
+#biz .gd-lw{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:761px) and (max-width:1180px){#biz .gd{grid-auto-flow:dense}#biz .gd .gd-win{grid-column:1}#biz .gd .gd-win{align-content:center}#biz .gd .gd-data{grid-column:2;order:4}#biz .gd .gd-tools.tl{grid-column:1}#biz .gd .gd-tools.tr{grid-column:2}}
+@media(max-width:620px){#biz .gd-board .types,#biz .gd-qs{grid-template-columns:minmax(0,1fr)}#biz .gd-board .types{gap:6px}
+#biz .gd-board .types>div{min-height:0;height:128px;display:grid;grid-template:1fr auto auto 1fr/minmax(0,1fr) 92px;text-align:left;align-items:center;padding:14px 20px 14px 26px;background:none;border-style:solid;border-width:16px;border-color:transparent;padding:0 8px;border-image:url(../assets/museum/ks_form.webp) 40 fill/20px stretch}
+#biz .gd-board .types b{grid-area:2/1;justify-self:start}#biz .gd-board .types span{grid-area:3/1;justify-self:start;margin:0}#biz .gd-board .types>div::after{grid-area:1/2/5/3;height:88px;width:88px}#biz .gd-qs{gap:6px}
+#biz .gd-board{border-width:36px 16px 16px}#biz .gd .steps{grid-template-columns:minmax(0,1fr)}#biz .gd-bub{font-size:15px;padding:7px 9px}#biz .gd-mk span{display:none}#biz .gd-mk b{font-size:4.5cqw}}
+/* 英文字比較長 */
+@media(min-width:1181px){html[lang=en] #biz{& .gd-board .types b{font-size:calc(var(--u)*20);line-height:1.2}& .gd-board .types span{font-size:calc(var(--u)*15)}& .gd-bub{font-size:calc(var(--u)*16);padding-block:calc(var(--u)*5)}& .gd-bub p{line-height:1.35}& .gd .steps b{font-size:calc(var(--u)*18)}& .gd .steps .small{font-size:calc(var(--u)*14);line-height:1.2}& .gd-tools span{font-size:calc(var(--u)*15)}}}
+@media(max-width:1180px){html[lang=en] #biz .gd-board .types b{font-size:22px;line-height:1.2}}
+@media(prefers-reduced-motion:reduce){#biz .gd *{transition:none!important;animation:none!important}}
+/* ---- 社群連結：傳送門 ---- */
+#links.guild{color:var(--gk);background:linear-gradient(#0000 calc(100% - 70px),#4a2b26 0),linear-gradient(light-dark(#0000,#0b0a1c8c),light-dark(#0000,#0b0a1c8c)),url(../assets/museum/wall.webp) 0 0/420px;padding-bottom:96px;position:relative}
+#links.guild::after{content:"";position:absolute;inset:auto 0 0;height:60px;background:url(../assets/museum/floor.webp) 0 0/240px}
+#links.guild h2{color:light-dark(#3a221d,#f8dc93);text-align:center}
+#links .gt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px;align-items:start;margin-top:22px}
+#links .gt-d{display:flex;flex-direction:column;align-items:center}
+#links .gt .llh{box-sizing:border-box;margin:0 0 -8px;z-index:1;color:#f8dc93;font-weight:900;font-size:19px;background:#5c3224;border:3px solid;border-color:#f8dc93 #8f6420 #8f6420 #f8dc93;padding:6px 18px;filter:drop-shadow(0 3px 2px #0005)}
+#links .gt-g{width:min(100%,280px);height:auto;filter:drop-shadow(0 5px 3px #0006);transition:filter .2s}#links .gt-d:hover .gt-g{filter:drop-shadow(0 5px 3px #0006) brightness(1.12)}
+#links .gt .ll{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;width:100%;margin-top:14px}
+#links .gt .ll a{min-height:54px;padding:6px 14px;border-radius:0;border:3px solid;border-color:#fff #b98f57 #b98f57 #fff;background:var(--pa);color:var(--gk);flex-direction:column;align-items:flex-start;justify-content:center;gap:0;font-size:17px;line-height:1.3}#links .gt .ll a span{color:var(--gs);opacity:1;text-align:left;font-size:14px}
+#links .gt .ll a:hover{background:#f8dc93;border-color:#fff #8f6420 #8f6420 #fff}
+@media(max-width:820px){#links .gt{grid-template-columns:minmax(0,1fr)}#links .gt-g{width:190px}#links .gt .ll{grid-template-columns:1fr 1fr}}
+/* ---- Media Kit：攤開的公會名冊（只改畫面，列印和存 PDF 維持原樣） ---- */
+@media screen{
+#mediakit{--card:#fff8e8;--ink:#3a221d;--soft:#6b4a33;--bg:#f7e7c6;--line:#4a2b26;background:linear-gradient(light-dark(#0000,#0b0a1c80),light-dark(#0000,#0b0a1c80)),url(../assets/museum/leather.webp) 0 0/384px;color:#3a221d;color-scheme:light}
+#mediakit>.wrap{box-sizing:border-box;max-width:1280px;border:16px solid #6b2638;outline:4px solid #d6a447;outline-offset:-10px;box-shadow:0 0 0 4px #2c1713,0 14px 0 4px #0005;background:linear-gradient(90deg,#0000 47%,#7a5a4426 49.6%,#7a5a4459 50%,#7a5a4426 50.4%,#0000 53%) no-repeat,#f6e6c4;padding:clamp(18px,3vw,40px)}
+#mediakit .mkh{border-bottom:3px solid #b98f57}#mediakit .fbk a{color:#5c3224}
+#mediakit :is(.fbox,.mkm>div){background:none;border:0;border-radius:0;box-shadow:none;padding:4px 0}
+#mediakit .steps li::before{border-radius:0;background:#7a2f42;color:#fff3dc}#mediakit .kit a{box-shadow:none}#mediakit .fbox{border-top:3px solid #b98f57;padding-top:14px}
+#mediakit .fbox h3{color:#7a2f42}#mediakit :is(.mk div,.types div,.mks div,.kit a){border-radius:0;border:2px solid #b98f57;background:#fff8e8;color:#3a221d}#mediakit .mk div.tot{background:#5c3224;color:#fff3dc;border-color:#5c3224}
+#mediakit .mks b{color:#7a2f42}#mediakit .mkt img{border-radius:0;border:4px solid #fff;outline:1px solid #b98f57}#mediakit .mkm img{border-radius:0;border:3px solid #d6a447}
+#mediakit .btn{border-radius:0;border:3px solid;border-color:#fff #b98f57 #b98f57 #fff;background:#fff8e8;color:#3a221d;box-shadow:none}#mediakit .btn.p{background:#7a2f42;color:#fff3dc;border-color:#b0647a #451825 #451825 #b0647a}
+}
+@media screen and (min-width:901px){#mediakit .mkg{display:block;columns:2;column-gap:clamp(40px,6vw,84px)}#mediakit .fbox{break-inside:avoid;margin:0 0 26px}#mediakit .mkm{gap:clamp(40px,6vw,84px)}#mediakit .mkh{align-items:flex-end}}
+@media screen and (max-width:900px){#mediakit>.wrap{border-width:9px;outline-offset:-6px;outline-width:2px;background:#f6e6c4}}
+/* 防機器人的隱藏欄位（獨立遊戲投遞，之前漏了藏起來）：填了就會被當成機器人丟掉，所以不能讓人看到 */
+#biz label.hpot{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;overflow:hidden!important;clip-path:inset(50%);margin:0!important;padding:0!important;pointer-events:none}
+#biz .fw5cap[hidden]{display:none}
