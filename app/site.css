@@ -2973,7 +2973,8 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 /* fw-aboutroom */
 /* fw-aboutroom（2026-12-26）：關於與專案（#crew、#buddies、#projects）＝走進房間。
    整個畫面是一個人的實況房，按上面的呼叫鈴換到別人的房間；最後一個鈴是大廳的專案布告板。圖在 assets/about/，窗外風景借用 assets/music/far-*。
-   --u 是房間原圖（1536×1024）的 1 像素；data-k 是現在在哪一間（l、n、p、k、h 大廳）；data-t 是台北時間 白天 0、傍晚 1、夜晚 2、凌晨 3，都由 fw-aboutroom.js 設定。 */
+   --u 是房間原圖（1536×1024）的 1 像素；data-k 是現在在哪一間（l、n、p、k、h 大廳）；data-t 是台北時間 白天 0、傍晚 1、夜晚 2、凌晨 3，都由 fw-aboutroom.js 設定。
+   --z 是呼叫鈴、木牌、介紹卡這些有字的東西要放大幾倍（畫面寬 1500 為 1），讓它們和房間一起縮放；手機和平板固定 1。所以這些東西裡面的尺寸一律寫 px，不要再用 cqw 或 --u。 */
 #crew{--sf:"Noto Serif TC","PMingLiU",serif;--ink:#33231a;--soft:#6d4a2c;--bg:#efe6d2;--card:#fbf5e4;--line:#4a2f1c;--ban:#e6cb8d;--banI:#33231a;--cream:#f7e8c4;--brass:#b8924a;
   --tint:#0000;--sky:url(../assets/music/far-day.webp);color-scheme:light;color:var(--ink);position:relative;isolation:isolate;padding:0;background:#3a1a0e;overflow:clip;container-type:inline-size}
 #crew[data-t="1"]{--sky:url(../assets/music/far-dusk.webp);--tint:#d9703a1f}
@@ -2981,7 +2982,8 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 #crew[data-t="3"]{--sky:url(../assets/music/far-dawn.webp);--tint:#26305a2b}
 #crew :focus-visible{outline:3px solid #ffd977;outline-offset:3px;box-shadow:0 0 0 3px #2a130a}
 #crew h2,#crew h3{font-family:var(--sf);font-weight:900}
-#crew>.wrap{--u:max(calc(100cqw/1536),.86px);--pw:clamp(350px,28cqw,440px);position:static;max-width:none;width:auto;margin:0;padding:0 clamp(16px,2cqw,36px) 28px;display:grid;grid-template-columns:minmax(0,1fr) var(--pw);grid-template-areas:"bells sign" ". book" ". more" "gear gear";grid-template-rows:auto auto 1fr auto;gap:0 clamp(18px,2cqw,34px);align-items:start;min-height:calc(var(--u)*946)}
+#crew>.wrap{--u:max(calc(100cqw/1536),.86px);--pw:28cqw;position:static;max-width:none;width:auto;margin:0;padding:0 2cqw 28px;display:grid;grid-template-columns:minmax(0,1fr) var(--pw);grid-template-areas:"bells sign" ". book" ". more" "gear gear";grid-template-rows:auto auto 1fr auto;gap:0 2cqw;align-items:start;min-height:calc(var(--u)*946)}
+#crew :is(.ab-bells,.ab-sign,.ab-book,.ab-more,.fw5gear,#projects .wrap){zoom:var(--z,1)}
 /* 房間 */
 #crew .ab-scene{position:absolute;inset:0;z-index:-1;overflow:hidden}
 #crew .ab-in{position:relative;width:calc(var(--u)*1536);height:calc(var(--u)*1024)}
@@ -3000,7 +3002,7 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 @keyframes abidle{0%{background-position-y:0}62%{background-position-y:100%}}
 #crew .ab-go{display:grid;place-items:end center;text-decoration:none;z-index:1}
 #crew .ab-go[hidden]{display:none}
-#crew .ab-go span{margin-bottom:6px;padding:3px 10px;background:#8c1f22;color:#fff;font-size:14px;font-weight:700;line-height:1.4;border:1px solid #f0c777;white-space:nowrap}
+#crew .ab-go span{zoom:var(--z,1);margin-bottom:6px;padding:3px 10px;background:#8c1f22;color:#fff;font-size:14px;font-weight:700;line-height:1.4;border:1px solid #f0c777;white-space:nowrap}
 /* 呼叫鈴 */
 #crew .ab-bells{grid-area:bells;max-width:1040px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:10px;padding:0;border:26px solid #0000;border-image:url(../assets/about/board.webp) 68/52px;background:url(../assets/about/felt.webp) padding-box;box-shadow:0 7px 12px #0007}
 #crew .ab-bells button{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:58px;padding:2px 8px;cursor:pointer}
@@ -3016,7 +3018,7 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 @keyframes abring{0%,100%{rotate:0deg}20%{rotate:16deg}45%{rotate:-13deg}65%{rotate:8deg}85%{rotate:-4deg}}
 /* 木牌 */
 #crew .ab-sign{grid-area:sign;aspect-ratio:480/222;margin-top:-4px;padding:0 9% 6.5%;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;background:url(../assets/about/sign.webp) 50%/100% 100% no-repeat;filter:drop-shadow(0 6px 6px #0008)}
-#crew .ab-sign h2{margin:0;font-size:clamp(30px,2.5cqw,38px);line-height:1.5;color:var(--cream);text-shadow:0 3px 0 #1d0c05;white-space:nowrap}
+#crew .ab-sign h2{margin:0;font-size:37px;line-height:1.5;color:var(--cream);text-shadow:0 3px 0 #1d0c05;white-space:nowrap}
 #crew .vals{display:grid;gap:0;margin:0 0 6px}
 #crew .vals span{display:block;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#f3dcab;font-size:15px;line-height:1.65;font-weight:700;text-shadow:0 1px 0 #1d0c05;white-space:nowrap}
 /* 介紹卡 */
@@ -3063,20 +3065,20 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 #crew:not([data-k=h]) #projects{display:none}
 #crew #projects{scroll-margin-top:calc(var(--u)*362 + 140px)}
 #crew #projects .wrap{width:auto;max-width:none;min-height:100%;box-sizing:border-box;padding:12px 18px 16px;display:flex;flex-direction:column;justify-content:center}
-#crew #projects h2{margin:0;text-align:center;font-size:clamp(20px,calc(var(--u)*27),32px);line-height:1.3;color:var(--cream);text-shadow:0 2px 0 #06170e}
+#crew #projects h2{margin:0;text-align:center;font-size:27px;line-height:1.3;color:var(--cream);text-shadow:0 2px 0 #06170e}
 #crew #projects .lede{margin:0 0 10px;text-align:center;font-size:14px;color:#e6d9b4}
 #crew #pjs{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:0}
 #crew #pjs .card,#crew #pjs>.small{position:relative;flex:0 1 340px;margin:0;padding:8px 6px 4px;text-align:center;color:var(--ink);background:none;border:18px solid #0000;border-image:url(../assets/about/note.webp) 34 fill/24px;border-radius:0;box-shadow:none;filter:drop-shadow(2px 4px 3px #0008)}
 #crew #pjs .card,#crew #pjs>.small{background:#eed3a0 padding-box}
 #crew #pjs .card::before{content:"";position:absolute;left:50%;top:-20px;width:24px;height:23px;translate:-50%;background:url(../assets/about/pin.webp) 50%/contain no-repeat}
-#crew #pjs h3{margin:0;font-size:clamp(22px,calc(var(--u)*27),32px);line-height:1.3}
+#crew #pjs h3{margin:0;font-size:27px;line-height:1.3}
 #crew #pjs .role{margin:2px 0 3px;font-weight:700;font-size:15px;color:#7a3b34}
 #crew #pjs p{font-size:15px;line-height:1.55}#crew #pjs .pp{margin:0!important}
 #crew #pjs ul{text-align:left}
 #crew .btn{border-radius:0}
 /* 設備與好物（後台有填才出現） */
 #crew .fw5gear{grid-area:gear;margin:36px 0 0;padding:0;border:26px solid #0000;border-image:url(../assets/about/paper.webp) 56 fill/42px}
-@container (max-width:1320px){#crew .ab-bells button{flex-direction:column;gap:0;padding:0 5px}#crew .ab-bells .b{width:31px;height:40px;margin-top:-5px}#crew .ab-bells span{flex:none;width:100%;box-sizing:border-box}}
+@container (max-width:1180px){#crew .ab-bells button{flex-direction:column;gap:0;padding:0 5px}#crew .ab-bells .b{width:31px;height:40px;margin-top:-5px}#crew .ab-bells span{flex:none;width:100%;box-sizing:border-box}}
 /* 平板和手機：木牌、呼叫鈴、房間（可以左右滑）、介紹卡由上往下排 */
 @media(max-width:1180px){
 #crew>.wrap{--u:max(calc(100cqw/1536),.56px);--pw:100%;display:flex;flex-direction:column;align-items:stretch;min-height:0;padding:0 0 26px;background:linear-gradient(#22130b,#3a1a0e 260px)}
@@ -3090,6 +3092,7 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 #crew #projects{order:4;position:relative;z-index:1;left:0;top:0;flex:none;margin:calc(var(--u)*-564) 0 calc(var(--u)*258) min(calc(var(--u)*322),calc(50% - var(--u)*259));scroll-margin-top:900px}
 #crew .ab-book{order:5;width:min(calc(100% - 20px),680px);box-sizing:border-box;margin:14px auto 0;scroll-margin-top:12px}
 #crew .ab-more{display:none}
+#crew #projects h2,#crew #pjs h3{font-size:clamp(20px,calc(var(--u)*27),32px)}
 #crew .fw5gear{order:6;margin:20px 10px 0}}
 @media(max-width:640px){
 #crew .ab-sign{width:300px;padding:0 24px 18px}#crew .ab-sign h2{font-size:27px}#crew .vals{margin-bottom:2px}#crew .vals span{font-size:12.5px}
