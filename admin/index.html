@@ -3431,6 +3431,7 @@ function startBinders(){if(!$('cbBox'))return;
    - 第 1 頁：日期、LOOK 編號、主題、副標、引言、配色練習（色名＋顏色＋說明）、妝髮搭配、3 個細節重點（從主圖裁切的位置）、AI 聲明
    - 第 2 頁：單品清單（類別、品牌、品名、顏色及尺寸、連結）、試穿筆記與身形（身高體重三圍，使用者 2026-12-19 同意公開）；價格、合計、運費優惠不匯入
    - 第 3 頁：對照標題與說明、左邊原圖、兩邊的說明與配色、美感練習（題目、選項、示意圖、答案）
+   - 2026-12-26 起 ChatGPT 換了排版（妝髮與穿法、「試穿時，先看這三處」、選項寫成「A / …」＋下一行說明），新舊兩種都要能讀
    pdf.js 從 jsdelivr 載入（只有按「匯入 PDF」時才載入）；測試時可設 window.FW_PDFJS 指到本機的 pdf.mjs。 */
 window.ofPdfImport=async function(file){
   const base=window.FW_PDFJS||'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
@@ -3473,7 +3474,7 @@ window.ofPdfImport=async function(file){
   if(big&&/^\d+$/.test(sp(big.s)))out.no=sp(big.s);
   const RL=lines(R,t=>t!==big&&!/^L?O?O?K?$/.test(sp(t.s))||t.fs>12);
   const tl=RL.filter(l=>l.fs>=22&&l!==undefined&&!(big&&l.t.includes(big)));out.t=tl.map(l=>l.s).join('').slice(0,60);
-  const hdr=k=>RL.find(l=>sp(l.s)===k);const hC=hdr('配色練習'),hH=hdr('妝髮搭配');
+  const hdr=k=>RL.find(l=>sp(l.s)===k);const hC=hdr('配色練習'),hH=RL.find(l=>/^妝髮/.test(sp(l.s))&&l.s.length<=8&&(!hC||l.y<hC.y));
   const afterT=RL.filter(l=>tl.length&&l.y<tl[tl.length-1].y&&(!hC||l.y>hC.y));
   if(afterT.length){out.sub=afterT[0].s.slice(0,60);out.note=afterT.slice(1).map(l=>l.s).join('').slice(0,600)}
   if(hC){const CL=RL.filter(l=>l.y<hC.y&&(!hH||l.y>hH.y)),nx=Math.min(...CL.map(l=>l.x)),dx=Math.min(...CL.flatMap(l=>l.t.map(t=>t.x)).filter(x=>x>nx+25));
@@ -3490,17 +3491,23 @@ window.ofPdfImport=async function(file){
   if(main)blobs.img=await shot(p1.p,p1.H,main.clip,main.w||1024);
   // ---------- 第 2 頁：單品與尺寸 ----------
   const p2=P.find((x,i)=>i>0&&x.T.some(t=>sp(t.s)==='類別'));
-  if(p2){const T=p2.T,h=T.find(t=>sp(t.s)==='類別'),tot=T.find(t=>/合計/.test(t.s)),fitH=T.find(t=>/試穿筆記/.test(t.s));
-    const ann=(await p2.p.getAnnotations()).filter(a=>a.url);const xName=(T.find(t=>/品牌/.test(t.s))||{x:100}).x,xVar=(T.find(t=>/顏色|尺寸/.test(t.s))||{x:330}).x,xPr=(T.find(t=>/價格/.test(t.s))||{x:510}).x;
+  if(p2){const T=p2.T,h=T.find(t=>sp(t.s)==='類別'),tot=T.find(t=>/合計/.test(t.s)),fitH=T.find(t=>/試穿筆記/.test(t.s))||T.find(t=>/試穿/.test(t.s)&&t.fs>=14);
+    const ann=(await p2.p.getAnnotations()).filter(a=>a.url);const HR=T.filter(t=>Math.abs(t.y-h.y)<4),xName=(HR.find(t=>/品牌/.test(t.s))||{x:100}).x,xVar=(HR.find(t=>/顏色|尺寸/.test(t.s))||{x:330}).x,xPr=(HR.find(t=>/價格/.test(t.s))||{x:510}).x; // 只看表頭那一排，副標也可能出現「顏色」
     const low=tot?tot.y+8:(fitH?fitH.y+20:0);
     for(const c of T.filter(t=>t.x<xName-4&&t.y<h.y-4&&t.y>low).sort((a,b)=>b.y-a.y)){
       const nm=join(T.filter(t=>t.x>=xName-2&&t.x<xVar-4&&t.y<c.y+1&&t.y>c.y-12&&t.fs>=10.5)),br=join(T.filter(t=>t.x>=xName-2&&t.x<xVar-4&&t.y>c.y+1&&t.y<c.y+16&&t.fs<10.5));
-      const v=join(T.filter(t=>t.x>=xVar-2&&t.x<xPr-8&&Math.abs(t.y-c.y)<3));const a=ann.find(a=>c.y>=a.rect[1]-2&&c.y<=a.rect[3]+2);
+      const v=lines(T,t=>t.x>=xVar-2&&t.x<xPr-8&&Math.abs(t.y-c.y)<3)[0]?.cells[0].s||''; // 後面隔開的「7 折」「少量」不收
+      const a=ann.find(a=>c.y>=a.rect[1]-2&&c.y<=a.rect[3]+2);
       if(nm)out.items.push({cl:sp(c.s).slice(0,10),b:br.slice(0,60),n:nm.slice(0,80),v:v.slice(0,80),u:a&&/^https:\/\//.test(a.url)?a.url:''})}
     if(fitH){const bd=join(T.filter(t=>Math.abs(t.y-fitH.y)<4&&t.x>fitH.x+130&&t.fs<fitH.fs)).replace(/\s+/g,' ').trim();if(/\d/.test(bd))out.bd=bd.slice(0,80);
       const L=lines(T,t=>t.y<fitH.y-4&&t.y>40);let prev=fitH.y,kf=null;
-      for(const l of L){if(prev-l.y>30)break;const k=l.t.filter(t=>t.x<70),r=l.t.filter(t=>t.x>=70);if(!k.length||!r.length)break;
-        if(kf==null)kf=k[0].fs;else if(Math.abs(k[0].fs-kf)>.6)break;prev=l.y;out.fits.push({k:join(k).slice(0,10),x:join(r).slice(0,200)})}}}
+      for(const l of L){if(prev-l.y>40)break;const k=l.t.filter(t=>t.x<70),r=l.t.filter(t=>t.x>=70);if(!r.length)break;
+        if(!k.length){const f=out.fits[out.fits.length-1];if(!f||prev-l.y>24)break;prev=l.y;f.x=(f.x+join(r)).slice(0,200);continue}
+        if(kf==null)kf=k[0].fs;else if(Math.abs(k[0].fs-kf)>.6)break;prev=l.y;out.fits.push({k:join(k).slice(0,10),x:join(r).slice(0,200)})}
+      // 新排版標題旁沒有身形，從「試穿基準為身高…體重…」和「妳肩寬…胸圍…腰…臀…」組成同一種寫法
+      if(!out.bd){const all=lines(T,t=>t.y<fitH.y-4&&t.y>40).map(l=>l.s).join(''),me=out.fits.map(f=>(f.x.match(/^妳[^。]*/)||[''])[0]).join('、'),g=(t,re)=>(t.match(re)||[])[1];
+        const hw=[g(all,/身高\s*(\d+(?:\.\d+)?)\s*cm/),g(all,/體重\s*(\d+(?:\.\d+)?)\s*kg/)],m4=[['肩',/肩寬?\s*(\d+(?:\.\d+)?)/],['胸',/胸圍?\s*(\d+(?:\.\d+)?)/],['腰',/腰圍?\s*(\d+(?:\.\d+)?)/],['臀',/臀圍?\s*(\d+(?:\.\d+)?)/]].map(([k,re])=>[k,g(me,re)]).filter(x=>x[1]);
+        out.bd=[[hw[0]&&hw[0]+' cm',hw[1]&&hw[1]+' kg'].filter(Boolean).join(' / '),m4.length?m4.map(x=>x.join(' ')).join(' ')+' cm':''].filter(Boolean).join(' ').slice(0,80)}}}
   // ---------- 第 3 頁：兩套造型對照＋美感練習 ----------
   const p3=P.find((x,i)=>i>0&&x.T.some(t=>/美感練習/.test(t.s)));
   if(p3){const T=p3.T,L=lines(T,t=>t.y<p3.H-60&&t.y>40);const hd=L[0];if(hd&&hd.fs>=18){out.st=hd.cells[0].s.slice(0,60);const nx=L[1];if(nx&&nx.fs<13)out.stx=nx.s.slice(0,200)}
@@ -3511,10 +3518,14 @@ window.ofPdfImport=async function(file){
     if(capN.length>=2){const a=cap(capN[0]),b=cap(capN[1]);out.rt=a.t;out.rd=a.x;out.rc=a.c;out.lt=b.t;out.ld=b.x;out.lc=b.c}
     if(pics.length>=2)blobs.ref=await shot(p3.p,p3.H,pics[0].clip,pics[0].w||1024); // 左邊是原圖
     const sh=L.find(l=>/美感練習/.test(l.s));if(sh){const q=sh.s.split(/[\/／]/);out.sq=(q.length>1?q.slice(1).join('/'):q[0].replace('美感練習','')).trim().slice(0,40);
-      const opts=T.filter(t=>/^[A-D]$/.test(sp(t.s))&&t.fs>=13&&t.y<sh.y).sort((a,b)=>a.x-b.x);const oy=opts.length?opts[0].y:null;
+      const slash=o=>T.find(t=>/^[\/／]/.test(t.s.trim())&&Math.abs(t.y-o.y)<3&&t.x>o.x&&t.x<o.x+25); // 新排版：「A / 露出 2 cm」
+      const opts=T.filter(t=>/^[A-D]$/.test(sp(t.s))&&t.y<sh.y&&(t.fs>=13||slash(t))).sort((a,b)=>a.x-b.x);let subY=null;const oy=opts.length?opts[0].y:null;
       out.sqd=L.filter(l=>l.y<sh.y&&(oy==null||l.y>oy+25)).map(l=>l.s).join('').slice(0,200);
-      for(const o of opts)out.sopt.push({k:sp(o.s),n:join(T.filter(t=>Math.abs(t.y-o.y)<3&&t.x>o.x&&t.x<o.x+150&&t.fs<o.fs)).slice(0,20)});
-      const ansL=L.filter(l=>oy!=null&&l.y<oy-12);out.sax=ansL.map(l=>l.s).join('').slice(0,300);const am=sp(out.sax).match(/我選([A-D])/);if(am)out.sans=am[1];
+      opts.forEach(o=>{const sl=o.fs<13&&slash(o);if(!sl)return out.sopt.push({k:sp(o.s),n:join(T.filter(t=>Math.abs(t.y-o.y)<3&&t.x>o.x&&t.x<o.x+150&&t.fs<o.fs)).slice(0,20)});
+        const x1=Math.min(o.x+260,...opts.filter(q=>q.x>o.x).map(q=>q.x-10)),n=join(T.filter(t=>Math.abs(t.y-o.y)<3&&t.x>o.x&&t.x<x1)).replace(/^[\/／]\s*/,'');
+        const d=lines(T,t=>t.y<o.y-3&&t.y>o.y-24&&t.x>=o.x-2&&t.x<x1)[0];if(d)subY=Math.min(subY??d.y,d.y);
+        out.sopt.push({k:sp(o.s),n:(d&&(n+'，'+d.s).length<=20?n+'，'+d.s:n).slice(0,20)})});
+      const ansL=L.filter(l=>oy!=null&&l.y<(subY??oy)-12);out.sax=ansL.map(l=>l.s).join('').slice(0,300);const am=sp(out.sax).match(/我選([A-D])/);if(am)out.sans=am[1];
       // 示意圖：把選項那一排（含小圖）畫成圖片
       if(oy!=null){const qd=L.filter(l=>l.y<sh.y&&l.y>oy+25).pop(),y1=qd?qd.y-6:oy+50,y0=ansL[0]?ansL[0].y+14:oy-25,W=p3.p.getViewport({scale:1}).width;
         blobs.abc=await shot(p3.p,p3.H,[24,y0,W-48,y1-y0],1200)}}}
