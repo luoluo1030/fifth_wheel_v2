@@ -3157,12 +3157,21 @@ body:has(#fans.on) #fw-gpt{display:none}   /* 九宮格就在這頁，不用再�
 #fans .sh-rule{pointer-events:none}#fans .sh-rule .fbox{all:unset;position:absolute;inset:11% 9% 12%;display:flex;flex-direction:column;justify-content:center}
 #fans .sh-rule h3{font:900 max(14px,calc(23*var(--u)))/1.3 "Noto Sans TC",sans-serif;color:var(--gr);text-align:center;border-bottom:max(1px,calc(2*var(--u))) solid #d6b27a;padding-bottom:.25em;margin-bottom:.4em}
 #fans .sh-rule ol{display:grid;gap:.45em;padding:0}#fans .sh-rule li{grid-template-columns:auto minmax(0,1fr);padding:0;border:0;background:none;gap:.5em;align-items:center;font-size:max(12px,calc(19*var(--u)))}#fans .sh-rule li b{font-size:1em;color:var(--gk);line-height:1.3}#fans .sh-rule li::before{font-size:.9em;width:1.6em;height:1.6em;line-height:1.6em;flex:none;background:var(--gr);color:#fff3dc;border:0}#fans .sh-rule li>div{padding:0;margin:0}
-/* 展示桌 */
-#fans .sh-tab{position:relative;background:url(../assets/shop/rail.webp) 0 0/800px 18px repeat-x,linear-gradient(#0009,#0000 60px),url(../assets/shop/felt.webp) 0 0/480px #0b3440;padding:58px 20px 90px;color:#f3e4c8}
+/* 在店裡攤開的紙：房間調暗、紙黏在看得到的地方，太長就在紙裡捲；點別樣東西直接換，點空白處、✕ 或 Esc 收起來 */
+#fans .shw{position:relative}#fans .shw.open .sh::after{content:"";position:absolute;inset:0;background:#160806a6;pointer-events:none;z-index:2}
+#fans .sh-hot.sel>span{background:var(--gr);color:#fff3dc}
+#fans .sh-pan{position:absolute;inset:0;z-index:4;pointer-events:none;display:grid;justify-items:center;align-items:center;padding:14px}#fans .sh-pan[hidden],#fans .sh-pg[hidden]{display:none}
+#fans .sh-st{--mw:700px;--vh:calc(100svh - 104px);position:sticky;top:84px;bottom:20px;pointer-events:auto;width:100%;max-width:var(--mw);box-sizing:border-box;max-height:min(var(--vh),100%);display:flex;flex-direction:column;scroll-margin:84px 0 20px}
+#fans .sh-tin.sh-in{display:block;max-width:none;width:100%;margin:0;box-sizing:border-box;padding:16px;overflow:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:var(--gd) #0000}
+#fans .sh-pg:focus{outline:0;box-shadow:none}
+#fans .sh-x{all:unset;cursor:pointer;position:absolute;right:0;top:0;z-index:3;width:44px;height:44px;box-sizing:border-box;display:grid;place-items:center;font:900 18px/1 system-ui,sans-serif;background:var(--gr);color:#fff3dc;border:3px solid;border-color:#f8dc93 #8f6420 #8f6420 #f8dc93;box-shadow:0 3px 5px #0007}#fans .sh-x:hover{filter:brightness(1.15)}
+#fans .sh-st:is([data-p=wish],[data-p=song]){--mw:800px}#fans .sh-st[data-p=pass]{--mw:clamp(940px,calc(var(--vh)*1.5),1130px)}#fans .sh-st[data-p=meme]{--mw:780px}#fans .sh-st[data-p=grid]{--mw:1000px}
+#fans .sh-pg[data-p=grid]:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
+/* 店面下方：沒有固定位置的格子 */
+#fans .sh-tab{position:relative;background:url(../assets/shop/rail.webp) 0 0/800px 18px repeat-x,linear-gradient(#0009,#0000 60px),url(../assets/shop/felt.webp) 0 0/480px #0b3440;padding:44px 20px 56px;color:#f3e4c8}
 #fans .sh-tin{max-width:1120px;margin:auto;display:grid;gap:56px;--ink:#3a221d;--soft:#6d4a30;--line:#d3b27c;--bg:#fff6e2;--card:#fff6e2;--ban:#f6dfae;--banI:#3a221d}
-#fans .sh-tin>.lede{margin:0 auto -14px;text-align:center;color:#f3e4c8;max-width:46em}
-#fans .sh-r.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start}#fans .sh-c{display:grid;gap:56px;min-width:0}
-#fans .sh-tin .fbox{color:var(--gk);color-scheme:light;border:0;border-radius:0;box-shadow:none;min-width:0;scroll-margin-top:100px;outline-offset:0}#fans .sh-tin .fbox:focus{outline:0;box-shadow:none}#fans :is(.sh-quiz,.sh-clip,.sh-fr){scroll-margin-top:90px}
+#fans .sh-tin>.lede{margin:0 auto;text-align:center;color:#f3e4c8;max-width:46em}
+#fans .sh-tin .fbox{color:var(--gk);color-scheme:light;border:0;border-radius:0;box-shadow:none;min-width:0;outline-offset:0}#fans .sh-tin .fbox:focus{outline:0;box-shadow:none}
 #fans .sh-tin h3{font:900 24px/1.3 "Noto Sans TC",sans-serif;color:var(--gr);margin:0 0 10px}
 #fans .sh-tin .btn{border:3px solid;border-color:#f8dc93 #8f6420 #8f6420 #f8dc93;border-radius:0;background:#e9c274;color:#2c1713;font-weight:700;box-shadow:0 3px 0 #0003;translate:none}
 #fans .sh-tin .btn.p{background:var(--gr)!important;color:#fff3dc!important;border-color:#b8606b #3c0f16 #3c0f16 #b8606b}
@@ -3198,7 +3207,7 @@ body:has(#fans.on) #fw-gpt{display:none}   /* 九宮格就在這頁，不用再�
 #fans .fbox.nt{border-style:solid;border-color:#0000;border-width:34px 26px 24px;border-image:url(../assets/shop/note.webp) 64 60 40 fill/64px 60px 40px;background:linear-gradient(#fdeac6,#fdeac6) padding-box;padding:20px 14px 8px;filter:drop-shadow(0 7px 6px #0007)}
 #fans .sh-quiz{position:relative;padding-top:236px}#fans .sh-quiz .fbox{position:relative;min-height:230px;box-sizing:border-box}
 #fans .sh-qk{position:absolute!important;cursor:default;left:50%;top:0;width:200px;height:249px;translate:-50% 0}
-#fans .sh-quiz .cap{position:absolute;right:10px;bottom:-26px;width:104px;height:auto;filter:drop-shadow(0 4px 3px #0007)}
+#fans .sh-quiz .cap{position:absolute;right:10px;bottom:-14px;width:104px;height:auto;filter:drop-shadow(0 4px 3px #0007)}
 #fans .sh-quiz:has(.fw-qo) .cap{display:none}
 #fans .fw-qn{color:var(--gs)}#fans .fw-qo .fw-ok{background:#a9dcae}#fans .fw-qo .fw-ng{background:#f0a9a0}
 /* 金框 */
@@ -3228,16 +3237,17 @@ body:has(#fans.on) #fw-gpt{display:none}   /* 九宮格就在這頁，不用再�
 #fans .sh-obs::before,#fans .sh-obs::after{content:"";flex:0 0 100%;height:0;margin-top:-8px}
 #fans .sh-obs>.sh-hot>span{bottom:6px}#fans .sh-obs>.gf>span{bottom:3px}#fans .sh-obs>.tb>span{bottom:6px}#fans .sh-obs>.yr>span{bottom:50%}
 #fans [data-k=rule]{order:1;--a:1.271}#fans [data-k=grid]{order:1;--a:1.07}#fans .sh-obs::before{order:2}#fans [data-k=song]{order:3;--a:.71}#fans [data-k=ask]{order:3;--a:.424}#fans [data-k=quiz]{order:3;--a:.763}#fans .sh-obs::after{order:4}#fans [data-k=year]{order:5;--a:1}#fans [data-k=wq]{order:5;--a:.738}#fans [data-k=pass]{order:5;--a:.812}
-#fans .sh-tab{padding:44px 14px 60px;background-size:400px 9px,auto,480px}#fans .sh-tin,#fans .sh-c{gap:40px}#fans .sh-r.two{grid-template-columns:minmax(0,1fr);gap:40px}
-#fans .sh-tin .fbox{scroll-margin-top:76px}}
+#fans .sh-tab{padding:44px 14px 60px;background-size:400px 9px,auto,480px}#fans .sh-tin{gap:40px}
+#fans .sh-st{--vh:calc(100svh - 160px);top:74px;bottom:80px;scroll-margin:74px 0 80px}#fans .sh-pan{padding:8px}}
 @media (max-width:640px){
 #fans .fbox.pc,#fans .fbox.bk{aspect-ratio:auto;border:solid #0000;border-width:34px 22px 24px;border-image:url(../assets/shop/note.webp) 64 60 40 fill/64px 60px 40px;background:linear-gradient(#fdeac6,#fdeac6) padding-box;padding:20px 8px 8px;rotate:none!important;display:block}
 #fans .fbox.pc>*{position:static!important;width:auto!important;padding:0!important;margin:0 0 12px!important}#fans .fbox.pc h3,#fans .fbox.pc>p{padding-right:84px!important}#fans .fbox.pc::before{display:none}#fans .fbox.pc::after{right:0;top:0;width:80px}
+#fans .sh-tin.sh-in{padding:12px 6px}#fans .sh-pg[data-p=grid]:not([hidden]){grid-template-columns:minmax(0,1fr);gap:20px}#fans .sh-pg .sh-fr{max-width:300px}
 #fans .bk h3{width:auto;text-align:left}#fans .bk .mg{columns:1}
 #fans .bk.lg .mg{columns:1}
 #fans .fbox.ps{aspect-ratio:auto;background:linear-gradient(#fdeac6,#fdeac6) padding-box;border:solid #0000;border-width:30px 26px;border-image:url(../assets/shop/pass1.webp) 68 fill/50px;padding:14px 6px}
 #fans .ps h3{width:auto;font-size:26px}#fans #fw4ps{display:block;margin:0}#fans #fw4ps>*{margin:0 0 14px!important}#fans .ps .fw-bdg{grid-template-columns:repeat(3,1fr);gap:14px 6px}
-#fans .sh-quiz{padding-top:206px}#fans .sh-qk{width:174px;height:217px}#fans .sh-env{padding-top:19%}#fans .sh-env p{margin:0 0 5px;font-size:14px}#fans .sh-env h3{font-size:20px;margin:0}#fans .sh-env .btn{min-height:40px;padding-block:4px}}
+#fans .sh-quiz{padding-top:134px}#fans .sh-qk{width:114px;height:142px}#fans .sh-quiz .cap{display:none}#fans .sh-env{padding-top:19%}#fans .sh-env p{margin:0 0 5px;font-size:14px}#fans .sh-env h3{font-size:20px;margin:0}#fans .sh-env .btn{min-height:40px;padding-block:4px}}
 /* fw-home */
 /* 首頁：洋館門廳（2026-12-26）。只換外觀，區塊、順序、文字和操作都不變，所以沒有對應的 .js。
    圖沿用 assets/museum、guild、about、station 已經有的素材。跟著網站的深淺色主題；紙張、名牌、車票固定用淺色，字才讀得清楚。 */
