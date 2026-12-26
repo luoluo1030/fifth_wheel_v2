@@ -4,7 +4,7 @@
    - Spotify 元素照官方規定（developer.spotify.com/documentation/design）：標誌不能重畫、像素化、改色或蓋在封面上；綠色標誌只放黑底或白底；封面不裁切、圓角 4px
    - 最近聽過的歌用對話講：點座位上的人物，或按「再問一首」。台詞在 SAY，只講 Spotify 查得到的事（歌名、歌手、什麼時候聽的）；英文在 fw-i18n.js 的 RX
    - 對話框是一張火車票：左邊票身（頭像、歌名、封面），右邊票根（按鈕），手機票根在下面
-   - 頭像 4 欄是時段（跟座位上的人物同一個 --col），2 列是閉嘴和張嘴，剛講話時輪流播
+   - 頭像 4 欄是時段（跟座位上的人物同一個 --col），4 列是平常、反應一、反應二閉嘴、反應二張嘴
    - 台詞在說話的人頭上（#mubub），珞珞的往左長、諾琳的往右長，不會蓋到另一個人
    - 車聲：程式即時合成（低沉的輪軌聲＋每 1.6 秒一次的喀噠喀噠），跟全站的介面音效同一個開關、預設靜音；只在這頁播，切走、切分頁或開始播歌單就淡出
    - 螢幕右上角是像素音量條，那個人正在聽歌時才會跳（裝飾，不是真的音量） */
@@ -32,11 +32,12 @@ ${x?`<p class="mu-t">${esc(x.name)}</p><p class="mu-a">${esc(x.artist)}</p>`:''}
 <div class="mu-ask">${n?`<button type="button" data-next>${x?'再問一首':'從頭再問一次'}</button>`:''}${!x&&n&&o?`<button type="button" data-bgmplay="${esc(o.id)}" data-title="${esc(o.name)}">播放歌單</button>`:''}${!x&&n&&who?'<a href="#songform">點一首歌</a>':''}<button type="button" data-who="${1-who}">換問${K[1-who][1]}</button>${ok(x?.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">在 Spotify 開啟</a>`:''}</div></div>`;
     if(said!==h+line){if(said.slice(0,h.length)!==h||!T.firstChild)T.innerHTML=h;said=h+line;B.className='mu-bub '+K[who][0];B.innerHTML=`<p class="mu-line">${esc(line)}</p>`}
     if(anim){[B,T.firstChild].forEach(b=>b.classList.remove('in'));void B.offsetWidth;[B,T.firstChild].forEach(b=>b.classList.add('in'));const m=innerWidth<901?72:12,t=B.getBoundingClientRect().top-(document.querySelector('header')?.offsetHeight||64)-22,e=T.getBoundingClientRect().bottom+m-innerHeight,y=t<0?t:e>0?Math.min(e,t):0;if(y)scrollBy({top:y,behavior:still.matches?'auto':'smooth'})}
-    P.querySelectorAll('.mu-ch').forEach((c,i)=>{c.classList.toggle('on',i===who);c.classList.toggle('play',play[i])})};
-  // 點到人物（或按「換問」）時播這個時段的反應：兩個動作各一格，播完回到原本的姿勢
-  let actT=[];const act=i=>{const c=P.querySelectorAll('.mu-ch')[i];c.classList.remove('act');void c.offsetWidth;c.classList.add('act');clearTimeout(actT[i]);actT[i]=setTimeout(()=>c.classList.remove('act'),3200)};
+    P.querySelectorAll('.mu-ch').forEach((c,i)=>{c.classList.toggle('on',i===who);c.classList.toggle('play',play[i])});show()};
+  // 點到人物（或按「換問」）：反應一 → 反應二（講話）→ 平常；按「再問一首」直接從反應二開始。座位上的人和車票頭像用同一個狀態，所以會同步
+  let mood=0,moodT;const show=()=>[...P.querySelectorAll('.mu-ch'),T.firstChild].forEach((c,i)=>{if(!c)return;const m=i===2||i===who?mood:0;c.classList.toggle('s1',m===1);c.classList.toggle('s2',m===2)});
+  const act=m=>{clearTimeout(moodT);mood=m;show();moodT=setTimeout(()=>m===1?act(2):act(0),m===1?1100:2500);if(!m)clearTimeout(moodT)};
   P.addEventListener('click',e=>{const b=e.target.closest('[data-who],[data-next]');if(!b)return;const ch=b.classList.contains('mu-ch');
-    if('next' in b.dataset||+b.dataset.who===who)at++;else{who=+b.dataset.who;at=0}talk(true);if('who' in b.dataset)act(who);if(!ch)(T.querySelector('next' in b.dataset?'[data-next]':'[data-who]')||T.querySelector('button'))?.focus({preventScroll:true})});
+    if('next' in b.dataset||+b.dataset.who===who)at++;else{who=+b.dataset.who;at=0}talk(true);act('who' in b.dataset?1:2);if(!ch)(T.querySelector('next' in b.dataset?'[data-next]':'[data-who]')||T.querySelector('button'))?.focus({preventScroll:true})});
   const rec=()=>{picks??=window.FWspPicks?.()||[];return picks.length?`<section class="mu-rec"><h3>伍輪精選推薦</h3><p>兩位現在都沒在聽歌，先聽聽黑膠收藏間裡的這幾張。</p><div class="mu-recs">${picks.map(v=>`<button class="mu-rc" type="button" data-bgmplay="${esc(v.id)}" data-title="${esc(v.t)}"><span class="mu-sl"><img src="${esc(v.f)}" alt=""></span><span><b>${esc(v.t)}</b><small>${esc(v.a)}</small></span></button>`).join('')}</div></section>`:''};
   const draw=(d,bad)=>{Q=K.map(k=>(d.people||[]).find(p=>p?.who===k[1]));play=Q.map(p=>!!p?.now);
     const h=[K.map((k,i)=>dev(Q[i],k)).join(''),(play.some(Boolean)?'':rec())+`<div class="mu-by"><i role="img" aria-label="Spotify"></i><span>歌曲資料和封面來自 Spotify</span></div><details class="mu-all"><summary>看完整清單</summary><div class="mu-ls">${K.map((k,i)=>list(Q[i],k)).join('')}</div></details>`+(bad?'<p class="mu-tip">暫時連不上 Spotify，15 秒後會再試一次。</p>':'')];

@@ -2488,8 +2488,8 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 #spotify .mu-ch i{position:absolute;left:50%;top:0;height:100%;aspect-ratio:3/4;translate:-50%;background:url(../assets/music/luo.webp) var(--col,33.333%) 0/400% 200%;filter:drop-shadow(4px 3px 3px #0008);animation:musit 4.6s steps(1) infinite}
 #spotify .mu-ch.nor i{background-image:url(../assets/music/nor.webp);animation-duration:5.4s;animation-delay:-2s}
 #spotify[data-t="3"]{--col:0%}#spotify[data-t="1"]{--col:66.667%}#spotify[data-t="2"]{--col:100%}
-#spotify .mu-ch.act i{background-image:url(../assets/music/luo-act.webp);background-position-y:100%;animation:muact 3.2s steps(1) 1}#spotify .mu-ch.nor.act i{background-image:url(../assets/music/nor-act.webp)}
-@keyframes muact{0%{background-position-y:0}34%,100%{background-position-y:100%}}
+/* 反應動作：s1、s2 是第一、第二個動作，由 fw-music.js 跟車票頭像一起切換 */
+#spotify .mu-ch:is(.s1,.s2) i{background-image:url(../assets/music/luo-act.webp);animation:none}#spotify .mu-ch.nor:is(.s1,.s2) i{background-image:url(../assets/music/nor-act.webp)}#spotify .mu-ch.s2 i{background-position-y:100%}
 @keyframes musit{0%{background-position-y:0}62%,100%{background-position-y:100%}}
 #spotify.dk .mu-ch i{filter:brightness(.82) drop-shadow(4px 3px 3px #0008)}
 #spotify .mu-ch::before{content:"…";position:absolute;left:50%;top:3%;translate:-50% -100%;min-width:34px;height:28px;padding:0 6px;box-sizing:border-box;display:grid;place-items:center;border-radius:4px;background:#f6ecd4;border:2px solid #4a3318;color:#2b1d0c;font:900 17px/1 "Noto Sans TC",sans-serif;opacity:0;transition:opacity .15s}
@@ -2510,10 +2510,10 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 #spotify .mu-hd{grid-column:1/-1;margin:0 -26px;padding:9px 26px 10px;display:flex;justify-content:space-between;gap:12px;background:#1e4a3a;color:#f3e3b8;font-size:15px;font-weight:700;line-height:1.4;box-shadow:inset 0 -3px 0 #c89a4a}
 #spotify .mu-hd span+span{font-weight:400;font-variant-numeric:tabular-nums}
 #spotify .mu-who{--f:122px;position:relative;width:var(--f);padding-bottom:19px}
-/* 頭像：4 欄是時段，2 列是閉嘴、張嘴；剛開口時兩列輪流播 */
-#spotify .mu-who i{display:block;box-sizing:border-box;width:var(--f);aspect-ratio:122/155;border:6px solid #b98a42;border-radius:4px;box-shadow:0 0 0 2px #4a3318;background:url(../assets/music/face-luo.webp) var(--col,33.333%) 0/400% 200%,linear-gradient(#4a3318 0 3px,#0000 0),linear-gradient(#7c3230,#4d1c1c);background-origin:padding-box}
+/* 頭像：4 欄是時段，4 列是平常、反應一、反應二閉嘴、反應二張嘴 */
+#spotify .mu-who i{display:block;box-sizing:border-box;width:var(--f);aspect-ratio:122/155;border:6px solid #b98a42;border-radius:4px;box-shadow:0 0 0 2px #4a3318;background:url(../assets/music/face-luo.webp) var(--col,33.333%) 0/400% 400%,linear-gradient(#4a3318 0 3px,#0000 0),linear-gradient(#7c3230,#4d1c1c);background-origin:padding-box}
 #spotify .nor .mu-who i{background-image:url(../assets/music/face-nor.webp),linear-gradient(#4a3318 0 3px,#0000 0),linear-gradient(#35604f,#1b382d)}
-#spotify .mu-box.in .mu-who i{animation:musp .26s steps(1) var(--k)}@keyframes musp{0%{background-position-y:100%}50%,100%{background-position-y:0}}
+#spotify .mu-box.s1 .mu-who i{background-position-y:33.333%}#spotify .mu-box.s2 .mu-who i{background-position-y:66.667%;animation:musp .26s steps(1) var(--k)}@keyframes musp{0%{background-position-y:100%}50%,100%{background-position-y:66.667%}}
 #spotify .mu-box .mu-who h3{text-align:center;position:absolute;left:50%;bottom:0;translate:-50%;white-space:nowrap;min-width:76px;box-sizing:border-box;margin:0;padding:3px 14px 5px;font-size:16px;line-height:1.35;color:#2b1c08;background:#d9ab58;box-shadow:inset 0 2px 0 #f3d591,inset 0 -3px 0 #a3762f,0 0 0 2px #4a3318}
 #spotify .mu-tk>:is(img,.mu-no){width:116px;height:116px;border-radius:4px;object-fit:cover;background:#2a2a2a;box-shadow:0 0 0 6px #fffaf0,0 0 0 8px #b79c68}
 #spotify .mu-say:last-child{grid-column:2/-1}#spotify .mu-say{min-width:0;padding-left:4px}
