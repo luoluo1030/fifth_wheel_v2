@@ -27,7 +27,10 @@
 .sta:is([data-t="1"],[data-t="2"]) .near{background-image:url(../assets/music/near-dusk.webp)}
 .sta[data-t="2"] .near{filter:brightness(.66)}.sta[data-t="3"] .near{filter:saturate(.75) brightness(1.08)}
 .sta .rail{left:0;right:0;bottom:calc(244*var(--u));height:calc(84*var(--u));background:url(../assets/station/rail.webp) 50% 0/auto 100% repeat-x}
-.sta .tram{left:0;bottom:calc(281*var(--u));width:calc(2440*var(--u));height:auto;max-width:none;transform:translateX(-101%);will-change:transform}
+.sta .tram{left:0;bottom:calc(281*var(--u));width:calc(2440*var(--u));transform:translateX(-101%);will-change:transform}.sta .tram img{display:block;width:100%;height:auto;max-width:none}
+.sta .tram b{position:absolute;bottom:calc(49*var(--u));width:2.085%;height:calc(145.5*var(--u));overflow:hidden}
+.sta .tram b i{position:absolute;inset:0 50% 0 0;background:url(../assets/station/door.webp) 0 0/200% 100%;transition:transform 1s ease-in-out}.sta .tram b i+i{inset:0 0 0 50%;background-position:100% 0}
+.sta .tram.open b i{transform:translateX(-94%)}.sta .tram.open b i+i{transform:translateX(94%)}
 .sta[data-t="2"] :is(.rail,.plat){filter:brightness(.78)}
 .sta .plat{left:0;right:0;bottom:0;height:calc(260*var(--u));background:linear-gradient(#0003,#0000 calc(12*var(--u))),url(../assets/station/plat.webp) 50% 0/auto calc(268*var(--u)) repeat-x;box-shadow:0 calc(-8*var(--u)) calc(12*var(--u)) #0006}
 .sta .ceil{left:0;right:0;top:0;height:calc(86*var(--u));background:url(../assets/station/ceil.webp) 50% 0/calc(1440*var(--u)) 100% repeat-x}
