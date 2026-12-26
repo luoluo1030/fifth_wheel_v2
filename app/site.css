@@ -2669,6 +2669,7 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 .sta .week .w b{font-size:23px;line-height:1.35;font-weight:900}.sta .week .w :is(span:not(.who,.sst),.pp){font-size:15px;color:#e2d5b5}
 .sta .week li:not(.off,.wkx){min-height:88px;background:#2c220d;color:#ffd77a}
 .sta .week li.off :is(.d,.t,.w b){color:#bdb7a4}.sta .week li.off .d{font-weight:700}.sta .week li.off .t{font-size:17px;font-weight:400}.sta .week li.off .w b{font-size:17px;font-weight:400}
+.sta .week li.off.today{background:#3a2c10}.sta .week li.off.today :is(.d,.d small,.t,.w b){color:#f6e6bd}
 .sta .week .cal{color:#ffd77a;font-size:15px;font-weight:700;text-underline-offset:4px}
 .sta .week li.wkx{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:22px 12px;border:0}.sta .week .wkx b{font-size:24px;color:#ffd77a}.sta .week .wkx span{color:#cfc6ae}
 .sta .bf{padding:12px;border-top:2px solid #2b2c27;font-size:15px}.sta #legend{display:flex;flex-wrap:wrap;gap:4px 18px;color:#cfc6ae;font-size:14px}.sta #legend:empty{display:none}
