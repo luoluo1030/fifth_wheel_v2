@@ -790,7 +790,7 @@ s = s[:i] + '''<section class="band page" id="spotify"><div class="mu-top"><div 
 i = s.index('/* Spotify 正在聽 */\n(()=>{'); j = s.index('\n})();', i) + 6; s = s[:i] + s[j:]
 rep("const x=document.getElementById('fwspx');\n", "window.FWPL=Object.fromEntries(Object.entries(PL).map(([k,o])=>[k,{id:spid(o.url),name:o.name}]).filter(x=>x[1].id));\n")
 i = s.index("  if(x)x.innerHTML=Object.values(PL)"); j = s.index("/* Phase 3.1", i)
-s = s[:i] + "  window.FWspPicks=()=>picks().map(v=>({id:spid(v.sp),t:v.t,a:v.a||'',f:v.f||''}))}\n" + s[j:]
+s = s[:i] + "  window.FWspPicks=()=>picks().map(v=>({id:spid(v.sp),t:v.t,a:v.a||'',f:v.f||'',d:v.d?.[0]?.a||'',c:v.d?.[0]?.c||''}))}\n" + s[j:]
 for f in ['fw-music']:
     rep('</head>', f'<style id="{f}">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-musicjs">\n' + open(os.path.join(here, 'fw-music.js'), encoding='utf-8').read() + '</script>\n</body>')
