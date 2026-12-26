@@ -20,10 +20,12 @@ W('tags_master.json',json.dumps({'tags':[{'t':t,'n':n} for t,n in sorted(cnt.ite
 RQ=arr(const(s,'RQ'))
 W('rq.json',json.dumps({'date':MK.get('date') or MK2.get('date'),'top':[{k:q.get(k) for k in ('t','a','v') if q.get(k) not in (None,'')} for q in RQ[:5] if isinstance(q,dict) and q.get('t')]},ensure_ascii=False,indent=1)+'\n')
 
-# 遊戲收藏、時數、糞作評論（給博物館遊戲讀，2026-12-23）；只放遊戲裡會用到的欄位，全都已經公開在首頁
+# 遊戲收藏、時數、糞作評論、動物夥伴（給博物館遊戲讀，2026-12-23）；只放遊戲裡會用到的欄位，全都已經公開在首頁
 pick=lambda x,ks:{k:x[k] for k in ks if x.get(k) not in (None,'')}
 W('museum-data.json',json.dumps({'games':[pick(g,('n','id','h')) for g in G if isinstance(g,dict) and g.get('n') and g.get('id') is not None],
-  'reviews':[pick(r,('id','f','s','who')) for r in RV if isinstance(r,dict) and r.get('id') is not None and isinstance(r.get('f'),(int,float)) and r.get('s') and r.get('who')]},ensure_ascii=False,separators=(',',':'))+'\n')
+  'reviews':[pick(r,('id','f','s','who')) for r in RV if isinstance(r,dict) and r.get('id') is not None and isinstance(r.get('f'),(int,float)) and r.get('s') and r.get('who')],
+  # 動物夥伴（2026-12-27）：博物館的造景箱、魚缸用名字和物種算「今日狀態」，和網站 FW.petToday 同一套
+  'pets':[pick(p,('id','name','kd')) for p in PETS if isinstance(p,dict) and p.get('id') and p.get('name')]},ensure_ascii=False,separators=(',',':'))+'\n')
 
 # 公開統計（脫敏：只有公開追蹤數、平均觀看、已公開的合作案例標題）
 num=lambda d:sum(v for k,v in d.items() if isinstance(v,(int,float)) and k!='date')
