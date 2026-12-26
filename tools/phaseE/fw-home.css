@@ -14,9 +14,13 @@
 #home .slide{width:100%;box-sizing:border-box}
 #home .next b{color:var(--ik)}
 #home .next span{color:#5f3f31}
-#home .scene:not(.is-live){box-sizing:border-box;border:12px solid #6a3b22;outline:4px solid var(--br);outline-offset:-1px;border-radius:300px 300px 0 0/270px 270px 0 0;overflow:hidden;background:#3c2219;box-shadow:0 14px 14px #0005}
-#home .scene:not(.is-live)>.hero-art{object-fit:cover;scale:1.17}
-#home .scene.is-live{border:12px solid #6a3b22;outline:4px solid var(--br);outline-offset:-1px;border-radius:0;box-shadow:0 14px 14px #0005}
+/* 窗框圖疊在 .scene 外圍（::after），.scene 本身就是窗框的洞；inset 是窗框比洞多出來的比例，換圖要重算（project-files home-page/素材處理_窗框.py 會印出來） */
+#home .scene{position:relative;border:0;border-radius:0;overflow:visible;box-shadow:none;background:none}
+#home .scene::after{content:"";position:absolute;z-index:1;inset:-13.73% -11.84% -18.76% -11.64%;background:url(../assets/home/window_arch.webp) 0 0/100% 100%;pointer-events:none;filter:drop-shadow(0 8px 6px #0005)}
+#home .scene:not(.is-live){width:87%;margin:10% auto 14%}
+#home .scene:not(.is-live)>.hero-art{object-fit:cover;scale:1.17;clip-path:inset(6.4% round 43.6% 43.6% 0 0/30% 30% 0 0)}
+#home .scene.is-live{width:92%;margin:9% auto 8%;background:#0e0e10}
+#home .scene.is-live::after{inset:-21.33% -7.79% -19.07% -7.87%;background-image:url(../assets/home/window_live.webp)}
 /* 正在直播時的那一條 */
 #fwto{background:#4b1720;color:var(--pa)}
 #fwto .fw-toh{color-scheme:light;border:3px solid;border-color:#fff #b98f57 #b98f57 #fff;border-radius:0;background:var(--pa);color:var(--ik);box-shadow:none}
