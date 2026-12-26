@@ -2454,7 +2454,7 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 #spotify{--ink:light-dark(#3d3a36,#f0ebe2);--soft:light-dark(#6b655c,#bdb5a8);--bg:light-dark(#faf7f1,#1f1d1b);--wall:light-dark(#eee6dd,#3d3937);--rule:light-dark(#e3dccf,#3b3733);--on:#1ed760;--ih:max(66.67vw,760px);
   padding:0;background:var(--bg);color:var(--ink)}
 #spotify.on{display:flow-root;overflow:clip}
-#spotify .wrap{position:relative;width:min(1500px,100% - 2*max(5vw,16px))}
+#spotify .wrap{position:relative;max-width:none;width:min(1500px,100% - 2*max(5vw,16px))}
 #spotify :focus-visible{outline:3px solid light-dark(#0b6b31,#1ed760);outline-offset:3px}
 #spotify :is(h2,h3,.mu-t){font-family:"Noto Sans TC",system-ui,sans-serif;font-weight:900;letter-spacing:0}
 /* 牆的上半截和一條橡木長押 */
@@ -2483,6 +2483,7 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 #spotify .mu-scr>:is(img,.mu-no){border-radius:4px;height:100%;aspect-ratio:1;object-fit:cover;background:#2a2a2a;min-height:0}
 #spotify .mu-in{display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:0}
 #spotify .mu-st{display:flex;align-items:center;gap:8px;margin:0 0 1cqw;font-size:clamp(13px,2.5cqw,17px);line-height:1.4;color:#c4c4c4}
+#spotify .mu-st:has(+.mu-t){white-space:nowrap}
 #spotify .mu-st::before{content:"";flex:none;width:10px;height:10px;background:#7a7a7a}
 #spotify .play .mu-st{color:var(--on)}#spotify .play .mu-st::before{background:var(--on)}
 #spotify :is(.mu-t,.mu-a){display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;-webkit-line-clamp:1}
