@@ -333,6 +333,16 @@ rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="pan
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-gene-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startWants();', 'startWants();startGenes();')
+# 43. 🧁 私房藏寶庫（2026-12-19 寫好、2026-12-26 上線，fw-treasure-admin.js；eats 集合 → 網站 #treasure 甜點櫃）
+rep(TYBTN, '<button role="tab" aria-selected="false" data-p="ea">🧁 私房藏寶庫<small>飲料、美食、餐廳推薦</small></button>' + TYBTN)
+rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-ea" role="tabpanel">
+    <div class="bar"><h2>🧁 私房藏寶庫</h2><span class="note" style="margin:0">網站「博物館 → 私房藏寶庫」的甜點櫃：飲料放上層、美食放下層、餐廳是櫃台下的菜單卡。只寫店家本身的所在地，不寫住家附近。存檔後約 1～2 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
+    <div style="margin-bottom:12px"><button class="btn p" type="button" id="eaNew">＋ 新增推薦</button></div>
+    <div id="eaEdit"></div><div id="eaList"></div>
+  </section>
+  <section class="panel" id="p-pet" role="tabpanel">''')
+rep('function startPets(){', open(os.path.join(here, 'fw-treasure-admin.js'), encoding='utf-8').read() + 'function startPets(){')
+rep('startGenes();', 'startGenes();startTreasure();')
 # 42. 🪪 館員證（2026-12-25，fw-crew-admin.js；crew 集合 → 「關於伍輪」介紹卡、成員頁和博物館的工作證）
 rep(TYBTN, '<button role="tab" aria-selected="false" data-p="cw">🪪 館員證<small>成員介紹與工作證</small></button>' + TYBTN)
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-cw" role="tabpanel">

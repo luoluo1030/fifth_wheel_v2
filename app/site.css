@@ -1239,69 +1239,69 @@ html.fwpg .nav{view-transition-name:fwnav}html.fwpg #fwtab{view-transition-name:
 /* 博物館展間共用佈景（2026-12-25）：石牆、木樑、木櫃、壁燈、黃銅名牌、頁尾圖示和地板。
    ROOM 由 build_index_e.py 換成有套用的頁面清單（ROOMS）。圖在 assets/museum/，換圖時檔名和比例照舊就好。
    顏色跟著台北時間分白天 0、傍晚 1、夜晚 2、凌晨 3（data-t 由 fw-room.js 設定），不跟深淺色主題。 */
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp){--mul:#fff;--sp:none;--glow:0;--ink:#4a2b26;--soft:#5f3f31;--bg:#fff3dc;--card:#fffaf0;--line:#805035;--bark:#6a3b22;--luo:#30325f;--nor:#682d3d;--px:"Noto Serif TC","PMingLiU",serif;
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp){--mul:#fff;--sp:none;--glow:0;--ink:#4a2b26;--soft:#5f3f31;--bg:#fff3dc;--card:#fffaf0;--line:#805035;--bark:#6a3b22;--luo:#30325f;--nor:#682d3d;--px:"Noto Serif TC","PMingLiU",serif;
   color-scheme:light;color:var(--ink);position:relative;padding:0;background:linear-gradient(var(--mul),var(--mul)),url(../assets/museum/wall.webp) 50% 0/560px;background-blend-mode:multiply}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp).on{display:flow-root;overflow:clip}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp)[data-t="1"]{--mul:#ffc79a;--sp:sepia(.18) saturate(1.15) brightness(.97);--soft:#58341f;--glow:.45}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp)[data-t="2"]{color-scheme:dark;--mul:#465dcb;--sp:brightness(.6) saturate(.8) hue-rotate(-8deg);--ink:#fff3dc;--soft:#e6d8c4;--glow:1}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp)[data-t="3"]{color-scheme:dark;--mul:#7290d6;--sp:brightness(.74) saturate(.62);--ink:#fff8ea;--soft:#f0e8da;--glow:.7}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp)::before{content:"";position:absolute;inset:0 0 auto;height:900px;background:linear-gradient(rgba(43,20,16,.34),transparent 190px);pointer-events:none}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) :focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-beam{position:relative;height:123px;margin-top:-12px;background:url(../assets/museum/beam.webp) 50% 0/325px 123px repeat-x;filter:var(--sp)}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-ivy{position:absolute;top:-12px;z-index:1;height:420px;background:no-repeat 0 0/100%;filter:var(--sp);pointer-events:none}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-ivy.l{left:max(-108px,50% - 800px);width:178px;background-image:url(../assets/museum/ivy_l.webp)}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-ivy.r{right:max(-92px,50% - 800px);width:151px;background-image:url(../assets/museum/ivy_r.webp)}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp)>.wrap{position:relative;z-index:2;width:calc(100% - 2*max(5vw,16px))}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) h2{font:700 15px/1.6 "Noto Sans TC",sans-serif;margin:20px 0 6px}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .mdiv{display:none}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) h3{font-family:var(--px);font-weight:900;line-height:1.25}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-t{font-size:clamp(42px,4.6vw,58px);margin:14px 0 8px;letter-spacing:.02em}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-s{font-size:clamp(27px,2.6vw,32px);margin:38px 0 0}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .lede{max-width:44em;margin:4px 0 0}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .ptabs a,:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .chip,:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) :is(#gmore,.vctl,.vdtab,.fw-gpv,.fw-crkrow) :is(.btn,.fw-gpb),:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .hallnav a{border:solid transparent;border-width:13px 15px;border-image:url(../assets/museum/plate.webp) 46 46 fill/14px;border-radius:0;background:none;color:#4a2b26;font-weight:700;line-height:1.5;min-height:52px;padding:0 6px;box-shadow:none;filter:drop-shadow(0 3px 2px rgba(43,20,16,.35))}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .ptabs a[aria-current=page],:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) :is(.chip,.vdtab .btn,.fw-gpv .fw-gpb)[aria-pressed=true]{color:#fff3dc;background:linear-gradient(var(--c,#6a3b22),var(--c,#6a3b22)) border-box;border-image:url(../assets/museum/plate.webp) 15/5px}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-cq{container-type:inline-size;position:relative}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-cab{border:solid transparent;border-width:7.75cqw 9.2cqw 12cqw;border-image:url(../assets/museum/cabinet.webp) 150 134 215/10.3cqw 9.2cqw 14.75cqw;filter:drop-shadow(0 16px 10px rgba(43,20,16,.42))}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp)[data-t="2"] .rm-cab{filter:brightness(.8) saturate(.88) drop-shadow(0 16px 14px rgba(8,8,30,.6))}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp)[data-t="3"] .rm-cab{filter:brightness(.88) saturate(.75) drop-shadow(0 16px 12px rgba(20,24,40,.5))}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-lamps{position:relative;z-index:1;pointer-events:none;display:grid;grid-template-columns:repeat(3,1fr);padding-inline:9.2cqw;justify-items:center;margin-bottom:6px}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-lamps i{position:relative;width:118px;height:94px;background:url(../assets/museum/lamp_off.webp) 0 0/100% no-repeat}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp):is([data-t="1"],[data-t="2"],[data-t="3"]) .rm-lamps i{background-image:url(../assets/museum/lamp_on.webp)}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-lamps i::before{content:"";position:absolute;left:50%;top:62px;width:460px;height:420px;translate:calc(-50% + 27px) -46%;background:radial-gradient(closest-side,rgba(255,196,96,.6),rgba(255,180,80,.22) 45%,transparent);mix-blend-mode:screen;opacity:var(--glow)}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-lamps i::after{content:"";position:absolute;inset:0;background:inherit}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .hallnav a{display:grid;padding:2px 10px}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .hallnav a:hover,:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) :is(#gmore,.vctl,.vdtab,.fw-gpv,.fw-crkrow) .btn:hover{background:none;color:#4a2b26;filter:drop-shadow(0 3px 2px rgba(43,20,16,.35)) brightness(1.08)}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp).on{display:flow-root;overflow:clip}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp)[data-t="1"]{--mul:#ffc79a;--sp:sepia(.18) saturate(1.15) brightness(.97);--soft:#58341f;--glow:.45}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp)[data-t="2"]{color-scheme:dark;--mul:#465dcb;--sp:brightness(.6) saturate(.8) hue-rotate(-8deg);--ink:#fff3dc;--soft:#e6d8c4;--glow:1}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp)[data-t="3"]{color-scheme:dark;--mul:#7290d6;--sp:brightness(.74) saturate(.62);--ink:#fff8ea;--soft:#f0e8da;--glow:.7}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp)::before{content:"";position:absolute;inset:0 0 auto;height:900px;background:linear-gradient(rgba(43,20,16,.34),transparent 190px);pointer-events:none}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) :focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-beam{position:relative;height:123px;margin-top:-12px;background:url(../assets/museum/beam.webp) 50% 0/325px 123px repeat-x;filter:var(--sp)}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-ivy{position:absolute;top:-12px;z-index:1;height:420px;background:no-repeat 0 0/100%;filter:var(--sp);pointer-events:none}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-ivy.l{left:max(-108px,50% - 800px);width:178px;background-image:url(../assets/museum/ivy_l.webp)}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-ivy.r{right:max(-92px,50% - 800px);width:151px;background-image:url(../assets/museum/ivy_r.webp)}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp)>.wrap{position:relative;z-index:2;width:calc(100% - 2*max(5vw,16px))}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) h2{font:700 15px/1.6 "Noto Sans TC",sans-serif;margin:20px 0 6px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .mdiv{display:none}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) h3{font-family:var(--px);font-weight:900;line-height:1.25}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-t{font-size:clamp(42px,4.6vw,58px);margin:14px 0 8px;letter-spacing:.02em}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-s{font-size:clamp(27px,2.6vw,32px);margin:38px 0 0}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .lede{max-width:44em;margin:4px 0 0}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .ptabs a,:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .chip,:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) :is(#gmore,.vctl,.vdtab,.fw-gpv,.fw-crkrow) :is(.btn,.fw-gpb),:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .hallnav a{border:solid transparent;border-width:13px 15px;border-image:url(../assets/museum/plate.webp) 46 46 fill/14px;border-radius:0;background:none;color:#4a2b26;font-weight:700;line-height:1.5;min-height:52px;padding:0 6px;box-shadow:none;filter:drop-shadow(0 3px 2px rgba(43,20,16,.35))}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .ptabs a[aria-current=page],:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) :is(.chip,.vdtab .btn,.fw-gpv .fw-gpb)[aria-pressed=true]{color:#fff3dc;background:linear-gradient(var(--c,#6a3b22),var(--c,#6a3b22)) border-box;border-image:url(../assets/museum/plate.webp) 15/5px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-cq{container-type:inline-size;position:relative}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-cab{border:solid transparent;border-width:7.75cqw 9.2cqw 12cqw;border-image:url(../assets/museum/cabinet.webp) 150 134 215/10.3cqw 9.2cqw 14.75cqw;filter:drop-shadow(0 16px 10px rgba(43,20,16,.42))}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp)[data-t="2"] .rm-cab{filter:brightness(.8) saturate(.88) drop-shadow(0 16px 14px rgba(8,8,30,.6))}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp)[data-t="3"] .rm-cab{filter:brightness(.88) saturate(.75) drop-shadow(0 16px 12px rgba(20,24,40,.5))}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-lamps{position:relative;z-index:1;pointer-events:none;display:grid;grid-template-columns:repeat(3,1fr);padding-inline:9.2cqw;justify-items:center;margin-bottom:6px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-lamps i{position:relative;width:118px;height:94px;background:url(../assets/museum/lamp_off.webp) 0 0/100% no-repeat}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp):is([data-t="1"],[data-t="2"],[data-t="3"]) .rm-lamps i{background-image:url(../assets/museum/lamp_on.webp)}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-lamps i::before{content:"";position:absolute;left:50%;top:62px;width:460px;height:420px;translate:calc(-50% + 27px) -46%;background:radial-gradient(closest-side,rgba(255,196,96,.6),rgba(255,180,80,.22) 45%,transparent);mix-blend-mode:screen;opacity:var(--glow)}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-lamps i::after{content:"";position:absolute;inset:0;background:inherit}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .hallnav a{display:grid;padding:2px 10px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .hallnav a:hover,:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) :is(#gmore,.vctl,.vdtab,.fw-gpv,.fw-crkrow) .btn:hover{background:none;color:#4a2b26;filter:drop-shadow(0 3px 2px rgba(43,20,16,.35)) brightness(1.08)}
 /* 搜尋、排序、數量、視窗 */
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) select.chip{color-scheme:light;appearance:none;padding-right:26px;border-image:url(../assets/museum/plate.webp) 15/5px;background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="9"><path d="M1 1l6 6 6-6" fill="none" stroke="%234a2b26" stroke-width="2.5"/></svg>') calc(100% - 4px) 50% no-repeat padding-box,linear-gradient(#f6d396,#f6d396) border-box}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) select.chip option{background:#fffaf0;color:#4a2b26}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) :is(.tools,.sgtools) input{min-height:52px;padding:0 16px;border:3px solid #7a4425;border-radius:0;background:#fffaf0;color:#4a2b26;box-shadow:inset 0 3px 5px rgba(74,43,38,.25)}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) :is(.tools,.sgtools) input::placeholder{color:#7d5f50;opacity:1}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .count{color:var(--soft);font-weight:700}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) dialog{--ink:#4a2b26;--soft:#5f3f31;--card:#fffaf0;--bg:#fff3dc;--line:#805035;--ban:#d6a447;--banI:#3f231b;--bark:#6a3b22;--purI:#5c3420;color-scheme:light;border:6px solid #5d331d;border-radius:0;outline:3px solid #d6a447;background:#fff3dc;color:#4a2b26;box-shadow:none}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) dialog::backdrop{background:rgba(30,14,10,.7)}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-go{margin-top:44px}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-halls{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:18px 10px;margin-top:18px}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-halls a{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;text-align:center;line-height:1.35}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-halls i{width:64px;height:64px;background:url(../assets/museum/icons.webp) 0 0/896px 64px;filter:drop-shadow(0 4px 3px rgba(43,20,16,.4));transition:transform .18s}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-halls a:hover i{transform:translateY(-4px)}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-halls a[aria-current]{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:3px}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-floor{position:relative;height:150px;margin-top:44px;border-top:18px solid #6b3a20;box-shadow:inset 0 10px 10px -2px rgba(43,20,16,.5);background:linear-gradient(var(--mul),var(--mul)),url(../assets/museum/floor.webp) 50% 0/420px;background-blend-mode:multiply}
-@media(max-width:1000px){:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-halls{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(max-width:640px){:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp){background-size:auto,400px}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-beam{height:86px;background-size:228px 86px;margin-top:-9px}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-ivy{top:-9px}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-ivy.l{width:125px;left:-74px}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-ivy.r{width:106px;right:-62px}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) h2{margin-top:12px}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .ptabs{gap:8px 6px}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .ptabs a{font-size:15px;padding:0 2px}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-cq{margin-inline:-8px}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-cab{border-width:12.5cqw 14.6cqw 20cqw;border-image:url(../assets/museum/cabinet_s.webp) 150 134 215/16.4cqw 14.6cqw 23.4cqw}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-lamps{grid-template-columns:1fr}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-lamps i:nth-child(n+2){display:none}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-halls{grid-template-columns:repeat(3,minmax(0,1fr))}
-:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-halls a{font-size:14px}}
-@media(prefers-reduced-motion:reduce){:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#films,#books,#fanart,#museum,#kuso,#pets,#petp) *{transition:none!important}}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) select.chip{color-scheme:light;appearance:none;padding-right:26px;border-image:url(../assets/museum/plate.webp) 15/5px;background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="9"><path d="M1 1l6 6 6-6" fill="none" stroke="%234a2b26" stroke-width="2.5"/></svg>') calc(100% - 4px) 50% no-repeat padding-box,linear-gradient(#f6d396,#f6d396) border-box}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) select.chip option{background:#fffaf0;color:#4a2b26}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) :is(.tools,.sgtools) input{min-height:52px;padding:0 16px;border:3px solid #7a4425;border-radius:0;background:#fffaf0;color:#4a2b26;box-shadow:inset 0 3px 5px rgba(74,43,38,.25)}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) :is(.tools,.sgtools) input::placeholder{color:#7d5f50;opacity:1}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .count{color:var(--soft);font-weight:700}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) dialog{--ink:#4a2b26;--soft:#5f3f31;--card:#fffaf0;--bg:#fff3dc;--line:#805035;--ban:#d6a447;--banI:#3f231b;--bark:#6a3b22;--purI:#5c3420;color-scheme:light;border:6px solid #5d331d;border-radius:0;outline:3px solid #d6a447;background:#fff3dc;color:#4a2b26;box-shadow:none}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) dialog::backdrop{background:rgba(30,14,10,.7)}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-go{margin-top:44px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-halls{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:18px 10px;margin-top:18px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-halls a{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;text-align:center;line-height:1.35}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-halls i{width:64px;height:64px;background:url(../assets/museum/icons.webp) 0 0/960px 64px;filter:drop-shadow(0 4px 3px rgba(43,20,16,.4));transition:transform .18s}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-halls a:hover i{transform:translateY(-4px)}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-halls a[aria-current]{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:3px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-floor{position:relative;height:150px;margin-top:44px;border-top:18px solid #6b3a20;box-shadow:inset 0 10px 10px -2px rgba(43,20,16,.5);background:linear-gradient(var(--mul),var(--mul)),url(../assets/museum/floor.webp) 50% 0/420px;background-blend-mode:multiply}
+@media(max-width:1000px){:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-halls{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:640px){:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp){background-size:auto,400px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-beam{height:86px;background-size:228px 86px;margin-top:-9px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-ivy{top:-9px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-ivy.l{width:125px;left:-74px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-ivy.r{width:106px;right:-62px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) h2{margin-top:12px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .ptabs{gap:8px 6px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .ptabs a{font-size:15px;padding:0 2px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-cq{margin-inline:-8px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-cab{border-width:12.5cqw 14.6cqw 20cqw;border-image:url(../assets/museum/cabinet_s.webp) 150 134 215/16.4cqw 14.6cqw 23.4cqw}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-lamps{grid-template-columns:1fr}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-lamps i:nth-child(n+2){display:none}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-halls{grid-template-columns:repeat(3,minmax(0,1fr))}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) .rm-halls a{font-size:14px}}
+@media(prefers-reduced-motion:reduce){:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp) *{transition:none!important}}
 /* fw-vinylroom */
 /* 黑膠收藏間（2026-12-25）：版型和操作照舊（珞珞要保留原本的輪播），外殼是一台復古點唱機，和其他展間的木展示櫃不同。
    封套在玻璃窗裡左右轉，‹ 翻面 › 在中間的木面板上；下面抽出來的那張靠在牆上的長層板，唱片資料放在一張米色的唱片說明紙。
@@ -1840,6 +1840,90 @@ html:lang(en) #songs .scm{grid-template-columns:minmax(0,1fr)}html:lang(en) #son
 #want .wt-row{grid-template-columns:minmax(0,1fr);padding:22px 4px 10px;gap:16px}
 #want .wt-ph{width:min(86%,250px);margin:0 auto}
 #want .wt-tools{flex-wrap:wrap;justify-content:center;gap:14px 20px;margin-top:38px}#want .wt-tools i{flex:none;width:calc(var(--w)*.4px)}#want :is(.d5,.d6,.d7){display:none}}
+/* fw-treasureroom */
+/* 私房藏寶庫（2026-12-26）：彎玻璃甜點櫃放在胡桃木櫃台上（照珞珞給的參考圖），上層飲料、下層美食、櫃台下開放架立著餐廳菜單卡；點開是店家收據卡。
+   清單在 fw-treasure.js，共用佈景在 fw-room.css，圖在 assets/museum/ea_*.webp。
+   --k 是櫃子原圖（1412×983，切成左 274、中 188、右 194）的 1 像素在畫面上多寬；下面的座標都是原圖座標。 */
+#treasure .ea-bar{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
+#treasure .ea-cq{container-type:inline-size;margin-top:26px}
+#treasure .ea-case{--k:clamp(.48px,100cqw/1412,.8px);position:relative;max-width:1300px;height:calc(var(--k)*983);margin:0 auto;filter:drop-shadow(0 16px 10px rgba(43,20,16,.42))}
+#treasure[data-t="2"] .ea-case{filter:brightness(.86) saturate(.9) drop-shadow(0 16px 14px rgba(8,8,30,.6))}
+#treasure[data-t="3"] .ea-case{filter:brightness(.92) saturate(.82) drop-shadow(0 16px 12px rgba(20,24,40,.5))}
+#treasure .ea-bg{position:absolute;top:0;bottom:0}
+#treasure .ea-bg.l{left:0;width:calc(var(--k)*274);background:url(../assets/museum/ea_case_l.webp) 0 0/100% 100%}
+#treasure .ea-bg.r{right:0;width:calc(var(--k)*194);background:url(../assets/museum/ea_case_r.webp) 0 0/100% 100%}
+#treasure .ea-bg.m{left:calc(var(--k)*274 - 1px);right:calc(var(--k)*194 - 1px);background:url(../assets/museum/ea_case_m.webp) 0 0/auto 100% round no-repeat}
+/* 玻璃：亮度當透明度的那張，九宮格切開，中間空著 */
+#treasure .ea-glass{position:absolute;z-index:2;left:calc(var(--k)*62);right:calc(var(--k)*62);top:calc(var(--k)*45);height:calc(var(--k)*412);border:solid transparent;border-width:calc(var(--k)*30) calc(var(--k)*130) 0 calc(var(--k)*520);border-image:url(../assets/museum/ea_glass.webp) 24 104 0 416;pointer-events:none}
+/* 三層：上層 y 70～312（東西站在 279），下層 318～505（站在 468），開放架 600～880（站在 845） */
+#treasure .ea-zone{position:absolute;left:calc(var(--k)*92);right:calc(var(--k)*92)}
+#treasure .ea-zone.up{--h:170;--b:33;--w:165;top:calc(var(--k)*70);height:calc(var(--k)*242)}
+#treasure .ea-zone.lo{--h:128;--b:37;--w:150;top:calc(var(--k)*318);height:calc(var(--k)*187)}
+#treasure .ea-zone.op{--b:35;left:calc(var(--k)*165);right:calc(var(--k)*155);top:calc(var(--k)*600);height:calc(var(--k)*280)}
+#treasure .ea-sh{position:absolute;inset:0;display:flex;align-items:flex-end;gap:calc(var(--k)*14);padding:0 calc(var(--k)*14);overflow:auto hidden;scrollbar-width:none;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+#treasure .ea-sh::-webkit-scrollbar{display:none}
+#treasure .ea-sh::after{content:"";flex:0 0 1px}
+#treasure .ea-it{position:relative;flex:0 0 auto;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;width:calc(var(--k)*var(--w));height:100%;padding:0;border:0;background:none;color:#3b2417;cursor:pointer;scroll-snap-align:center}
+#treasure .ea-pic{position:relative;width:100%;height:calc(var(--k)*var(--h));margin-bottom:calc(var(--k)*var(--b))}
+#treasure .ea-pic::before{content:"";position:absolute;left:14%;right:14%;bottom:-3px;height:12%;border-radius:50%;background:radial-gradient(closest-side,rgba(60,30,10,.4),transparent)}
+#treasure .ea-pic i{position:relative;display:block;height:100%;aspect-ratio:1;margin:0 auto;background:url(../assets/museum/ea_food.webp) calc(var(--p)*100%/11) 100%/1200% 100% no-repeat;transition:transform .18s}
+#treasure .ea-it:hover .ea-pic i,#treasure .ea-it:focus-visible .ea-pic i{transform:translateY(-6px)}
+#treasure .ea-tag{position:absolute;bottom:calc(var(--k)*4);left:50%;translate:-50%;max-width:calc(100% + var(--k)*10);padding:1px 7px 2px;border:2px solid #8a5a2b;border-radius:3px;background:#fff6e2;box-shadow:0 2px 0 #c99a55,0 3px 4px rgba(43,20,16,.35)}
+#treasure .ea-tag b{display:block;overflow:hidden;font:900 clamp(11px,var(--k)*21,16px)/1.45 var(--px);white-space:nowrap;text-overflow:ellipsis}
+#treasure .ea-it em{position:absolute;z-index:1;top:calc(100% - var(--k)*(var(--h,230) + var(--b)) - 6px);right:6%;display:grid;place-items:center;width:clamp(22px,var(--k)*40,30px);aspect-ratio:1;border-radius:50%;background:#a3260f;color:#fff3dc;font:900 clamp(11px,var(--k)*20,15px)/1 var(--px);font-style:normal;rotate:-10deg;box-shadow:0 0 0 2px #e9c46f,0 2px 3px rgba(0,0,0,.4)}
+/* 餐廳菜單卡：直書 */
+#treasure .ea-mn{width:calc(var(--k)*119);height:calc(var(--k)*230);margin-bottom:calc(var(--k)*var(--b));padding:calc(var(--k)*48) calc(var(--k)*12) calc(var(--k)*22);writing-mode:vertical-rl;flex-direction:column;justify-content:center;align-items:center;gap:calc(var(--k)*4);overflow:hidden;background:url(../assets/museum/ea_menu_r.webp) 0 0/100% 100% no-repeat;filter:drop-shadow(0 4px 3px rgba(43,20,16,.45));transition:transform .18s}
+#treasure .ea-mn.m1{background-image:url(../assets/museum/ea_menu_b.webp)}#treasure .ea-mn.m2{background-image:url(../assets/museum/ea_menu_g.webp)}
+#treasure .ea-mn:hover,#treasure .ea-mn:focus-visible{transform:translateY(-6px)}
+#treasure .ea-mn b{max-block-size:100%;overflow:hidden;font:900 clamp(12px,var(--k)*25,20px)/1.2 var(--px);letter-spacing:.06em}
+#treasure .ea-mn small{font:700 clamp(10px,var(--k)*16,13px)/1.2 var(--px);color:#6b4636}
+#treasure .ea-mn em{top:calc(var(--k)*14);right:auto;left:calc(var(--k)*-4);writing-mode:horizontal-tb}
+#treasure .ea-deco{flex:0 0 auto;background:50% 100%/contain no-repeat;pointer-events:none}
+#treasure .ea-deco.vase{width:calc(var(--k)*76);height:calc(var(--k)*130);margin-bottom:calc(var(--k)*var(--b));background-image:url(../assets/museum/ea_vase.webp)}
+#treasure .ea-deco.dome{width:calc(var(--k)*150);height:calc(var(--k)*115);margin-bottom:calc(var(--k)*var(--b));background-image:url(../assets/museum/ea_dome.webp)}
+#treasure .ea-none{flex:1 0 auto;align-self:center;margin:0;color:#7a4a22;font:900 clamp(14px,var(--k)*26,20px)/1.4 var(--px);text-align:center}
+#treasure .op .ea-none{color:#f6e2b8;text-shadow:0 2px 2px rgba(0,0,0,.5)}
+#treasure .ea-ar{position:absolute;z-index:3;top:50%;display:grid;place-items:center;width:36px;height:48px;padding:0;border:2px solid #d6a447;background:#6a3b22;color:#fff3dc;font:900 26px/1 var(--px);cursor:pointer;translate:0 -50%;box-shadow:0 3px 4px rgba(43,20,16,.45)}
+#treasure .ea-ar.l{left:-22px}#treasure .ea-ar.r{right:-22px}
+#treasure .ea-ar[hidden]{display:none}
+/* 收據卡：迴紋針、鋸齒撕邊和紅色圓章是圖；中間的橫線一格一格重複，內容多長紙就多長。--r 是收據圖（819×550）的 1 像素多寬 */
+#treasure dialog.ea-dlg{--r:calc(min(680px,100vw - 20px)/819);width:min(680px,100vw - 20px);max-width:none;max-height:calc(100dvh - 20px);padding:0;overflow:visible;border:solid transparent;border-width:calc(var(--r)*108) calc(var(--r)*147) calc(var(--r)*173) calc(var(--r)*102);border-image:url(../assets/museum/ea_receipt.webp) 108 147 173 102 fill stretch round;outline:0;background:none;color:#3b2417;filter:drop-shadow(0 10px 10px rgba(20,8,4,.55))}
+#treasure .ea-rc{max-height:calc(100dvh - 20px - var(--r)*250);margin:calc(var(--r)*-24) calc(var(--r)*-70) 0 calc(var(--r)*-52);padding:0 4px calc(var(--r)*40);overflow:auto;overscroll-behavior:contain}
+#treasure .ea-k{margin:0;padding-left:calc(var(--r)*80);color:#7a4a22;font:700 15px/1.5 var(--px);letter-spacing:.1em}
+#treasure .ea-rc h3{margin:2px 0 0;font:900 clamp(24px,5.4vw,32px)/1.3 var(--px);overflow-wrap:anywhere}
+#treasure .ea-s{margin:4px 0 0;color:#6b4636;font-size:16px;font-weight:700}
+#treasure .ea-ph{float:right;width:min(38%,220px);margin:6px 0 10px 14px;padding:6px 6px 18px;background:#fffdf7;rotate:2.5deg;box-shadow:0 3px 6px rgba(60,30,10,.4)}
+#treasure .ea-ph img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+#treasure .ea-rc dl{display:grid;gap:4px;margin:12px 0 0}
+#treasure .ea-rc dl div{display:grid;grid-template-columns:4.6em 1fr;align-items:baseline}
+#treasure .ea-rc dt{color:#7a4a22;font-size:15px;font-weight:700}
+#treasure .ea-rc dd{margin:0;font-size:16px;font-weight:700;overflow-wrap:anywhere}
+#treasure .ea-star{color:#a3260f;font-size:19px;letter-spacing:.08em}
+#treasure .ea-star i{font-style:normal;background:linear-gradient(90deg,#a3260f 50%,#c9a27a 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#treasure .ea-lv{color:#2f6b3a;letter-spacing:.12em}#treasure .ea-lv span{color:#c9b391}
+#treasure .ea-x2{clear:both;margin:14px 0 0;font-size:16px;line-height:1.85;white-space:pre-line;overflow-wrap:anywhere}
+#treasure .ea-tags{display:flex;flex-wrap:wrap;gap:2px 14px;margin:10px 0 0;color:#23465e;font-size:15px;font-weight:700}
+#treasure .ea-map{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;color:#23465e;font-size:16px;font-weight:700;text-underline-offset:4px}
+#treasure .ea-stamp{position:absolute;right:calc(var(--r)*-62);bottom:calc(var(--r)*-94);translate:50% 50%;display:grid;place-content:center;justify-items:center;width:calc(var(--r)*106);aspect-ratio:1;color:#b3261e;rotate:-12deg;mix-blend-mode:multiply;pointer-events:none}
+#treasure .ea-stamp b{font:900 calc(var(--r)*27)/1.1 var(--px);letter-spacing:.04em}
+#treasure .ea-stamp small{font:900 calc(var(--r)*17)/1.2 var(--px);letter-spacing:.2em}
+#treasure .ea-x{position:absolute;top:calc(var(--r)*-84);right:calc(var(--r)*-118);display:grid;place-items:center;width:44px;height:44px;padding:0;border:2px solid #d6a447;border-radius:50%;background:#6a3b22;color:#fff3dc;font-size:20px;cursor:pointer;box-shadow:0 3px 4px rgba(43,20,16,.45)}
+/* 地板上的小黑板、盆栽、蛋糕盒、餅乾罐、紫色小花 */
+#treasure .rm-floor{--w:min(1080px,100vw - 32px);height:170px;margin-top:calc(var(--w)*.15 + 30px)}
+#treasure .rm-props{position:absolute;left:50%;bottom:60px;translate:-50%;width:var(--w);height:0;filter:var(--sp) drop-shadow(0 9px 6px rgba(43,20,16,.5))}
+#treasure .rm-props i{position:absolute;bottom:0;height:calc(var(--w)*var(--h));background:50% 100%/100% 100% no-repeat}
+#treasure .rm-props .e1{left:5%;--h:.17;aspect-ratio:261/278;background-image:url(../assets/museum/ea_board.webp)}
+#treasure .ea-chalk{position:absolute;left:20%;right:20%;top:13%;height:44%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f4f0e2;font:700 calc(var(--w)*.0125)/1.25 var(--px);text-align:center;text-shadow:0 0 2px rgba(255,255,255,.35)}
+#treasure .ea-chalk b{font-size:calc(var(--w)*.022);line-height:1.05;color:#ffe9a8}
+#treasure .rm-props .e2{left:21%;--h:.15;aspect-ratio:244/300;background-image:url(../assets/museum/ea_plant.webp)}
+#treasure .rm-props .e3{right:30%;--h:.12;aspect-ratio:240/253;background-image:url(../assets/museum/ea_cakebox.webp)}
+#treasure .rm-props .e4{right:18%;--h:.13;aspect-ratio:208/300;background-image:url(../assets/museum/ea_cookies.webp)}
+#treasure .rm-props .e5{right:4%;--h:.17;aspect-ratio:179/300;background-image:url(../assets/museum/ea_flowers.webp)}
+@media(max-width:640px){#treasure .ea-cq{margin-inline:-8px}
+#treasure .ea-ar{width:30px;height:42px;font-size:22px}#treasure .ea-ar.l{left:-14px}#treasure .ea-ar.r{right:-14px}
+#treasure .ea-chalk span{display:none}#treasure .ea-chalk b{font-size:13px}
+#treasure .rm-floor{height:120px;margin-top:calc(var(--w)*.22 + 24px)}#treasure .rm-props{bottom:44px}}
+@media(prefers-reduced-motion:reduce){#treasure .ea-it *,#treasure .ea-mn{transition:none}}
 /* fw-filmsroom */
 /* 光影放映室（2026-12-25）：老電影院銀幕投「最近看完」，追劇中的放在老電視裡，片單是一捲攤開的膠卷，兩端還捲著，頁尾是戲院座椅和爆米花。
    篩選、膠卷、檢視窗的結構在 fw-films.css／.js，共用佈景在 fw-room.css。--k 是圖的 1 像素在畫面上多寬 */
@@ -2120,7 +2204,7 @@ html:lang(en) #songs .scm{grid-template-columns:minmax(0,1fr)}html:lang(en) #son
 #museum .lb-halls a>b{display:grid;place-items:center;min-height:42px;box-sizing:border-box;padding:0 4px;border:solid transparent;border-width:9px 12px;border-image:url(../assets/museum/plate.webp) 46 46 fill/12px;font-size:16px;line-height:1.4;white-space:nowrap;filter:drop-shadow(0 3px 2px rgba(43,20,16,.35))}
 #museum .lb-door{position:relative;width:146px;aspect-ratio:346/468;background:url(../assets/museum/lb_open.webp) 0 0/100% 100%}
 #museum .lb-door::before{content:"";position:absolute;z-index:-1;inset:-6% -26%;background:radial-gradient(closest-side,rgba(255,212,120,.85),rgba(255,190,96,.25) 60%,transparent);opacity:calc(.1 + var(--glow)*.6)}
-#museum .lb-door i{position:absolute;left:50%;top:27%;width:56px;height:56px;translate:-50%;background:url(../assets/museum/icons.webp) 0 0/1400% 100%;filter:drop-shadow(0 4px 2px rgba(110,60,10,.45));transition:transform .18s}
+#museum .lb-door i{position:absolute;left:50%;top:27%;width:56px;height:56px;translate:-50%;background:url(../assets/museum/icons.webp) 0 0/1500% 100%;filter:drop-shadow(0 4px 2px rgba(110,60,10,.45));transition:transform .18s}
 #museum .lb-halls a:not(.u) i{top:42%}
 #museum .lb-halls a:hover i{transform:translateY(-5px)}#museum .lb-halls a:hover>b{text-decoration:underline;text-underline-offset:4px}
 #museum .shut .lb-door{background:none}#museum .shut .lb-door::before{inset:0;background:url(../assets/museum/lb_shut.webp) 0 0/100% 100%;opacity:1;filter:var(--sp)}
