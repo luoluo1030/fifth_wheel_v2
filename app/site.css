@@ -535,7 +535,7 @@ main{min-height:calc(100svh - 140px)}
 .gr-item .gr-tag,.gr-pch .gr-tag{color:#ffd98a}
 .gr-row:has(.np){grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
 .gr-shelf:has(.np){flex:1 1 270px}
-.gr-item.np{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px}
+.gr-item.np{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;padding:10px 12px}
 .gr-item.np .gr-ic{font-size:28px}
 .gr-item.np b{white-space:normal;font-size:16px}
 /* 主機有照片：電腦版左邊大圖、右邊規格單；手機版大圖在上 */
@@ -614,6 +614,16 @@ p.gr-tag{margin:12px 0 0;font-size:16px}
 /* 桌面版比較：主機照縮成小圖放左邊，規格對照表才會早一點出現 */
 @media (min-width:900px){.gr-duo .gr-pc.has-img .gr-pch{flex-direction:row;align-items:center}.gr-duo .gr-pc.has-img .gr-pch .gr-ph{width:200px;flex:none}}
 .cdchips[hidden]{display:none}
+/* 商品圖（2026-12-27）：整件看得到、白底，放在每件裝備前面 */
+.gr-item .gr-ph,.gr-pi,.gr-big.gr-w{background:#fff}
+.gr-item .gr-ph img,.gr-pi img{object-fit:contain;padding:5%}
+.gr-item .gr-ic,.gr-pi .gr-ic{color:#a58a6a;font-weight:900}
+.gr-pi{border:1px solid color-mix(in srgb,var(--line) 30%,transparent);flex:none}
+.gr-pr{display:flex;align-items:center;gap:12px}.gr-pr>div{min-width:0}.gr-pr .gr-pi{width:72px}
+.gr-ci{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}.gr-ct{min-width:0}
+.gr-pi .gr-ic{font-size:30px}
+@media(max-width:760px){.gr-ci{grid-template-columns:minmax(0,1fr);gap:6px;align-content:start}.gr-ci .gr-pi{width:min(100%,120px)}
+  .gr-item.np{grid-template-columns:96px minmax(0,1fr)}.gr-pr .gr-pi{width:60px}}
 /* fw-books */
 /* 📚 萬象藏書閣（#books，fw-books.js）：封面、檢視窗；書牆、閱讀角落和推車在 fw-booksroom.css */
 /* 每本書站在 2:3 的位子裡，書本身照封面原圖的比例（--ar，fw-books.js 載入圖片後填）：方的書矮一點，瘦長的書窄一點，底邊都貼著層板 */
@@ -1619,7 +1629,7 @@ html:lang(en) #songs .scm{grid-template-columns:minmax(0,1fr)}html:lang(en) #son
 #gear .gr-row{border-bottom:4px solid #d6a447;box-shadow:0 2px 0 #7d4d1b;border-radius:0}
 #gear .gr-item{background:#fffaf0;border:1px solid #c79f6c;color:#4a2b26}
 #gear .gr-item:is(:hover,:focus-visible){background:#fff}
-#gear .gr-item .gr-meta{opacity:1;color:#6b4636}#gear .gr-item .gr-ph{background:#f1dcb4;border-radius:2px}
+#gear .gr-item .gr-meta{opacity:1;color:#6b4636}#gear .gr-item .gr-ph,#gear .gr-pi{border-radius:2px}
 @media(max-width:760px){#gear .gr-paper{padding:22px 22px 28px;background-size:auto,18px 20px,18px 20px,0 0,auto;background-image:linear-gradient(rgba(25,12,6,.6),rgba(25,12,6,0) 18px),radial-gradient(circle,#4a2b26 3.4px,#0000 4px),radial-gradient(circle,#4a2b26 3.4px,#0000 4px),none,none}
 #gear .gr-in{padding:4px 6px 8px}#gear .gr-pcs .gr-crt .gr-pch{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:640px){#gear .gr-cq{margin-inline:-8px}#gear .gr-cq>*{--k:calc(100cqw/1042)}
