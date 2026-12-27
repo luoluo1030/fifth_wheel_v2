@@ -1,0 +1,86 @@
+/* Fifth night — broadcast desk and curator's clock. */
+.fw5{--lit:#93efd2;--brass:#f5d18c;--edge:#936a42;--ink:#081426;--velvet:#163344;color:#ffeaca;font:16px/1.5 var(--sans)}
+.fw5 button:focus-visible{outline:2px solid #fffad3;outline-offset:2px;z-index:2}
+.fw5 .fw5-note{margin:11px 0;line-height:1.6;text-wrap:balance;color:#ffe1a7}
+.fw5-acts{display:flex;gap:10px;align-items:stretch}
+#toy .fw5 .fw5-acts button{flex:1;min-height:44px;padding:7px 5px}
+.fw5-monitor{padding:10px 12px 12px;border:1px solid var(--edge);border-radius:9px;background:linear-gradient(125deg,#23373b,#081a23);box-shadow:inset 0 0 0 4px #080f1b,0 4px 8px #02060f70}
+.fw5-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:0 3px;color:#ffe2ac;font:14px/1.5 var(--sf)}
+.fw5-label b{color:var(--lit);font:14px var(--sans);letter-spacing:.02em}
+.fw5-feeds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#toy .fw5-feeds button{position:relative;display:grid;grid-template-rows:1fr auto;grid-template-columns:100%;overflow:hidden;border:1px solid #536378;border-radius:6px;background:#121c2a;opacity:1;font:14px var(--sf)}
+#toy .fw5-feeds button[aria-pressed=true]{border-color:#6cc0aa;color:#bbffeb;background:#113932}
+.fw5-feeds button span{position:relative;display:block;width:100%;height:clamp(76px,17vh,123px);overflow:hidden;background:radial-gradient(ellipse farthest-side at center,#a08451,#344353 83%,#172638)}
+.fw5-feeds button span:after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#05060926 0 1px,transparent 1px 3px)}
+.fw5-feeds img{position:absolute;top:4%;left:50%;transform:translateX(var(--face));width:auto;height:230%;max-width:none;filter:drop-shadow(1px 2px 3px #051625)}
+.fw5-feeds [aria-pressed=false] span,.fw5-feeds .fw5-out span{opacity:.43;filter:grayscale(.9)}
+.fw5-feeds button b{font-weight:400;padding:5px 0;white-space:nowrap}
+.fw5-feeds button b:before{content:'';display:inline-block;vertical-align:middle;width:7px;height:7px;background:#df836d;box-shadow:0 0 7px #ff8253;border-radius:50%;margin-right:5px}
+.fw5-feeds [aria-pressed=true] b:before{background:#80ffb9;box-shadow:0 0 8px #49ffb4}
+.fw5-feeds [aria-pressed=false] b:before{height:3px;border-radius:0}
+.fw5-control,.fw5-frames,.fw5-cog{display:grid;grid-template-columns:80px 43px 1fr 43px;gap:8px;align-items:center;margin-top:10px}
+.fw5-frames{grid-template-columns:80px repeat(3,1fr)}
+.fw5-mix b{display:flex;align-items:center;justify-content:center;gap:6px;font:16px var(--sf)}
+.fw5-mix b svg{width:20px;height:20px}
+#toy .fw5-mix button,#toy .fw5-cog button{font:20px var(--sans);min-height:43px;color:var(--brass);border:1px solid var(--edge);border-radius:5px;background:linear-gradient(175deg,#274052,#0b1626);box-shadow:inset 0 0 0 2px #0d1725}
+#toy .fw5-frames button{font-size:16px}
+#toy .fw5-frames [aria-pressed=true]{color:var(--lit);background:#135451;border-color:#90e2c7}
+.fw5-vu{display:grid;gap:4px;grid-template-columns:repeat(5,1fr);padding:5px;border:1px solid #384b54;background:#050e1d;border-radius:3px}
+.fw5-vu i{height:18px;border-radius:2px;background:#334654}
+.fw5-vu i:nth-child(3){outline:1px solid #f9df9b;outline-offset:1px}
+.fw5-vu .fw5-lit{background:#78eabb;box-shadow:0 0 9px #78eabb6b}
+.fw5-vu .fw5-lit:nth-child(n+4){background:#fa8664;box-shadow:0 0 9px #fb68465c}
+.fw5-inscription{display:block;padding:9px 0;margin-bottom:12px;color:var(--brass);font:17px/1.5 var(--sf);border-block:1px solid var(--edge);text-wrap:balance;background:linear-gradient(90deg,transparent,#c5875021,transparent)}
+.fw5-mechanism{display:grid;grid-template-columns:minmax(0,1fr) minmax(183px,.94fr);gap:18px;align-items:center}
+.fw5 .fw5-dial{width:100%;height:auto;max-height:260px;filter:drop-shadow(1px 4px 8px #01060f96)}
+.fw5-open .fw5-dial{filter:drop-shadow(0 0 12px #ffb54b7a)}
+.fw5-open .fw5-readout{color:#ffebae;text-shadow:0 0 8px #ffae4a}
+.fw5-readout{color:#ffdfa3;font:19px/1.4 var(--sf);font-variant-numeric:tabular-nums;letter-spacing:.05em;background:#0b1623;border:4px double #88603a;border-radius:5px;padding:7px 3px}
+.fw5-cog{grid-template-columns:48px 1fr 48px}
+.fw5-cog span{letter-spacing:.07em;font:16px var(--sf)}
+@media(hover:hover){
+ #toy .fw5-mix button:enabled:hover,#toy .fw5-cog button:hover,#toy .fw5-feeds button:enabled:hover{border-color:#fff2c9;filter:brightness(1.2)}
+}
+@media(max-width:560px){
+ .fw5 .fw5-monitor{padding:8px}
+ .fw5-feeds{gap:3px}
+ .fw5-feeds button b:before{width:6px;height:6px;margin-right:3px}
+ .fw5-feeds button span{height:clamp(75px,23vw,105px)}
+ .fw5-label{font-size:14px;padding:0;letter-spacing:0}
+ .fw5-control{grid-template-columns:57px 40px minmax(0,1fr) 40px;gap:5px}
+ .fw5-frames{grid-template-columns:57px repeat(3,1fr);gap:5px}
+ .fw5-mix b{font-size:15px;gap:3px}
+ .fw5-vu{gap:3px}
+ .fw5-mechanism{grid-template-columns:1fr;gap:10px}
+ .fw5 .fw5-dial{max-height:clamp(132px,28vh,210px)}
+ .fw5-date{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+ .fw5-readout{grid-column:1/-1;padding:3px 0;font-size:18px}
+ .fw5-cog{margin:0;grid-template-columns:repeat(2,1fr);gap:4px}
+ .fw5-cog span{grid-row:1;grid-column:1/-1}
+ .fw5-inscription{margin-bottom:8px;padding:6px 0;font-size:16px}
+}
+@media(max-height:560px) and (min-width:561px){
+ .fw5 .fw5-note{font-size:15px;line-height:1.4;margin:6px 0}
+ .fw5-inscription{font-size:16px;margin-bottom:5px;padding:4px}
+ .fw5 .fw5-dial{max-height:min(45vh,205px)}
+ .fw5-cog{margin-top:4px}
+ .fw5-monitor{padding:5px 8px}
+ .fw5-label{margin-bottom:3px}
+ .fw5-feeds button span{height:clamp(40px,15vh,80px)}
+ .fw5-feeds img{height:286%}
+ .fw5-feeds button b{padding:2px 0}
+ .fw5-mix{display:grid;grid-template-columns:1fr 1.2fr;gap:10px}
+ .fw5-mix b svg{display:none}
+ .fw5-control,.fw5-frames{margin-top:6px;gap:4px}
+ .fw5-control{grid-template-columns:40px 38px minmax(0,1fr) 38px}
+ .fw5-frames{grid-template-columns:40px repeat(3,1fr)}
+ #toy .fw5-cog button,#toy .fw5-mix button,#toy .fw5 .fw5-acts button{min-height:37px;padding:4px}
+ .fw5-readout{padding:3px}
+}
+@media(min-width:561px) and (max-height:410px){
+ #panel.minigame:has(.fw5-clock) h2{display:none}
+ #panel.minigame:has(.fw5-clock){padding-block:11px}
+ .fw5-clock .fw5-inscription{margin:0 27px 5px}
+ .fw5-clock .fw5-readout{padding:0}
+ .fw5-clock .fw5-note{margin:4px 0}
+}

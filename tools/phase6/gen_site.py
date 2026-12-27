@@ -119,7 +119,7 @@ for a in PETS:
     p=f"share/p/{safe(a['id'])}.html";page(p,f"{a.get('name','')}｜{a.get('title','動物夥伴')}",'伍輪動物夥伴圖鑑',a.get('cover') or 'og.png','index.html#pet/'+safe(a['id']));urls.append(p)
 
 # sitemap、robots
-pages=['']+gen_pages.build(s,SITE)+['en/', 'museum/', 'privacy/']
+pages=['']+gen_pages.build(s,SITE)+['en/', 'museum/', 'after-hours/', 'privacy/']
 # lastmod 用那一頁最後一次 commit 的日期（要完整的 git 歷史；拿不到就不寫，不亂填）
 def lastmod(p):
     try:
