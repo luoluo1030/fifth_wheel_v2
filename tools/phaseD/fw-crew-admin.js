@@ -33,4 +33,4 @@ function startCrews(){if(!$('cwList'))return;db.collection('crew').onSnapshot(s=
   $('cwEdit').addEventListener('submit',async e=>{e.preventDefault();const F=new FormData(e.target),id=e.target.dataset.id,d={id,img:String(F.get('img')||''),pub:F.has('pub')};
     for(const f of CWF){const v=String(F.get(f.k)||'').trim();d[f.k]=f.type==='number'?(v===''?null:Math.max(0,Math.min(100,Math.round(+v)||0))):v;
       if(f.req&&!v){msg('請填'+f.label);return}if(f.url&&v&&!/^https:\/\//.test(v)){msg(f.label+' 連結要是 https:// 開頭的網址');return}}
-    if(await save(db.doc('crew/'+id),d,'已存檔，約 5 分鐘後會更新到網站和博物館'))$('cwEdit').innerHTML=''})}
+    if(await save(db.doc('crew/'+id),d,'已存檔，約 3 分鐘後會更新到網站和博物館'))$('cwEdit').innerHTML=''})}

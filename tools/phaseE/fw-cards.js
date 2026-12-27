@@ -25,7 +25,7 @@ function fwCreateCardExhibit(box,L,E,IMG){
   const persist=()=>{try{localStorage.setItem(key,JSON.stringify({ids,theme,name:title.value}))}catch{}};
   const has=id=>ids.includes(id);
   // 同名的卡很多，要連系列和卡號一起唸；有沒有放上由 aria-pressed 表示，名稱不跟著變
-  const lbl=c=>'放上展桌：'+[c.n,c.set,c.no].filter(Boolean).join('，');
+  const lbl=c=>'放上展桌：'+[c.n,c.set,c.no,c.rar,c.kind==='slab'?[c.gco,c.gr].filter(Boolean).join(' '):'',c.kind==='pack'?'卡包':c.kind==='frame'?'卡框':c.kind==='promo'?'特典':''].filter(Boolean).join('，');
   function update(){
     counter.textContent=ids.length+'/3';
     for(const b of box.querySelectorAll('[data-pick]')){
@@ -435,7 +435,7 @@ const FWcardsInit=()=>{
   else{
     // 第一次需要卡牌時才下載 cards/cd.json（約 400 KB），下載完才畫卡牌櫃；失敗時顯示可以重試的訊息
     window.FWcardsLoad=()=>p||(p=fetch('cards/cd.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
-      .then(a=>{if(Array.isArray(a)&&typeof CD!=='undefined'&&!CD.length)CD.push(...a);run();return CD})
+      .then(a=>{if(Array.isArray(a)&&typeof CD!=='undefined'&&!CD.length)CD.push(...a);run();if(window.FWsxCD)window.FW?.palette?.build?.();return CD})
       .catch(()=>{p=null;const b=document.getElementById('cdroom');if(b)b.innerHTML='<p class="small">卡牌資料載入失敗，<button type="button" class="btn" data-cdretry>再試一次</button></p>';return []}));
     document.getElementById('cdroom')?.addEventListener('click',e=>{if(e.target.closest('[data-cdretry]'))window.FWcardsLoad()});
     const need=()=>location.hash==='#cards'||new URLSearchParams(location.search).has('card');

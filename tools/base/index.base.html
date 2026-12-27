@@ -1207,7 +1207,9 @@ document.getElementById('grid').addEventListener('click',e=>{const b=e.target.cl
     document.querySelector('#sort option[value="last"]').hidden=!hasLast;chips.querySelectorAll('.chip').forEach(c=>{if(+c.dataset.i===2)c.hidden=!hasLast});if(fi===2&&!hasLast){fi=0;chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.i==='0'))}
     tg='';tagOpts();tsel.value='';head();render()};
   gw.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setWho(+b.dataset.w)});
-  gco.addEventListener('click',e=>{const b=e.target.closest('[data-cm]');if(!b)return;CM=b.dataset.cm;setWho(2)})}
+  gco.addEventListener('click',e=>{const b=e.target.closest('[data-cm]');if(!b)return;CM=b.dataset.cm;setWho(2)});
+  // 搜尋、分享連結指到一款遊戲：換到有這款的遊戲庫、清掉其他篩選，再用名稱找
+  window.FWG.find=id=>{const has=L=>L.some(g=>String(g.id)===String(id)),g=GC.find(x=>String(x.id)===String(id));if(!g)return;fi=0;chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.i==='0'));q.value=g.n;setWho(has(D)?WHO:has(G)?0:1)}}
 render();
 const PG=[...document.querySelectorAll('.page')].map(x=>x.id);
 const HS=[...document.querySelectorAll('.page-home[id]')].map(x=>x.id);
@@ -1473,6 +1475,9 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
 })();
 }
 </script>
-<script>{const h=document.querySelector('header.nav'),b=document.getElementById('navt');const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.textContent=o?'✕ 收起':'☰ 選單'};b.addEventListener('click',()=>set(!h.classList.contains('open')));addEventListener('hashchange',()=>set(false))}</script>
+<script>{const h=document.querySelector('header.nav'),b=document.getElementById('navt');const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.textContent=o?'✕ 收起':'☰ 選單'};b.addEventListener('click',()=>set(!h.classList.contains('open')));addEventListener('hashchange',()=>set(false));
+  // 點到目前這一頁時網址不會變，也要收起；Esc 收起後把焦點放回按鈕
+  h.addEventListener('click',e=>{if(e.target.closest('#mainnav a'))set(false)});
+  h.addEventListener('keydown',e=>{if(e.key==='Escape'&&h.classList.contains('open')){set(false);b.focus()}})}</script>
 </body>
 </html>

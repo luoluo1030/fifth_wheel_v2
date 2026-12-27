@@ -71,28 +71,31 @@ let CDIMP=[],CDIMPUB=false; // CDIMPUB：新卡沒填「公開到網站」時要
 const cdPubOf=r=>r.d.pub??CDIMPUB;
 function cdPlan(text){CDIMPUB=false;const src=cdRowsFrom(text);if(src.length>2000)throw new Error('一次最多 2000 筆，請分批匯入');const seen=new Map();
   CDIMP=src.map((s,i)=>{const{d,errs,warns}=cdRow(s);const r={i:i+2,d,errs,warns,act:'new',to:''};
-    if(!errs.length&&!d.id&&!d.n)errs.push('沒有卡名');
+    if(!errs.length&&!d.n&&!(d.id&&CARDS[d.id]))errs.push(d.id?'找不到這個 id，新卡要有卡名':'沒有卡名');
     if(errs.length){r.st='err';r.act='skip';return r}
-    if(d.id&&CARDS[d.id]){r.st='upd';r.act='upd';r.to=d.id;return r}
+    if(d.id&&CARDS[d.id]){r.to=d.id;const at=seen.get('id:'+d.id);if(at){r.st='dupf';r.act='skip';r.dupOf=at;return r}seen.set('id:'+d.id,r.i);r.st='upd';r.act='upd';return r}
     const probe=cdClean({...cdDefaults(),...d});const k=cdKey(probe);
-    const hit=cdFindDup(probe);if(hit){r.st='dup';r.act='skip';r.to=hit.id;return r}
+    // 同卡名卡號可能有好幾個版本：先找有填的欄位都一樣的那張；都不一樣就當成不同版本，只能另外新增或略過
+    const same=k?Object.values(CARDS).filter(c=>cdKey(c)===k):[],hit=same.find(c=>!cdRowDiff(d,c).length)||same[0];
+    if(hit){r.st='dup';r.act='skip';r.to=hit.id;r.ver=cdRowDiff(d,hit);return r}
     if(k&&seen.has(k)){r.st='dupf';r.act='skip';r.dupOf=seen.get(k);return r}
     if(k)seen.set(k,r.i);r.st='new';return r});
   cdImpDraw()}
+const cdRowDiff=(d,c)=>CDDIFF.filter(([k])=>d[k]!=null&&cdVal(d,k)!==cdVal(c,k)); // 匯入那行有填、而且和網站上那張不一樣的版本欄位
 const CDACT={new:'新增',upd:'更新這張',merge:'張數相加',skip:'略過'};
 function cdImpDraw(){const box=$('cdImpP');if(!box)return;
   const cnt=a=>CDIMP.filter(r=>r.act===a).length;
   const st={new:'🆕 新增',upd:'✏️ 更新',dup:'⚠️ 已經有',dupf:'⚠️ 檔案內重複',err:'❌ 有錯'};
-  const acts=r=>r.st==='err'?['skip']:r.st==='upd'?['upd','skip']:r.st==='dup'?['skip','merge','upd','new']:r.st==='dupf'?['skip','new']:['new','skip'];
-  const diff=r=>{if(r.st!=='upd'&&!(r.st==='dup'&&r.act==='upd'))return'';const o=CARDS[r.to]||{};const ch=Object.keys(r.d).filter(k=>k!=='id'&&String(o[k]??'')!==String(r.d[k]));return ch.length?'改：'+ch.map(k=>CDHEAD[k]).join('、'):'沒有變動'};
-  const note=r=>[...r.errs,...r.warns,r.act==='new'?(cdPubOf(r)?'🌐 會公開到網站':'🔒 先不公開')+(r.d.pub==null?'（沒填）':''):'',(r.act==='upd'||r.act==='merge')&&r.d.pub!=null&&r.d.pub!==((CARDS[r.to]||{}).pub!==false)&&r.act==='upd'?(r.d.pub?'🌐 會改成公開':'🔒 會改成不公開'):'',r.st==='dup'?'網站上已有：'+cdLabel(CARDS[r.to]||{}):'',r.st==='dupf'?`跟第 ${r.dupOf} 行重複`:'',r.act==='merge'?`張數 ${+(CARDS[r.to]||{}).qty||1} → ${Math.min(9999,(+(CARDS[r.to]||{}).qty||1)+(r.d.qty||1))}`:'',diff(r)].filter(Boolean).map(esc).join('<br>');
+  const acts=r=>r.st==='err'?['skip']:r.st==='upd'?['upd','skip']:r.st==='dup'?(r.ver.length?['skip','new']:['skip','merge','upd','new']):r.st==='dupf'?(r.to?['skip','upd']:['skip','new']):['new','skip'];
+  const diff=r=>{if(r.act!=='upd'&&r.st!=='upd')return'';const o=CARDS[r.to]||{};const ch=Object.keys(r.d).filter(k=>k!=='id'&&String(o[k]??'')!==String(r.d[k]));return ch.length?'改：'+ch.map(k=>CDHEAD[k]).join('、'):'沒有變動'};
+  const note=r=>[...r.errs,...r.warns,r.act==='new'?(cdPubOf(r)?'🌐 會公開到網站':'🔒 先不公開')+(r.d.pub==null?'（沒填）':''):'',(r.act==='upd'||r.act==='merge')&&r.d.pub!=null&&r.d.pub!==((CARDS[r.to]||{}).pub!==false)&&r.act==='upd'?(r.d.pub?'🌐 會改成公開':'🔒 會改成不公開'):'',r.st==='dup'?'網站上已有：'+cdLabel(CARDS[r.to]||{}):'',r.st==='dup'&&r.ver.length?`${r.ver.map(x=>x[1]).join('、')}不一樣，可能是不同版本，不能相加`:'',r.st==='dupf'?(r.to?`跟第 ${r.dupOf} 行是同一張卡；選「更新這張」會蓋掉那一行填的同一欄`:`跟第 ${r.dupOf} 行重複`):'',r.act==='merge'?`張數 ${+(CARDS[r.to]||{}).qty||1} → ${Math.min(9999,(+(CARDS[r.to]||{}).qty||1)+(r.d.qty||1))}`:'',diff(r)].filter(Boolean).map(esc).join('<br>');
   const dups=CDIMP.filter(r=>r.st==='dup').length,N=CDIMP.filter(r=>r.act==='new'),blankN=N.filter(r=>r.d.pub==null).length,on=N.filter(cdPubOf).length;
   const old=CDIMP.filter(r=>r.act==='upd'||r.act==='merge'),chg=v=>old.filter(r=>r.act==='upd'&&r.d.pub===v&&((CARDS[r.to]||{}).pub!==false)!==v).length;
   box.innerHTML=`<p class="note" style="margin:8px 0">共 ${CDIMP.length} 行：新增 ${cnt('new')}、更新 ${cnt('upd')}、張數相加 ${cnt('merge')}、略過 ${cnt('skip')}。空白的格子＝保留原本的內容。</p>
     <p class="note cdb-pub" style="margin:0 0 8px">公開設定：新卡會公開 <b>${on}</b> 筆、只放後台 <b>${N.length-on}</b> 筆；舊卡改成公開 ${chg(true)} 筆、改成不公開 ${chg(false)} 筆、維持原設定 ${old.length-chg(true)-chg(false)} 筆。</p>
     ${blankN?`<p style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px"><span class="note" style="margin:0">沒填「公開到網站」的新卡 ${blankN} 筆：</span><button class="btn" type="button" data-cdpub="0" aria-pressed="${!CDIMPUB}">🔒 先不公開</button><button class="btn" type="button" data-cdpub="1" aria-pressed="${CDIMPUB}">🌐 全部公開</button></p>`:''}
     ${dups?`<p style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px"><span class="note" style="margin:0">⚠️ 已經有的 ${dups} 張全部：</span>${['skip','merge','upd'].map(a=>`<button class="btn" type="button" data-cdall="${a}">${CDACT[a]}</button>`).join('')}</p>`:''}
-    <div class="cdb-tw"><table class="cdb-t"><thead><tr><th>行</th><th>狀態</th><th>卡</th><th>張數</th><th>要怎麼做</th><th>說明</th></tr></thead><tbody>${CDIMP.map((r,j)=>`<tr class="cdb-${r.st}"><td>${r.i}</td><td>${st[r.st]}</td><td>${esc(cdLabel(r.st==='upd'?{...CARDS[r.to],...r.d}:r.d))}</td><td>${r.d.qty??''}</td>
+    <div class="cdb-tw"><table class="cdb-t"><thead><tr><th>行</th><th>狀態</th><th>卡</th><th>張數</th><th>要怎麼做</th><th>說明</th></tr></thead><tbody>${CDIMP.map((r,j)=>`<tr class="cdb-${r.st}"><td>${r.i}</td><td>${st[r.st]}</td><td>${esc(cdLabel(r.st==='upd'||(r.st==='dupf'&&r.to)?{...CARDS[r.to],...r.d}:r.d))}</td><td>${r.d.qty??''}</td>
       <td><select data-cdj="${j}"${r.st==='err'?' disabled':''}>${acts(r).map(a=>`<option value="${a}"${r.act===a?' selected':''}>${a==='new'&&r.st!=='new'?'仍然新增一筆':CDACT[a]}</option>`).join('')}</select></td><td class="note">${note(r)}</td></tr>`).join('')}</tbody></table></div>
     <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" type="button" id="cdImpGo"${cnt('new')+cnt('upd')+cnt('merge')?'':' disabled'}>✅ 確認匯入 ${cnt('new')+cnt('upd')+cnt('merge')} 筆</button><button class="btn" type="button" data-cdclose>取消</button></p>`}
 async function cdImpApply(btn){const out=new Map(),now=Date.now();const take=id=>out.get(id)||{...CARDS[id]};
@@ -128,8 +131,11 @@ async function cdMerge(g){const keep=cdKeep(g);const c={...keep};
   c.qty=Math.min(9999,g.reduce((s,x)=>s+(+x.qty||1),0));
   const gone=g.filter(x=>x!==keep).map(x=>x.id),now=Date.now(),swap=sl=>Object.fromEntries(Object.entries(sl||{}).map(([k,v])=>[k,gone.includes(v)?c.id:v]));
   // 同一輪送出＝同一個 commit：留下的卡、卡冊格子、刪掉的卡
-  const jobs=[db.doc('cards/'+c.id).set({...c,by:myId,at:now}),...cdInBinders(gone).map(([b])=>db.doc('binders/'+b.id).set({...b,sl:swap(b.sl),by:myId,at:now})),...gone.map(id=>db.doc('cards/'+id).delete())];
-  await Promise.all(jobs);if(CBW.sl){CBW.sl=swap(CBW.sl);if(CBW.base)CBW.base=swap(CBW.base);if($('cbBox')?.innerHTML&&!$('cbwF'))cbwDraw()}toast('已合併')}
+  // 有人剛改過其中一筆就整組都不存，免得張數只加一半
+  const bk=cdInBinders(gone).map(([b])=>b);
+  await FW.gh.group('有人剛改過這組卡，這次沒有合併。請看過最新內容再合併一次',['cards/'+c.id,...bk.map(b=>'binders/'+b.id),...gone.map(id=>'cards/'+id)],()=>Promise.all([
+    db.doc('cards/'+c.id).set({...c,by:myId,at:now}),...bk.map(b=>db.doc('binders/'+b.id).set({...b,sl:swap(b.sl),by:myId,at:now})),...gone.map(id=>db.doc('cards/'+id).delete())]));
+  if(CBW.sl){CBW.sl=swap(CBW.sl);if(CBW.base)CBW.base=swap(CBW.base);if($('cbBox')?.innerHTML&&!$('cbwF'))cbwDraw()}toast('已合併')}
 
 /* ---------- 批量上傳圖片 ---------- */
 let CDIMG_Q=[];
@@ -231,7 +237,7 @@ body.fw-cardonly nav button[role=tab]:not([data-p=card]),body.fw-cardonly .panel
       const cols=CDCOLS.filter(k=>!['f','b','x'].includes(k));await cdDownload('伍輪卡牌_匯入範本.csv','\uFEFF'+cols.map(k=>CDHEAD[k]).join(',')+'\r\n'+cols.map(k=>cdCsvCell(ex1[k]||'')).join(',')+'\r\n','text/csv;charset=utf-8');return}
     if(t.id==='cdImpGo0'){$('cdImpE').textContent='';try{cdPlan($('cdImpT').value)}catch(x){$('cdImpE').textContent='❌ '+x.message;$('cdImpP').innerHTML=''}return}
     const pb=t.closest('[data-cdpub]');if(pb){CDIMPUB=pb.dataset.cdpub==='1';cdImpDraw();$('cdImpP').querySelector(`[data-cdpub="${+CDIMPUB}"]`)?.focus();return}
-    const all=t.closest('[data-cdall]');if(all){CDIMP.forEach(r=>{if(r.st==='dup')r.act=all.dataset.cdall});cdImpDraw();return}
+    const all=t.closest('[data-cdall]');if(all){CDIMP.forEach(r=>{if(r.st==='dup'&&(!r.ver.length||all.dataset.cdall==='skip'))r.act=all.dataset.cdall});cdImpDraw();return}
     if(t.id==='cdImpGo'){cdImpApply(t);return}
     if(t.id==='cdImgGo'){cdImgApply(t);return}
     const mg=t.closest('[data-cdmerge]');if(mg){if(!twoStep(mg,'確定合併？'))return;const ids=mg.dataset.cdmerge.split(' '),g=cdDupGroups().find(g=>!g.diff&&g.length===ids.length&&g.every(c=>ids.includes(c.id)));if(g){try{await cdMerge(g)}catch(x){toast('合併失敗：'+FW.gh.why(x))}}else toast('這組卡剛剛有變動，請再看一次');cdTool('dup');return}

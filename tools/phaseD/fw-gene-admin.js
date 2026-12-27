@@ -33,4 +33,4 @@ function startGenes(){if(!$('gnList'))return;db.collection('gene').onSnapshot(s=
     let a=v('a'),b=v('b');if(a===b){msg('兩個元素要選不一樣的');return}if(GNI[a]>GNI[b])[a,b]=[b,a];
     const d={id:e.target.dataset.id||newId('ge'),a,b,t:v('t'),x:v('x'),who:v('who'),order:+F.get('order')||0,pub:F.has('pub')};
     if(!d.t||!d.x){msg('請填標題和內容');return}
-    if(await save(db.doc('gene/'+d.id),d,'已存檔，約 5 分鐘後會更新到博物館'))$('gnEdit').innerHTML=''})}
+    if(await save(db.doc('gene/'+d.id),d,'已存檔，約 3 分鐘後會更新到博物館'))$('gnEdit').innerHTML=''})}

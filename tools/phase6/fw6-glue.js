@@ -9,7 +9,7 @@
   const build=()=>{const L=[];const add=(k,t,sub,go)=>{if(t)L.push({k,t:String(t),sub:String(sub||''),go})};
     document.querySelectorAll('header.nav nav a[href^="#"]').forEach(a=>{const h=a.getAttribute('href');if(h.length>1)add('頁面',a.textContent.trim(),h,()=>{location.hash=h})});
     [['#fans','粉絲專區・默契測驗・粉絲護照'],['#wrapped','年度回顧 Wrapped'],['#kuso','糞作鑑定所・推坑糞作'],['#wishform','推薦一款糞作'],['#songform','我想聽這首（點歌）']].forEach(([h,t])=>add('頁面',t,h,()=>{location.hash=h}));
-    const seen=new Set();[...arr(typeof G2!=='undefined'?G2:[]),...arr(G)].forEach(g=>{if(!g||!g.n||seen.has(g.id))return;seen.add(g.id);add('遊戲',g.n,arr(g.t).slice(0,3).join('・'),()=>after('#games',()=>setQ('q',g.n)))});
+    const seen=new Set();[...arr(typeof G2!=='undefined'?G2:[]),...arr(G)].forEach(g=>{if(!g||!g.n||seen.has(g.id))return;seen.add(g.id);add('遊戲',g.n,arr(g.t).slice(0,3).join('・'),()=>after('#games',()=>window.FWG.find(g.id)))});
     arr(VN).forEach(v=>v&&add('黑膠',v.t,v.a,()=>after('#vinyl',()=>{const b=[...document.querySelectorAll('#vinyl [data-i][aria-label]')].find(x=>x.getAttribute('aria-label').includes(v.t));b?b.click():0})));
     arr(SG).forEach(s=>s&&add('歌回',s.t,s.a,()=>after('#songs',()=>setQ('sgq2',s.t))));
     arr(HL).forEach(c=>c&&c.title&&add('精華',c.title,c.ch||c.who||'',()=>after('#clips',()=>{const b=[...document.querySelectorAll('[data-cl]')].find(x=>(x.getAttribute('aria-label')||'').includes(c.title));b?b.click():0})));
@@ -37,7 +37,7 @@
 
   /* ---------- 6.1 彈窗與詳情頁鍵盤操作：←/→ 上一筆下一筆、Space 播放暫停、Esc 關閉（原生） ---------- */
   let curV='';const fw4v=window.FW4?.vinyl;if(window.FW4)window.FW4.vinyl=(v,det)=>{curV=v?.t||'';fw4v?.(v,det)};
-  addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
+  addEventListener('keydown',e=>{if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
     const dl=[...document.querySelectorAll('dialog[open]')].filter(d=>d.id!=='fwk').pop();
     if(e.key===' '){const m=(dl||document).querySelector(dl?'audio,video':'.page.on audio, .page.on video');if(m){e.preventDefault();m.paused?m.play().catch(()=>{}):m.pause()}return}
     if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const nx=e.key==='ArrowRight';
@@ -47,7 +47,7 @@
   /* 分享預覽頁導回來時直接打開那張黑膠／那款遊戲 */
   {const sp=new URLSearchParams(location.search);const v=sp.get('v'),g=sp.get('g');
     if(v){const x=arr(VN).find(o=>o&&String(o.id)===v);if(x)after('#vinyl',()=>{const b=[...document.querySelectorAll('#vinyl [data-i][aria-label]')].find(e=>e.getAttribute('aria-label').includes(x.t));b?.click()})}
-    if(g){const x=[...arr(G),...arr(typeof G2!=='undefined'?G2:[])].find(o=>o&&String(o.id)===g);if(x)after('#games',()=>setQ('q',x.n))}}
+    if(g){const x=[...arr(G),...arr(typeof G2!=='undefined'?G2:[])].find(o=>o&&String(o.id)===g);if(x)after('#games',()=>window.FWG.find(x.id))}}
   /* 黑膠頁：複製分享連結（社群會顯示這張唱片的封面） */
   {const fw4v2=window.FW4?.vinyl;if(window.FW4)window.FW4.vinyl=(v,det)=>{fw4v2?.(v,det);if(!v?.id||!det||det.querySelector('.fw6sh'))return;const p=det.querySelector('.fw-gpv');if(!p)return;
     const b=document.createElement('button');b.type='button';b.className='btn fw6sh';b.textContent='🔗 複製分享連結';b.onclick=async()=>{const u=new URL('share/v/'+encodeURIComponent(String(v.id).replace(/[^\w-]/g,''))+'.html',location.href.split('#')[0].split('?')[0]).href;try{await navigator.clipboard.writeText(u);b.textContent='✅ 已複製'}catch(e){prompt('請手動複製',u)}};p.append(b)}}

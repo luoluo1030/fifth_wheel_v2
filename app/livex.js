@@ -21,7 +21,7 @@
 #pastlive li .t button{border:0;background:none;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
 #pastlive .pl-who{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:560px){#pastlive li{grid-template-columns:1fr}#pastlive li .v{justify-self:start}}`;document.head.append(st);
   // 帶到遊戲收藏館並搜尋這款
-  const toDex=name=>{location.hash='#games';setTimeout(()=>{const q=document.getElementById('q');if(q){q.value=name;q.dispatchEvent(new Event('input',{bubbles:true}));q.scrollIntoView({block:'center'})}},120)};
+  const toDex=name=>{location.hash='#games';setTimeout(()=>{const q=document.getElementById('q'),g=window.FWG?.GC?.find(x=>x.n===name);if(g)window.FWG.find(g.id);else if(q){q.value=name;q.dispatchEvent(new Event('input',{bubbles:true}))}q?.scrollIntoView({block:'center'})},120)};
   document.addEventListener('click',e=>{const b=e.target.closest('[data-dex]');if(b){e.preventDefault();toDex(b.dataset.dex)}});
   const gameHTML=name=>{if(!name)return '';const g=find(name);
     let h=`<span>🎮 正在玩：<b>${E(name)}</b></span>`;

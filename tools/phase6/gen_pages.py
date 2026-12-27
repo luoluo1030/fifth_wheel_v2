@@ -45,7 +45,7 @@ def pages(s,cards):
     out=[];num=lambda n:f'{n:,}'
 
     # 關於伍輪：成員卡片在首頁就是寫好的 HTML（後台改卡片，這裡跟著變）
-    m=re.search(r'<section class="band page crew" id="crew">.*?</section>',s,re.S);crew=m[0] if m else ''
+    crew=s.partition('<section class="band page crew" id="crew">')[2]  # 裡面還包著專案區的 <section>，不能只取到第一個 </section>
     tx=lambda x:H.unescape(re.sub(r'<[^>]+>','',x or '')).strip()
     f=lambda r,b:(lambda m:m[1] if m else '')(re.search(r,b,re.S))
     P=[]
@@ -62,6 +62,7 @@ def pages(s,cards):
         p['l']=[(d[x],t) for x,t in LK if d.get(x)] or p['l']
     def person(p):
         return f'''<li class="c">{f'<img class="av" src="{p["a"]}" alt="{E(p["n"])}的頭像" width="88" height="88">' if p['a'] else ''}<h3>{E(p['n'])}{f' <span class="s">{E(p["en"])}</span>' if p['en'] else ''}</h3><p class="s">{E(p['r'])}</p><p class="pre">{E(p['i'])}</p>{f'<p class="s">也可以叫：{E("、".join(p["k"]))}</p>' if p['k'] else ''}<p>{'　'.join(f'<a href="{E(u)}">{E(t)}</a>' for u,t in p['l'])}</p></li>'''
+    if not P:print('::warning::首頁找不到成員卡片，about/ 這次沒有更新')
     lead=[p for p in P if p['main']];pal=[p for p in P if not p['main']]
     if lead:
         out.append(('about','關於','關於伍輪：珞珞與諾琳','伍輪 Fifth Wheel 是珞珞（猩猩）和諾琳（大狼）的 Twitch 實況團體。看看兩位主播的介紹、暱稱、頻道連結，還有常一起開台的實況夥伴。','crew','og.png',
