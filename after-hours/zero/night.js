@@ -2,7 +2,7 @@
 const faces=['luoluo','noreen','damei','cc'],wings=['arcade','radio','golf','atelier'];
 // Align each portrait to the character's face, excluding the width of tails and sleeves.
 const headCenters=[.51,.435,.467,.48];
-const portraits=faces.map((name,i)=>'<img style="--head-center:-'+(100*headCenters[i])+'%" alt="" src="'+name+'.webp?v=2.1">');
+const portraits=faces.map((name,i)=>'<img style="--head-center:-'+(100*headCenters[i])+'%" alt="" src="../art/'+name+'.webp?v=2.1">');
 const cast=[
  {name:'珞珞',room:'怪遊戲寶庫',title:'等了好久的 2P',color:'#65987c',at:547,
   prop:[277,286,'打開寶箱怪'],play:[838,251,'啟動雙人街機'],extra:[260,136,'擦亮獎盃'],
@@ -94,7 +94,7 @@ function chapters(){
  let body='<div class="synopsis">'+(n===4?'底片都顯影了。天亮前，在中庭見。':'四個人，五個位置。收齊四張底片，在天亮前赴一場約。')+'</div><div class="portraits">';
  cast.forEach((c,i)=>{
   let p=night.parts[i],label=p.stage===4?'已顯影':p.stage||p.intro?'繼續故事':'開始故事';
-  body+='<button class="guest" style="--trim:'+c.color+';--wall:url('+wings[i]+'.webp)" aria-label="'+c.name+'，'+c.title+'，'+label+'"><span class="tabmark">'+(p.found?'✦　':'')+label+'</span>'+portraits[i]+'<span class="byline"><b>'+c.name+'</b><span>'+c.title+'</span></span></button>'
+  body+='<button class="guest" style="--trim:'+c.color+';--wall:url(../art/'+wings[i]+'.webp)" aria-label="'+c.name+'，'+c.title+'，'+label+'"><span class="tabmark">'+(p.found?'✦　':'')+label+'</span>'+portraits[i]+'<span class="byline"><b>'+c.name+'</b><span>'+c.title+'</span></span></button>'
  });
  body+='</div><div class="filmline">'+filmStars(n)+'<span>底片　'+n+' / 4</span><em></em><span>彩蛋　'+finds()+' / 4</span></div>';
  let options=n===4?[[night.final>=0?'重返中庭':'前往中庭',()=>enterWing(4),true,'pin']]:[];
@@ -168,7 +168,7 @@ function miniGame(i,practice=false){
  [mountArcade,mountTape,mountGolf,mountArt][i](root,win)
 }
 function cabinReveal(i,practice){
- dialog('card','第五扇窗','<img src="cabin.webp" class="cabinArt" alt="月光下的湖畔小屋與毛球">',[['聽聽 CC 怎麼說',()=>result(i,practice),true]],{over:'CC　／　湖畔畫室'})
+ dialog('card','第五扇窗','<img src="../art/cabin.webp" class="cabinArt" alt="月光下的湖畔小屋與毛球">',[['聽聽 CC 怎麼說',()=>result(i,practice),true]],{over:'CC　／　湖畔畫室'})
 }
 function result(i,practice){
  const c=cast[i];
@@ -183,7 +183,7 @@ function decide(i){
 }
 function strip(i){
  const c=cast[i],p=night.parts[i];
- return '<div class="negative" style="--wall:url('+wings[i]+'.webp)">'+portraits[i]+'<div><b>'+c.name+'</b>'+c.options[p.choice][2]+'</div></div>'
+ return '<div class="negative" style="--wall:url(../art/'+wings[i]+'.webp)">'+portraits[i]+'<div><b>'+c.name+'</b>'+c.options[p.choice][2]+'</div></div>'
 }
 function negative(i){
  const c=cast[i],n=doneCount();

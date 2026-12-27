@@ -1,9 +1,9 @@
 'use strict';
 const canvas=$('scene'),ctx=canvas.getContext('2d',{alpha:false}),images={};
 const profiles=faces.map(name=>name+'-side');
-const castSprites=[...faces,...profiles,'smile'];
-const loaded=Promise.all(['platform','empty','lobby','post','hero',...castSprites,...wings,'tree','cabin',...wingsLate,'tram','globe','mail'].map(name=>new Promise((resolve,reject)=>{
- const a=new Image();images[name]=a;a.onload=resolve;a.onerror=reject;a.src=name+(['tram','globe','mail'].includes(name)?'.svg':'.webp')+(castSprites.includes(name)?'?v=2.1':'')
+const castSprites=[...faces,...profiles,...firstStaff.map(p=>p.sprite),'smile'];
+const loaded=Promise.all(['cover','platform','empty','lobby','post','hero',...castSprites,...wings,'tree','cabin',...wingsLate,'tram','globe','mail'].map(name=>new Promise((resolve,reject)=>{
+ const a=new Image();images[name]=a;a.onload=resolve;a.onerror=reject;a.src=(['tram','globe','mail'].includes(name)?name+'.svg':'../art/'+name+'.webp')+(castSprites.includes(name)?'?v=2.1':'')
 })));
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
 // Heights in the background's 1000 × 562.5 coordinate system, measured up from the soles.
@@ -23,17 +23,23 @@ function resize(){
 new ResizeObserver(resize).observe(canvas);resize();
 function placeCamera(dt){
  const port=ratio<=1,talk=shown==='talk',room=state.room;
+ const staff=firstStaff[current()];
  const base=Math.max(H/562.5,W/1000);
  const mag=talk&&!reduce?(port?1.12:1.32):(port?1.04:1.16);
  // Keep both faces in a narrow frame, and leave headroom on wide phones.
  const s=playing?Math.max(base,Math.min(base*mag,port?W/220:H/(talk?357:425))):(port?H/350:base);
  const viewport=W/s;
  let center=playing?state.x+facing*Math.min(42,viewport*.08):port?500:Math.max(500,650-viewport*.15);
+ // Keep the full staff silhouette in shot as the traveller approaches on mobile.
+ if(playing&&port&&!talk&&staff){
+  const d=Math.abs(staff.at-state.x);
+  center=mix(center,(staff.at+state.x)/2,clamp((136-d)/30,0,1))
+ }
  if(talk&&focusX!==null){
   const guest=room>=3&&room<=6&&focusX===cast[room-3].at||room>=8&&room<endRoom&&focusX===afterStories[room-8].spot;
   const host=room===1&&focusX>500&&focusX<610;
   const subject=host?665:focusX;
-  const pair=(guest||host)&&Math.abs(subject-state.x)<185;
+  const pair=(guest||host||staff?.at===focusX)&&Math.abs(subject-state.x)<185;
   const mid=pair?(state.x+subject)*.5:subject;
   center=mid+(port?0:(veil.classList.contains('side')?-1:1)*viewport*.218);
  }
@@ -146,9 +152,10 @@ function tick(time){
  if(!document.hidden){
   if(shown&&shown!=='talk'&&shown!=='paper'&&!instant){requestAnimationFrame(tick);return}
   if(shown!=='pause'){clock+=dt;if(playing&&!shown&&!busy)journey+=dt}
-  if(playing&&!shown&&!busy)updateWalk(dt);
+  if(playing&&!shown&&!busy)updateWalk(Math.min(.09,dt));
   placeCamera(dt);ctx.setTransform(dpr*scale,0,0,dpr*scale,-ox*dpr*scale,-oy*dpr*scale);
-  const room=playing?state.room:7;
+  if(!playing){drawTitle();requestAnimationFrame(tick);return}
+  const room=state.room;
   const backdrop=images[['empty','lobby','post',...wings,'tree',...wingsLate][room]];
   if(!room)drawPlatform();else ctx.drawImage(backdrop,0,0,1000,562.5);
   // Portrait conversations frame the actors above the text. Carry the floor
@@ -161,7 +168,9 @@ function tick(time){
    ctx.fillStyle=fade;ctx.fillRect(0,527,1000,190)
   }
   effects(room);
-  if(room>=8)drawLate(room);
+  const staff=firstStaff[current()];
+  if(staff)drawStaff(staff);
+  else if(room>=8)drawLate(room);
   else if(room>=3)drawFriends(room);
   if(playing)drawActor(room);
   if(room!==7&&room!==endRoom)foreground(room);
@@ -173,8 +182,15 @@ function tick(time){
 // Keep the feet fixed as an actor turns. Hair and tails extend beyond the centre.
 const frontAnchor=[.496,.394,.439,.467], profileAnchor=[.475,.38,.40,.346];
 function friend(g,i,x,y,h,dir=1,shimmer=0,side=false){
- const img=images[(side?profiles:faces)[i]],w=h*img.naturalWidth/img.naturalHeight;
- const left=-w*(side?profileAnchor:frontAnchor)[i];
+ const img=images[(side?profiles:faces)[i]];
+ drawPerson(g,img,(side?profileAnchor:frontAnchor)[i],x,y,h,dir,shimmer,side)
+}
+function drawStaff(p){
+ const breath=reduce?0:Math.sin(2.15*clock+1.9)*1.18;
+ drawPerson(ctx,images[p.sprite],p.anchor,p.at,p.floor,p.height,state.x>p.at?-1:1,breath,true)
+}
+function drawPerson(g,img,anchor,x,y,h,dir,shimmer,side){
+ const w=h*img.naturalWidth/img.naturalHeight,left=-w*anchor;
  g.save();g.translate(x,y);g.scale(dir,1);
  g.fillStyle='#110b19a8';g.beginPath();g.ellipse(0,-1,h*(side?.159:.19),h*.036,0,0,Math.PI*2);g.fill();
  g.save();g.scale(1,-.68);g.globalAlpha=.15;g.drawImage(img,left,-h+1,w,h);g.restore();
@@ -183,9 +199,9 @@ function friend(g,i,x,y,h,dir=1,shimmer=0,side=false){
 function drawFriends(room){
  const pulse=i=>reduce?0:Math.sin(clock*2.2+i*1.55)*1.22;
  if(room!==7){
-  const i=room-3,n=night.parts[i],x=cast[i].at;
+  const i=room-3,x=cast[i].at;
   friend(ctx,i,x,guestFloor,guestHeight[i],state.x>x? -1:1,pulse(i),true);
-  if(n.stage>=3){ctx.save();ctx.globalCompositeOperation='lighter';const p=cast[i].play;glow(p[0],p[1],76,.19+.045*pulse(2),'255,224,134');ctx.restore()}
+  if(logbook.parts[room-1].done){ctx.save();ctx.globalCompositeOperation='lighter';const p=cast[i].play;glow(p[0],p[1],76,.19+.045*pulse(2),'255,224,134');ctx.restore()}
   return
  }
  const v=W/scale,port=ratio<=1,cover=!playing;
@@ -217,7 +233,7 @@ function drawLate(room){
  }
  const a=afterStories[i],j=a.who,x=a.spot;
  friend(ctx,j,x,guestFloor,guestHeight[j],state.x>x?-1:1,breath(j),true);
- if(later.parts[i].step>=3){
+ if(logbook.parts[i+6].done){
   ctx.save();ctx.globalCompositeOperation='lighter';glow(a.play[0],a.play[1],104,.22+breath(0)*.05,i===0?'76,244,255':'255,203,102');
   if(i===4){ctx.fillStyle='#ff986a';ctx.fillRect(797,218,4,3)}
   ctx.restore()
@@ -229,3 +245,27 @@ function drawLate(room){
   ctx.globalCompositeOperation='lighter';glow(0,75,18,.68);ctx.restore()
  }
 }
+
+function drawTitle(){
+ const s=Math.max(W/1672,H/941), x=(W-1672*s)*(ratio<.84?.79:.55), y=(H-941*s)*.52;
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.drawImage(images.cover,x,y,1672*s,941*s);
+ if(reduce)return;
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ for(const [a,b,r] of [[1460,127,112],[1270,168,88],[892,202,76],[755,349,83]]){
+  glow(x+a*s,y+b*s,r*s,.21+.05*Math.sin(clock*2.4+a))
+ }
+ ctx.beginPath();ctx.lineWidth=.85;ctx.strokeStyle='#cce9ff56';
+ for(let i=0;i<236;i++){
+  const v=particles[i],dy=(v.y/620*(H+80)+clock*(350+420*v.s))%(H+80)-40,dx=(v.x/1000*(W+160)-dy*.16);
+  ctx.moveTo(dx,dy);ctx.lineTo(dx-3*v.s,dy+18*v.s);
+ }
+ ctx.stroke();
+ ctx.strokeStyle='#ffce8b99';
+ for(let i=0;i<48;i++){
+  const v=particles[i],p=(2*clock+v.phase)%1;
+  ctx.beginPath();ctx.globalAlpha=.55*(1-p);ctx.ellipse(v.x/1000*W,H*(.8+v.y/3100),p*15,p*2,0,0,Math.PI*2);ctx.stroke()
+ }
+ ctx.restore()
+}
+

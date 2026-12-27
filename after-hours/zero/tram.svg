@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 120 120" fill="none" stroke="#974335" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="60" cy="60" r="55.5" stroke-width="3.5"/>
+<circle cx="60" cy="60" r="50.6" stroke-width="1.4"/>
+<path d="M19.8 34 Q26 24 35 19.2 M19.8 86 Q26 96 35 100.8" stroke-width="1.9"/><circle cx="38.8" cy="17.1" r="1.2" stroke="none" fill="#974335"/><circle cx="38.8" cy="102.9" r="1.2" stroke="none" fill="#974335"/><g transform="translate(120 0) scale(-1 1)"><path d="M19.8 34 Q26 24 35 19.2 M19.8 86 Q26 96 35 100.8" stroke-width="1.9"/><circle cx="38.8" cy="17.1" r="1.2" stroke="none" fill="#974335"/><circle cx="38.8" cy="102.9" r="1.2" stroke="none" fill="#974335"/></g>
+
+<path transform="translate(20.9 56) scale(0.94)" fill="#974335" stroke="none" d="M0 -7 Q1 -1.5 6 0 Q1 1.5 0 7 Q-1 1.5 -6 0 Q-1 -1.5 0 -7Z"/><path transform="translate(25.7 42) scale(0.48)" fill="#974335" stroke="none" d="M0 -7 Q1 -1.5 6 0 Q1 1.5 0 7 Q-1 1.5 -6 0 Q-1 -1.5 0 -7Z"/><path transform="translate(24.8 71) scale(0.42)" fill="#974335" stroke="none" d="M0 -7 Q1 -1.5 6 0 Q1 1.5 0 7 Q-1 1.5 -6 0 Q-1 -1.5 0 -7Z"/><g transform="translate(120 0) scale(-1 1)"><path transform="translate(20.9 56) scale(0.94)" fill="#974335" stroke="none" d="M0 -7 Q1 -1.5 6 0 Q1 1.5 0 7 Q-1 1.5 -6 0 Q-1 -1.5 0 -7Z"/><path transform="translate(25.7 42) scale(0.48)" fill="#974335" stroke="none" d="M0 -7 Q1 -1.5 6 0 Q1 1.5 0 7 Q-1 1.5 -6 0 Q-1 -1.5 0 -7Z"/><path transform="translate(24.8 71) scale(0.42)" fill="#974335" stroke="none" d="M0 -7 Q1 -1.5 6 0 Q1 1.5 0 7 Q-1 1.5 -6 0 Q-1 -1.5 0 -7Z"/></g>
+<path d="M43 19.5H77 M49 19.5L61 29 71 19.5" stroke-width="2.8"/>
+<path d="M40 34Q42 28.7 60 28.7T80 34"/>
+<path d="M33 41Q33 35.3 41 34.7Q60 32.8 79 34.7Q87 35.3 87 41V77Q87 84 80 84H40Q33 84 33 77Z" stroke-width="3.8"/>
+<path d="M42 39.3H49 M71 39.3H78" stroke-width="2.2"/>
+<path d="M54 39.3H66" stroke-width="4.1"/>
+<rect x="39" y="44" width="42" height="18.8" rx="3.3" stroke-width="3.2"/>
+<path d="M60 44V62.5 M42.8 52.4L46.7 48.7 M42.8 58.5L52.8 48.7 M77 52.5L73 48.7 M77 58.5L67 48.7" stroke-width="1.9"/>
+<path d="M34.5 67.6L51.5 72.3 M85.5 67.6L68.5 72.3 M34.5 72L51.5 76.7 M85.5 72L68.5 76.7" stroke-width="2.2"/>
+<circle cx="60" cy="73.8" r="5.9" stroke-width="3.2"/>
+<path d="M41 84V88H79V84 M47 89L37 97.5 M73 89L83 97.5 M51.4 89L47 99 M68.6 89L73 99 M50 94H70" stroke-width="2.7"/>
+<path transform="translate(60 101.7) scale(0.62)" fill="#974335" stroke="none" d="M0 -7 Q1 -1.5 6 0 Q1 1.5 0 7 Q-1 1.5 -6 0 Q-1 -1.5 0 -7Z"/>
+
+</svg>

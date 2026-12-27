@@ -54,7 +54,7 @@ function wayfinder(){
  const pics=['platform','tree','records','den','office'],focus=[.307,.5,.782,.79,.78];
  const route=['月台・大廳・郵務室','四人故事・晨光中庭','遊戲收藏館・黑膠唱片館','藏書閣・小夥伴起居室','實況房・館長辦公室'];
  const n=defaultStop();
- const cards=nightTitles.map((t,i)=>`<button class="stop ${i===n?'ongoing':''}" style="--art:url(${pics[i]}.webp);--focus:${focus[i]*100}%" aria-label="${nightNumbers[i]}，${t}"><i></i><span class="roman">${nightNumbers[i]}</span><span class="stopName"><b>${t}</b><em>${route[i]}</em></span><span class="check">${nightFinished(i)?'✦　':''}${stopLabel(i)}</span></button>`).join('');
+ const cards=nightTitles.map((t,i)=>`<button class="stop ${i===n?'ongoing':''}" style="--art:url(../art/${pics[i]}.webp);--focus:${focus[i]*100}%" aria-label="${nightNumbers[i]}，${t}"><i></i><span class="roman">${nightNumbers[i]}</span><span class="stopName"><b>${t}</b><em>${route[i]}</em></span><span class="check">${nightFinished(i)?'✦　':''}${stopLabel(i)}</span></button>`).join('');
  const progress=nightTitles.filter((_,i)=>nightFinished(i)).length;
  dialog('map','五夜導覽','<p class="mapinfo">自由選擇起點　／　已走完 '+progress+' 夜</p><div class="maprail">'+cards+'</div>',[
  ['紀念冊',()=>album(wayfinder),false,'book'],[allAfter()?'終章・天亮以前':'終章線索',openDawn,true,'tram']
@@ -168,7 +168,7 @@ function extraPage(i,back){
 }
 function afterPair(i){
  const j=i-i%2;
- dialog('pair',nightTitles[2+j/2],'<div class="duet">'+[j,j+1].map(k=>'<button data-chamber="'+k+'" style="--scene:url('+afterStories[k].art+'.webp)"><span>'+afterStories[k].room+'</span><b>'+afterStories[k].title+'</b></button>').join('')+'</div>',[['五夜導覽',wayfinder],[nextLabel(i),()=>enterLate(nextRoom(i)),true]],{over:lateNumber(j)+'　／　重遊',onClose:wayfinder});
+ dialog('pair',nightTitles[2+j/2],'<div class="duet">'+[j,j+1].map(k=>'<button data-chamber="'+k+'" style="--scene:url(../art/'+afterStories[k].art+'.webp)"><span>'+afterStories[k].room+'</span><b>'+afterStories[k].title+'</b></button>').join('')+'</div>',[['五夜導覽',wayfinder],[nextLabel(i),()=>enterLate(nextRoom(i)),true]],{over:lateNumber(j)+'　／　重遊',onClose:wayfinder});
  for(const el of panel.querySelectorAll('[data-chamber]'))el.onclick=()=>enterLate(+el.dataset.chamber)
 }
 function afterJournal(){
@@ -192,7 +192,7 @@ function markGrid(click=true){
 }
 function album(back=closeBox){
  const count=extrasTotal(),a=oldTicket(),paper=a.ending,photo=night.final>=0;
- const section='<div class="postbox"><button id="early" style="--art:url(platform.webp)"><b>第一夜</b>'+(paper?'查看紀念票':'前往寄信')+'</button><button id="second" style="--art:url(tree.webp)"><b>第二夜</b>'+(photo?'查看合照':'前往蒐集底片')+'</button></div>';
+ const section='<div class="postbox"><button id="early" style="--art:url(../art/platform.webp)"><b>第一夜</b>'+(paper?'查看紀念票':'前往寄信')+'</button><button id="second" style="--art:url(../art/tree.webp)"><b>第二夜</b>'+(photo?'查看合照':'前往蒐集底片')+'</button></div>';
  const endings=later.endings.map((ok,j)=>'<button class="archiveRow" data-last="'+j+'"><span>0'+(j+1)+'</span>'+(ok?finaleNames[j]:j===2&&!fiveNights()?'走完五夜後解鎖':'前往月台探索')+'<b>'+(ok?'回看':'未收錄')+'</b></button>').join('');
  dialog('shelf','五夜紀念冊',section+'<h3>展間紀念章　'+later.parts.filter(p=>p.step===4).length+' / 6</h3>'+markGrid()+'<button class="hatch" id="secrets">尋寶筆記　'+count+' / 13'+(extraCount()===6?'　✦ 附隱藏短篇':'')+'</button><h3>月台結局　'+later.endings.filter(Boolean).length+' / 3</h3>'+endings,[['五夜導覽',wayfinder,true,'book']],{over:'伍輪典藏　／　SOUVENIRS',onClose:back});
  const reset=()=>album(back);

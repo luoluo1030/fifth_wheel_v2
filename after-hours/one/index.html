@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>零號月台 ‧ 伍輪奇物博物館</title>
+<meta name="description" content="五晚後就是回顧展。是誰讓伍輪的閉館實況，少了最後十三分鐘？">
+<meta name="theme-color" content="#0b1423">
+<link rel="icon" href="wheel.svg"><link rel="preload" href="../art/cover.webp" as="image"><link rel="preload" href="museum.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="zero.css?v=staff1"><link rel="stylesheet" href="signal.css"><link rel="stylesheet" href="friends.css"><link rel="stylesheet" href="vault.css"><link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<main id="stage" class="cover">
+<canvas id="scene" aria-label="橫向探索伍輪奇物博物館。按左右方向鍵移動，空白鍵調查，也可點擊畫面。"></canvas>
+<div class="lighting"></div>
+<section id="cover">
+<div class="brand">
+  <div class="crest"><i></i><img alt="" src="wheel.svg"><i></i></div>
+  <div class="museum">伍輪奇物博物館</div>
+  <h1>零號月台</h1>
+  <div class="english">PLATFORM ZERO</div>
+</div>
+<div class="menu">
+  <button id="nightStart" class="ticket" disabled><span data-ic="tram"></span><strong id="invitation">整理卷宗中</strong><span class="ticketend"><span data-ic="play"></span></span></button>
+  <div class="oldDoors"><button id="start" class="how" disabled>案件提要</button><i></i><button id="stubs" class="how" disabled>調查簿</button><i></i><button id="how" class="how">玩法</button></div>
+</div>
+<div class="edition"><i></i>閉館之後<span></span>十三分鐘的空白</div>
+</section>
+<div id="hud" hidden>
+<div class="info"><div><span data-ic="pin"></span><b id="place"></b><small id="clock"></small></div>
+<button id="goal"><i></i><span id="objective"></span></button></div>
+<div id="points"></div>
+<div id="movehint"><kbd>A</kbd><kbd>D</kbd> 移動 <em></em><kbd>E</kbd> 互動 <em></em> 點左上目標可自動走近</div>
+<div id="touch"><button id="left" aria-label="向左走" data-ic="left"></button><button id="right" aria-label="向右走" data-ic="right"></button><button id="use" aria-label="調查" data-ic="hand"></button></div>
+</div>
+<div id="tools">
+<button id="route" aria-label="展館地圖" title="展館地圖 (R)" data-ic="tram" hidden></button><button id="book" data-ic="book" aria-label="調查簿" title="調查簿 (J)" hidden></button>
+<button id="sound" data-ic="silent" aria-label="開啟聲音" title="聲音 (M)"></button>
+<button id="full" data-ic="full" aria-label="全螢幕" title="全螢幕 (F)"></button>
+<button id="pause" data-ic="pause" aria-label="暫停" title="暫停 (Esc)" hidden></button>
+</div>
+<div id="flash" role="status" hidden></div>
+<div id="veil" hidden><div id="panel" role="dialog" aria-modal="true" tabindex="-1" aria-label="遊戲內容"></div></div>
+<div id="fade"></div>
+</main>
+<script src="ui.js"></script><script src="case.js?v=staff1"></script><script src="signal.js"></script><script src="friends.js"></script><script src="vault.js"></script><script src="studio.js"></script><script src="travelmarks.js"></script><script src="world.js?v=staff1"></script><script src="puzzles.js"></script><script src="journal.js?v=staff1"></script><script src="ending.js"></script><script src="engine.js?v=staff1"></script>
+</body></html>

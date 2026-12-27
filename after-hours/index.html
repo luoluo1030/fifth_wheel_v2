@@ -1,61 +1,31 @@
 <!doctype html>
-<html lang="zh-Hant-TW">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>閉館之後｜伍輪奇物博物館 番外篇</title>
+<html lang="zh-Hant-TW"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081531">
+<meta name="description" content="第零則留言裡，四種筆跡都寫著「聽得到」。在伍輪奇物博物館度過五段夜間冒險。">
+<title>留給下一位｜伍輪奇物博物館 夜間五部曲</title>
 <link rel="canonical" href="https://luoluo1030.github.io/fifth_wheel_v2/after-hours/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="伍輪 FIFTH WHEEL">
-<meta property="og:title" content="閉館之後｜伍輪奇物博物館 番外篇">
-<meta property="og:description" content="走過五個夜晚，和珞珞、諾琳、大梅、CC 一起解開館長的鐘鎖。">
+<meta property="og:title" content="留給下一位｜伍輪奇物博物館 夜間五部曲">
+<meta property="og:description" content="閉館之後的博物館，還有五段故事。和珞珞、諾琳、大梅、CC 一起，把位子留給下一位。">
 <meta property="og:url" content="https://luoluo1030.github.io/fifth_wheel_v2/after-hours/">
 <meta property="og:image" content="https://luoluo1030.github.io/fifth_wheel_v2/after-hours/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="走過五個夜晚，和珞珞、諾琳、大梅、CC 一起解開館長的鐘鎖。比第一班電車早一點，在伍輪站見。">
-<meta name="theme-color" content="#0b1423">
-<link rel="icon" href="wheel.svg"><link rel="preload" href="tree.webp" as="image"><link rel="preload" href="museum.woff?v=3.0" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=3.0"><link rel="stylesheet" href="night.css?v=2.1">
-<link rel="stylesheet" href="puzzles3.css"><link rel="stylesheet" href="puzzles4.css"><link rel="stylesheet" href="puzzles5.css"><link rel="stylesheet" href="after.css">
+<link rel="icon" href="art/wheel.svg">
+<link rel="preload" href="art/hills.webp" as="image">
+<link rel="preload" href="art/title.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="night.css">
+<link rel="stylesheet" href="ep2.css"><link rel="stylesheet" href="bonus.css"><link rel="stylesheet" href="ep3.css"><link rel="stylesheet" href="ep4.css">
 <!-- 接進伍輪網站時加的：回網站的連結 -->
 <link rel="stylesheet" href="site.css">
-</head>
-<body>
-<main id="stage" class="cover">
-<canvas id="scene" aria-label="橫向探索伍輪奇物博物館。按左右方向鍵移動，空白鍵調查，也可點擊畫面。"></canvas>
-<div class="lighting"></div>
-<section id="cover">
-<a id="backSite" href="../index.html#museum">‹ 回伍輪網站</a>
-<div class="brand">
-  <div class="crest"><i></i><img alt="" src="wheel.svg"><i></i></div>
-  <div class="museum">伍輪奇物博物館</div>
-  <h1>閉館之後</h1>
-  <div class="english">AFTER HOURS</div>
-</div>
-<div class="menu">
-  <button id="nightStart" class="ticket" disabled><span data-ic="book"></span><strong id="invitation">準備入館</strong><span class="ticketend"><span data-ic="play"></span></span></button>
-  <div class="oldDoors"><button id="start" class="how" disabled><span data-ic="tram"></span><span id="startText">第一夜</span></button><i></i><button id="stubs" class="how" disabled>紀念冊</button><i></i><button id="how" class="how">玩法</button></div>
-</div>
-<div class="edition"><i></i>五夜物語<span></span>伍輪站</div>
-</section>
-<div id="hud" hidden>
-<div class="info"><div><span data-ic="pin"></span><b id="place"></b><small id="clock"></small></div>
-<button id="goal"><i></i><span id="objective"></span></button></div>
-<div id="points"></div>
-<div id="movehint"><kbd>A</kbd><kbd>D</kbd> 移動 <em></em><kbd>E</kbd> 互動 <em></em> 點選場景自動走近</div>
-<div id="touch"><button id="left" aria-label="向左走" data-ic="left"></button><button id="right" aria-label="向右走" data-ic="right"></button><button id="use" aria-label="調查" data-ic="hand"></button></div>
-</div>
-<div id="tools">
-<button id="route" aria-label="五夜導覽" title="五夜導覽 (R)" data-ic="tram" hidden></button><button id="book" data-ic="book" aria-label="旅人手冊" title="旅人手冊 (J)" hidden></button>
-<button id="sound" data-ic="silent" aria-label="開啟聲音" title="聲音 (M)"></button>
-<button id="full" data-ic="full" aria-label="全螢幕" title="全螢幕 (F)"></button>
-<button id="pause" data-ic="pause" aria-label="暫停" title="暫停 (Esc)" hidden></button>
-</div>
-<div id="flash" role="status" hidden></div>
-<div id="veil" hidden><div id="panel" role="dialog" aria-modal="true" tabindex="-1" aria-label="遊戲內容"></div></div>
-<div id="fade"></div>
-</main>
-<script src="ui.js?v=3.0"></script><script src="toys.js?v=2.0"></script><script src="minigolf.js?v=2.0"></script><script src="night.js?v=3.0"></script><script src="stories.js"></script><script src="puzzles3.js"></script><script src="puzzles4.js"></script><script src="puzzles5.js"></script><script src="travelmarks.js"></script><script src="farewell.js"></script><script src="after.js"></script><script src="world.js?v=3.0"></script><script src="game.js?v=3.0"></script>
-</body>
-</html>
+</head><body>
+<main id="game"></main>
+<dialog id="folio"></dialog>
+<div id="tip" role="status"></div>
+<script src="ep2.js"></script><script src="bonus.js"></script><script src="ep3.js"></script><script src="ep4.js"></script>
+<script src="script.js"></script><script src="secrets.js"></script><script src="game.js"></script>
+</body></html>

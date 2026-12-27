@@ -1,0 +1,127 @@
+/* No. 0 line • Station, post office and curator's orrery */
+.sg-game{
+ --gs:#eac786;--gt:#b1f5e6;--gb:#997044;--gf:#3d2313;
+ width:100%;margin:auto;color:#fff2d4;font:16px/1.5 var(--sans);letter-spacing:0;text-align:center;
+ container-type:inline-size;
+}
+.sg-game button:disabled{opacity:.54;cursor:default;filter:none}
+.sg-game button:focus-visible{outline:2px dashed #fff1a5;outline-offset:2px;z-index:4}
+.sg-game button:disabled:active{transform:none}
+.sg-lead{margin:0 auto 10px;line-height:1.56;color:#fff4dd;text-wrap:balance}
+.sg-count{display:inline-block;color:#efcc89;font:18px Georgia;margin-right:9px}
+.sg-note{color:#f0d9b0;font-size:15px;line-height:1.55;text-wrap:balance}
+.sg-actions{display:flex;align-items:center;justify-content:center;gap:10px}
+.sg-actions .sg-note{flex:1}
+.sg-key{flex:1;padding:8px 10px;min-height:41px;border:1px solid #977854;border-radius:5px;background:linear-gradient(#263747,#152333);box-shadow:inset 0 0 0 2px #0e1625aa,0 2px 4px #0003;color:#ffe5b0}
+.sg-key.sg-on{color:#3c2618;border-color:#cf9155;background:linear-gradient(#ffde9f,#e7bc76);box-shadow:inset 0 0 0 2px #ffebb559,0 2px 4px #0003}
+.sg-rail{max-width:600px}
+.sg-sign{margin:auto;padding:5px 7px 7px;background:linear-gradient(155deg,#232e32,#0e131b);border:4px double #bd9259;border-radius:7px;box-shadow:0 5px 11px #050711bb,inset 0 0 0 2px #020a0e}
+.sg-row{display:grid;grid-template-columns:.95fr .87fr 1.16fr 1.12fr .92fr;align-items:center;width:100%;font-size:15px;text-align:center;color:#fff0d5}
+.sg-label{padding-block:2px 5px;color:#f5cd84;font:15px var(--sf)}
+button.sg-row{height:35px;gap:2px;background:#02080e;position:relative;border:1px solid #05070c}
+button.sg-row b,button.sg-row span{display:grid;align-items:center;height:100%;background:linear-gradient(180deg,#35414a,#222c35 48%,#131c26 51%,#25313c);border-radius:2px;box-shadow:inset 0 1px #bbc5c61f}
+button.sg-row b{font:17px/1.2 'Courier New',monospace;letter-spacing:.04em;font-weight:bold}
+button.sg-row .sg-late{color:#ffdd88;font:15px/1.25 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+button.sg-row[aria-pressed=true] :is(b,span){color:#fff1b5;background:linear-gradient(#247068,#155652);box-shadow:inset 0 0 0 1px #80d9ba}
+.sg-platform{margin:11px auto 9px}
+.sg-platform span{color:var(--gs);margin-right:8px}
+.sg-platform button{border-radius:50%;background:#122539;color:#f8d18d;font:17px var(--sf);border:4px double #b48f5c;width:41px;height:41px;box-shadow:0 3px 0 #070f17}
+.sg-platform button[aria-pressed=true]{color:#293633;background:var(--gt);border-color:#3f745f}
+.sg-rail .sg-key{flex:0 0 34%}
+/* Brass shutter plate, embossed postal marks */
+.sg-desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.92fr);align-items:center;gap:clamp(10px,3cqw,28px);width:100%;max-width:690px;margin:auto}
+.sg-docket{display:grid;gap:14px;min-width:0}
+.sg-map{aspect-ratio:1;display:grid;grid-template:repeat(4,1fr)/repeat(4,1fr);gap:4px;padding:13px;position:relative;isolation:isolate;width:100%;max-width:336px;margin:auto;background:linear-gradient(135deg,#9b784d,#714b2d 30%,#432b1c 95%);border:1px solid #ecce90;border-radius:5px;box-shadow:0 5px 11px #050711bb,inset 0 0 0 3px #482f1a,inset 0 0 0 5px #a37c47}
+.sg-hatch{background:repeating-linear-gradient(45deg,#eacf9d13 0 1px,transparent 1px 3px),linear-gradient(140deg,#6c5740,#483824);border-radius:4px;display:grid;place-items:center;box-shadow:0 1px #c2975c,inset 0 1px 3px #2d160e}
+.sg-hatch:before{content:'';width:24%;aspect-ratio:1;transform:rotate(45deg);border:1px solid #a88148;box-shadow:0 0 0 4px #97734540;background:radial-gradient(#ffd790 0 12%,#523316 18% 30%,#835b37 32%)}
+.sg-corner{position:absolute;inset:-1px;pointer-events:none;z-index:2}
+.sg-corner:before{content:'';position:absolute;left:0;top:0;width:27px;aspect-ratio:1;clip-path:polygon(0 0,100% 0,0 100%);background:radial-gradient(circle at 7px 7px,#f8d991 0 2px,#7b2412 3px,#ea4936 4px);border:1px solid #ffad6f}
+.sg-window{position:relative;display:flex;flex-direction:column;background:radial-gradient(circle at 60% 30%,#ffe7af,#d6b06f);color:#842f26;border-radius:4px;box-shadow:inset 0 1px 4px #4b1a0eee,0 0 0 1px #dfb873}
+.sg-game .sg-window:disabled{opacity:.83;color:#345b4b;background:#c2ceac}
+.sg-window:disabled:after{content:'';position:absolute;top:48%;left:7%;width:86%;height:5px;border-block:1px solid #335d4ad9;transform:rotate(-35deg)}
+.sg-window b{position:absolute;left:3px;top:1px;font:14px/1.2 var(--sf);color:#1d4150}
+.sg-window svg{width:50%;height:50%;margin:6% 0 0 7%}
+.sg-window i,.sg-imprint i{font:11px/1 var(--sans);letter-spacing:.12em}
+.sg-turn{gap:5px}
+.sg-turn span{font:15px var(--sf);color:#ffd799}
+.sg-turn .sg-key{padding:6px 4px;font-size:15px}
+.sg-stamps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:11px 9px;background:linear-gradient(165deg,#ffeac6,#d9b37b);border:1px solid #c29254;border-radius:4px;box-shadow:inset 0 0 0 4px #e4bb83,inset 0 0 0 5px #ae7843}
+.sg-stamps>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#8c3427;min-height:76px}
+.sg-stamps .sg-blank{border:1px dashed #8e6748;color:#866343;font:19px Georgia}
+.sg-imprint{border:3px double #973e28;border-radius:2px}
+.sg-imprint b{font:14px/1.3 var(--sf)}
+.sg-imprint svg{width:29px;height:29px}
+/* Five coupled wheels and the thirteen-hole projection drum */
+.sg-lathe{width:min(100%,590px);margin:10px auto 15px;display:grid;gap:10px;padding:14px;border-radius:8px;border:4px double #af8251;background:radial-gradient(ellipse at 50% 0%,#2e4350,#111d26 70%);box-shadow:0 4px 12px #010818bf,inset 0 0 0 4px #081118,inset 0 0 12px #080e16}
+.sg-gearset{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;position:relative}
+.sg-gearset button{display:flex;position:relative;flex-direction:column;font-family:var(--sf);gap:5px;color:var(--gs);min-width:0}
+.sg-gearset button b{font-weight:400;font-size:15px}
+.sg-gearset button:disabled{opacity:.75}
+.sg-gearset:not(.sg-sockets) button[data-sg^="pick"]:disabled{opacity:.23}
+.sg-dial{display:block;width:100%;height:auto;filter:drop-shadow(1px 2px 2px #0008)}
+.sg-sockets{border-top:1px solid #957347;padding-top:12px}
+.sg-sockets:before{content:'';position:absolute;top:calc(50% + 3px);height:6px;left:4%;width:92%;background:linear-gradient(#75451c,#af9059,#61411f)}
+.sg-sockets span{width:91%;aspect-ratio:1;margin-block:4.5%;border-radius:50%;display:grid;place-items:center;background:#0a1521;border:3px double #a18253;font:21px Georgia}
+.sg-spring{display:flex;justify-content:center;align-items:center;gap:4%;color:#e4c790;font:16px var(--sf)}
+.sg-spring span{width:58%;display:grid;grid-template-columns:repeat(13,1fr);gap:3px;border:1px solid #8f6e4c;border-radius:4px;padding:3px}
+.sg-spring i{height:15px;background:#071018}
+.sg-spring .full{background:linear-gradient(#f7d888,#bc803f)}
+.sg-lathe+.sg-note{margin-bottom:10px}
+.sg-drum{position:relative;width:min(100%,315px);margin:auto;aspect-ratio:1;border-radius:50%;isolation:isolate;background:radial-gradient(circle,#132c38 0 32%,#c1995c 32.5% 33%,#30231b 33.5% 34%,#ba9154 34.5% 35%,#122033 35.5% 66%,#97784a 67%,#291f19 68%,#c9a866 69%);box-shadow:0 3px 12px #040810bb,inset 0 1px 3px #fff5b8}
+.sg-drum button{position:absolute;translate:-50% -50%;width:15%;aspect-ratio:1;background:linear-gradient(#3c4551,#1a2531);border-radius:50%;font:bold 18px Georgia;border:1px solid #be9157;box-shadow:inset 0 0 0 3px #122331}
+.sg-drum .sg-punched:disabled{opacity:1;color:#17221b;background:#aaf6db;border-color:#8de1b5}
+.sg-plate{position:absolute;inset:32.5% 28%;display:grid;align-content:center;gap:3px;color:#f4d28e;font:14px/1.4 var(--sf)}
+.sg-plate b{font:bold 25px/1.3 Georgia;color:var(--gt);letter-spacing:.05em}
+.sg-rule{color:#f7e4c1;line-height:1.74;text-align:left;text-wrap:pretty}
+.sg-seq{display:flex;justify-content:center;gap:7px}
+.sg-seq b{flex:1;border-radius:4px;padding:7px;background:#091823;color:var(--gt);border:1px solid #a4874c;font:20px Georgia}
+@media(hover:hover){
+ .sg-game button:enabled:hover{filter:brightness(1.23)}
+ .sg-sign .sg-row:enabled:hover :is(span,b){outline:1px solid #ffd89499}
+}
+@container (max-width:545px){
+ .sg-desk{grid-template-columns:minmax(0,1fr);gap:10px}
+ .sg-map,.sg-drum{max-width:260px}
+ .sg-map{padding:11px;gap:3px}
+ .sg-docket{gap:8px}
+ .sg-stamps{padding-block:7px}
+ .sg-stamps>div{min-height:60px;gap:1px}
+ .sg-imprint svg{width:24px;height:24px}
+ .sg-lathe{padding:9px 4px}
+ .sg-sockets{padding-top:7px}
+ .sg-rule{line-height:1.5;font-size:15px}
+ .sg-rail .sg-row{height:38px}
+ .sg-sockets:before{top:50%}
+}
+@container (max-width:410px){
+ .sg-game .sg-key{padding:6px 5px;font-size:15px}
+ .sg-lead{margin-bottom:7px}
+ .sg-rail .sg-sign{padding:3px;border-width:3px}
+ .sg-rail .sg-row{font-size:14px;gap:1px}
+ .sg-row b:not(.sg-late){font-size:15px;letter-spacing:0}
+ .sg-rail .sg-late{font-size:14px}
+ .sg-rail .sg-label{font-size:14px;height:29px}
+ .sg-actions{gap:6px}
+ .sg-platform span{margin-right:3px}
+ .sg-game .sg-note{font-size:14px}
+ .sg-gearset button b{font-size:14px}
+ .sg-spring{font-size:14px}
+}
+@container (max-width:310px){
+ .sg-window svg{margin-left:15%;margin-top:10%}
+ .sg-game .sg-actions{gap:4px}
+ .sg-game .sg-key{font-size:14px;padding-inline:3px}
+ .sg-platform span{font-size:14px;margin-right:0}
+ .sg-game .sg-note{line-height:1.38}
+ .sg-rail .sg-late{font-size:13px}
+}
+@media(max-height:570px) and (min-width:600px){
+ .sg-drum,.sg-map{max-width:255px}
+ .sg-lathe{max-width:405px;padding-block:7px}
+ .sg-rail .sg-row{height:29px}
+ .sg-rail .sg-label{height:23px}
+ .sg-platform{margin-block:6px}
+ .sg-platform button{width:36px;height:36px}
+ .sg-docket{gap:8px}
+ .sg-lead{margin-bottom:6px}
+}

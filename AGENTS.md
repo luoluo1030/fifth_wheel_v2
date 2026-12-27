@@ -13,7 +13,7 @@
 | `admin/index.html`、`admin/hud/`、`admin/ask/`、`obs/ask/`、`obs/vote/`、`obs/doodle/` | `tools/phaseD`、`tools/phaseE`，再重新建置 |
 | `cards/`、`vinyl/`、`outfits/` 等圖片與 `cards/cd.json`、`gene/egg.json`、`schedule.ics` | 由 fifth_wheel_data 匯出 |
 | `museum/` | 由 fifth_wheel_museum 同步 |
-| `after-hours/`（番外遊戲「閉館之後」） | 可以直接改，說明在 `after-hours/README.md` |
+| `after-hours/`（番外遊戲「留給下一位」夜間五部曲，第 0 部是「閉館之後」） | 可以直接改，說明在 `after-hours/README.md` |
 | `about/`、`schedule/`、`games/`、`kuso/`、`songs/`、`mediakit/`、`vinyl/index.html`、`cards/index.html` | `tools/phase6/gen_pages.py`（`gen_site.py` 會呼叫；合併後 Actions 也會照最新資料重產） |
 | `i18n/en.json`、`share/`、`sitemap.xml`、`rq.json`、`museum-data.json`、`games-lib.json`、`museum-gene.json`、`museum-board.json`、`museum-crew.json`、`public_stats.json` | 由 GitHub Actions 產生 |
 

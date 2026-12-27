@@ -24,7 +24,7 @@ $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exi
 document.addEventListener('fullscreenchange',()=>{$('full').innerHTML=ico(document.fullscreenElement?'exit':'full');$('full').ariaLabel=document.fullscreenElement?'離開全螢幕':'全螢幕';});
 let messageTimer;
 function notice(t,ms=2400){clearTimeout(messageTimer);$('flash').textContent=t;$('flash').hidden=false;messageTimer=setTimeout(()=>$('flash').hidden=true,ms)}
-const storageKey='fifth-wheel.after-hours.episode01.v1';
+const storageKey='fifthwheel.platform-zero.v1';
 let storageOK=true;
 const sessionCopy=new Map();
 function read(key){
@@ -37,38 +37,33 @@ function write(key,value){
  catch{storageOK=false;sessionCopy.set(key,data)}
 }
 let soundOn=read('.sound')!==false,startedAudio=false;
-const rain=new Audio('rain.mp3'),chime=new Audio('bell.mp3');
+const rain=new Audio('../art/rain.mp3'),chime=new Audio('../art/bell.mp3'),knocks=new Audio('../art/knock.mp3');knocks.volume=.48;
 rain.loop=true;rain.volume=.35;chime.volume=.43;
 function soundUI(){
  $('sound').innerHTML=ico(soundOn?'audio':'silent');
  $('sound').ariaLabel=soundOn?'靜音':'開啟聲音';$('sound').title=$('sound').ariaLabel+' (M)';
- if(!soundOn||document.hidden){rain.pause();chime.pause()}else if(startedAudio)rain.play().catch(()=>{});
+ if(!soundOn||document.hidden){rain.pause();chime.pause();knocks.pause()}else if(startedAudio)rain.play().catch(()=>{});
 }
 function soundStart(){startedAudio=true;soundUI()}
-function ring(){if(soundOn&&!document.hidden){chime.currentTime=0;chime.play().catch(()=>{})}}
+function ring(clip=chime){if(soundOn&&!document.hidden){clip.currentTime=0;clip.play().catch(()=>{})}}
 $('sound').onclick=()=>{soundOn=!soundOn;write('.sound',soundOn);soundStart()};
 soundUI();
 let shown='',closing=null,prevFocus,focusX=null,pose=8;
 const panel=$('panel'),veil=$('veil');
 function dialog(type,title,inner,buttons=[],opts={}){
  if(!shown)prevFocus=document.activeElement;
- stopWalk();stopTape();panel.onkeydown=null;$('flash').hidden=true;
+ stopWalk();panel.onkeydown=null;$('flash').hidden=true;
  shown=type;focusX=opts.x??null;pose=opts.pose||8;
  closing=opts.onClose||closeBox;
  veil.hidden=false;veil.className=type+(opts.side?' side':'');panel.className=type;panel.ariaLabel=title;
  $('hud').hidden=true;$('tools').hidden=true;$('cover').inert=true;
  panel.innerHTML='<button class="close" aria-label="關閉">'+ico('close')+'</button>'+(opts.over?'<div class="over">'+opts.over+'</div>':'')+'<h2>'+title+'</h2>'+inner+'<div class="choices'+(opts.stack?' stack':'')+'"></div>';
- panel.querySelector('.close').onclick=closing;
- for(const [label,fn,hot,icon] of buttons){let b=document.createElement('button');b.className='act'+(hot?' hot':'');b.innerHTML=(icon?ico(icon):'')+label;b.onclick=fn;panel.lastElementChild.appendChild(b)}
+ panel.querySelector('.close').onclick=()=>closing();
+ for(const [label,fn,hot,icon] of buttons){let b=document.createElement('button');b.className='act'+(hot?' hot':'');b.innerHTML=(icon?ico(icon):'')+label;b.onclick=()=>fn();panel.lastElementChild.appendChild(b)}
  panel.scrollTop=0;panel.focus({preventScroll:true});
 }
 function closeBox(){
- stopTape();panel.onkeydown=null;
+ panel.onkeydown=null;
  shown='';pose=8;focusX=null;veil.hidden=true;panel.innerHTML='';$('cover').inert=false;$('tools').hidden=false;$('hud').hidden=!playing;
  if(playing)refresh();else if(prevFocus?.isConnected)prevFocus.focus({preventScroll:true});
 }
-function help(back=closeBox){
- dialog('help','遊玩方式','<div class="howgrid"><span>夜遊</span><span>從第一夜的電車出發，也能自由選夜。第二夜收齊四張底片去中庭合照。第三到五夜收齊六枚紀念章，回月台看結局。</span><span>移動</span><span>點地面或按住左右鍵。鍵盤可用 A、D 或方向鍵。</span><span>調查</span><span>點發光的菱形會自動走近。靠近後也能按 E、空白鍵或手掌。</span><span>找線索</span><span>點左上方的目標，就能走向下一處。手冊會記下故事線索與收藏。</span></div><p class="sm">R 五夜導覽　J 手冊　M 聲音　Esc 返回</p>',[['知道了',back,true]],{over:'FIELD GUIDE',onClose:back})
-}
-$('how').onclick=()=>help();
-
