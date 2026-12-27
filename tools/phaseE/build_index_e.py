@@ -723,7 +723,7 @@ i = s.index('<section class="band page rm-room" id="museum">'); j = s.index('</s
 for a, b in ((L[L.index('  <nav class="ptabs"'):L.index('</nav>') + 7], ''), ('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">伍輪奇物博物館</h3>', '<h3 class="rm-t">伍輪奇物博物館</h3>'),
              ('<div class="wrap">\n', '<div class="wrap">\n  <div class="lb-chand" aria-hidden="true"></div>\n'), ('<div class="musf">', '<div class="lb-case"><i class="lb-band" aria-hidden="true"></i><div class="musf">'),
              ('博物館載入中……</p></div>', '博物館載入中……</p></div><i class="lb-crest" aria-hidden="true"></i><div class="lb-plinth" aria-hidden="true"></div></div>'),
-             ('<div class="wrap rm-go"><h3 class="rm-s">去別間逛逛</h3>', '<div class="wrap rm-go lb-arc"><h3 class="rm-s">走進展間</h3>')):
+             ('<div class="wrap rm-go"><h3 class="rm-s">去別間逛逛</h3>', '''<div class="wrap"><a class="lb-night" href="after-hours/"><img src="assets/museum/lb_night.webp" width="720" height="560" loading="lazy" alt="珞珞、諾琳、大梅、CC 站在夜晚的中庭大樹下"><span><small>番外篇</small><b>閉館之後</b><span>晚上的博物館還亮著一盞燈。走過五個夜晚，解開館長的鐘鎖。</span><em>走進夜晚的博物館</em></span></a></div><div class="wrap rm-go lb-arc"><h3 class="rm-s">走進展間</h3>''')):
     assert L.count(a) == 1, a[:60]; L = L.replace(a, b)
 s = s[:i] + L + s[j:]
 # 糞作鑑定所：第一名上鑑定儀（封面在螢幕、五項分數是玻璃管），第二名以後是板夾報告，推坑表單是送驗單；排行和送出的程式不變

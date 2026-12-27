@@ -298,6 +298,10 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     if(bad.length)throw new Error('無障礙問題：\n      '+bad.slice(0,40).join('\n      '))},o);
   await page('英文媒體頁','en/index.html','',scrollAll);
   await page('博物館','museum/index.html','',scrollAll);
+  // 番外篇：標題能回網站，點第一夜真的走進遊戲
+  await page('閉館之後','after-hours/index.html','',async pg=>{await pg.waitForSelector('#start:not([disabled])',{timeout:20000});
+    if(!/index\.html#museum$/.test(await pg.getAttribute('#backSite','href')))throw new Error('沒有回網站的連結');
+    await pg.click('#start');await pg.waitForTimeout(600);if(await pg.isHidden('#hud'))throw new Error('按第一夜沒有進遊戲')},devices['iPhone 13']);
   for(const o of ['ask','bingo','control','counter','doodle','now-playing','roll','schedule-ticker','vote'])await page('OBS '+o,`obs/${o}/index.html`);
   await page('提問箱直播視窗','admin/ask/index.html');
   await page('後台（mock，逐一點分頁）','admin/index.html','?mock=true',async pg=>{
