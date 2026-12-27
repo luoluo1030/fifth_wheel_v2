@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="app/site.css?v=10537a9799">
+<link rel="stylesheet" href="app/site.css?v=808b2de522">
 <script id="fw-errjs">
 /* fw-err：前台錯誤回報。觀眾的瀏覽器出現 JavaScript 錯誤時，把「錯誤訊息、檔名、行號、頁面、裝置類型」送到 fw-live Worker 計數。
    不送網址參數、不送個人資料；同一個錯誤一次瀏覽只送一次，每台裝置每天最多 5 筆；外掛、跨網域、網路斷線這類跟網站無關的錯誤不送。
@@ -239,13 +239,13 @@
   </div>
 </div></section>
 
-<section class="band page" id="wrapped"><div class="wrap">
+<section class="band page f5" id="wrapped"><div class="f5w"><div class="f5s">
   <p class="fbk"><a href="#fans">← 回粉絲專區</a></p>
-  <h2>FIFTH WHEEL Wrapped 年度回顧</h2>
-  <p class="lede">這一年我們鑑定了多少糞作、收了幾張黑膠、歌回唱了什麼？左右滑動看看，每張都能下載成限動。</p>
-  <label style="font-weight:700">年份 <select id="fw5wy" class="chip"></select></label>
+  <div class="at f5sign" style="--x:512;--y:92;--w:512;--h:58"><h2><span id="fw5hy" data-noi18n></span> <span>年度特展</span></h2></div>
+  <p class="at f5yl" style="--x:134;--y:100;--w:340;--h:60">這一年我們一起受了多少苦？每張海報都能下載成限動。</p>
+  <label class="at f5yr" style="--x:1080;--y:92;--w:300;--h:60"><span>看哪一年</span> <select id="fw5wy"></select></label>
   <div class="fw5wr" id="fw5wr"></div>
-</div></section>
+</div></div></section>
 <section class="band page" id="wishform"><div class="wrap fw">
   <p class="fbk"><a href="#fans">← 回粉絲專區</a></p>
   <h2>推薦一款糞作</h2>
@@ -276,14 +276,14 @@
   <p class="small fwpv"><span>送出前可以看</span> <a href="privacy/">隱私說明</a></p>
   </form>
 </div></section>
-<section class="band page" id="ask"><div class="wrap fw">
+<section class="band page f5" id="ask"><div class="f5w"><div class="f5s">
   <p class="fbk"><a href="#fans">← 回粉絲專區</a></p>
-  <h2>💌 匿名提問箱</h2>
-  <p class="lede">不用登入，也不會記錄你是誰。想問的、想說的、生日祝福都可以丟進來，開台時可能會被唸出來。</p>
-  <div class="fw-askt" id="askt" role="tablist" aria-label="提問箱"></div>
-  <div id="askb"></div>
-  <p class="small fwpv"><span>送出前可以看</span> <a href="privacy/">隱私說明</a></p>
-</div></section>
+  <div class="at f5sign" style="--x:512;--y:92;--w:512;--h:58"><h2>匿名提問箱</h2></div>
+  <div class="at f5o f5bd" style="--x:1132;--y:203;--w:356;--h:153"><div class="f5bdi"><b id="askh">今天收哪一種信</b><div class="fw-askt" id="askt" role="tablist" aria-label="提問箱"></div><p id="askd"></p></div></div>
+  <div class="at f5p" style="--x:468;--y:228;--w:602;--h:366" id="askb"></div>
+  <div class="at f5o f5cab" style="--x:57;--y:215;--w:348;--h:373"><div class="f5hs" id="asks"></div><p class="f5tag" id="askl"></p></div>
+  <div class="at f5o f5post" style="--x:1192;--y:400;--w:178;--h:492" aria-hidden="true"><b id="askp">收件中</b><p class="f5tag">寄出的信會投進這裡</p></div>
+</div></div></section>
 <section class="band page sta" id="schedule"><div class="sta-head"><h2>實況中心</h2><nav class="ptabs" aria-label="實況中心分頁"><a href="#schedule">週表</a><a href="#live">直播卡片</a><a href="#multi">多視角</a><a href="#clips">精華</a></nav></div>
   <div class="sta-hall"><div class="sta-bg" aria-hidden="true"><i class="sky"></i><i class="near"></i><i class="rail"></i><i class="plat"></i><i class="ceil"></i><i class="col l"></i><i class="col m"></i><i class="col r"></i></div><div class="sta-fg" aria-hidden="true"><i class="awn"></i><i class="dial"></i><i class="bag"></i><i class="duo"><i class="seat"></i><i class="who2"><i class="a"></i><i class="b"></i><i class="c"></i></i></i></div>
   <div class="sta-in">
@@ -404,13 +404,10 @@
   <p class="lede">伍輪的網站和頻道年表。每個里程碑都封進一個標本瓶，依年份埋在不同的地層裡；往下捲就是往過去挖，點瓶子看標本卡。</p>
   <div id="tlroom"></div>
 </div><div class="wrap rm-go"><h3 class="rm-s">去別間逛逛</h3><nav class="rm-halls" aria-label="所有展間"></nav></div><div class="rm-floor" aria-hidden="true"></div></section>
-<section class="band page" id="thanks"><div class="wrap">
-  <h2>粉絲互動</h2>
-  <hr class="mdiv">
-  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">特別感謝</h3>
-  <p class="lede">伍輪的片尾名單。謝謝每一位幫忙的夥伴、Mod、繪師，還有 Twitch 訂閱者（每 5 分鐘自動更新）。可以暫停、拖曳快轉，也可以找找你的名字。</p>
-  <div id="tyroom"></div>
-</div></section>
+<section class="band page f5" id="thanks"><div class="f5w"><div class="f5s" id="tyroom">
+  <p class="fbk"><a href="#fans">← 回粉絲專區</a></p>
+  <div class="at f5sign" style="--x:512;--y:92;--w:512;--h:58"><h2>特別感謝</h2></div>
+</div></div></section>
 <section class="band page rm-room" id="toys"><div class="rm-beam" aria-hidden="true"></div><div class="rm-ivy l" aria-hidden="true"></div><div class="rm-ivy r" aria-hidden="true"></div><div class="wrap">
   <h2>博物館</h2>
   <hr class="mdiv">
@@ -608,8 +605,8 @@
 <script id="fw-front" src="app/front.js?v=c4d353953a"></script>
 <script id="fw-live" src="app/live.js?v=41bc434470"></script>
 <script id="fw-p4js" src="app/p4.js?v=1aa589c1f0"></script>
-<script id="fw-p5js" src="app/p5.js?v=9135dce410"></script>
-<script id="fw-askjs" src="app/ask.js?v=3fd1327ecc"></script>
+<script id="fw-p5js" src="app/p5.js?v=c0be889d39"></script>
+<script id="fw-askjs" src="app/ask.js?v=b6bb61a379"></script>
 <script id="fw-data">
 const SCH=[{"d":1,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":2,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":3,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":4,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":5,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":6,"who":"","t":"","g":"猩猩與大狼的補眠時間"},{"d":0,"who":"l","t":"20:00","g":"週日麻吉之夜","s":"ft. 諾琳、CC、大梅","p":["珞珞"]}];
 const SCHST={"st":""};
@@ -644,7 +641,7 @@ const CV=new Set([240720, 287980, 359840, 391540, 405640, 510420, 524220, 553420
 const MK={date:'2026-12-23',x:33957,xShown:'3.4萬',ig:5179,twitch:1374,dcard:1305,yt:153,from:'2026-12-21'};
 const MK2={date:'2026-12-21',twitch:507,yt:193,x:423};
 </script>
-<script id="fw-main" src="app/main.js?v=e73a55f476"></script>
+<script id="fw-main" src="app/main.js?v=a832a57fda"></script>
 <script>{const h=document.querySelector('header.nav'),b=document.getElementById('navt');const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.textContent=o?'✕ 收起':'☰ 選單'};b.addEventListener('click',()=>set(!h.classList.contains('open')));addEventListener('hashchange',()=>set(false));
   // 點到目前這一頁時網址不會變，也要收起；Esc 收起後把焦點放回按鈕
   h.addEventListener('click',e=>{if(e.target.closest('#mainnav a'))set(false)});
@@ -723,7 +720,7 @@ const TL=[{"id":"tlseed19","d":"2026-12-19","t":"六間新展館同時開幕","k
 <script id="fw-tydata">
 const TY=[];
 </script>
-<script id="fw-thanksjs" src="app/thanks.js?v=b03221ccc4"></script>
+<script id="fw-thanksjs" src="app/thanks.js?v=0b45cb72ad"></script>
 <script id="fw-tsdata">
 const TS=[{"id":"tsmy2shiba19","n":"19 點的柴犬先生（19時のシバさん）","k":"gacha","ser":"アフター5の動物たち 2軒目 ～今週もお疲れさまでした～（動物的下班後時光 第 2 彈／續攤篇）","br":"Takara Tomy A.R.T.S（タカラトミーアーツ）","sz":"約 4cm","img":"toys/ghmy2shiba19f.png","spin":["toys/ghmy2shiba19f.png","toys/ghmy2shiba19r.png","toys/ghmy2shiba19b.png","toys/ghmy2shiba19l.png"],"glb":"toys/ghmy2shiba19m.glb"},{"id":"tsmxuo1682q7za","n":"伊布","k":"blind","ser":"寶可夢《冒險吧！伊布》（伊布 2 代）盒玩","br":"FUNISM 玩樂主義","sc":"1/6","sz":"9cm","img":"toys/ghmxvtaahyrm9qn.png","spin":["toys/ghmy2cna49raw6x.png","toys/ghmy2cyauf7yu4j.png","toys/ghmy2coqcu74nxl.png","toys/ghmy2cyy2yjl482.png"],"glb":"toys/ghmxvsm0t69w1km.glb"},{"id":"tsmy2codf0cat1","n":"蘇格蘭摺耳貓","k":"gacha","ser":"合掌 匠～猫拝～（第 1 彈）","br":"YELL（エール）","sz":"約 5.5cm","img":"toys/ghmy2codf0catf.png","spin":["toys/ghmy2codf0catf.png","toys/ghmy2codf0catr.png","toys/ghmy2codf0catb.png","toys/ghmy2codf0catl.png"],"glb":"toys/ghmy2codf0cat3e.glb"},{"id":"tsmy2huxi5cat4","n":"黑貓（ネコ）","k":"gacha","ser":"ZooZooZoo 第 4 彈 のんきだ寝（休眠動物園 第 4 彈）","br":"熊貓之穴（パンダの穴）／Takara Tomy A.R.T.S","img":"toys/ghmy2huxi5cat4f.png","spin":["toys/ghmy2huxi5cat4f.png","toys/ghmy2huxi5cat4r.png","toys/ghmy2huxi5cat4b.png","toys/ghmy2huxi5cat4l.png"],"glb":"toys/ghmy2huxi5cat4m.glb"}];
 </script>
@@ -772,5 +769,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-spplay]');
 <script id="fw-guildjs" src="app/guild.js?v=3617a1aeff"></script>
 <script id="fw-aboutroomjs" src="app/aboutroom.js?v=4daceb929e"></script>
 <script id="fw-shopjs" src="app/shop.js?v=8392298d45"></script>
+<script id="fw-fans5js" src="app/fans5.js?v=18980d2df2"></script>
 </body>
 </html>

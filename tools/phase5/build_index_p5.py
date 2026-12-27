@@ -30,10 +30,6 @@ rep('<style id="fw-p4">','''<style id="fw-p5">
 .fw5gear{margin-top:34px}.fw5gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .fw5gg article{display:flex;flex-direction:column;gap:6px}.fw5gg img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:2px solid var(--line)}
 .fw5gw{align-self:flex-start;font-size:12px;font-weight:900;border:2px solid var(--line);border-radius:99px;padding:1px 10px;background:var(--ban);color:var(--banI)}.fw5gg p{margin:0;color:var(--soft)}
-/* 5.3 年度回顧 */
-.fw5wr{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 16px;-webkit-overflow-scrolling:touch}
-.fw5wr figure{flex:0 0 min(300px,78vw);margin:0;scroll-snap-align:center;display:flex;flex-direction:column;gap:8px}
-.fw5wr canvas{width:100%;height:auto;border-radius:16px;box-shadow:4px 4px 0 var(--line)}
 .fw-lang{font-size:14px!important;font-weight:900}
 </style>
 <style id="fw-p4">''')
@@ -76,13 +72,13 @@ rep('<div class="wrap" style="margin-top:34px">\n  <div id="cases" hidden>','''<
   <div id="cases" hidden>''')
 
 # 5.3 年度回顧頁
-rep('<section class="band page" id="wishform">','''<section class="band page" id="wrapped"><div class="wrap">
+rep('<section class="band page" id="wishform">','''<section class="band page f5" id="wrapped"><div class="f5w"><div class="f5s">
   <p class="fbk"><a href="#fans">← 回粉絲專區</a></p>
-  <h2>FIFTH WHEEL Wrapped 年度回顧</h2>
-  <p class="lede">這一年我們鑑定了多少糞作、收了幾張黑膠、歌回唱了什麼？左右滑動看看，每張都能下載成限動。</p>
-  <label style="font-weight:700">年份 <select id="fw5wy" class="chip"></select></label>
+  <div class="at f5sign" style="--x:512;--y:92;--w:512;--h:58"><h2><span id="fw5hy" data-noi18n></span> <span>年度特展</span></h2></div>
+  <p class="at f5yl" style="--x:134;--y:100;--w:340;--h:60">這一年我們一起受了多少苦？每張海報都能下載成限動。</p>
+  <label class="at f5yr" style="--x:1080;--y:92;--w:300;--h:60"><span>看哪一年</span> <select id="fw5wy"></select></label>
   <div class="fw5wr" id="fw5wr"></div>
-</div></section>
+</div></div></section>
 <section class="band page" id="wishform">''')
 rep('<div class="fg fw4" id="fw4">','<p class="fw-act"><a class="btn p" href="#wrapped">🎞 看伍輪年度回顧</a></p>\n  <div class="fg fw4" id="fw4">')
 

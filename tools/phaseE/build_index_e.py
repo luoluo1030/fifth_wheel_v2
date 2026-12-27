@@ -27,26 +27,23 @@ rep('<a href="#fans">粉絲互動</a>', '<div class="dd"><a href="#fans">粉絲�
 rep('<p class="fw-act"><a class="btn p" href="#wrapped">🎞 看伍輪年度回顧</a></p>',
     '<p class="fw-act"><a class="btn p" href="#wrapped">🎞 看伍輪年度回顧</a><a class="btn" href="#ask">💌 匿名提問箱</a></p>')
 # 頁面
-rep('<section class="band page" id="schedule">', '''<section class="band page" id="ask"><div class="wrap fw">
+rep('<section class="band page" id="schedule">', '''<section class="band page f5" id="ask"><div class="f5w"><div class="f5s">
   <p class="fbk"><a href="#fans">← 回粉絲專區</a></p>
-  <h2>💌 匿名提問箱</h2>
-  <p class="lede">不用登入，也不會記錄你是誰。想問的、想說的、生日祝福都可以丟進來，開台時可能會被唸出來。</p>
-  <div class="fw-askt" id="askt" role="tablist" aria-label="提問箱"></div>
-  <div id="askb"></div>
-</div></section>
+  <div class="at f5sign" style="--x:512;--y:92;--w:512;--h:58"><h2>匿名提問箱</h2></div>
+  <div class="at f5o f5bd" style="--x:1132;--y:203;--w:356;--h:153"><div class="f5bdi"><b id="askh">今天收哪一種信</b><div class="fw-askt" id="askt" role="tablist" aria-label="提問箱"></div><p id="askd"></p></div></div>
+  <div class="at f5p" style="--x:468;--y:228;--w:602;--h:366" id="askb"></div>
+  <div class="at f5o f5cab" style="--x:57;--y:215;--w:348;--h:373"><div class="f5hs" id="asks"></div><p class="f5tag" id="askl"></p></div>
+  <div class="at f5o f5post" style="--x:1192;--y:400;--w:178;--h:492" aria-hidden="true"><b id="askp">收件中</b><p class="f5tag">寄出的信會投進這裡</p></div>
+</div></div></section>
 <section class="band page" id="schedule">''')
 rep('<style id="fw-p4">', '''<style id="fw-ask">
-.fw-askt{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.fw-askt .chip{cursor:pointer;font:inherit;font-weight:700}.fw-askt .chip[aria-selected=true]{background:var(--ban);color:var(--banI);box-shadow:inset 0 0 0 2px var(--line)}
-.fw-askc h3{margin-top:0}.fw-askn{text-align:right;margin:-6px 0 0}
-.fw-askh{margin:22px 0 10px}.fw-askw{display:grid;gap:10px}
-.fw-aska{border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}.fwfolds{grid-column:1/-1;display:grid;gap:10px}
+.fwfolds{grid-column:1/-1;display:grid;gap:10px}
 .fwfold{border:2px solid var(--line);border-radius:16px;background:var(--card);box-shadow:4px 4px 0 var(--line)}
 .fwfold>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:14px 18px}
 .fwfold>summary::-webkit-details-marker{display:none}
 .fwfold>summary::after{content:'＋';margin-left:auto;font-weight:800}.fwfold[open]>summary::after{content:'－'}
 .fwfold>summary b{font-size:18px}.fwfold>summary span{font-size:14px;opacity:.75}
 .fwfold>:not(summary){margin:0 14px 14px!important;border:0!important;box-shadow:none!important}
-.fw-aska p{margin:0;overflow-wrap:anywhere;white-space:pre-line}.fw-aska .q{font-weight:700}.fw-aska .a{margin-top:8px;padding-top:8px;border-top:2px dashed var(--line)}
 </style>
 <style id="fw-p4">''')
 
@@ -363,13 +360,10 @@ rep("window.__fwSp=fetch(SPW)", "window.__fwSp=fetch(SPW,{cache:'no-store'})")
 rep("??await fetch(SPW);const d=await r.json();", "??await fetch(SPW,{cache:'no-store'});const d=await r.json();")
 rep("setInterval(load,60000);load();", "setInterval(load,15000);load();")
 # 2026-12-19：💝 特別感謝（#thanks，fw-thanks.js／fw-thanks.css）。資料 repo 匯出 TY（thanks 集合）；Twitch 訂閱者由 fw-live Worker /api/subs 即時提供
-rep('<section class="band page" id="spotify">', '''<section class="band page" id="thanks"><div class="wrap">
-  <h2>粉絲互動</h2>
-  <hr class="mdiv">
-  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">特別感謝</h3>
-  <p class="lede">伍輪的片尾名單。謝謝每一位幫忙的夥伴、Mod、繪師，還有 Twitch 訂閱者（每 5 分鐘自動更新）。可以暫停、拖曳快轉，也可以找找你的名字。</p>
-  <div id="tyroom"></div>
-</div></section>
+rep('<section class="band page" id="spotify">', '''<section class="band page f5" id="thanks"><div class="f5w"><div class="f5s" id="tyroom">
+  <p class="fbk"><a href="#fans">← 回粉絲專區</a></p>
+  <div class="at f5sign" style="--x:512;--y:92;--w:512;--h:58"><h2>特別感謝</h2></div>
+</div></div></section>
 <section class="band page" id="spotify">''')
 rep('<a href="#wrapped">🎞 年度回顧</a></div></div>', '<a href="#wrapped">🎞 年度回顧</a><a href="#thanks">💝 特別感謝</a></div></div>')
 rep('</head>', '<style id="fw-thanks">\n' + open(os.path.join(here, 'fw-thanks.css'), encoding='utf-8').read() + '</style>\n</head>')
@@ -460,7 +454,6 @@ rep('遊戲很爛不是我的錯</span> <a class="ftadm"', '遊戲很爛不是�
 PV = '<p class="small fwpv"><span>送出前可以看</span> <a href="privacy/">隱私說明</a></p>'
 for n in ('wish', 'song'):
     i = s.index(f'<form class="fbox ff" data-form="{n}"'); j = s.index('</form>', i); s = s[:j] + PV + '\n  ' + s[j:]
-rep('  <div id="askb"></div>', '  <div id="askb"></div>\n  ' + PV)
 rep('.sc .sgrec+*{padding-right:58px}', '.sc .sgrec+*{padding-right:58px}\n.fwpv{margin:10px 0 0}')
 # 2) 卡牌收藏櫃：說明有些是參考圖
 rep('按「↻ 翻面」看背面。</p>\n  <div id="cdroom">', '按「↻ 翻面」看背面。</p>\n  <p class="small">有些卡片用的是網路上的參考圖，不是我們那張卡的實拍。</p>\n  <div id="cdroom">')
@@ -855,6 +848,9 @@ rep('</body>', '<script id="fw-aboutroomjs">\n' + open(os.path.join(here, 'fw-ab
 # 2026-12-26：粉絲專區（#fans）改成博物館紀念品店（fw-shop.js／.css）
 rep('</head>', '<style id="fw-shop">\n' + open(os.path.join(here, 'fw-shop.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-shopjs">\n' + open(os.path.join(here, 'fw-shop.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-27：粉絲互動其他五頁（#ask、#wishform、#songform、#wrapped、#thanks）改成博物館的五個房間（fw-fans5.js／.css，圖在 assets/fans/）
+rep('</head>', '<style id="fw-fans5">\n' + open(os.path.join(here, 'fw-fans5.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-fans5js">\n' + open(os.path.join(here, 'fw-fans5.js'), encoding='utf-8').read() + '</script>\n</body>')
 # 2026-12-26：首頁改成洋館門廳，只換樣式、不動架構（fw-home.css）
 rep('</head>', '<style id="fw-home">\n' + open(os.path.join(here, 'fw-home.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('<meta name="theme-color" content="#ffd23f">', '<meta name="theme-color" content="#3b2112">')
