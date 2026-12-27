@@ -27,7 +27,7 @@
 
   /* ---- 場景。座標都是原圖 1536×1024 的像素（x,y,w,h） ---- */
   const at=(e,x,y,w,hh)=>{e.style.cssText+=`--x:${x};--y:${y};--w:${w};--h:${hh}`;e.classList.add('at');return e};
-  const im=(n,x,y,w,hh)=>at(Object.assign(mk('img','sh-im'),{src:`assets/shop/${n}.webp`,alt:''}),x,y,w,hh);
+  const im=(n,x,y,w,hh)=>at(Object.assign(mk('img','sh-im'),{loading:'lazy',src:`assets/shop/${n}.webp`,alt:''}),x,y,w,hh);
   const hot=(k,go,t,c)=>{const e=mk(go[1]==='>'?'a':'button','sh-hot '+(c||''),`<span>${t}</span>`);if(e.tagName==='A')e.href='#'+go.slice(2);else{e.type='button';e.dataset.go=go.slice(1)}e.dataset.say=k;return e};
   const sh=mk('div','sh'),mid=mk('div','sh-mid'),obs=mk('div','sh-obs');
   const sign=at(put(mk('div','sh-sign'),old.querySelector('h2')),520,90,496,70);
@@ -39,8 +39,8 @@
   const line=at(mk('div','sh-line','<a class="sh-pc nt" href="#wishform" data-say="wish"><b>推薦一款糞作</b><small>寫一張明信片</small></a>'+pcs.join('')),512,222,514,150);
   const bub=at(mk('div','sh-bub','<p aria-live="polite"></p>'),512,398,274,140);
   const clerk=mk('button','sh-ck','<i></i>');clerk.type='button';clerk.setAttribute('aria-label','和店員說話');at(clerk,794,386,212,266);
-  const bell=at(mk('button','sh-bell','<img src="assets/shop/bell.webp" alt="">'),655,622,62,58);bell.type='button';bell.setAttribute('aria-label','按服務鈴');
-  const book=at(hot('meme','#shmeme','台內梗詞典','bk'),492,566,120,122);book.prepend(Object.assign(new Image(),{src:'assets/shop/stand.webp',alt:''}));
+  const bell=at(mk('button','sh-bell','<img loading="lazy" src="assets/shop/bell.webp" alt="">'),655,622,62,58);bell.type='button';bell.setAttribute('aria-label','按服務鈴');
+  const book=at(hot('meme','#shmeme','台內梗詞典','bk'),492,566,120,122);book.prepend(Object.assign(new Image(),{loading:'lazy',src:'assets/shop/stand.webp',alt:''}));
   put(mid,sign,line,bub,clerk,im('till',968,560,108,108),im('ink',734,602,50,78),bell,book);
   // 八樣東西：電腦版是蓋在圖上的透明按鈕，手機版各自變成一格（背景是同一張圖切出來的那一塊）
   const ob=(k,e,x,y,w,hh)=>{at(e,x,y,w,hh);e.dataset.k=k;obs.append(e);return e};
@@ -51,7 +51,7 @@
   ob('quiz',hot('quiz','#fw4quiz','默契大考驗'),1264,440,180,236);
   ob('year',hot('year','#>wrapped','年度回顧','yr'),98,394,156,156);
   ob('wq',hot('wq','#wq','投稿進度'),1102,644,180,244);
-  const tb=ob('pass',hot('pass','#fw4pass','粉絲護照','tb'),1290,664,224,276);tb.prepend(Object.assign(new Image(),{src:'assets/shop/stamper.webp',alt:'',className:'s'}),Object.assign(new Image(),{src:'assets/shop/pass0.webp',alt:'',className:'p'}));
+  const tb=ob('pass',hot('pass','#fw4pass','粉絲護照','tb'),1290,664,224,276);tb.prepend(Object.assign(new Image(),{loading:'lazy',src:'assets/shop/stamper.webp',alt:'',className:'s'}),Object.assign(new Image(),{loading:'lazy',src:'assets/shop/pass0.webp',alt:'',className:'p'}));
   put(sh,mid,obs);
 
   /* ---- 原本的每一格換成紙，點了才在店裡攤開；一次只攤一張 ---- */
@@ -60,9 +60,9 @@
   wish?.classList.add('pc');song?.classList.add('pc');pass.classList.add('ps');memes?.classList.add('bk');
   // 東西多的時候明信片和書頁放不下，改用會變長的便條紙
   [[wish,'.wi',0],[song,'.wi',0],[memes,'.mg>div',4]].forEach(([b,q,n])=>b&&b.querySelectorAll(q).length>n&&b.classList.add('lg'));quiz.classList.add('nt');grid.classList.add('nt');
-  const clip=wq&&put(mk('div','sh-clip'),Object.assign(new Image(),{src:'assets/shop/clip.webp',alt:'',className:'c'}),wq);
+  const clip=wq&&put(mk('div','sh-clip'),Object.assign(new Image(),{loading:'lazy',src:'assets/shop/clip.webp',alt:'',className:'c'}),wq);
   const qk=mk('div','sh-ck sh-qk','<i></i>');
-  const qz=put(mk('div','sh-quiz'),qk,quiz,Object.assign(new Image(),{src:'assets/shop/cap.webp',alt:'',className:'cap',loading:'lazy'}));
+  const qz=put(mk('div','sh-quiz'),qk,quiz,Object.assign(new Image(),{loading:'lazy',src:'assets/shop/cap.webp',alt:'',className:'cap'}));
   const fr=mk('div','sh-fr');fr.setAttribute('aria-hidden','true');
   const env=mk('div','sh-env','<h3>匿名提問箱</h3><p>想問什麼都可以，不會留下名字。</p><a class="btn p" href="#ask">寫一封信</a>');
   const pan=mk('div','sh-pan'),st=mk('div','sh-st','<button type="button" class="sh-x" aria-label="收起來">✕</button>'),pin=mk('div','sh-in sh-tin');

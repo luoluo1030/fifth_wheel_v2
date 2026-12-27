@@ -35,7 +35,7 @@ jobs:
           git add health.json
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
-          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "自動健康檢查 [skip ci]"
           for i in 1 2 3 4; do git pull --rebase && git push && exit 0; sleep $((i*5)); done; exit 1
       # 有問題或快到紀念日／里程碑時：開或更新一則 Issue（GitHub 會寄信），並通知 Discord 內部頻道（有設 DISCORD_WEBHOOK_TEAM 才發）
@@ -76,7 +76,7 @@ jobs:
           for f in live_status.json clips.json stream_summary.json streams.json; do [ -f "$f" ] && git add "$f"; done
           if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
           git config user.name "github-actions[bot]"
-          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Twitch 狀態同步 [skip ci]"
           for i in 1 2 3 4; do git pull --rebase && git push && exit 0; sleep $((i*5)); done; exit 1
       # 🎬 下播小幫手：提醒補這場的精華、歌單和評論（內容在 tools/phase6/stream_end.py）

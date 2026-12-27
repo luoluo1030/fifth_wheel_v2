@@ -28,7 +28,7 @@ jobs:
           git add -A covers vinyl pets $(test -d cards && echo cards) $(test -d outfits && echo outfits) $(test -d gear && echo gear) $(test -d books && echo books) $(test -d films && echo films) $(test -d fanart && echo fanart) $(test -d timeline && echo timeline) $(test -d toys && echo toys) $(test -d want && echo want) $(test -d crew && echo crew) $(test -d eats && echo eats)
           if git diff --cached --quiet; then echo "沒有新的圖片"; exit 0; fi
           git config user.name "github-actions[bot]"
-          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "自動產生 WebP 縮圖與大圖 [skip ci]"
           # 其他流程（資料匯出、翻譯、Twitch 同步）可能剛推過 main：先拉最新版再推，失敗就重試
           for i in 1 2 3 4; do git pull --rebase && git push && exit 0; sleep $((i*5)); done; exit 1
