@@ -44,10 +44,10 @@ function startTreasure(){if(!$('eaList'))return;db.collection('eats').onSnapshot
   $('eaNew').addEventListener('click',()=>eaForm());
   $('eaList').addEventListener('click',e=>{const b=e.target.closest('[data-ea]');if(b)eaForm(EATS[b.dataset.ea])});
   $('eaEdit').addEventListener('change',async e=>{if(!e.target.matches('[data-eaimg]')||!e.target.files[0])return;const A=await getAssets();if(!A){toast('這個帳號不能上傳照片（需要編輯權限）');return}
-    $('eaMsg').textContent='上傳中…';
-    try{const b=await shrink(e.target.files[0],{ratio:1,max:1200,title:'裁切照片（正方形）'});const up=await A.upload(FW.fileOf(b,'ea'));
+    const G=FW.up($('eaF'),'img');$('eaMsg').textContent='上傳中…';
+    try{const b=await shrink(e.target.files[0],{ratio:1,max:1200,title:'裁切照片（正方形）'});const up=await A.upload(FW.fileOf(b,'ea'));if(!G.ok())return;
       $('eaF').querySelector('[name="img"]').value=up.id;const ph=e.target.closest('label').querySelector('.ph');ph.style.backgroundImage=`url('${blob(up.id)}')`;ph.textContent='';$('eaMsg').textContent='已上傳，記得按存檔'}
-    catch(x){console.warn(x);$('eaMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}e.target.value=''});
+    catch(x){console.warn(x);if(G.ok())$('eaMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}finally{G.end();e.target.value=''}});
   $('eaEdit').addEventListener('click',async e=>{if(e.target.id==='eaX'){$('eaEdit').innerHTML='';return}
     if(e.target.id==='eaNoImg'){const f=$('eaF');f.querySelector('[name="img"]').value='';const ph=f.querySelector('.pthumb .ph');ph.style.backgroundImage='';ph.textContent='📷';e.target.remove();$('eaMsg').textContent='照片已移除，記得按存檔';return}
     if(e.target.id==='eaDel'){if(!twoStep(e.target,'確定刪除這道推薦？'))return;
@@ -61,4 +61,4 @@ function startTreasure(){if(!$('eaList'))return;db.collection('eats').onSnapshot
     d.rate=Math.round(d.rate*2)/2;
     if(d.map&&!/^https:\/\//.test(d.map)){$('eaMsg').textContent='地圖連結請用 https:// 開頭';return}
     if(/家附近|住家|我家|老家|住的地方|公司附近/.test([d.x,d.how,d.area,d.city,(d.tags||[]).join(' ')].join(' '))){$('eaMsg').textContent='🔒 公開欄位裡有「家附近」之類的字，為了隱私請改掉（可以寫在私人筆記）';return}
-    if(await save(db.doc('eats/'+d.id),d,'推薦已存檔，約 1～2 分鐘後會更新到網站'))$('eaEdit').innerHTML=''})}
+    if(await save(db.doc('eats/'+d.id),d,'推薦已存檔，約 3 分鐘後會更新到網站'))$('eaEdit').innerHTML=''})}

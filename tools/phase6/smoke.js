@@ -24,6 +24,15 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       await pg.evaluate(()=>{document.querySelectorAll('.ddm5 > button, nav button[aria-haspopup], .fw-langdd button').forEach(b=>{try{b.click();b.click()}catch(e){}})})},o);
     await page(`前台英文（${n}）`,'index.html','?lang=en',scrollAll,o);
   }
+  // 全站搜尋：只有諾琳有的遊戲、已經套了篩選時，點結果都要看得到那一款
+  await page('搜尋遊戲','index.html','',async pg=>{const r=await pg.evaluate(async()=>{const W=n=>new Promise(k=>setTimeout(k,n)),out=[];const pick=o=>FWG.GC.find(g=>g.own===o);
+      for(const g of [pick('n'),pick('b'),pick('l')]){document.querySelectorAll('#chips .chip')[6].click();FW.palette.open();const i=document.getElementById('fwkq');i.value=g.n;i.dispatchEvent(new Event('input'));
+        [...document.querySelectorAll('#fwkl [data-k]')].find(l=>l.querySelector('b').textContent===g.n&&l.textContent.includes('遊戲')).click();await W(300);if(!document.querySelector(`#grid [data-id="${g.id}"]`))out.push(g.own+' '+g.n)}return out});
+    if(r.length)throw new Error('搜尋點進去看不到遊戲：'+r.join('、'))});
+  // 卡牌檢視窗：按一次方向鍵只換一張
+  await page('卡牌方向鍵','index.html','?mock=true#cards',async pg=>{await pg.waitForSelector('#cdroom .cdcell');const n=await pg.$$eval('#cdroom .cdcell .cdcap b',L=>L.slice(0,3).map(b=>b.textContent.replace(/ ×\d+$/,'')));await pg.click('#cdroom .cdcell');
+    const at=()=>pg.$eval('dialog[open] .cdinfo h3',e=>e.textContent),seen=[await at()];for(const k of ['ArrowRight','ArrowRight','ArrowLeft']){await pg.keyboard.press(k);await pg.waitForTimeout(150);seen.push(await at())}
+    if(seen.join('|')!==[n[0],n[1],n[2],n[1]].join('|'))throw new Error('方向鍵換卡不對：'+seen.join(' → ')+'；清單是 '+n.join('、'))});
   // 裝備庫：預設兩人比較，切到一個人只剩那個人的裝備，手機不能左右捲
   // 微奢收藏櫃：每件都在展示櫃的玻璃罩裡、同一排層板對齊、篩選有效、展示台的順序是 多角度→3D→照片，手機不能左右捲
   for(const [n,o] of [['桌機',{viewport:{width:1400,height:900}}],['iPhone',devices['iPhone 13']]])await page(`微奢收藏櫃（${n}）`,'index.html','#toys',async pg=>{const r=await pg.evaluate(()=>{const q=s=>[...document.querySelectorAll('#toyroom '+s)],J=q('.ts-case .ts-it'),all=FWtoys.list();if(!all.length)return null;

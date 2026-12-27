@@ -24,6 +24,10 @@ rep("else{T('這個畫面不能使用 AI，請在 Claude 裡打開後台');retur
 rep('<title>伍輪後台 2.0</title>', '<title>伍輪後台</title><meta name="robots" content="noindex"><meta name="theme-color" content="#1b1410"><meta name="apple-mobile-web-app-title" content="伍輪後台"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">')
 s = s.replace('請確認已登入 Claude，並且這個頁面已分享給你。', '請確認網路正常，再重新整理。')
 # 6. 同步說明：GitHub 版存檔後由私人 repo 的 Action 自動匯出，不用等半夜、也不用按「立即更新」
+# 黑膠照片：和其他分頁一樣用 FW.up，晚到的照片不會填進另一張
+rep("$('vinMsg').textContent='上傳中…';try{", "const G=FW.up($('vinF'),k);$('vinMsg').textContent='上傳中…';try{")
+rep("up=await A.upload(FW.fileOf(b,'vinyl'));", "up=await A.upload(FW.fileOf(b,'vinyl'));if(!G.ok())return;")
+rep("catch(x){console.warn(x);$('vinMsg').textContent='上傳失敗：'+(x&&x.message||'')}});", "catch(x){console.warn(x);if(G.ok())$('vinMsg').textContent='上傳失敗：'+(x&&x.message||'')}finally{G.end()}});")
 rep('無法辨識你的 Claude 身分，後台沒辦法開通。請改用自己的 Claude 帳號登入後再打開。', '無法辨識你的身分，後台沒辦法開通。請登出後，改用有後台權限的 GitHub 帳號重新登入。')
 rep("const timer=setTimeout(()=>{if(!db)gate(", "const timer=setTimeout(()=>{if(!db&&!FW.gh?.waiting)gate(")
 rep('（每天凌晨 00:00 自動同步）', '（存檔後約 3 分鐘自動更新）')
@@ -337,7 +341,7 @@ rep('startWants();', 'startWants();startGenes();')
 # 43. 🧁 私房藏寶庫（2026-12-19 寫好、2026-12-26 上線，fw-treasure-admin.js；eats 集合 → 網站 #treasure 甜點櫃）
 rep(TYBTN, '<button role="tab" aria-selected="false" data-p="ea">🧁 私房藏寶庫<small>飲料、美食、餐廳推薦</small></button>' + TYBTN)
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-ea" role="tabpanel">
-    <div class="bar"><h2>🧁 私房藏寶庫</h2><span class="note" style="margin:0">網站「博物館 → 私房藏寶庫」的甜點櫃：飲料放上層、美食放下層、餐廳是櫃台下的菜單卡。只寫店家本身的所在地，不寫住家附近。存檔後約 1～2 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
+    <div class="bar"><h2>🧁 私房藏寶庫</h2><span class="note" style="margin:0">網站「博物館 → 私房藏寶庫」的甜點櫃：飲料放上層、美食放下層、餐廳是櫃台下的菜單卡。只寫店家本身的所在地，不寫住家附近。存檔後約 3 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="eaNew">＋ 新增推薦</button></div>
     <div id="eaEdit"></div><div id="eaList"></div>
   </section>

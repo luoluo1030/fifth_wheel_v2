@@ -175,20 +175,23 @@
     lab.forEach((t,i)=>{const b=h('button',t);b.type='button';b.className=i?'btn p':'btn';b.dataset.clash=i?'theirs':'mine';b.onclick=()=>d.close(i?'theirs':'mine');p.append(b)});
     box.append(p);d.append(box);document.body.append(d);d.addEventListener('close',()=>{const v=d.returnValue==='mine';d.remove();res(v)});d.showModal()})}
   // 把這一輪的修改套到最新的 base，有衝突就問；回傳要寫入的集合內容
+  /* 要一起成立的修改（合併卡牌）：這幾個路徑接下來各送出一筆，只要有一筆和別人撞到，整組都不寫，回報 msg */
+  const GRPS=new Set();FW.gh.group=async(msg,paths,fn)=>{const g={msg,paths:new Set(paths)};GRPS.add(g);try{return await fn()}finally{GRPS.delete(g)}};
   async function merge(ops){
     for(;;){const work=new Map(base),clash=[];
       for(const op of ops){if(op.skip)continue;const d=patch(work.get(op.path),op,clash);if(d===undefined)work.delete(op.path);else work.set(op.path,d)}
       if(!clash.length)return work;
+      const hit=clash.find(x=>x.op.grp);if(hit){for(const o of ops)if(o.grp===hit.op.grp)o.skip=true;hit.op.grp.bad=true;continue}
       const op=clash[0].op,L=clash.filter(x=>x.op===op),mine=await askClash(L);
       if(L[0].gone){if(mine)op.ok=true;else op.skip=true}
       else if(mine)L.forEach(x=>{x.leaf.from=clone(x.cur)});
       else op.leaves=op.leaves.filter(l=>!L.some(x=>x.leaf===l))}}
   // 存檔失敗的原因，寫給人看的
   FW.gh.why=e=>{const n=e&&e.status;return n===401?'登入過期了，請重新登入':n===403||n===404?'這個帳號沒有編輯權限':n===409?e.message:n?`GitHub 回應 ${n}：${e.message}`:e&&(e.name==='TypeError'||e.unsure)?(e.unsure?'連線中斷，不確定有沒有存到，請重新整理確認':'連不上網路'):(e&&e.message)||'不明原因'};
-  function queue(op){pending.push(op);applyOp(op);notify();
+  function queue(op){for(const g of GRPS)if(g.paths.delete(op.path))op.grp=g;pending.push(op);applyOp(op);notify();
     // 操作紀錄（log/）不單獨 commit，跟著下一次存檔一起送；最晚 60 秒或關分頁前送出
     if(op.path.startsWith('log/')){if(!timer)timer=setTimeout(flush,60000);return Promise.resolve()}
-    return new Promise((res,rej)=>{waiters.push({res,rej});clearTimeout(timer);timer=setTimeout(flush,500)})}
+    return new Promise((res,rej)=>{waiters.push({res,rej,grp:op.grp});clearTimeout(timer);timer=setTimeout(flush,500)})}
   addEventListener('pagehide',()=>{if(pending.length)flush();else if(due())putPub(true).catch(()=>{})});
   const label={set:'修改',del:'刪除'};
   async function flush(){
@@ -216,7 +219,7 @@
           for(const col of cols)loadCol(col,objs[col]);inflight=[];rebuild();if(cols.map(col=>dump(colObj(col))).join()!==shown)notify();
           // 自己算出檔案的 git sha，下次讀取不用重抓
           for(const[col,txt]of Object.entries(files)){const h=await gitSha(txt);TREE[col]=h;cache[h]=txt}ls.set(CK,JSON.stringify(cache));
-          setSync('已存檔 ✓');ws.forEach(w=>w.res());if(ops.some(o=>isPub(o.path)))markDue();try{dispatchEvent(new CustomEvent('fw-saved',{detail:ops.filter(o=>!o.del).map(o=>o.path)}))}catch(e){}return
+          setSync('已存檔 ✓');ws.forEach(w=>w.grp?.bad?w.rej(new GhErr(409,w.grp.msg)):w.res());if(ops.some(o=>!o.skip&&isPub(o.path)))markDue();try{dispatchEvent(new CustomEvent('fw-saved',{detail:ops.filter(o=>!o.del).map(o=>o.path)}))}catch(e){}return
         }catch(e){
           if(e.status===422||e.status===409){await new Promise(r=>setTimeout(r,400*(tryN+1)));continue} // 別人剛好也推了：重讀後再試
           if(cmSha&&!e.status)e.unsure=true;return fail(e)}

@@ -69,9 +69,10 @@ async function gmSave(next){if(GM.busy||!GM.id)return;const gf=$('gpForm'),rf=$(
   if(r&&!rf.elements.r.value){toast('評論要先選「推薦度」');rf.elements.r.focus();return}
   if(r&&rf.elements.v.value.trim()&&!/^https:\/\//.test(rf.elements.v.value.trim())){toast('連結要是 https:// 開頭');rf.elements.v.focus();return}
   if(!gf.reportValidity()||!rf.reportValidity())return;
-  const id=GM.id,L=GM.list,i=L.indexOf(id),nx=next?L[i+1]:'',who=GM.who,B=document.querySelectorAll('#gmBar button');GM.busy=true;B.forEach(b=>b.disabled=true);
+  const id=GM.id,L=GM.list,i=L.indexOf(id),nx=next?L[i+1]:'',who=GM.who,B=document.querySelectorAll('#gmBar button');GM.busy=true;B.forEach(b=>b.disabled=true);const sg=gmSig(gf),sr=gmSig(rf);
   FW.gh?.editing?.(gf);let ok;try{ok=(await Promise.all([g?gpSave(gf):true,r?rvSave(rf):true])).every(Boolean)}finally{GM.busy=false;B.forEach(b=>b.disabled=false)}
-  if(!ok||GM.id!==id)return;GM.sig={gp:gmSig(gf),rv:gmSig(rf)};
+  if(!ok||GM.id!==id)return;GM.sig={gp:sg,rv:sr};
+  if(gmDirty('gp')||gmDirty('rv')){toast('剛才的內容已存檔；存檔時又改的地方還沒存，請再按一次存檔');return}
   if(nx)gmOpen(nx,who);else gmClose()}
 function gmFind(name){const n=String(name||'').trim(),id=findGame(n)||Object.keys(GN).find(k=>GN[k].toLowerCase()===n.toLowerCase());
   if(id)return gmOpen(id,undefined,'rv');GM.q=n;$('gmQ').value=n;gmDraw();toast('架上找不到完全同名的遊戲，請從搜尋結果挑');return false}

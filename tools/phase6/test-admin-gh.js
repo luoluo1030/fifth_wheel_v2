@@ -132,6 +132,20 @@ function repo(login,people,more={},push=true){ // 最小的假 GitHub
     ok(Object.values(o.all()).find(c=>c.n==='新卡'+v)?.pub===pub,pub?'批量匯入可以改成全部公開':'批量匯入沒填公開的新卡，預設不公開');if(v==='0')await o.pg.click('[data-cdtool=imp]')}
   await o.pg.click('[data-cdtool=dup]');const can=await o.pg.locator('[data-cdmerge]').count(),k0=o.S.n;await o.pg.click('[data-cdmerge]');await o.pg.click('[data-cdmerge]');await wait(900);
   ok(can===1&&!o.all().B&&o.all().C&&o.all().A.qty===3&&JSON.parse(o.S.files['data/binders.json']).K.sl['1-0']==='A'&&o.S.n===k0+1,'合併重複卡：稀有度不同的不合併，卡冊格子在同一次存檔換過去');await o.cx.close();
+  // 2026-12-27 健檢：合併時別人改過其中一筆，整組都不動
+  o=await go({[P]:{A:card('A',{n:'同卡',f:'pa'}),B:card('B',{n:'同卡'})},'data/binders.json':{K:{id:'K',n:'冊',pub:true,pk:9,pg:2,sl:{'1-0':'B'}}}});await o.pg.click('[data-cdtool=dup]');await o.pg.click('[data-cdmerge]');
+  o.S.before=()=>o.edit(c=>{c.B.qty=4});await o.pg.click('[data-cdmerge]');await wait(1200);
+  ok(o.all().A.qty===1&&o.all().B?.qty===4&&JSON.parse(o.S.files['data/binders.json']).K.sl['1-0']==='B'&&/沒有合併/.test(await o.pg.innerText('body')),'合併途中別人改了張數：整組不寫，並說明沒有合併');
+  await o.pg.click('[data-cdmerge]');await o.pg.click('[data-cdmerge]');await wait(1200);ok(o.all().A.qty===5&&!o.all().B&&JSON.parse(o.S.files['data/binders.json']).K.sl['1-0']==='A','看過最新內容再合併：張數、卡冊都對');await o.cx.close();
+  // 批次匯入：不同版本不能相加、新卡要有卡名、同一張寫兩行只收第一行
+  o=await go({[P]:{A:card('A',{n:'同卡',no:'1'})}});await o.pg.click('[data-cdtool=imp]');const imp=async txt=>{await o.pg.fill('#cdImpT',txt);await o.pg.click('#cdImpGo0');return o.pg.$$eval('#cdImpP tbody tr',L=>L.map(r=>[...r.querySelectorAll('option')].map(x=>x.value).join()+'|'+r.querySelector('select').value))};
+  const i1=await imp('卡名,卡號,系列,稀有度,公開,張數\n同卡,1,S,SR,否,2'),i2=await imp('卡名,卡號,系列,張數\n同卡,1,S,2'),i3=await imp('id,張數\nnope,2\nA,5\nA,6');
+  ok(i1[0]==='skip,new|skip'&&/merge/.test(i2[0]),'批次匯入：稀有度、公開設定不同的不能張數相加，一樣的可以');ok(i3[0]==='skip|skip'&&i3[1]==='upd,skip|upd'&&i3[2]==='skip,upd|skip','批次匯入：沒有卡名的新卡擋下，同一張寫兩行只收第一行');await o.cx.close();
+  // 黑膠、私房藏寶庫：晚到的照片不會填進另一件
+  for(const[tab,col,ed,list,f,inp,nm]of[['vin','vinyl','vinEdit','data-vin','vinF','[data-vimg]',''],['ea','eats','eaEdit','data-ea','eaF','[data-eaimg]','img']]){const m={id:'A',n:'甲',t:'甲',a:'x',pub:true};o=await go({[P]:{},['data/'+col+'.json']:{A:m,B:{...m,id:'B',n:'乙',t:'乙'}}});
+    await o.pg.evaluate(()=>{window.__hold=1});await o.pg.evaluate(([l])=>document.querySelector(`[${l}=A]`).click(),[list]);await o.pg.waitForSelector('#'+f,{state:'attached'});await o.pg.locator('#'+f+' '+inp).first().setInputFiles({name:'a.png',mimeType:'image/png',buffer:png});await wait(400);
+    const held=await o.pg.evaluate(([l])=>{const h=!!window.__done;document.querySelector(`[${l}=B]`).click();window.__done?.();return h},[list]);await wait(300);
+    ok(held&&await o.pg.evaluate(([f])=>{const e=document.getElementById(f);return e.dataset.id==='B'&&![...e.querySelectorAll('input[type=hidden]')].some(i=>i.value==='photoOfA')},[f]),(col==='vinyl'?'黑膠':'私房藏寶庫')+'：晚到的照片不會填進另一件');await o.cx.close()}
   o=await go({[P]:{A:card('A'),B:card('B')}});await o.pg.click('[data-cdtool=img]');await o.pg.setInputFiles('#cdImgF',['A','B'].map(n=>({name:n+'_f.png',mimeType:'image/png',buffer:png})));await wait(300);o.S.down=1;await o.pg.click('#cdImgGo');await wait(2500);
   const t1=await o.pg.innerText('#cdTool');o.S.down=0;const kept=!o.all().A.f&&/沒有存到卡片/.test(t1)&&/再試一次/.test(t1);if(kept){await o.pg.click('#cdImgGo');await wait(1500)}ok(kept&&o.all().A.f&&o.all().B.f,'批量照片存檔失敗會留在清單，再試一次就存好');await o.cx.close();
   o=await go({[P]:{A:card('A',{f:'x1',no:'040/095'})}});ok(/040\/095/.test(await o.pg.innerText('#cdList [data-cd=A]')),'卡牌清單看得到卡號');await o.pg.focus('#cdList [data-cd=A]');await o.pg.keyboard.press('Enter');await o.pg.focus('#cdX');await o.pg.keyboard.press('Enter');
@@ -149,6 +163,8 @@ function repo(login,people,more={},push=true){ // 最小的假 GitHub
   await pg.click('#gmOk');await pg.waitForSelector('#gmGrid .gmc');ok(G().p['1203620'].pc===95&&G().p['1203620'].who==='w'&&G().p['1203620'].note==='私人備註'&&Object.keys(G().p).length===2,'共用的進度改在原本那一筆，備註沒掉');
   await pg.click('[data-gm="1203620"]');await pg.fill('#gpForm [name=pc]','10');S.down=true;await pg.click('#gmOk');await wait(1500);S.down=false;ok(await pg.inputValue('#gpForm [name=pc]')==='10'&&G().p['1203620'].pc===95,'存檔失敗時，填的內容還在');
   await pg.click('#gmOk');await pg.waitForSelector('#gmGrid .gmc');ok(G().p['1203620'].pc===10,'再按一次就存成功');
+  await pg.click('[data-gm="1203620"]');await pg.fill('#gpForm [name=pc]','20');await pg.click('#gmOk');await pg.fill('#gpForm [name=pc]','30');await wait(1500);ok(G().p['1203620'].pc===20&&await pg.inputValue('#gpForm [name=pc]')==='30','存檔途中又改的內容不會被清掉');
+  await pg.click('#gmOk');await pg.waitForSelector('#gmGrid .gmc');ok(G().p['1203620'].pc===30,'再按一次就把後來改的也存好');
   await pg.fill('#gmQ','Portal 2');await pg.click('[data-gm="620"]');await pg.click('#rvForm [data-del]');await pg.click('#rvForm [data-del]');await wait(1200);ok(!G().r['620_l']&&!!G().p['620_l']&&await pg.isVisible('#gmEd'),'刪評論不會動到進度');await pg.click('#gmBack');
   ok(!pg.errs.length,'遊戲頁沒有程式錯誤 '+pg.errs.slice(0,2).join(' | '));await cx.close()}
   await br.close();srv.close();console.log(fails?`${fails} 項沒過`:'全部通過');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});
