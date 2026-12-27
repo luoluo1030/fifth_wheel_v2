@@ -94,8 +94,10 @@ def pages(s,cards):
         return f'<h2>{who}玩最久的遊戲</h2><ul class="g sm">'+''.join(f'<li class="c">{pic("covers/%s.jpg"%g.get("id"),"",460,215)}<h3>{E(g["n"])}</h3><p class="s">{num(g["h"]//60)} 小時</p></li>' for g in L)+'</ul>' if L else ''
     tag=Counter(t for g in G+G2 for t in set(g.get('t') or [])).most_common(16)
     uniq=len({g.get('id') for g in G+G2})
+    skip=len({g.get('id') for g in A('G')+A('G2')})-uniq   # 網站清單裡有、但這一頁不列的（HIDE 標籤）
+    note=f'<p class="s">這一頁不列出 {num(skip)} 款有成人內容標籤的遊戲，所以比互動版少。數量是網站查得到的款數，不是 Steam 帳號的總數。</p>' if skip else ''
     out.append(('games','遊戲','伍輪遊戲收藏館',f'珞珞和諾琳的 Steam 遊戲收藏，共 {num(uniq)} 款。看看兩位主播各自玩最久的遊戲、遊玩時數和最常出現的類型。','games',next((f'covers/{g["id"]}.jpg' for g in sorted(G,key=lambda g:-(g.get('h') or 0)) if exists(f'covers/{g.get("id")}.jpg')),'og.png'),
-        f'<p class="lead">兩位主播的 Steam 收藏加起來有 {num(uniq)} 款。互動版可以搜尋、依類型篩選，也能看兩個人的評論和通關紀錄。</p>{{go}}<dl class="n" style="margin-top:24px"><div><dt>珞珞的收藏</dt><dd>{num(len(G))} 款</dd></div><div><dt>珞珞的遊玩時數</dt><dd>{num(hr(G))}</dd></div><div><dt>諾琳的收藏</dt><dd>{num(len(G2))} 款</dd></div><div><dt>諾琳的遊玩時數</dt><dd>{num(hr(G2))}</dd></div></dl><h2>最常出現的類型</h2><ul class="k">'+''.join(f'<li>{E(t)} {n}</li>' for t,n in tag)+'</ul>'+top(G,'珞珞')+top(G2,'諾琳'),{'@type':'CollectionPage'}))
+        f'<p class="lead">兩位主播的 Steam 收藏加起來有 {num(uniq)} 款。互動版可以搜尋、依類型篩選，也能看兩個人的評論和通關紀錄。</p>{note}{{go}}<dl class="n" style="margin-top:24px"><div><dt>珞珞的收藏</dt><dd>{num(len(G))} 款</dd></div><div><dt>珞珞的遊玩時數</dt><dd>{num(hr(G))}</dd></div><div><dt>諾琳的收藏</dt><dd>{num(len(G2))} 款</dd></div><div><dt>諾琳的遊玩時數</dt><dd>{num(hr(G2))}</dd></div></dl><h2>最常出現的類型</h2><ul class="k">'+''.join(f'<li>{E(t)} {n}</li>' for t,n in tag)+'</ul>'+top(G,'珞珞')+top(G2,'諾琳'),{'@type':'CollectionPage'}))
 
     # 糞作鑑定所
     RV=[r for r in A('RV') if r.get('id') or r.get('n')]
@@ -124,7 +126,7 @@ def pages(s,cards):
     slab=[c for c in C if c.get('kind')=='slab' and c.get('f')][:12]
     ci=lambda c:f'<li class="c">{pic(c["f"],c["n"],300,420)}<h3><a href="../?card={E(c["id"])}#cards">{E(c["n"])}</a></h3><p class="s">{E(c.get("set"))}</p><p class="s">{E(" ".join(str(c[k]) for k in ("gco","gr") if c.get(k)))}</p></li>'
     if C:out.append(('cards','卡牌','伍輪卡牌收藏櫃',f'伍輪的卡牌收藏，共 {num(len(C))} 筆收藏、{num(len(S))} 個系列，以寶可夢卡為主，包含鑑定卡、特典卡和卡包。','cards','og.png',
-        f'<p class="lead">收藏櫃裡有 {num(len(C))} 筆收藏、{num(len(S))} 個系列（卡片、鑑定卡、卡包和卡磚都算）。互動版可以搜尋卡名、翻面看背面，也能分享單張卡。</p>{{go}}'+(f'<h2>鑑定卡</h2><ul class="g sm">{"".join(map(ci,slab))}</ul>' if slab else '')
+        f'<p class="lead">收藏櫃裡有 {num(len(C))} 筆收藏、{num(len(S))} 個系列（卡片、鑑定卡、卡包和卡框展示組都算）。互動版可以搜尋卡名、翻面看背面，也能分享單張卡。</p>{{go}}'+(f'<h2>鑑定卡</h2><ul class="g sm">{"".join(map(ci,slab))}</ul>' if slab else '')
         +'<h2>全部系列</h2>'+''.join(f'<details><summary>{E(k)}（{len(L)}）</summary><ul>'+''.join(f'<li>{E(c["n"])}{" "+E(c["no"]) if c.get("no") else ""}</li>' for c in L)+'</ul></details>' for k,L in sorted(S.items(),key=lambda x:(-len(x[1]),x[0]))),{'@type':'CollectionPage'}))
 
     # 歌回

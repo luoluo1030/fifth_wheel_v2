@@ -245,7 +245,7 @@ window.FWG={G,G2,GC,cover};
 FWG.lab=g=>{const w=m=>m==null?'沒有':m?hr(m):'還沒玩';const f=(rvOf(g)?'<i>有評論</i>':'')+(g.a&&g.a[1]&&g.a[0]===g.a[1]?'<i class="a">全成就</i>':'');
   return `${f?`<span class="rm-fl">${f}</span>`:''}<button type="button" class="rm-lab" aria-haspopup="dialog"><b>${esc(g.n)}</b><small>${g.own?`<span>🦍 ${w(g.hl)}</span><span>🐺 ${w(g.hn)}</span>`:w(g.h)}</small></button>`};const GCN={b:GC.filter(g=>g.own==='b').length,l:GC.filter(g=>g.own==='l').length,n:GC.filter(g=>g.own==='n').length};
 const coHrs=g=>`<div class="coh"><i style="background:#b7b8ff">🦍 ${g.hl==null?'沒有':g.hl?hr(g.hl):'還沒玩'}</i><i style="background:#ffb0b0">🐺 ${g.hn==null?'沒有':g.hn?hr(g.hn):'還沒玩'}</i></div>`;
-const head=()=>{document.getElementById('recent').innerHTML=[...D].sort((a,b)=>(b.w||0)-(a.w||0)||b.last.localeCompare(a.last)).slice(0,3).map(g=>`<div class="rc" data-id="${g.id}">${cover(g)}<button type="button" class="rm-lab" aria-haspopup="dialog"><b>${esc(g.n)}</b><small>${g.w?'近兩週玩了 '+hr(g.w):g.last?'最近遊玩 '+fmt(g.last):''}</small><small>總計 ${hr(g.h)}</small></button></div>`).join('');document.getElementById('gstat').textContent=WHO===2?`共同遊戲庫：兩人都有 ${GCN.b} 款、只有珞珞有 ${GCN.l} 款、只有諾琳有 ${GCN.n} 款（${fmt(GS.date)}）；最近遊玩日期只有珞珞的 Steam 有公開`:`${WHO?'諾琳':'珞珞'}的 Steam 遊戲庫共 ${DS.count} 款，累計遊玩約 ${DS.hrs.toLocaleString('en-US')} 小時（${fmt(DS.date)}）${WHO?'，她的 Steam 沒有公開最近遊玩日期，所以依時數排列':''}`;};head();
+const head=()=>{document.getElementById('recent').innerHTML=[...D].sort((a,b)=>(b.w||0)-(a.w||0)||b.last.localeCompare(a.last)).slice(0,3).map(g=>`<div class="rc" data-id="${g.id}">${cover(g)}<button type="button" class="rm-lab" aria-haspopup="dialog"><b>${esc(g.n)}</b><small>${g.w?'近兩週玩了 '+hr(g.w):g.last?'最近遊玩 '+fmt(g.last):''}</small><small>總計 ${hr(g.h)}</small></button></div>`).join('');document.getElementById('gstat').textContent=WHO===2?`共同遊戲庫：兩人都有 ${GCN.b} 款、只有珞珞有 ${GCN.l} 款、只有諾琳有 ${GCN.n} 款（${fmt(GS.date)}）；最近遊玩日期只有珞珞的 Steam 有公開`:`${WHO?'諾琳':'珞珞'}的 Steam 帳號共 ${DS.count} 款，累計遊玩約 ${DS.hrs.toLocaleString('en-US')} 小時（${fmt(DS.date)} 統計）${D.length<DS.count?`；這裡查得到其中 ${D.length} 款`:''}${WHO?'，她的 Steam 沒有公開最近遊玩日期，所以依時數排列':''}`;};head();
 const chips=document.getElementById('chips');chips.innerHTML=FL.map((f,i)=>`<button class="chip" type="button" data-i="${i}" aria-pressed="${i===0}">${f[0]}</button>`).join('');
 const q=document.getElementById('q');
 const tsel=document.getElementById('tag');let tg='';const tagOpts=()=>{const c={};D.forEach(g=>(g.t||[]).forEach(x=>c[x]=(c[x]||0)+1));tsel.innerHTML='<option value="">所有標籤</option>'+Object.entries(c).filter(e=>e[1]>=3).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<option value="${esc(k)}">${esc(k)}（${v}）</option>`).join('')};tagOpts();
@@ -576,7 +576,7 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
     games:()=>img(recent()),kuso:()=>img(recent()),'games-done':()=>img(recent()),
     vinyl:()=>img(VN.map(v=>v?.f)),
     pets:()=>img(PETS.map(p=>p?.cover).filter(u=>/^pets\//.test(u||''))),
-    museum:()=>pf('museum/index.html'),
+    museum:()=>pf('museum/index.html?embed=1'),   // 要和頁面裡 iframe 的網址一樣，不然會下載兩次
     spotify:()=>{if(!window.__fwSp)window.__fwSp=fetch(SPW,{cache:'no-store'}).catch(()=>null)}};
   let t=null;
   const arm=e=>{const a=e.target.closest?.('a[href^="#"]');if(!a)return;const k=a.getAttribute('href').slice(1);if(!JOB[k]||done.has(k))return;

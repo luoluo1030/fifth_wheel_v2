@@ -376,9 +376,12 @@ const FWcardsInit=()=>{
 
   // ---------- 檢視窗：傾斜、反光、翻面 ----------
   let cur=0,flip=false,gyro=null;
+  // 圖片說明（2026-12-27）：很多張共用同一張卡背圖時寫清楚；另有實拍照也寫。正面是不是參考圖沒有記錄，不猜，看頁面上方的說明
+  const BN=new Map();for(const c of L)if(c.b)BN.set(c.b,(BN.get(c.b)||0)+1);
+  const picNote=c=>[c.b&&BN.get(c.b)>1&&c.kind!=='frame'?'背面是同款卡共用的卡背圖':'',c.x?'另有實拍照':''].filter(Boolean).join('；');
   const dl=c=>c.kind==='frame'?[['框內卡片',incs(c).join('、')],['系列',c.set],['卡號',c.no],['語言',c.lang],['稀有度',c.rar],['持有組數',qty(c)>1?qty(c)+' 組':''],['收藏者',WN[c.who]],['入手日',c.got]].filter(x=>x[1])
     :c.kind==='pack'?[['系列',c.set],['語言',c.lang],['持有包數',qty(c)+' 包'],['類型','未開封卡包'],['收藏者',WN[c.who]],['入手日',c.got]].filter(x=>x[1])
-    :[['系列',c.set],['卡號',c.no],['語言',c.lang],['稀有度',c.rar],['持有張數',qty(c)+' 張'],['類型',KN[c.kind]+(HN[c.holo]?'・'+HN[c.holo]:'')],['鑑定',grade(c)],['特典來源',c.src],['收藏者',WN[c.who]],['入手日',c.got]].filter(x=>x[1]);
+    :[['系列',c.set],['卡號',c.no],['語言',c.lang],['稀有度',c.rar],['持有張數',qty(c)+' 張'],['類型',KN[c.kind]+(HN[c.holo]?'・'+HN[c.holo]:'')],['鑑定',grade(c)],['特典來源',c.src],['收藏者',WN[c.who]],['入手日',c.got],['圖片',picNote(c)]].filter(x=>x[1]);
   const open=i=>{cur=(i+shown.length)%shown.length;flip=false;const c=shown[cur];
     view.innerHTML=`<div class="cdstage" id="cdstage"><div class="cdt" id="cdt">${cardHTML(c,1)}</div></div>
       <div class="cdinfo"><h3 data-noi18n>${E(c.n)}</h3>${c.rar||grade(c)?`<p class="cdtags">${c.rar?`<span>${E(c.rar)}</span>`:''}${grade(c)?`<span class="g">${E(grade(c))}</span>`:''}${c.kind==='promo'?'<span>特典</span>':''}</p>`:''}
