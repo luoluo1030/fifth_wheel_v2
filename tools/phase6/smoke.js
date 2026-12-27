@@ -298,9 +298,19 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     if(bad.length)throw new Error('無障礙問題：\n      '+bad.slice(0,40).join('\n      '))},o);
   await page('英文媒體頁','en/index.html','',scrollAll);
   await page('博物館','museum/index.html','',scrollAll);
-  // 番外篇：標題能回網站，點第一夜真的走進遊戲
-  await page('閉館之後','after-hours/index.html','',async pg=>{await pg.waitForSelector('#start:not([disabled])',{timeout:20000});
+  // 番外遊戲（夜間五部曲）：選單能回網站，五部都打得開；第 0 部點第一夜真的走進遊戲
+  await page('夜間五部曲','after-hours/index.html','',async pg=>{await pg.waitForSelector('.begin',{timeout:20000});
     if(!/index\.html#museum$/.test(await pg.getAttribute('#backSite','href')))throw new Error('沒有回網站的連結');
+    if(!/第 0 部/.test(await pg.innerText('.begin')))throw new Error('第一次來沒有從第 0 部開始');
+    for(const n of [2,3,4]){await pg.click(`.chap[data-ep="${n}"]`);await pg.waitForSelector('.caseSheet [data-opt]');await pg.click('.hud [data-act=home]')}
+    for(const [n,d] of [[0,'zero'],[1,'one']]){await pg.click(`.chap[data-ep="${n}"]`);await pg.frameLocator('.legacy iframe').locator('#nightStart:not([disabled])').waitFor({timeout:20000});
+      if(!(await pg.getAttribute('.legacy iframe','src')).startsWith(d+'/'))throw new Error('開錯篇章');await pg.click('.oldbar [data-act=home]')}
+    // 剪輯台：鏡頭格要夠寬、點得到（便箋曾經把它擠成一條）
+    const hub=pg.url();await pg.goto(new URL('zero/index.html',hub).href);   // 先離開選單再改存檔，不然離開時會被它存回去
+    await pg.evaluate(()=>{const k='fw.leaveaseat.v1',d=JSON.parse(localStorage.getItem(k));Object.assign(d.parts[3],{intro:true,phase:'game',stage:0,saves:{0:{j:4,mix:'A100',picks:[]}}});d.last=3;localStorage.setItem(k,JSON.stringify(d))});
+    await pg.goto(hub);await pg.click('.begin');await pg.waitForSelector('.ep3[data-mode=edit]');await pg.click('[data-k=clip3]',{timeout:4000});
+    if((await pg.locator('[data-k=clip3]').boundingBox()).width<70)throw new Error('剪輯台的鏡頭格太窄')},devices['iPhone 13']);
+  await page('閉館之後（第 0 部）','after-hours/zero/index.html','',async pg=>{await pg.waitForSelector('#start:not([disabled])',{timeout:20000});
     await pg.click('#start');await pg.waitForTimeout(600);if(await pg.isHidden('#hud'))throw new Error('按第一夜沒有進遊戲')},devices['iPhone 13']);
   for(const o of ['ask','bingo','control','counter','doodle','now-playing','roll','schedule-ticker','vote'])await page('OBS '+o,`obs/${o}/index.html`);
   await page('提問箱直播視窗','admin/ask/index.html');

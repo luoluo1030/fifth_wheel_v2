@@ -43,7 +43,7 @@ function mountTape(root,win){
  const status=root.querySelector('.toyline'),clipsEl=root.querySelector('.clips'),line=root.querySelector('.timeline'),monitor=root.querySelector('.monitor');
  function preview(i){
   stopTape();if(!hear)return;
-  const a=tape=new Audio(clips[i][1]+'.mp3');a.volume=i===0?.62:.65;
+  const a=tape=new Audio('../art/'+clips[i][1]+'.mp3');a.volume=i===0?.62:.65;
   a.play().catch(()=>{});setTimeout(()=>{if(a===tape)stopTape()},1750)
  }
  function shownSlots(){
@@ -73,7 +73,7 @@ function mountTape(root,win){
 }
 function mountArt(root,win){
  let picked=-1,order=[2,7,1,8,4,3,0,6,5],won=false;
- root.innerHTML='<div class="artPuzzle"><div class="paint"></div><div class="artAside"><img src="cabin.webp" alt="原畫參考，月亮左上，毛球右下"><div class="toyline" role="status"></div><button class="minor">請 CC 幫一格</button></div></div>';
+ root.innerHTML='<div class="artPuzzle"><div class="paint"></div><div class="artAside"><img src="../art/cabin.webp" alt="原畫參考，月亮左上，毛球右下"><div class="toyline" role="status"></div><button class="minor">請 CC 幫一格</button></div></div>';
  const board=root.querySelector('.paint'),status=root.querySelector('.toyline');
  const cells=order.map((_,i)=>{const b=document.createElement('button');b.onclick=()=>{
   if(won)return;

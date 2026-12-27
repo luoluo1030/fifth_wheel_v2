@@ -24,7 +24,7 @@ function mountStream(root,win){
  }
  root.innerHTML='<div class="fw5 fw5-studio">'+
   '<div class="fw5-monitor"><div class="fw5-label"><span>伍輪　／　試播</span><b></b></div>'+
-  '<div class="fw5-feeds">'+names.map((n,i)=>'<button aria-label="'+n+'" style="--face:'+[-51,-43.5,-49,-46.7,-48][i]+'%"><span><img alt="" src="'+art[i]+'.webp?v=2.1"></span><b>'+n+'</b></button>').join('')+'</div></div>'+
+  '<div class="fw5-feeds">'+names.map((n,i)=>'<button aria-label="'+n+'" style="--face:'+[-51,-43.5,-49,-46.7,-48][i]+'%"><span><img alt="" src="../art/'+art[i]+'.webp?v=2.1"></span><b>'+n+'</b></button>').join('')+'</div></div>'+
   '<div class="fw5-mix" hidden><div class="fw5-control"><b>'+mic+'音量</b><button aria-label="音量減一">−</button><span class="fw5-vu">'+Array.from({length:5},()=>'<i></i>').join('')+'</span><button aria-label="音量加一">＋</button></div>'+
   '<div class="fw5-frames"><b>'+camera+'取景</b>'+frameLabels.map(v=>'<button>'+v+'</button>').join('')+'</div></div>'+
   '<div class="fw5-note" role="status" aria-live="polite"></div>'+
