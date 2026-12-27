@@ -616,7 +616,7 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
     <div id="wtEdit"></div><div id="wtList"></div>
   </section>
   <section class="panel" id="p-gn" role="tabpanel">
-    <div class="bar"><h2>🧪 基因彩蛋</h2><span class="note" style="margin:0">博物館 2F 實驗室的「鍊金台」：訪客挑兩個元素合成時，會先看到你在這裡寫的彩蛋。同一種組合可以寫好幾則，存檔後約 5 分鐘更新。</span></div>
+    <div class="bar"><h2>🧪 基因彩蛋</h2><span class="note" style="margin:0">博物館 2F 實驗室的「鍊金台」：訪客挑兩個元素合成時，會先看到你在這裡寫的彩蛋。同一種組合可以寫好幾則，存檔後約 3 分鐘更新。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="gnNew">＋ 新增彩蛋</button></div>
     <div id="gnEdit"></div><div id="gnGap"></div><div id="gnList"></div>
   </section>
@@ -626,7 +626,7 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
     <div id="eaEdit"></div><div id="eaList"></div>
   </section>
   <section class="panel" id="p-cw" role="tabpanel">
-    <div class="bar"><h2>🪪 館員證</h2><span class="note" style="margin:0">「關於伍輪」介紹卡、成員頁和博物館的工作證共用這一份，填的內容都會公開。等級、常玩類型和收藏數會自動算。存檔後約 5 分鐘更新。</span></div>
+    <div class="bar"><h2>🪪 館員證</h2><span class="note" style="margin:0">「關於伍輪」介紹卡、成員頁和博物館的工作證共用這一份，填的內容都會公開。等級、常玩類型和收藏數會自動算。存檔後約 3 分鐘更新。</span></div>
     <div id="cwEdit"></div><div id="cwList"></div>
   </section>
   <section class="panel" id="p-pet" role="tabpanel">
@@ -2371,7 +2371,7 @@ function access(){
   if(ADMIN&&myId&&peopleLoaded&&!p&&!selfReg){selfReg=true;db.doc('people/'+myId).set({k:'',at:Date.now(),active:true}).catch(e=>console.warn(e))}
   const off=!OWNER&&p&&p.active===false;const ok=!off&&(ADMIN||!!p);
   if(ok){ungate();showMe();if(!started){started=true;startAll()}return}
-  if(!myId){gate('無法辨識你的 Claude 身分，後台沒辦法開通。請改用自己的 Claude 帳號登入後再打開。');return}
+  if(!myId){gate('無法辨識你的身分，後台沒辦法開通。請登出後，改用有後台權限的 GitHub 帳號重新登入。');return}
   if(p&&p.active===false){gate('你的後台權限已被管理員停用。如果這是誤會，請聯絡珞珞。');return}
   const hi=`嗨 ${ME&&ME.name||''}！`;
   if(joinAsked===true){gate(`${hi}你的伍輪身分還在等待開通，已經通知管理員了。開通後這個頁面會自動打開。`);return}
@@ -4173,7 +4173,7 @@ function startGenes(){if(!$('gnList'))return;db.collection('gene').onSnapshot(s=
     let a=v('a'),b=v('b');if(a===b){msg('兩個元素要選不一樣的');return}if(GNI[a]>GNI[b])[a,b]=[b,a];
     const d={id:e.target.dataset.id||newId('ge'),a,b,t:v('t'),x:v('x'),who:v('who'),order:+F.get('order')||0,pub:F.has('pub')};
     if(!d.t||!d.x){msg('請填標題和內容');return}
-    if(await save(db.doc('gene/'+d.id),d,'已存檔，約 5 分鐘後會更新到博物館'))$('gnEdit').innerHTML=''})}
+    if(await save(db.doc('gene/'+d.id),d,'已存檔，約 3 分鐘後會更新到博物館'))$('gnEdit').innerHTML=''})}
 /* 🧁 私房藏寶庫（2026-12-19，2026-12-26 網站改成甜點櫃）：資料在 eats 集合，網站「博物館 → 私房藏寶庫」（#treasure）
    build_admin_gh.py 把這段放進後台主程式（跟卡牌同一層），所以可以直接用 db、save、shrink、getAssets、blob、bg、esc、toast、twoStep、newId。
    一筆＝一道推薦：k 分類（drink 飲料／food 美食／rest 餐廳）n 品項（餐廳就填店名）s 店名 city 縣市 area 行政區 map 店家地圖連結
@@ -4273,7 +4273,7 @@ function startCrews(){if(!$('cwList'))return;db.collection('crew').onSnapshot(s=
   $('cwEdit').addEventListener('submit',async e=>{e.preventDefault();const F=new FormData(e.target),id=e.target.dataset.id,d={id,img:String(F.get('img')||''),pub:F.has('pub')};
     for(const f of CWF){const v=String(F.get(f.k)||'').trim();d[f.k]=f.type==='number'?(v===''?null:Math.max(0,Math.min(100,Math.round(+v)||0))):v;
       if(f.req&&!v){msg('請填'+f.label);return}if(f.url&&v&&!/^https:\/\//.test(v)){msg(f.label+' 連結要是 https:// 開頭的網址');return}}
-    if(await save(db.doc('crew/'+id),d,'已存檔，約 5 分鐘後會更新到網站和博物館'))$('cwEdit').innerHTML=''})}
+    if(await save(db.doc('crew/'+id),d,'已存檔，約 3 分鐘後會更新到網站和博物館'))$('cwEdit').innerHTML=''})}
 /* 🎮 遊戲進度與評論（2026-12-27）：原本兩個分頁合成一個。畫面跟網站的遊戲收藏館一樣是一面封面牆，
    點一款就同時打開進度（progress 集合）和評論（reviews 集合），按一次存檔兩邊一起存。資料格式沒有變。
    build_admin_gh.py 把這段放進後台主程式，所以可以直接用 GN、GL、RVS、GPS、openGp、openRv、gpSave、rvSave、esc、toast。

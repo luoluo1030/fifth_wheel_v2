@@ -24,6 +24,7 @@ rep("else{T('這個畫面不能使用 AI，請在 Claude 裡打開後台');retur
 rep('<title>伍輪後台 2.0</title>', '<title>伍輪後台</title><meta name="robots" content="noindex"><meta name="theme-color" content="#1b1410"><meta name="apple-mobile-web-app-title" content="伍輪後台"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">')
 s = s.replace('請確認已登入 Claude，並且這個頁面已分享給你。', '請確認網路正常，再重新整理。')
 # 6. 同步說明：GitHub 版存檔後由私人 repo 的 Action 自動匯出，不用等半夜、也不用按「立即更新」
+rep('無法辨識你的 Claude 身分，後台沒辦法開通。請改用自己的 Claude 帳號登入後再打開。', '無法辨識你的身分，後台沒辦法開通。請登出後，改用有後台權限的 GitHub 帳號重新登入。')
 rep("const timer=setTimeout(()=>{if(!db)gate(", "const timer=setTimeout(()=>{if(!db&&!FW.gh?.waiting)gate(")
 rep('（每天凌晨 00:00 自動同步）', '（存檔後約 3 分鐘自動更新）')
 rep('公開網站還沒同步過，存檔後按「立即更新」或等每天凌晨 00:00 的自動同步。', '公開網站還沒同步過，存檔後約 3 分鐘會自動更新。')
@@ -326,7 +327,7 @@ rep('startToys();', 'startToys();startWants();')
 # 41. 🧪 基因彩蛋（2026-12-24，fw-gene-admin.js；gene 集合 → 博物館 2F 實驗室鍊金台的手寫組合）
 rep(TYBTN, '<button role="tab" aria-selected="false" data-p="gn">🧪 基因彩蛋<small>博物館鍊金台的組合</small></button>' + TYBTN)
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-gn" role="tabpanel">
-    <div class="bar"><h2>🧪 基因彩蛋</h2><span class="note" style="margin:0">博物館 2F 實驗室的「鍊金台」：訪客挑兩個元素合成時，會先看到你在這裡寫的彩蛋。同一種組合可以寫好幾則，存檔後約 5 分鐘更新。</span></div>
+    <div class="bar"><h2>🧪 基因彩蛋</h2><span class="note" style="margin:0">博物館 2F 實驗室的「鍊金台」：訪客挑兩個元素合成時，會先看到你在這裡寫的彩蛋。同一種組合可以寫好幾則，存檔後約 3 分鐘更新。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="gnNew">＋ 新增彩蛋</button></div>
     <div id="gnEdit"></div><div id="gnGap"></div><div id="gnList"></div>
   </section>
@@ -346,7 +347,7 @@ rep('startGenes();', 'startGenes();startTreasure();')
 # 42. 🪪 館員證（2026-12-25，fw-crew-admin.js；crew 集合 → 「關於伍輪」介紹卡、成員頁和博物館的工作證）
 rep(TYBTN, '<button role="tab" aria-selected="false" data-p="cw">🪪 館員證<small>成員介紹與工作證</small></button>' + TYBTN)
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-cw" role="tabpanel">
-    <div class="bar"><h2>🪪 館員證</h2><span class="note" style="margin:0">「關於伍輪」介紹卡、成員頁和博物館的工作證共用這一份，填的內容都會公開。等級、常玩類型和收藏數會自動算。存檔後約 5 分鐘更新。</span></div>
+    <div class="bar"><h2>🪪 館員證</h2><span class="note" style="margin:0">「關於伍輪」介紹卡、成員頁和博物館的工作證共用這一份，填的內容都會公開。等級、常玩類型和收藏數會自動算。存檔後約 3 分鐘更新。</span></div>
     <div id="cwEdit"></div><div id="cwList"></div>
   </section>
   <section class="panel" id="p-pet" role="tabpanel">''')
