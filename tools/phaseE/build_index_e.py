@@ -858,4 +858,6 @@ rep('</body>', '<script id="fw-shopjs">\n' + open(os.path.join(here, 'fw-shop.js
 # 2026-12-26：首頁改成洋館門廳，只換樣式、不動架構（fw-home.css）
 rep('</head>', '<style id="fw-home">\n' + open(os.path.join(here, 'fw-home.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('<meta name="theme-color" content="#ffd23f">', '<meta name="theme-color" content="#3b2112">')
+# 2026-12-27：遊戲館的數量說清楚：Steam 帳號的總數（和統計日期）、這裡查得到幾款，是兩個數字
+rep("的 Steam 遊戲庫共 ${DS.count} 款，累計遊玩約 ${DS.hrs.toLocaleString('en-US')} 小時（${fmt(DS.date)}）", "的 Steam 帳號共 ${DS.count} 款，累計遊玩約 ${DS.hrs.toLocaleString('en-US')} 小時（${fmt(DS.date)} 統計）${D.length<DS.count?`；這裡查得到其中 ${D.length} 款`:''}")
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

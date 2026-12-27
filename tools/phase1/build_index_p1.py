@@ -128,7 +128,7 @@ rep("/* Spotify 正在聽 */",'''/* Phase 1：手機底部選單（目前位置�
     games:()=>img(recent()),kuso:()=>img(recent()),'games-done':()=>img(recent()),
     vinyl:()=>img(VN.map(v=>v?.f)),
     pets:()=>img(PETS.map(p=>p?.cover).filter(u=>/^pets\\//.test(u||''))),
-    museum:()=>pf('museum/index.html'),
+    museum:()=>pf('museum/index.html?embed=1'),   // 要和頁面裡 iframe 的網址一樣，不然會下載兩次
     spotify:()=>{if(!window.__fwSp)window.__fwSp=fetch(SPW).catch(()=>null)}};
   let t=null;
   const arm=e=>{const a=e.target.closest?.('a[href^="#"]');if(!a)return;const k=a.getAttribute('href').slice(1);if(!JOB[k]||done.has(k))return;
