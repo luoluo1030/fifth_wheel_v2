@@ -4195,8 +4195,8 @@ const EAF=[{k:'k',label:'分類',list:EAK},
   {k:'n',label:'品項（餐廳就填店名）',max:60,ph:'例如：黑糖珍珠鮮奶、炸雞排、某某拉麵'},
   {k:'s',label:'店名（飲料、美食才填）',max:60,ph:'例如：某某茶飲 公館店'},
   {k:'who',label:'誰推薦',list:[['','伍輪（不分人）'],['l','珞珞'],['n','諾琳'],['b','兩人一起']]},
-  {k:'city',label:'店家所在縣市',max:12,ph:'例如：台北市'},
-  {k:'area',label:'店家所在行政區（選填）',max:12,ph:'例如：大安區'},
+  {k:'city',label:'店家所在縣市（連鎖店可以勾好幾個）',type:'cities'},
+  {k:'area',label:'店家所在行政區（選填；勾兩個以上縣市可不填）',max:12,ph:'例如：大安區'},
   {k:'map',label:'店家地圖連結（https 開頭，選填）',max:400,full:1,ph:'Google 地圖上店家的「分享」連結'},
   {k:'rate',label:'評分（0.5～5，可填半顆）',type:'number',step:'0.5',min:'0',max5:1},
   {k:'lv',label:'價位',list:[['','不顯示'],['1','$ 銅板價'],['2','$$ 中等'],['3','$$$ 犒賞自己']]},
@@ -4206,16 +4206,24 @@ const EAF=[{k:'k',label:'分類',list:EAK},
   {k:'priv',label:'🔒 私人筆記（不會上網站）',type:'textarea',full:1,max:1000,ph:'只有後台看得到'},
   {k:'hot',label:'✦ 本日推薦（排在那一層最前面，蓋「推」字）',type:'check',def:false},
   {k:'order',label:'排序（數字小的在前）',type:'number'},{k:'pub',label:'公開到網站',type:'check'}];
+/* 縣市複選：存成「台北市、新北市」這樣的一串字（舊資料的單一縣市照用），全台都有＝「全台」 */
+const EACITY=['台北市','新北市','基隆市','桃園市','新竹市','新竹縣','苗栗縣','台中市','彰化縣','南投縣','雲林縣','嘉義市','嘉義縣','台南市','高雄市','屏東縣','宜蘭縣','花蓮縣','台東縣','澎湖縣','金門縣','連江縣'];
+const eaCities=v=>String(v||'').split(/[、，,\s]+/).map(t=>t.trim().replace(/^臺/,'台')).filter(Boolean);
+const eaCitySum=L=>L.includes('全台')?'全台都有':L.length?L.join('、'):'請選擇（可複選）';
 const eaSort=(a,b)=>(+a.order||0)-(+b.order||0)||String(a.n).localeCompare(String(b.n));
 function renderEats(){const A=Object.values(EATS).sort(eaSort);
   const row=x=>`<button class="card" type="button" data-ea="${esc(x.id)}" style="display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center;text-align:left;width:100%;cursor:pointer;margin:0 0 6px">
     <span class="ph" ${bg(x.img)} style="width:48px;height:48px;border-radius:8px;display:grid;place-items:center;font-size:24px">${x.img?'':esc((EAKN[x.k]||'🍙').split(' ')[0])}</span>
-    <span><b>${x.hot?'✦ ':''}${esc(x.n||'未命名')}</b>${x.rate?` <small>${'★'.repeat(Math.floor(x.rate))}${x.rate%1?'½':''}</small>`:''}<br><small class="note" style="margin:0">${esc([x.k==='rest'?'':x.s,[x.city,x.area].filter(Boolean).join(' '),{l:'珞珞',n:'諾琳',b:'兩人'}[x.who]].filter(Boolean).join('・'))}${x.pub===false?'・不公開':''}</small></span></button>`;
+    <span><b>${x.hot?'✦ ':''}${esc(x.n||'未命名')}</b>${x.rate?` <small>${'★'.repeat(Math.floor(x.rate))}${x.rate%1?'½':''}</small>`:''}<br><small class="note" style="margin:0">${esc([x.k==='rest'?'':x.s,[eaCities(x.city).length>1?eaCities(x.city).join('、'):x.city,eaCities(x.city).length>1?'':x.area].filter(Boolean).join(' '),{l:'珞珞',n:'諾琳',b:'兩人'}[x.who]].filter(Boolean).join('・'))}${x.pub===false?'・不公開':''}</small></span></button>`;
   $('eaList').innerHTML=A.length?EAK.map(([k,n])=>{const L=A.filter(x=>(x.k||'food')===k);return L.length?`<h3 style="margin:16px 0 8px">${esc(n)} <small class="note">${L.length} 道</small></h3>${L.map(row).join('')}`:''}).join('')
     :'<p class="note">甜點櫃還是空的，按「＋ 新增推薦」放上第一樣。</p>'}
 function eaForm(x){x=x||{id:'',pub:true,k:'drink'};
   const fld=f=>{let val=x[f.k]??'';if(f.k==='tags'&&Array.isArray(val))val=val.join('、');const lab=`<span>${esc(f.label)}</span>`;
     if(f.type==='check'){const on=f.def===false?val===true:val!==false;return `<label class="ck"><input type="checkbox" name="${f.k}"${on?' checked':''}> ${esc(f.label)}</label>`}
+    if(f.type==='cities'){const L=eaCities(val);const opts=['全台',...EACITY,...L.filter(c=>c!=='全台'&&!EACITY.includes(c))];
+      return `<div class="full ea-cities" style="grid-column:1/-1"><span>${esc(f.label)}</span><details style="border:1px solid var(--line,#ccc);border-radius:8px;padding:6px 10px;margin-top:4px"><summary style="cursor:pointer" data-eacsum>${esc(eaCitySum(L))}</summary>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px 10px;margin-top:8px">${opts.map(c=>`<label class="ck" style="display:flex;align-items:center;gap:6px;margin:0;font-size:14px${c==='全台'?';grid-column:1/-1;font-weight:700':''}"><input type="checkbox" style="width:auto;flex:none;margin:0" data-eac value="${esc(c)}"${L.includes(c)?' checked':''}> ${c==='全台'?'🗾 全台都有（勾了就不用勾縣市）':esc(c)}</label>`).join('')}</div></details>
+        <input type="hidden" name="city" value="${esc(L.join('、'))}"></div>`}
     if(f.type==='textarea')return `<label class="full">${lab}<textarea name="${f.k}" maxlength="${f.max}"${f.ph?` placeholder="${esc(f.ph)}"`:''}>${esc(val)}</textarea></label>`;
     if(f.list)return `<label>${lab}<select name="${f.k}">${f.list.map(([k,n])=>`<option value="${k}"${String(val)===k?' selected':''}>${n}</option>`).join('')}</select></label>`;
     return `<label${f.full?' class="full"':''}>${lab}<input name="${f.k}" type="${f.type||'text'}"${f.step?` step="${f.step}" min="${f.min}" max="5"`:''}${f.max?` maxlength="${f.max}"`:''}${f.ph?` placeholder="${esc(f.ph)}"`:''} value="${esc(val)}"></label>`};
@@ -4228,6 +4236,9 @@ function eaForm(x){x=x||{id:'',pub:true,k:'drink'};
 function startTreasure(){if(!$('eaList'))return;db.collection('eats').onSnapshot(s=>{EATS={};s.docs.forEach(d=>EATS[d.id]=d.data());renderEats()},err);
   $('eaNew').addEventListener('click',()=>eaForm());
   $('eaList').addEventListener('click',e=>{const b=e.target.closest('[data-ea]');if(b)eaForm(EATS[b.dataset.ea])});
+  $('eaEdit').addEventListener('change',e=>{if(!e.target.matches('[data-eac]'))return;const box=e.target.closest('.ea-cities');const all=[...box.querySelectorAll('[data-eac]')];
+    if(e.target.value==='全台'&&e.target.checked)all.forEach(c=>{if(c!==e.target)c.checked=false});else if(e.target.checked)all.find(c=>c.value==='全台').checked=false;
+    const L=all.filter(c=>c.checked).map(c=>c.value);box.querySelector('[name="city"]').value=L.join('、');box.querySelector('[data-eacsum]').textContent=eaCitySum(L)});
   $('eaEdit').addEventListener('change',async e=>{if(!e.target.matches('[data-eaimg]')||!e.target.files[0])return;const A=await getAssets();if(!A){toast('這個帳號不能上傳照片（需要編輯權限）');return}
     const G=FW.up($('eaF'),'img');$('eaMsg').textContent='上傳中…';
     try{const b=await shrink(e.target.files[0],{ratio:1,max:1200,title:'裁切照片（正方形）'});const up=await A.upload(FW.fileOf(b,'ea'));if(!G.ok())return;
@@ -4240,6 +4251,7 @@ function startTreasure(){if(!$('eaList'))return;db.collection('eats').onSnapshot
   $('eaEdit').addEventListener('submit',async e=>{e.preventDefault();const F=new FormData(e.target);const d={id:e.target.dataset.id||newId('ea')};
     for(const f of EAF){if(f.type==='check')d[f.k]=F.has(f.k);else if(f.type==='number')d[f.k]=+F.get(f.k)||0;else d[f.k]=String(F.get(f.k)||'').trim()}
     d.img=String(F.get('img')||'');d.lv=+d.lv||0;
+    {const L=eaCities(d.city);d.city=L.includes('全台')?'全台':L.join('、')}
     d.tags=d.tags?d.tags.split(/[、，,#\s]+/).map(t=>t.trim()).filter(Boolean).slice(0,6):[];
     if(!d.n){$('eaMsg').textContent='請填品項或店名';return}
     if(d.rate<0||d.rate>5){$('eaMsg').textContent='評分請填 0.5～5';return}
