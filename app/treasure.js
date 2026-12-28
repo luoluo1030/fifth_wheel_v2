@@ -17,14 +17,14 @@
   const KN={drink:'飲料',food:'美食',rest:'餐廳'};
   const demo=()=>[
     {id:'d1',k:'drink',n:'黑糖珍珠鮮奶',s:'示範茶飲',city:'台北市',area:'大安區',who:'l',rate:5,lv:1,how:'微糖去冰',hot:true,x:'珍珠 Q 到會彈，黑糖香不死甜。開台前一杯，三小時都有精神。',tags:['必點','開台前']},
-    {id:'d2',k:'drink',n:'四季春青茶',s:'示範手搖',city:'新北市',area:'板橋區',who:'n',rate:4,lv:1,how:'無糖少冰',x:'清爽解膩，配炸物剛好。'},
+    {id:'d2',k:'drink',n:'四季春青茶',s:'示範手搖',city:'台北市、新北市、台中市',who:'n',rate:4,lv:1,how:'無糖少冰',x:'清爽解膩，配炸物剛好。'},
     {id:'d3',k:'drink',n:'燕麥拿鐵',s:'示範咖啡',city:'台中市',area:'西區',who:'b',rate:4.5,lv:2,how:'熱的、燕麥奶'},
     {id:'d9',k:'drink',n:'百香多多綠',s:'示範飲料店',city:'台北市',area:'中正區',who:'n',rate:3.5,lv:1},
     {id:'d4',k:'food',n:'炸雞排',s:'示範炸物',city:'台北市',area:'士林區',who:'l',rate:4.5,lv:1,how:'不切、加辣',hot:true,x:'皮超脆，咬下去會噴汁。宵夜首選。',tags:['宵夜']},
     {id:'d5',k:'food',n:'抹茶巴斯克',s:'示範甜點',city:'台北市',area:'中山區',who:'n',rate:5,lv:2,x:'抹茶很濃，微苦剛剛好。',tags:['甜點']},
     {id:'d6',k:'food',n:'鮮肉小籠包',s:'示範點心',city:'高雄市',area:'苓雅區',who:'b',rate:3.5,lv:1},
     {id:'d7',k:'rest',n:'示範拉麵屋',city:'台北市',area:'信義區',who:'b',rate:4.5,lv:2,how:'豚骨叉燒、麵硬',x:'湯頭濃到黏嘴唇，叉燒入口即化。假日要排隊。',tags:['約會','排隊']},
-    {id:'d8',k:'rest',n:'示範火鍋',city:'新竹市',area:'東區',who:'l',rate:4,lv:3,x:'和牛拼盤很值得，聚餐好去處。',tags:['聚餐']},
+    {id:'d8',k:'rest',n:'示範火鍋',city:'全台',who:'l',rate:4,lv:3,x:'和牛拼盤很值得，聚餐好去處。',tags:['聚餐']},
     {id:'d10',k:'rest',n:'示範義式小館',city:'台南市',area:'中西區',who:'n',rate:4.5,lv:2,how:'松露燉飯'}];
   const SRC=typeof EA!=='undefined'&&Array.isArray(EA)?EA:[];
   const ALL=(SRC.length?SRC:(/[?&](mock=true|eatdemo=1)\b/.test(location.search)?demo():[])).filter(x=>x&&x.n)
@@ -34,12 +34,15 @@
   const pic=x=>{const t=[x.n,x.s,...x.tags].join(' ');
     if(x.k==='drink')return /珍珠|波霸|粉圓|奶茶|鮮奶|奶蓋|豆漿/.test(t)?0:/咖啡|拿鐵|美式|摩卡|卡布|coffee|latte/i.test(t)?1:/果|檸|梅|多多|氣泡|蘇打|冰沙|汁/.test(t)?3:/茶|tea/i.test(t)?2:3;
     return /麵包|可頌|吐司|貝果|三明治|漢堡|餅|早餐/.test(t)?8:/義大利麵|義麵|燉飯|披薩|pasta/i.test(t)?9:/火鍋|鍋|湯/.test(t)?10:/雞|炸|鹽酥|薯/.test(t)?5:/包|餃|點心|燒賣|粽/.test(t)?6:/牛排|排|燒肉|肉/.test(t)?11:/麵|拉麵|粉/.test(t)?7:4};
-  const place=x=>[x.city,x.area].filter(Boolean).join(' ');
+  /* 縣市可複選，存成「台北市、新北市」；「全台」＝到處都有 */
+  const cities=x=>String(x.city||'').split(/[、，,\s]+/).filter(Boolean);
+  const place=x=>{const L=cities(x);return L.includes('全台')?'全台':L.length>1?L.join('、'):[L[0],x.area].filter(Boolean).join(' ')};
+  const cityShort=x=>{const L=cities(x);return L.includes('全台')?'全台':L.length>1?L[0]+'等 '+L.length+' 地':L[0]||''};
   const stars=r=>{r=Math.max(0,Math.min(5,Math.round((+r||0)*2)/2));return r?`<span class="ea-star" role="img" aria-label="評分 ${r}／5">${'★'.repeat(Math.floor(r))}${r%1?'<i>★</i>':''}${'☆'.repeat(5-Math.ceil(r))}</span>`:''};
   const WHOS=['l','n'].filter(w=>ALL.some(x=>x.who===w||x.who==='b'));
   let who='';
   const item=x=>x.k==='rest'
-    ?`<button type="button" class="ea-it ea-mn m${x._i%3}" data-ea="${E(x.id)}" aria-haspopup="dialog"><b data-noi18n>${E(x.n)}</b>${x.city?`<small>${E(x.city)}</small>`:''}${x.hot?'<em aria-label="本日推薦">推</em>':''}</button>`
+    ?`<button type="button" class="ea-it ea-mn m${x._i%3}" data-ea="${E(x.id)}" aria-haspopup="dialog"><b data-noi18n>${E(x.n)}</b>${x.city?`<small>${E(cityShort(x))}</small>`:''}${x.hot?'<em aria-label="本日推薦">推</em>':''}</button>`
     :`<button type="button" class="ea-it" data-ea="${E(x.id)}" aria-haspopup="dialog"><span class="ea-pic" aria-hidden="true"><i style="--p:${pic(x)}"></i></span><span class="ea-tag"><b data-noi18n>${E(x.n)}</b></span>${x.hot?'<em aria-label="本日推薦">推</em>':''}</button>`;
   const DECO={drink:'<i class="ea-deco vase" aria-hidden="true"></i>',food:'<i class="ea-deco dome" aria-hidden="true"></i>',rest:''};
   const EMPTY={drink:'飲料還在備料',food:'甜點還在烤',rest:'菜單還在寫'};
