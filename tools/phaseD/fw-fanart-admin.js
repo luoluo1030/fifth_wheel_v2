@@ -1,10 +1,10 @@
 /* 🎨 異想創意館（2026-12-19）：資料在 fanart 集合，網站「博物館 → 異想創意館」（#fanart）
    build_admin_gh.py 把這段放進後台主程式（跟卡牌同一層），所以可以直接用 db、save、getAssets、blob、bg、esc、toast、twoStep、newId、err。
-   k：fan 觀眾二創／com 委託作品。ar 作者署名、al 作者連結（不能叫 by，by 是後台編輯者）。
+   k：fan 觀眾二創／com 委託作品／gift 贈圖。ar 作者署名、al 作者連結（不能叫 by，by 是後台編輯者）。
    上傳時在瀏覽器裡把圖縮到長邊 1200px，並把淺浮水印「© 作者・FIFTH WHEEL 伍輪」燒進圖裡，只上傳這張；原圖不會離開這台電腦。
    ok＝已取得作者同意展出，沒勾的不會上網站。priv 私人筆記（委託金額、聯絡方式）只留在後台，資料匯出不會放到網站。 */
 let FANART={};
-const FAK=[['fan','💌 觀眾二創'],['com','🖌 委託作品']];
+const FAK=[['fan','💌 觀眾二創'],['com','🖌 委託作品'],['gift','🎁 贈圖']];
 const FAKN=Object.fromEntries(FAK);
 const FAF=[{k:'n',label:'作品名稱（選填，沒填顯示「無題」）',max:80,ph:'例如：雪夜裡的伍輪'},
   {k:'ar',label:'作者署名（必填，會燒進浮水印）',max:60,ph:'例如：繪師小明'},
@@ -53,7 +53,7 @@ function faStamp(file,ar){return new Promise(async(res,rej)=>{let bmp;try{bmp=aw
   document.body.append(d);d.showModal();draw()})}
 function renderFanart(){const A=Object.values(FANART).sort(faSort);
   const tile=f=>`<button class="card petc" type="button" data-fa="${esc(f.id)}"><div class="ph" ${bg(f.img)} style="aspect-ratio:${f.w&&f.h?f.w+'/'+f.h:'4/5'};background-size:contain">${f.img?'':'🎨'}</div><b>${esc(f.n||'無題')}</b><span>${esc([f.ar&&'© '+f.ar,(FAKN[f.k]||'').replace(/^\S+ /,''),f.dt||''].filter(Boolean).join('・'))}${f.ok!==true?'・⚠️ 未勾作者同意':''}${f.pub===false?'・不公開':''}</span></button>`;
-  $('faList').innerHTML=FAK.map(([k,n])=>{const L=A.filter(f=>(f.k==='com'?'com':'fan')===k);return `<h3 style="margin:16px 0 8px">${n} <small class="note">${L.length} 件</small></h3><div class="pphg">${L.map(tile).join('')||'<p class="note">還沒有作品，按「＋ 新增作品」開始。</p>'}</div>`}).join('')}
+  $('faList').innerHTML=FAK.map(([k,n])=>{const L=A.filter(f=>(FAKN[f.k]?f.k:'fan')===k);return `<h3 style="margin:16px 0 8px">${n} <small class="note">${L.length} 件</small></h3><div class="pphg">${L.map(tile).join('')||'<p class="note">還沒有作品，按「＋ 新增作品」開始。</p>'}</div>`}).join('')}
 function fanartForm(f){f=f||{id:'',pub:true,k:'fan',ok:false};
   const fld=x=>{let val=f[x.k]??'';if(x.k==='tags'&&Array.isArray(val))val=val.join('、');const lab=`<span>${esc(x.label)}</span>`;
     if(x.type==='check'){const on=x.def===false?val===true:val!==false;return `<label class="ck"><input type="checkbox" name="${x.k}"${on?' checked':''}> ${esc(x.label)}</label>`}
