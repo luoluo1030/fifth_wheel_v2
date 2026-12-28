@@ -78,15 +78,22 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - run: python tools/phase6/gen_site.py
+      # 其他流程（資料匯出、翻譯、Twitch 同步）和排在前面的同一個流程可能剛推過 main：
+      # 每次都從最新的 main 重新產生再推，推不上去就重來。不用 rebase，兩次產生的檔案一定會互相衝突
+      - name: 從最新的 main 產生，有變動就 commit 回 repo
         env:
           SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
-      - name: 有變動就 commit 回 repo
         run: |
-          git add -A sitemap.xml robots.txt share tags_master.json public_stats.json rq.json museum-data.json games-lib.json museum-gene.json museum-board.json museum-crew.json museum-bots.json about schedule games kuso songs mediakit vinyl/index.html cards/index.html
-          if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "自動更新 sitemap、分享預覽頁與公開統計 [skip ci]"
-          # 其他流程（資料匯出、翻譯、Twitch 同步）可能剛推過 main：先拉最新版再推，失敗就重試
-          for i in 1 2 3 4; do git pull --rebase && git push && exit 0; sleep $((i*5)); done; exit 1
+          for i in 1 2 3 4; do
+            git fetch origin "$GITHUB_REF_NAME"
+            git reset --hard FETCH_HEAD
+            python tools/phase6/gen_site.py
+            git add -A sitemap.xml robots.txt share tags_master.json public_stats.json rq.json museum-data.json games-lib.json museum-gene.json museum-board.json museum-crew.json museum-bots.json about schedule games kuso songs mediakit vinyl/index.html cards/index.html
+            if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
+            git commit -m "自動更新 sitemap、分享預覽頁與公開統計 [skip ci]"
+            if git push origin "HEAD:$GITHUB_REF_NAME"; then exit 0; fi
+            sleep $((i*5))
+          done
+          exit 1

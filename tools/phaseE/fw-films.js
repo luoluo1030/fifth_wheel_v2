@@ -8,7 +8,7 @@
      篩選：類型頁籤、誰看的、看完年份、評分、搜尋
    - 點海報打開膠卷邊框的檢視窗；有雷的心得要按按鈕才顯示
    - 同一份資料另外寫成 films/fm.json，給博物館遊戲 1F 影音館的電視讀
-   - ?mock=true 或 ?fdemo=1 且沒有資料時，用內建示範資料 */
+   - ?mock=true 且沒有資料時用內建示範資料；?fdemo=1 一律用示範資料（自動測試用，有真的資料之後也測得到） */
 (()=>{
   const box=document.getElementById('filmroom');if(!box)return;
   const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -27,7 +27,7 @@
     {id:'f7',n:'玩命關頭',on:'Fast & Furious',k:'movie',yr:'2001',st:'done',ed:'2026-06',who:'l',rate:3,one:'重溫第一集，那時候的車好復古。',tags:['動作','重溫']},
     {id:'f8',n:'綜藝玩很大',k:'variety',yr:'2013',st:'done',ed:'2026-05',who:'b',rate:3.5,one:'吃飯配這個剛剛好。',tags:['台綜','下飯']}];
   const SRC=(typeof FM!=='undefined'&&Array.isArray(FM))?FM:[];
-  const ALL=(SRC.length?SRC:(/[?&](mock=true|fdemo=1)\b/.test(location.search)?demo():[])).filter(f=>f&&f.n)
+  const ALL=(/[?&]fdemo=1\b/.test(location.search)?demo():SRC.length?SRC:/[?&]mock=true\b/.test(location.search)?demo():[]).filter(f=>f&&f.n)
     .map(f=>({...f,k:K[f.k]?f.k:'movie',st:f.st==='watching'?'watching':'done',tags:Array.isArray(f.tags)?f.tags.filter(Boolean):[],img:fx(f.img)}));
   // 銀幕（內容投在上面）和放映機，沒有片單時也會擺著
   const scr=h=>`<div class="fm-cq"><div class="fm-scr"><i class="fm-crest" aria-hidden="true"></i><div class="fm-pic">${h}</div></div></div>`,PROJ='<div class="fm-proj" aria-hidden="true"></div>';

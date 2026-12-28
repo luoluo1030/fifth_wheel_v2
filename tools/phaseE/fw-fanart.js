@@ -7,7 +7,7 @@
    - 防下載（網頁沒辦法真的防止，只能嚇阻）：圖在後台上傳時就縮小並燒進浮水印；網站上圖片上面蓋一層透明遮罩、
      禁止右鍵、拖曳、iOS 長按選單；不提供原圖連結。截圖擋不了
    - ?art=<id>#fanart 直接打開一件
-   - ?mock=true 或 ?adem=1 且沒有資料時，用內建示範資料（SVG 色塊畫） */
+   - ?mock=true 且沒有資料時用內建示範資料；?adem=1 一律用示範資料（自動測試用，有真的資料之後也測得到）（SVG 色塊畫） */
 (()=>{
   const box=document.getElementById('artroom');if(!box)return;
   const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -27,7 +27,7 @@
     {id:'a6',n:'伍輪 Logo 動態圖',ar:'Pixel 小舖',al:'https://www.instagram.com/',k:'com',who:'b',dt:'2026-06-18',w:1400,h:800,img:svg(1400,800,'#264653','#e76f51','#e9c46a'),one:'把 Logo 做成像素風，開台前的倒數畫面會用到。',tags:['Logo','像素']},
     {id:'a7',n:'一起打電動',ar:'阿綠',k:'fan',who:'b',dt:'2026-05-05',w:900,h:900,img:svg(900,900,'#90be6d','#277da1','#f9c74f'),tags:['日常']}];
   const SRC=(typeof FA!=='undefined'&&Array.isArray(FA))?FA:[];
-  const ALL=(SRC.length?SRC:(/[?&](mock=true|adem=1)\b/.test(location.search)?demo():[])).filter(a=>a&&a.img&&a.ar)
+  const ALL=(/[?&]adem=1\b/.test(location.search)?demo():SRC.length?SRC:/[?&]mock=true\b/.test(location.search)?demo():[]).filter(a=>a&&a.img&&a.ar)
     .map(a=>({...a,n:a.n||'無題',k:K[a.k]?a.k:'fan',tags:Array.isArray(a.tags)?a.tags.filter(Boolean):[],img:fx(a.img),ar_:(+a.w>0&&+a.h>0)?Math.max(.45,Math.min(2.2,a.w/a.h)):.8}));
   // 畫室一角：大拱窗、畫架、矮櫃；h 是畫架上的畫布，side 是旁邊的字
   const scene=(h,side)=>`<div class="fa-scene"><div class="fa-win"><i class="fa-sky" aria-hidden="true"></i><i class="fa-window" aria-hidden="true"></i><i class="fa-stool" aria-hidden="true"></i><div class="fa-easel">${h}</div></div><div class="fa-side">${side}<i class="fa-chest" aria-hidden="true"></i></div></div>`;
