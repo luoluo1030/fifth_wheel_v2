@@ -3825,29 +3825,33 @@ function faMark(ctx,W,H,text,a,pos){const fs=Math.max(14,Math.round(Math.min(W,H
   else if(pos==='c')put(W/2,H/2);
   else put(W-fs*.8,H-fs*1.2,'right');
   ctx.restore()}
-/* 選好圖後開預覽窗：調浮水印透明度和位置，按「套用並上傳」才把縮好、燒好浮水印的 jpg 交出去 */
+/* 選好圖後開預覽窗：可以在這裡填／改作者署名，調浮水印透明度和位置，按「套用並上傳」才把縮好、燒好浮水印的 jpg 交出去
+   （2026-12-28：原本要先填作者才能選圖，提示寫在表單最下面看不到，像是「上傳了圖卻沒出現」，改成在預覽窗裡直接填） */
 function faStamp(file,ar){return new Promise(async(res,rej)=>{let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){rej(new Error('讀不到這張圖'));return}
   const r=Math.min(1,1200/Math.max(bmp.width,bmp.height)),W=Math.round(bmp.width*r),H=Math.round(bmp.height*r);
   const P=JSON.parse(localStorage.getItem('fw-fa-wm')||'{}');let a=+P.a||.14,pos=['tile','br','c'].includes(P.pos)?P.pos:'tile';
-  const text=`© ${ar}・FIFTH WHEEL 伍輪`;
+  let who=String(ar||'').trim();const text=()=>`© ${who||'作者'}・FIFTH WHEEL 伍輪`;
   const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');
-  const draw=()=>{ctx.drawImage(bmp,0,0,W,H);faMark(ctx,W,H,text,a,pos)};
+  const draw=()=>{ctx.drawImage(bmp,0,0,W,H);faMark(ctx,W,H,text(),a,pos)};
   const d=document.createElement('dialog');d.className='card';d.style.cssText='max-width:min(760px,96vw);width:100%;padding:16px;border:2px solid var(--line);border-radius:14px';
   d.innerHTML=`<h3 style="margin:0 0 8px">🎨 浮水印預覽</h3><p class="note" style="margin:0 0 10px">會縮到長邊 ${Math.max(W,H)}px，浮水印直接燒進圖裡；網站上只有這張，原圖不會上傳。</p>
     <div style="max-height:56vh;overflow:auto;text-align:center;background:var(--bg);border-radius:10px"></div>
     <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:12px 0">
+      <label style="display:flex;gap:6px;align-items:center;flex:1 1 100%">作者署名<input data-wn maxlength="60" placeholder="必填，會燒進浮水印" style="flex:1"></label>
       <label style="display:flex;gap:6px;align-items:center">位置<select data-wp><option value="tile">斜向平鋪（最難去掉）</option><option value="br">右下角</option><option value="c">正中間</option></select></label>
       <label style="display:flex;gap:6px;align-items:center;flex:1 1 220px">深淺<input type="range" min="5" max="35" step="1" data-wa style="flex:1"><output></output></label></div>
     <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" value="0">取消</button><button class="btn p" type="button" value="1">套用並上傳</button></div>`;
   d.querySelector('div').append(c);c.style.cssText='max-width:100%;height:auto;display:block;margin:auto';
   const sel=d.querySelector('[data-wp]'),rg=d.querySelector('[data-wa]'),out=d.querySelector('output');
+  const wn=d.querySelector('[data-wn]'),ok=d.querySelector('[value="1"]');wn.value=who;
+  const chk=()=>{ok.disabled=!who;ok.title=who?'':'先填作者署名'};chk();wn.oninput=()=>{who=wn.value.trim();chk();draw()};
   sel.value=pos;rg.value=Math.round(a*100);out.textContent=rg.value+'%';
   sel.onchange=()=>{pos=sel.value;draw()};rg.oninput=()=>{a=rg.value/100;out.textContent=rg.value+'%';draw()};
-  const end=v=>{d.close();d.remove();if(!v){const e=new Error('已取消');e.fwCancel=true;rej(e);return}
-    localStorage.setItem('fw-fa-wm',JSON.stringify({a,pos}));c.toBlob(b=>b?res({blob:b,w:W,h:H}):rej(new Error('圖片轉檔失敗')),'image/jpeg',.9)};
+  const end=v=>{if(v&&!who){wn.focus();return}d.close();d.remove();if(!v){const e=new Error('已取消');e.fwCancel=true;rej(e);return}
+    localStorage.setItem('fw-fa-wm',JSON.stringify({a,pos}));c.toBlob(b=>b?res({blob:b,w:W,h:H,ar:who}):rej(new Error('圖片轉檔失敗')),'image/jpeg',.9)};
   d.querySelector('[value="0"]').onclick=()=>end(false);d.querySelector('[value="1"]').onclick=()=>end(true);
   d.addEventListener('cancel',e=>{e.preventDefault();end(false)});
-  document.body.append(d);d.showModal();draw()})}
+  document.body.append(d);d.showModal();draw();if(!who)wn.focus()})}
 function renderFanart(){const A=Object.values(FANART).sort(faSort);
   const tile=f=>`<button class="card petc" type="button" data-fa="${esc(f.id)}"><div class="ph" ${bg(f.img)} style="aspect-ratio:${f.w&&f.h?f.w+'/'+f.h:'4/5'};background-size:contain">${f.img?'':'🎨'}</div><b>${esc(f.n||'無題')}</b><span>${esc([f.ar&&'© '+f.ar,(FAKN[f.k]||'').replace(/^\S+ /,''),f.dt||''].filter(Boolean).join('・'))}${f.ok!==true?'・⚠️ 未勾作者同意':''}${f.pub===false?'・不公開':''}</span></button>`;
   $('faList').innerHTML=FAK.map(([k,n])=>{const L=A.filter(f=>(FAKN[f.k]?f.k:'fan')===k);return `<h3 style="margin:16px 0 8px">${n} <small class="note">${L.length} 件</small></h3><div class="pphg">${L.map(tile).join('')||'<p class="note">還沒有作品，按「＋ 新增作品」開始。</p>'}</div>`}).join('')}
@@ -3858,9 +3862,9 @@ function fanartForm(f){f=f||{id:'',pub:true,k:'fan',ok:false};
     if(x.list)return `<label>${lab}<select name="${x.k}">${x.list.map(([k,n])=>`<option value="${k}"${String(val)===k?' selected':''}>${n}</option>`).join('')}</select></label>`;
     return `<label${x.full?' class="full"':''}>${lab}<input name="${x.k}" type="${x.type||'text'}"${x.max?` maxlength="${x.max}"`:''}${x.ph?` placeholder="${esc(x.ph)}"`:''} value="${esc(val)}"></label>`};
   $('faEdit').innerHTML=`<form class="card" id="faF" data-id="${esc(f.id)}" style="margin-bottom:14px"><h3 style="margin:0 0 10px">${f.id?'編輯':'新增'}作品</h3>
-    <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px"><label class="pthumb" style="display:grid;gap:6px;cursor:pointer;width:160px"><div class="ph" ${bg(f.img)} style="aspect-ratio:${f.w&&f.h?f.w+'/'+f.h:'4/5'};max-height:220px;border:2px solid var(--line);border-radius:8px;background:var(--bg) center/contain no-repeat;display:grid;place-items:center">${f.img?'':'🎨'}</div><span class="note" style="margin:0">作品圖（會燒進浮水印）</span><input type="file" accept="image/*" data-faimg hidden></label>
+    <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px"><label class="pthumb" style="display:grid;gap:6px;cursor:pointer;width:160px"><div class="ph" ${bg(f.img)} style="aspect-ratio:${f.w&&f.h?f.w+'/'+f.h:'4/5'};max-height:220px;border:2px solid var(--line);border-radius:8px;background:var(--bg) center/contain no-repeat;display:grid;place-items:center">${f.img?'':'🎨'}</div><span class="note" style="margin:0">作品圖（會燒進浮水印）</span><span class="note" data-fast style="margin:0;font-weight:700" aria-live="polite"></span><input type="file" accept="image/*" data-faimg hidden></label>
     <input type="hidden" name="img" value="${esc(f.img||'')}"><input type="hidden" name="w" value="${esc(f.w||'')}"><input type="hidden" name="h" value="${esc(f.h||'')}">
-    <p class="note" style="margin:0;flex:1;min-width:200px">先填「作者署名」再選圖：浮水印會寫「© 作者・FIFTH WHEEL 伍輪」。換了作者名字要重新上傳圖，浮水印才會跟著改。<br>網頁沒辦法真的防止下載（截圖一定擋得了），所以網站只放這張縮小、有浮水印的版本，再加上禁止右鍵和拖曳來嚇阻。<br>一定要先問過作者、勾「已取得作者同意展出」才會上網站。🔒 欄位只存在後台。</p></div>
+    <p class="note" style="margin:0;flex:1;min-width:200px">選圖後會跳出浮水印預覽，作者署名可以在那裡填：浮水印會寫「© 作者・FIFTH WHEEL 伍輪」。換了作者名字要重新上傳圖，浮水印才會跟著改。<br>網頁沒辦法真的防止下載（截圖一定擋得了），所以網站只放這張縮小、有浮水印的版本，再加上禁止右鍵和拖曳來嚇阻。<br>一定要先問過作者、勾「已取得作者同意展出」才會上網站。🔒 欄位只存在後台。</p></div>
     <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">${FAF.map(fld).join('')}</div>
     <p class="note" id="faMsg"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" type="submit">存檔</button><button class="btn" type="button" id="faX">取消</button>${f.id?'<button class="btn" type="button" id="faDel">刪除</button>':''}</div></form>`;
   $('faF').scrollIntoView({block:'start',behavior:'smooth'})}
@@ -3869,12 +3873,16 @@ function startFanart(){if(!$('faList'))return;db.collection('fanart').onSnapshot
   $('faList').addEventListener('click',e=>{const b=e.target.closest('[data-fa]');if(b)fanartForm(FANART[b.dataset.fa])});
   $('faEdit').addEventListener('change',async e=>{
     if(!e.target.matches('[data-faimg]')||!e.target.files[0])return;const F=$('faF'),file=e.target.files[0];e.target.value='';
-    const ar=F.querySelector('[name="ar"]').value.trim();if(!ar){$('faMsg').textContent='請先填「作者署名」，浮水印會用到';F.querySelector('[name="ar"]').focus();return}
-    const A=await getAssets();if(!A){toast('這個帳號不能上傳照片（需要編輯權限）');return}
-    const G=FW.up(F,'img');try{const r=await faStamp(file,ar);if(!G.ok())return;$('faMsg').textContent='上傳中…';const up=await A.upload(FW.fileOf(r.blob,'fanart'));if(!G.ok())return;
+    // 狀態寫在圖下面和表單最下面，失敗時也跳提示，不會只改到看不到的地方
+    const say=(t,pop)=>{$('faMsg').textContent=t;const n=F.querySelector('[data-fast]');if(n)n.textContent=t;if(pop)toast(t)};
+    const arI=F.querySelector('[name="ar"]');
+    const A=await getAssets();if(!A){say('這個帳號不能上傳照片（需要編輯權限，請重新登入後台）',1);return}
+    const G=FW.up(F,'img');try{say('準備浮水印預覽…');const r=await faStamp(file,arI.value);if(!G.ok())return;arI.value=r.ar;say('上傳中…');
+      const up=await A.upload(FW.fileOf(r.blob,'fanart'));if(!G.ok())return;
       F.querySelector('[name="img"]').value=up.id;F.querySelector('[name="w"]').value=r.w;F.querySelector('[name="h"]').value=r.h;
-      const ph=F.querySelector('.pthumb .ph');ph.style.backgroundImage=`url('${blob(up.id)}')`;ph.style.aspectRatio=r.w+'/'+r.h;ph.textContent='';$('faMsg').textContent='已上傳（含浮水印），記得按存檔'}
-    catch(x){if(!G.ok())return;console.warn(x);$('faMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}finally{G.end()}});
+      // 預覽直接用剛做好的圖，不等 ./_blob/ 從私人 repo 讀回來
+      const ph=F.querySelector('.pthumb .ph');ph.style.backgroundImage=`url('${URL.createObjectURL(r.blob)}')`;ph.style.aspectRatio=r.w+'/'+r.h;ph.textContent='';say('已上傳（含浮水印），記得按存檔')}
+    catch(x){if(!G.ok())return;console.warn(x);if(x&&x.fwCancel)say('已取消');else say('上傳失敗：'+(x&&x.message||'不明原因')+(/讀不到/.test(x&&x.message||'')?'（iPhone 的 HEIC 請先轉成 JPG 或 PNG）':''),1)}finally{G.end()}});
   $('faEdit').addEventListener('click',async e=>{if(e.target.id==='faX'){$('faEdit').innerHTML='';return}
     if(e.target.id==='faDel'){if(!twoStep(e.target,'確定刪除這件作品？'))return;
       try{const r=db.doc('fanart/'+$('faF').dataset.id);await FW.tm?.snap(r,'刪除');await r.delete();$('faEdit').innerHTML='';toast('已刪除')}catch(x){toast('刪除失敗')}}});
