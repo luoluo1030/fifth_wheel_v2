@@ -1,6 +1,6 @@
 /* fw-fanart：博物館「🎨 異想創意館」（#fanart，2026-12-19）
    - 資料：資料 repo 的 fanart 集合 → 匯出成 const FA=[...]（圖在網站 fanart/<id>.jpg，旁邊有 _thumb_400w／_full_1200w.webp）
-     id n(作品名) ar(作者署名) al(作者連結 https) k(fan 觀眾二創／com 委託) who(l/n/b 畫的是誰) dt(日期) one(作者的話) note(伍輪的感想) tags[] img w h(圖的寬高)
+     id n(作品名) ar(作者署名) al(作者連結 https) k(fan 觀眾二創／com 委託／gift 贈圖) who(l/n/b 畫的是誰) dt(日期) one(作者的話) note(伍輪的感想) tags[] img w h(圖的寬高)
      沒勾作者同意 ok 的、私人筆記 priv 本來就不匯出
    - 版面：畫家的畫室。大拱窗外的天空跟著台北時間變，窗前畫架放最新的一件；其他作品大小錯落，用鍊子掛在黃銅掛畫軌，
      觀眾二創用木框、委託作品用金框，每幅上面有一盞畫燈。點作品打開「展品說明牌」檢視窗，可以左右翻上一件／下一件
@@ -15,7 +15,7 @@
   const IMGA=(u,s)=>typeof window.fwImgA==='function'?window.fwImgA(u,s):`src="${u}"`;
   const GHV='https://luoluo1030.github.io/fifth_wheel_v2/',fx=p=>typeof p==='string'&&p.startsWith('fanart/')?GHV+p:p;
   const WN={l:'珞珞',n:'諾琳',b:'珞珞與諾琳'};
-  const K={fan:['💌','觀眾二創'],com:['🖌','委託作品']};
+  const K={fan:['💌','觀眾二創'],com:['🖌','委託作品'],gift:['🎁','贈圖']};
   const HASH=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
   const svg=(w,h,a,b,c)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#g)"/><circle cx="${w*.62}" cy="${h*.38}" r="${Math.min(w,h)*.22}" fill="${c}" opacity=".85"/><path d="M0 ${h*.8} Q ${w*.3} ${h*.6} ${w*.55} ${h*.78} T ${w} ${h*.7} V ${h} H 0Z" fill="#0003"/></svg>`);
   const demo=()=>[
@@ -25,7 +25,7 @@
     {id:'a4',n:'糞作輪盤之夜',ar:'路人甲',k:'fan',who:'b',dt:'2026-09-14',w:1200,h:1200,img:svg(1200,1200,'#6a4c93','#1982c4','#ffca3a'),one:'輪盤轉到那款遊戲的瞬間，聊天室笑翻。',tags:['迷因','直播回顧']},
     {id:'a5',n:'貓咪店長',ar:'Kumo',k:'fan',who:'l',dt:'2026-08-01',w:1000,h:800,img:svg(1000,800,'#f4a261','#2a9d8f','#e9c46a'),tags:['小夥伴']},
     {id:'a6',n:'伍輪 Logo 動態圖',ar:'Pixel 小舖',al:'https://www.instagram.com/',k:'com',who:'b',dt:'2026-06-18',w:1400,h:800,img:svg(1400,800,'#264653','#e76f51','#e9c46a'),one:'把 Logo 做成像素風，開台前的倒數畫面會用到。',tags:['Logo','像素']},
-    {id:'a7',n:'一起打電動',ar:'阿綠',k:'fan',who:'b',dt:'2026-05-05',w:900,h:900,img:svg(900,900,'#90be6d','#277da1','#f9c74f'),tags:['日常']}];
+    {id:'a7',n:'一起打電動',ar:'阿綠',k:'gift',who:'b',dt:'2026-05-05',w:900,h:900,img:svg(900,900,'#90be6d','#277da1','#f9c74f'),tags:['日常']}];
   const SRC=(typeof FA!=='undefined'&&Array.isArray(FA))?FA:[];
   const ALL=(/[?&]adem=1\b/.test(location.search)?demo():SRC.length?SRC:/[?&]mock=true\b/.test(location.search)?demo():[]).filter(a=>a&&a.img&&a.ar)
     .map(a=>({...a,n:a.n||'無題',k:K[a.k]?a.k:'fan',tags:Array.isArray(a.tags)?a.tags.filter(Boolean):[],img:fx(a.img),ar_:(+a.w>0&&+a.h>0)?Math.max(.45,Math.min(2.2,a.w/a.h)):.8}));

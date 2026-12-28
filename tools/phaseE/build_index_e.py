@@ -332,7 +332,7 @@ rep('<section class="band page" id="spotify">', '''<section class="band page" id
   <h2>博物館</h2>
   <hr class="mdiv">
   <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">異想創意館</h3>
-  <p class="lede">觀眾送給伍輪的二創，還有委託繪師畫的作品，一幅一幅掛上牆。點畫框看作者的話；作品版權都屬於原作者。</p>
+  <p class="lede">觀眾送給伍輪的二創和贈圖，還有委託繪師畫的作品，一幅一幅掛上牆。點畫框看作者的話；作品版權都屬於原作者。</p>
   <div id="artroom"></div>
 </div></section>
 <section class="band page" id="spotify">''')
