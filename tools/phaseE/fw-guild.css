@@ -122,12 +122,12 @@
 #links.guild h2{color:light-dark(#3a221d,#f8dc93);text-align:center}
 #links .gt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px;align-items:start;margin-top:22px}
 #links .gt-d{display:flex;flex-direction:column;align-items:center}
-#links .gt .llh{box-sizing:border-box;margin:0 0 -8px;z-index:1;color:#f8dc93;font-weight:900;font-size:19px;background:#1e4a3a;border:3px solid;border-color:#f8dc93 #8f6420 #8f6420 #f8dc93;padding:6px 18px;filter:drop-shadow(0 3px 2px #0005)}
+#links .gt .llh{box-sizing:border-box;margin:0 0 14px;color:#f8dc93;font-weight:900;font-size:19px;background:#1e4a3a;border:3px solid;border-color:#f8dc93 #8f6420 #8f6420 #f8dc93;padding:6px 18px;filter:drop-shadow(0 3px 2px #0005)}
 #links .gt-g{width:min(100%,280px);height:auto;filter:drop-shadow(0 5px 3px #0006);transition:filter .2s}#links .gt-d:hover .gt-g{filter:drop-shadow(0 5px 3px #0006) brightness(1.12)}
 #links .gt .ll{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;width:100%;margin-top:14px}
 #links .gt .ll a{min-height:54px;padding:6px 14px;border-radius:0;border:3px solid;border-color:#fff #b98f57 #b98f57 #fff;background:var(--pa);color:var(--gk);flex-direction:column;align-items:flex-start;justify-content:center;gap:0;font-size:17px;line-height:1.3}#links .gt .ll a span{color:var(--gs);opacity:1;text-align:left;font-size:14px}
 #links .gt .ll a:hover{background:#f8dc93;border-color:#fff #8f6420 #8f6420 #fff}
-@media(max-width:820px){#links .gt{grid-template-columns:minmax(0,1fr)}#links .gt-g{width:190px}#links .gt .ll{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){#links .gt{grid-template-columns:minmax(0,1fr);row-gap:44px}#links .gt-g{width:190px}#links .gt .ll{grid-template-columns:1fr 1fr}}
 /* ---- Media Kit：攤開的公會名冊（只改畫面，列印和存 PDF 維持原樣） ---- */
 @media screen{
 #mediakit{--card:#fff8e8;--ink:#3a221d;--soft:#6b4a33;--bg:#f7e7c6;--line:#4a2b26;background:linear-gradient(light-dark(#0000,#0b0a1c80),light-dark(#0000,#0b0a1c80)),url(../assets/museum/leather.webp) 0 0/384px;color:#3a221d;color-scheme:light}
