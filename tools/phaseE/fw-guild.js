@@ -70,6 +70,7 @@
     else if(e.target.closest('#cpm,#cptpl'))say('mail')});
 
   /* ---- 社群連結：三座傳送門 ---- */
-  const lk=document.querySelector('#links .wrap');if(lk){const g=mk('div','gt');[...lk.querySelectorAll('h3.llh')].forEach((h,i)=>{const l=h.nextElementSibling;if(!l?.matches('.ll'))return;
-    const d=mk('div','gt-d');d.append(h,Object.assign(mk('img','gt-g'),{loading:'lazy',width:407,height:465,src:`assets/guild/gate_${['b','y','r'][i%3]}.webp`,alt:''}),l);g.append(d)});lk.append(g);document.getElementById('links').classList.add('guild')}
+  // 由左到右：珞珞（金）、伍輪（藍）、諾琳（紅）；頁面原本的順序是伍輪、珞珞、諾琳
+  const lk=document.querySelector('#links .wrap');if(lk){const g=mk('div','gt'),hs=[...lk.querySelectorAll('h3.llh')];if(hs.length>1)hs.splice(0,2,hs[1],hs[0]);hs.forEach((h,i)=>{const l=h.nextElementSibling;if(!l?.matches('.ll'))return;
+    const d=mk('div','gt-d');d.append(h,Object.assign(mk('img','gt-g'),{loading:'lazy',width:407,height:465,src:`assets/guild/gate_${['y','b','r'][i%3]}.webp`,alt:''}),l);g.append(d)});lk.append(g);document.getElementById('links').classList.add('guild')}
 })();
