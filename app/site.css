@@ -2926,10 +2926,20 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 #links .gt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px;align-items:start;margin-top:22px}
 #links .gt-d{display:flex;flex-direction:column;align-items:center}
 #links .gt .llh{box-sizing:border-box;margin:0 0 14px;color:#f8dc93;font-weight:900;font-size:19px;background:#1e4a3a;border:3px solid;border-color:#f8dc93 #8f6420 #8f6420 #f8dc93;padding:6px 18px;filter:drop-shadow(0 3px 2px #0005)}
-#links .gt-g{width:min(100%,280px);height:auto;filter:drop-shadow(0 5px 3px #0006);transition:filter .2s}#links .gt-d:hover .gt-g{filter:drop-shadow(0 5px 3px #0006) brightness(1.12)}
+#links .gt-g{position:relative;width:min(100%,280px);aspect-ratio:407/465;filter:drop-shadow(0 5px 3px #0006);transition:filter .2s}#links .gt-d:hover .gt-g{filter:drop-shadow(0 5px 3px #0006) brightness(1.12)}
 #links .gt .ll{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;width:100%;margin-top:14px}
 #links .gt .ll a{min-height:54px;padding:6px 14px;border-radius:0;border:3px solid;border-color:#fff #b98f57 #b98f57 #fff;background:var(--pa);color:var(--gk);flex-direction:column;align-items:flex-start;justify-content:center;gap:0;font-size:17px;line-height:1.3}#links .gt .ll a span{color:var(--gs);opacity:1;text-align:left;font-size:14px}
 #links .gt .ll a:hover{background:#f8dc93;border-color:#fff #8f6420 #8f6420 #fff}
+/* 門洞在石門圖的 x 97–308、y 113–403；漩渦的中心在 (203,270)，直徑要大於門洞對角線，轉到任何角度才不會露出邊角 */
+#links .gt-g img{position:absolute;inset:0;width:100%;height:100%}
+#links .gt-v{position:absolute;left:22%;top:23%;width:55.6%;height:65%;overflow:hidden}
+#links .gt-w{position:absolute;left:50.2%;top:53.8%;width:158%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:url(../assets/guild/swirl_y.webp) 50%/100%;animation:gtspin 26s linear infinite}
+#links .gt-w.gt-2{width:215%;opacity:.32;mix-blend-mode:screen;animation-duration:41s}
+#links .gt-b .gt-w{background-image:url(../assets/guild/swirl_b.webp)}#links .gt-r .gt-w{background-image:url(../assets/guild/swirl_r.webp)}
+#links .gt-s{position:absolute;aspect-ratio:1;translate:-50% -50%;opacity:0;background:url(../assets/guild/spark.webp) 0 calc(var(--k)*100%/3)/400%;animation:gtstar 5s step-end infinite}
+@keyframes gtspin{to{rotate:360deg}}
+@keyframes gtstar{0%{opacity:.9;background-position-x:0}5%{opacity:1;background-position-x:33.333%}11%{opacity:1;background-position-x:66.667%}21%{opacity:1;background-position-x:33.333%}26%{opacity:.8;background-position-x:100%}32%,to{opacity:0}}
+@media(prefers-reduced-motion:reduce){#links .gt-w,#links .gt-s{animation:none}#links .gt-s{opacity:1;background-position-x:33.333%}}
 @media(max-width:820px){#links .gt{grid-template-columns:minmax(0,1fr);row-gap:44px}#links .gt-g{width:190px}#links .gt .ll{grid-template-columns:1fr 1fr}}
 /* ---- Media Kit：攤開的公會名冊（只改畫面，列印和存 PDF 維持原樣） ---- */
 @media screen{
