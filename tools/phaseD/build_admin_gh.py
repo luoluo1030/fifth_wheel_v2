@@ -260,7 +260,7 @@ rep('function startPets(){', open(os.path.join(here, 'fw-films-admin.js'), encod
 rep('startGear();', 'startGear();startFilms();')
 # 26. 🎨 異想創意館（2026-12-19，fw-fanart-admin.js；fanart 集合 → 網站 #fanart）。上傳時縮圖＋燒進浮水印
 BKBTN = '<button role="tab" aria-selected="false" data-p="book">📚 藏書閣<small>近期閱讀的書</small></button>'
-rep(BKBTN, BKBTN + '<button role="tab" aria-selected="false" data-p="art">🎨 創意館<small>觀眾二創與委託</small></button>')
+rep(BKBTN, BKBTN + '<button role="tab" aria-selected="false" data-p="art">🎨 創意館<small>二創、委託、贈圖</small></button>')
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-art" role="tabpanel">
     <div class="bar"><h2>🎨 異想創意館</h2><span class="note" style="margin:0">網站「博物館 → 異想創意館」。上傳時圖會縮小並燒進淺浮水印；要勾「已取得作者同意展出」才會上網站。存檔後約 3 分鐘自動更新；🔒 私人筆記不會上網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="faNew">＋ 新增作品</button></div>
@@ -270,7 +270,7 @@ rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="pan
 rep('function startPets(){', open(os.path.join(here, 'fw-fanart-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startBooks();', 'startBooks();startFanart();')
 # 27. ⏳ 時光標本室（2026-12-19，fw-timeline-admin.js；timeline 集合 → 網站 #timeline 年表）
-ARTBTN = '<button role="tab" aria-selected="false" data-p="art">🎨 創意館<small>觀眾二創與委託</small></button>'
+ARTBTN = '<button role="tab" aria-selected="false" data-p="art">🎨 創意館<small>二創、委託、贈圖</small></button>'
 rep(ARTBTN, ARTBTN + '<button role="tab" aria-selected="false" data-p="tl">⏳ 時光標本室<small>網站與頻道年表</small></button>')
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-tl" role="tabpanel">
     <div class="bar"><h2>⏳ 時光標本室</h2><span class="note" style="margin:0">網站「博物館 → 時光標本室」的年表。每個里程碑是一個標本瓶，依年份埋進地層。存檔後約 3 分鐘自動更新網站。</span></div>

@@ -15,7 +15,7 @@
   const IMGA=(u,s)=>typeof window.fwImgA==='function'?window.fwImgA(u,s):`src="${u}"`;
   const GHV='https://luoluo1030.github.io/fifth_wheel_v2/',fx=p=>typeof p==='string'&&p.startsWith('fanart/')?GHV+p:p;
   const WN={l:'珞珞',n:'諾琳',b:'珞珞與諾琳'};
-  const K={fan:['💌','觀眾二創'],com:['🖌','委託作品'],gift:['🎁','贈圖']};
+  const K={fan:['💌','二創'],com:['🖌','委託'],gift:['🎁','贈圖']};
   const HASH=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
   const svg=(w,h,a,b,c)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#g)"/><circle cx="${w*.62}" cy="${h*.38}" r="${Math.min(w,h)*.22}" fill="${c}" opacity=".85"/><path d="M0 ${h*.8} Q ${w*.3} ${h*.6} ${w*.55} ${h*.78} T ${w} ${h*.7} V ${h} H 0Z" fill="#0003"/></svg>`);
   const demo=()=>[
