@@ -13,11 +13,12 @@
   const IMGA=(u,s)=>typeof window.fwImgA==='function'?window.fwImgA(u,s):`src="${u}"`;
   // 照片放在 GitHub Pages（英文版 en/ 也讀得到）
   const GHV='https://luoluo1030.github.io/fifth_wheel_v2/',fx=p=>typeof p==='string'&&p.startsWith('outfits/')?GHV+p:p;
-  const CAT={top:['👚','上衣'],outer:['🧥','外套'],bottom:['👖','下身'],dress:['👗','洋裝／連身'],shoes:['👟','鞋子'],bag:['👜','包包'],acc:['💍','配件'],other:['✨','其他']};
+const CAT={top:'上衣',outer:'外套',bottom:'下身',dress:'洋裝／連身',shoes:'鞋子',bag:'包包',acc:'配件',other:'其他'};
   // 單品圖示：先看分類名稱（長裙、吊飾、襪子…），再看品名，都對不到才用大類的圖示
-  const ICO=[[/襪/,'🧦'],[/裙/,'👗'],[/圍巾|披肩/,'🧣'],[/手套/,'🧤'],[/帽/,'🧢'],[/墨鏡|太陽眼鏡/,'🕶'],[/眼鏡/,'👓'],[/項鍊/,'📿'],[/戒指/,'💍'],[/耳環|耳針|耳夾/,'💎'],[/手錶|腕錶/,'⌚'],[/鑰匙圈/,'🔑'],[/吊飾/,'🎀'],[/靴/,'👢'],[/高跟/,'👠'],[/後背包/,'🎒']];
-  const hit=t=>ICO.find(([r])=>r.test(t||''))?.[1];
-  const ico=i=>hit(i.cl)||(['bottom','shoes','acc'].includes(i.c)?hit(i.n):'')||CAT[i.c][0];
+  // 單品前面的線條圖示（不放表情符號）：襪子、首飾看名字，其他看分類，配件和其他用吊牌
+  const ICO={top:'M8 4 4 6.5 2.5 11l3 1V20h13v-8l3-1L20 6.5 16 4c-.6 1.8-2 2.8-4 2.8S8.6 5.8 8 4z',outer:'M8.5 3 5 5.5 3 15h3v6h12v-6h3L19 5.5 15.5 3 12 8zM12 8v13',bottom:'M7 3h10l1.5 18h-5L12 9l-1.5 12h-5zM6.8 6.5h10.4',dress:'M9 3v3L7.5 9.5 10 12 5 21h14l-5-9 2.5-2.5L15 6V3l-3 2.5zM10 12h4',shoes:'M3 8.5V17h18c0-3-2-4-5-4.5C13 12 11 10.5 10 8c-2 1.5-5 2-7 .5zM3 17v2.5h18V17',bag:'M5 10h14l1.5 10h-17zM8.5 10V8a3.5 3.5 0 0 1 7 0v2',gem:'M7 4h10l4 5-9 11L3 9zM3 9h18M9 9l3 11 3-11',sock:'M9 3h7v9l-6 7a3.6 3.6 0 0 1-5-5l4-4zM9 6.5h7',tag:'M4 4h8l8.5 8.5-8 8L4 12zM8 8h.01'};
+  const ico=i=>{const t=(i.cl||'')+(i.c==='acc'?i.n:''),k=/襪/.test(t)?'sock':/項鍊|戒指|耳環|耳針|耳夾|手鍊|胸針/.test(t)?'gem':ICO[i.c]?i.c:'tag';
+    return `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${ICO[k]}"/></svg>`};
   const CO=Object.keys(CAT);
   const WD='日一二三四五六';
   const today=()=>new Date(Date.now()+8*36e5).toISOString().slice(0,10); // 台北日期
@@ -50,14 +51,14 @@
   const cssU=u=>String(u).replace(/["'\\()\s<>]/g,c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0'));
   const pic=(o,big)=>o.img?(big?`<img src="${E(IMG(o.img,'f'))}" alt="${E(md(o.d))}的穿搭${o.t?'：'+E(o.t):''}" loading="lazy" decoding="async">`
       :`<img ${IMGA(E(o.img),'(max-width:760px) 42vw, 200px')} alt="${E(md(o.d))}的穿搭" loading="lazy" decoding="async">`)
-    :`<div class="ofph"><span>👗</span><b>${E(o.t||md(o.d))}</b></div>`;
-  const items=o=>o.items.length?`<ul class="ofitems">${[...o.items].sort((a,b)=>CO.indexOf(a.c)-CO.indexOf(b.c)).map(i=>`<li><span class="ofic" aria-hidden="true">${ico(i)}</span><span class="ofin"><small>${E(i.cl||CAT[i.c][1])}${i.b?` · ${E(i.b)}`:''}</small><b>${E(i.n)}</b>${i.v?`<em>${E(i.v)}</em>`:''}</span>${okU(i.u)?`<a class="btn ofgo" href="${E(i.u)}" target="_blank" rel="noopener nofollow" title="${E(host(i.u))}">看單品 ↗</a>`:''}</li>`).join('')}</ul>`:'<p class="small">這套還沒有列單品。</p>';
+    :`<div class="ofph"><b>${E(o.t||md(o.d))}</b></div>`;
+  const items=o=>o.items.length?`<ul class="ofitems">${[...o.items].sort((a,b)=>CO.indexOf(a.c)-CO.indexOf(b.c)).map(i=>`<li><span class="ofic" aria-hidden="true">${ico(i)}</span><span class="ofin"><small>${E(i.cl||CAT[i.c])}${i.b?` · ${E(i.b)}`:''}</small><b>${E(i.n)}</b>${i.v?`<em>${E(i.v)}</em>`:''}</span>${okU(i.u)?`<a class="btn ofgo" href="${E(i.u)}" target="_blank" rel="noopener nofollow" title="${E(host(i.u))}">看單品 ↗</a>`:''}</li>`).join('')}</ul>`:'<p class="small">這套還沒有列單品。</p>';
   const dots=L=>(L||[]).map(HX).filter(Boolean).map(h=>`<i style="background:${h}" title="${h}"></i>`).join('');
   // 細節圖：從主圖照記下的位置裁出來（cr 是 0～1 的比例）
   const crop=(o,cr)=>{if(!o.img||!cr||!(cr.w>0&&cr.h>0))return '';const w=Math.min(1,cr.w),h=Math.min(1,cr.h),cl=v=>Math.min(100,Math.max(0,v));
     const px=w<1?cl(cr.x/(1-w)*100):0,py=h<1?cl(cr.y/(1-h)*100):0;
     return `<span class="ofcrop" style="aspect-ratio:${(w*2/(h*3)).toFixed(3)};background-image:url(&quot;${E(cssU(IMG(o.img,'f')))}&quot;);background-size:${(100/w).toFixed(2)}% ${(100/h).toFixed(2)}%;background-position:${px.toFixed(2)}% ${py.toFixed(2)}%" aria-hidden="true"></span>`};
-  const sec=(ic,t,body,op)=>body?`<details class="ofsec"${op?' open':''}><summary><span aria-hidden="true">${ic}</span> ${t}</summary><div class="ofsecb">${body}</div></details>`:'';
+  const sec=(t,body,op)=>body?`<details class="ofsec"${op?' open':''}><summary>${t}</summary><div class="ofsecb">${body}</div></details>`:'';
   const more=o=>{
     const tips=(o.tips||[]).filter(x=>x&&x.t).map(x=>`<li>${crop(o,x.cr)}<span><b>${E(x.t)}</b>${x.x?`<small>${E(x.x)}</small>`:''}</span></li>`).join('');
     const fits=(o.fits||[]).filter(x=>x&&x.k&&x.x).map(x=>`<li><b>${E(x.k)}</b><span>${E(x.x)}</span></li>`).join('');
@@ -67,15 +68,15 @@
     const opts=(o.sopt||[]).filter(x=>x&&x.k);
     const qz=o.sq?`<p class="ofq"><b>${E(o.sq)}</b>${o.sqd?`<br>${E(o.sqd)}`:''}</p>${o.abc?`<img class="ofabc" src="${E(IMG(o.abc,'f'))}" alt="${E(o.sq)}的示意圖" loading="lazy" decoding="async">`:''}
       ${opts.length?`<ol class="ofopts">${opts.map(x=>`<li${x.k===o.sans?' class="me"':''}><b>${E(x.k)}</b> ${E(x.n)}${x.k===o.sans?' <span>← 我選這個</span>':''}</li>`).join('')}</ol>`:''}${o.sax?`<p class="ofsax">${E(o.sax)}</p>`:''}`:'';
-    return sec('🔍','細節重點',tips?`<ul class="oftips">${tips}</ul>`:'')
-      +sec('📏','珞珞的試穿筆記',o.bd||fits?`${o.bd?`<p class="ofbd">${E(o.bd)}</p>`:''}${fits?`<ul class="offits">${fits}</ul>`:''}`:'')
-      +sec('🪞','兩套造型對照',vs)+sec('✏️','美感練習',qz)};
+    return sec('細節重點',tips?`<ul class="oftips">${tips}</ul>`:'')
+      +sec('珞珞的試穿筆記',o.bd||fits?`${o.bd?`<p class="ofbd">${E(o.bd)}</p>`:''}${fits?`<ul class="offits">${fits}</ul>`:''}`:'')
+      +sec('兩套造型對照',vs)+sec('美感練習',qz)};
   const detail=(o,big,lab)=>`<div class="ofshow"><div class="ofhang"><i class="ofhook" aria-hidden="true"></i><div class="ofpic">${pic(o,big)}</div></div>
     <div class="ofinfo"><p class="oflab">${lab?`<span class="oftoday">${lab}</span>`:''}${o.no?`<span class="ofno">LOOK ${E(o.no)}</span>`:''}<span>${E(md(o.d))}</span>${o.occ?`<span class="ofocc">${E(o.occ)}</span>`:''}</p>
       ${o.t?`<h3>${E(o.t)}</h3>`:''}${o.sub?`<p class="ofsub">${E(o.sub)}</p>`:''}${o.note?`<p class="ofnote">${E(o.note)}</p>`:''}
       ${(o.colors||[]).length?`<ul class="ofcols" aria-label="配色">${o.colors.filter(c=>c&&c.n).map(c=>`<li>${HX(c.h)?`<i style="background:${HX(c.h)}" aria-hidden="true"></i>`:''}<span><b>${E(c.n)}</b>${c.x?`<small>${E(c.x)}</small>`:''}</span></li>`).join('')}</ul>`:''}
-      ${items(o)}${o.hair?`<p class="ofhair"><span aria-hidden="true">💄</span> ${E(o.hair)}</p>`:''}
-      ${more(o)}<p class="ofai">🤖 由 ChatGPT 每日搭配${o.disc?`。${E(o.disc)}`:''}</p></div></div>`;
+      ${items(o)}${o.hair?`<p class="ofhair">${E(o.hair)}</p>`:''}
+      ${more(o)}<p class="ofai">由 ChatGPT 每日搭配${o.disc?`。${E(o.disc)}`:''}</p></div></div>`;
 
   // ---------- 今日穿搭＋衣桿 ----------
   const T=today(),hero=L.find(o=>o.d===T)||L[0],heroLab=hero.d===T?'今日穿搭':'最新一套';
@@ -91,7 +92,7 @@
   const grid=box.querySelector('#ofgrid'),dlg=box.querySelector('#ofdlg'),view=box.querySelector('#ofview');
   let shown=[];
   const render=()=>{const q=F.q.trim().toLowerCase();
-    shown=L.filter(o=>(!F.m||o.d.startsWith(F.m))&&(!F.occ||o.occ===F.occ)&&(!q||[o.t,o.sub,o.note,...(o.colors||[]).map(c=>c&&c.n),...o.items.map(i=>[i.n,i.b,i.cl,i.v,CAT[i.c][1]].join(' '))].join(' ').toLowerCase().includes(q)));
+    shown=L.filter(o=>(!F.m||o.d.startsWith(F.m))&&(!F.occ||o.occ===F.occ)&&(!q||[o.t,o.sub,o.note,...(o.colors||[]).map(c=>c&&c.n),...o.items.map(i=>[i.n,i.b,i.cl,i.v,CAT[i.c]].join(' '))].join(' ').toLowerCase().includes(q)));
     grid.innerHTML=shown.length?shown.map((o,i)=>`<button type="button" class="ofcell${o.d===T?' now':''}" data-i="${i}" aria-label="${E(md(o.d))}${o.t?'，'+E(o.t):''}"><i class="ofhook" aria-hidden="true"></i><span class="ofpic">${pic(o,0)}</span><span class="ofcap"><b>${E(md(o.d))}</b><span>${o.no?'LOOK '+E(o.no)+' ':''}${E(o.t||o.occ||'')}</span></span></button>`).join('')
       :'<p class="small ofnone">沒有符合條件的穿搭，換個篩選試試看。</p>'};
   const bar=box.querySelector('.ofbar');

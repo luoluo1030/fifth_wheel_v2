@@ -12,13 +12,17 @@ def rep(old,new,count=1):
 
 rep('<style id="fw-p5">','''<style id="fw-p6">
 /* 6.1 全站搜尋 */
-.fwk{width:min(640px,94vw);max-height:min(560px,80vh);padding:14px;display:none;flex-direction:column}.fwk[open]{display:flex}
-.fwk #fwkq{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 14px;font:700 18px "Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink)}
-.fwk ul{list-style:none;margin:10px 0 0;padding:0;overflow:auto}
-.fwk li{display:grid;grid-template-columns:28px 1fr;column-gap:8px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer}
-.fwk li b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fwk li small{grid-column:2;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fwk li[aria-selected=true],.fwk li:hover{background:var(--ban);color:var(--banI)}.fwk li[aria-selected=true] small{color:inherit}
-.fwk .fwk0{display:block;color:var(--soft);cursor:default}
+.fw-dlg.fwk{--ink:#3a221d;--soft:#6b4634;color-scheme:light;width:min(660px,94vw);max-width:none;max-height:min(600px,82vh);padding:20px;flex-direction:column;border:8px solid #5d331d;border-radius:0;outline:3px solid #d6a447;box-shadow:0 18px 40px #0009;background:#fff3dc;color:var(--ink)}.fwk[open]{display:flex}.fw-dlg.fwk::backdrop{background:rgb(30 14 10/.7)}
+.fwk #fwkq{box-sizing:border-box;width:100%;min-height:52px;border:3px solid #7a4425;border-radius:0;padding:8px 14px;font:700 18px "Noto Sans TC",sans-serif;background:#fffaf0;color:var(--ink);box-shadow:inset 0 3px 5px rgb(74 43 38/.25)}
+.fwk #fwkq:focus-visible{outline:3px solid #d6a447;outline-offset:0}
+.fwk #fwkq::placeholder{color:#7d5f50;opacity:1}
+.fwk ul{list-style:none;margin:14px 0 0;padding:0;overflow:auto;scrollbar-color:#b8924a #0000}
+.fwk li{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;min-height:50px;box-sizing:border-box;padding:6px 10px;border-bottom:1px solid #dcc194;cursor:pointer}
+.fwk .fwkt{grid-row:span 2;align-self:center;min-width:56px;box-sizing:border-box;padding:2px 8px;border:1px solid #7b5520;background:linear-gradient(#ecd08c,#cda250);color:#3a221d;font-size:13px;font-weight:700;text-align:center}
+.fwk li b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fwk li small{grid-column:2;color:var(--soft);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fwk li b:last-child{grid-row:span 2}
+.fwk li[aria-selected=true],.fwk li:hover{background:#5d331d;color:#fff3dc}.fwk li:is([aria-selected=true],:hover) small{color:inherit}
+.fwk .fwk0{display:block;padding:14px 10px;color:var(--soft);cursor:default}.fwk .fwk0:hover{background:none;color:var(--soft)}
 .fw-mtools{display:none}
 @media(max-width:767px){header.nav>.wrap>button[data-fwk],header.nav>.wrap>button[data-fwtheme],header.nav>.wrap>button[data-fwlang]{display:none}.fw-mtools{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0 4px}.fw-mtools .fw-snd{margin:0;min-width:auto;padding:0 12px;font-size:15px;font-weight:900}}
 #fwctl .fw6gi{display:grid;gap:2px;border-top:1px dashed var(--line);padding:8px 0;font-size:14px;overflow-wrap:anywhere}

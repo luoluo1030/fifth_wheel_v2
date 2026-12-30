@@ -70,14 +70,14 @@
 #treasure .rm-props{position:absolute;left:50%;bottom:60px;translate:-50%;width:var(--w);height:0;filter:var(--sp) drop-shadow(0 9px 6px rgba(43,20,16,.5))}
 #treasure .rm-props i{position:absolute;bottom:0;height:calc(var(--w)*var(--h));background:50% 100%/100% 100% no-repeat}
 #treasure .rm-props .e1{left:5%;--h:.17;aspect-ratio:261/278;background-image:url(../assets/museum/ea_board.webp)}
-#treasure .ea-chalk{position:absolute;left:20%;right:20%;top:13%;height:44%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f4f0e2;font:700 calc(var(--w)*.0125)/1.25 var(--px);text-align:center;text-shadow:0 0 2px rgba(255,255,255,.35)}
-#treasure .ea-chalk b{font-size:calc(var(--w)*.022);line-height:1.05;color:#ffe9a8}
+#treasure .ea-chalk{position:absolute;left:30%;right:20%;top:14%;height:55%;gap:calc(var(--w)*.004);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f4f0e2;font:700 calc(var(--w)*.0125)/1.25 var(--px);text-align:center;text-shadow:0 0 2px rgba(255,255,255,.35)}
+#treasure .ea-chalk b{font-size:calc(var(--w)*.019);line-height:1.2;color:#ffe9a8}#treasure .ea-chalk em{font-style:normal;font-size:1.35em;color:#ffe9a8}
 #treasure .rm-props .e2{left:21%;--h:.15;aspect-ratio:244/300;background-image:url(../assets/museum/ea_plant.webp)}
 #treasure .rm-props .e3{right:30%;--h:.12;aspect-ratio:240/253;background-image:url(../assets/museum/ea_cakebox.webp)}
 #treasure .rm-props .e4{right:18%;--h:.13;aspect-ratio:208/300;background-image:url(../assets/museum/ea_cookies.webp)}
 #treasure .rm-props .e5{right:4%;--h:.17;aspect-ratio:179/300;background-image:url(../assets/museum/ea_flowers.webp)}
 @media(max-width:640px){#treasure .ea-cq{margin-inline:-8px}
 #treasure .ea-ar{width:30px;height:42px;font-size:22px}#treasure .ea-ar.l{left:-14px}#treasure .ea-ar.r{right:-14px}
-#treasure .ea-chalk span{display:none}#treasure .ea-chalk b{font-size:13px}
+#treasure .ea-chalk span{display:none}#treasure .ea-chalk b{font-size:12px}
 #treasure .rm-floor{height:120px;margin-top:calc(var(--w)*.22 + 24px)}#treasure .rm-props{bottom:44px}}
 @media(prefers-reduced-motion:reduce){#treasure .ea-it *,#treasure .ea-mn{transition:none}}

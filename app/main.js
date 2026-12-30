@@ -561,7 +561,7 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
 })();
 /* Phase 1：手機底部選單（目前位置、開台紅點、快速搜尋） */
 (()=>{const bar=document.getElementById('fwtab');if(!bar)return;
-  const GRP={home:['home','','annsec','intro','wkblk','biz','links','crew','projects','buddies','about'],live:['schedule','live','multi','clips'],dex:['museum','games','games-done','games-roll','kuso','songs','vinyl','cards','closet','gear','books','films','fanart','timeline','toys','want','treasure','pets']};
+  const GRP={home:['home','','annsec','intro','wkblk'],live:['schedule','live','multi','clips'],dex:['museum','games','games-done','games-roll','kuso','songs','vinyl','cards','closet','gear','books','films','fanart','timeline','toys','want','treasure','pets']};
   const cur=()=>{const h=location.hash.slice(1);const k=h.startsWith('pet/')?'dex':Object.keys(GRP).find(k=>GRP[k].includes(h))??'';
     bar.querySelectorAll('a').forEach(a=>a.dataset.tab===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
   addEventListener('hashchange',cur);cur();
@@ -944,7 +944,7 @@ FW.picks.bar();
   document.body.append(dlg);let res=[],sel=0;
   const draw=()=>{const q=norm($('fwkq').value.trim());IDX=IDX||build();
     res=q?IDX.map(x=>({x,s:Math.max(score(q,x.t),score(q,x.sub)-50)})).filter(r=>r.s>=0).sort((a,b)=>b.s-a.s).map(r=>r.x):IDX.filter(x=>x.k==='頁面').slice(0,12);if(q)res=window.FWSXpost?window.FWSXpost(res,$('fwkq').value.trim()):res.slice(0,30);sel=0;
-    $('fwkl').innerHTML=res.length?res.map((r,i)=>`<li role="option" id="fwko${i}" aria-selected="${i===sel}" data-k="${i}"><span>${IC[r.k]||'•'}</span><b>${esc(r.t)}</b><small>${esc(r.k)}${r.sub&&!r.sub.startsWith('#')?'・'+esc(r.sub):''}</small></li>`).join(''):'<li class="fwk0">找不到，換個關鍵字試試</li>';
+    $('fwkl').innerHTML=res.length?res.map((r,i)=>`<li role="option" id="fwko${i}" aria-selected="${i===sel}" data-k="${i}"><span class="fwkt">${esc(r.k)}</span><b>${esc(r.t.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D＋]+\s*/u,''))}</b>${r.sub&&!r.sub.startsWith('#')?`<small>${esc(r.sub)}</small>`:''}</li>`).join(''):'<li class="fwk0">找不到，換個關鍵字試試</li>';
     $('fwkq').setAttribute('aria-activedescendant',res.length?'fwko0':'')};
   const mark=()=>{$('fwkl').querySelectorAll('[data-k]').forEach(li=>li.setAttribute('aria-selected',+li.dataset.k===sel));$('fwkq').setAttribute('aria-activedescendant','fwko'+sel);$('fwko'+sel)?.scrollIntoView({block:'nearest'})};
   const go=i=>{const r=res[i];if(!r)return;dlg.close();r.go()};

@@ -23,6 +23,6 @@ body.emb .meta kbd{color:#3f231b;border-color:#d9a441;background:#fff3dc}body.em
   const IC=['museum','games','songs','vinyl','cards','closet','gear','books','films','fanart','timeline','toys','want','pets','treasure'];   // icons.webp 的順序，和 fw-room.js 一樣
   const L=FWG.HALLS.filter(([h])=>h!=='museum'&&IC.includes(h)),nav=P.querySelector('.rm-halls');nav.className='lb-halls';
   const D=L.map(([h,n],i)=>{const on=!!document.querySelector(`#ddm3 a[href="#${h}"]`);
-    return `<a href="#${h}" class="${i<7?'u':''}${on?'':' shut'}"><b>${n.replace(/^[^\p{L}\p{N}]+/u,'')}</b><span class="lb-door">${on?`<i aria-hidden="true" style="background-position:${100*IC.indexOf(h)/(IC.length-1)}% 0"></i>`:'<small>籌備中</small>'}</span></a>`});
-  D.splice(10,0,'<div class="lb-desk"><p><b>服務台</b><span>點一扇門就能走進去</span></p></div>');nav.innerHTML=D.join('');
+    return `<a href="#${h}" class="${i<8?'u':''}${on?'':' shut'}"><b>${n.replace(/^[^\p{L}\p{N}]+/u,'')}</b><span class="lb-door">${on?`<i aria-hidden="true" style="background-position:${100*IC.indexOf(h)/(IC.length-1)}% 0"></i>`:'<small>籌備中</small>'}</span></a>`});
+  D.splice(11,0,'<div class="lb-desk"><p><b>服務台</b><span>點一扇門就能走進去</span></p></div>');nav.innerHTML=D.join('');
 }

@@ -69,3 +69,5 @@
 #timeline .tl-surface{padding:14px 8px 26px;background:var(--sky)}#timeline .tl-surface>div{padding-inline:10px}#timeline .tl-surface p{font-size:14px}}
 @media(max-width:379px){#timeline .tl-gauge a{padding:4px 3px}#timeline .tl-gauge a span{font-size:13px}#timeline .tl-surface>div{padding-inline:4px}#timeline .tl-surface p+p b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){#timeline .tl-jar,#timeline .tl-jar:is(:hover,:focus-visible){transform:none}}
+/* 標本：後台填的表情符號染成舊黃銅色，像收在瓶子裡的老物件 */
+#timeline .tl-in{filter:grayscale(1) sepia(.95) saturate(2.1) hue-rotate(-12deg) brightness(.86) contrast(1.15)}#timeline .tl-in:has(img){filter:none}#timeline .tl-st{color:#c58a1c}

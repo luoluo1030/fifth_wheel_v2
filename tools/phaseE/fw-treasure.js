@@ -58,7 +58,7 @@
   const arrows=z=>{const s=z.querySelector('.ea-sh'),m=s.scrollWidth-s.clientWidth;z.querySelector('.l').hidden=s.scrollLeft<4;z.querySelector('.r').hidden=m-s.scrollLeft<4};
   const draw=()=>{const L=ALL.filter(x=>!who||x.who===who||x.who==='b');
     sh.forEach(s=>{const k=s.dataset.k,l=L.filter(x=>x.k===k);s.innerHTML=l.length?l.map(item).join('')+DECO[k]:`<p class="ea-none">${EMPTY[k]}</p>${DECO[k]}`;s.scrollLeft=0;arrows(s.parentNode)});
-    const b=document.querySelector('#treasure .rm-props .e1');if(b)b.innerHTML=`<span class="ea-chalk"><span>今日推薦</span><b>${L.filter(x=>x.k!=='rest').length}</b><span>樣小點</span><b>${L.filter(x=>x.k==='rest').length}</b><span>家餐廳</span></span>`};
+    const b=document.querySelector('#treasure .rm-props .e1');if(b)b.innerHTML=`<span class="ea-chalk"><b>今日<br>推薦</b>${[[L.filter(x=>x.k!=='rest').length,'樣小點'],[L.filter(x=>x.k==='rest').length,'家餐廳']].map(([n,u])=>n?`<span><em>${n}</em> ${u}</span>`:'').join('')}</span>`};
   box.querySelectorAll('.ea-zone').forEach(z=>{const s=z.querySelector('.ea-sh');s.addEventListener('scroll',()=>arrows(z),{passive:true});
     z.querySelectorAll('.ea-ar').forEach(a=>a.addEventListener('click',()=>s.scrollBy({left:(a.classList.contains('l')?-.8:.8)*s.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})))});
   new ResizeObserver(()=>box.querySelectorAll('.ea-zone').forEach(arrows)).observe(box);
