@@ -436,11 +436,11 @@
       if(lang==='en'){const t=tr(v);if(t!=null){el[k]=v;el.setAttribute(a,t)}}else if(el[k]!=null){el.setAttribute(a,el[k]);delete el[k]}}))};
   const run=()=>{if(busy)return;busy=true;mo?.disconnect();document.querySelectorAll(ROOTS).forEach(walk);busy=false;if(lang==='en'&&mo)document.querySelectorAll(ROOTS).forEach(r=>mo.observe(r,{subtree:true,childList:true,characterData:true}))};
   const btns=()=>document.querySelectorAll('button[data-fwlang]').forEach(b=>{b.textContent=lang==='en'?'中':'EN';b.title=lang==='en'?'切換成中文':'Switch to English';b.setAttribute('aria-label',b.title)});
-  FW.i18n={dict:D,tr,get:()=>lang,
+  FW.i18n={dict:D,tr,get:()=>lang,ready:()=>cLoad||Promise.resolve(),/* 英文快取載好了沒，畫在圖上的字要等它 */
     set(l){lang=l==='en'?'en':'zh';try{localStorage.setItem(LK,lang)}catch(e){}document.documentElement.lang=lang==='en'?'en':'zh-Hant-TW';
       if(lang==='en'&&!mo)mo=new MutationObserver(()=>{clearTimeout(FW.i18n._t);FW.i18n._t=setTimeout(run,60)});
       if(lang==='en'&&!cLoad)cLoad=fetch(new URL('i18n/en.json',document.baseURI),{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{C=j&&typeof j==='object'?j:{};if(lang==='en')run()}).catch(()=>{C={}});
-      run();btns()}};
+      run();btns();dispatchEvent(new Event('fwlang'))}};
   document.addEventListener('click',e=>{if(e.target.closest('button[data-fwlang]'))FW.i18n.set(lang==='en'?'zh':'en')});
   // 網址指定的語言（?lang=en／?lang=zh，例如英文分享連結）優先，其次才是這台裝置上次選的
   const q=/[?&]lang=(en|zh)\b/.exec(location.search);let init='zh';try{init=q?q[1]:(localStorage.getItem(LK)||'zh')}catch(e){init=q?q[1]:'zh'}
