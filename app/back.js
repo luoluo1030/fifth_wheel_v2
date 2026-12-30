@@ -13,7 +13,7 @@
   window.FWback={add,sync};addEventListener('load',()=>setTimeout(sync));
   const P=window.HTMLDialogElement?.prototype,open=P?.showModal;
   if(open)P.showModal=function(){
-    if(!this.matches('#cld,#plb,.ea-dlg')&&!this.querySelector(':scope>.fw-dx')){const b=document.createElement('button');b.type='button';b.className='fw-dx';b.textContent='✕';b.setAttribute('aria-label','關閉');b.onclick=()=>this.close();this.prepend(b)}
+    if(!this.matches('#cld,#plb,#fwk,.ea-dlg')&&!this.querySelector(':scope>.fw-dx')){const b=document.createElement('button');b.type='button';b.className='fw-dx';b.textContent='✕';b.setAttribute('aria-label','關閉');b.onclick=()=>this.close();this.prepend(b)}
     open.call(this);this.scrollTop=0;
     if(!this.fwBack){this.fwBack=1;this.addEventListener('close',()=>setTimeout(sync))}
     add({key:this,on:()=>this.isConnected&&this.open,off:()=>this.close()})}}

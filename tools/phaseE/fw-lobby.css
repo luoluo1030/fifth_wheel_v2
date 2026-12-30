@@ -61,3 +61,5 @@
 html[lang=en] #museum .lb-halls a>b{white-space:normal;text-align:center;font-size:14px;line-height:1.2;min-height:58px;width:min(100%,150px);overflow-wrap:break-word}
 @media(max-width:640px){html[lang=en] #museum .lb-halls a>b{font-size:13px}html[lang=en] #museum .lb-desk p span{font-size:12px}}
 @media(min-width:1101px) and (max-width:1200px){#museum .lb-halls a>b{font-size:15px;padding:0}}
+#museum .lb-way{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 0}#museum :is(.lb-arc,.lb-case){scroll-margin-top:90px}
+#museum .lb-way .btn{border:3px solid;border-color:#f8dc93 #8f6420 #8f6420 #f8dc93;border-radius:0;background:#e9c274;color:#2c1713;box-shadow:0 4px 5px #2b141066}#museum .lb-way .btn:not(.p){border-color:#a8714b #4a2716 #4a2716 #a8714b;background:#6a3b22;color:#fff3dc}

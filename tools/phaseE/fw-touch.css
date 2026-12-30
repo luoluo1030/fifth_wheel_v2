@@ -14,6 +14,10 @@
 #games-roll .rl-w a,#games-roll .rl-dust a,#games-roll .rl-dust li button{display:inline-flex;align-items:center;min-height:40px}
 #biz .gd-mk{min-height:44px}
 }
+/* 全站搜尋：關閉鈕在自己的標題列 */
+.fwk-h{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;font-size:18px}.fwk-h .fw-dx{position:static;float:none;margin:0}
+/* 電腦版下拉選單比畫面高時，在選單裡面捲 */
+@media(min-width:1181px){.nav .sub{max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain}}
 .rvd>.fw-dx{margin:-4px -4px 6px 10px}
 .btn.fw-mob{border:3px solid;border-color:#f8dc93 #8f6420 #8f6420 #f8dc93;border-radius:0;background:#e9c274;color:#2c1713;box-shadow:0 4px 5px #2b141066;padding:6px 24px}
 .tl-dlg .tl-no{padding-right:44px}
