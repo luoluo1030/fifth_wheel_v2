@@ -397,8 +397,37 @@
     [/^還想要 (\d+) 件・已入手 (\d+) 件$/,(m,a,b)=>`Still wanted: ${a} · Got: ${b}`],
     [/^(\d+) 個平台合計$/,(m,a)=>a+' platforms in total'],[/^玩最久的 (\d+) 款$/,(m,a)=>'Top '+a+' most played'],[/^資料日期 (\d{4}\/\d{1,2}\/\d{1,2})・(.+)$/,(m,a,b)=>'Data as of '+a+' · '+b],[/^(\d+) 分$/,(m,a)=>a+' pts'],[/^(\d+) [張包組本]$/,(m,a)=>a],[/^再顯示 (\d+) 張（還有 (\d+)）$/,(m,a,b)=>`Show ${a} more (${b} left)`],[/^約 ([\d.]+) 萬$/,(m,a)=>'≈ '+Math.round(+a*10)+'K'],[/^(.+)・(\d+) 個平台合計$/,(m,a,b)=>`${D[a]||a} · ${b} platforms`],[/^數據截至 (\d{4}\/\d{1,2}\/\d{1,2})，每週更新一次。.*$/,(m,a)=>`Data as of ${a}, updated weekly.`],
     [/^([\d.]+)萬$/,(m,a)=>Math.round(+a*10)+'K'],[/^(\d{4})年(\d{1,2})月$/,(m,y,mo)=>`${y}-${mo.padStart(2,'0')}`],[/^(\d{4})年(\d{1,2})月・(.+)$/,(m,y,mo,t)=>`${y}-${mo.padStart(2,'0')} · ${D[t]||t}`]];
+  RX.push([/^(全片幅 )?([\d,]+) 萬畫素(主鏡頭)?(?:，搭配 (.+) 鏡頭)?$/,(m,a,n,b,l)=>`${a?'Full-frame, ':''}${+n.replace(/,/g,'')/100} MP${b?' main camera':''}${l?`, with the ${l} lens`:''}`],
+    [/^到 Twitch (@\S+)$/,(m,a)=>`Visit ${a} on Twitch`],
+    [/^珞珞和諾琳的 Steam 累計玩了 ([\d,]+) 小時，玩最久的是 (.+)$/,(m,a,b)=>`LuoLuo and Noreen have ${a} hours on Steam in total. Most played: ${b}`],
+    [/^卡牌收藏 ([\d,]+) 張(?:，收最多的系列是 (.+))?$/,(m,a,b)=>`${a} cards in the collection${b?`. Biggest set: ${raw(b)||b}`:''}`],
+    [/^(\d{4}) 年新收的黑膠 (\d+) 張，最新入手 (.+)$/,(m,y,a,b)=>`New records in ${y}: ${a}. Latest: ${b}`],
+    [/^(\d{4}) 年鑑定的糞作 (\d+) 款，年度最糞是 (.+)$/,(m,y,a,b)=>`Kusoge reviewed in ${y}: ${a}. Worst of the year: ${b}`],
+    [/^(\d{4}) 年歌回唱了 (\d+) 次，共 (\d+) 首歌(?:，最常唱 (.+))?$/,(m,y,a,b,c)=>`Karaoke in ${y}: ${a} performances, ${b} songs${c?`. Most sung: ${raw(c)||c}`:''}`]);
+  // 由幾段拼起來的字（書名，作者／日期，穿搭名／放上展桌：…）：每一段各自查，全部查得到才用；查不到就回頭用整句的翻譯（2026-12-30）
+  const DW={一:'Mon',二:'Tue',三:'Wed',四:'Thu',五:'Fri',六:'Sat',日:'Sun'};
+  const one=x=>D[x]||(C&&C[x])||(/^寶可夢 [\x20-\x7eé×＆]+$/.test(x)?'Pokémon '+x.slice(4):0)||(/[㐀-鿿]/.test(x)&&!/[ぁ-ヿ]/.test(x)?tpl(x):x);
+  const parts=(k,sep,cut)=>{const w=!cut&&one(k);if(w)return[w];for(let i=k.lastIndexOf(sep);i>0;i=k.lastIndexOf(sep,i-1)){const h=one(k.slice(0,i)),t=h&&parts(k.slice(i+1),sep);if(t)return[h,...t]}return null};
+  const list=k=>{const p=parts(k,'，');return p&&p.join(', ')};
+  const mix=k=>{let m,v;if(/^寶可夢 /.test(k)&&(v=one(k)))return v;
+    if(m=/^放上展桌：(.+)$/s.exec(k))return(v=list(m[1]))&&'Add to display table: '+v;
+    if(m=/^丟進輪盤候選清單：(.+)$/.exec(k))return(v=one(m[1]))&&'Add to the wheel: '+v;
+    if(m=/^把「(.+)」加入九宮格$/.exec(k))return`Add "${m[1]}" to my grid`;
+    if(m=/^(.+) 封面$/.exec(k))return(v=one(m[1]))&&v+' cover';
+    if(m=/^LOOK (\d+) (.+)$/.exec(k))return(v=one(m[2]))&&`LOOK ${m[1]} ${v}`;
+    if(m=/^(\d+\/\d+) ?（([一二三四五六日])）(?:，(.+))?$/.exec(k))return m[3]?(v=one(m[3]))&&`${m[1]} (${DW[m[2]]}), ${v}`:`${m[1]} (${DW[m[2]]})`;
+    if(m=/^(\d{4}) 年 (\d+) 月 (\d+) 日，(.+)$/.exec(k))return(v=one(m[4]))&&`${m[1]}/${m[2]}/${m[3]}, ${v}`;
+    if(m=/^(.+)，作者 (.+)，(.+)$/.exec(k)){const a=one(m[1]),b=one(m[3]);return a&&b&&`${a} by ${one(m[2])||m[2]}, ${b}`}
+    if(!/[。！？\n]./.test(k)&&k.includes('，')&&(v=parts(k,'，',1)))return v.join(', ');
+    if(k.includes('／')&&(v=parts(k,'／',1)))return v.join(' / ');
+    return null};
+  // 數字換成 #0、#1… 再查，「已玩 3 小時」「已玩 25 小時」共用一筆
+  const tpl=k=>{if(!C)return null;const ns=[];let i=0;const tk=k.replace(/#/g,'＃').replace(/\d+(?:[.,:\/]\d+)*/g,m=>{ns.push(m);return'#'+i++});const e=ns.length&&C[tk];return typeof e==='string'?e.replace(/#(\d+)/g,(m,j)=>ns[+j]??m):null};
   let C=null,cLoad=null;
-  const tr=t=>{const k=t.trim();if(!k||!/[㐀-鿿]/.test(k))return null;if(D[k])return t.replace(k,D[k]);for(const[r,f]of RX){if(r.test(k))return t.replace(k,k.replace(r,f))}if(C){if(typeof C[k]==='string')return t.replace(k,C[k]);const ns=[];let i=0;const tk=k.replace(/#/g,'＃').replace(/\d+(?:[.,:\/]\d+)*/g,m=>{ns.push(m);return'#'+i++});const e=ns.length&&C[tk];if(typeof e==='string')return t.replace(k,e.replace(/#(\d+)/g,(m,j)=>ns[+j]??m))}return null};
+  // 思源黑體會把彎引號（’ “ ”）畫成全形，看起來像「I’ ve」，英文一律改用直的；「1 games」改回單數（2026-12-30）
+  const fix=s=>s.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/ ?（/g,' (').replace(/）/g,')').replace(/，\s*/g,', ').replace(/(^|[^\d.,#\/-])1 (game|song|day|month|hour|set|star|record|card|outfit|badge|item|specimen|time)s\b/g,'$11 $2');
+  const tr=t=>{const v=raw(t);return v==null?v:fix(v)};
+  const raw=t=>{const k=t.trim();if(!k||!/[㐀-鿿]/.test(k))return null;if(D[k])return t.replace(k,()=>D[k]);for(const[r,f]of RX){if(r.test(k)){const v=k.replace(r,f);return t.replace(k,()=>v)}}if(C){const v=typeof C[k]==='string'&&!/[，／：]/.test(k)?C[k]:mix(k)||C[k]||tpl(k);if(typeof v==='string')return t.replace(k,()=>v)}return null};
   const ROOTS='body';const ATTR=['placeholder','aria-label','title'];
   let lang='zh',busy=false,mo=null;
   const walk=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement?.closest('script,style,textarea,[data-noi18n]')?2:1});let n;
