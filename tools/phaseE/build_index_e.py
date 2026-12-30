@@ -868,9 +868,10 @@ import re
 per = [l for l in open(os.path.join(here, 'fw-room.js'), encoding='utf-8').read().split('\n') if l.startswith('window.FWper=')]; assert len(per) == 1
 rep('</head>', '<style id="fw-homenight">\n' + open(os.path.join(here, 'fw-homenight.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('<title>', '<script id="fw-homenightjs">\n' + per[0] + '\n' + open(os.path.join(here, 'fw-homenight.js'), encoding='utf-8').read() + '</script>\n<title>')
-# 主視覺的圖由 fw-homenight.js 填（白天、晚上不同張），不寫 src 才不會兩張都下載；關掉 JavaScript 的人看白天版
+# 主視覺的圖由 fw-homenight.js 填（白天、晚上不同張），不寫 src 才不會兩張都下載；關掉 JavaScript 的人看原本那張
 for n in ('luoluo', 'noreen'):
     i = s.index(f'<img class="hero-art" src="assets/home/{n}-banner.webp'); j = s.index('>', i) + 1; img = s[i:j]
     s = s[:i] + re.sub(r' src="[^"]*" srcset="[^"]*"', f' data-hero="{n}"', img) + '<script>FWhero()</script><noscript>' + img + '</noscript>' + s[j:]
 rep('珞珞坐在夕陽照進來的遊戲室裡，握著手把玩遊戲', '珞珞坐在遊戲室裡，握著手把玩遊戲')
+rep('諾琳在星空拱窗前的舞台上，對著復古麥克風唱歌', '諾琳在拱窗前的舞台上，對著復古麥克風唱歌')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
