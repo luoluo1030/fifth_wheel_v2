@@ -9,32 +9,31 @@
 <link rel="icon" type="image/png" href="/fifth_wheel_v2/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/fifth_wheel_v2/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&amp;family=Noto+Serif+TC:wght@900&amp;display=swap">
+<link rel="stylesheet" href="/fifth_wheel_v2/assets/page.css">
 <style>
-  :root{color-scheme:light dark;--bg:light-dark(#fffaf0,#15110c);--ink:light-dark(#1b1410,#f6eedd);--soft:light-dark(#5e5246,#bfb29d);--ban:#ffd23f;--card:light-dark(#fff,#211a12);--pur:#9146ff}
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;padding:24px}
-  main{max-width:560px;width:100%;text-align:center;background:var(--card);border:3px solid #1b1410;border-radius:22px;box-shadow:8px 8px 0 #1b1410;padding:36px 26px}
-  .big{font-family:Bungee,system-ui,sans-serif;font-size:clamp(64px,18vw,112px);line-height:1;margin:0;color:#1b1410;-webkit-text-stroke:0;background:var(--ban);display:inline-block;padding:6px 18px;border:3px solid #1b1410;border-radius:16px;transform:rotate(-3deg)}
-  h1{font-size:clamp(22px,4.5vw,28px);margin:22px 0 6px}
-  p{margin:6px 0;color:var(--soft)}
-  nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
-  a{display:inline-flex;align-items:center;min-height:46px;padding:8px 18px;border-radius:12px;border:3px solid #1b1410;font-weight:900;text-decoration:none;color:#1b1410;background:var(--ban)}
-  a.alt{background:var(--card);color:var(--ink);border-color:var(--ink)}
-  a:focus-visible{outline:3px solid var(--pur);outline-offset:3px}
+main{text-align:center}
+.f{margin:34px auto 0;background:#fff8e8 padding-box;width:min(560px,100%);padding:44px 30px 36px;color:var(--ink);border:solid transparent;border-width:22px;border-image:url(/fifth_wheel_v2/assets/museum/fa_gold.webp) 92 fill/58px;filter:drop-shadow(0 14px 10px #2b141080)}
+.big{margin:0;font:900 clamp(72px,18vw,120px)/1 var(--px);color:var(--red)}
+h1{font-size:clamp(23px,4.6vw,30px);margin:10px 0 8px;text-wrap:balance}.f p{text-wrap:balance}.f p{margin:6px 0}
+.b{display:flex;flex-wrap:wrap;gap:4px 0;justify-content:center;margin-top:24px}.b .btn{margin:0 4px 8px}
 </style>
 </head>
-<body>
-<main>
+<body data-p="404">
+<header><nav class="w" aria-label="伍輪"><a class="lg" href="/fifth_wheel_v2/">FIFTH WHEEL 伍輪</a></nav></header>
+<main class="w">
+<div class="f">
   <p class="big" aria-hidden="true">404</p>
   <h1>這一頁被猩猩吃掉了 🦍🍌</h1>
   <p>你要找的頁面不存在，可能是網址打錯，或是它已經搬家了。</p>
   <p>（諾琳說她沒有偷吃，但嘴角有香蕉皮。）</p>
-  <nav aria-label="回到伍輪網站">
-    <a href="/fifth_wheel_v2/">回首頁</a>
-    <a class="alt" href="/fifth_wheel_v2/#schedule">看週表</a>
-    <a class="alt" href="/fifth_wheel_v2/#museum">逛博物館</a>
+  <nav class="b" aria-label="回到伍輪網站">
+    <a class="btn" href="/fifth_wheel_v2/">回首頁</a>
+    <a class="btn alt" href="/fifth_wheel_v2/#schedule">看週表</a>
+    <a class="btn alt" href="/fifth_wheel_v2/#museum">逛博物館</a>
   </nav>
+</div>
 </main>
+<footer><div class="w"><p>© 珞珞・伍輪 Fifth Wheel</p></div></footer>
 </body>
 </html>

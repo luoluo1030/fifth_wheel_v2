@@ -1,0 +1,50 @@
+/* 獨立介紹頁共用的博物館佈景（2026-12-30）：about、schedule、games、kuso、vinyl、cards、songs、mediakit（gen_pages.py 產生）、privacy、en、404。
+   石牆、木樑、深胡桃木頁首頁尾、木框紙卡和黃銅牌，圖在 assets/museum/。晚上的樣子跟著裝置的深色模式。
+   --wi 是直接寫在牆上的字，--ink 是紙卡和銅牌上的字（紙一直是淺色）。頁尾上面的地板擺什麼，看 body 的 data-p。 */
+:root{color-scheme:light dark;--mul:light-dark(#fff,#465dcb);--wi:light-dark(#4a2b26,#fff3dc);--ws:light-dark(#5f3f31,#e6d8c4);--ink:#4a2b26;--soft:#5f3f31;--red:#8f2430;--px:"Noto Serif TC","PMingLiU",serif}
+*{box-sizing:border-box}
+html{background:#2e180d}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;color:var(--wi);font:17px/1.75 "Noto Sans TC",system-ui,sans-serif;overflow-wrap:anywhere;background:linear-gradient(var(--mul),var(--mul)),url(museum/wall.webp) 50% 0/560px;background-blend-mode:multiply}
+a{color:inherit;text-underline-offset:3px}:focus-visible{outline:3px solid light-dark(#30120a,#ffd23f);outline-offset:3px}img{max-width:100%}
+.w{width:100%;max-width:1080px;margin:0 auto;padding:0 20px}
+header{position:relative;z-index:1;background:linear-gradient(#4a2716,#2e180d);color:#f8dc93;border-bottom:5px solid #d6a447}
+header .w{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;min-height:62px}
+header a{padding:10px 0;font-weight:700;text-decoration:none}header a:hover{color:#fff3dc;text-decoration:underline;text-underline-offset:6px}header .lg{font-weight:900;font-size:18px;margin-right:auto}
+header [aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px}
+header :focus-visible,footer :focus-visible{outline-color:#ffd23f}
+main{flex:1}
+main::before{content:"";display:block;height:105px;margin:-8px calc(50% - 50vw) 0;background:url(museum/beam.webp) 50% 0/278px 105px repeat-x}
+body{overflow-x:clip}
+h1,h2,h3{font-family:var(--px);font-weight:900}
+h1{font-size:clamp(34px,6vw,54px);line-height:1.25;margin:26px 0 10px}h2{font-size:clamp(25px,3.4vw,30px);line-height:1.35;margin:48px 0 14px}h3{font-size:20px;line-height:1.4;margin:0}
+.lead{font-size:18px;max-width:42em;margin:0 0 20px}.s,.small{color:var(--ws);font-size:15px}.s{margin:0}.s+.go{margin-top:16px}
+/* 按鈕：酒紅＝主要，黃銅＝次要 */
+.go,.btn{display:inline-flex;align-items:center;min-height:48px;margin:0 8px 8px 0;padding:8px 24px;border:3px solid;border-color:#c9727c #3c0f16 #3c0f16 #c9727c;border-radius:0;background:var(--red);color:#fff3dc;font:800 17px/1.4 "Noto Sans TC",system-ui,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 4px 5px #2b141066}
+.go:hover,.btn:hover{background:#a92d3b}.btn.alt,.go~.go{border-color:#f8dc93 #8f6420 #8f6420 #f8dc93;background:#e9c274;color:#2c1713}.btn.alt:hover,.go~.go:hover{background:#ffe3a0}
+/* 木框紙卡 */
+.c,.card,.l,.d,.p{color:var(--ink);--ws:var(--soft);background:#fff8e8;border:7px solid #6a3b22;border-color:#86502f #5d331d #4d2816 #7a4527;outline:2px solid #d6a447;outline-offset:-9px;box-shadow:0 8px 9px #2b14105c}
+:is(.c,.card,.l,.d,.p) :focus-visible{outline-color:#30120a}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;padding:0;margin:0;list-style:none}.g.sm{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:16px}
+.c{padding:18px;display:grid;gap:8px;align-content:start}.c img{width:100%;height:auto;display:block;border:2px solid #5d331d}.sm .c{padding:12px;border-width:5px;outline-offset:-7px;font-size:15px}.sm .c h3{font:700 16px/1.45 "Noto Sans TC",system-ui,sans-serif}
+.c p{margin:0}.pre{white-space:pre-line}.c .av{width:96px;height:96px;border:3px solid #d6a447;box-shadow:0 0 0 3px #5d331d}
+.l,.d,.p{margin:0;padding:18px 26px}.l{padding-left:46px}.l li{margin:7px 0}
+/* 黃銅牌 */
+.k{display:flex;flex-wrap:wrap;gap:10px;padding:0;margin:0;list-style:none}
+.k li,.n div{color:var(--ink);border:solid transparent;border-image:url(museum/plate.webp) 46 46 fill/14px;filter:drop-shadow(0 3px 2px #2b141059)}
+.k li{border-width:9px 16px;font-size:15px;font-weight:700;line-height:1.5}
+.n{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:0 0 12px}.n div{border-width:14px 20px}.n dt{font-size:15px;color:var(--soft)}.n dd{margin:0;font:900 27px/1.3 var(--px)}
+details{border-top:2px solid #c99b5a;padding:10px 0}details:first-child{border-top:0}summary{font-weight:700;cursor:pointer}details ul{columns:3 220px;padding-left:1.2em;font-size:15px}
+/* 地板和頁尾 */
+footer{position:relative;margin-top:240px;padding:26px 0 34px;border-top:5px solid #d6a447;background:linear-gradient(#4a2716,#2e180d 70%);color:#f0dcb8;font-size:15px;text-align:center}
+footer::before{content:"";position:absolute;inset:-155px 0 auto;height:150px;border-top:16px solid #6b3a20;box-shadow:inset 0 10px 10px -2px #2b141080;background:linear-gradient(var(--mul),var(--mul)),url(museum/floor.webp) 50% 0/420px;background-blend-mode:multiply}
+footer::after{content:"";position:absolute;left:50%;top:-190px;width:min(1080px,100% - 40px);height:165px;translate:-50%;pointer-events:none;background:url(museum/lb_palm.webp) 0 100%/auto 100% no-repeat,var(--prop,url(museum/lb_rope.webp)) 100% 100%/auto 88% no-repeat;filter:drop-shadow(0 8px 5px #2b141080)}
+[data-p=games]{--prop:url(museum/gachapon.webp)}[data-p=kuso]{--prop:url(museum/ks_barrel.webp)}[data-p=vinyl]{--prop:url(museum/gramophone.webp)}[data-p=cards]{--prop:url(museum/packchest.webp)}[data-p=songs]{--prop:url(museum/piano.webp)}[data-p=mediakit]{--prop:url(museum/lb_desk.webp)}[data-p=about]{--prop:url(museum/lb_open.webp)}[data-p=schedule]{--prop:url(museum/tv.webp)}[data-p=privacy]{--prop:url(museum/lb_stamp.webp)}
+footer p{margin:0 0 6px}footer a{display:inline-block;padding:6px 4px;color:#f8dc93;font-weight:700}
+@media(prefers-color-scheme:dark){main::before,footer::after{filter:brightness(.62) saturate(.8)}}
+@media(max-width:640px){body{background-size:auto,400px}main::before{height:78px;background-size:207px 78px}h1{margin-top:16px}.g.sm{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.l,.d,.p{padding:14px 18px}.l{padding-left:36px}
+header nav.w{gap:0;padding-bottom:4px}header nav a{flex:0 0 12.5%;padding:8px 0;font-size:16px;text-align:center}header nav .lg{flex-basis:100%;padding-bottom:0;font-size:18px;text-align:left}
+footer{margin-top:190px}footer::before{inset:-115px 0 auto;height:110px}footer::after{top:-140px;height:118px}}
+/* 隱私說明的表格：手機上每一列變成一張卡 */
+.tb table{width:100%;border-collapse:collapse;background:#fff8e8;color:var(--ink);--ws:var(--soft);box-shadow:0 8px 9px #2b14105c}.tb :is(th,td){border:2px solid #6a3b22;padding:10px 14px;text-align:left;vertical-align:top}.tb thead th{background:#6a3b22;color:#f8dc93}.tb tbody th{min-width:6em;background:#f3dcae}.tb td{min-width:9em}
+.mail{font-weight:800;word-break:break-all}
+@media(max-width:640px){.tb thead{display:none}.tb :is(table,tbody,tr,th,td){display:block}.tb table{background:none;box-shadow:none}.tb tr{margin:0 0 16px;background:#fff8e8;border:5px solid #6a3b22;box-shadow:0 6px 7px #2b14105c}.tb :is(th,td){border:0;min-width:0}.tb td::before{content:attr(data-l);display:block;font-size:14px;font-weight:800;color:var(--soft)}}

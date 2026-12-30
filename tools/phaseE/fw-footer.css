@@ -1,0 +1,8 @@
+/* 頁尾和選單同一塊深胡桃木（2026-12-30） */
+body>footer{position:relative;padding:26px max(5vw,16px) 30px;border-top:5px solid #d6a447;background:linear-gradient(#4a2716,#2e180d 60%);color:#f0dcb8;font-size:14px}
+body>footer :focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.ftnav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 20px;margin-bottom:14px;padding-bottom:16px;border-bottom:1px solid #8f6420}
+.ftnav a{display:inline-block;padding:9px 2px;color:#f8dc93;font-size:15px;font-weight:700;text-decoration:none}.ftnav a:hover,footer .ftadm:hover{color:#fff3dc;text-decoration:underline;text-underline-offset:4px}
+.ftnav button{min-height:40px;padding:6px 16px;border:2px solid;border-color:#f8dc93 #8f6420 #8f6420 #f8dc93;border-radius:0;background:#e9c274;color:#2c1713;font:inherit;font-weight:800;cursor:pointer}.ftnav button[hidden]{display:none}
+/* 手機底部選單蓋住的高度也算在頁尾裡 */
+@media(max-width:767px){body>footer{padding-bottom:calc(94px + env(safe-area-inset-bottom))}}

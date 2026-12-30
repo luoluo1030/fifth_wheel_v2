@@ -13,23 +13,7 @@ https=lambda u:bool(re.match(r'https://\S+$',str(u or '')))
 HIDE={'色情內容','裸露'}   # 首頁也不顯示這兩個標籤；這裡連遊戲都不列
 DIRS=['about','schedule','games','kuso','vinyl','cards','songs','mediakit']
 WHO={'l':'珞珞','n':'諾琳','w':'伍輪全員'}
-CSS=''':root{color-scheme:light dark;--bg:light-dark(#fffaf0,#15110c);--ink:light-dark(#1b1410,#f6eedd);--soft:light-dark(#5e5246,#bfb29d);--card:light-dark(#fff,#211a12);--line:light-dark(#1b1410,#f6eedd)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Noto Sans TC",system-ui,sans-serif;overflow-wrap:anywhere}
-a{color:inherit}a:focus-visible,summary:focus-visible{outline:3px solid #9146ff;outline-offset:3px}img{max-width:100%}
-.w{max-width:1040px;margin:0 auto;padding:0 20px}
-header{background:#3b2112;color:#f8dc93;border-bottom:5px solid #d6a447}header .w{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;min-height:58px}
-header a{padding:10px 0;font-weight:700;text-decoration:none}header a:hover{text-decoration:underline}header .lg{font-weight:900;margin-right:auto}header [aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
-h1{font-size:clamp(30px,6vw,48px);line-height:1.25;margin:36px 0 10px}h2{font-size:26px;line-height:1.35;margin:44px 0 12px}h3{font-size:19px;line-height:1.4;margin:0}
-.lead{font-size:18px;max-width:42em;margin:0 0 20px}.s{color:var(--soft);font-size:15px;margin:0}
-.go{display:inline-block;margin:0 6px 8px 0;background:#1b1410;color:#fff;border:2px solid var(--line);border-radius:99px;padding:10px 22px;font-weight:800;text-decoration:none}.go:hover{background:#6d28d9}
-.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;padding:0;margin:0;list-style:none}.g.sm{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-.c{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:8px;align-content:start}.c img{width:100%;height:auto;border-radius:8px;display:block}.sm .c{padding:10px;font-size:15px}.sm .c h3{font-size:16px}
-.c p{margin:0}.pre{white-space:pre-line}.c .av{width:88px;height:88px;border-radius:50%}
-.k{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}.k li{border:2px solid var(--line);border-radius:99px;padding:2px 12px;font-size:15px}
-.n{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:0 0 8px}.n div{border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}.n dt{font-size:15px;color:var(--soft)}.n dd{margin:0;font-size:26px;font-weight:900;line-height:1.3}
-.l{padding-left:1.3em;margin:0}.l li{margin:6px 0}details{border-top:2px solid var(--line);padding:10px 0}summary{font-weight:700;cursor:pointer}details ul{columns:3 220px;padding-left:1.2em;font-size:15px}
-footer{border-top:3px solid var(--line);margin-top:56px;padding:28px 0 40px;color:var(--soft);font-size:15px}footer p{margin:0 0 6px}'''
-
+# 樣式在 assets/page.css（和 privacy/、en/、404.html 共用）
 def pages(s,cards):
     """回傳 [(資料夾, 選單名稱, 標題, 說明, 首頁的 #頁面, 分享圖, 內容 HTML, 結構化資料主體)]"""
     A=lambda n:arr(const(s,n))
@@ -127,7 +111,7 @@ def pages(s,cards):
     ci=lambda c:f'<li class="c">{pic(c["f"],c["n"],300,420)}<h3><a href="../?card={E(c["id"])}#cards">{E(c["n"])}</a></h3><p class="s">{E(c.get("set"))}</p><p class="s">{E(" ".join(str(c[k]) for k in ("gco","gr") if c.get(k)))}</p></li>'
     if C:out.append(('cards','卡牌','伍輪卡牌收藏櫃',f'伍輪的卡牌收藏，共 {num(len(C))} 筆收藏、{num(len(S))} 個系列，以寶可夢卡為主，包含鑑定卡、特典卡和卡包。','cards','og.png',
         f'<p class="lead">收藏櫃裡有 {num(len(C))} 筆收藏、{num(len(S))} 個系列（卡片、鑑定卡、卡包和卡框展示組都算）。互動版可以搜尋卡名、翻面看背面，也能分享單張卡。</p>{{go}}'+(f'<h2>鑑定卡</h2><ul class="g sm">{"".join(map(ci,slab))}</ul>' if slab else '')
-        +'<h2>全部系列</h2>'+''.join(f'<details><summary>{E(k)}（{len(L)}）</summary><ul>'+''.join(f'<li>{E(c["n"])}{" "+E(c["no"]) if c.get("no") else ""}</li>' for c in L)+'</ul></details>' for k,L in sorted(S.items(),key=lambda x:(-len(x[1]),x[0]))),{'@type':'CollectionPage'}))
+        +'<h2>全部系列</h2><div class="d">'+''.join(f'<details><summary>{E(k)}（{len(L)}）</summary><ul>'+''.join(f'<li>{E(c["n"])}{" "+E(c["no"]) if c.get("no") else ""}</li>' for c in L)+'</ul></details>' for k,L in sorted(S.items(),key=lambda x:(-len(x[1]),x[0])))+'</div>',{'@type':'CollectionPage'}))
 
     # 歌回
     SG=[x for x in A('SG') if x.get('t')]
@@ -183,11 +167,11 @@ def build(s,SITE):
 <link rel="icon" type="image/png" href="../icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False,separators=(',',':')).replace('</','<'+chr(92)+'/')}</script>
-<style>
-{CSS}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&amp;family=Noto+Serif+TC:wght@900&amp;display=swap">
+<link rel="stylesheet" href="../assets/page.css">
 </head>
-<body>
+<body data-p="{d}">
 <header><nav class="w" aria-label="伍輪各頁"><a class="lg" href="../">FIFTH WHEEL 伍輪</a>{menu}</nav></header>
 <main class="w">
 <h1>{E(title)}</h1>
