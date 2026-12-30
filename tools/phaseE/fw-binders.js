@@ -48,14 +48,14 @@
       <div class="cd-slot"><div class="cd-piece">
         <button type="button" class="cd-cover" data-b="${i}" style="--c:${E(b.c)}">
           <span class="cd-bookface">${cover(b)}</span>
-          <b>${E(b.n)}</b><small>${WN[b.who]?E(WN[b.who])+' ・ ':''}${nIn(b)?nIn(b)+' 張 ・ 翻開卡冊':'尚未收錄內頁'}</small>
+          <b>${E(b.n)}</b><small>${WN[b.who]?E(WN[b.who])+' ・ ':''}${nIn(b)?nIn(b)+' 張 ・ 翻開卡冊':'內頁整理中 ・ 看封面'}</small>
         </button>${add(b)}
       </div></div>`).join('')}</div>
       <dialog class="cbdlg" aria-label="翻開的卡冊"><div class="cbopen"></div></dialog>`;
     root.addEventListener('click',e=>{const t=e.target.closest('[data-b]');if(t)openBinder(+t.dataset.b)});
     const dlg=root.querySelector('.cbdlg');
     dlg.addEventListener('click',e=>{if(e.target===dlg){dlg.close();return}const k=e.target.closest('[data-cbk]')?.dataset.cbk;
-      if(k==='prev')turn(-1);else if(k==='next')turn(1);else if(k==='x')dlg.close();
+      if(k==='prev')turn(-1);else if(k==='book')nextBook();else if(k==='next')turn(1);else if(k==='x')dlg.close();
       const s=e.target.closest('[data-cbs]')?.dataset.cbs;
       if(s==='back'||e.target.classList.contains('cbshow')){putBack();return}
       if(s==='prev'||s==='next'){showStep(s==='next'?1:-1);return}
@@ -103,7 +103,7 @@
   // 書從書櫃抽出 → 轉正飛到眼前（只動 transform，順）→ 落在封面的位置，同一個動作接著把封面繞書脊翻開
   function openBinder(i){if(busy)return;const b=load()[i],dlg=root.querySelector('.cbdlg');if(!b||dlg.open)return;
     sel=i;page=1;const bk=root.querySelector(`.cd-cover[data-b="${i}"] .cd-bookface`);
-    if(RM.matches||!bk||!bk.animate){showDlg(dlg);draw();window.FW?.sfx?.('slide');return}
+    if(RM.matches||!bk||!bk.animate||!nIn(b)){showDlg(dlg);draw();window.FW?.sfx?.('slide');return}
     busy=true;const n=per();
     Promise.all([predecode(cover(b)+[1,2].slice(0,n).map(p=>pageHTML(b,p)).join(''),700),new Promise(r=>setTimeout(r,120))]).then(()=>{
       if(!busy||root.hidden||!root.getClientRects().length){busy=false;return}
@@ -123,6 +123,9 @@
       a.onfinish=a.oncancel=()=>{if(!flip){fly.remove();busy=false;return}
         box.style.visibility='';box.classList.add('land');fly.remove();
         run(1,950,'io',()=>{busy=false})}})}
+  // 逛下一本：最後有卡的那一頁，或還沒放卡的卡冊
+  function nextBook(){if(flip||busy)return;sel=(sel+1)%load().length;page=1;draw();window.FW?.sfx?.('slide');
+    root.querySelector('.cbdlg').scrollTop=0;root.querySelector('.cbctl [data-cbk="x"]').focus({preventScroll:true})}
   function turn(d){if(flip||busy)return;const f=startTurn(d);if(!f)return;if(RM.matches){end(true);return}run(1,640,'io')}
 
   // ---------- 翻頁：一片「頁」繞書脊轉，正面、背面各放一頁的複製 ----------
@@ -186,6 +189,7 @@
   function chrome(){const b=load()[sel],n=per(),box=root.querySelector('.cbopen'),sp=box.querySelector('.cbhead span');
     if(sp)sp.textContent=`${n===2&&page+1<=b.pg?`第 ${page}–${page+1} 頁`:`第 ${page} 頁`}／共 ${b.pg} 頁・${nIn(b)} 張`;
     const pv=box.querySelector('[data-cbk="prev"]'),nx=box.querySelector('[data-cbk="next"]');if(pv)pv.disabled=page<=1;if(nx)nx.disabled=page+n>b.pg;
+    const bn=box.querySelector('[data-cbk="book"]');if(bn)bn.hidden=page+n<=lastPage(b);
     // 前後兩組頁先解碼，翻的時候就順
     const pre=[];for(const q of [page+n,page+2*n-1,page-n,page-1])if(q>=1&&q<=b.pg&&(q<page||q>=page+n))pre.push(pageHTML(b,q));
     if(pre.length)setTimeout(()=>predecode(pre.join(''),0),60)}
@@ -201,7 +205,12 @@
     return `<i class="cbthru${land(c)}">${c.b?`<img ${IMGA(E(c.b),'(max-width:880px) 30vw, 120px')} alt="" decoding="async">`:'<span class="cdbk"><b>FIFTH<br>WHEEL</b><span>伍輪收藏</span></span>'}</i>`}
   const pageHTML=(b,p)=>p>b.pg?'<section class="cbpg blank" aria-hidden="true"></section>'
     :`<section class="cbpg" aria-label="第 ${p} 頁" style="--cols:${COLS[b.pk]}"><div class="cbgr">${Array.from({length:b.pk},(_,s)=>pocket(b,p,s)).join('')}</div><span class="cbpn">${p}</span></section>`;
+  const bookBtn=()=>load().length>1?'<button class="btn p" type="button" data-cbk="book">逛下一本 ›</button>':'';
   function draw(){const b=load()[sel],n=per(),box=root.querySelector('.cbopen');
+    // 還沒放卡的卡冊只看封面，不翻一整本空白頁
+    if(!nIn(b)){box.innerHTML=`<div class="cbhead"><h3>${E(b.n)}${b.br?`<small>${E(b.br)}</small>`:''}</h3></div>
+      <div class="cbsoon">${cover(b)}</div><p class="cbsoont">內頁整理中，先看看封面</p>
+      <div class="cbctl">${bookBtn()}<button class="btn" type="button" data-cbk="x">闔上</button></div>`;return}
     if(page>b.pg)page=Math.max(1,b.pg-(b.pg-1)%n);if(n===2&&page%2===0)page--;
     const pages=[];for(let k=0;k<n;k++)pages.push(page+k);
     const last=lastPage(b);
@@ -209,7 +218,7 @@
       <div class="cbbk${n===2?' two':''}" style="--c:${E(b.c)}">${pages.map(p=>pageHTML(b,p)).join('')}</div>
       <div class="cbctl"><button class="btn" type="button" data-cbk="prev" aria-label="上一頁">‹ 上一頁</button>
         <span class="small">${last<b.pg?`卡片放到第 ${last} 頁・可以拖曳翻頁`:'可以拖曳翻頁'}</span>
-        <button class="btn" type="button" data-cbk="next" aria-label="下一頁">下一頁 ›</button><button class="btn" type="button" data-cbk="x">闔上</button></div>`;
+        <button class="btn" type="button" data-cbk="next" aria-label="下一頁">下一頁 ›</button>${bookBtn()}<button class="btn" type="button" data-cbk="x">闔上</button></div>`;
     chrome()}
 
   // ---------- 從卡袋抽出一張卡：卡往上滑出卡袋，飛到左邊展示，右邊顯示資料 ----------

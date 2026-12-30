@@ -902,4 +902,9 @@ rep("  const pass=()=>{const box=$('fw4ps');", """  const GO=(k,p)=>{const m=k.m
     if(m[1]==='quiz')return [p.quiz?`最高 ${p.quiz} 分，再挑戰`:'去測驗','quiz'];const a=m[2]-{day:p.days.length,vin:p.vinyl.length,wish:p.wish}[m[1]];
     return m[1]==='day'?[`還差 ${a} 天`]:m[1]==='vin'?[`還差 ${a} 張，去看唱片`,'#vinyl']:[`還差 ${a} 次，去許願`,'#wishform']};
   const pass=()=>{const box=$('fw4ps');""".replace('\\\\d','\\d'))
+# 2026-12-31：外部精修報告第二輪。留言上限配合後台實際收的字數（剩餘字數在 fw-wishq.js）；卡牌頁尾的分享帶上現在的搜尋
+rep('<textarea name="why" maxlength="500" rows="4" placeholder', '<textarea name="why" maxlength="280" rows="4" placeholder')
+rep('<textarea name="why" maxlength="500" rows="4"></textarea>', '<textarea name="why" maxlength="280" rows="4"></textarea>')
+rep('<textarea name="why0" maxlength="400"', '<textarea name="why0" maxlength="260"')
+rep("const url=new URL(at()+'/',document.baseURI.split(/[?#]/)[0]).href;", "const url=location.hash==='#cards'&&window.FWcards?.share?.()||new URL(at()+'/',document.baseURI.split(/[?#]/)[0]).href;")
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

@@ -371,3 +371,6 @@
  #cdroom .cdtab{gap:3px;font-size:14px}
  #cdroom .cdtab small{font-size:12px}
 }
+/* 2026-12-31：展桌右上角的 ✕ 不蓋住「返回選件」；看朋友的展桌時不能換牆色 */
+#cards .cd-desk .cd-heading{padding-right:56px}
+#cards .cd-tones[hidden]{display:none}
