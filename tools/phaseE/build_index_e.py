@@ -864,7 +864,13 @@ rep('</head>', '<style id="fw-wait">.fw-wait :is(.rm-floor,.rm-go,.mu-view,foote
 # 2026-12-30：彈窗右上角固定的 ✕（fw-back.js 放的）、手機先收起一部分的長清單（FWmore，在 fw-fold.js）、太小的按鈕放大
 rep('</head>', '<style id="fw-touch">\n' + open(os.path.join(here, 'fw-touch.css'), encoding='utf-8').read() + '</style>\n</head>')
 # 2026-12-30：首頁夜燈版（fw-homenight.css）。時段要在畫面出來之前就知道，所以把 fw-room.js 的 FWper() 那一行原封不動放進 <head>，分界還是只寫在一個地方
+import re
 per = [l for l in open(os.path.join(here, 'fw-room.js'), encoding='utf-8').read().split('\n') if l.startswith('window.FWper=')]; assert len(per) == 1
-rep('</head>', '<style id="fw-homenight">\n' + open(os.path.join(here, 'fw-homenight.css'), encoding='utf-8').read() + '</style>\n<script id="fw-homenightjs">\n' + per[0]
-    + '\n{const D=document.documentElement,q=new URLSearchParams(location.search).has("night"),f=()=>{const t=q?2:FWper();t>1?D.dataset.hn=t:delete D.dataset.hn};f();setInterval(f,60000)}\n</script>\n</head>')
+rep('</head>', '<style id="fw-homenight">\n' + open(os.path.join(here, 'fw-homenight.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('<title>', '<script id="fw-homenightjs">\n' + per[0] + '\n' + open(os.path.join(here, 'fw-homenight.js'), encoding='utf-8').read() + '</script>\n<title>')
+# 主視覺的圖由 fw-homenight.js 填（白天、晚上不同張），不寫 src 才不會兩張都下載；關掉 JavaScript 的人看白天版
+for n in ('luoluo', 'noreen'):
+    i = s.index(f'<img class="hero-art" src="assets/home/{n}-banner.webp'); j = s.index('>', i) + 1; img = s[i:j]
+    s = s[:i] + re.sub(r' src="[^"]*" srcset="[^"]*"', f' data-hero="{n}"', img) + '<script>FWhero()</script><noscript>' + img + '</noscript>' + s[j:]
+rep('珞珞坐在夕陽照進來的遊戲室裡，握著手把玩遊戲', '珞珞坐在遊戲室裡，握著手把玩遊戲')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

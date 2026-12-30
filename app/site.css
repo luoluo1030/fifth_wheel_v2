@@ -3607,6 +3607,13 @@ html[data-hn] #home{--dk:#0b0a1c4d;--w:url(../assets/museum/wall_2.webp);
 html[data-hn="3"] #home{--w:url(../assets/museum/wall_3.webp)}
 html[data-hn] #home::after{filter:brightness(.62) saturate(.8)}
 html[data-hn] #home .next{filter:drop-shadow(0 0 14px #ffc46a59) drop-shadow(0 4px 3px #0008)}
+/* 木樑下的燈串：一張圖兩個弧，寬度是木樑圖的兩倍，掛鉤剛好對到木樑的柱子（手機用一半大）。::after 是同一張圖，用來讓光慢慢明暗 */
+html[data-hn] #home .slides::before,html[data-hn] #home .slides::after{content:"";position:absolute;z-index:-1;inset:58px 0 auto;height:calc(var(--lt)*.1592);--lt:650px;background:url(../assets/home/lights.webp) calc(50% - 146px) 0/var(--lt) 100% repeat-x;pointer-events:none;filter:drop-shadow(0 0 10px #ffc35ab3)}
+html[data-hn] #home .slides::after{filter:brightness(1.35) drop-shadow(0 0 16px #ffd98a);animation:hnglow 5s ease-in-out infinite alternate}
+@keyframes hnglow{from{opacity:0}to{opacity:.75}}
+@media(max-width:1359px){html[data-hn] #home .slides::before,html[data-hn] #home .slides::after{--lt:325px;background-position-x:calc(50% + 16px)}}
+@media(max-width:760px){html[data-hn] #home{padding-top:120px}}
+@media(prefers-reduced-motion:reduce){html[data-hn] #home .slides::after{animation:none;opacity:.35}}
 /* 窗框旁的壁燈：掛在主圖左邊的牆上；螢幕不夠寬會壓到標題，就不掛 */
 @media(min-width:1360px){html[data-hn] #home .scene:not(.is-live)::before{content:"";position:absolute;left:-34%;top:2%;width:20%;aspect-ratio:227/182;pointer-events:none;
   background:url(../assets/museum/lamp_on.webp) 50%/100% no-repeat;filter:drop-shadow(0 0 14px #ffd27acc) drop-shadow(0 22px 40px #ffb84d99)}}
