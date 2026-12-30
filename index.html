@@ -24,13 +24,24 @@
 <meta name="apple-mobile-web-app-title" content="伍輪">
 <link rel="artifact-thumbnail" href="og.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script id="fw-homenightjs">
+window.FWper=(d=new Date())=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'Asia/Taipei'}).format(d);return h<3||h>=19?2:h<7?3:h<15?0:1};
+/* 首頁夜燈版：台北時間晚上和凌晨在 <html> 加 data-hn，並換主視覺的圖；每分鐘看一次，開著網頁也會自己換。網址加 ?night=1 可以在白天預覽。
+   VAR 是有另一張圖的時段（n 夜裡、d 白天），沒寫的就用原本那張。圖由 project-files home-page/素材處理_夜燈版.py 產生 */
+{const D=document.documentElement,q=new URLSearchParams(location.search).has('night'),VAR={luoluo:{n:'luoluo-night'},noreen:{d:'noreen-day'}},SZ='(max-width:760px) 92vw, 606px';
+  const u=(n,w)=>`assets/home/${n}-banner${w}.webp?v=2`,pick=n=>VAR[n]?.[D.dataset.hn?'n':'d']||n,set=n=>`${u(n,'-720w')} 720w, ${u(n,'-1080w')} 1080w, ${u(n,'')} 1322w`;
+  window.FWhero=()=>document.querySelectorAll('img[data-hero]').forEach(e=>{const n=pick(e.dataset.hero);if(e.dataset.now===n)return;e.dataset.now=n;e.srcset=set(n);e.src=u(n,'')});
+  const f=()=>{const t=q?2:FWper();if(t>1)D.dataset.hn=t;else delete D.dataset.hn;FWhero()};f();setInterval(f,60000);
+  // 第一張圖先開始抓，不用等樣式表
+  const l=document.createElement('link');l.rel='preload';l.as='image';l.fetchPriority='high';l.imageSrcset=set(pick('luoluo'));l.imageSizes=SZ;document.head.append(l)}
+</script>
 <title>FIFTH WHEEL 伍輪</title>
 <meta name="google-site-verification" content="x2AUwu8Ue3c9V56Q00wptVfNNvtE0s_qiroFLtq5sWI">
 <meta name="claude:search" content="Twitch 實況團體伍輪（Fifth Wheel）的官方網站，成員是珞珞與諾琳。可以看本週直播週表、即時直播卡片與多視角同時觀看、成員與實況夥伴介紹、Steam 遊戲圖鑑（含兩人共同遊戲庫）、歌回圖鑑，以及合作聯絡與 Media Kit。黃色漫畫貼紙風格，像實況主的個人官網或 Linktree。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400..900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400..900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="app/site.css?v=52f08ebb57">
+<link rel="stylesheet" href="app/site.css?v=6818b00312">
 <script id="fw-errjs">
 /* fw-err：前台錯誤回報。觀眾的瀏覽器出現 JavaScript 錯誤時，把「錯誤訊息、檔名、行號、頁面、裝置類型」送到 fw-live Worker 計數。
    不送網址參數、不送個人資料；同一個錯誤一次瀏覽只送一次，每台裝置每天最多 5 筆；外掛、跨網域、網路斷線這類跟網站無關的錯誤不送。
@@ -118,8 +129,8 @@
     <div class="ctas"><a class="btn p" href="https://www.twitch.tv/luoluo1030">到 Twitch 看直播</a><a class="btn" href="https://www.youtube.com/@luoluo1030">YouTube 精華</a></div>
     <p class="clock">台北時間 <b id="clk" class="lat"></b>　直播時間都以 GMT+8 為準</p>
   </div>
-  <div class="scene" role="img" aria-label="珞珞坐在夕陽照進來的遊戲室裡，握著手把玩遊戲">
-    <img class="hero-art" src="assets/home/luoluo-banner.webp?v=2" srcset="assets/home/luoluo-banner-720w.webp?v=2 720w, assets/home/luoluo-banner-1080w.webp?v=2 1080w, assets/home/luoluo-banner.webp?v=2 1322w" sizes="(max-width:760px) 92vw, 606px" alt="" width="1322" height="1190" fetchpriority="high">
+  <div class="scene" role="img" aria-label="珞珞坐在遊戲室裡，握著手把玩遊戲">
+    <img class="hero-art" data-hero="luoluo" sizes="(max-width:760px) 92vw, 606px" alt="" width="1322" height="1190" fetchpriority="high"><script>FWhero()</script><noscript><img class="hero-art" src="assets/home/luoluo-banner.webp?v=2" srcset="assets/home/luoluo-banner-720w.webp?v=2 720w, assets/home/luoluo-banner-1080w.webp?v=2 1080w, assets/home/luoluo-banner.webp?v=2 1322w" sizes="(max-width:760px) 92vw, 606px" alt="" width="1322" height="1190" fetchpriority="high"></noscript>
   </div>
 </div>
 <div class="wrap slide" id="sl1" role="group" aria-roledescription="slide" aria-label="諾琳" aria-hidden="true">
@@ -130,8 +141,8 @@
     <div class="ctas"><a class="btn p" href="https://www.twitch.tv/noreen_cani">到 Twitch 看直播</a><a class="btn" href="https://www.youtube.com/channel/UCZZYrcQKMyaSRGpHlkSLL8w">YouTube 精華</a></div>
     <p class="clock">台北時間 <b id="clk2" class="lat"></b>　直播時間都以 GMT+8 為準</p>
   </div>
-  <div class="scene" role="img" aria-label="諾琳在星空拱窗前的舞台上，對著復古麥克風唱歌">
-    <img class="hero-art" src="assets/home/noreen-banner.webp?v=2" srcset="assets/home/noreen-banner-720w.webp?v=2 720w, assets/home/noreen-banner-1080w.webp?v=2 1080w, assets/home/noreen-banner.webp?v=2 1322w" sizes="(max-width:760px) 92vw, 606px" alt="" width="1322" height="1190" decoding="async">
+  <div class="scene" role="img" aria-label="諾琳在拱窗前的舞台上，對著復古麥克風唱歌">
+    <img class="hero-art" data-hero="noreen" sizes="(max-width:760px) 92vw, 606px" alt="" width="1322" height="1190" decoding="async"><script>FWhero()</script><noscript><img class="hero-art" src="assets/home/noreen-banner.webp?v=2" srcset="assets/home/noreen-banner-720w.webp?v=2 720w, assets/home/noreen-banner-1080w.webp?v=2 1080w, assets/home/noreen-banner.webp?v=2 1322w" sizes="(max-width:760px) 92vw, 606px" alt="" width="1322" height="1190" decoding="async"></noscript>
   </div>
 </div>
 </div>

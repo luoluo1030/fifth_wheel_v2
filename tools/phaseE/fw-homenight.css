@@ -1,0 +1,23 @@
+/* 首頁夜燈版（2026-12-30）：台北時間晚上 19–03（data-hn=2）和凌晨 03–07（data-hn=3）換成夜景，跟深淺色主題無關。
+   data-hn 由 <head> 裡的小程式設定，時段分界只寫在 fw-room.js 的 FWper()。網址加 ?night=1 可以在白天預覽。
+   夜裡把整段切成 color-scheme:dark，fw-home.css、fw-guild.css 原本的 light-dark() 就會自己換成深色那一邊。 */
+html[data-hn] :is(#home,#fanblk,#links.guild){color-scheme:dark}
+html[data-hn] #home{--dk:#0b0a1c4d;--w:url(../assets/museum/wall_2.webp);
+  background:linear-gradient(var(--dk),var(--dk)) 0 100%/100% 104px no-repeat,linear-gradient(#0b0a1c66 60px,#0000) 0 0/100% 150px no-repeat,url(../assets/museum/beam.webp) 50% -34px/325px 123px repeat-x,linear-gradient(#0000 calc(100% - 104px),var(--br) 0 calc(100% - 99px),var(--g) 0 calc(100% - 56px),var(--br) 0 calc(100% - 51px),#0000 0),radial-gradient(ellipse 46% 62% at 73% 48%,#ffb65a73,#ff9a4a2e 55%,#0000),linear-gradient(#0b0a1c59,#0000 45%),var(--w) 50% 0/560px}
+html[data-hn="3"] #home{--w:url(../assets/museum/wall_3.webp)}
+html[data-hn] #home::after{filter:brightness(.62) saturate(.8)}
+html[data-hn] #home .next{filter:drop-shadow(0 0 14px #ffc46a59) drop-shadow(0 4px 3px #0008)}
+/* 木樑下的燈串：一張圖兩個弧，寬度是木樑圖的兩倍，掛鉤剛好對到木樑的柱子（手機用一半大）。::after 是同一張圖，用來讓光慢慢明暗 */
+html[data-hn] #home .slides::before,html[data-hn] #home .slides::after{content:"";position:absolute;z-index:-1;inset:58px 0 auto;height:calc(var(--lt)*.1592);--lt:650px;background:url(../assets/home/lights.webp) calc(50% - 146px) 0/var(--lt) 100% repeat-x;pointer-events:none;filter:drop-shadow(0 0 10px #ffc35ab3)}
+html[data-hn] #home .slides::after{filter:brightness(1.35) drop-shadow(0 0 16px #ffd98a);animation:hnglow 5s ease-in-out infinite alternate}
+@keyframes hnglow{from{opacity:0}to{opacity:.75}}
+@media(max-width:1359px){html[data-hn] #home .slides::before,html[data-hn] #home .slides::after{--lt:325px;background-position-x:calc(50% + 16px)}}
+@media(max-width:760px){html[data-hn] #home{padding-top:120px}}
+@media(prefers-reduced-motion:reduce){html[data-hn] #home .slides::after{animation:none;opacity:.35}}
+/* 窗框旁的壁燈：掛在主圖左邊的牆上；螢幕不夠寬會壓到標題，就不掛 */
+@media(min-width:1360px){html[data-hn] #home .scene:not(.is-live)::before{content:"";position:absolute;left:-34%;top:2%;width:20%;aspect-ratio:227/182;pointer-events:none;
+  background:url(../assets/museum/lamp_on.webp) 50%/100% no-repeat;filter:drop-shadow(0 0 14px #ffd27acc) drop-shadow(0 22px 40px #ffb84d99)}}
+/* 傳送門那一段：牆換成夜色（--lw、--ld 在 fw-guild.css） */
+html[data-hn] #links.guild{--ld:#0000;--lw:url(../assets/museum/wall_2.webp)}html[data-hn="3"] #links.guild{--lw:url(../assets/museum/wall_3.webp)}
+html[data-hn] #links.guild::after{filter:brightness(.68) saturate(.85)}
+html[data-hn] #links .gt-g{filter:drop-shadow(0 0 18px #ffd99a55) drop-shadow(0 5px 3px #0006)}
