@@ -30,10 +30,10 @@ s=s[:i]+NAV+s[j:]
 # 手機底部 4 格選單（< 768px 才顯示）
 rep('</div></header>\n','''</div></header>
 <nav class="fw-tabbar" id="fwtab" aria-label="快速選單">
-  <a href="#home" data-tab="home"><span aria-hidden="true">🏠</span>首頁</a>
-  <a href="#schedule" data-tab="live"><span aria-hidden="true">📺</span>實況／週表<i class="fw-dot" hidden></i></a>
-  <a href="#museum" data-tab="dex"><span aria-hidden="true">📚</span>圖鑑庫</a>
-  <a href="#games" data-tab="search" data-search><span aria-hidden="true">🔍</span>快速搜尋</a>
+  <a href="#home" data-tab="home"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6"/></svg></span>首頁</a>
+  <a href="#schedule" data-tab="live"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 7.5h16V19H4zM8.5 3.5l3.5 4 3.5-4"/></svg></span>實況／週表<i class="fw-dot" hidden></i></a>
+  <a href="#museum" data-tab="dex"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9.5 12 4l9 5.5zM4 20h16M6.5 10v9M12 10v9M17.5 10v9"/></svg></span>圖鑑庫</a>
+  <a href="#games" data-tab="search" data-search><span aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M16 10.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0zM14.8 14.8 20 20"/></svg></span>快速搜尋</a>
 </nav>
 ''')
 
@@ -44,7 +44,7 @@ rep('<header class="nav">','''<style id="fw-p1">
 @media(max-width:767px){
   .fw-tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card);border-top:2px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
   .fw-tabbar a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border-radius:12px;color:var(--ink);text-decoration:none;font:700 12px "Noto Sans TC",sans-serif}
-  .fw-tabbar a span{font-size:20px;line-height:1}
+  .fw-tabbar a span{font-size:20px;line-height:1}.fw-tabbar svg{display:block}
   .fw-tabbar a[aria-current=page]{background:var(--ban);color:var(--banI)}
   .fw-tabbar .fw-dot{position:absolute;top:6px;right:calc(50% - 22px);width:10px;height:10px;border-radius:50%;background:var(--pur);border:2px solid var(--card)}
   body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
@@ -113,7 +113,7 @@ rep("document.querySelectorAll('.nav nav a').forEach(a=>a.getAttribute('href')==
 # ---------- 底部選單狀態、搜尋、預載（放在主程式結尾，才拿得到資料） ----------
 rep("/* Spotify 正在聽 */",'''/* Phase 1：手機底部選單（目前位置、開台紅點、快速搜尋） */
 (()=>{const bar=document.getElementById('fwtab');if(!bar)return;
-  const GRP={home:['home','','annsec','intro','wkblk','biz','links','crew','projects','buddies','about'],live:['schedule','live','multi','clips'],dex:['museum','games','games-done','kuso','songs','vinyl','pets']};
+  const GRP={home:['home','','annsec','intro','wkblk'],live:['schedule','live','multi','clips'],dex:['museum','games','games-done','kuso','songs','vinyl','pets']};
   const cur=()=>{const h=location.hash.slice(1);const k=h.startsWith('pet/')?'dex':Object.keys(GRP).find(k=>GRP[k].includes(h))??'';
     bar.querySelectorAll('a').forEach(a=>a.dataset.tab===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
   addEventListener('hashchange',cur);cur();

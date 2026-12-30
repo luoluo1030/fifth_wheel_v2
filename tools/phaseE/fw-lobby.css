@@ -22,7 +22,6 @@
 #museum .lb-arc{position:relative;z-index:1;margin-top:46px}
 #museum .lb-halls{display:grid;grid-template-columns:repeat(56,minmax(0,1fr));align-items:end;margin-top:22px;row-gap:26px}
 #museum .lb-halls a{grid-column:span 7;position:relative;display:grid;justify-items:center;gap:10px;color:#4a2b26;text-decoration:none}
-#museum .lb-halls a.u{grid-column:span 8}
 #museum .lb-halls a>b{display:grid;place-items:center;min-height:42px;box-sizing:border-box;padding:0 4px;border:solid transparent;border-width:9px 12px;border-image:url(../assets/museum/plate.webp) 46 46 fill/12px;font-size:16px;line-height:1.4;white-space:nowrap;filter:drop-shadow(0 3px 2px rgba(43,20,16,.35))}
 #museum .lb-door{position:relative;width:146px;aspect-ratio:346/468;background:url(../assets/museum/lb_open.webp) 0 0/100% 100%}
 #museum .lb-door::before{content:"";position:absolute;z-index:-1;inset:-6% -26%;background:radial-gradient(closest-side,rgba(255,212,120,.85),rgba(255,190,96,.25) 60%,transparent);opacity:calc(.1 + var(--glow)*.6)}
@@ -48,13 +47,13 @@
 #museum .rm-props .l5{right:17%;--h:.13;aspect-ratio:224/471;background-image:url(../assets/museum/lb_umb.webp)}
 #museum .rm-props .l6{right:0;--h:.165;aspect-ratio:387/479;scale:-1 1;background-image:url(../assets/museum/lb_palm.webp)}
 @media(min-width:1101px){#museum .musl{max-width:min(44em,66%)}#museum .lb-case{margin-top:74px}}
-@media(max-width:1100px){#museum .lb-halls{grid-template-columns:repeat(4,minmax(0,1fr))}#museum .lb-halls a:is(a,.u){grid-column:auto}#museum .lb-desk{grid-column:span 3;order:1}
-#museum .lb-halls a:not(:last-child){--t:3;padding-bottom:16px;border-bottom:18px solid #6b3a20}
-#museum .lb-halls a:not(:last-child)::after{content:"";position:absolute;inset:auto 0 0;height:66px;background:url(../assets/museum/lb_rail.webp) 0 100%/calc(100%/var(--t)) 100%;filter:var(--sp) drop-shadow(0 4px 3px rgba(43,20,16,.45));pointer-events:none}
-#museum .lb-halls a:not(:last-child) i{top:27%}#museum .lb-halls a:last-child{order:1}#museum .lb-chand{width:150px}#museum .musl{max-width:calc(100% - 200px)}}
+@media(max-width:1100px){#museum .lb-halls{grid-template-columns:repeat(4,minmax(0,1fr))}#museum .lb-halls a:is(a,.u){grid-column:auto}#museum .lb-desk{grid-column:span 2;order:1}
+#museum .lb-halls a:not(:nth-last-child(-n+2)){--t:3;padding-bottom:16px;border-bottom:18px solid #6b3a20}
+#museum .lb-halls a:not(:nth-last-child(-n+2))::after{content:"";position:absolute;inset:auto 0 0;height:66px;background:url(../assets/museum/lb_rail.webp) 0 100%/calc(100%/var(--t)) 100%;filter:var(--sp) drop-shadow(0 4px 3px rgba(43,20,16,.45));pointer-events:none}
+#museum .lb-halls a:not(:nth-last-child(-n+2)) i{top:27%}#museum .lb-halls a:nth-last-child(-n+2){order:1}#museum .lb-chand{width:150px}#museum .musl{max-width:calc(100% - 200px)}}
 @media(max-width:760px){#museum .lb-chand{display:none}#museum .musl{font-size:16px;max-width:none}#museum .lb-case{margin-inline:-12px}#museum .lb-crest{width:42px;height:41px;top:-32px}#museum .lb-plinth{height:22px;margin-inline:-4px}}
-@media(max-width:640px){#museum .lb-halls{grid-template-columns:repeat(3,minmax(0,1fr));margin-inline:-6px;row-gap:20px}#museum .lb-desk{grid-column:span 2;width:92%}#museum .lb-door{width:104px}#museum .lb-door i{width:44px;height:44px}
-#museum .lb-halls a>b{font-size:14px;padding:0 1px;border-width:8px 9px;border-image-width:10px}#museum .lb-halls a:not(:last-child){--t:2;padding-bottom:12px;border-bottom-width:14px}#museum .lb-halls a:not(:last-child)::after{height:52px}
+@media(max-width:640px){#museum .lb-halls{grid-template-columns:repeat(6,minmax(0,1fr));margin-inline:-6px;row-gap:20px}#museum .lb-halls a:is(a,.u){grid-column:span 2}#museum .lb-halls a:nth-last-child(-n+2){grid-column:span 3}#museum .lb-desk{grid-column:1/-1;order:2;width:240px}#museum .lb-door{width:104px}#museum .lb-door i{width:44px;height:44px}
+#museum .lb-halls a>b{font-size:14px;padding:0 1px;border-width:8px 9px;border-image-width:10px}#museum .lb-halls a:not(:nth-last-child(-n+2)){--t:2;padding-bottom:12px;border-bottom-width:14px}#museum .lb-halls a:not(:nth-last-child(-n+2))::after{height:52px}
 #museum .shut small{font-size:14px;padding-inline:6px}#museum .lb-desk p{width:176px;padding-inline:6px}#museum .lb-desk p b{font-size:19px}#museum .lb-desk p span{font-size:13px}
 #museum .rm-floor{height:150px}#museum .rm-props i{height:calc(var(--w)*var(--h)*1.7)}#museum .rm-props :is(.l3,.l5){display:none}#museum .rm-props .l2{left:30%}#museum .rm-props .l4{right:29%}}
 @media(max-width:340px){#museum .lb-halls a>b{font-size:13px}}

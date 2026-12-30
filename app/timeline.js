@@ -50,7 +50,7 @@
         ${WS.length>1?`<div class="cdchips" role="group" aria-label="誰的"><span class="tl-lb" aria-hidden="true">人物</span><button type="button" class="chip" data-tc="who" data-v="" aria-pressed="true">兩個人</button>${WS.map(w=>`<button type="button" class="chip" data-tc="who" data-v="${w}" aria-pressed="false">${WN[w]}</button>`).join('')}</div>`:''}
         <button type="button" class="chip tl-flip" data-tflip aria-pressed="false">⇅ 從最早開始看</button></div>
     <div class="tl-cq"><div class="tl-case"><div class="tl-face" aria-hidden="true"><i></i><i></i></div>
-      <div class="tl-surface"><div><p><span aria-hidden="true">📍</span> 地表・今天 <b>${E(NOW.replace(/-/g,'.'))}</b></p>
+      <div class="tl-surface"><div><p>地表・今天 <b>${E(NOW.replace(/-/g,'.'))}</b></p>
         <p>已出土 <b>${ALL.length}</b> 件標本，最深挖到 <b>${E(old)}</b> 年</p></div></div>
       <div class="tl-dig"><nav class="tl-gauge" aria-label="跳到年份"></nav><div class="tl-strata" id="tlbody" aria-live="polite"></div></div></div></div>
     <dialog class="tl-dlg" id="tldlg" aria-label="標本卡"><div id="tlview"></div></dialog>`;
@@ -72,7 +72,7 @@
       return `<section class="tl-layer${J.length?'':' empty'}" id="tl-y${y}" style="--dep:${dep};--mx:${Math.max(n-1,1)}" aria-label="${y} 年地層">
         <header class="tl-plq"><b>${y}</b><small>${J.length?`${J.length} 件標本`:'這一層還沒挖到標本'}</small></header>
         <div class="tl-jars">${J.map(jar).join('')}<span class="tl-fs f${dep%6+1}${J.length%2?'':' ev'}" aria-hidden="true"></span></div></section>`};
-    body.innerHTML=ys.map(layer).join('')+`<p class="tl-rock">${F.asc?'⬆ 往上是更早以前・⛏ 往下繼續挖到今天':'⛏ 基岩：再往下就是伍輪開始之前了'}</p>`;
+    body.innerHTML=ys.map(layer).join('')+`<p class="tl-rock">${F.asc?'往上是更早以前・往下繼續挖到今天':'基岩：再往下就是伍輪開始之前了'}</p>`;
     gauge.innerHTML=ys.map(y=>`<a href="#tl-y${y}" data-ty="${y}"><span>${y}</span><i aria-hidden="true">−${YRS.indexOf(y)}m</i></a>`).join('')};
   box.addEventListener('click',e=>{const c=e.target.closest('[data-tc]');if(c){F[c.dataset.tc]=c.dataset.v;box.querySelectorAll(`[data-tc="${c.dataset.tc}"]`).forEach(b=>b.setAttribute('aria-pressed',b===c));render();return}
     const fl=e.target.closest('[data-tflip]');if(fl){F.asc=!F.asc;fl.setAttribute('aria-pressed',F.asc);fl.textContent=F.asc?'⇅ 從今天開始看':'⇅ 從最早開始看';render();return}
@@ -85,10 +85,10 @@
     view.innerHTML=`<article class="tl-card tl-k-${x.k}"><span class="tl-pin" aria-hidden="true"></span><span class="tl-stamp" aria-hidden="true">已典藏</span>
       <header><small>伍輪博物館・時光標本室</small><span class="tl-no">No. ${E(x.no)}</span></header>
       <div class="tl-cv">${x.img?`<a class="tl-ph" href="${E(IMG(x.img,'f'))}" target="_blank" rel="noopener"><img src="${E(IMG(x.img,'f'))}" alt="${E(x.t)} 的照片" decoding="async"></a>`:`<span class="tl-big" aria-hidden="true">${E(icon(x))}</span>`}
-      <div><h3>${x.star?'<span title="重要里程碑">⭐</span> ':''}${E(x.t)}</h3>
+      <div><h3>${x.star?'<span class="tl-st" title="重要里程碑">★</span> ':''}${E(x.t)}</h3>
       <dl><dt>採集日期</dt><dd>${E(dTxt(x.d))}</dd><dt>分類</dt><dd>${K[x.k][0]} ${K[x.k][1]}</dd><dt>所屬</dt><dd>${E(x.who?WN[x.who]:'伍輪 FIFTH WHEEL')}</dd></dl></div></div>
       ${x.x?`<p class="tl-x">${E(x.x)}</p>`:''}
-      <div class="tl-ctl">${x.link&&/^https:\/\//.test(x.link)?`<a class="btn p" href="${E(x.link)}" target="_blank" rel="noopener">🔗 相關連結</a>`:''}<button class="btn" type="button" data-tx>放回地層</button></div></article>`;
+      <div class="tl-ctl">${x.link&&/^https:\/\//.test(x.link)?`<a class="btn p" href="${E(x.link)}" target="_blank" rel="noopener">相關連結</a>`:''}<button class="btn" type="button" data-tx>放回地層</button></div></article>`;
     if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}window.FW?.sfx?.('slide')};
   view.addEventListener('click',e=>{if(e.target.closest('[data-tx]'))dlg.close()});
   dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});

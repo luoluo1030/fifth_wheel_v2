@@ -38,7 +38,7 @@
 .tl-jar.big .tl-glass{width:112px;height:124px;border-color:#ffe08a}
 .tl-jar.big .tl-in{font-size:56px}
 .tl-jar.big .tl-in img{width:88px;height:88px}
-.tl-jar.big .tl-glass::after{content:'⭐';position:absolute;top:2px;right:-6px;font-size:18px}
+.tl-jar.big .tl-glass::after{content:'★';position:absolute;top:2px;right:-6px;font-size:20px;line-height:1;color:#e0a526;text-shadow:0 1px 0 #7a4a12}
 /* 標籤：繩子掛在瓶口下面的手寫紙條 */
 .tl-tag{position:relative;margin-top:8px;max-width:100%;padding:6px 9px 7px;background:var(--tl-paper);color:var(--tl-ink);border-radius:3px 3px 3px 12px;
   box-shadow:2px 3px 0 #0005;text-align:center;display:grid;gap:1px;font-size:13px;line-height:1.35}
