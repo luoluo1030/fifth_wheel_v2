@@ -47,7 +47,6 @@ rep('<header class="nav">','''<style id="fw-p1">
   .fw-tabbar a span{font-size:20px;line-height:1}.fw-tabbar svg{display:block}
   .fw-tabbar a[aria-current=page]{background:var(--ban);color:var(--banI)}
   .fw-tabbar .fw-dot{position:absolute;top:6px;right:calc(50% - 22px);width:10px;height:10px;border-radius:50%;background:var(--pur);border:2px solid var(--card)}
-  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   .fw-mock{bottom:calc(72px + env(safe-area-inset-bottom))}
 }
 /* 遊戲封面骨架屏（雙人配色脈動）與載入更多 */

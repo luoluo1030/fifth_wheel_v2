@@ -303,6 +303,15 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       bad.push(...(await pg.evaluate(async()=>(await axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'],rules:{'label-content-name-mismatch':{enabled:false}},resultTypes:['violations']})).violations.map(v=>`${v.id}（${v.nodes.length} 處）${v.nodes.slice(0,2).map(x=>x.target.join(' ')+(v.id==='color-contrast'?' '+x.any[0]?.data?.contrastRatio+' '+x.any[0]?.data?.fgColor+'/'+x.any[0]?.data?.bgColor:'')).join('、')}`))).map(x=>'#'+h+' '+x))}
     if(bad.length)throw new Error('無障礙問題：\n      '+bad.slice(0,40).join('\n      '))},o);
   await page('英文媒體頁','en/index.html','',scrollAll);
+  // 每月投票：選票上投一款會蓋章、票數加一，改票時章跟著走；頁尾不能被手機底部選單蓋住
+  await page('每月投票','index.html','?mock=true#vote',async pg=>{const r=await pg.evaluate(async()=>{const $=q=>[...document.querySelectorAll('#vote '+q)],W=t=>new Promise(r=>setTimeout(r,t)),n=()=>$('.vo .vn').map(e=>parseInt(e.textContent)),a=n();
+      $('.vo')[0].click();await W(200);const b=n(),m=$('.vo.me').length===1&&$('.vo')[0].matches('.me');$('.vo')[2].click();await W(200);const c=n();
+      scrollTo({top:1e6,behavior:'instant'});await W(300);const f=[...document.querySelectorAll('footer a')].at(-1).getBoundingClientRect(),t=document.querySelector('.fw-tabbar').getBoundingClientRect();
+      return{one:b[0]===a[0]+1&&m,move:c[0]===a[0]&&c[2]===a[2]+1&&$('.vo')[2].matches('.me'),old:$('.vh li').length>0,room:$('.rm-halls a').length>9,foot:f.bottom<=t.top,wide:document.documentElement.scrollWidth-innerWidth<=0}});
+    if(Object.values(r).includes(false))throw new Error(JSON.stringify(r))},devices['iPhone 13']);
+  // 獨立介紹頁：共用樣式有載到、手機不能左右捲
+  for(const d of ['about/index.html','schedule/index.html','games/index.html','kuso/index.html','vinyl/index.html','cards/index.html','songs/index.html','mediakit/index.html','privacy/index.html','en/index.html'])await page('介紹頁 '+d.split('/')[0],d,'',async pg=>{
+    const r=await pg.evaluate(()=>({css:getComputedStyle(document.querySelector('main'),'::before').backgroundImage.includes('beam.webp'),wide:document.documentElement.scrollWidth-innerWidth<=0}));if(!r.css||!r.wide)throw new Error(JSON.stringify(r))},devices['iPhone 13']);
   await page('博物館','museum/index.html','',scrollAll);
   // 番外遊戲（夜間五部曲）：選單能回網站，五部都打得開；第 0 部點第一夜真的走進遊戲
   await page('夜間五部曲','after-hours/index.html','',async pg=>{await pg.waitForSelector('.begin',{timeout:20000});

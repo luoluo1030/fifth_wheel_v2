@@ -574,7 +574,7 @@ s = _re.sub(r'<style[^>]*>.*?</style>', small, s, flags=_re.S)
 # 頁尾放直達連結；正在看的頁面有自己的網址時，多一顆「分享這一頁」（分享 #頁面 只會看到首頁的預覽，分享真網址才有那一頁的標題和圖）
 REAL = [('about', '關於伍輪'), ('schedule', '開台週表'), ('games', '遊戲收藏'), ('kuso', '糞作鑑定'), ('vinyl', '黑膠收藏'), ('cards', '卡牌收藏'), ('songs', '歌回典藏'), ('mediakit', 'Media Kit')]
 rep('<footer>', '<footer><nav class="ftnav" aria-label="各頁網址">' + ''.join(f'<a href="{d}/">{n}</a>' for d, n in REAL) + '<button type="button" id="ftshare" hidden>🔗 分享這一頁</button></nav>')
-rep('</head>', '<style id="fw-ftcss">.ftnav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;margin-bottom:10px}.ftnav a{display:inline-block;padding:8px 2px;color:inherit;font-size:14px}.ftnav button{padding:6px 14px;border:2px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}</style>\n</head>')
+rep('</head>', '<style id="fw-ftcss">\n' + open(os.path.join(here, 'fw-footer.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', """<script id="fw-ftjs">
 {const b=document.getElementById('ftshare'),R={crew:'about',schedule:'schedule',games:'games',kuso:'kuso',vinyl:'vinyl',cards:'cards',songs:'songs',mediakit:'mediakit'};
   const at=()=>{const h=location.hash.slice(1);return R[h]||R[FWG.AL[h]]||''};
@@ -765,8 +765,8 @@ rep('''<div class="pttags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</
 rep('<h3 style="font-size:26px;margin:40px 0 0">📷 相片牆 <small style="font-size:15px;color:var(--soft)">', '<h3 class="rm-s">相片牆 <small>')
 rep('<h3 style="font-size:26px;margin:40px 0 0">📔 ${esc(p.name)}的日記</h3>', '<h3 class="rm-s">${esc(p.name)}的日記</h3>')
 rep("window.__petShow=show;", "window.__petShow=id=>{show(id);window.FWpetnow?.()};")
-ONROOM = ':is(' + ','.join('#' + h for h in ROOMS + ['games-roll', 'm-l', 'm-n']) + ')'   # 後三頁是 fw-roll.js、fw-member.js 做出來的，佈景寫在那兩支裡
-for f in ['fw-room', 'fw-vinylroom', 'fw-songsroom', 'fw-cardsroom', 'fw-closetroom', 'fw-gearroom', 'fw-timelineroom', 'fw-toysroom', 'fw-wantroom', 'fw-treasureroom', 'fw-filmsroom', 'fw-booksroom', 'fw-fanartroom', 'fw-lobby', 'fw-kusoroom', 'fw-petsroom', 'fw-rollroom', 'fw-memberroom']:
+ONROOM = ':is(' + ','.join('#' + h for h in ROOMS + ['games-roll', 'm-l', 'm-n', 'vote']) + ')'   # 後四頁是 fw-roll.js、fw-member.js、fw-vote.js 做出來的，佈景寫在那三支裡
+for f in ['fw-room', 'fw-vinylroom', 'fw-songsroom', 'fw-cardsroom', 'fw-closetroom', 'fw-gearroom', 'fw-timelineroom', 'fw-toysroom', 'fw-wantroom', 'fw-treasureroom', 'fw-filmsroom', 'fw-booksroom', 'fw-fanartroom', 'fw-lobby', 'fw-kusoroom', 'fw-petsroom', 'fw-rollroom', 'fw-memberroom', 'fw-voteroom']:
     rep('</head>', f'<style id="{f}">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read().replace('@ROOM 由', 'ROOM 由').replace('@ROOM', ONROOM) + '</style>\n</head>')
 rep('</body>', '<script id="fw-roomjs">\n' + open(os.path.join(here, 'fw-room.js'), encoding='utf-8').read() + '</script>\n</body>')
 rep('</body>', '<script id="fw-petsroomjs">\n' + open(os.path.join(here, 'fw-petsroom.js'), encoding='utf-8').read() + '</script>\n</body>')
