@@ -105,7 +105,7 @@ const CAT={top:'上衣',outer:'外套',bottom:'下身',dress:'洋裝／連身',s
   let cur=0;
   const open=i=>{cur=(i+shown.length)%shown.length;const o=shown[cur];
     view.innerHTML=detail(o,1,o.d===T?'今日穿搭':'')+`<div class="ofctl"><button class="btn" type="button" data-ov="prev" aria-label="前一天">‹ 前一天</button><button class="btn" type="button" data-ov="x">關閉</button><button class="btn" type="button" data-ov="next" aria-label="後一天">後一天 ›</button></div>`;
-    if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}window.FW?.sfx?.('slide')};
+    if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}dlg.tabIndex=-1;dlg.focus({preventScroll:true});dlg.scrollTop=0;window.FW?.sfx?.('slide')};
   // shown 是新到舊：「前一天」= 下一個
   view.addEventListener('click',e=>{const b=e.target.closest('[data-ov]');if(!b)return;const k=b.dataset.ov;if(k==='prev')open(cur+1);else if(k==='next')open(cur-1);else dlg.close()});
   dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});

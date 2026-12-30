@@ -109,6 +109,7 @@
     return (heads?crt(heads,P):P&&`<div class="gr-cq"><div class="gr-paper">${P}</div></div>`)+(R&&con(R))};
   const render=()=>{IO?.disconnect();const q=box.querySelector('[data-eq]');if(q)q.hidden=!!F.who;const P=()=>`<div class="gr-pcs">${pcs()}</div>`,all=F.tab==='all',hp=PCS.some(ok),hr=RACK.some(ok);
     body.innerHTML=CMP&&!F.who?cmp():!all?(F.tab==='pc'?P():rack()):hp||hr?[hp&&P(),hr&&rack()].filter(Boolean).join(''):rack();
+    body.querySelectorAll('.gr-cmp,.gr-spec-t').forEach(t=>window.FWmore?.(t,[...t.tBodies[0].rows],5,k=>`再看 ${k} 類`));body.querySelectorAll('.gr-rack').forEach(t=>window.FWmore?.(t,[...t.children],4,k=>`再看 ${k} 類`));
     body.querySelectorAll('video').forEach(v=>IO?.observe(v))};
   box.addEventListener('click',e=>{
     const c=e.target.closest('[data-gc]');if(c){F[c.dataset.gc]=c.dataset.v;box.querySelectorAll(`[data-gc="${c.dataset.gc}"]`).forEach(x=>x.setAttribute('aria-pressed',x===c));render();return}

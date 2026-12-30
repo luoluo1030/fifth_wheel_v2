@@ -36,10 +36,10 @@ ${x?`<p class="mu-t">${esc(x.name)}</p><p class="mu-a">${esc(x.artist)}</p>`:''}
   // 點到人物：反應一 → 反應二（講話）→ 收回一 → 收回二 → 平常，每次換姿勢都疊化過去，不會突然跳一下。座位上的人和車票頭像用同一個狀態，所以會同步
   // mood 0 是平常，1–4 照上面的順序。諾琳清晨跳過收回一：那格手是鬆開的，接在兩格抱緊的中間會一鬆一緊
   // 人物和頭像都畫在 canvas 上，換姿勢在同一張 canvas 裡疊化（2026-12-26）。以前是換背景圖再疊一層複本，iPhone 的 Safari 每次都要重新解碼整張大圖，人物會先消失 0.1 秒，看起來一直閃
-  // 圖只留現在這個時段的那一欄，先切成一格一格；還沒載入的姿勢就維持原本的樣子，不會空掉
+  // 圖依時段分成四個檔（-0 清晨、-1 白天、-2 傍晚、-3 晚上），只下載現在這個時段的，先切成一格一格；還沒載入的姿勢就維持原本的樣子，不會空掉
   const CUT={},cells=(n,rows)=>{const c={3:0,1:2,2:3}[P.dataset.t]??1,k=n+c;if(k in CUT)return CUT[k];CUT[k]=null;
-    const m=new Image();m.onload=()=>{const w=m.width/4,h=m.height/rows;for(let j=0;j<4;j++)if(j!==c)delete CUT[n+j];CUT[k]=Array.from({length:rows},(_,y)=>{const v=document.createElement('canvas');v.width=w;v.height=h;v.getContext('2d').drawImage(m,c*w,y*h,w,h,0,0,w,h);return v});paint()};
-    m.onerror=()=>setTimeout(()=>{delete CUT[k]},15000);m.src=`assets/music/${n}.webp`;return null};
+    const m=new Image();m.onload=()=>{const w=m.width,h=m.height/rows;for(let j=0;j<4;j++)if(j!==c)delete CUT[n+j];CUT[k]=Array.from({length:rows},(_,y)=>{const v=document.createElement('canvas');v.width=w;v.height=h;v.getContext('2d').drawImage(m,0,y*h,w,h,0,0,w,h);return v});paint()};
+    m.onerror=()=>setTimeout(()=>{delete CUT[k]},15000);m.src=`assets/music/${n}-${c}.webp`;return null};
   const SP=[{},{},{}];let mood=0,moodT,moodAt=0,flaps=0,raf=0; // SP：珞珞、諾琳、車票頭像
   const paint=()=>{const now=performance.now(),dt=now-moodAt,els=[...P.querySelectorAll('.mu-ch i'),T.querySelector('.mu-who i')];let busy=false;
     els.forEach((el,j)=>{if(!el)return;const o=SP[j],w=j<2?j:who,m=w===who?mood:0,n=K[w][0];

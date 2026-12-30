@@ -1,0 +1,22 @@
+/* fw-touch（2026-12-30）：手指好點的按鈕、彈窗固定的關閉鈕、手機先收起的長清單 */
+.fw-dx{all:unset;box-sizing:border-box;position:sticky;top:8px;float:right;z-index:9;width:44px;height:44px;margin:8px 8px -52px 0;display:grid;place-items:center;border:2px solid #d6a447;border-radius:50%;background:#6a3b22;color:#fff3dc;font:700 20px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 4px rgba(43,20,16,.45)}
+.fw-dx:hover{background:#8a4f2e}.fw-dx:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.fw-mob{display:none}
+@media(max-width:760px){.fw-fd .fw-mo{display:none!important}.fw-mob{display:flex;justify-content:center;width:max-content;max-width:100%;min-height:44px;margin:16px auto 4px}}
+@media(pointer:coarse),(max-width:760px){
+#schedule .cal,#songs .tg button,#songs .fw-pick{position:relative}
+#schedule .cal{display:inline-flex;align-items:center;min-height:40px}
+#songs .tg button{min-height:40px;min-width:48px;padding:4px 12px}
+#songs .fw-pick{position:absolute;min-height:40px;min-width:52px}
+.fbk a{display:inline-flex!important;align-items:center;min-height:40px;box-sizing:border-box}
+#pets .lr-cat span::after{content:"";position:absolute;inset:-7px -4px}
+#pets .fs-f::after{content:"";position:absolute;inset:50% auto auto 50%;width:max(100%,44px);height:max(100%,44px);translate:-50% -50%}
+#games-roll .rl-w a,#games-roll .rl-dust a,#games-roll .rl-dust li button{display:inline-flex;align-items:center;min-height:40px}
+#biz .gd-mk{min-height:44px}
+}
+.rvd>.fw-dx{margin:-4px -4px 6px 10px}
+.btn.fw-mob{border:3px solid;border-color:#f8dc93 #8f6420 #8f6420 #f8dc93;border-radius:0;background:#e9c274;color:#2c1713;box-shadow:0 4px 5px #2b141066;padding:6px 24px}
+.tl-dlg .tl-no{padding-right:44px}
+/* 音樂動態：兩塊看板的資料還沒回來時先留好高度，車廂不會被推下去 */
+@media(max-width:900px){#mudevs:empty{min-height:min(calc(73.75vw + 170px),723px)}}
+@media(max-width:480px){#mudevs:empty{min-height:calc(123vw - 7px)}}
