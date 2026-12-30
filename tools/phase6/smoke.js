@@ -142,6 +142,21 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       $('[data-cbtab]').click();await W(100);$('.cd-cover[data-b="0"]').click();return out});if(r.length)throw new Error(r.join('；'))});
   await page('朋友的展桌','index.html','?mock=true&desk=cd2,cd1&dn=TEST&dt=1#cards',async pg=>{await pg.waitForSelector('.cd-desk[open]');const r=await pg.evaluate(async()=>{const d=document.querySelector('.cd-desk'),n=d.querySelectorAll('.cd-order li').length,t=d.querySelector('input').value,b=d.querySelectorAll('.cd-order button').length;d.close();await new Promise(k=>setTimeout(k,300));
       return[n,t,b,document.querySelector('[data-count]').textContent,localStorage.getItem('fw.cards.exhibit.v1')]});if(r.join()!=='2,TEST,0,0/3,')throw new Error('朋友的展桌不對：'+JSON.stringify(r))});
+  // 2026-12-31 館長公告欄：排在週表和「來伍輪玩」中間、第一次來不標「新增」、隔天再來會標、點過蓋已閱；沒有新內容就不出現
+  for(const [n,o] of [['桌機',{viewport:{width:1400,height:900}}],['iPhone',devices['iPhone 13']]])await page(`館長公告欄（${n}）`,'index.html','?nwdemo=1',async pg=>{const at=()=>pg.evaluate(()=>{const e=document.getElementById('nwblk'),q=s=>e.querySelectorAll(s).length;
+      return[!e.hidden,e.previousElementSibling.id,e.nextElementSibling.id,q('li'),q('.nw-new'),q('.nw-st'),document.documentElement.scrollWidth<=innerWidth].join()});const a=await at();
+    await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('fw-nw'));sessionStorage.x=1;addEventListener('pagehide',()=>localStorage.setItem('fw-nw',JSON.stringify({...s,v:Date.now()-30*864e5})))});await pg.reload();await pg.waitForTimeout(1200);const b=await at();
+    await pg.click('#nwblk [data-nw="0"]');await pg.waitForTimeout(600);const h=new URL(pg.url()).hash;await pg.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='#home'});await pg.waitForTimeout(400);const c=await at();
+    if(a!=='true,wkblk,fanblk,3,0,0,true'||b!=='true,wkblk,fanblk,3,3,0,true'||c!=='true,wkblk,fanblk,3,2,1,true'||h!=='#songs')throw new Error('公告欄不對：'+[a,b,c,h].join(' / '))},o);
+  // 投稿完成後直達：有影片就連影片，沒有就打開那首歌；鑑定跳到那一份；後台沒選的照舊
+  await page('投稿直達','index.html','#fans',async pg=>{const r=await pg.evaluate(async()=>{const W=n=>new Promise(k=>setTimeout(k,n)),h=async c=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fw|'+c)))].slice(0,6).map(x=>x.toString(16).padStart(2,'0')).join('');
+      SG.push({id:'t1',t:'測試歌',a:'',l:'中文',g:[],who:'諾琳',p:[{d:'2026-01-02',c:'https://youtu.be/aaaaaaaaaaa'},{d:'2026-01-01'}]});const v=RV[0].id;
+      Object.assign(WQ,{[await h('AAAAA2')]:['s','已唱',['t1','2026-01-02']],[await h('AAAAA3')]:['s','已唱',[SG[0].id,'1999-01-01']],[await h('AAAAA4')]:['w','已受苦',v],[await h('AAAAA5')]:['s','已唱'],[await h('AAAAA6')]:['w','已受苦']});
+      for(const c of ['AAAAA2','AAAAA3','AAAAA4','AAAAA5','AAAAA6']){const f=document.querySelector('#wq form');f.querySelector('input').value=c;f.requestSubmit();await W(150)}
+      const o=[...document.querySelectorAll('#wq .wqi')].reverse().map(e=>{const a=e.querySelector('.wqgo,a');return a.getAttribute('href')||a.textContent});
+      document.querySelector('#wq [data-s]').click();await W(600);o.push(location.hash,document.getElementById('sgd').open&&document.getElementById('sgdt').textContent===SG[0].t);document.getElementById('sgd').close();await W(300);
+      location.hash='#fans';await W(300);document.querySelector('#wq [data-k]').click();await W(600);o.push(location.hash,document.querySelector('.fw-hit')?.dataset.rid===String(v));return o});
+    if(r.join('|')!=='https://youtu.be/aaaaaaaaaaa|看這首歌的紀錄|看這份鑑定|#songs|#kuso|#songs|true|#kuso|true')throw new Error('投稿直達不對：'+r.join('|'))});
   await page('留言上限','index.html','#songform',async pg=>{const r=await pg.evaluate(()=>[...document.querySelectorAll('form[data-form]')].map(f=>{const t=f.elements.why0||f.elements.why;if(!t||t.type==='hidden')return'';t.value='字'.repeat(t.maxLength);t.dispatchEvent(new Event('input',{bubbles:true}));
       if(f.elements.hrs)f.elements.hrs.selectedIndex=4;const n=t.closest('label').querySelector('.wq-n')?.textContent;let sent='';const o=f.elements.why;f.addEventListener('submit',e=>{sent=o.value;e.stopImmediatePropagation();e.preventDefault()},{once:true});f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
       return sent.length<=300&&sent.endsWith('字'.repeat(t.maxLength))&&/ 0 /.test(n)?'':f.dataset.form+' '+sent.length+' '+n}).filter(Boolean));if(r.length)throw new Error('留言會被截掉：'+r)});
@@ -355,6 +370,11 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     if(tabs.length<10)throw new Error('後台分頁太少：'+tabs.length);
     for(const t of tabs){await pg.evaluate(t=>document.querySelector(`nav button[data-p="${t}"]`).click(),t);await pg.waitForTimeout(120)}
     console.log('    點過 '+tabs.length+' 個分頁')},{viewport:{width:1300,height:900}});
+  // 許願池／點歌標成完成：選單出現、名稱一樣的先帶入，還沒完成時不出現
+  await page('後台投稿對應','admin/index.html','?mock=true',async pg=>{const r=await pg.evaluate(async()=>{document.getElementById('ghLogin')?.remove();const o=[];
+      for(const [k,n,v,done] of [['req','t','小幸運','已唱'],['wish','n','','已受苦']]){document.querySelector(`[data-new=${k}]`).click();const f=document.querySelector(`#${k}Edit form`),E=f.elements,l=E.lk.closest('label');
+        E[n].value=v||E.lk.options[1].text.replace('（還沒公開）','');const want=v?'song_mock_xiaoxingyun|':E.lk.options[1].value;o.push(l.hidden);E.st.value=done;E.st.dispatchEvent(new Event('change'));o.push(l.hidden,!!want&&E.lk.value.startsWith(want),E.lk.options.length>1)}return o});
+    if(r.join()!=='true,false,true,true,true,false,true,true')throw new Error('後台投稿對應不對：'+r.join())});
   // 下播小幫手的連結：打開就是填好的新增畫面，不會自己存檔
   for(const[n,q,f]of[['精華','new=hl&url=https%3A%2F%2Fclips.twitch.tv%2FAbc&title=%E6%B4%97%E5%88%B0%E5%B4%A9%E6%BD%B0&who=l',()=>{const e=document.querySelector('#hlEdit form')?.elements;return e&&e.url.value==='https://clips.twitch.tv/Abc'&&e.title.value==='洗到崩潰'&&e.pub.checked}],
     ['歌單','new=song&d=2026-12-23&who=l',()=>{const e=document.querySelector('#sgForm')?.elements;return e&&e.who.value==='l'&&document.querySelector('#sgPerf [data-f=d]')?.value==='2026-12-23'}],

@@ -86,6 +86,9 @@ rep("$('wk').addEventListener('input',e=>{const f=e.target.closest('form');if(f)
 # 12. 網站表單投稿（Apps Script 寫進資料 repo，src=網站表單、pub=false、私人欄位 fm）：許願池／點歌池加「🆕 網站投稿待審」篩選，卡片顯示投稿內容，編輯時保留 fm
 rep("{k:'src',label:'來源',type:'select',opts:['觀眾推薦','Discord','表單','聯動提案','成員自己想玩']}", "{k:'src',label:'來源',type:'select',opts:['觀眾推薦','Discord','表單','網站表單','聯動提案','成員自己想玩']}")
 rep("{k:'src',label:'來源',type:'select',opts:['觀眾點歌','Discord','表單','成員自己想唱']}", "{k:'src',label:'來源',type:'select',opts:['觀眾點歌','Discord','表單','網站表單','成員自己想唱']}")
+# 完成的投稿選對應的鑑定或場次（fw-poolink.js，2026-12-31）
+rep("{k:'note',label:'公開說明（選填，會顯示在網站）'", "{k:'lk',label:k==='wish'?'對應哪一份鑑定（觀眾查進度時可以直接點過去）':'對應哪一場歌回（觀眾查進度時可以直接點過去）',type:'select',opts:[''],full:1},{k:'note',label:'公開說明（選填，會顯示在網站）'")
+rep("function renderPool(k){", open(os.path.join(here, 'fw-poolink.js'), encoding='utf-8').read() + "function renderPool(k){")
 rep("mkEditor({coll:k,name:P.name,edit:k+'Edit',list:k+'List',", "mkEditor({coll:k,name:P.name,edit:k+'Edit',list:k+'List',keep:o=>(o&&o.fm?{fm:o.fm}:{}),")
 rep("$(k+'F').innerHTML=`<button type=\"button\" data-wf=\"\" aria-pressed=\"${!F}\">全部（${L.length}）</button>`+",
     "const isNew=r=>r.src==='網站表單'&&r.pub===false&&r.st!=='不考慮',nNew=L.filter(isNew).length;\n  $(k+'F').innerHTML=`<button type=\"button\" data-wf=\"\" aria-pressed=\"${!F}\">全部（${L.length}）</button>`+(nNew||F==='__new'?`<button type=\"button\" data-wf=\"__new\" aria-pressed=\"${F==='__new'}\">🆕 網站投稿待審（${nNew}）</button>`:'')+")

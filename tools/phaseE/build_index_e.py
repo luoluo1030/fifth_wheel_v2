@@ -907,4 +907,18 @@ rep('<textarea name="why" maxlength="500" rows="4" placeholder', '<textarea name
 rep('<textarea name="why" maxlength="500" rows="4"></textarea>', '<textarea name="why" maxlength="280" rows="4"></textarea>')
 rep('<textarea name="why0" maxlength="400"', '<textarea name="why0" maxlength="260"')
 rep("const url=new URL(at()+'/',document.baseURI.split(/[?#]/)[0]).href;", "const url=location.hash==='#cards'&&window.FWcards?.share?.()||new URL(at()+'/',document.baseURI.split(/[?#]/)[0]).href;")
+# 投稿完成後直達那一場歌回、那份鑑定（fw-wishq.js 用），公告欄也用同一個入口
+rep("""`<article class="kc">${pic(r)}""", """`<article class="kc" data-rid="${esc(r.id)}">${pic(r)}""")
+rep("$('ksr').hidden=l.length<2;", "$('ksc').dataset.rid=top?top.id:'';$('ksr').hidden=l.length<2;")
+rep("ky.addEventListener('change',()=>{kyr=ky.value;drawK()});drawK();", """ky.addEventListener('change',()=>{kyr=ky.value;drawK()});drawK();
+  window.FWkuso={open:id=>{const r=RR.find(r=>String(r.id)===String(id));if(!r)return;kyr=ky.value='';const at=()=>[...document.querySelectorAll('#ksc,#kl .kc')].find(e=>e.dataset.rid===String(id));
+    for(const [k] of K5){if(val(r,k)==null)continue;km=k;drawK();if(at())break}const e=at();if(!e){km='kuso';drawK();window.FWG.find(r.id);location.hash='#games';return}
+    if(location.hash!=='#kuso')location.hash='#kuso';setTimeout(()=>{e.scrollIntoView({block:'center',behavior:'instant'});e.classList.add('fw-hit');setTimeout(()=>e.classList.remove('fw-hit'),4000)},200)}};""")
+rep("const b=e.target.closest('[data-sg]');if(!b)return;const r=L[+b.dataset.sg];if(!r)return;const ps=", "const b=e.target.closest('[data-sg]');if(b)show(L[+b.dataset.sg])});\n  const show=(r,day)=>{if(!r)return;const ps=")
+rep("${ps.length?`<ul>${ps.map(x=>`<li><span>${fmt(x.d)}</span>", "${ps.length?`<ul>${ps.map(x=>`<li${x.d===day?' class=\"fw-hit\"':''}><span>${fmt(x.d)}</span>")
+rep("    if(d.showModal)d.showModal();else d.setAttribute('open','')});\n  draw()}", "    if(d.showModal)d.showModal();else d.setAttribute('open','')};\n  window.FWsongs={open:(id,day)=>{if(location.hash!=='#songs')location.hash='#songs';setTimeout(()=>show(L.find(r=>r.id===id),day),200)}};\n  draw()}")
+# 館長公告欄（fw-news.js；資料 NW 由資料 repo 匯出）
+rep('</head>', '<style id="fw-news">\n' + open(os.path.join(here, 'fw-news.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('<section class="band page-home" id="fanblk"', '<section class="band page-home" id="nwblk" hidden aria-labelledby="nwt"><div class="wrap"><div class="nw-h"><h2 id="nwt">館長公告欄</h2><p>博物館最近的新東西</p></div><ul></ul></div></section>\n\n<section class="band page-home" id="fanblk"')
+rep('<script id="fw-tidyjs">', '<script id="fw-nwdata">\nconst NW=[];\n</script>\n<script id="fw-newsjs">\n' + open(os.path.join(here, 'fw-news.js'), encoding='utf-8').read() + '</script>\n<script id="fw-tidyjs">')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

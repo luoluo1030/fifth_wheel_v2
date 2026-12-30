@@ -41,7 +41,7 @@ window.FWper=(d=new Date())=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400..900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400..900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="app/site.css?v=4083c3eab3">
+<link rel="stylesheet" href="app/site.css?v=06a33bb75b">
 <script id="fw-errjs">
 /* fw-err：前台錯誤回報。觀眾的瀏覽器出現 JavaScript 錯誤時，把「錯誤訊息、檔名、行號、頁面、裝置類型」送到 fw-live Worker 計數。
    不送網址參數、不送個人資料；同一個錯誤一次瀏覽只送一次，每台裝置每天最多 5 筆；外掛、跨網域、網路斷線這類跟網站無關的錯誤不送。
@@ -156,6 +156,8 @@ window.FWper=(d=new Date())=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-
   <div class="mw" id="mw"></div>
   <p class="small">週表由伍輪成員在後台維護，存檔後約 3 分鐘自動更新。</p>
 </div></section>
+
+<section class="band page-home" id="nwblk" hidden aria-labelledby="nwt"><div class="wrap"><div class="nw-h"><h2 id="nwt">館長公告欄</h2><p>博物館最近的新東西</p></div><ul></ul></div></section>
 
 <section class="band page-home" id="fanblk" aria-labelledby="fanbt"><div class="wrap">
   <h2 id="fanbt">來伍輪玩</h2>
@@ -619,7 +621,7 @@ window.FWper=(d=new Date())=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-
 <script id="fw-front" src="app/front.js?v=c4d353953a"></script>
 <script id="fw-live" src="app/live.js?v=41bc434470"></script>
 <script id="fw-p4js" src="app/p4.js?v=1aa589c1f0"></script>
-<script id="fw-p5js" src="app/p5.js?v=4d115b89b4"></script>
+<script id="fw-p5js" src="app/p5.js?v=b58a05448c"></script>
 <script id="fw-askjs" src="app/ask.js?v=b6bb61a379"></script>
 <script id="fw-data">
 const SCH=[{"d":1,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":2,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":3,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":4,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":5,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":6,"who":"","t":"","g":"猩猩與大狼的補眠時間"},{"d":0,"who":"l","t":"20:00","g":"週日麻吉之夜","s":"ft. 諾琳、CC、大梅","p":["珞珞"]}];
@@ -655,7 +657,7 @@ const CV=new Set([240720, 287980, 359840, 391540, 405640, 510420, 524220, 553420
 const MK={date:'2026-12-28',x:34051,xShown:'3.4萬',ig:5175,twitch:1373,dcard:1305,yt:154};
 const MK2={date:'2026-12-28',twitch:507,yt:193,x:423};
 </script>
-<script id="fw-main" src="app/main.js?v=b2724e1d1c"></script>
+<script id="fw-main" src="app/main.js?v=29b1d08d32"></script>
 <script>{const h=document.querySelector('header.nav'),b=document.getElementById('navt');const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.textContent=o?'✕ 收起':'☰ 選單'};b.addEventListener('click',()=>set(!h.classList.contains('open')));addEventListener('hashchange',()=>set(false));
   // 點到目前這一頁時網址不會變，也要收起；Esc 收起後把焦點放回按鈕
   h.addEventListener('click',e=>{if(e.target.closest('#mainnav a'))set(false)});
@@ -676,7 +678,7 @@ const MK2={date:'2026-12-28',twitch:507,yt:193,x:423};
 <script id="fw-wqdata">
 const WQ={"0b738cf0c788":["w","考慮中"]};
 </script>
-<script id="fw-wishqjs" src="app/wishq.js?v=3f1752e458"></script>
+<script id="fw-wishqjs" src="app/wishq.js?v=4eb09bd8db"></script>
 <script id="fw-votejs" src="app/vote.js?v=4d5fcfac69"></script>
 <script id="fw-crdata">
 const CR=[{"k":"l","n":"珞珞","en":"LuoLuo1030","no":"FW-001","r":"糞作與模擬器擔當","job":"糞作鑑定士","hp":"遊戲越爛，血越厚","mp":"咖啡因，開台前要先補滿","line":"遊戲很爛的時候，通常我比遊戲更爛。","intro":"嗨嗨！！這裡是任性無比的珞珞luoluo。\n我很平凡，\n但我依然在掙扎著成為平凡中的不平凡。\n\n什麼遊戲都玩，最愛模擬器類的糞作。風格是有趣加自嘲：遊戲很爛的時候，通常我比遊戲更爛。","hpv":88,"mpv":45,"sk":["糞作鑑定","模擬器駕駛","自嘲","買遊戲不玩"],"aka":["珞主播","猩主播","阿猩"],"color":"#b7b8ff","tw":"https://www.twitch.tv/luoluo1030","yt":"https://www.youtube.com/@luoluo1030","x":"https://x.com/luoluo1030","ig":"https://www.instagram.com/168._.luo/","dc":"https://www.dcard.tw/@luoluo1030"},{"k":"n","n":"諾琳．凱尼路普斯","en":"Noreen Canilupus","no":"FW-002","r":"歌唱擔當","job":"異世界社畜狼","hp":"上班日自動扣血","mp":"聊天室皮一次扣 10","line":"在聊天室不要皮，我脾氣很差🐺","intro":"嗨，我是諾琳，一個因意外從異世界穿越來的狼人。\n但我不會受月亮制約，所以你各位可以收起那個「期待我會因為月亮而忍不住爆衣」的想法了🙃\n我現在在這裡是。一個。TMD。辦公室社畜😍\n在聊天室不要皮，我脾氣很差🐺","hpv":35,"mpv":60,"sk":["唱歌","打麻將","瞪人","不受月亮制約"],"aka":["諾小姐","諾","大狼"],"color":"#ffb0b0","tw":"https://www.twitch.tv/noreen_cani","yt":"https://www.youtube.com/channel/UCZZYrcQKMyaSRGpHlkSLL8w","x":"https://x.com/Noreen_Cani"}];
@@ -749,6 +751,10 @@ const WT=[{"id":"wtmy0z3dn5an9l","n":"TOMYTEC Tomica Limited Vintage「Desktop C
 const EA=[{"id":"eamy7cbm7bkjy0","n":"琥珀珍珠天蟬那堤","k":"drink","s":"青山","city":"台北市、新北市、基隆市、宜蘭縣","how":"無糖去冰","x":"人生中最好喝的飲料！","who":"l","rate":5.0,"lv":2,"hot":true,"img":"eats/ghmy7ce65g5vmzn.jpg"}];
 </script>
 <script id="fw-treasurejs" src="app/treasure.js?v=98e28b3933"></script>
+<script id="fw-nwdata">
+const NW=[];
+</script>
+<script id="fw-newsjs" src="app/news.js?v=07b4b20ada"></script>
 <script id="fw-tidyjs" src="app/tidy.js?v=482cecbd22"></script>
 <script id="fw-a11yjs" src="app/a11y.js?v=06a6019b7b"></script>
 <script id="fw-spplayjs">

@@ -447,9 +447,12 @@ if(window.FW?.mock&&FAN&&typeof FAN==='object'){/* ?mock=true：Phase 4 假資�
     const top=l[0]?.r;$('ksc').innerHTML=top?`${pic(top)}<div class="ks-i">${txt(top,1)}${say(top)}</div>${seal(top)}`:'<p class="ks-none">等待送驗<small>還沒有鑑定紀錄。成員在後台寫評論時給五項分數，就會出現在這裡。</small></p>';
     if(!$('kst').children.length)$('kst').innerHTML=K5.map(([k,l])=>`<div class="ks-t ${k}" data-k="${k}"><b aria-hidden="true"><u></u></b><span>${l}</span><strong></strong></div>`).join('');
     for(const t of $('kst').children){const v=top?val(top,t.dataset.k):null;t.style.setProperty('--v',Math.max(0,Math.min(10,v||0)));t.classList.toggle('on',t.dataset.k===km);t.lastElementChild.textContent=v==null?'—':v}
-    $('ksr').hidden=l.length<2;
-    $('kl').innerHTML=l.slice(1).map(({r},i)=>`<article class="kc">${pic(r)}${txt(r,i+2)}<div class="kb5">${K5.map(([k,l])=>{const v=val(r,k);return `<div class="${k===km?'on':''}"><span>${l}</span><u><i style="width:${v==null?0:v*10}%"></i></u><b>${v==null?'—':v}</b></div>`}).join('')}</div>${say(r)}${seal(r)}</article>`).join('')};
+    $('ksc').dataset.rid=top?top.id:'';$('ksr').hidden=l.length<2;
+    $('kl').innerHTML=l.slice(1).map(({r},i)=>`<article class="kc" data-rid="${esc(r.id)}">${pic(r)}${txt(r,i+2)}<div class="kb5">${K5.map(([k,l])=>{const v=val(r,k);return `<div class="${k===km?'on':''}"><span>${l}</span><u><i style="width:${v==null?0:v*10}%"></i></u><b>${v==null?'—':v}</b></div>`}).join('')}</div>${say(r)}${seal(r)}</article>`).join('')};
   document.getElementById('kt').addEventListener('click',e=>{const b=e.target.closest('[data-km]');if(b){km=b.dataset.km;drawK()}});ky.addEventListener('change',()=>{kyr=ky.value;drawK()});drawK();
+  window.FWkuso={open:id=>{const r=RR.find(r=>String(r.id)===String(id));if(!r)return;kyr=ky.value='';const at=()=>[...document.querySelectorAll('#ksc,#kl .kc')].find(e=>e.dataset.rid===String(id));
+    for(const [k] of K5){if(val(r,k)==null)continue;km=k;drawK();if(at())break}const e=at();if(!e){km='kuso';drawK();window.FWG.find(r.id);location.hash='#games';return}
+    if(location.hash!=='#kuso')location.hash='#kuso';setTimeout(()=>{e.scrollIntoView({block:'center',behavior:'instant'});e.classList.add('fw-hit');setTimeout(()=>e.classList.remove('fw-hit'),4000)},200)}};
   // 粉絲專區
   const F=FAN&&typeof FAN==='object'?FAN:{};const out=[];
   const rules=(F.rules&&F.rules.length?F.rules:[{t:'好玩最重要',d:''},{t:'拒絕任何情緒勒索',d:''}]);
@@ -497,9 +500,11 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
   ch.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;lf=b.dataset.l;ch.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));draw()});
   const d=document.getElementById('sgd');document.getElementById('sgdx').addEventListener('click',()=>d.close());d.addEventListener('click',e=>{if(e.target===d)d.close()});
   box.addEventListener('click',e=>{const t=e.target.closest('.tg [data-t]');if(t){q.value=t.dataset.t;const lb=[...ch.querySelectorAll('[data-l]')].find(x=>x.dataset.l===t.dataset.t);if(lb){q.value='';lb.click()}else draw();return}
-    const b=e.target.closest('[data-sg]');if(!b)return;const r=L[+b.dataset.sg];if(!r)return;const ps=[...(r.p||[])].sort((a,b)=>(b.d||'').localeCompare(a.d||''));
-    document.getElementById('sgdb').innerHTML=`<h3 id="sgdt">${esc(r.t)}</h3><p style="color:var(--soft);margin:4px 0">${r.a?esc(r.a)+'・':''}${esc(r.l||'')}${(r.g||[]).length?'・'+esc(r.g.join('、')):''}</p><p><b>🎤 總共唱過 ${ps.length} 次</b></p>${ps.length?`<ul>${ps.map(x=>`<li><span>${fmt(x.d)}</span>${hs(x.c)||hs(x.u)?`<span class="sgln">${hs(x.c)?`<a href="${esc(x.c)}" target="_blank" rel="noopener">🎬 精華</a>`:''}${hs(x.u)?`<a href="${esc(x.u)}" target="_blank" rel="noopener">📺 VOD</a>`:''}</span>`:'<span style="color:var(--soft)">沒有存檔連結</span>'}</li>`).join('')}</ul>`:''}`;
-    if(d.showModal)d.showModal();else d.setAttribute('open','')});
+    const b=e.target.closest('[data-sg]');if(b)show(L[+b.dataset.sg])});
+  const show=(r,day)=>{if(!r)return;const ps=[...(r.p||[])].sort((a,b)=>(b.d||'').localeCompare(a.d||''));
+    document.getElementById('sgdb').innerHTML=`<h3 id="sgdt">${esc(r.t)}</h3><p style="color:var(--soft);margin:4px 0">${r.a?esc(r.a)+'・':''}${esc(r.l||'')}${(r.g||[]).length?'・'+esc(r.g.join('、')):''}</p><p><b>🎤 總共唱過 ${ps.length} 次</b></p>${ps.length?`<ul>${ps.map(x=>`<li${x.d===day?' class="fw-hit"':''}><span>${fmt(x.d)}</span>${hs(x.c)||hs(x.u)?`<span class="sgln">${hs(x.c)?`<a href="${esc(x.c)}" target="_blank" rel="noopener">🎬 精華</a>`:''}${hs(x.u)?`<a href="${esc(x.u)}" target="_blank" rel="noopener">📺 VOD</a>`:''}</span>`:'<span style="color:var(--soft)">沒有存檔連結</span>'}</li>`).join('')}</ul>`:''}`;
+    if(d.showModal)d.showModal();else d.setAttribute('open','')};
+  window.FWsongs={open:(id,day)=>{if(location.hash!=='#songs')location.hash='#songs';setTimeout(()=>show(L.find(r=>r.id===id),day),200)}};
   draw()}
 
 /* 黑膠收藏室 */

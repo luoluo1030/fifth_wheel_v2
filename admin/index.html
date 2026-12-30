@@ -2631,11 +2631,26 @@ const POOLS={
 const POOLF={};
 for(const [k,P] of Object.entries(POOLS)){POOLF[k]='';
   mkEditor({coll:k,name:P.name,edit:k+'Edit',list:k+'List',keep:o=>(o&&o.fm?{fm:o.fm}:{}),okMsg:'已存檔，約 3 分鐘後就會出現在網站',
-    fields:[...P.fields,{k:'v',label:'票數',type:'number'},{k:'st',label:'狀態',type:'select',opts:P.st},{k:'note',label:'公開說明（選填，會顯示在網站）',full:1,max:60,ph:k==='wish'?'例如：12/20 開台':'例如：耶誕歌回會唱'},{k:'pub',label:'公開到網站',type:'check',def:true}],
+    fields:[...P.fields,{k:'v',label:'票數',type:'number'},{k:'st',label:'狀態',type:'select',opts:P.st},{k:'lk',label:k==='wish'?'對應哪一份鑑定（觀眾查進度時可以直接點過去）':'對應哪一場歌回（觀眾查進度時可以直接點過去）',type:'select',opts:[''],full:1},{k:'note',label:'公開說明（選填，會顯示在網站）',full:1,max:60,ph:k==='wish'?'例如：12/20 開台':'例如：耶誕歌回會唱'},{k:'pub',label:'公開到網站',type:'check',def:true}],
     check:v=>{if(v.v==null)v.v=1;return P.ok(v)?'':P.need}});
   $(k+'F').addEventListener('click',e=>{const b=e.target.closest('[data-wf]');if(!b)return;POOLF[k]=b.dataset.wf;renderPool(k)});
   $(k+'List').addEventListener('click',async e=>{const b=e.target.closest('[data-vote]');if(!b)return;const r=DATA[k][b.dataset.vote];if(!r)return;b.disabled=true;
     await save(db.doc(k+'/'+b.dataset.vote),{...r,v:(r.v||0)+1},`「${P.title(r)}」現在 ${(r.v||0)+1} 票`);b.disabled=false})}
+/* 許願池／點歌（2026-12-31）：狀態是「已受苦」「已唱」時，多一個選單選對應的糞作鑑定或哪一場歌回，存在 lk
+   （遊戲＝鑑定的 appid；歌＝「歌曲 id|場次日期」）。匯出只在那首歌、那份鑑定已經公開時才帶上，觀眾查投稿進度就能直接點過去；沒選就跟以前一樣。 */
+for(const [k,done] of [['wish','已受苦'],['req','已唱']]){const C=ED[k],open0=C.open,nm=x=>String(x||'').trim().toLowerCase();
+  C.open=(id,preset)=>{open0(id,preset);const r=(id&&DATA[k][id])||{},f=$(k+'Edit').querySelector('form'),st=f.elements.st,el=f.elements.lk,off=x=>x?'':'（還沒公開）';
+    let L=k==='wish'?[...new Map(Object.values(RVS||{}).filter(x=>x&&x.id).sort((a,b)=>(!!b.pub-!!a.pub)||(b.at||0)-(a.at||0)).reverse().map(x=>[String(x.id),x])).values()].reverse()
+        .map(x=>({v:String(x.id),t:(GN[x.id]||x.n||'Steam '+x.id)+off(x.pub===true),m:()=>String(f.elements.appid.value)===String(x.id)||nm(GN[x.id]||x.n)===nm(f.elements.n.value),o:x.at||0}))
+      :Object.entries(SGS||{}).flatMap(([sid,s])=>[...new Set((s.perf||[]).map(p=>p&&p.d).filter(Boolean))].map(d=>({v:sid+'|'+d,t:d.replace(/-/g,'/')+' '+(s.t||'')+(s.a?' － '+s.a:'')+off(s.pub===true),m:()=>nm(s.t)===nm(f.elements.t.value)&&(!s.a||!f.elements.a.value||nm(s.a)===nm(f.elements.a.value)),o:d})))
+        .sort((a,b)=>b.o.localeCompare(a.o));
+    const fill=v=>{const A=L.filter(x=>x.m()),B=L.filter(x=>!A.includes(x)).slice(0,200),op=x=>`<option value="${esc(x.v)}">${esc(x.t)}</option>`;
+      el.innerHTML='<option value="">不選（跟以前一樣，只顯示已完成）</option>'+(A.length?`<optgroup label="名稱一樣的">${A.map(op).join('')}</optgroup>`:'')+(B.length?`<optgroup label="其他">${B.map(op).join('')}</optgroup>`:'');
+      if(v&&![...el.options].some(o=>o.value===v))el.insertAdjacentHTML('beforeend',`<option value="${esc(v)}">（原本選的，現在找不到了）</option>`);
+      el.value=v||'';return A};
+    // 第一次改成完成、還沒選過時，先帶入名稱一樣的那一筆（存檔前看得到，可以改掉）
+    const show=first=>{const on=st.value===done;el.closest('label').hidden=!on;const A=fill(el.value||r.lk||'');if(on&&first&&!el.value&&r.lk===undefined&&A[0])el.value=A[0].v};
+    st.addEventListener('change',()=>show(true));show(true)}}
 function renderPool(k){const P=POOLS[k],D=DATA[k]||{},F=POOLF[k];const L=Object.entries(D).map(([id,r])=>({...r,_k:id}));const cnt={};L.forEach(r=>cnt[r.st||P.st[0]]=(cnt[r.st||P.st[0]]||0)+1);
   const isNew=r=>r.src==='網站表單'&&r.pub===false&&r.st!=='不考慮',nNew=L.filter(isNew).length;
   $(k+'F').innerHTML=`<button type="button" data-wf="" aria-pressed="${!F}">全部（${L.length}）</button>`+(nNew||F==='__new'?`<button type="button" data-wf="__new" aria-pressed="${F==='__new'}">🆕 網站投稿待審（${nNew}）</button>`:'')+P.st.filter(x=>cnt[x]).map(x=>`<button type="button" data-wf="${x}" aria-pressed="${F===x}">${x}（${cnt[x]}）</button>`).join('');
