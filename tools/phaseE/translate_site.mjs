@@ -9,6 +9,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = path.join(ROOT, 'i18n/en.json');
+// 人工校對過的翻譯（中文 → 英文，數字一樣寫成 #0、#1）：優先於 DeepL，也不會再送去翻。英文不順就改這份
+const FIX = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n/fix.json'), 'utf8'));
 const KEY = process.env.DEEPL_API_KEY || '';
 const MAX = parseInt(process.env.MAX_CHARS || '150000');
 // 固定譯名：送 DeepL 前先換成不翻譯的標籤，名字才不會被亂翻
@@ -65,8 +67,9 @@ if (process.env.DUMP) fs.writeFileSync(process.env.DUMP, [...seen].sort().join('
 const old = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : {};
 const all = [...seen].sort();
 const stale = s => { let t = s; return TERMS.some(([zh, en]) => { if (!t.includes(zh)) return false; t = t.split(zh).join(''); return !old[s].toLowerCase().includes(en.toLowerCase()); }); };
-const todo = all.filter(s => typeof old[s] !== 'string' || stale(s));
+const todo = all.filter(s => typeof FIX[s] !== 'string' && (typeof old[s] !== 'string' || stale(s)));
 const chars = todo.reduce((a, s) => a + s.length, 0);
+if (process.env.DUMP) fs.writeFileSync(process.env.DUMP + '.todo', todo.join('\n'));
 console.log(`畫面上的中文字串 ${all.length} 個；已有翻譯 ${all.length - todo.length} 個；要翻 ${todo.length} 個，共 ${chars} 字`);
 
 const xesc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -103,6 +106,9 @@ if (KEY && todo.length) {
   } catch (e) { console.log('⚠️ ' + e.message + '：已翻好的先存起來，下次再繼續'); process.exitCode = 0; }
   console.log(`這次翻了 ${done} 個，送出 ${used} 字${done < todo.length ? `；還剩 ${todo.length - done} 個下次再翻` : ''}`);
 } else if (!KEY) console.log('沒有 DEEPL_API_KEY：只統計，不翻譯');
+Object.assign(next, FIX);
+// 彎引號在網站字型裡是全形，會變成「I’ ve」，存直的；句首的固定譯名補大寫
+for (const k in next) next[k] = next[k].replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/^([^A-Za-z]*)(kusoge|gorilla|simulator|karaoke stream)\b/, (m, a, b) => a + b[0].toUpperCase() + b.slice(1));
 const sorted = Object.fromEntries(Object.keys(next).sort().map(k => [k, next[k]]));
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify(sorted, null, 0).replace(/","/g, '",\n"') + '\n');

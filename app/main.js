@@ -894,24 +894,33 @@ FW.picks.bar();
       const vn=arr(VN).filter(v=>v&&String(v.got||'').startsWith(y));const pf=arr(SG).flatMap(s=>arr(s&&s.p).filter(p=>String(p?.d||'').startsWith(y)).map(()=>s));
       return{y,rv:rv.length,kuso:ks.length,worst:ks[0]?(GM.get(ks[0].id)?.n||ks[0].n||''):'',worstV:ks[0]?kv(ks[0]):0,vn:vn.length,vnLast:vn.sort((a,b)=>String(b.got).localeCompare(a.got))[0]||null,
         sing:pf.length,songs:new Set(pf).size,art:top(pf.map(s=>s.a))}};
-    // 五張海報（2026-12-27 改成年度特展）：1080×1920 限動尺寸。牆上的金框比較矮，上下各約 70px 會被框蓋住，重要的東西都放在 110～1810 之間
-    const ART=['assets/guild/shield.webp','assets/museum/ks_cup.webp','assets/museum/goldrec.webp','assets/museum/gramophone.webp','assets/shop/globe.webp'];
-    const card=async(s,k)=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');const BG=['#7a1f2c','#2f5c3a','#23406b','#5f2748','#24302f'][k],HI='#ffe3a0',INK='#fff6de',F='"Noto Sans TC",sans-serif';
-      x.fillStyle=BG;x.fillRect(0,0,1080,1920);x.fillStyle='#ffffff0e';for(let j=0;j<16;j++)for(let i=0;i<9;i++){const X=60+i*120+(j%2)*60,Y=60+j*120;x.beginPath();x.moveTo(X,Y-14);x.lineTo(X+9,Y);x.lineTo(X,Y+14);x.lineTo(X-9,Y);x.fill()}
+    // 遊玩時數和卡牌沒有記「哪一年」，只有到現在為止的總數，所以只放在預設的那一年，字也寫「累計」「收藏」（2026-12-30）
+    const nf=n=>n.toLocaleString('en-US'),hr=m=>Math.round(m/60);
+    const play=()=>{const m=new Map();let sum=0;[...arr(G),...arr(typeof G2!=='undefined'?G2:[])].forEach(g=>{const h=+g?.h||0;sum+=h;const o=m.get(g.id)||{n:g.n,h:0};o.h+=h;m.set(g.id,o)});const t=[...m.values()].sort((a,b)=>b.h-a.h)[0];return{h:hr(sum),t}};
+    const cards=async()=>{if(document.readyState==='loading')await new Promise(ok=>addEventListener('DOMContentLoaded',ok,{once:true}));/* 卡牌程式排在這支後面 */const l=arr(await Promise.resolve(window.FWcardsLoad?.()).catch(()=>[])).filter(c=>c&&['raw','promo'].includes(c.kind||'raw'));/* 和卡牌收藏櫃「卡片」分頁同一個數字 */const t=top(l.map(c=>c?.set));return{n:l.reduce((a,c)=>a+(Number.isSafeInteger(+c.qty)&&+c.qty>1?+c.qty:1),0),t}};
+    // 中間的海報：依序放「時數、卡牌、黑膠、糞作、歌回」裡有紀錄的前三張，沒紀錄的不放，才不會出現「0 次」
+    const deck=async s=>{const now=s.y===yd,P=now?play():{h:0},C=now?await cards():{n:0};return[
+      {bg:'#7a1f2c',alt:`${s.y} 伍輪年度回顧，我們一起受苦了`,k:0},
+      ...[P.h>0&&{bg:'#2f5c3a',art:'assets/guild/stick.webp',a:['累計遊玩時數',nf(P.h),'小時・兩人 Steam 合計','玩最久的一款',P.t.n,`${nf(hr(P.t.h))} 小時`],alt:`珞珞和諾琳的 Steam 累計玩了 ${nf(P.h)} 小時，玩最久的是 ${P.t.n}`},
+        C.n>0&&{bg:'#23406b',art:'assets/museum/cardrack.webp',a:['卡牌收藏',nf(C.n),'張','收最多的系列',(C.t?.[0]||'').replace(/^寶可夢 (?=.*Pokémon)/,''),C.t?`${C.t[1]} 張`:''],alt:`卡牌收藏 ${nf(C.n)} 張${C.t?`，收最多的系列是 ${C.t[0]}`:''}`},
+        s.vn>0&&{bg:'#5f2748',art:'assets/museum/gramophone.webp',a:['今年新收的黑膠',s.vn,'張','最新入手',s.vnLast.t,s.vnLast.a||'',s.vnLast.f],alt:`${s.y} 年新收的黑膠 ${s.vn} 張，最新入手 ${s.vnLast.t}`},
+        s.kuso>0&&{bg:'#2f5c3a',art:'assets/museum/ks_cup.webp',a:['今年鑑定的糞作',s.kuso,'款','年度最糞',s.worst,`糞作指數 ${s.worstV} / 10`],alt:`${s.y} 年鑑定的糞作 ${s.kuso} 款，年度最糞是 ${s.worst}`},
+        s.sing>0&&{bg:'#23406b',art:'assets/museum/goldrec.webp',a:['今年歌回唱了',s.sing,`次・${s.songs} 首歌`,'最常唱的歌手',s.art?s.art[0]:'',s.art?`唱了 ${s.art[1]} 次`:''],alt:`${s.y} 年歌回唱了 ${s.sing} 次，共 ${s.songs} 首歌${s.art?`，最常唱 ${s.art[0]}`:''}`}].filter(Boolean).slice(0,3),
+      {bg:'#24302f',alt:'明年繼續一起受苦吧！',k:4}]};
+    // 海報（最多五張，2026-12-27 改成年度特展）：1080×1920 限動尺寸。牆上的金框比較矮，上下各約 70px 會被框蓋住，重要的東西都放在 110～1810 之間
+    const card=async(s,p)=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');const HI='#ffe3a0',INK='#fff6de',F='"Noto Sans TC",sans-serif';
+      x.fillStyle=p.bg;x.fillRect(0,0,1080,1920);x.fillStyle='#ffffff0e';for(let j=0;j<16;j++)for(let i=0;i<9;i++){const X=60+i*120+(j%2)*60,Y=60+j*120;x.beginPath();x.moveTo(X,Y-14);x.lineTo(X+9,Y);x.lineTo(X,Y+14);x.lineTo(X-9,Y);x.fill()}
       x.strokeStyle='#d6a447';x.lineWidth=8;x.strokeRect(48,118,984,1684);x.lineWidth=3;x.strokeRect(66,136,948,1648);
       x.textAlign='center';x.textBaseline='alphabetic';const T=(t,sz,y,col=INK,wt=900,w=880)=>{let z=sz;x.font=`${wt} ${z}px ${F}`;while(z>sz*.62&&x.measureText(t).width>w){z-=4;x.font=`${wt} ${z}px ${F}`}x.fillStyle=col;x.fillText(FW.fitText(x,t,w),540,y)};
       const im=async(src,y,h,w=760)=>{const g=await FW.loadImg(src);if(!g)return 0;const r=Math.min(h/g.height,w/g.width),W=g.width*r,H=g.height*r;x.save();x.shadowColor='#0007';x.shadowBlur=24;x.shadowOffsetY=14;x.imageSmoothingEnabled=r<1;x.drawImage(g,540-W/2,y+(h-H)/2,W,H);x.restore();return 1};
       T('FIFTH WHEEL '+s.y,52,224,HI,700);
-      const num=async(h,n,u,l,v,e,alt)=>{T(h,92,370,HI);x.save();x.shadowColor='#0008';x.shadowOffsetY=10;T(String(n),n>999?250:320,680);x.restore();T(u,76,800,HI,700);if(!alt||!await im(alt,850,450,450))await im(ART[k],850,450);T(l,76,1420,HI,700);T(v,104,1555);if(e)T(e,66,1680,HI,700)};
-      if(k===0){T('伍輪',150,430,HI);T('年度回顧',200,660);await im(ART[0],740,600);T(`${s.y} 年`,92,1490,HI,700);T('我們一起受苦了',108,1640)}
-      if(k===1)await num('今年鑑定的糞作',s.kuso,'款',s.worst?'年度最糞':'鑑定所還空著',s.worst||'等下一款受害者',s.worst?`糞作指數 ${s.worstV} / 10`:'');
-      if(k===2)await num('今年新收的黑膠',s.vn,'張',s.vnLast?'最新入手':'唱片架還空著',s.vnLast?s.vnLast.t:'等下一張到貨',s.vnLast?s.vnLast.a||'':'',s.vnLast&&s.vnLast.f);
-      if(k===3)await num('今年歌回唱了',s.sing,`次・${s.songs} 首歌`,s.art?'最常唱的歌手':'舞台準備中',s.art?s.art[0]:'等歌回紀錄補上',s.art?`唱了 ${s.art[1]} 次`:'');
-      if(k===4){T('明年',160,430,HI);T('繼續一起',180,630);T('受苦吧！',180,840);await im(ART[4],900,540);T('#伍輪年度回顧',92,1580,HI,700);T('luoluo1030.github.io/fifth_wheel_v2',48,1690,INK,700)}
+      const num=async(h,n,u,l,v,e,alt)=>{T(h,92,370,HI);x.save();x.shadowColor='#0008';x.shadowOffsetY=10;T(String(n),String(n).length>4?250:320,String(n).length>4?660:680);x.restore();T(u,76,800,HI,700);if(!alt||!await im(alt,850,450,450))await im(p.art,850,450);T(l,76,1420,HI,700);T(v,104,1555);if(e)T(e,66,1680,HI,700)};
+      if(p.k===0){T('伍輪',150,430,HI);T('年度回顧',200,660);await im('assets/guild/shield.webp',740,600);T(`${s.y} 年`,92,1490,HI,700);T('我們一起受苦了',108,1640)}
+      if(p.a)await num(...p.a);
+      if(p.k===4){T('明年',160,430,HI);T('繼續一起',180,630);T('受苦吧！',180,840);await im('assets/shop/globe.webp',900,540);T('#伍輪年度回顧',92,1580,HI,700);T('luoluo1030.github.io/fifth_wheel_v2',48,1690,INK,700)}
       return c};
-    const ALT=s=>[`${s.y} 伍輪年度回顧，我們一起受苦了`,`${s.y} 年鑑定的糞作 ${s.kuso} 款${s.worst?`，年度最糞是 ${s.worst}`:''}`,`${s.y} 年新收的黑膠 ${s.vn} 張${s.vnLast?`，最新入手 ${s.vnLast.t}`:''}`,`${s.y} 年歌回唱了 ${s.sing} 次，共 ${s.songs} 首歌${s.art?`，最常唱 ${s.art[0]}`:''}`,'明年繼續一起受苦吧！'];
-    let no=0;const draw=async y=>{const me=++no,s=stat(y);$('fw5hy').textContent=y;box.setAttribute('aria-busy','true');const cur=await Promise.all([0,1,2,3,4].map(k=>card(s,k)));if(me!==no)return;box.innerHTML='';box.removeAttribute('aria-busy');
-      cur.forEach((c,i)=>{const f=document.createElement('figure');f.className='at';f.style.cssText=`--x:${[110,392,676,960,1242][i]};--y:270;--w:186;--h:304`;c.setAttribute('role','img');c.setAttribute('aria-label',ALT(s)[i]);const w=document.createElement('div');w.className='f5fr';w.append(c);f.append(w);const b=document.createElement('button');b.className='f5tag';b.type='button';b.innerHTML='<span>下載這張限動</span>';b.onclick=async()=>{if(!await FW.shareCanvas(c,`fifthwheel-wrapped-${y}-${i+1}.png`))alert('這張圖暫時無法下載，請稍後再試')};f.append(b);box.append(f)});box.scrollLeft=0};
+    let no=0;const draw=async y=>{const me=++no,s=stat(y);$('fw5hy').textContent=y;box.setAttribute('aria-busy','true');const ps=await deck(s);try{await document.fonts.load('900 90px "Noto Sans TC"',ps.map(p=>p.alt+(p.a||[]).filter(v=>typeof v==='string').join('')).join('')+'伍輪年度回顧明年繼續一起受苦吧！#');await document.fonts.load('700 60px "Noto Sans TC"',ps.map(p=>(p.a||[]).join('')).join('')+'年')}catch(e){}/* 字型分段下載，先等這幾個字到齊再畫，不然會粗細不一 */const cur=await Promise.all(ps.map(p=>card(s,p)));if(me!==no)return;box.innerHTML='';box.removeAttribute('aria-busy');
+      cur.forEach((c,i)=>{const f=document.createElement('figure');f.className='at';f.style.cssText=`--x:${[110,392,676,960,1242][i+(5-cur.length>>1)]};--y:270;--w:186;--h:304`;c.setAttribute('role','img');c.setAttribute('aria-label',ps[i].alt);const w=document.createElement('div');w.className='f5fr';w.append(c);f.append(w);const b=document.createElement('button');b.className='f5tag';b.type='button';b.innerHTML='<span>下載這張限動</span>';b.onclick=async()=>{if(!await FW.shareCanvas(c,`fifthwheel-wrapped-${y}-${i+1}.png`))alert('這張圖暫時無法下載，請稍後再試')};f.append(b);box.append(f)});box.scrollLeft=0};
     const sel=$('fw5wy');sel.innerHTML=yrs.map(y=>`<option>${y}</option>`).join('');sel.value=yd;sel.addEventListener('change',()=>draw(sel.value));
     let done=false;const go=()=>{if(location.hash==='#wrapped'&&!done){done=true;draw(sel.value)}};addEventListener('hashchange',go);go()}
 

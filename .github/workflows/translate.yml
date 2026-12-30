@@ -7,7 +7,7 @@ name: 英文版翻譯（DeepL）
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'tools/phaseE/translate_site.mjs', '.github/workflows/translate.yml']
+    paths: ['index.html', 'i18n/fix.json', 'tools/phaseE/translate_site.mjs', '.github/workflows/translate.yml']
   workflow_dispatch:
 
 permissions:
