@@ -61,7 +61,8 @@
     body.innerHTML=`<div class="bk-scene${R.length>1?' many':''}"><section class="bk-nook">${head('reading',R)}${R.length>1?`<p class="bk-swipe${R.length>2?' on':''}">左右滑動看另外 ${R.length-1} 本</p>`:''}<div class="bk-seat"><i class="bk-lamp" aria-hidden="true"></i><i class="bk-chair" aria-hidden="true"></i>
         <div class="bk-now">${R.map(now).join('')||sign(!ALL.length?'藏書閣整理中，書很快就會上架！':none||'現在沒有在讀的書。')}</div></div></section>
       <section class="bk-later">${head('want',W)}<div class="bk-top">${W.slice(0,half).map(small).join('')}</div><div class="bk-cart">${low.length?`<div class="bk-low">${low.map(small).join('')}</div>`:'<i class="bk-pile" aria-hidden="true"></i>'}</div></section></div>
-      <section class="bk-done">${head('done',D)}<div class="bk-cq"><i class="bk-rail" aria-hidden="true"></i><div class="bk-wall"><div class="bk-case">${D.map(book).join('')||`<p class="bk-none">${none||'書還沒上架。'}</p>`}</div><i class="bk-ladder" aria-hidden="true"></i></div></div></section>`};
+      <section class="bk-done">${head('done',D)}<div class="bk-cq"><i class="bk-rail" aria-hidden="true"></i><div class="bk-wall"><div class="bk-case">${D.map(book).join('')||`<p class="bk-none">${none||'書還沒上架。'}</p>`}</div><i class="bk-ladder" aria-hidden="true"></i></div></div></section>`;
+    window.FWmore?.(body.querySelector('.bk-cq'),[...body.querySelectorAll('.bk-case .bk-book')],12,k=>`再看 ${k} 本`)};
   box.addEventListener('click',e=>{const c=e.target.closest('[data-bc]');if(c){F[c.dataset.bc]=c.dataset.v;box.querySelectorAll(`[data-bc="${c.dataset.bc}"]`).forEach(x=>x.setAttribute('aria-pressed',x===c));render();return}
     const b=e.target.closest('#bkbody [data-b]');if(b)open(b.dataset.b)});
   box.addEventListener('change',e=>{if(e.target.matches('[data-bs]')){F.tag=e.target.value;render()}});

@@ -18,3 +18,7 @@
     const d=e&&e.closest('.fwfold');if(d&&!d.open){d.open=true;e.scrollIntoView()}};
   addEventListener('hashchange',open);open();
 })();
+// 手機上太長的清單先收起一部分（2026-12-30）：n 個以後的加 .fw-mo，按鈕放在 host 後面；只有手機寬度會收（fw-touch.css）
+window.FWmore=(host,items,n,txt)=>{if(!host||items.length<=n+1)return;items.forEach((e,i)=>e.classList.toggle('fw-mo',i>=n));host.classList.add('fw-fd');
+  const b=document.createElement('button');b.type='button';b.className='btn fw-mob';b.textContent=txt(items.length-n);
+  b.onclick=()=>{host.classList.remove('fw-fd');b.remove();const f=items[n];(f.matches('button,a,[tabindex]')?f:f.querySelector('button,a,[tabindex]'))?.focus({preventScroll:true})};host.after(b)};

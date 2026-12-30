@@ -162,8 +162,9 @@ for n, extra, tail in (('luoluo', ' fetchpriority="high"', ' fetchpriority="high
     rep(f'<img class="hero-art" src="assets/home/{n}-banner.webp?v=2" alt="" width="1322" height="1190"{extra}>',
         f'<img class="hero-art" src="assets/home/{n}-banner.webp?v=2" srcset="assets/home/{n}-banner-720w.webp?v=2 720w, assets/home/{n}-banner-1080w.webp?v=2 1080w, assets/home/{n}-banner.webp?v=2 1322w" sizes="(max-width:760px) 92vw, 606px" alt="" width="1322" height="1190"{tail}>')
 # 2) Google 字型改成不擋畫面（display=swap 本來就會先用系統字，這裡讓第一個畫面不用等字型 CSS 下載）
-F = 'https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap'
-rep(f'<link href="{F}" rel="stylesheet">', f'<link rel="preload" as="style" href="{F}" onload="this.onload=null;this.rel=\'stylesheet\'"><noscript><link href="{F}" rel="stylesheet"></noscript>')
+F0 = 'https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap'
+F = F0.replace('400;500;700;900', '400..900')   # 2026-12-30：粗細改寫成一個範圍，字型檔不變，樣式表少掉四分之三
+rep(f'<link href="{F0}" rel="stylesheet">', f'<link rel="preload" as="style" href="{F}" onload="this.onload=null;this.rel=\'stylesheet\'"><noscript><link href="{F}" rel="stylesheet"></noscript>')
 # 3) 前台錯誤回報（fw-err.js）放最前面，載入時的錯誤也抓得到
 rep('</head>', '<script id="fw-errjs">\n' + open(os.path.join(here, 'fw-err.js'), encoding='utf-8').read() + '</script>\n</head>')
 # 4) 無障礙：首頁輪播第二張的大標改 h2（一頁只留一個 h1）；對比不足的幾處字色
@@ -856,4 +857,10 @@ rep('</head>', '<style id="fw-home">\n' + open(os.path.join(here, 'fw-home.css')
 rep('<meta name="theme-color" content="#ffd23f">', '<meta name="theme-color" content="#3b2112">')
 # 2026-12-27：遊戲館的數量說清楚：Steam 帳號的總數（和統計日期）、這裡查得到幾款，是兩個數字
 rep("的 Steam 遊戲庫共 ${DS.count} 款，累計遊玩約 ${DS.hrs.toLocaleString('en-US')} 小時（${fmt(DS.date)}）", "的 Steam 帳號共 ${DS.count} 款，累計遊玩約 ${DS.hrs.toLocaleString('en-US')} 小時（${fmt(DS.date)} 統計）${D.length<DS.count?`；這裡查得到其中 ${D.length} 款`:''}")
+# 2026-12-30：返回鍵先關彈窗（fw-back.js）。放在最前面，網址直接打開彈窗的頁面也算得到
+rep('<body>', '<body>\n<script id="fw-backjs">\n' + open(os.path.join(here, 'fw-back.js'), encoding='utf-8').read() + '</script>')
+# 2026-12-30：內容還在畫的時候，地板、「去別間逛逛」和頁尾先不顯示，不會先出現再被推下去。程式都跑完（個人頁是資料畫好）就放出來，最多等 5 秒
+rep('</head>', '<style id="fw-wait">.fw-wait :is(.rm-floor,.rm-go,.mu-view,footer){visibility:hidden}</style>\n<script>{const c=document.documentElement.classList,x=()=>c.remove("fw-wait");c.add("fw-wait");document.addEventListener("DOMContentLoaded",()=>/^#m[-\\/][ln]$/.test(location.hash)||setTimeout(x));setTimeout(x,5000)}</script>\n</head>')
+# 2026-12-30：彈窗右上角固定的 ✕（fw-back.js 放的）、手機先收起一部分的長清單（FWmore，在 fw-fold.js）、太小的按鈕放大
+rep('</head>', '<style id="fw-touch">\n' + open(os.path.join(here, 'fw-touch.css'), encoding='utf-8').read() + '</style>\n</head>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
