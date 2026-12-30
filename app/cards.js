@@ -255,8 +255,9 @@ const FWcardsInit=()=>{
   // ---------- 篩選 ----------
   const IN=s=>L.filter(c=>secOf(c)===s);
   const SECS=SEC.filter(s=>IN(s).length);
-  const F={sec:SECS[0].k,set:'',rar:'',kind:'',who:'',cnt:'',sort:'shelf',q:'',ids:null};
+  const F={sec:SECS[0].k,set:'',rar:'',kind:'',who:'',cnt:'',sort:'shelf',q:'',ids:null,all:false};
   // ids：跨分頁的搜尋結果（全站搜尋的「看全部」、或分頁裡按「全部一起看」），有值時不管分頁和篩選
+  // all：進了「全部一起看」之後，改關鍵字仍然找全部，直到點分頁
   // 卡框依框內張數分類（框內卡片一行一張；四張含以上）
   const ncnt=c=>Math.min(incs(c).length,4);const CNTN=['','單張','兩張','三張','四張'];
   const cntChips=A=>`<div class="cdchips" role="group" aria-label="框內張數"><button type="button" class="chip" data-cc="cnt" data-v="" aria-pressed="true">全部張數</button>${[1,2,3,4].map(k=>{const n=A.filter(c=>ncnt(c)===k).length;if(!n)return "";return `<button type="button" class="chip" data-cc="cnt" data-v="${k}" aria-pressed="false"${n?'':' disabled'}>${CNTN[k]}<small> ${n}</small></button>`}).join('')}</div>`;
@@ -324,7 +325,7 @@ const FWcardsInit=()=>{
     if(remaining.length)open(remaining.splice(Math.floor(Math.random()*remaining.length),1)[0]);
   });
   const sumQ=box.querySelector('.cdsum').appendChild(document.createElement('span'));
-  box.querySelector('[data-cq]').addEventListener('input',e=>{F.q=nq(e.target.value);if(F.ids)leave();render()});
+  box.querySelector('[data-cq]').addEventListener('input',e=>{F.q=nq(e.target.value);if(F.all&&F.q)wide(L.filter(c=>secOf(c)&&hit(c)).map(c=>c.id));else if(F.ids)leave();render()});
   sumQ.addEventListener('click',e=>{if(e.target.closest('[data-call]'))showIds(L.filter(c=>secOf(c)&&hit(c)).map(c=>c.id),qi.value.trim())});
   // 換分頁時重畫這個分頁自己的篩選（類型、收藏者、系列、稀有度）
   const flt=box.querySelector('.cdflt'),qi=box.querySelector('[data-cq]');
@@ -334,8 +335,9 @@ const FWcardsInit=()=>{
     qi.placeholder=F.sec==='frame'?'搜尋卡框或框裡的卡名':F.sec==='pack'?'搜尋卡包名稱或系列':'搜尋卡名、系列或卡號'};
   const tabSel=()=>box.querySelectorAll('.cdtab').forEach(x=>x.setAttribute('aria-selected',!F.ids&&x.dataset.sec===F.sec));
   const leave=()=>{F.ids=null;bar();tabSel()};
+  const wide=ids=>{F.ids=new Set(ids);flt.innerHTML='';grid.classList.remove('fr');qi.placeholder='搜尋卡名、系列或卡號';tabSel()};
   const showIds=(ids,raw)=>{if(cbOn()){dice.hidden=false;box.classList.remove('cb-on');window.FWbinders?.hide()}
-    F.ids=new Set(ids);qi.value=raw||'';F.q=nq(raw);flt.innerHTML='';grid.classList.remove('fr');qi.placeholder='搜尋卡名、系列或卡號';tabSel();render()};
+    qi.value=raw||'';F.q=nq(raw);F.all=true;wide(ids);render()};
   const render=()=>{
     shown=fold(F.ids?L.filter(c=>F.ids.has(c.id)):IN(cur$()).filter(c=>(!F.set||c.set===F.set)&&(!F.rar||c.rar===F.rar)&&(!F.kind||c.kind===F.kind)&&(!F.who||c.who===F.who)&&(!F.cnt||ncnt(c)===+F.cnt)&&(!F.gco||c.gco===F.gco)&&(!F.gr||String(c.gr)===F.gr)&&hit(c)));
     grid.dataset.section=F.ids?'all':F.sec;
@@ -367,7 +369,7 @@ const FWcardsInit=()=>{
     const b=e.target.closest('[data-sec]');if(!b||(b.dataset.sec===F.sec&&!cbOn()&&!F.ids))return;
     // 從卡冊回來：卡冊用過的檢視窗清單（openIn）要換回格子的清單，所以一定重畫
     if(cbOn()){dice.hidden=false;box.classList.remove('cb-on');window.FWbinders?.hide()}
-    const ch=b.dataset.sec!==F.sec||!!F.ids;F.ids=null;F.sec=b.dataset.sec;
+    const ch=b.dataset.sec!==F.sec||!!F.ids;F.ids=null;F.all=false;F.sec=b.dataset.sec;
     box.querySelectorAll('.cdtab').forEach(x=>x.setAttribute('aria-selected',x===b));if(ch)bar();render();window.FW?.sfx?.('tick')});
   box.querySelector('.cdbar').addEventListener('change',e=>{const s=e.target.closest('[data-cf]');if(!s)return;F[s.dataset.cf]=s.value;render()});
   box.querySelector('.cdbar').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(!b)return;F[b.dataset.cc]=b.dataset.v;
@@ -427,7 +429,7 @@ const FWcardsInit=()=>{
     openIn:(ids,id,at)=>{const M=new Map(L.map(c=>[c.id,c])),A=ids.map(x=>M.get(x)).filter(Boolean);const i=A[at]?.id===id?at:A.findIndex(c=>c.id===id);if(i<0)return;shown=A;open(i)},
     open:id=>{id=fwCardId(L,id);id=UN.get(id)?.id||id;let i=shown.findIndex(c=>c.id===id);
     if(i<0&&cbOn()){box.querySelector('.cdtabs [data-sec]')?.click()}i=shown.findIndex(c=>c.id===id);
-    if(i<0){const c=L.find(x=>x.id===id),s=c&&secOf(c);if(!s||!SECS.includes(s))return;F.sec=s.k;box.querySelectorAll('[data-sec]').forEach(x=>x.setAttribute('aria-selected',x.dataset.sec===s.k));qi.value='';F.q='';F.ids=null;bar();render();i=shown.findIndex(x=>x.id===id)}
+    if(i<0){const c=L.find(x=>x.id===id),s=c&&secOf(c);if(!s||!SECS.includes(s))return;F.sec=s.k;box.querySelectorAll('[data-sec]').forEach(x=>x.setAttribute('aria-selected',x.dataset.sec===s.k));qi.value='';F.q='';F.ids=null;F.all=false;bar();render();i=shown.findIndex(x=>x.id===id)}
     if(i>=0)open(i)}};
   // 分享網址 ?card=<id>#cards：直接打開那一張
   {const q=fwCardId(L,new URLSearchParams(location.search).get('card'));if(q&&L.some(c=>c.id===q))setTimeout(()=>{if(location.hash!=='#cards')location.hash='#cards';setTimeout(()=>window.FWcards.open(q),150)},200)}

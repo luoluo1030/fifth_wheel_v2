@@ -102,7 +102,8 @@
   // 紙的底圖平常藏著不會載入，進到這頁先抓好，點開才不會空白一下
   const warm=()=>{if(warm.d||!pg.classList.contains('on'))return;warm.d=1;setTimeout(()=>['card','note','pass',innerWidth>640?'marks':'pass1','book','frame','env','pad','marks'].forEach(n=>{new Image().src=`assets/shop/${n}.webp`}),1200)};
   addEventListener('hashchange',()=>setTimeout(warm,60));setTimeout(warm,300);
-  w.addEventListener('click',e=>{const t=e.target;if(t.closest('.sh-x'))return shut(1);if(e.composedPath().some(n=>n.parentNode?.classList?.contains('sh-pg')))return;   // 用路徑認：測驗選項按下去就重畫，原本那顆已經不在頁面上
+  w.addEventListener('click',e=>{const t=e.target;if(t.closest('.sh-x'))return shut(1);const bg=t.closest('[data-pg]');if(bg){say(bg.dataset.pg);return open(bg.dataset.pg)}   // 護照上的徽章：換成那一張紙
+    if(e.composedPath().some(n=>n.parentNode?.classList?.contains('sh-pg')))return;   // 用路徑認：測驗選項按下去就重畫，原本那顆已經不在頁面上
    
     const s=t.closest('[data-say]'),g=t.closest('[data-go]');if(t.closest('.sh-ck,.sh-bell')){if(t.closest('.sh-bell'))window.FW?.sfx?.('pop');shut();return next()}
     if(s)say(s.dataset.say);if(g)return cur===g.dataset.say?shut(1):open(g.dataset.say,g);if(!s)shut(1)});

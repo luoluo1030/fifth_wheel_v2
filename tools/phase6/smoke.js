@@ -125,6 +125,14 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     await pg.fill('#closet [data-of=q]','zzzz');if(await pg.$('#ofgrid .ofcell'))throw new Error('找單品沒有篩選');await pg.fill('#closet [data-of=q]','');if(await pg.$$eval('#ofgrid .ofcell',x=>x.length)!==n)throw new Error('清空後數量不對');
     await pg.click('#ofgrid .ofcell');const a=await pg.textContent('#ofview .oflab');if(n>1){await pg.click('[data-ov=prev]');if(await pg.textContent('#ofview .oflab')===a)throw new Error('前一天沒有換')}
     await pg.click('[data-ov=x]');if(await pg.$eval('#ofdlg',d=>d.open))throw new Error('檢視窗關不掉')});
+  // 2026-12-30 精修提案：關閉鈕不蓋住搜尋文字、藏寶庫搜得到；「全部一起看」改關鍵字仍找全部；共同遊戲庫標題和成就；矮螢幕選單捲得到最後一項；護照徽章帶路
+  await page('精修提案','index.html','?eatdemo=1',async pg=>{const r=await pg.evaluate(async()=>{const W=n=>new Promise(k=>setTimeout(k,n)),out=[],$=q=>document.querySelector(q),type=(i,v)=>{i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))};
+      FW.palette.open();const x=document.querySelectorAll('#fwk .fw-dx');if(x.length!==1||x[0].getBoundingClientRect().bottom>$('#fwkq').getBoundingClientRect().top)out.push('關閉鈕蓋住搜尋框');
+      const e=FWtreasure.list()[0];type($('#fwkq'),e.n);if(![...document.querySelectorAll('#fwkl li')].some(l=>l.textContent.includes('藏寶庫')))out.push('藏寶庫搜不到');x[0].click();if($('#fwk').open)out.push('搜尋關不掉');
+      location.hash='#games';await W(100);$('#gwho [data-w="2"]').click();const T=['b','l','n'].map(k=>{$(`#gco [data-cm="${k}"]`).click();return $('#grt').textContent});if(new Set(T).size!==3)out.push('遊戲庫標題沒有換：'+T);if(!FWG.GC.some(g=>g.own==='b'&&g.al&&g.an))out.push('共同遊戲庫沒有成就');
+      $('#ddm3').classList.add('on');const s=$('#ddm3');s.scrollTop=9999;if(s.lastElementChild.getBoundingClientRect().bottom>innerHeight)out.push('博物館選單最後一項被切掉');s.classList.remove('on');
+      location.hash='#fans';await W(300);$('[data-k="pass"]').click();$('[data-pg="quiz"]').click();if($('.sh-st').dataset.p!=='quiz')out.push('徽章沒有帶到測驗');return out});if(r.length)throw new Error(r.join('；'))},{viewport:{width:1366,height:620}});
+  await page('卡牌全部一起看','index.html','?mock=true#cards',async pg=>{await pg.waitForSelector('#cdroom .cdcell');const r=await pg.evaluate(()=>{const A=FWcards.list(),i=document.querySelector('[data-cq]');FWcards.show(A.map(c=>c.id),A[0].n);i.value=A[0].n.slice(0,1);i.dispatchEvent(new Event('input'));return document.querySelector('.cdsum').textContent});if(!r.includes('所有分頁'))throw new Error('改關鍵字後範圍被重設：'+r)});
   await page('歌回唱片大小','index.html','',async pg=>{const w=await pg.evaluate(()=>{location.hash='#songs';return new Promise(r=>setTimeout(()=>r(document.querySelector('.sgrec')?.offsetWidth||0),500))});if(w>80)throw new Error('唱片寬 '+w+'px，會蓋住歌名')});
   // 2026-12-25 健檢：3D 載入中切到照片，晚到的 3D 不能蓋上去；過去直播篩選後沒有紀錄要說清楚；舊的 40 字卡片連結還認得
   await page('展示台切換與篩選','index.html','#live',async pg=>{

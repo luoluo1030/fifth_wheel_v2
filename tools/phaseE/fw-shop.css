@@ -138,3 +138,7 @@ body:has(#fans.on) #fw-gpt{display:none}   /* 九宮格就在這頁，不用再�
 #fans .fbox.ps{aspect-ratio:auto;background:linear-gradient(#fdeac6,#fdeac6) padding-box;border:solid #0000;border-width:30px 26px;border-image:url(../assets/shop/pass1.webp) 68 fill/50px;padding:14px 6px}
 #fans .ps h3{width:auto;font-size:26px}#fans #fw4ps{display:block;margin:0}#fans #fw4ps>*{margin:0 0 14px!important}#fans .ps .fw-bdg{grid-template-columns:repeat(3,1fr);gap:14px 6px}
 #fans .sh-quiz{padding-top:134px}#fans .sh-qk{width:114px;height:142px}#fans .sh-quiz .cap{display:none}#fans .sh-env{padding-top:19%}#fans .sh-env p{margin:0 0 5px;font-size:14px}#fans .sh-env h3{font-size:20px;margin:0}#fans .sh-env .btn{min-height:40px;padding-block:4px}}
+/* 護照徽章：還差多少、點了帶路 */
+.fw-bgo{all:unset;display:block;cursor:pointer;width:100%;box-sizing:border-box}.fw-bgo:focus-visible{outline:3px solid #a9791f;outline-offset:3px}
+#fans .ps .fw-bdg .fw-bgn{color:#7a1f2b;font-weight:700}.fw-bgo .fw-bgn{text-decoration:underline;text-underline-offset:3px}
+@media(hover:hover){#fans .ps .fw-bdg span:not(.on) .fw-bgo:hover i{opacity:1!important}}

@@ -2227,6 +2227,8 @@ html:lang(en) #songs .scm{grid-template-columns:minmax(0,1fr)}html:lang(en) #son
 html[lang=en] #museum .lb-halls a>b{white-space:normal;text-align:center;font-size:14px;line-height:1.2;min-height:58px;width:min(100%,150px);overflow-wrap:break-word}
 @media(max-width:640px){html[lang=en] #museum .lb-halls a>b{font-size:13px}html[lang=en] #museum .lb-desk p span{font-size:12px}}
 @media(min-width:1101px) and (max-width:1200px){#museum .lb-halls a>b{font-size:15px;padding:0}}
+#museum .lb-way{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 0}#museum :is(.lb-arc,.lb-case){scroll-margin-top:90px}
+#museum .lb-way .btn{border:3px solid;border-color:#f8dc93 #8f6420 #8f6420 #f8dc93;border-radius:0;background:#e9c274;color:#2c1713;box-shadow:0 4px 5px #2b141066}#museum .lb-way .btn:not(.p){border-color:#a8714b #4a2716 #4a2716 #a8714b;background:#6a3b22;color:#fff3dc}
 /* fw-kusoroom */
 /* 糞作鑑定所（2026-12-25）：復古鑑定儀。第一名的封面在螢幕裡，五根玻璃管是五項分數（--v 0～10），第二名以後是板夾報告，推坑表單是送驗單。
    機身、螢幕框、面板、凹槽、玻璃管、板夾、送驗單都是九宮格圖，會跟著內容長高；共用佈景在 fw-room.css */
@@ -3404,6 +3406,10 @@ body:has(#fans.on) #fw-gpt{display:none}   /* 九宮格就在這頁，不用再�
 #fans .fbox.ps{aspect-ratio:auto;background:linear-gradient(#fdeac6,#fdeac6) padding-box;border:solid #0000;border-width:30px 26px;border-image:url(../assets/shop/pass1.webp) 68 fill/50px;padding:14px 6px}
 #fans .ps h3{width:auto;font-size:26px}#fans #fw4ps{display:block;margin:0}#fans #fw4ps>*{margin:0 0 14px!important}#fans .ps .fw-bdg{grid-template-columns:repeat(3,1fr);gap:14px 6px}
 #fans .sh-quiz{padding-top:134px}#fans .sh-qk{width:114px;height:142px}#fans .sh-quiz .cap{display:none}#fans .sh-env{padding-top:19%}#fans .sh-env p{margin:0 0 5px;font-size:14px}#fans .sh-env h3{font-size:20px;margin:0}#fans .sh-env .btn{min-height:40px;padding-block:4px}}
+/* 護照徽章：還差多少、點了帶路 */
+.fw-bgo{all:unset;display:block;cursor:pointer;width:100%;box-sizing:border-box}.fw-bgo:focus-visible{outline:3px solid #a9791f;outline-offset:3px}
+#fans .ps .fw-bdg .fw-bgn{color:#7a1f2b;font-weight:700}.fw-bgo .fw-bgn{text-decoration:underline;text-underline-offset:3px}
+@media(hover:hover){#fans .ps .fw-bdg span:not(.on) .fw-bgo:hover i{opacity:1!important}}
 /* fw-fans5 */
 /* 粉絲互動其他五頁＝博物館的五個房間（2026-12-27）：郵務室 #ask、收件處 #wishform、小舞台 #songform、年度特展 #wrapped、名牌牆 #thanks。
    圖是 ChatGPT 畫的，原檔和處理程式在專案檔案 fans-page/。每間房一張 1536×1024 的滿版圖，.at 的 --x --y --w --h 都是原圖座標，--u 是原圖的 1 像素。
@@ -3591,6 +3597,10 @@ header.nav :focus-visible,.fw-tabbar :focus-visible{outline:3px solid #fff;outli
 #games-roll .rl-w a,#games-roll .rl-dust a,#games-roll .rl-dust li button{display:inline-flex;align-items:center;min-height:40px}
 #biz .gd-mk{min-height:44px}
 }
+/* 全站搜尋：關閉鈕在自己的標題列 */
+.fwk-h{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;font-size:18px}.fwk-h .fw-dx{position:static;float:none;margin:0}
+/* 電腦版下拉選單比畫面高時，在選單裡面捲 */
+@media(min-width:1181px){.nav .sub{max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain}}
 .rvd>.fw-dx{margin:-4px -4px 6px 10px}
 .btn.fw-mob{border:3px solid;border-color:#f8dc93 #8f6420 #8f6420 #f8dc93;border-radius:0;background:#e9c274;color:#2c1713;box-shadow:0 4px 5px #2b141066;padding:6px 24px}
 .tl-dlg .tl-no{padding-right:44px}

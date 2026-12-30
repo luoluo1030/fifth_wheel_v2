@@ -874,4 +874,32 @@ for n in ('luoluo', 'noreen'):
     s = s[:i] + re.sub(r' src="[^"]*" srcset="[^"]*"', f' data-hero="{n}"', img) + '<script>FWhero()</script><noscript>' + img + '</noscript>' + s[j:]
 rep('珞珞坐在夕陽照進來的遊戲室裡，握著手把玩遊戲', '珞珞坐在遊戲室裡，握著手把玩遊戲')
 rep('諾琳在星空拱窗前的舞台上，對著復古麥克風唱歌', '諾琳在拱窗前的舞台上，對著復古麥克風唱歌')
+# 2026-12-30：外部精修提案第一批（搜尋框、遊戲庫標題與成就、聯動場次、矮螢幕選單；卡牌搜尋在 fw-cards.js、藏寶庫搜尋在 fw-sx.js）
+# 搜尋框：關閉鈕放進自己的標題列，不再蓋住輸入的字（fw-back.js 不會再另外加一顆）
+rep("""dlg.innerHTML='<input id="fwkq" type="search\"""", """dlg.innerHTML='<div class="fwk-h"><b>全站搜尋</b><button type="button" class="fw-dx" aria-label="關閉">✕</button></div><input id="fwkq" type="search\"""")
+rep("  document.body.append(dlg);let res=[],sel=0;", "  document.body.append(dlg);dlg.querySelector('.fw-dx').addEventListener('click',()=>dlg.close());let res=[],sel=0;")
+rep("const IC={'想入手':'🛒',", "const IC={'想入手':'🛒','藏寶庫':'🧁',")
+# 遊戲庫：標題跟著「兩人都有／只有珞珞有／只有諾琳有」換；共同遊戲庫帶入兩個人各自的成就，a＝完成度比較高的那位，全成就篩選和成就排序用它
+rep("'兩個人最近都在玩']];", "'兩人都有的遊戲']];const CT={b:'兩人都有的遊戲',l:'珞珞獨有收藏',n:'諾琳獨有收藏'};")
+rep("document.getElementById('grt').textContent=T[w][1];", "document.getElementById('grt').textContent=w===2?CT[CM]:T[w][1];")
+rep("hl:a.h||0,hn:b?b.h||0:null,own:b?'b':'l'})});", "hl:a.h||0,hn:b?b.h||0:null,own:b?'b':'l',...AC(a.a,b&&b.a)})});")
+rep("hl:null,hn:b.h||0,own:'n'})});return out})();", "hl:null,hn:b.h||0,own:'n',...AC(null,b.a)})});return out})();")
+rep("const GC=(()=>{const m2=", "const AC=(l,n)=>{const v=x=>x&&x[1]?x[0]/x[1]:-1;return l||n?{a:v(n)>v(l)?n:l||n,al:l||null,an:n||null}:{}};\nconst GC=(()=>{const m2=")
+rep("const ach=g=>g.a?`", "const ach=g=>g.al&&g.an?['al','an'].map(k=>ach({a:g[k]}).replace('title=\"成就','title=\"'+(k==='al'?'珞珞':'諾琳')+'的成就').replace(/(💯|🏆)/,(k==='al'?'🦍':'🐺')+' $1')).join(''):g.a?`")
+# 聯動場次：作客的人，首頁寫清楚去誰的台，按鈕連到主台（自己臨時開台時換回自己的）；個人週表也標出來。副標已經寫了來賓就不再列一次
+rep("showNext(nextFor(s=>inSlot(s,'l')),'nx','nxs');showNext(nextFor(s=>inSlot(s,'n')),'nx2','nxs2');", """{const TW={l:'luoluo1030',n:'noreen_cani'};for(const [k,a,b] of [['l','nx','nxs'],['n','nx2','nxs2']]){const n=nextFor(s=>inSlot(s,k));showNext(n,a,b);const h=n&&n.r.who;if(!h||h===k||!TW[h])continue;
+  const B=document.getElementById(b),c=B.closest('.slide').querySelector('.ctas .btn.p'),own=[c.href,c.textContent];B.textContent=whoName(k)+'作客'+whoName(h)+'台：'+n.r.g+'（依週表推算）';
+  const to=me=>{[c.href,c.textContent]=me?own:['https://www.twitch.tv/'+TW[h],'到'+whoName(h)+'台看直播']};to(0);document.addEventListener('twitch',e=>to(e.detail.st[TW[k]]))}}""")
+rep("${on&&others(r).length?`<span class=\"pp\">👥", "${on&&wf&&r.who!==wf&&r.who!=='w'?`<span class=\"pp\">${esc(whoName(wf)+'作客'+whoName(r.who)+'台')}</span>`:''}${on&&others(r).some(n=>!String(r.s||'').includes(n))?`<span class=\"pp\">👥")
+# 2026-12-30：外部精修提案第二批
+# 博物館入口：遊戲上方兩個按鈕（fw-lobby.js）
+rep('集滿 10 章可以打開大廳的寶箱。</p>\n', '集滿 10 章可以打開大廳的寶箱。</p>\n  <p class="lb-way"><button class="btn p" type="button" data-lb="tour">第一次來，跟我逛 5 站</button><button class="btn" type="button" data-lb="halls">直接挑展間</button></p>\n')
+# 粉絲護照：還沒拿到的徽章寫還差多少，點了帶去能拿到的地方（彩蛋不說在哪）
+rep("""bs.map(b=>`<span class="${b.on?'on':''}" title="${esc(b.d)}"><i>${b.on?b.i:'🔒'}</i>${esc(b.t)}<small>${esc(b.d)}</small></span>`)""",
+    """bs.map(b=>{const g=b.on?null:GO(b.k,p),h=`<i>${b.on?b.i:'🔒'}</i>${esc(b.t)}<small>${esc(b.d)}</small>${g?`<small class="fw-bgn">${g[0]}</small>`:''}`;
+        return `<span class="${b.on?'on':''}" title="${esc(b.d)}">${g&&g[1]?g[1][0]==='#'?`<a class="fw-bgo" href="${g[1]}">${h}</a>`:`<button class="fw-bgo" type="button" data-pg="${g[1]}">${h}</button>`:h}</span>`})""")
+rep("  const pass=()=>{const box=$('fw4ps');", """  const GO=(k,p)=>{const m=k.match(/^(day|vin|wish|quiz)(\\\\d+)$/);if(k==='grid')return ['去做九宮格','grid'];if(!m)return null;
+    if(m[1]==='quiz')return [p.quiz?`最高 ${p.quiz} 分，再挑戰`:'去測驗','quiz'];const a=m[2]-{day:p.days.length,vin:p.vinyl.length,wish:p.wish}[m[1]];
+    return m[1]==='day'?[`還差 ${a} 天`]:m[1]==='vin'?[`還差 ${a} 張，去看唱片`,'#vinyl']:[`還差 ${a} 次，去許願`,'#wishform']};
+  const pass=()=>{const box=$('fw4ps');""".replace('\\\\d','\\d'))
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
