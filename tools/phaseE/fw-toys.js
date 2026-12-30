@@ -139,6 +139,6 @@
   dlg.addEventListener('contextmenu',e=>{if(e.target.closest('.ts-stage'))e.preventDefault()});  // 展示台不給右鍵／長按選單（另存模型、照片）
   dlg.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){if(e.target.closest('model-viewer'))return;view.querySelector(`[data-tn="${e.key==='ArrowRight'?1:-1}"]:not([disabled])`)?.click()}});
   dlg.addEventListener('close',()=>{seq++;stop();stop=()=>{};cur=null;view.innerHTML=''});
-  const q=new URLSearchParams(location.search).get('toy');if(q)setTimeout(()=>open(q),300);
+  const q=new URLSearchParams(location.search).get('toy');if(q&&(!location.hash||location.hash==='#toys'))setTimeout(()=>{if(!location.hash&&ALL.some(t=>t.id===q))location.hash='#toys';open(q)},300);
   window.FWtoys={list:()=>ALL.slice(),open};
 })();

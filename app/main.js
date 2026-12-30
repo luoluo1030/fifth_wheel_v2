@@ -899,22 +899,22 @@ FW.picks.bar();
     const top=(a)=>{const m=new Map();a.filter(Boolean).forEach(x=>m.set(x,(m.get(x)||0)+1));return[...m].sort((a,b)=>b[1]-a[1])[0]||null};
     const stat=y=>{const rv=arr(RV).filter(r=>r&&String(r.d||'').startsWith(y));const ks=rv.filter(r=>(kv(r)||0)>0).sort((a,b)=>kv(b)-kv(a));
       const vn=arr(VN).filter(v=>v&&String(v.got||'').startsWith(y));const pf=arr(SG).flatMap(s=>arr(s&&s.p).filter(p=>String(p?.d||'').startsWith(y)).map(()=>s));
-      return{y,rv:rv.length,kuso:ks.length,worst:ks[0]?(GM.get(ks[0].id)?.n||ks[0].n||''):'',worstV:ks[0]?kv(ks[0]):0,vn:vn.length,vnLast:vn.sort((a,b)=>String(b.got).localeCompare(a.got))[0]||null,
+      return{y,rv:rv.length,kuso:ks.length,worstBy:ks[0]?.who||'',worst:ks[0]?(GM.get(ks[0].id)?.n||ks[0].n||''):'',worstV:ks[0]?kv(ks[0]):0,vn:vn.length,vnLast:vn.sort((a,b)=>String(b.got).localeCompare(a.got))[0]||null,
         sing:pf.length,songs:new Set(pf).size,art:top(pf.map(s=>s.a))}};
     // 遊玩時數和卡牌沒有記「哪一年」，只有到現在為止的總數，所以只放在預設的那一年，字也寫「累計」「收藏」（2026-12-30）
     const nf=n=>n.toLocaleString('en-US'),hr=m=>Math.round(m/60);
     const play=()=>{const m=new Map();let sum=0;[...arr(G),...arr(typeof G2!=='undefined'?G2:[])].forEach(g=>{const h=+g?.h||0;sum+=h;const o=m.get(g.id)||{n:g.n,h:0};o.h+=h;m.set(g.id,o)});const t=[...m.values()].sort((a,b)=>b.h-a.h)[0];return{h:hr(sum),t}};
     const cards=async()=>{if(document.readyState==='loading')await new Promise(ok=>addEventListener('DOMContentLoaded',ok,{once:true}));/* 卡牌程式排在這支後面 */const l=arr(await Promise.resolve(window.FWcardsLoad?.()).catch(()=>[])).filter(c=>c&&['raw','promo'].includes(c.kind||'raw'));/* 和卡牌收藏櫃「卡片」分頁同一個數字 */const t=top(l.map(c=>c?.set));return{n:l.reduce((a,c)=>a+(Number.isSafeInteger(+c.qty)&&+c.qty>1?+c.qty:1),0),t}};
-    // 中間的海報：依序放「時數、卡牌、黑膠、糞作、歌回」裡有紀錄的前三張，沒紀錄的不放，才不會出現「0 次」
+    // 中間的海報：先放當年的「年度最糞、歌回、黑膠」，再放累計的「時數、卡牌」，取有紀錄的前三張（2026-12-31 改順序），沒紀錄的不放，才不會出現「0 次」
     // 英文版的海報直接畫英文；遊戲、系列、歌手名稱用網站同一份翻譯，查不到就保留原名（2026-12-30）
     let en=false;const L=(z,e)=>en?e:z,nm=v=>en&&v?(FW.i18n.tr(v)||v):v,pl=(n,w)=>`${nf(n)} ${w}${n===1?'':'s'}`;
     const deck=async s=>{const now=s.y===yd,P=now?play():{h:0},C=now?await cards():{n:0};return[
       {bg:'#7a1f2c',alt:`${s.y} 伍輪年度回顧，我們一起受苦了`,k:0},
-      ...[P.h>0&&{bg:'#2f5c3a',art:'assets/guild/stick.webp',a:[L('累計遊玩時數','Total playtime'),nf(P.h),L('小時・兩人 Steam 合計','hours on Steam, combined'),L('玩最久的一款','Most played'),nm(P.t.n),L(`${nf(hr(P.t.h))} 小時`,pl(hr(P.t.h),'hour'))],alt:`珞珞和諾琳的 Steam 累計玩了 ${nf(P.h)} 小時，玩最久的是 ${P.t.n}`},
-        C.n>0&&{bg:'#23406b',art:'assets/museum/cardrack.webp',a:[L('卡牌收藏','Card collection'),nf(C.n),L('張','cards'),L('收最多的系列','Biggest set'),nm((C.t?.[0]||'').replace(/^寶可夢 (?=.*Pokémon)/,'')),C.t?L(`${C.t[1]} 張`,pl(C.t[1],'card')):''],alt:`卡牌收藏 ${nf(C.n)} 張${C.t?`，收最多的系列是 ${C.t[0]}`:''}`},
+      ...[s.kuso>0&&{bg:'#2f5c3a',art:'assets/museum/ks_cup.webp',a:[L('今年鑑定的糞作','Kusoge reviewed'),s.kuso,L('款',s.kuso===1?'game':'games'),L('年度最糞','Worst of the year'),nm(s.worst),(s.worstBy?L(`${s.worstBy}評・糞作指數`,`${nm(s.worstBy)}: Kusoge index`):L('糞作指數','Kusoge index'))+` ${s.worstV} / 10`],alt:`${s.y} 年鑑定的糞作 ${s.kuso} 款，年度最糞是 ${s.worst}`},
+        s.sing>0&&{bg:'#23406b',art:'assets/museum/goldrec.webp',a:[L('今年歌回唱了','Karaoke this year'),s.sing,L(`次・${s.songs} 首歌`,`${s.sing===1?'performance':'performances'} of ${pl(s.songs,'song')}`),L('最常唱的歌手','Most sung artist'),s.art?nm(s.art[0]):'',s.art?L(`唱了 ${s.art[1]} 次`,'Sung '+pl(s.art[1],'time')):''],alt:`${s.y} 年歌回唱了 ${s.sing} 次，共 ${s.songs} 首歌${s.art?`，最常唱 ${s.art[0]}`:''}`},
         s.vn>0&&{bg:'#5f2748',art:'assets/museum/gramophone.webp',a:[L('今年新收的黑膠','New vinyl this year'),s.vn,L('張',s.vn===1?'record':'records'),L('最新入手','Latest find'),nm(s.vnLast.t),nm(s.vnLast.a||''),s.vnLast.f],alt:`${s.y} 年新收的黑膠 ${s.vn} 張，最新入手 ${s.vnLast.t}`},
-        s.kuso>0&&{bg:'#2f5c3a',art:'assets/museum/ks_cup.webp',a:[L('今年鑑定的糞作','Kusoge reviewed'),s.kuso,L('款',s.kuso===1?'game':'games'),L('年度最糞','Worst of the year'),nm(s.worst),L('糞作指數','Kusoge index')+` ${s.worstV} / 10`],alt:`${s.y} 年鑑定的糞作 ${s.kuso} 款，年度最糞是 ${s.worst}`},
-        s.sing>0&&{bg:'#23406b',art:'assets/museum/goldrec.webp',a:[L('今年歌回唱了','Karaoke this year'),s.sing,L(`次・${s.songs} 首歌`,`${s.sing===1?'performance':'performances'} of ${pl(s.songs,'song')}`),L('最常唱的歌手','Most sung artist'),s.art?nm(s.art[0]):'',s.art?L(`唱了 ${s.art[1]} 次`,'Sung '+pl(s.art[1],'time')):''],alt:`${s.y} 年歌回唱了 ${s.sing} 次，共 ${s.songs} 首歌${s.art?`，最常唱 ${s.art[0]}`:''}`}].filter(Boolean).slice(0,3),
+        P.h>0&&{bg:'#2f5c3a',art:'assets/guild/stick.webp',a:[L('累計遊玩時數','Total playtime'),nf(P.h),L('小時・兩人 Steam 合計','hours on Steam, combined'),L('玩最久的一款','Most played'),nm(P.t.n),L(`${nf(hr(P.t.h))} 小時`,pl(hr(P.t.h),'hour'))],alt:`珞珞和諾琳的 Steam 累計玩了 ${nf(P.h)} 小時，玩最久的是 ${P.t.n}`},
+        C.n>0&&{bg:'#23406b',art:'assets/museum/cardrack.webp',a:[L('卡牌收藏','Card collection'),nf(C.n),L('張','cards'),L('收最多的系列','Biggest set'),nm((C.t?.[0]||'').replace(/^寶可夢 (?=.*Pokémon)/,'')),C.t?L(`${C.t[1]} 張`,pl(C.t[1],'card')):''],alt:`卡牌收藏 ${nf(C.n)} 張${C.t?`，收最多的系列是 ${C.t[0]}`:''}`}].filter(Boolean).slice(0,3),
       {bg:'#24302f',alt:'明年繼續一起受苦吧！',k:4}]};
     // 海報（最多五張，2026-12-27 改成年度特展）：1080×1920 限動尺寸。牆上的金框比較矮，上下各約 70px 會被框蓋住，重要的東西都放在 110～1810 之間
     const card=async(s,p)=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');const HI='#ffe3a0',INK='#fff6de',F='"Noto Sans TC",sans-serif';

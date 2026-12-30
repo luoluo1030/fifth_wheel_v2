@@ -399,6 +399,7 @@
     [/^([\d.]+)萬$/,(m,a)=>Math.round(+a*10)+'K'],[/^(\d{4})年(\d{1,2})月$/,(m,y,mo)=>`${y}-${mo.padStart(2,'0')}`],[/^(\d{4})年(\d{1,2})月・(.+)$/,(m,y,mo,t)=>`${y}-${mo.padStart(2,'0')} · ${D[t]||t}`]];
   RX.push([/^(全片幅 )?([\d,]+) 萬畫素(主鏡頭)?(?:，搭配 (.+) 鏡頭)?$/,(m,a,n,b,l)=>`${a?'Full-frame, ':''}${+n.replace(/,/g,'')/100} MP${b?' main camera':''}${l?`, with the ${l} lens`:''}`],
     [/^(珞珞|諾琳)作客(珞珞|諾琳)台(?:：(.+)（依週表推算）)?$/,(m,a,b,g)=>`${dn(a)} is a guest on ${dn(b)}'s channel${g?`: ${D[g]||raw(g)||g}`:''}`],[/^到(珞珞|諾琳)台看直播$/,(m,a)=>`Watch on ${dn(a)}'s channel`],
+    [/^還可以寫 (\d+) 字$/,(m,a)=>`${a} characters left`],[/^所有分頁找到 (\d+) 筆$/,(m,a)=>`${a} found across all tabs`],
     [/^還差 (\d+) 天$/,(m,a)=>`${a} more ${a==='1'?'day':'days'}`],[/^還差 (\d+) 張，去看唱片$/,(m,a)=>`${a} more to go. See the records`],[/^還差 (\d+) 次，去許願$/,(m,a)=>`${a} more to go. Make a wish`],[/^最高 (\d+) 分，再挑戰$/,(m,a)=>`Best: ${a}. Try again`],
     [/^到 Twitch (@\S+)$/,(m,a)=>`Visit ${a} on Twitch`],
     [/^珞珞和諾琳的 Steam 累計玩了 ([\d,]+) 小時，玩最久的是 (.+)$/,(m,a,b)=>`LuoLuo and Noreen have ${a} hours on Steam in total. Most played: ${b}`],

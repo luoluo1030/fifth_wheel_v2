@@ -404,6 +404,9 @@ main{min-height:calc(100svh - 140px)}
  #cdroom .cdtab{gap:3px;font-size:14px}
  #cdroom .cdtab small{font-size:12px}
 }
+/* 2026-12-31：展桌右上角的 ✕ 不蓋住「返回選件」；看朋友的展桌時不能換牆色 */
+#cards .cd-desk .cd-heading{padding-right:56px}
+#cards .cd-tones[hidden]{display:none}
 /* fw-closet */
 /* 👗 穿搭大衣櫃（#closet，fw-closet.js）：打開的木衣櫃＋衣桿上的每日穿搭 */
 #closet{--of-in:color-mix(in srgb,var(--bark) 18%,#f3e6cf);--of-wood:var(--bark);--of-dk:color-mix(in srgb,var(--bark) 60%,#000)}
@@ -1152,6 +1155,12 @@ p.gr-tag{margin:12px 0 0;font-size:16px}
 /* 窄版卡：照原比例放進卡袋，不裁邊 */
 .cbpk.slim img,.cbthru.slim img{object-fit:contain}
 .cbsh-card.slim{aspect-ratio:54/85}
+/* 2026-12-31：還沒放卡的卡冊只看封面 */
+.cbsoon{display:grid;place-items:center;width:min(360px,70vw);margin:12px auto 0}
+.cbsoon img{display:block;max-width:100%;max-height:min(56dvh,520px);object-fit:contain}
+.cbsoont{margin:12px 0;text-align:center;font-weight:700;color:#f6eedd}
+.cbctl [hidden]{display:none}
+.cbhead:has(+.cbsoon){padding:0 52px;text-align:center}
 /* fw-fix1222 */
 .lc:not(.on) .st{color:var(--ink)}
 .ftadm{display:inline-block;margin-left:12px;padding:6px 10px;color:inherit;font-size:.9em}

@@ -195,3 +195,9 @@
 /* 窄版卡：照原比例放進卡袋，不裁邊 */
 .cbpk.slim img,.cbthru.slim img{object-fit:contain}
 .cbsh-card.slim{aspect-ratio:54/85}
+/* 2026-12-31：還沒放卡的卡冊只看封面 */
+.cbsoon{display:grid;place-items:center;width:min(360px,70vw);margin:12px auto 0}
+.cbsoon img{display:block;max-width:100%;max-height:min(56dvh,520px);object-fit:contain}
+.cbsoont{margin:12px 0;text-align:center;font-weight:700;color:#f6eedd}
+.cbctl [hidden]{display:none}
+.cbhead:has(+.cbsoon){padding:0 52px;text-align:center}
