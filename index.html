@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400..900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400..900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="app/site.css?v=52f08ebb57">
+<link rel="stylesheet" href="app/site.css?v=b39cf13bbf">
 <script id="fw-errjs">
 /* fw-err：前台錯誤回報。觀眾的瀏覽器出現 JavaScript 錯誤時，把「錯誤訊息、檔名、行號、頁面、裝置類型」送到 fw-live Worker 計數。
    不送網址參數、不送個人資料；同一個錯誤一次瀏覽只送一次，每台裝置每天最多 5 筆；外掛、跨網域、網路斷線這類跟網站無關的錯誤不送。
@@ -86,6 +86,10 @@
 </script>
 <script type="application/ld+json" id="fw-ld">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://luoluo1030.github.io/fifth_wheel_v2/#org","name":"FIFTH WHEEL 伍輪","alternateName":["伍輪","Fifth Wheel"],"url":"https://luoluo1030.github.io/fifth_wheel_v2/","logo":"https://luoluo1030.github.io/fifth_wheel_v2/icon-512.png","image":"https://luoluo1030.github.io/fifth_wheel_v2/og.png","description":"珞珞（猩猩）和諾琳（大狼）的 Twitch 實況團體。","member":[{"@id":"https://luoluo1030.github.io/fifth_wheel_v2/#luo"},{"@id":"https://luoluo1030.github.io/fifth_wheel_v2/#nor"}],"sameAs":["https://www.twitch.tv/luoluo1030","https://www.twitch.tv/noreen_cani"]},{"@type":"Person","@id":"https://luoluo1030.github.io/fifth_wheel_v2/#luo","name":"珞珞","alternateName":["Luoluo","luoluo1030"],"jobTitle":"Twitch 實況主","description":"伍輪的猩猩，主要玩糞作和模擬遊戲。","memberOf":{"@id":"https://luoluo1030.github.io/fifth_wheel_v2/#org"},"url":"https://www.twitch.tv/luoluo1030","sameAs":["https://www.twitch.tv/luoluo1030","https://www.youtube.com/@luoluo1030","https://x.com/luoluo1030","https://www.instagram.com/168._.luo/","https://www.dcard.tw/@luoluo1030"]},{"@type":"Person","@id":"https://luoluo1030.github.io/fifth_wheel_v2/#nor","name":"諾琳","alternateName":["Noreen","noreen_cani"],"jobTitle":"Twitch 實況主","description":"伍輪的大狼，主要是歌回和雙人遊戲。","memberOf":{"@id":"https://luoluo1030.github.io/fifth_wheel_v2/#org"},"url":"https://www.twitch.tv/noreen_cani","sameAs":["https://www.twitch.tv/noreen_cani","https://www.youtube.com/@NoreenCani","https://x.com/Noreen_Cani"]},{"@type":"WebSite","@id":"https://luoluo1030.github.io/fifth_wheel_v2/#website","url":"https://luoluo1030.github.io/fifth_wheel_v2/","name":"FIFTH WHEEL 伍輪","inLanguage":["zh-Hant","en"],"publisher":{"@id":"https://luoluo1030.github.io/fifth_wheel_v2/#org"}}]}</script>
 <script>{const c=document.documentElement.classList,x=()=>c.remove("fw-wait");c.add("fw-wait");document.addEventListener("DOMContentLoaded",()=>/^#m[-\/][ln]$/.test(location.hash)||setTimeout(x));setTimeout(x,5000)}</script>
+<script id="fw-homenightjs">
+window.FWper=(d=new Date())=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'Asia/Taipei'}).format(d);return h<3||h>=19?2:h<7?3:h<15?0:1};
+{const D=document.documentElement,q=new URLSearchParams(location.search).has("night"),f=()=>{const t=q?2:FWper();t>1?D.dataset.hn=t:delete D.dataset.hn};f();setInterval(f,60000)}
+</script>
 </head>
 <body>
 <script id="fw-backjs" src="app/back.js?v=9819cf7ca8"></script>

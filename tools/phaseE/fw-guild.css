@@ -117,7 +117,7 @@
 @media(max-width:1180px){html[lang=en] #biz .gd-board .types b{font-size:22px;line-height:1.2}}
 @media(prefers-reduced-motion:reduce){#biz .gd *{transition:none!important;animation:none!important}}
 /* ---- 社群連結：傳送門 ---- */
-#links.guild{color:var(--gk);background:linear-gradient(#0000 calc(100% - 118px),#d6a447 0 calc(100% - 113px),#0000 0 calc(100% - 66px),#d6a447 0 calc(100% - 61px),#4a2b26 0),repeating-linear-gradient(90deg,#0b1d16 0 3px,#3f7560 0 5px,#0000 0 197px,#17392c 0 200px) 50% calc(100% - 66px)/1200px 47px repeat-x,linear-gradient(#2c6350,#1e4a3a 25% 75%,#143429) 0 calc(100% - 66px)/100% 47px no-repeat,linear-gradient(light-dark(#0000,#0b0a1c8c),light-dark(#0000,#0b0a1c8c)),url(../assets/museum/wall.webp) 0 0/420px;padding-bottom:150px;position:relative}
+#links.guild{color:var(--gk);background:linear-gradient(#0000 calc(100% - 118px),#d6a447 0 calc(100% - 113px),#0000 0 calc(100% - 66px),#d6a447 0 calc(100% - 61px),#4a2b26 0),repeating-linear-gradient(90deg,#0b1d16 0 3px,#3f7560 0 5px,#0000 0 197px,#17392c 0 200px) 50% calc(100% - 66px)/1200px 47px repeat-x,linear-gradient(#2c6350,#1e4a3a 25% 75%,#143429) 0 calc(100% - 66px)/100% 47px no-repeat,linear-gradient(var(--ld,light-dark(#0000,#0b0a1c8c)),var(--ld,light-dark(#0000,#0b0a1c8c))),var(--lw,url(../assets/museum/wall.webp)) 0 0/420px;padding-bottom:150px;position:relative}
 #links.guild::after{content:"";position:absolute;inset:auto 0 0;height:60px;background:url(../assets/museum/floor.webp) 0 0/240px}
 #links.guild h2{color:light-dark(#3a221d,#f8dc93);text-align:center}
 #links .gt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px;align-items:start;margin-top:22px}
