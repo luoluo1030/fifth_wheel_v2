@@ -8,8 +8,8 @@
   const HN=Object.fromEntries((window.FWG?.HALLS||[]).map(([h,n])=>[h,n.replace(/^[^\p{L}\p{N}]+/u,'')]));Object.assign(HN,{store:'移動商店'},HN);
   // 館：[全域物件, 編號代號, 分類按鈕的選擇器]
   const M={cards:['FWcards','CD',x=>`[data-sec="${['slab','pack','frame'].includes(x.kind)?x.kind:'card'}"]`],books:['FWbooks','BK'],films:['FWfilms','',x=>x.k&&`[data-ft="${x.k}"]`],gear:['FWgear','GR'],toys:['FWtoys','TY',x=>x.k&&`[data-tf=k][data-v="${x.k}"]`],
-    treasure:['FWtreasure',''],store:['FWstore',''],closet:['FWcloset',''],fanart:['FWart','FA',x=>x.k&&`[data-ak="${x.k}"]`],timeline:['FWtl','',x=>x.k&&`[data-tc=k][data-v="${x.k}"]`],vinyl:['','VN'],pets:['','']};
-  const NO={VN:'vinyl',CD:'cards',TY:'toys',GR:'gear',BK:'books',FA:'fanart'};
+    treasure:['FWtreasure',''],store:['FWstore',''],closet:['FWcloset',''],fanart:['FWart','FA',x=>x.k&&`[data-ak="${x.k}"]`],posters:['FWposters','PO',x=>x.k&&`[data-pk="${x.k}"]`],timeline:['FWtl','',x=>x.k&&`[data-tc=k][data-v="${x.k}"]`],vinyl:['','VN'],pets:['','']};
+  const NO={VN:'vinyl',CD:'cards',TY:'toys',GR:'gear',BK:'books',FA:'fanart',PO:'posters'};
   const list=h=>h==='vinyl'?A(()=>VN):h==='pets'?A(()=>PETS):h==='cards'?A(()=>CD):window[M[h]?.[0]]?.list?.()||[];
   const same=(x,id)=>String(x.id??x.t)===String(id),find=(h,id)=>list(h).find(x=>same(x,id));
   const shut=()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close());
@@ -22,6 +22,7 @@
   const catBtn=o=>{const x=find(o.h,o.id),s=x&&M[o.h]?.[2]?.(x);return s?document.querySelector(`#${o.h} ${s}`):null};
   const AN={books:[[{transform:'perspective(1400px) rotateY(-38deg)',transformOrigin:'0 50%',opacity:.4},{transform:'none',transformOrigin:'0 50%',opacity:1}],380],
     cards:[[{transform:'translateY(64px) rotate(1.2deg)',opacity:.3},{transform:'none',opacity:1}],320],films:[[{clipPath:'inset(0 50%)'},{clipPath:'inset(0 0)'}],450],fanart:[[{clipPath:'inset(0 0 100%)'},{clipPath:'inset(0 0 0)'}],420],
+    posters:[[{transform:'translateY(-26px) rotate(-1deg)',opacity:.3},{transform:'none',opacity:1}],320],
     treasure:[[{clipPath:'inset(0 0 100%)',transform:'translateY(-18px)'},{clipPath:'inset(0 0 0)',transform:'none'}],480],timeline:[[{filter:'brightness(1.9) saturate(0) blur(2px)'},{filter:'none'}],500],pets:[[{filter:'brightness(1.9) saturate(0) blur(2px)'},{filter:'none'}],500],
     toys:[[{transform:'translateY(28px) scale(.97)',opacity:.3},{transform:'none',opacity:1}],320],gear:[[{transform:'translateX(-48px)',opacity:.3},{transform:'none',opacity:1}],280],closet:[[{transform:'translateX(56px)',opacity:.3},{transform:'none',opacity:1}],320]};
   const play=(h,e)=>{const a=AN[h];if(!a||!e?.animate||K.calm()||window.FWP?.calm?.())return;e.getAnimations?.().forEach(x=>x.id==='it'&&x.cancel());e.animate(a[0],{duration:a[1],easing:'cubic-bezier(.2,.7,.3,1)',id:'it'})};
@@ -56,7 +57,7 @@
   document.addEventListener('click',e=>{const f=e.target.closest?.('[data-fwf]'),v=e.target.closest?.('[data-fwv]');if(!cur||!f&&!v)return;const id=f?f.dataset.fwf:v.dataset.fwv;if(f)from={...cur,to:'films|'+id};else{const x=find('vinyl',id)||A(()=>VN)[+id];if(x)from={...cur,to:'vinyl|'+(x.id||x.t)}}},true);
   // 全站搜尋：完整的館藏編號只會對到一件
   const post=window.FWSXpost;let NN=null;
-  window.FWSXpost=(res,raw)=>{const m=/^\s*FW[-\s]?(VN|CD|TY|GR|BK|FA)[-\s]?0*(\d{1,5})\s*$/i.exec(raw||''),y=/^\s*FW-?\d{4}-?\d{2,4}\s*$/i.test(raw||'');
+  window.FWSXpost=(res,raw)=>{const m=/^\s*FW[-\s]?(VN|CD|TY|GR|BK|FA|PO)[-\s]?0*(\d{1,5})\s*$/i.exec(raw||''),y=/^\s*FW-?\d{4}-?\d{2,4}\s*$/i.test(raw||'');
     if(y){const k=s=>String(s||'').toUpperCase().replace(/[-\s]/g,''),x=list('timeline').find(x=>k(x.no)===k(raw));return x?[{k:'館藏編號',t:x.t,sub:`${x.no}・${HN.timeline||''}`,go:()=>go('timeline',x.id)}]:[]}
     if(!m)return post(res,raw);
     if(!NN){load('catno.json').then(n=>{if(!n)return;NN=n;const q=document.getElementById('fwkq');if(q?.value===raw||q?.value.trim()===raw)q.dispatchEvent(new Event('input'))});return[]}

@@ -148,6 +148,16 @@ function repo(login,people,more={},push=true){ // 最小的假 GitHub
     ok(held&&await o.pg.evaluate(([f])=>{const e=document.getElementById(f);return e.dataset.id==='B'&&![...e.querySelectorAll('input[type=hidden]')].some(i=>i.value==='photoOfA')},[f]),(col==='vinyl'?'黑膠':'私房藏寶庫')+'：晚到的照片不會填進另一件');await o.cx.close()}
   o=await go({[P]:{A:card('A'),B:card('B')}});await o.pg.click('[data-cdtool=img]');await o.pg.setInputFiles('#cdImgF',['A','B'].map(n=>({name:n+'_f.png',mimeType:'image/png',buffer:png})));await wait(300);o.S.down=1;await o.pg.click('#cdImgGo');await wait(2500);
   const t1=await o.pg.innerText('#cdTool');o.S.down=0;const kept=!o.all().A.f&&/沒有存到卡片/.test(t1)&&/再試一次/.test(t1);if(kept){await o.pg.click('#cdImgGo');await wait(1500)}ok(kept&&o.all().A.f&&o.all().B.f,'批量照片存檔失敗會留在清單，再試一次就存好');await o.cx.close();
+  // 定格海報牆：正反面各自上傳、寬高跟著正面、存檔內容、移除背面、晚到的照片不會填進另一件
+  {o=await go({[P]:{},'data/posters.json':{A:{id:'A',n:'甲',k:'game',img:'pa',img2:'pb',w:7,h:10,order:1,pub:true},B:{id:'B',n:'乙',k:'game',img:'pc',order:2,pub:true}}});const pg=o.pg,all=()=>JSON.parse(o.S.files['data/posters.json']),till=async f=>{for(let i=0;i<40&&!f();i++)await wait(200)},send=()=>pg.evaluate(()=>document.getElementById('poF').requestSubmit());
+    await pg.evaluate(()=>document.getElementById('poNew').click());await pg.waitForSelector('#poF',{state:'attached'});
+    await pg.evaluate(()=>{document.getElementById('poF').elements.n.value='新海報'});await send();await wait(700);ok(Object.keys(all()).length===2,'海報牆：沒有正面照存不進去');
+    for(const k of['img','img2']){await pg.locator(`#poF [data-poimg=${k}]`).setInputFiles({name:'a.png',mimeType:'image/png',buffer:png});await pg.waitForFunction(k=>document.getElementById('poF').elements[k].value,k)}
+    await pg.evaluate(()=>{document.getElementById('poF').elements.dt.value='2026/1'});await send();await till(()=>Object.keys(all()).length>2);const x=Object.values(all()).find(x=>x.n==='新海報')||{};ok(x.img&&x.img2&&x.w>0&&x.h>0&&x.dt==='2026-01'&&x.order===3&&x.pub===true,'海報牆：存檔內容 '+JSON.stringify(x));
+    await pg.evaluate(()=>document.querySelector('[data-poe=A]').click());await pg.evaluate(()=>document.querySelector('#poF [data-pox=img2]').click());await send();await till(()=>!all().A.img2);ok(all().A.img==='pa'&&!all().A.img2,'海報牆：移除背面');
+    await pg.evaluate(()=>{window.__hold=1;document.querySelector('[data-poe=A]').click()});await pg.locator('#poF [data-poimg=img]').setInputFiles({name:'a.png',mimeType:'image/png',buffer:png});await wait(400);
+    const held=await pg.evaluate(()=>{const h=!!window.__done;document.querySelector('[data-poe=B]').click();window.__done?.();return h});await wait(300);ok(held&&await pg.evaluate(()=>document.getElementById('poF').elements.img.value==='pc'),'海報牆：晚到的照片不會填進另一件');
+    ok(!pg.errs.length,'海報牆沒有程式錯誤'+pg.errs.join());await o.cx.close()}
   // 移動商店：欄位跟著車廂換、存檔內容、擋掉不是 https 的連結、一鍵標成已售出、晚到的照片不會填進另一件
   {o=await go({[P]:{},'data/store.json':{B:{id:'B',k:'used',n:'乙',amt:100,st:'on',cond:'九成新',ph:[],pub:true}}});const pg=o.pg,all=()=>JSON.parse(o.S.files['data/store.json']);
     await pg.evaluate(()=>document.getElementById('mtNew').click());await pg.waitForSelector('#mtF',{state:'attached'});

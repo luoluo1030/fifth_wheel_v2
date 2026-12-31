@@ -346,6 +346,17 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       document.querySelector('#fanart [data-ak=com]').click();if(N('.fa-pc')+N('button.fa-hero')!==c('com'))e.push('篩選後件數不對');document.querySelector('#fanart [data-ak=""]').click();
       if(document.documentElement.scrollWidth>innerWidth)e.push('左右超出畫面');document.querySelector('#fanart .fa-hero').click();if(!document.querySelector('#fadlg').open)e.push('點畫架沒有打開說明牌');return e});if(r.length)throw new Error([...new Set(r)].join('、'))},o);
   await page('異想創意館還沒有作品','index.html','#fanart',async pg=>{const r=await pg.evaluate(()=>window.FWart||(/佈展中/.test(document.querySelector('.fa-canvas')?.textContent)&&document.querySelector('.fa-window').offsetHeight>150&&document.documentElement.scrollWidth<=innerWidth));if(!r)throw new Error('沒有作品時佈景不見了')},devices['iPhone 13']);
+  // 定格海報牆：全部貼上牆、不超出畫面；雙面的能翻面、單面的沒有翻面按鈕；上一張下一張、分類、分享連結都能用；沒有海報時磚牆照樣在
+  for(const[n,o]of[['桌機',{viewport:{width:1400,height:900}}],['iPad',{viewport:{width:820,height:1180}}],['iPhone',devices['iPhone 13']]])await page(`定格海報牆（${n}）`,'index.html','?podemo=1&poster=p2#posters',async pg=>{const r=await pg.evaluate(async()=>{const e=[],$=q=>document.querySelector('#posters '+q),N=q=>document.querySelectorAll('#posters '+q).length,W=n=>new Promise(k=>setTimeout(k,n)),L=FWposters.list();
+      if(!$('#podlg').open||!$('.po-card h3').textContent.includes('星空列車'))e.push('分享連結沒有打開那一張');if($('[data-pflip]'))e.push('只有正面卻有翻面按鈕');
+      $('[data-pn="-1"]').click();if(!$('[data-pflip]'))e.push('雙面的沒有翻面按鈕');$('[data-pflip]').click();await W(700);
+      if($('.po-side').textContent!=='背面'||$('.po-flip figure').getAttribute('aria-hidden')!=='true'||$('.po-flip figure+figure').getAttribute('aria-hidden')!=='false')e.push('沒有翻到背面');
+      for(const i of document.querySelectorAll('#posters .po-flip img')){const a=i.getBoundingClientRect(),b=$('.po-stage').getBoundingClientRect();if(a.width<80||a.left<b.left-1||a.right>b.right+1||a.bottom>b.bottom+1)e.push('大圖超出外框')}
+      $('[data-pflip]').click();if($('.po-side').textContent!=='正面')e.push('翻不回正面');$('[data-px]').click();if($('#podlg').open)e.push('關不掉');
+      if(N('.po-it')!==L.length||N('.po-two')!==L.filter(p=>p.img2).length)e.push('牆上張數不對');
+      for(const i of document.querySelectorAll('#posters .po-it')){const b=i.getBoundingClientRect();if(b.left<0||b.right>innerWidth)e.push('海報超出畫面')}
+      $('[data-pk=live]').click();if(N('.po-it')!==L.filter(p=>p.k==='live').length)e.push('分類不對');if(document.documentElement.scrollWidth>innerWidth)e.push('左右超出畫面');return e});if(r.length)throw new Error([...new Set(r)].join('、'))},o);
+  await page('定格海報牆還沒有海報','index.html','#posters',async pg=>{const r=await pg.evaluate(()=>window.FWposters||(document.querySelector('.po-none')?.offsetHeight>20&&document.querySelector('.po-street').offsetHeight>300&&document.documentElement.scrollWidth<=innerWidth));if(!r)throw new Error('沒有海報時佈景不見了')},devices['iPhone 13']);
   // 博物館大廳：遊戲裝在展示箱裡（沒有變小、手機是方形），每間展間一扇門，選單裡沒有的門關著；全螢幕時遊戲蓋得過導覽列
   for(const[n,o]of[['桌機',{viewport:{width:1400,height:900}}],['iPhone',devices['iPhone 13']]])await page(`博物館大廳（${n}）`,'index.html','#museum',async pg=>{
     // 直接開檔案時讀不到框架裡面，改用假網址（檔案還是本 repo 的）

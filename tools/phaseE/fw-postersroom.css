@@ -1,0 +1,46 @@
+/* 定格海報牆（2027-01-01）：老街轉角的紅磚牆，海報用紙膠帶貼著，下面是石板路。
+   清單和檢視窗在 fw-posters.js，共用佈景在 fw-room.css，磚牆和石板是 assets/museum/ps_*.webp（1 格＝畫面 2px）。
+   --h 是一排海報的基本高度（張數少就大一點），--ar 是每張的寬高比，--r 歪的角度，--s 大小 */
+#posters .po-tabs{display:flex;flex-wrap:wrap;gap:10px 8px;margin-top:20px}
+#posters .po-street{position:relative;left:50%;width:100vw;translate:-50%;box-sizing:border-box;margin-top:30px;padding:36px max(5vw,16px) 178px;border-top:14px solid #4a2b26;background:linear-gradient(#0000 60%,rgba(27,13,10,.4) calc(100% - 96px)),linear-gradient(var(--mul),var(--mul)),url(../assets/museum/ps_brick.webp) 50% 0/480px;background-blend-mode:normal,multiply,normal;box-shadow:inset 0 16px 12px -2px rgba(20,8,4,.55);image-rendering:pixelated}
+#posters .po-street::after{content:"";position:absolute;inset:auto 0 0;height:84px;border-top:12px solid #8c8075;background:linear-gradient(var(--mul),var(--mul)),url(../assets/museum/ps_cobble.webp) 50% 0/400px;background-blend-mode:multiply}
+#posters .po-sign{position:relative;z-index:1;width:max-content;max-width:100%;box-sizing:border-box;margin:0 auto;padding:14px 34px 16px;border:5px solid #d6a447;outline:4px solid #17383a;background:#1f4e49;color:#fff3dc;font:900 clamp(26px,3.2vw,40px)/1.2 var(--px);letter-spacing:.16em;text-indent:.16em;box-shadow:0 9px 8px rgba(20,8,4,.5)}
+#posters .po-lamp{position:absolute;top:26px;width:130px;aspect-ratio:227/182;background:url(../assets/museum/lamp_off.webp) 0 0/100% 100%}
+#posters .po-lamp.l{left:max(5vw,50% - 560px)}#posters .po-lamp.r{right:max(5vw,50% - 560px);scale:-1 1}
+#posters:not([data-t="0"]) .po-lamp{background-image:url(../assets/museum/lamp_on.webp)}
+#posters .po-lamp::before{content:"";position:absolute;left:50%;top:60px;width:720px;height:640px;translate:calc(-50% + 30px) -34%;background:radial-gradient(closest-side,rgba(255,200,110,.62),rgba(255,180,80,.22) 48%,transparent);mix-blend-mode:screen;opacity:var(--glow);pointer-events:none}
+#posters .po-fern,#posters .po-tree{position:absolute;z-index:1;bottom:74px;background:50% 100%/contain no-repeat;filter:var(--sp);pointer-events:none}
+#posters .po-fern{left:max(0px,50% - 680px);width:150px;height:133px;background-image:url(../assets/museum/fern.webp)}
+#posters .po-tree{right:max(12px,50% - 660px);width:96px;height:170px;background-image:url(../assets/museum/topiary.webp)}
+#posters .po-wall{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:34px 30px;max-width:1240px;margin:44px auto 0}
+/* 海報：白邊、上面一段紙膠帶、右下角翹起來 */
+#posters .po-it{appearance:none;position:relative;box-sizing:border-box;width:min(100%,calc(var(--h)*var(--s,1)*var(--ar)));aspect-ratio:var(--ar);padding:0;border:0;background:none;rotate:var(--r);cursor:pointer;filter:drop-shadow(0 6px 4px rgba(20,8,4,.6));transition:transform .2s}
+#posters .po-it img{display:block;box-sizing:border-box;width:100%;height:100%;object-fit:cover;border:6px solid #f6eedb;background:#e6d8b8;clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),calc(100% - 22px) 100%,0 100%);image-rendering:auto}
+#posters .po-it::before{content:"";position:absolute;z-index:1;left:50%;top:-11px;width:72px;height:24px;translate:-50%;rotate:-2deg;background:rgba(243,223,166,.9);box-shadow:0 1px 2px rgba(20,8,4,.35)}
+#posters .po-it:not(.po-gap)::after{content:"";position:absolute;right:0;bottom:0;width:22px;height:26px;background:linear-gradient(to bottom right,#fffaf0,#cdb98d);clip-path:polygon(0 0,100% 0,0 100%)}
+#posters button.po-it:is(:hover,:focus-visible){transform:translateY(-6px)}
+#posters .po-two{position:absolute;left:12px;bottom:14px;padding:3px 10px 4px;background:#1f4e49;border:2px solid #d6a447;color:#fff3dc;font:700 14px/1.4 "Noto Sans TC",sans-serif}
+#posters .po-gap{border:4px dashed rgba(255,243,220,.6);filter:none;cursor:default}
+#posters .po-none{position:relative;z-index:2;width:max-content;max-width:100%;box-sizing:border-box;margin:34px auto 0;padding:12px 22px;background:#fff3dc;border:3px solid #7a4425;color:#4a2b26;font-weight:700}
+/* 看大圖：左邊磚牆上的海報（雙面的可以翻），右邊紀錄卡 */
+#posters .po-dlg{width:min(1120px,96vw);max-width:none;max-height:94dvh;padding:0;overflow:auto}
+#posters .po-v{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr)}
+#posters .po-stage{position:relative;padding:26px;background:linear-gradient(rgba(27,13,10,.25),rgba(27,13,10,.25)),url(../assets/museum/ps_brick.webp) 0 0/480px;perspective:1800px}
+#posters .po-flip{display:grid;height:min(74dvh,760px);transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.3,1)}
+#posters .po-flip:has(figure+figure){cursor:pointer}#posters .po-flip.bk{transform:rotateY(180deg)}
+#posters .po-flip figure{grid-area:1/1;display:grid;place-items:center;min-width:0;min-height:0;margin:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#posters .po-flip figure+figure{transform:rotateY(180deg)}
+#posters .po-flip img{display:block;max-width:100%;max-height:100%;min-width:0;min-height:0;box-sizing:border-box;border:6px solid #f6eedb;box-shadow:0 10px 16px rgba(20,8,4,.6)}
+#posters .po-side{position:absolute;left:18px;top:18px;padding:3px 12px 4px;background:#1f4e49;border:2px solid #d6a447;color:#fff3dc;font-weight:700;font-size:15px}
+#posters .po-card{display:flex;flex-direction:column;gap:10px;padding:28px 28px 24px;color:#4a2b26}
+#posters .po-no{align-self:start;margin:0;padding:3px 12px 4px;background:#6a3b22;color:#fff3dc;font-weight:700;font-size:14px}
+#posters .po-card h3{margin:0;font-size:clamp(25px,2.7vw,34px);overflow-wrap:anywhere}#posters .po-card h4{margin:10px 0 0;font:900 19px/1.4 var(--px)}
+#posters .po-card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 18px;margin:4px 0 0}#posters .po-card dt{font-weight:700;color:#7a4a2c}#posters .po-card dd{margin:0;overflow-wrap:anywhere}
+#posters .po-story{margin:0;white-space:pre-line;line-height:1.75;overflow-wrap:anywhere}
+#posters .po-act{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}#posters .po-act.po-end{margin-top:auto;padding-top:16px}
+#posters .po-dlg .btn{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;text-decoration:none}
+@media(max-width:820px){#posters .po-v{grid-template-columns:minmax(0,1fr)}#posters .po-flip{height:min(56dvh,560px)}#posters .po-stage{padding:18px}}
+@media(max-width:640px){#posters .po-street{padding-block:26px 150px}#posters .po-lamp{display:none}#posters .po-sign{padding:10px 20px 12px}
+#posters .po-wall{gap:26px 16px;margin-top:34px}#posters .po-it{width:calc((100% - 16px)/2)}#posters .po-it:is(.po-w,:only-child){width:100%}#posters .po-it:only-child{max-width:320px}
+#posters .po-two{left:9px;bottom:11px;padding-inline:7px}#posters .po-fern{width:104px;height:92px}#posters .po-tree{width:62px;height:110px}#posters .po-card{padding:20px 18px}}
+@media(max-height:560px) and (min-width:641px){#posters .po-flip{height:calc(94dvh - 64px)}}

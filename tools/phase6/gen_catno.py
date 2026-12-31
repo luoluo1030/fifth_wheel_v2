@@ -8,7 +8,7 @@
 import json, os, re
 from sitedata import ROOT, html, const
 F = os.path.join(ROOT, 'catno.json')
-SRC = {'VN': 'VN', 'TY': 'TS', 'GR': 'GR', 'BK': 'BK', 'FA': 'FA'}
+SRC = {'VN': 'VN', 'TY': 'TS', 'GR': 'GR', 'BK': 'BK', 'FA': 'FA', 'PO': 'PO'}
 
 
 def grow(old, now):

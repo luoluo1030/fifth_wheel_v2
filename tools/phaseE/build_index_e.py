@@ -630,6 +630,20 @@ rep('<section class="band page" id="spotify">', '''<section class="band page" id
 rep('<a href="#want">🛒 館長想入手</a>', '<a href="#want">🛒 館長想入手</a><a href="#treasure">🧁 私房藏寶庫</a>', 2)
 rep("'timeline','toys','want','pets']};", "'timeline','toys','want','treasure','pets']};")
 rep('<script id="fw-tidyjs">', '<script id="fw-eadata">\nconst EA=[];\n</script>\n<script id="fw-treasurejs">\n' + open(os.path.join(here, 'fw-treasure.js'), encoding='utf-8').read() + '</script>\n<script id="fw-tidyjs">')
+# ===== 2027-01-01：📌 定格海報牆（#posters，fw-posters.js／fw-postersroom.css）=====
+# 資料 repo 匯出 PO（posters 集合），照片 posters/<id>.jpg。造型是老街轉角的紅磚牆，海報用紙膠帶貼著；有背面照的可以翻面
+rep('<section class="band page" id="spotify">', '''<section class="band page" id="posters"><div class="wrap">
+  <h2>博物館</h2>
+  <hr class="mdiv">
+  <h3 class="rm-t">定格海報牆</h3>
+  <p class="lede">老街轉角的磚牆，貼著珞珞和諾琳收藏的海報。點一張看大圖和入手故事。</p>
+  <div id="poroom"></div>
+</div></section>
+<section class="band page" id="spotify">''')
+rep('<a href="#fanart">🎨 異想創意館</a>', '<a href="#fanart">🎨 異想創意館</a><a href="#posters">📌 定格海報牆</a>', 2)
+rep("'fanart','timeline',", "'fanart','posters','timeline',")
+rep('<script id="fw-tidyjs">', '<script id="fw-podata">\nconst PO=[];\n</script>\n<script id="fw-postersjs">\n' + open(os.path.join(here, 'fw-posters.js'), encoding='utf-8').read() + '</script>\n<script id="fw-tidyjs">')
+rep("const IC={'想入手':'🛒',", "const IC={'想入手':'🛒','海報':'📌',")
 # ===== 2026-12-25：推出前健檢 =====
 # Discord 邀請連結只寫在這裡，換連結改這一行就好（週表、社群連結、粉絲專區三處一起換）
 DISCORD = 'https://discord.gg/QuZtyZVXHB'
@@ -684,7 +698,7 @@ def room(h):   # 展間共用佈景：木樑、常春藤、頁尾圖示和地板
     a = f'<section class="band page" id="{h}"><div class="wrap">'; assert s.count(a) == 1, h
     i = s.index(a); j = s.index('</section>', i); assert s[j-6:j] == '</div>', h
     s = s[:i] + f'<section class="band page rm-room" id="{h}"><div class="rm-beam" aria-hidden="true"></div><div class="rm-ivy l" aria-hidden="true"></div><div class="rm-ivy r" aria-hidden="true"></div><div class="wrap">' + s[i+len(a):j] + '<div class="wrap rm-go"><h3 class="rm-s">去別間逛逛</h3><nav class="rm-halls" aria-label="所有展間"></nav></div><div class="rm-floor" aria-hidden="true"></div>' + s[j:]
-ROOMS = ['games', 'vinyl', 'songs', 'cards', 'closet', 'gear', 'timeline', 'toys', 'want', 'treasure', 'films', 'books', 'fanart', 'museum', 'kuso', 'pets', 'petp']
+ROOMS = ['games', 'vinyl', 'songs', 'cards', 'closet', 'gear', 'timeline', 'toys', 'want', 'treasure', 'films', 'books', 'fanart', 'posters', 'museum', 'kuso', 'pets', 'petp']
 rep('<div class="wrap" id="ptd"></div></section>', '<div class="wrap"><div id="ptd"></div></div></section>')
 for h in ROOMS: room(h)
 rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 10px">遊戲收藏館</h3>', '<h3 class="rm-t">遊戲收藏館</h3>')
@@ -771,7 +785,7 @@ rep('<h3 style="font-size:26px;margin:40px 0 0">📷 相片牆 <small style="fon
 rep('<h3 style="font-size:26px;margin:40px 0 0">📔 ${esc(p.name)}的日記</h3>', '<h3 class="rm-s">${esc(p.name)}的日記</h3>')
 rep("window.__petShow=show;", "window.__petShow=id=>{show(id);window.FWpetnow?.()};")
 ONROOM = ':is(' + ','.join('#' + h for h in ROOMS + ['games-roll', 'games-tomb', 'm-l', 'm-n', 'vote', 'obs-tools', 'myshow', 'keep', 'draw-live', 'lost', 'show']) + ')'   # 後四頁是 fw-roll.js、fw-member.js、fw-vote.js 做出來的，佈景寫在那三支裡
-for f in ['fw-room', 'fw-vinylroom', 'fw-songsroom', 'fw-cardsroom', 'fw-closetroom', 'fw-gearroom', 'fw-timelineroom', 'fw-toysroom', 'fw-wantroom', 'fw-treasureroom', 'fw-filmsroom', 'fw-booksroom', 'fw-fanartroom', 'fw-lobby', 'fw-kusoroom', 'fw-petsroom', 'fw-rollroom', 'fw-tombroom', 'fw-memberroom', 'fw-voteroom']:
+for f in ['fw-room', 'fw-vinylroom', 'fw-songsroom', 'fw-cardsroom', 'fw-closetroom', 'fw-gearroom', 'fw-timelineroom', 'fw-toysroom', 'fw-wantroom', 'fw-treasureroom', 'fw-filmsroom', 'fw-booksroom', 'fw-fanartroom', 'fw-postersroom', 'fw-lobby', 'fw-kusoroom', 'fw-petsroom', 'fw-rollroom', 'fw-tombroom', 'fw-memberroom', 'fw-voteroom']:
     rep('</head>', f'<style id="{f}">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read().replace('@ROOM 由', 'ROOM 由').replace('@ROOM', ONROOM) + '</style>\n</head>')
 rep('</body>', '<script id="fw-roomjs">\n' + open(os.path.join(here, 'fw-room.js'), encoding='utf-8').read() + '</script>\n</body>')
 rep('</body>', '<script id="fw-petsroomjs">\n' + open(os.path.join(here, 'fw-petsroom.js'), encoding='utf-8').read() + '</script>\n</body>')
