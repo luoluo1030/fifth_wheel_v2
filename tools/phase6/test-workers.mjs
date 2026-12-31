@@ -57,6 +57,15 @@ const P=(b,t,x={})=>({method:'POST',headers:t?{Authorization:'Bearer '+t}:{},bod
   ok((await call(env,'/api/live',P({op:'inc',id:'lost'},'mod'))).status===200&&(await call(env,'/api/ask/admin',P({op:'list',box:'ask'},'mod'))).status===200,'Mod 密碼可以按計數器、看收件匣');
   ok(gh>0,'GitHub 權限真的有去查');globalThis.fetch=F;
   const o={GH_CLIENT_ID:'a',GH_CLIENT_SECRET:'b'},r=await call({...env,...o},'/gh/refresh',P({r:'ghr_AAAAAAAAAAAA'},'',{headers:{Origin:'https://evil.test'}}));ok(r.status===403&&r.headers.get('access-control-allow-origin')==='https://luoluo1030.github.io','別的網站不能拿來續期登入')}
+// ---- 館長想入手投票（2026-12-31）
+{const env=mk(true),F=globalThis.fetch;globalThis.fetch=async()=>Response.json([{id:'a1',st:'want'},{id:'a2',st:'got'}]);
+  const v=(id,k,d,ip)=>call(env,'/api/want',{...P({id,k,v:d.repeat(16)}),headers:{'CF-Connecting-IP':ip||'5.1.0.'+Math.random()}});
+  await v('a1','buy','a');await v('a1','buy','b');await v('a1','buy','a');let r=await(await v('a1','calm','b')).json();
+  ok(r.n.buy===1&&r.n.calm===1,'想入手投票：一台裝置一票，改票不會多一票');ok((await v('a2','buy','c')).status===403&&(await v('zz','buy','c')).status===403,'想入手投票：入手或不存在的不能投');
+  ok((await v('a1','x','c')).status===400&&(await v('__proto__','buy','c')).status===403,'想入手投票：亂填擋下');
+  const st=[];for(let i=0;i<11;i++)st.push((await v('a1','wait','d','5.5.5.5')).status);ok(st.filter(x=>x===200).length===10&&st[10]===429,'想入手投票：10 分鐘最多 10 次');
+  const j=await(await call(env,'/api/want')).json();ok(j.n.a1.buy===1&&j.n.a1.wait===1&&!env.LIVE.writes.length,'想入手投票：看得到票數、不寫 KV');
+  ok((await call(mk(false),'/api/want')).status===503,'想入手投票：計數器不能用時老實說');globalThis.fetch=F}
 // ---- 互動功能的完整流程
 {const env=mk(true);const adm=b=>call(env,'/api/ask/admin',P(b,'adm')).then(r=>r.json()),pub=()=>call(env,'/api/ask').then(r=>r.json());
   await adm({op:'cfg',block:['壞 話']});await ask(env,'5.0.0.1');await call(env,'/api/ask',{...P({box:'ask',t:'這是壞話'}),headers:{'CF-Connecting-IP':'5.0.0.2'}});await call(env,'/api/ask',{...P({box:'ask',t:'廣告',website:'x'}),headers:{'CF-Connecting-IP':'5.0.0.3'}});

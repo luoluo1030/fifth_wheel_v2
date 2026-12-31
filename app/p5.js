@@ -5,6 +5,7 @@
 (()=>{
   const FW=window.FW;const LK='fw-lang-v1';
   const D={
+  "希望邀請誰（可複選）":"Who would you like to invite? (pick any)","雙人組合（珞珞＋諾琳）":"Duo (LuoLuo + Noreen)","伍輪全員":"All of FIFTH WHEEL","這是邀請意向，實際誰能出席由成員確認。":"This is a request only. The members will confirm who can join.",
   "委託窗口":"Get in touch","自動寫委託信":"Write my email","寫委託信":"Write my email","不接活動出席":"No event appearances",
   "完整 Media Kit":"Full Media Kit","翻開公會名冊，可存成 PDF":"Read it or save as PDF","詢問信產生器":"Email writer","合作常見問題":"FAQ",
   "獨立遊戲投遞":"Send a game","各平台追蹤數":"Followers by platform","跟珞珞說話":"Talk to LuoLuo","跟諾琳說話":"Talk to Noreen",
@@ -469,7 +470,7 @@
       if(lang==='en'){const t=tr(v);if(t!=null){el[k]=v;el.setAttribute(a,t)}}else if(el[k]!=null){el.setAttribute(a,el[k]);delete el[k]}}))};
   const run=()=>{if(busy)return;busy=true;mo?.disconnect();document.querySelectorAll(ROOTS).forEach(walk);busy=false;if(lang==='en'&&mo)document.querySelectorAll(ROOTS).forEach(r=>mo.observe(r,{subtree:true,childList:true,characterData:true}))};
   const btns=()=>document.querySelectorAll('button[data-fwlang]').forEach(b=>{b.textContent=lang==='en'?'中':'EN';b.title=lang==='en'?'切換成中文':'Switch to English';b.setAttribute('aria-label',b.title)});
-  FW.i18n={dict:D,tr,get:()=>lang,ready:()=>cLoad||Promise.resolve(),/* 英文快取載好了沒，畫在圖上的字要等它 */
+  FW.i18n={dict:D,rx:RX,tr,get:()=>lang,ready:()=>cLoad||Promise.resolve(),/* 英文快取載好了沒，畫在圖上的字要等它 */
     set(l){lang=l==='en'?'en':'zh';try{localStorage.setItem(LK,lang)}catch(e){}document.documentElement.lang=lang==='en'?'en':'zh-Hant-TW';
       if(lang==='en'&&!mo)mo=new MutationObserver(()=>{clearTimeout(FW.i18n._t);FW.i18n._t=setTimeout(run,60)});
       if(lang==='en'&&!cLoad)cLoad=fetch(new URL('i18n/en.json',document.baseURI),{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{C=j&&typeof j==='object'?j:{};if(lang==='en')run()}).catch(()=>{C={}});

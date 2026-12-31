@@ -6,6 +6,7 @@
 // Phase 6：GET /api/steam?id=<AppID 或商店網址>（公開，有快取）；GET /go/<代號>?s=<來源>（短網址）；GET/POST /api/go（管理員：短網址設定與統計）
 // 後台「用 GitHub 登入」：GET /gh/cfg、GET /gh/cb（GitHub 登入後回來）、POST /gh/refresh（續期）
 //   需要變數 GH_CLIENT_ID 和秘密 GH_CLIENT_SECRET（GitHub App 的 Client ID／Client secret）；沒設就不會出現登入按鈕
+// 館長想入手投票：GET/POST /api/want（公開；計數放在 Guard）
 // 每月投票：GET/POST /api/vote（公開：看目前的投票、投票／改票）、POST /api/vote/admin（管理員：設定、結算）
 // 💝 特別感謝：GET /api/subs（公開訂閱者名單）、GET /tw/login?who=l|n（成員連結 Twitch）、POST /api/subs/admin（不公開名單、狀態）
 //   需要秘密 TWITCH_CLIENT_ID、TWITCH_CLIENT_SECRET（deploy-workers Action 會從 GitHub secrets 自動同步）
@@ -95,6 +96,17 @@ export class Guard {
       return Response.json({ ok: true });
     }
     if (b.op === 'mustats') return Response.json(Object.fromEntries([...(await this.s.list({ prefix: 'mu:' }))].map(([k, v]) => [k.slice(3), v])));
+    if (b.op === 'want') { // 館長想入手：一件一筆票數 w:<編號>，一台裝置一筆 wv:<編號>:<雜湊>（再投就改票）
+      let n;
+      await this.line(async () => {
+        const k = 'w:' + b.id, vk = 'wv:' + b.id + ':' + b.v, old = await this.s.get(vk); n = (await this.s.get(k)) || {};
+        if (old === b.k) return;
+        if (old) n[old] = Math.max(0, (n[old] || 0) - 1);
+        n[b.k] = (n[b.k] || 0) + 1; await this.s.put(vk, b.k); await this.s.put(k, n);
+      });
+      return Response.json({ n });
+    }
+    if (b.op === 'wants') return Response.json(Object.fromEntries([...(await this.s.list({ prefix: 'w:' }))].map(([k, v]) => [k.slice(2), v])));
     const out = {};
     for (const c of (b.cs || []).slice(0, 100)) out[c] = await this.clicks(c);
     return Response.json(out);
@@ -472,6 +484,28 @@ async function voteCount(env, id, force) {
   return n;
 }
 const pubPoll = (p, n) => ({ id: p.id, title: p.title, desc: p.desc, from: p.from, to: p.to, open: voteOpen(p), opts: p.opts.map(o => ({ ...o, v: n[o.k] || 0 })) });
+// ---------- 2026-12-31 館長想入手投票：GET /api/want 看票數、POST {id,k,v} 投票 ----------
+// 只有網站上還在「想要／存錢中」的可以投；入手或拿掉之後就關閉，票數留著。票數在 Guard（不寫 KV），不會改到入手狀態。
+const WANTK = ['buy', 'wait', 'calm'];
+let WANTS = { at: 0, l: null };
+async function wantList() {
+  if (WANTS.l && Date.now() - WANTS.at < 300e3) return WANTS.l;
+  const r = await fetch('https://luoluo1030.github.io/fifth_wheel_v2/want/wt.json', { signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error('wt.json ' + r.status);
+  const l = await r.json(); if (!Array.isArray(l)) throw new Error('wt.json 格式不對');
+  WANTS = { at: Date.now(), l }; return l;
+}
+async function want(req, env) {
+  if (req.method === 'GET') { const n = await guard(env, 'want', { op: 'wants' }); return n ? json({ n }, 200, { 'Cache-Control': 'max-age=10' }) : json({ error: '投票暫時不能用' }, 503); }
+  if (req.method !== 'POST') return json({ error: 'not found' }, 404);
+  let b; try { b = await req.json(); } catch (e) { return json({ error: '格式不對' }, 400); }
+  if (!/^[\w-]{1,40}$/.test(b?.id || '') || !WANTK.includes(b.k) || !/^[a-z0-9]{16,40}$/.test(b.v || '')) return json({ error: '格式不對' }, 400);
+  if (await limited(req, env, 'want', 10)) return json({ error: '投太快了，10 分鐘後再試' }, 429);
+  let l; try { l = await wantList(); } catch (e) { return json({ error: '投票暫時不能用，等一下再試' }, 503); }
+  if (!l.some(x => x && x.id === b.id && ['want', 'save'].includes(x.st))) return json({ error: '這件已經有結果，投票結束了' }, 403);
+  const r = await guard(env, 'want', { op: 'want', id: b.id, k: b.k, v: await sha(b.v + '|' + b.id + '|' + salt(env)) });
+  return r ? json({ ok: true, k: b.k, n: r.n }) : json({ error: '投票暫時不能用，等一下再試' }, 503);
+}
 async function vote(req, env, u) {
   const P = cleanPoll(await env.LIVE.get('vote', 'json'));
   const hist = (await env.LIVE.get('votehist', 'json')) || [];
@@ -820,6 +854,7 @@ export default {
       catch (e) { return json({ error: 'Steam 暫時連不上，請稍後再試' }, 502); }
     }
     if (u.pathname.startsWith('/api/ask')) return ask(req, env, u);
+    if (u.pathname === '/api/want') return want(req, env);
     if (u.pathname.startsWith('/api/vote')) return vote(req, env, u);
     if (u.pathname.startsWith('/api/doodle')) return doodle(req, env, u);
     if (u.pathname.startsWith('/api/subs')) return subs(req, env, u);

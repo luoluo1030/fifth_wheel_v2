@@ -21,10 +21,14 @@
     q.elements.mon.innerHTML='<option value="">還不確定</option>'+ms.map(m=>{const[,t]=capSt(m);return `<option value="${m}">${m.replace('-','年')}月・${t}</option>`}).join('');
     const badge=()=>{const m=q.elements.mon.value;const o=$('fw5cap');if(!m){o.hidden=true;return}const[c,t]=capSt(m);o.hidden=false;o.className='fw5cap '+c;o.textContent=t};
     q.elements.mon.addEventListener('change',badge);
-    const text=()=>{const v=new FormData(q);const ty=v.getAll('ty');const m=v.get('mon');
-      if(FW.i18n?.get()==='en')return `[Collaboration inquiry] ${v.get('prod')||'(game or product)'}\n\nHi LuoLuo and Noreen,\n\nBrand / contact: ${v.get('brand')||''}\nGame or product: ${v.get('prod')||''}\nType: ${ty.length?ty.map(t=>FW.i18n.dict[t]||t).join(', '):'(not decided)'}\nPreferred month: ${m||'not sure yet'}\nBudget: ${FW.i18n.dict[v.get('bud')]||v.get('bud')||'not decided'}\nNotes: ${v.get('note')||''}\n\nLooking forward to hearing from you!`;
-      return `【合作詢問】${v.get('prod')||'（遊戲或產品名稱）'}\n\n珞珞、諾琳你們好：\n\n品牌／窗口：${v.get('brand')||''}\n遊戲或產品：${v.get('prod')||''}\n合作形式：${ty.length?ty.join('、'):'（尚未決定）'}\n預計月份：${m?m.replace('-','年')+'月':'還不確定'}\n預算範圍：${v.get('bud')||'尚未決定'}\n其他說明：${v.get('note')||''}\n\n期待回覆，謝謝！`};
-    const draw=()=>{$('fw5out').value=text()};q.addEventListener('input',draw);q.addEventListener('change',draw);draw();
+    const text=()=>{const v=new FormData(q);const ty=v.getAll('ty');const m=v.get('mon');const wh=v.getAll('who'),wt=(en=>wh.length===4?en?'All of FIFTH WHEEL (LuoLuo, Noreen, CC, 大梅)':'伍輪全員（珞珞、諾琳、CC、大梅）':wh.map(x=>en&&{珞珞:'LuoLuo',諾琳:'Noreen'}[x]||x).join(en?', ':'、'))(FW.i18n?.get()==='en');
+      if(FW.i18n?.get()==='en')return `[Collaboration inquiry] ${v.get('prod')||'(game or product)'}\n\nHi LuoLuo and Noreen,\n\nBrand / contact: ${v.get('brand')||''}\nGame or product: ${v.get('prod')||''}\nType: ${ty.length?ty.map(t=>FW.i18n.dict[t]||t).join(', '):'(not decided)'}\nWho we would like to invite: ${wt||'(not decided)'} (attendance to be confirmed by the members)\nPreferred month: ${m||'not sure yet'}\nBudget: ${FW.i18n.dict[v.get('bud')]||v.get('bud')||'not decided'}\nNotes: ${v.get('note')||''}\n\nLooking forward to hearing from you!`;
+      return `【合作詢問】${v.get('prod')||'（遊戲或產品名稱）'}\n\n珞珞、諾琳你們好：\n\n品牌／窗口：${v.get('brand')||''}\n遊戲或產品：${v.get('prod')||''}\n合作形式：${ty.length?ty.join('、'):'（尚未決定）'}\n邀請意向：${wt||'（尚未決定）'}（實際出席由成員確認）\n預計月份：${m?m.replace('-','年')+'月':'還不確定'}\n預算範圍：${v.get('bud')||'尚未決定'}\n其他說明：${v.get('note')||''}\n\n期待回覆，謝謝！`};
+    const draw=()=>{$('fw5out').value=text()};
+    // 邀請誰：雙人、全員只是快速勾選，真正的名單是那四格，所以不會重複；少一個人全員就跟著取消
+    {const W=[...q.querySelectorAll('[name=who]')],Q=k=>q.querySelector(`[data-q5w=${k}]`),duo=x=>['珞珞','諾琳'].includes(x.value),sync=()=>{Q('all').checked=W.every(x=>x.checked);Q('duo').checked=W.every(x=>x.checked===duo(x))};
+      q.addEventListener('change',e=>{const k=e.target.dataset.q5w;if(k)W.forEach(x=>{x.checked=e.target.checked&&(k==='all'||duo(x))});if(k||e.target.name==='who')sync()})}
+    q.addEventListener('input',draw);q.addEventListener('change',draw);draw();
     q.addEventListener('click',e=>{const b=e.target.closest('[data-q5]');if(!b)return;e.preventDefault();draw();
       if(b.dataset.q5==='copy')copy($('fw5out').value,b);
       if(b.dataset.q5==='mail'){if(!mail){copy($('fw5out').value,b);return}const t=$('fw5out').value;const[s,...r]=t.split('\n');location.href=`mailto:${mail}?subject=${encodeURIComponent(s)}&body=${encodeURIComponent(r.join('\n').trim())}`}})}
