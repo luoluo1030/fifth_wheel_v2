@@ -142,3 +142,4 @@
   .sta .lc,.sta .lc.on{padding-inline:6px}.sta .tile,.sta .mvcbox{border-width:12px;border-image-width:16px}
   .sta .desk{grid-template-columns:minmax(0,1fr);padding:16px 14px;margin-inline:6px}.sta-help{grid-template-columns:minmax(0,1fr)}.sta .clg .mt{display:none}}
 @media(prefers-reduced-motion:reduce){.sta *{animation:none!important}}
+.sta .ics-c p.small{color:inherit}

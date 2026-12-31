@@ -1286,6 +1286,8 @@ html.fwpg .nav{view-transition-name:fwnav}html.fwpg #fwtab{view-transition-name:
 :is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost) .rm-halls{--n:3}
 :is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost) .rm-halls a{font-size:14px}}
 @media(prefers-reduced-motion:reduce){:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost) *{transition:none!important}}
+/* 晚上和凌晨 --ink 會變米白，但按鈕底色（--card）不變：沒有自己指定字色的按鈕一律用深色字 */
+:where(:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost)) .btn{color:#4a2b26}
 /* fw-vinylroom */
 /* 黑膠收藏間（2026-12-25）：版型和操作照舊（珞珞要保留原本的輪播），外殼是一台復古點唱機，和其他展間的木展示櫃不同。
    封套在玻璃窗裡左右轉，‹ 翻面 › 在中間的木面板上；下面抽出來的那張靠在牆上的長層板，唱片資料放在一張米色的唱片說明紙。
@@ -2564,7 +2566,7 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 @media(prefers-reduced-motion:reduce){#games-roll .go .rl-gacha i{animation:none}}
 /* 找標籤、跳過的規則、抽選紀錄（2026-12-31） */
 #games-roll [data-rtq]{width:120px;min-height:40px}#games-roll .rl-sk{gap:6px 20px;margin-top:8px}#games-roll .rl-sk label{display:flex;gap:8px;align-items:center;min-height:40px;font-weight:700}#games-roll .rl-sk input{width:20px;height:20px;accent-color:#8f2430}
-#games-roll .rl-his{margin:22px 0 0;padding:10px 18px;border:2px solid #805035;background:#fdf3dd;color:#4a2b26}#games-roll .rl-his summary{cursor:pointer;min-height:32px;font-weight:900;font-size:18px}
+#games-roll .rl-his{margin:22px 0 0;padding:10px 18px;border:2px solid #805035;background:#fdf3dd;color:#4a2b26;--ink:#4a2b26;--soft:#5f3f31}#games-roll .rl-his summary{cursor:pointer;min-height:32px;font-weight:900;font-size:18px}
 #games-roll .rl-his ol{list-style:none;margin:8px 0;padding:0}#games-roll .rl-his li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;border-bottom:1px dashed #b98f5f;min-height:44px}#games-roll .rl-his li b{flex:1;min-width:0;overflow-wrap:anywhere}#games-roll .rl-his li button{all:unset;width:44px;height:40px;text-align:center;cursor:pointer}#games-roll .rl-his li button:focus-visible{outline:3px solid #30120a}
 #games-roll [data-pn]{white-space:nowrap}
 
@@ -3082,6 +3084,7 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
   .sta .lc,.sta .lc.on{padding-inline:6px}.sta .tile,.sta .mvcbox{border-width:12px;border-image-width:16px}
   .sta .desk{grid-template-columns:minmax(0,1fr);padding:16px 14px;margin-inline:6px}.sta-help{grid-template-columns:minmax(0,1fr)}.sta .clg .mt{display:none}}
 @media(prefers-reduced-motion:reduce){.sta *{animation:none!important}}
+.sta .ics-c p.small{color:inherit}
 /* fw-guild */
 /* 冒險公會（#biz、#links、#mediakit，2026-12-26）。圖是 ChatGPT 畫的，原檔和處理程式在專案檔案 biz-page/。
    電腦版 .gd 是整張 3:2 的大廳，位置都用原圖 1536×1024 的座標：calc(var(--u)*N)；1180px 以下改成由上往下排。 */
@@ -4020,6 +4023,8 @@ html.fw-obs-x .dl-v{width:100%}.fw-obs-stage{padding:12px;box-sizing:border-box}
 .lo-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:22px 0}.lo-g button{display:grid;justify-items:center;align-content:end;gap:8px;padding:16px 10px 12px;background:#fdf3dd;color:#3a1d10;border:4px solid #805035;font:inherit;cursor:pointer;min-width:0}.lo-g button[aria-pressed=true]{background:#ffe6a6;border-color:#8f2430}.lo-g img{height:120px;width:100%;object-fit:contain}.lo-g b{line-height:1.35}.lo-g small{padding:2px 10px;background:#ead5a4;color:#3a1d10;font-weight:700}.lo-g .s3{background:#2f5547;color:#fff3d6}.lo-g button:is(:hover,:focus-visible){translate:0 -3px}
 .lo-d{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:center;background:#fdf3dd;color:#3a1d10;border:4px solid #805035;padding:24px 28px}.lo-d>img{width:100%;max-height:300px;object-fit:contain}.lo-d h4{margin:0 0 10px;font-size:26px;color:#3a1d10}.lo-d p{margin:0 0 12px;color:#3a1d10}.lo-f{border-left:6px solid #8f2430;padding:4px 0 4px 14px}.lo-f b{display:block;color:#8f2430}.lo-m{font-weight:700;color:#8f2430!important}.lo-m:empty{display:none}.lo-pc img{width:64px;height:64px;object-fit:contain;flex:none}
 @media(max-width:760px){.lo-g{grid-template-columns:1fr 1fr}.lo-g img{height:90px}.lo-d{grid-template-columns:minmax(0,1fr);padding:18px 16px}.lo-d>img{max-height:170px}.lm-t,.wrp{bottom:84px}}
+/* 底部已經有清單或路線列時，通知改到上面，不要蓋住按鈕 */
+body:has(#fw-picks,#fw-walk,#fw-tour,#fw-res,#fw-day) .lm-t{bottom:auto;top:calc(84px + env(safe-area-inset-top))}
 @media(min-width:641px){#fans #fw4ps>:is(.fw-bdg,.fw-cvs,.bdf){margin-top:102px}#fans #fw4ps>.bdf{grid-column:2;grid-row:1/5;align-self:start}}
 /* 時光標本室：照片依年代換框（沒有日期用沒有年代感的淺木框） */
 .tl-ph.yf{display:block;border:26px solid transparent;background:none;padding:0;box-shadow:none;border-radius:0}.tl-ph.yf img{display:block;width:100%;border-radius:0;border:0}
@@ -4081,18 +4086,19 @@ button.ftadm{border:0;background:none;font:inherit;font-size:.9em;cursor:pointer
 .mt-card>.it-bar.it-in{padding-left:0}
 /* fw-bookcss */
 /* 護照翻頁、徽章說明、大廳的老照片和電梯（fw-book.js） */
-#fans .fw-ptb{display:grid;grid-template-columns:repeat(4,1fr);gap:0 4px;justify-content:stretch}
+#fans .fw-ptb{display:grid;grid-template-columns:repeat(3,1fr);gap:0 4px;justify-content:stretch}
 #fans #fw4ps>.fw-ptb{font-size:16px;margin:6px 0 0}
 #fans .fw-ptb button{display:grid;justify-items:center;align-content:center;min-height:48px;padding:3px 2px;text-align:center;line-height:1.25}
 #fans .fw-ptb small{font-size:13px;font-weight:500;color:#7a5638;min-height:1.25em}
-#fans #fw4ps>.fw-pgr{grid-column:2;grid-row:1;align-self:start;position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:112px 0 0;font-size:15px;color:#5a3a20}
+#fans #fw4ps>.fw-pgr{grid-column:2;grid-row:1;align-self:start;position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:calc(var(--pt,96px) + 12px) 0 0;font-size:15px;color:#5a3a20}
 #fans .fw-pgr .btn{min-height:40px;padding:4px 12px;font-size:15px}#fans .fw-pgr .btn:disabled{opacity:.4}
 #fans #fw4ps>.pb-p{grid-column:2;grid-row:1/5;align-self:start}
-@media(min-width:641px){#fans #fw4ps>:is(.fw-bdg,.fw-cvs,.bdf,.pb-p){margin-top:172px}}
+@media(min-width:641px){#fans .fw-ptb{grid-template-columns:repeat(5,1fr);gap:0 2px}#fans #fw4ps>.fw-ptb{font-size:15px}#fans #fw4ps>:is(.fw-bdg,.fw-cvs,.bdf,.pb-p){margin-top:calc(var(--pt,96px) + 72px)}}
 .pb-p{color:#3a1d10;font-size:16px;line-height:1.6}.pb-p h4{margin:0 0 6px;font-size:20px;color:inherit}.pb-p p{margin:0 0 10px}
 .pb-p ul,.pb-p ol{margin:0 0 12px;padding:0;list-style:none}
 .pb-h{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}.pb-h li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted #b88f55}.pb-h a{color:#7a1f2b;font-weight:700}
 .pb-d li{display:grid;grid-template-columns:6.4em 1fr;gap:8px;padding:5px 0;border-bottom:1px dotted #b88f55}.pb-d time{font-weight:700;font-variant-numeric:tabular-nums}
+.pb-s{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px}.pb-s a{display:grid;place-content:center;justify-items:center;text-align:center;min-height:62px;padding:4px;border:2px dashed #b88f55;color:#6b4526;text-decoration:none;line-height:1.3}.pb-s b{font-size:15px}.pb-s small{font-size:13px}.pb-s .on a{border:3px double #8f2430;color:#8f2430;rotate:-2deg}.pb-s .on:nth-child(even) a{rotate:1.5deg}
 .pb-p blockquote{margin:0 0 14px;padding:10px 14px;background:#fff8e6;border:1px solid #cfa669}.pb-p blockquote p{margin:0 0 6px}.pb-p footer,.pb-b footer{padding:0;margin:0;background:none;border:0;text-align:left;font-size:14px;color:#6b4526}
 #fans .ps .fw-bdg i.m4,.kp-sm i.m4,.pb-m.m4{background:url(../assets/keep/marks4.webp) calc(var(--m)*100%/5) 0/600% 100% no-repeat}
 #fans .ps .fw-bdg button.fw-bgo{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer}#fans .ps .fw-bdg button.fw-bgo:focus-visible{outline:3px solid #2f7da0;outline-offset:3px}
@@ -4109,6 +4115,7 @@ button.ftadm{border:0;background:none;font:inherit;font-size:.9em;cursor:pointer
 .hd-el button{width:52px;height:52px;padding:0;border:3px solid #7a4e1d;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff6dc,#e9cf97);color:#3a1d10;font:900 17px/1 "Noto Sans TC",sans-serif;cursor:pointer}.hd-el button:active{transform:translateY(2px)}
 .hd-tk{display:inline-flex;align-items:center;gap:14px;margin:16px 0 0;padding:10px 18px;border:0;background:radial-gradient(circle at 0 50%,#0000 7px,#f5dfae 8px) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 7px,#f5dfae 8px) 100% 0/51% 100% no-repeat;color:#3a1d10;font:700 16px/1.5 "Noto Sans TC",sans-serif;rotate:-1.5deg;cursor:pointer;filter:drop-shadow(0 3px 3px #2b141066)}.hd-tk b{text-decoration:underline;text-underline-offset:4px}
 @media(max-width:640px){#fans #fw4ps>.fw-pgr{margin:0 0 14px!important}#fans .fw-ptb button{font-size:15px}.pb-h{grid-template-columns:1fr}.hd-ph{padding:8px 8px 6px;border-width:6px}.hd-ph>div{height:128px;padding-inline:4px}.hd-ph img{height:108px}.hd-ph button img{height:88px}}
+@media(min-width:641px) and (max-width:1100px){#fans .fw-ptb{grid-template-columns:repeat(3,1fr)}#fans #fw4ps>.fw-pgr{font-size:14px;flex-wrap:nowrap}#fans .fw-pgr .btn{padding:4px 8px;white-space:nowrap}}
 /* fw-tourcss */
 /* 參觀路線、合作流程說明、投遞表（fw-tour.js） */
 .tr-d{width:min(720px,calc(100vw - 24px));max-width:none!important}.tr-d h3,.stp-d h3{margin:0 56px 14px 0;font-size:25px}.tr-d p{margin:14px 0 8px}
