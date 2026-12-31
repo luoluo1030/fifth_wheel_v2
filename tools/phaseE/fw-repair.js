@@ -1,0 +1,18 @@
+/* fw-repair（2026-12-31）：博物館的維修公告和修繕日誌，資料是 assets/repair.json：
+   { notice:[{t 標題, x 受影響的功能, ok 還能用的入口 [[名稱,'#頁'],…], back 預計恢復（確定了才寫）, up 最後更新 YYYY-MM-DD, h:['頁面代號',…]}],
+     log:[{d 日期, t 標題, x 說明, st 'done'|'plan', tl 時光標本編號, up 更正日期, fix 更正說明}] }
+   公告空的就整塊不出現；日誌接在博物館大廳下方，進到大廳才下載。 */
+{const {E}=FWK,at=document.querySelector('#museum .wrap'),day=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')?d.split('-').map(Number).join('/'):'',ok=h=>/^#[a-z][\w-]{0,30}$/.test(h);
+  let got=0;const load=async()=>{if(got)return;got=1;let j;try{const r=await fetch('assets/repair.json',{cache:'no-cache'});if(!r.ok)throw 0;j=await r.json()}catch(e){got=0;return}show(j)};
+  const show=j=>{const N=(j.notice||[]).filter(x=>x&&x.t),L=(j.log||[]).filter(x=>x&&x.t),TLs=new Map((window.FWtl?.list()||[]).map(t=>[t.id,t]));
+    for(const n of N)for(const h of n.h?.length?n.h:['museum']){const w=document.getElementById(h)?.querySelector('.wrap');if(!w||w.querySelector('.rp-no'))continue;(w.querySelector('.lede')||w.querySelector('h3')||w.firstElementChild).insertAdjacentHTML('afterend',`<aside class="rp-no" aria-label="維修公告"><b data-noi18n>${E(n.t)}</b>${n.x?`<p data-noi18n>${E(n.x)}</p>`:''}${n.ok?.length?`<p><span>這些還能用：</span>${n.ok.filter(o=>ok(o[1])).map(o=>`<a href="${o[1]}" data-noi18n>${E(o[0])}</a>`).join('、')}</p>`:''}<p>${n.back?`<span data-noi18n>${E(n.back)}</span>　`:''}<small>最後更新 ${day(n.up)}</small></p></aside>`)}
+    if(!at||!L.length||at.querySelector('.rp-log'))return;const li=x=>`<li>${x.d?`<time datetime="${E(x.d)}">${day(x.d)}</time>`:''}<b data-noi18n>${E(x.t)}</b>${x.x?`<p data-noi18n>${E(x.x)}</p>`:''}${x.up?`<p class="rp-up">${day(x.up)} 更正${x.fix?`：<span data-noi18n>${E(x.fix)}</span>`:''}</p>`:''}${TLs.has(x.tl)?`<button type="button" data-rptl="${E(x.tl)}">看時光標本 ${E(TLs.get(x.tl).no)}</button>`:''}</li>`;
+    const done=L.filter(x=>x.st!=='plan').sort((a,b)=>b.d.localeCompare(a.d)),plan=L.filter(x=>x.st==='plan'),d=document.createElement('details');d.className='rp-log';d.id='repair-log';d.innerHTML=`<summary>博物館修繕日誌</summary><div><h4>已經上線</h4><ol>${done.map(li).join('')}</ol>${plan.length?`<h4>籌備中</h4><ol>${plan.map(li).join('')}</ol>`:''}</div>`;at.append(d);
+    d.addEventListener('click',e=>{const b=e.target.closest('[data-rptl]');if(b){location.hash='#timeline';setTimeout(()=>window.FWtl?.open(b.dataset.rptl),200)}});
+    // 時光標本 → 日誌
+    const M=new Map(done.filter(x=>TLs.has(x.tl)).map(x=>[TLs.get(x.tl).no,x]));link(M)};
+  const link=M=>{const s=document.getElementById('timeline');if(!s||!M.size)return;const put=()=>s.querySelectorAll('dialog[open]').forEach(g=>{const no=(/FW-\d{4}-\d+/.exec(g.textContent)||[])[0],b=g.querySelector('.rp-bk');if(b&&b.dataset.no===no)return;b?.remove();if(!M.has(no))return;const a=document.createElement('button');a.type='button';a.className='btn rp-bk';a.dataset.no=no;a.textContent='看修繕日誌這一筆';a.onclick=()=>{g.close();location.hash='#museum';setTimeout(()=>{const d=document.getElementById('repair-log');if(d){d.open=true;[...d.querySelectorAll('[data-rptl]')].find(x=>x.textContent.includes(no))?.closest('li').scrollIntoView({block:'center'})}},300)};g.querySelector('.tl-ctl')?.append(a)});
+    new MutationObserver(put).observe(s,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});put()};
+  const go=()=>{if(['#museum','#timeline'].includes(location.hash))load()};addEventListener('hashchange',go);go();window.__fwrepair=show;
+  FWK.en({'維修公告':'Maintenance notice','這些還能用：':'Still open: ','博物館修繕日誌':'Museum works log','已經上線':'Done','籌備中':'In progress','看修繕日誌這一筆':'See it in the works log'},[[/^最後更新 (\d.+)$/,(m,a)=>`Last updated ${a}`],[/^看時光標本 (FW-.+)$/,(m,a)=>`See specimen ${a}`],[/^(\d{4}\/\d+\/\d+) 更正(：?)$/,(m,a)=>`Corrected ${a}: `]]);
+}

@@ -42,6 +42,25 @@ def fold(line):
     return '\r\n'.join(out)
 
 
+# 分類訂閱：每一種各自一個檔。作客（參與欄有名字）也算在那個人的行事曆裡
+def cats(r, short, shows):
+    who, p, t = r.get('who') or '', r.get('p') or [], f"{r.get('g') or ''} {r.get('s') or ''}"
+    out = []
+    for k, n in (('l', 'luoluo'), ('n', 'noreen')):
+        if who in (k, 'w') or short.get(k) in p:
+            out.append(n)
+    if who == 'w' or [n for n in p if n != short.get(who)] or re.search(r'\bft\.|聯動|連動', t, re.I):
+        out.append('collab')
+    if re.search(r'歌回|唱歌', t):
+        out.append('songs')
+    if any(n and n in t for n in shows):
+        out.append('shows')
+    return out
+
+
+KINDS = {'luoluo': '珞珞開台週表', 'noreen': '諾琳開台週表', 'collab': '多人聯動', 'songs': '歌回', 'shows': '固定節目'}
+
+
 def main():
     s = HTML.read_text(encoding='utf-8')
     sch, mems = grab('SCH', s), grab('MEMS', s)
@@ -55,6 +74,8 @@ def main():
         sch = []
     short = {m['k']: (m.get('name') or '').split('・')[0] or m['k'] for m in mems}
     short['w'] = '伍輪全員'
+    mpj = re.search(r'^const PJ=(\[.*?\]);\s*$', s, re.M)  # 固定節目＝「專案」裡的節目名稱
+    shows = [str(x.get('name') or '').strip() for x in (json.loads(mpj.group(1)) if mpj else [])]
     now = dt.datetime.now(TZ)
     monday = (now - dt.timedelta(days=now.weekday())).date()
     events, seen = [], {}
@@ -116,6 +137,7 @@ def main():
         desc.append('週表：' + SITE + '#schedule')
         events.append({
             'date': key,
+            'cats': cats(r, short, shows),
             'lines': [
                 'BEGIN:VEVENT',
                 f'UID:fw-{day:%Y%m%d}-{seen[key]}@luoluo1030.github.io',
@@ -128,10 +150,17 @@ def main():
                 'END:VEVENT',
             ],
         })
-    # 保留這週以前、8 週內的舊行程
+    write(OUT, '伍輪 FIFTH WHEEL 開台週表', events, monday)
+    for k, n in KINDS.items():
+        write(ROOT / f'schedule-{k}.ics', '伍輪 FIFTH WHEEL ' + n, [e for e in events if k in e['cats']], monday)
+
+
+def write(path, name, new, monday):
+    # 保留這週以前、8 週內的舊行程（從同一個檔案讀回來；同一場在每個檔的 UID 都一樣）
+    events = list(new)
     oldest = monday - dt.timedelta(weeks=KEEP_WEEKS)
-    if OUT.exists():
-        old = OUT.read_text(encoding='utf-8').replace('\r\n ', '').replace('\r\n', '\n')
+    if path.exists():
+        old = path.read_text(encoding='utf-8').replace('\r\n ', '').replace('\r\n', '\n')
         for blk in re.findall(r'BEGIN:VEVENT\n.*?END:VEVENT', old, re.S):
             m = re.search(r'UID:fw-(\d{8})-', blk)
             if not m:
@@ -141,14 +170,14 @@ def main():
                 events.append({'date': d.isoformat(), 'lines': blk.split('\n')})
     events.sort(key=lambda e: (e['date'], e['lines'][1]))
     out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FIFTH WHEEL//schedule//ZH-TW', 'CALSCALE:GREGORIAN',
-           'METHOD:PUBLISH', 'X-WR-CALNAME:伍輪 FIFTH WHEEL 開台週表', 'X-WR-TIMEZONE:Asia/Taipei',
+           'METHOD:PUBLISH', 'X-WR-CALNAME:' + esc(name), 'X-WR-TIMEZONE:Asia/Taipei',
            'X-WR-CALDESC:' + esc('珞珞與諾琳的 Twitch 開台時間，每天自動更新。'),
            'REFRESH-INTERVAL;VALUE=DURATION:PT6H', 'X-PUBLISHED-TTL:PT6H']
     for e in events:
         out += e['lines']
     out.append('END:VCALENDAR')
-    OUT.write_text('\r\n'.join(fold(l) for l in out) + '\r\n', encoding='utf-8', newline='')
-    print(f'schedule.ics：本週起 {sum(1 for e in events if e["date"] >= monday.isoformat())} 場，保留舊行程 {sum(1 for e in events if e["date"] < monday.isoformat())} 場')
+    path.write_text('\r\n'.join(fold(l) for l in out) + '\r\n', encoding='utf-8', newline='')
+    print(f'{path.name}：本週起 {len(new)} 場，保留舊行程 {len(events) - len(new)} 場')
 
 
 if __name__ == '__main__':

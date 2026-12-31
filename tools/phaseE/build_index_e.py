@@ -769,7 +769,7 @@ rep('''<div class="pttags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</
 rep('<h3 style="font-size:26px;margin:40px 0 0">📷 相片牆 <small style="font-size:15px;color:var(--soft)">', '<h3 class="rm-s">相片牆 <small>')
 rep('<h3 style="font-size:26px;margin:40px 0 0">📔 ${esc(p.name)}的日記</h3>', '<h3 class="rm-s">${esc(p.name)}的日記</h3>')
 rep("window.__petShow=show;", "window.__petShow=id=>{show(id);window.FWpetnow?.()};")
-ONROOM = ':is(' + ','.join('#' + h for h in ROOMS + ['games-roll', 'games-tomb', 'm-l', 'm-n', 'vote', 'obs-tools']) + ')'   # 後四頁是 fw-roll.js、fw-member.js、fw-vote.js 做出來的，佈景寫在那三支裡
+ONROOM = ':is(' + ','.join('#' + h for h in ROOMS + ['games-roll', 'games-tomb', 'm-l', 'm-n', 'vote', 'obs-tools', 'myshow']) + ')'   # 後四頁是 fw-roll.js、fw-member.js、fw-vote.js 做出來的，佈景寫在那三支裡
 for f in ['fw-room', 'fw-vinylroom', 'fw-songsroom', 'fw-cardsroom', 'fw-closetroom', 'fw-gearroom', 'fw-timelineroom', 'fw-toysroom', 'fw-wantroom', 'fw-treasureroom', 'fw-filmsroom', 'fw-booksroom', 'fw-fanartroom', 'fw-lobby', 'fw-kusoroom', 'fw-petsroom', 'fw-rollroom', 'fw-tombroom', 'fw-memberroom', 'fw-voteroom']:
     rep('</head>', f'<style id="{f}">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read().replace('@ROOM 由', 'ROOM 由').replace('@ROOM', ONROOM) + '</style>\n</head>')
 rep('</body>', '<script id="fw-roomjs">\n' + open(os.path.join(here, 'fw-room.js'), encoding='utf-8').read() + '</script>\n</body>')
@@ -1010,4 +1010,9 @@ for f in ['fw-seen', 'fw-walk', 'fw-cert', 'fw-obst']:
 rep("if(!r.ok)continue;const t=(await r.text()).trim();ok=true;", "const t=r.ok?(await r.text()).trim():'',live=/^\\d+ (year|month|week|day|hour|minute|second)/i.test(t);if(!live&&!/offline/i.test(t))throw 0;ok=true;L.miss=0;")
 rep("const up=!/offline|error|not found|invalid/i.test(t)&&/\\d/.test(t);", "const up=live;")
 rep("if(up&&!was1&&hero.goTo)hero.goTo(L.s)}catch(e){}}", "if(up&&!was1&&hero.goTo)hero.goTo(L.s)}catch(e){L.miss=(L.miss||0)+1;if(L.miss>=3)set(L,'')}}")
+# ---- 2026-12-31 外部精修清單補做第一批：場次時間可以換時區、共用小工具和 11 個新模組（CSS 在 fw-b11.css）
+rep("const stT=r=>r.st==='tbd'?'未定':r.t;", "const stT=r=>r.st==='tbd'?'未定':/^\\d{1,2}:\\d\\d$/.test(r.t||'')?`<time data-tz=\"${dateOf(r.d).toISOString().slice(0,10)}T${r.t.padStart(5,'0')}\">${r.t}</time>`:esc(r.t||'');")
+rep('</head>', '<style id="fw-b11">\n' + open(os.path.join(here, 'fw-b11.css'), encoding='utf-8').read() + '</style>\n</head>')
+for f in ['fw-kit', 'fw-tlday', 'fw-eatmap', 'fw-wantvote', 'fw-petmap', 'fw-duo', 'fw-toylab', 'fw-myshow', 'fw-tz', 'fw-imgst', 'fw-repair']:
+    rep('</body>', f'<script id="{f}js">\n' + open(os.path.join(here, f + '.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
