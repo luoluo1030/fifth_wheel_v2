@@ -46,7 +46,7 @@ function eaForm(x){x=x||{id:'',pub:true,k:'drink'};
     <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px"><label class="pthumb" style="display:grid;gap:6px;cursor:pointer;width:140px"><div class="ph" ${bg(x.img)}>${x.img?'':'📷'}</div><span class="note" style="margin:0">照片（選填，裁成正方形）</span><input type="file" accept="image/*" data-eaimg hidden></label><input type="hidden" name="img" value="${esc(x.img||'')}">
     <p class="note" style="margin:0;flex:1;min-width:200px">網站上飲料放在甜點櫃上層、美食放下層、餐廳是櫃台下的菜單卡，點開是一張店家收據卡。<br>🔒 隱私提醒：縣市、行政區、地圖連結只放<b>店家本身</b>的位置；不要寫「家附近」「每週幾都會去」這類會透露你們行蹤的字。${x.img?'<br><button class="btn" type="button" id="eaNoImg" style="margin-top:6px">移除照片</button>':''}</p></div>
     <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">${EAF.map(fld).join('')}</div>
-    <p class="note" id="eaMsg"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" type="submit">存檔</button><button class="btn" type="button" id="eaX">取消</button>${x.id?'<button class="btn" type="button" id="eaDel">刪除</button>':''}</div></form>`;
+    ${moHtml('eats',x)}<p class="note" id="eaMsg"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" type="submit">存檔</button><button class="btn" type="button" id="eaX">取消</button>${x.id?'<button class="btn" type="button" id="eaDel">刪除</button>':''}</div></form>`;
   $('eaF').scrollIntoView({block:'start',behavior:'smooth'})}
 function startTreasure(){if(!$('eaList'))return;db.collection('eats').onSnapshot(s=>{EATS={};s.docs.forEach(d=>EATS[d.id]=d.data());renderEats()},err);
   $('eaNew').addEventListener('click',()=>eaForm());
@@ -73,4 +73,4 @@ function startTreasure(){if(!$('eaList'))return;db.collection('eats').onSnapshot
     d.rate=Math.round(d.rate*2)/2;
     if(d.map&&!/^https:\/\//.test(d.map)){$('eaMsg').textContent='地圖連結請用 https:// 開頭';return}
     if(/家附近|住家|我家|老家|住的地方|公司附近/.test([d.x,d.how,d.area,d.city,(d.tags||[]).join(' ')].join(' '))){$('eaMsg').textContent='🔒 公開欄位裡有「家附近」之類的字，為了隱私請改掉（可以寫在私人筆記）';return}
-    if(await save(db.doc('eats/'+d.id),d,'推薦已存檔，約 3 分鐘後會更新到網站'))$('eaEdit').innerHTML=''})}
+    if(await save(db.doc('eats/'+d.id),moClean({...d,...moRead(e.target)}),'推薦已存檔，約 3 分鐘後會更新到網站'))$('eaEdit').innerHTML=''})}

@@ -50,7 +50,7 @@
     box.innerHTML=`<h3>我的投稿進度</h3><p style="margin:0 0 8px;color:var(--soft)">推薦糞作、點歌送出後會拿到 6 碼查詢碼。表單匯入後台、網站更新要幾分鐘，狀態一有變化這裡就會跟著變。</p>
       ${rows.length?rows.map(x=>{const s=x.r&&ST[x.r[1]];const ic=s?s[0]:'⏳';const lb=s?s[1]:x.r?'已收到':'還在路上';const ds=s?s[2]:x.r?'我們看到了':'剛送出的稿要幾分鐘才會出現，晚點再來看';
         return `<div class="wqi"><span class="ic" aria-hidden="true">${ic}</span><b>${E(x.n||'我的投稿')}</b><span><b>${lb}</b></span>
-          <small>${KIND[x.r?.[0]||x.k]||''}・查詢碼 <code>${x.c}</code>・${x.at?new Date(x.at).toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'}):'手動加入'}・${E(ds)}${s&&x.r[1]==='已受苦'&&!to(x.r)?'・<a href="#kuso">糞作鑑定所</a>':''}${s&&x.r[1]==='已唱'&&!to(x.r)?'・<a href="#songs">歌回圖鑑</a>':''} <button class="wqx" type="button" data-rm="${x.c}">移除</button></small>${s?to(x.r):''}</div>`}).join(''):'<p class="lvo">這台裝置還沒有投稿紀錄。</p>'}
+          <small>${KIND[x.r?.[0]||x.k]||''}・查詢碼 <code>${x.c}</code>・${x.at?new Date(x.at).toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'}):'手動加入'}・${E(ds)}${s&&x.r[1]==='已受苦'&&!to(x.r)?'・<a href="#kuso">糞作鑑定所</a>':''}${s&&x.r[1]==='已唱'&&!to(x.r)?'・<a href="#songs">歌回圖鑑</a>':''} <button class="wqx" type="button" data-rm="${x.c}">移除</button></small>${(x.r?.[0]||x.k)==='w'&&x.r?window.FWlab?.bar({st:x.r[1],rv:x.r[1]==='已受苦'&&x.r[2]})||'':''}${s?to(x.r):''}</div>`}).join(''):'<p class="lvo">這台裝置還沒有投稿紀錄。</p>'}
       <form><input id="wqin" aria-label="查詢碼" maxlength="9" placeholder="輸入 6 碼查詢碼" autocomplete="off" spellcheck="false"><button class="btn" type="submit">查詢</button></form><p class="small" role="status" style="margin:6px 0 0">${E(msg)}</p>`}
   box.addEventListener('submit',async e=>{e.preventDefault();const c=norm(box.querySelector('#wqin').value);
     if(!/^[2-9A-Z]{6}$/.test(c)){msg='查詢碼是 6 個英文或數字';draw();return}
@@ -58,5 +58,5 @@
     a.unshift({c,k:'',n:'',at:0});save(a);msg=Q[await hash(c)]?'找到了！':'暫時查不到這組查詢碼：剛送出的稿要幾分鐘才會出現，或請確認有沒有打錯';draw()});
   box.addEventListener('click',e=>{const g=e.target.closest('button.wqgo');if(g){g.dataset.k?FWkuso.open(g.dataset.k):FWsongs.open(g.dataset.s,g.dataset.d);return}
     const b=e.target.closest('[data-rm]');if(!b)return;save(all().filter(x=>x.c!==b.dataset.rm));msg='';draw()});
-  draw();
+  draw();document.addEventListener('fw-lab',draw);
 })();

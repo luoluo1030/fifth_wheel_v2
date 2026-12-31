@@ -71,7 +71,7 @@
       <h3 id="eadt" data-noi18n>${E(x.n)}</h3>${x.k!=='rest'&&x.s?`<p class="ea-s" data-noi18n>${E(x.s)}</p>`:''}
       ${x.img?`<figure class="ea-ph"><img ${IMGA(x.img,'240px')} alt="${E(x.n)}" loading="lazy" decoding="async"></figure>`:''}
       <dl>${x.rate?`<div><dt>評分</dt><dd>${stars(x.rate)}</dd></div>`:''}${lv?`<div><dt>價位</dt><dd class="ea-lv" aria-label="價位 ${lv.length}／3">${lv}<span>${'$'.repeat(3-lv.length)}</span></dd></div>`:''}${place(x)?`<div><dt>店在</dt><dd>${E(place(x))}</dd></div>`:''}${x.how?`<div><dt>${x.k==='rest'?'必點':'怎麼點'}</dt><dd data-noi18n>${E(x.how)}</dd></div>`:''}</dl>
-      ${x.x?`<p class="ea-x2" data-noi18n>${E(x.x)}</p>`:''}${x.tags.length?`<p class="ea-tags">${x.tags.map(t=>`<span>#${E(t)}</span>`).join('')}</p>`:''}
+      ${x.x?`<p class="ea-x2" data-noi18n>${E(x.x)}</p>`:''}${x.tags.length?`<p class="ea-tags">${x.tags.map(t=>`<span>#${E(t)}</span>`).join('')}</p>`:''}${window.FWmo?.eat(x)||''}
       ${/^https:\/\//.test(x.map||'')?`<a class="ea-map" href="${E(x.map)}" target="_blank" rel="noopener noreferrer">在地圖上看店家 ↗</a>`:''}
       <p class="ea-tk"><button type="button" class="btn" data-etk>存成點餐小票</button><small role="status"></small></p>
       <span class="ea-stamp" aria-label="推薦人：${x.who?WN[x.who]:'伍輪'}"><b>${x.who?STAMP[x.who]:'伍輪'}</b><small>推薦</small></span>`;

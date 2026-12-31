@@ -1,0 +1,7 @@
+FIFTH WHEEL 伍輪 品牌色
+主色 香蕉黃 #FFD23F
+文字黑 #1B1410
+珞珞 #B7B8FF
+諾琳 #FFB0B0
+Twitch 紫 #9146FF
+字體：Noto Sans TC（中文）、Bungee（英文標題）

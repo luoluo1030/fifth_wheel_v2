@@ -14,7 +14,7 @@
   if(k==='hours'){const R=window.FWROLL,L=R?.list('a')||[],id=+q.get('g'),g=L.find(g=>g.id===id)||(mk&&!id?L.find(g=>g.a?.[1]&&g.hl>600&&g.hn>60)||L[0]:null);
     if(g){const ac=['l','n'].map(w=>[w,R.list(w).find(x=>x.id===g.id)]).filter(([,x])=>x);
       put(`${typeof CV!=='undefined'&&CV.has(g.id)?`<img class="oc-cv" src="covers/${g.id}_full_1200w.webp" alt="">`:''}<h1>${E(g.n)}</h1>${ac.map(([w,x])=>`<div class="oc-r"><b>${w==='l'?'珞珞':'諾琳'}</b><span>${E(R.HR(x.h))}</span></div>${x.a?.[1]?`<div class="oc-a"><i style="width:${x.a[0]/x.a[1]*100}%"></i><em>成就 ${x.a[0]}／${x.a[1]}</em></div>`:''}`).join('')}`)}}
-  if(k==='kuso'){const K=window.FWkuso,no=q.get('no'),r=no?K?.rows.find(r=>K.no(r)===no):[...(K?.rows||[])].sort((a,b)=>String(b.d||'').localeCompare(a.d||''))[0];
+  if(k==='kuso'){const K=window.FWkuso,no=q.get('no'),r=no?K?.rows.flatMap(K.vers).find(r=>K.no(r)===no):[...(K?.rows||[])].sort((a,b)=>String(b.d||'').localeCompare(a.d||''))[0];
     if(r){const v=K.val(r,'kuso');put(`<h2>糞作鑑定</h2><h1>${E(K.name(r))}</h1><p class="oc-lv">${E(K.lv(v)||'未評分')}</p>${K.D.map(([k,l])=>{const s=K.val(r,k);return s==null?'':`<div class="oc-r"><b>${l}</b><span>${s}／10</span></div><div class="oc-a"><i style="width:${s*10}%"></i></div>`}).join('')}<p class="oc-s">${r.s?E(r.s)+'　':''}鑑定人 ${E(r.who||'伍輪')}</p>`)}}
   if(k==='cast'){const draw=()=>{const w=p('who'),R=rows(today()),names=w?MEM.filter(m=>w.split(',').includes(m[0])).map(m=>m[1]):[...new Set(R.flatMap(r=>r.who==='w'?MEM.map(m=>m[1]):[r.who==='l'?'珞珞':'諾琳',...(r.p||[]),...String(r.s||'').split(/[、,，／/]/).map(s=>s.trim()).filter(Boolean)]))];
       const L=[...names,...p('guest').split(/[、,，]/).map(s=>s.trim()).filter(Boolean)];if(!L.length&&mk)L.push('珞珞','諾琳','CC','大梅');

@@ -24,7 +24,7 @@
   const range=b=>b.from||b.to?`${b.from?b.from.replace(/-/g,'/'):''} ～ ${b.to?b.to.replace(/-/g,'/'):''}`:'';
   const bare=t=>String(t||'').replace(/^[^\p{L}\p{N}]+/u,'');   // 牌子上不放 emoji
   // 每個信箱各留一份草稿，只留在這次開頁期間（不寫進裝置，共用電腦也不會看到別人的草稿）
-  const DR={},keep=()=>{const f=$('askf');if(f)DR[f.dataset.box]={t:f.t.value,n:f.n.value}};
+  let PRE='';const pre=t=>{PRE=t;const f=$('askf');if(f&&!f.t.value){f.t.value=t;PRE='';left()}};const DR={},keep=()=>{const f=$('askf');if(f)DR[f.dataset.box]={t:f.t.value,n:f.n.value}};
   // 字數跟收件端一樣算（一個 emoji 算 1，組合 emoji 算好幾個）；輸入框的 maxlength 算法不同，所以在這裡擋
   const MAX=500,left=()=>{const f=$('askf');if(f)$('askc').textContent=`還可以寫 ${Math.max(0,MAX-[...f.t.value].length)} 字`};
   const cut=t=>{if([...t.value].length<=MAX)return;const p=t.selectionStart,over=[...t.value].length-MAX,a=[...t.value.slice(0,p)];const h=a.slice(0,Math.max(0,a.length-over)).join('');t.value=[...(h+t.value.slice(p))].slice(0,MAX).join('');t.setSelectionRange(h.length,h.length)};
@@ -41,7 +41,7 @@
     if(!L.some(b=>b.id===cur))cur=(L.find(b=>b.id===want)||L.find(b=>b.open)||L[0]).id;
     t.hidden=L.length<2;$('askh').textContent=L.length>1?'今天收哪一種信':bare(L[0].title);
     t.innerHTML=L.length>1?L.map(b=>`<button class="chip" type="button" role="tab" aria-selected="${b.id===cur}" data-askb="${esc(b.id)}">${esc(bare(b.title))}${b.open||/已結束/.test(b.title)?'':' <small>（已結束）</small>'}</button>`).join(''):'';
-    const b=L.find(x=>x.id===cur),W=wall(),dr=(keep(),DR[cur]||{t:'',n:''});if(rd>=W.length)rd=-1;
+    const b=L.find(x=>x.id===cur),W=wall(),dr=(keep(),DR[cur]||{t:'',n:''});if(PRE){if(!dr.t)dr.t=PRE;PRE=''}if(rd>=W.length)rd=-1;
     const ds=`${esc(b.desc||'')}${range(b)?` <small>開放期間：${esc(range(b))}</small>`:''}`;$('askd').innerHTML=L.length>1?'':ds;/* 信箱不只一個時，牌子放按鈕，說明寫在信紙上 */$('askp').textContent=b.open?'收件中':'收完了';holes(W.length,W);
     const m=W[rd],form=b.open?`<form class="ff" id="askf" data-box="${esc(b.id)}" novalidate${m?' hidden':''}>
         <h3>寫一封不用署名的信</h3>${L.length>1&&(b.desc||range(b))?`<p class="ds">${ds}</p>`:''}
@@ -75,5 +75,5 @@
   const on=()=>location.hash==='#ask';
   addEventListener('hashchange',()=>{if(on())refresh()});
   if(on())refresh();
-  FW.ask={refresh,get:()=>D};
+  FW.ask={refresh,pre,get:()=>D};
 })();

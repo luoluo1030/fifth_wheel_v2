@@ -34,7 +34,7 @@ function filmForm(f){f=f||{id:'',pub:true,st:'done',k:'anime'};
     <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px"><label class="pthumb" style="display:grid;gap:6px;cursor:pointer;width:120px"><div class="ph" ${bg(f.img)} style="aspect-ratio:2/3;border:2px solid var(--line);border-radius:8px;background:var(--bg) center/cover no-repeat;display:grid;place-items:center">${f.img?'':'🎬'}</div><span class="note" style="margin:0">海報（裁成 2:3）</span><input type="file" accept="image/*" data-fmimg hidden></label><input type="hidden" name="img" value="${esc(f.img||'')}">
     <p class="note" style="margin:0;flex:1;min-width:200px">海報可以存官方海報圖再上傳。沒有海報時，網站會用片名畫一張色塊海報。看完要填「看完日期」，網站的膠卷才會排在正確的月份；最新看完的那部會上看板。🔒 欄位只存在後台。</p></div>
     <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">${FMF.map(fld).join('')}</div>
-    <p class="note" id="fmMsg"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" type="submit">存檔</button><button class="btn" type="button" id="fmX">取消</button>${f.id?'<button class="btn" type="button" id="fmDel">刪除</button>':''}</div></form>`;
+    ${moHtml('films',f)}<p class="note" id="fmMsg"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" type="submit">存檔</button><button class="btn" type="button" id="fmX">取消</button>${f.id?'<button class="btn" type="button" id="fmDel">刪除</button>':''}</div></form>`;
   $('fmF').scrollIntoView({block:'start',behavior:'smooth'})}
 function startFilms(){if(!$('fmList'))return;db.collection('films').onSnapshot(s=>{FILMS={};s.docs.forEach(d=>FILMS[d.id]=d.data());renderFilms()},err);
   $('fmNew').addEventListener('click',()=>filmForm());
@@ -56,4 +56,4 @@ function startFilms(){if(!$('fmList'))return;db.collection('films').onSnapshot(s
     if(d.yr&&!/^\d{4}$/.test(d.yr)){$('fmMsg').textContent='上映年份請填四位數字，例如 2023';return}
     if(d.link&&!/^https:\/\//.test(d.link)){$('fmMsg').textContent='預告片連結請用 https:// 開頭';return}
     if(d.spo&&!d.note)d.spo=false;
-    if(await save(db.doc('films/'+d.id),d,'影片已存檔，約 3 分鐘後會更新到網站'))$('fmEdit').innerHTML=''})}
+    if(await save(db.doc('films/'+d.id),moClean({...d,...moRead(e.target)}),'影片已存檔，約 3 分鐘後會更新到網站'))$('fmEdit').innerHTML=''})}
