@@ -4234,7 +4234,8 @@ button.ftadm{border:0;background:none;font:inherit;font-size:.9em;cursor:pointer
 /* fw-hificss */
 /* 黑膠收藏間的聆聽設備（fw-hifi.js）：共用的木展示櫃（.rm-cab）當音響櫃，每個人一層。
    訊號線從前一件的正下方垂到下一件；窄螢幕改成直的清單，線走在左邊。顏色寫死，晚上 --ink 變淺也看得清楚 */
-#vinyl .hf-go{margin:16px 0 0}
+#vinyl .hf-go{margin:12px 0 0}
+#vinyl .hf-go .btn{border:solid transparent;border-width:13px 15px;border-image:url(../assets/museum/plate.webp) 46 46 fill/14px;border-radius:0;background:none;color:#4a2b26;font-weight:700;line-height:1.5;min-height:52px;padding:0 8px;box-shadow:none;filter:drop-shadow(0 3px 2px rgba(43,20,16,.35))}
 #vinyl .hf-ld{margin:6px 0 18px;color:var(--soft)}
 #hfh{scroll-margin-top:90px}#hfh:focus{outline:none}
 #vinyl .hf-in{container-type:inline-size;margin:-2px;padding:clamp(10px,2cqw,26px) clamp(12px,2.4cqw,30px) clamp(16px,2.4cqw,30px);background:radial-gradient(ellipse 70% 60% at 50% 0,rgba(255,196,96,.2),transparent),#2b1710 url(../assets/museum/back.webp) 0 0/640px;box-shadow:inset 0 16px 22px -8px rgba(15,5,2,.8),inset 18px 0 22px -16px rgba(15,5,2,.8),inset -18px 0 22px -16px rgba(15,5,2,.8);color:#fff3dc}
