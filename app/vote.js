@@ -18,6 +18,7 @@
   const setMine=(id,k)=>{try{localStorage.setItem('fw-vote-'+id,k)}catch(e){}};
   async function load(){if(FW.mock)return mock.get();const b=base();if(!b)throw new Error('no worker');
     const r=await fetch(b+'/api/vote',{cache:'no-cache'});if(!r.ok)throw new Error('http '+r.status);return r.json()}
+  window.FWvoteLoad=load;
   async function send(id,k){
     if(FW.mock){const m=mock.get();const old=mine(id);m.poll.opts.forEach(o=>{if(o.k===old)o.v--;if(o.k===k)o.v++});mock.set(m);return{poll:m.poll}}
     const r=await fetch(base()+'/api/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,k,v:vid(),website:''})});

@@ -1,0 +1,15 @@
+/* 首頁第一屏：代表作和博物館入口（沒開台時才出現，樣式沿用首頁的木框和紙卡） */
+#home:not(.hv-on) :is(.hv,.hv-p){display:none}
+#home.hv-on .ctas .btn.p:not(.hv-p){background:var(--pa);color:var(--ik);border-color:#fff #b98f57 #b98f57 #fff}
+#home .hv{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;max-width:460px;margin:18px 0 0}
+#home :is(.hv-v,.hv-m){all:unset;box-sizing:border-box;cursor:pointer;display:grid;align-content:start;color-scheme:light;background:var(--pa);color:var(--ik);border:3px solid;border-color:#fff #b98f57 #b98f57 #fff;box-shadow:0 4px 0 #0003;padding:6px 8px 8px}
+#home :is(.hv-v,.hv-m):hover{filter:brightness(1.06)}
+#home .hv i{position:relative;display:block;height:104px;margin:0 0 6px;background:#241510}
+#home .hv i img{width:100%;height:100%;object-fit:cover;display:block}
+#home .hv-v i::after{content:"";position:absolute;left:50%;top:50%;width:48px;height:48px;translate:-50% -50%;border-radius:50%;background:linear-gradient(90deg,#0000,#0000),conic-gradient(from 0deg,#1e4a3a,#1e4a3a);box-shadow:0 0 0 3px #f8dc93;}
+#home .hv-v i::before{content:"";position:absolute;z-index:1;left:50%;top:50%;translate:-36% -50%;border:solid #0000;border-width:11px 0 11px 18px;border-left-color:#f8dc93}
+#home .hv-m i{background:#e8cf9d url(../assets/museum/lb_shut.webp) 50%/contain no-repeat}
+#home .hv b{font-size:16px;line-height:1.35}#home .hv small{font-size:13px;line-height:1.4;color:#5f3f31;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#home .hv :is(.hv-v,.hv-m):focus-visible,#home :is(.hv-v,.hv-m):focus-visible{outline:4px solid #30325f;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+#home.hv-on .clock{margin-top:14px}
+@media(max-width:760px){#home.hv-on .txt{display:flex;flex-direction:column;align-items:stretch}#home.hv-on .txt>*{order:3}#home.hv-on .txt>:is(h1,h2){order:0}#home.hv-on .txt>.tag{order:1}#home.hv-on .txt>.hv{order:2;margin:0 0 16px;max-width:none}#home .hv i{height:92px}#home.hv-on .hv-p{display:none}}

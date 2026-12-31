@@ -129,7 +129,7 @@
       <div class="ts-stage"><div class="ts-dome"><div class="ts-in"></div><i class="ts-glass" aria-hidden="true"></i></div><div class="ts-ped" aria-hidden="true"></div>
         <p class="ts-hint"></p>${M.length>1||M.length&&window.FWP?.save()?`<div class="ts-modes" role="group" aria-label="展示方式">${M.map(([k,n])=>`<button type="button" data-tm="${k}" aria-pressed="false">${n}</button>`).join('')}</div>`:''}</div>
       <div class="ts-card"><p class="ts-cat">${KIND[t.k][0]} ${KIND[t.k][1]}${t.ser?`・${E(t.ser)}`:''}</p><h3>${E(t.n)}</h3>${t.sec?'<p class="ts-secb">★ 隱藏款</p>':''}
-        <dl>${dl.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${t.story?`<p class="ts-story">${E(t.story)}</p>`:''}
+        <dl>${dl.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${window.FWmo?.note(t.story,t.who,'ts-story')||''}
         <div class="ts-ctl"><button class="btn" type="button" data-tn="-1"${ix<1?' disabled':''}>‹ 上一件</button><button class="btn" type="button" data-tn="1"${ix>=L.length-1?' disabled':''}>下一件 ›</button>${window.FWask?.('toy',t.id)||''}<button class="btn" type="button" data-tx>關閉</button></div></div></div>`;
     view.dataset.ix=ix;view._L=L;
     if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}

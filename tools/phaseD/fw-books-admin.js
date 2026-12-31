@@ -12,6 +12,7 @@ const BKF=[{k:'n',label:'書名',max:120,ph:'例如：原子習慣'},{k:'au',lab
   {k:'rate',label:'評分',list:[['','不評分'],...[5,4.5,4,3.5,3,2.5,2,1.5,1,.5].map(r=>[String(r),'★'.repeat(Math.floor(r))+(r%1?'½':'')+` ${r}`])]},
   {k:'tags',label:'標籤（用「、」或空格隔開）',max:120,ph:'例如：小說、推理'},
   {k:'one',label:'一句心得（書架上會先看到）',max:120,full:1,ph:'例如：一個晚上看完，結尾起雞皮疙瘩。'},
+  {k:'fav',label:'最喜歡的段落在哪裡（選填，會印在藏書章旁邊）',max:60,ph:'例如：第 7 章、第 183 頁'},
   {k:'quote',label:'金句摘錄',type:'textarea',full:1,max:600,ph:'書裡最喜歡的一句話'},
   {k:'note',label:'心得',type:'textarea',full:1,max:2000,ph:'讀完的感想、推薦給誰…'},
   {k:'link',label:'書籍介紹連結（https 開頭，選填）',max:300,full:1,ph:'例如博客來、讀墨的書籍頁'},
