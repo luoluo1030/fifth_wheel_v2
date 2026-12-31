@@ -880,7 +880,7 @@ rep('</head>', '<style id="fw-touch">\n' + open(os.path.join(here, 'fw-touch.css
 import re
 per = [l for l in open(os.path.join(here, 'fw-room.js'), encoding='utf-8').read().split('\n') if l.startswith('window.FWper=')]; assert len(per) == 1
 rep('</head>', '<style id="fw-homenight">\n' + open(os.path.join(here, 'fw-homenight.css'), encoding='utf-8').read() + '</style>\n</head>')
-rep('<title>', '<script id="fw-homenightjs">\n' + per[0] + '\n' + open(os.path.join(here, 'fw-homenight.js'), encoding='utf-8').read() + '</script>\n<title>')
+rep('<title>', '<script id="fw-homenightjs">\n' + open(os.path.join(here, 'fw-prefs0.js'), encoding='utf-8').read() + per[0] + '\n' + open(os.path.join(here, 'fw-homenight.js'), encoding='utf-8').read() + '</script>\n<title>')
 # 主視覺的圖由 fw-homenight.js 填（白天、晚上不同張），不寫 src 才不會兩張都下載；關掉 JavaScript 的人看原本那張
 for n in ('luoluo', 'noreen'):
     i = s.index(f'<img class="hero-art" src="assets/home/{n}-banner.webp'); j = s.index('>', i) + 1; img = s[i:j]
@@ -1031,9 +1031,20 @@ rep('</body>', '<script id="fw-keepjs">\n' + open(os.path.join(here, 'fw-keep.js
 # ---- 2026-12-31 外部精修清單補做第三批：直播抽選台 #draw-live 和直播畫面 ?obs=stage
 rep('</head>', '<style id="fw-stagecss">\n' + open(os.path.join(here, 'fw-stage.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-stagejs">\n' + open(os.path.join(here, 'fw-stage.js'), encoding='utf-8').read() + '</script>\n</body>')
+# ---- 2026-12-31 OBS 資訊卡 ?obs=card（要排在 fw-stage 後面，用它的主題外框）
+rep('</head>', '<style id="fw-obscardcss">\n' + open(os.path.join(here, 'fw-obscard.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-obscardjs">\n' + open(os.path.join(here, 'fw-obscard.js'), encoding='utf-8').read() + '</script>\n</body>')
 # ---- 2026-12-31 用 13 張素材做的：實況桌、主題游標、限定章、徽章展示框、包裝動畫、失物招領處
 rep('</head>', '<style id="fw-propscss">\n' + open(os.path.join(here, 'fw-props.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-propsjs">\n' + open(os.path.join(here, 'fw-props.js'), encoding='utf-8').read() + '</script>\n</body>')
 # 展品視窗、點歌清單的英文標籤
 rep('</body>', '<script id="fw-endlgjs">\n' + open(os.path.join(here, 'fw-endlg.js'), encoding='utf-8').read() + '</script>\n</body>')
+# ---- 2026-12-31 部分執行補完第一批：參觀設定（最早執行的部分 fw-prefs0.js 放在 <head>，跟夜燈版同一段）
+rep('</head>', '<style id="fw-prefscss">\n' + open(os.path.join(here, 'fw-prefs.css'), encoding='utf-8').read() + '</style>\n<script>FWP.css()</script>\n</head>')
+rep('</body>', '<script id="fw-prefsjs">\n' + open(os.path.join(here, 'fw-prefs.js'), encoding='utf-8').read() + '</script>\n</body>')
+rep("""${same?' cont':''}${on&&r.st==='cancel'?' cxl':''}">""", """${same?' cont':''}${on&&r.st==='cancel'?' cxl':''}"${on?` data-sd="${x.toISOString().slice(0,10)}|${r.who}|${r.st==='tbd'?'':esc(r.t||'')}"`:''}>""")
+rep('</body>', '<script id="fw-schedlogjs">\n' + open(os.path.join(here, 'fw-schedlog.js'), encoding='utf-8').read() + '</script>\n</body>')
+rep('<div class="fw-mtools">', '<div class="fw-mtools"><button class="fw-snd" type="button" data-prefs>⚙ 參觀設定</button>')
+rep('<div class="fw-tools">', '<div class="fw-tools"><button class="fw-snd" type="button" data-prefs title="參觀設定" aria-label="參觀設定">⚙</button>')
+rep('<a class="ftadm" href="privacy/">', '<button type="button" class="ftadm" data-prefs>⚙ 參觀設定</button><a class="ftadm" href="privacy/">')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

@@ -74,10 +74,10 @@ ${x?`<p class="mu-t">${esc(x.name)}</p><p class="mu-a">${esc(x.artist)}</p>`:''}
     for(let j=0;j<4;j++)[[.12,1],[.27,.8],[.74,.62],[.89,.5]].forEach(([t,v])=>{const s=Math.round((j*1.6+t)*R),f=88+(j%2)*7;let p=0,q=0;
       for(let i=0;i<R*.16;i++){const u=i/R,r=Math.random()*2-1;p+=(r-p)*.22;q+=(p-q)*.05;d[(s+i)%n]+=v*Math.min(1,u*900)*(Math.sin(6.283*f*u)*Math.exp(-u*30)*.34+(p-q)*Math.exp(-u*75)*.8)}});return b};
   const S=P.querySelector('[data-rail]');let au=null,vol=0;
-  const rail=()=>{const on=!!FW.sfxOn?.(),want=on&&navigator.userActivation?.hasBeenActive!==false&&location.hash==='#spotify'&&!document.hidden&&!document.getElementById('fw-bgm');
+  const rail=()=>{const on=!!(FW.bgOn||FW.sfxOn)?.(),want=on&&navigator.userActivation?.hasBeenActive!==false&&location.hash==='#spotify'&&!document.hidden&&!document.getElementById('fw-bgm');
     S.setAttribute('aria-pressed',on);const l=on?'關掉車聲':'打開車聲';if(S.lastChild.textContent!==l)S.lastChild.textContent=l;S.firstChild.textContent=on?'🔊':'🔇';
     try{if(want&&!au){const c=new (window.AudioContext||window.webkitAudioContext)(),g=c.createGain(),src=c.createBufferSource();g.gain.value=0;src.buffer=loop(c);src.loop=true;src.connect(g).connect(c.destination);src.start();au={c,g}}
       if(!au)return;if(want&&au.c.state==='suspended')au.c.resume();
-      if(want!==!!vol){vol=want?.28:0;au.g.gain.setTargetAtTime(vol,au.c.currentTime,want?.6:.15);if(!want)setTimeout(()=>{if(!vol)au.c.suspend()},900)}}catch(e){}};
-  S.addEventListener('click',()=>FW.sfxToggle());document.addEventListener('click',()=>setTimeout(rail));document.addEventListener('visibilitychange',rail);addEventListener('hashchange',rail);setInterval(rail,1000);rail();window.__fwRail={loop,get vol(){return vol},get st(){return au?.c.state}};
+      const to=want?.4*(window.FWP?.p.bv??70)/100:0;if(to!==vol){vol=to;au.g.gain.setTargetAtTime(vol,au.c.currentTime,want?.6:.15);if(!want)setTimeout(()=>{if(!vol)au.c.suspend()},900)}}catch(e){}};
+  S.addEventListener('click',()=>FWP.set({bg:!FW.bgOn()}));document.addEventListener('fw-prefs',()=>rail());document.addEventListener('click',()=>setTimeout(rail));document.addEventListener('visibilitychange',rail);addEventListener('hashchange',rail);setInterval(rail,1000);rail();window.__fwRail={loop,get vol(){return vol},get st(){return au?.c.state}};
 }

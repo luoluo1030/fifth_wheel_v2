@@ -87,10 +87,10 @@
   document.addEventListener('click',e=>{const b=e.target.closest('[data-snack]');if(!b)return;const n=FW.snack.give(b.dataset.snack);b.querySelector('small b').textContent=n;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');FW.sfx('tick')});
 
   /* ---------- 2.4 介面音效（Web Audio 即時合成，預設靜音） ---------- */
-  let AC=null;const ac=()=>AC??=new (window.AudioContext||window.webkitAudioContext)();
+  let AC=null,OUT;const ac=()=>{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();OUT=AC.createGain();OUT.connect(AC.destination)}OUT.gain.value=(window.FWP?.p.sv??100)/100;return AC}; // 音量在參觀設定
   const SND='fw-sfx-v1';FW.sfxOn=()=>LS.get(SND,false)===true;
   const noise=(c,sec)=>{const b=c.createBuffer(1,Math.ceil(c.sampleRate*sec),c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b};
-  FW.sfx=(kind,force)=>{if(!force&&!FW.sfxOn())return;try{const c=ac();const t=c.currentTime,g=c.createGain();g.connect(c.destination);
+  FW.sfx=(kind,force)=>{if(!force&&!FW.sfxOn())return;try{const c=ac();const t=c.currentTime,g=c.createGain();g.connect(OUT);
     if(kind==='slide'){// 黑膠滑出紙套：帶通濾波的沙沙聲往上掃
       const s=c.createBufferSource();s.buffer=noise(c,.45);const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(500,t);f.frequency.exponentialRampToValueAtTime(3200,t+.4);
       g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.45);s.connect(f).connect(g);s.start(t);s.stop(t+.46)}
@@ -98,7 +98,7 @@
       const o=c.createOscillator(),m=c.createOscillator(),mg=c.createGain();m.frequency.value=30;mg.gain.value=60;m.connect(mg).connect(o.frequency);o.type='triangle';o.frequency.setValueAtTime(300,t);o.frequency.exponentialRampToValueAtTime(900,t+.25);
       g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);o.start(t);m.start(t);o.stop(t+.3);m.stop(t+.3)}
     else if(kind==='win'){// 抽中了：三個音往上
-      [523,659,784].forEach((f,i)=>{const o=c.createOscillator(),e=c.createGain(),a=t+i*.11;o.type='triangle';o.frequency.value=f;e.gain.setValueAtTime(0,a);e.gain.linearRampToValueAtTime(.12,a+.015);e.gain.exponentialRampToValueAtTime(.001,a+.35);o.connect(e).connect(c.destination);o.start(a);o.stop(a+.36)})}
+      [523,659,784].forEach((f,i)=>{const o=c.createOscillator(),e=c.createGain(),a=t+i*.11;o.type='triangle';o.frequency.value=f;e.gain.setValueAtTime(0,a);e.gain.linearRampToValueAtTime(.12,a+.015);e.gain.exponentialRampToValueAtTime(.001,a+.35);o.connect(e).connect(OUT);o.start(a);o.stop(a+.36)})}
     else{// 短促的點擊聲
       const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(620,t+.06);
       g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g);o.start(t);o.stop(t+.09)}
@@ -112,7 +112,7 @@
     if(crk){try{crk.src.stop();crk.c.close?.()}catch(e){}crk=null;return false}
     try{const c=new (window.AudioContext||window.webkitAudioContext)();const sec=4,b=c.createBuffer(1,c.sampleRate*sec,c.sampleRate),d=b.getChannelData(0);
       for(let i=0;i<d.length;i++){d[i]=(Math.random()*2-1)*.012;if(Math.random()<.00035){const a=(Math.random()*.6+.25)*(Math.random()<.5?-1:1);for(let k=0;k<40&&i+k<d.length;k++)d[i+k]+=a*Math.exp(-k/6)}}
-      const src=c.createBufferSource();src.buffer=b;src.loop=true;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=120;const g=c.createGain();g.gain.value=.5;
+      const src=c.createBufferSource();src.buffer=b;src.loop=true;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=120;const g=c.createGain();g.gain.value=.7*(window.FWP?.p.bv??70)/100;
       src.connect(hp).connect(lp).connect(g).connect(c.destination);src.start();crk={c,src};return true}catch(e){crk=null;return false}}};
 
   /* ---------- 2.4 View Transitions（瀏覽器支援、使用者沒有關閉動態效果時才用） ---------- */

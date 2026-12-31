@@ -386,7 +386,12 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     const r=await pg.evaluate(()=>{const e=[],K=FWkuso,g=[[0,'意外地正常'],[2,'略有異味'],[4,'開始不對勁'],[6,'精神耐力測試'],[8,'人類文明的考驗'],[10,'伍輪國家級指定糞作']];for(const[v,t]of g)if(K.lv(v)!==t)e.push('等級不對：'+v);if(K.lv(null))e.push('沒評分不該有等級');
       const p=document.querySelector('[data-rpool]'),t=document.querySelector('[data-rtag]'),n=()=>+document.querySelector('[data-rn]').textContent.match(/\d+/)[0],a=FWG.G.filter(g=>(g.t||[]).length).slice(0,2);localStorage.setItem('fw-roll-pick',JSON.stringify(a.map(g=>g.id)));p.value='pick';p.dispatchEvent(new Event('change',{bubbles:true}));if(n()!==2)e.push('候選清單款數不對：'+n());
       t.value=a[0].t[0];t.dispatchEvent(new Event('change',{bubbles:true}));const w=a.filter(g=>g.t.includes(a[0].t[0])).length;if(n()!==w)e.push('標籤沒有套到候選清單');
-      t.value='';t.dispatchEvent(new Event('change',{bubbles:true}));localStorage.setItem('fw-roll-hist',JSON.stringify([{id:a[0].id,n:a[0].n,at:Date.now(),k:'pick'}]));document.querySelector('[data-rcd]').click();if(n()!==1)e.push('抽過的沒有跳過');return e});if(r.length)throw new Error(r.join('、'));
+      t.value='';t.dispatchEvent(new Event('change',{bubbles:true}));localStorage.setItem('fw-roll-hist',JSON.stringify([{id:a[0].id,n:a[0].n,at:Date.now(),k:'pick'}]));const C=document.querySelector('[data-rr=cd]');C.value='7';C.dispatchEvent(new Event('change',{bubbles:true}));if(n()!==1)e.push('抽過的沒有跳過');
+      // 排除條件和紀錄（R10-18、R10-20）：剛滿期限不算、資料不夠要說、全部排除可以放寬、紀錄留候選名單
+      const R=FWROLL,D=864e5,ha=(id,d)=>localStorage.setItem('fw-roll-hist',JSON.stringify([{id,n:'x',at:Date.now()-d*D,k:'all'}]));ha(a[0].id,7);if(R.sift(a,{cd:7}).out.cd)e.push('剛滿 7 天還在排除');ha(a[0].id,6.9);if(R.sift(a,{cd:7}).out.cd!==1)e.push('6.9 天沒有排除');
+      if(!R.sift(R.list('a'),{dn:1}).un)e.push('破關沒有「無法判定」');if(R.sift(R.list('a'),{dn:1,un:1}).un)e.push('選了也排除，還留著無法判定的');
+      R.FL.set(a[1].id,'rf');const z=R.sift([a[1]],{rf:1});if(z.R.length||z.out.rf!==1||!/rroff|放寬/.test(R.relax(z,'rr')))e.push('退款的沒有排除或不能放寬');R.FL.set(a[1].id,'');
+      localStorage.removeItem('fw-roll-hist');R.log(a[0],'all',{w:'a',t:'',r:{cd:7},L:a});R.log(a[1],'all',{w:'a',t:'',r:{},L:a});const H=R.hist();if(H[0].N!==a.length||H[0].c[0][1]!==a[0].n||!H[0].re||H[1].re)e.push('紀錄沒有候選名單或重抽');return e});if(r.length)throw new Error(r.join('、'));
     await pg.evaluate(()=>location.hash='#kuso');if(await pg.$('#ksc [data-kcert]')){await pg.click('#ksc [data-kcert]');await pg.waitForSelector('.fw-cert[open] canvas',{timeout:5000})}});
   // 2026-12-31 精修清單補做第一批
   for(const[n,o]of[['桌機',{viewport:{width:1400,height:900},timezoneId:'America/New_York'}],['iPhone',{...devices['iPhone 13'],timezoneId:'America/New_York'}]]){
@@ -568,6 +573,22 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     if((await pg.locator('[data-k=clip3]').boundingBox()).width<70)throw new Error('剪輯台的鏡頭格太窄')},devices['iPhone 13']);
   await page('閉館之後（第 0 部）','after-hours/zero/index.html','',async pg=>{await pg.waitForSelector('#start:not([disabled])',{timeout:20000});
     await pg.click('#start');await pg.waitForTimeout(600);if(await pg.isHidden('#hud'))throw new Error('按第一夜沒有進遊戲')},devices['iPhone 13']);
+  // file:// 讀不到樣式表內容，字級只看標記有沒有套上
+  // 參觀設定（R08-18）：開得起來、改了馬上生效、重新整理還在、恢復預設
+  await page('參觀設定','index.html','#cards',async pg=>{const bad=[],sz=()=>pg.evaluate(()=>[+(document.documentElement.dataset.fs||0),matchMedia('(prefers-reduced-motion: reduce)').matches,document.documentElement.scrollWidth-innerWidth]);const [a]=await sz();
+    await pg.evaluate(()=>FWP.open());if(!await pg.$('#fw-prefs[open]'))bad.push('設定打不開');await pg.evaluate(()=>FWP.set({fs:2,mo:2,hq:1}));await pg.reload({waitUntil:'load'});await pg.waitForTimeout(900);const [b,m,w]=await sz();
+    if(b<=a)bad.push('字級沒有記住');if(!m)bad.push('動畫沒有關');if(w>1)bad.push('特大字超出畫面 '+w);await pg.evaluate(()=>FWP.set({...FWP.DEF}));await pg.reload({waitUntil:'load'});await pg.waitForTimeout(600);const [c,n]=await sz();if(c!==a||n)bad.push('恢復預設沒有回來');if(bad.length)throw new Error(bad.join('、'))},devices['iPhone 13']);
+  // 續逛（R08-16）：回站問一次，按繼續就回到那一館和關鍵字；從展品連結進來不問
+  for(const [n,u,want] of [['','',1],['（分享連結）','?show=x#myshow',0]])await page('續逛'+n,'index.html',u,async pg=>{await pg.evaluate(()=>{sessionStorage.clear();localStorage.setItem('fw-last',JSON.stringify({h:'closet',y:0,at:Date.now(),f:['毛衣'],b:[],q:'毛衣',it:null}))});await pg.addInitScript(()=>{if(!window.name){sessionStorage.removeItem('fw-ses');window.name='1'}});
+    // 離開頁面時會把目前的館寫回去，所以在新頁面開始前再放一次
+    await pg.addInitScript(()=>{if(window.name==='1'){localStorage.setItem('fw-last',JSON.stringify({h:'closet',y:0,at:Date.now(),f:['毛衣'],b:[],q:'毛衣',it:null}));window.name='2'}});await pg.reload({waitUntil:'load'});await pg.waitForTimeout(900);
+    const b=await pg.$('#fw-res');if(!!b!==!!want)throw new Error(want?'沒有問要不要繼續':'從分享連結進來不該問');if(want){await pg.click('#fw-res [data-r="1"]');await pg.waitForTimeout(1200);const r=await pg.evaluate(()=>[location.hash,document.querySelector('#closet input[type=search]').value]);if(r.join()!=='#closet,毛衣')throw new Error('沒有回到原來的地方：'+r)}});
+  // 週表行車異動公告：示範資料要列出來；沒有異動時整塊不出現
+  await page('行車異動公告','index.html','?sldemo=1#schedule',async pg=>{const n=await pg.evaluate(()=>[...document.querySelectorAll('#schedule .sl-t')].filter(e=>e.getClientRects().length).length);if(!n)throw new Error('示範資料沒有列出來')});
+  // 默契測驗分享：同一個網址打開，題目和選項順序一樣
+  await page('測驗分享','index.html','?quiz=abc123#fans',async pg=>{const r=await pg.evaluate(()=>{const Q=FW.qz;if(!Q)return'沒有 FW.qz';const {seed,L}=Q.bank(),c=Q.code(seed,L),x=Q.read(c),y=Q.read(c),k=o=>JSON.stringify(o.L.map(q=>[q.q,q.a,q.o]));if(L.length!==10||x.L.length!==10||k(x)!==k(y)||k(x)!==k({L}))return'題目不一樣';return Q.read('亂寫')||Q.read(seed+'~不存在:1').L.length?'壞掉的網址沒有擋':''});if(r)throw new Error(r)});
+  // OBS 資訊卡（R10-24）：每種單獨打開都要有內容；沒資料就是空的
+  for(const [k,x,w] of [['hours','&g=550','Left 4 Dead 2'],['kuso','&mock=true','糞作指數'],['cast','&who=l,c&guest=小明','小明'],['count','&t=跨年&to=2099-01-01T00:00','跨年'],['goal','&i=甲|乙','完成 0／2'],['goal','','']])await page('OBS 資訊卡 '+k+(x?'':' 空'),'obs/card/index.html?kind='+k+x,'',async pg=>{await pg.waitForSelector('#fwobs',{state:'attached'});const t=await pg.evaluate(()=>document.querySelector('#fwobs').textContent);if(w?!t.includes(w):t)throw new Error('內容不對：'+t)});
   for(const o of ['ask','bingo','control','counter','doodle','now-playing','roll','schedule-ticker','vote'])await page('OBS '+o,`obs/${o}/index.html`);
   await page('提問箱直播視窗','admin/ask/index.html');
   await page('後台（mock，逐一點分頁）','admin/index.html','?mock=true',async pg=>{

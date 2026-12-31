@@ -1,6 +1,7 @@
 /* OBS 畫面的主題外框（2026-12-31）。圖在 assets/keep/th-*.webp（一般）和 thw-*.webp（寬的卡片用）。
    套用前先載入圖，載不到就不加 class，維持原本的樣式 */
 .thm{border-style:solid!important;border-color:transparent!important;border-radius:0!important;box-shadow:none!important;background-clip:padding-box!important;border-width:calc(var(--t)*var(--k)) calc(var(--r)*var(--k)) calc(var(--b)*var(--k)) calc(var(--l)*var(--k))!important;--k:.75px}
+.oc.thm{--k:.8px;background-color:#ffe9c4;padding:10px 20px 14px}
 .card.thm{--k:.9px;background-color:#ffe9c4;padding:14px 24px 18px}.rl-o.thm{--k:1px;padding:12px 18px}
 .dl-v.thm{padding:8px 12px 10px;background-image:none}.dl-v.thm .dl-top{margin-bottom:8px}.dl-v.thm .dl-sub{margin:10px -12px -10px}.fw-obs-stage .dl-v.thm .dl-vs .dl-cv{max-height:150px}
 .th-wood{--t:120;--r:43;--b:32;--l:44;border-image:url(../assets/keep/th-wood.webp) 120 43 32 44 stretch!important}.th-wood.th-wide{border-image-source:url(../assets/keep/thw-wood.webp)!important}:is(.dl-v,.rl-o).th-wood{background-color:#4a2417!important}
