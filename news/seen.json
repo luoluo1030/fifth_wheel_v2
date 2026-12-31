@@ -1331,14 +1331,18 @@
 "grnmouse": 0,
 "grnpad": 0,
 "grnpc": 0,
+"grnps5pad": 1798739949,
 "grnpsu": 0,
 "grnram": 0,
 "grnssd": 0,
+"grnswitch": 1798739949,
 "grpad": 0,
+"grps5pad": 1798739949,
 "grpsu": 0,
 "grram": 0,
 "grssd": 0,
-"grssd2": 0
+"grssd2": 0,
+"grswitch": 1798739949
 },
 "HL": {
 "https://www.youtube.com/shorts/o69wlHPMi5A": 0
