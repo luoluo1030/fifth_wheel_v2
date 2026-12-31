@@ -1913,6 +1913,7 @@ html:lang(en) #songs .scm{grid-template-columns:minmax(0,1fr)}html:lang(en) #son
 #treasure .ea-rc dt{color:#7a4a22;font-size:15px;font-weight:700}
 #treasure .ea-rc dd{margin:0;font-size:16px;font-weight:700;overflow-wrap:anywhere}
 #treasure .ea-star{color:#a3260f;font-size:19px;letter-spacing:.08em}
+@media(max-width:700px){#treasure .ea-star{font-size:18px;letter-spacing:0;white-space:nowrap}}
 #treasure .ea-star i{font-style:normal;background:linear-gradient(90deg,#a3260f 50%,#c9a27a 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
 #treasure .ea-lv{color:#2f6b3a;letter-spacing:.12em}#treasure .ea-lv span{color:#c9b391}
 #treasure .ea-x2{clear:both;margin:14px 0 0;font-size:16px;line-height:1.85;white-space:pre-line;overflow-wrap:anywhere}

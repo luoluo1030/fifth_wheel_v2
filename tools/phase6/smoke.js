@@ -505,6 +505,18 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     down=true;await pg.waitForTimeout(2300);if(await nm()!==t)e.push('斷線時畫面不見');down=false;await pg.evaluate(()=>{window._n=0;new MutationObserver(()=>window._n++).observe(document.querySelector('.dl-v'),{childList:true,subtree:true})});await pg.waitForTimeout(2300);if(await pg.evaluate(()=>window._n))e.push('接回來重播了');
     rev+=3;p={...p,sub:'第二台改的'};s={...s,sub:'第二台改的'};await ct.evaluate(()=>__fwstage.go());await ct.waitForTimeout(500);if(await ct.evaluate(()=>__fwstage.S.sub)!=='第二台改的')e.push('版本不同還蓋過去');if(e.length)throw new Error(e.join('、'))},{reducedMotion:'reduce'});
   await page('換日提示','index.html','#games',async pg=>{await pg.clock.install({time:new Date('2026-12-31T15:58:00Z')});await pg.reload();await pg.waitForTimeout(500);await pg.fill('#q','a');await pg.clock.setFixedTime(new Date('2026-12-31T16:01:00Z'));await pg.evaluate(()=>__fwday());if(!await pg.$('#fw-day'))throw new Error('換日沒有提示')});
+  // 換日時沒在打字就自己更新，週表選的成員留著（唯讀的詢問信不算在打字）
+  await page('換日自動更新','index.html','#schedule',async pg=>{await pg.clock.install({time:new Date('2026-12-31T15:55:00Z')});await pg.reload();await pg.waitForTimeout(500);await pg.evaluate(()=>{window._old=1;document.querySelector('#wtabs [data-k=n]').click()});
+    await pg.clock.setFixedTime(new Date('2026-12-31T16:01:00Z'));await pg.evaluate(()=>__fwday()).catch(()=>{});await pg.waitForTimeout(1500);
+    const r=await pg.evaluate(()=>[!!window._old,document.querySelector('#wtabs [aria-pressed=true]').dataset.k,/五/.test(document.querySelector('#week .today')?.textContent)]);if(r.join()!=='false,n,true')throw new Error('換日沒有更新或篩選不見：'+r)});
+  // 四小時的場次播到第 3.5 小時，還是顯示這一場
+  await page('長時段場次','index.html','',async pg=>{const src=require('fs').readFileSync(path.join(ROOT,'index.html'),'utf8'),S=[1,2,3,4,5,6,0].map(d=>d===4?{d,who:'l',t:'18:00',g:'四小時測試',dur:240}:d===6?{d,who:'l',t:'19:00',g:'之後'}:{d,who:'',t:'',g:'休'});
+    await pg.route(/index\.html/,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:src.replace(/const SCH=\[.*?\];\n/,()=>'const SCH='+JSON.stringify(S)+';\n')}));await pg.clock.install({time:new Date('2026-12-31T13:30:00Z')});await pg.reload();await pg.clock.runFor(1500);
+    const t=await pg.evaluate(()=>document.getElementById('nx').parentElement.textContent);if(!t.includes('四小時測試'))throw new Error('太早跳到下一場：'+t.slice(0,80))});
+  // 點歌清單清空後又加歌，復原時兩邊都在；英文版的展品視窗標籤是英文
+  await page('點歌復原和英文標籤','index.html','?lang=en#books',async pg=>{const r=await pg.evaluate(async()=>{const W=n=>new Promise(r=>setTimeout(r,n)),P=FW.picks;P.toggle('a','甲');P.toggle('b','乙');P.clear();P.toggle('c','丙');document.querySelector('#fw-picks [data-pk=undo]').click();const l=P.list().map(x=>x.t).join('');
+      await W(300);const bar=document.getElementById('fw-picks').textContent;FWbooks.open(FWbooks.list()[0].id);await W(400);return[l,bar,[...document.querySelectorAll('dialog[open]')].pop().textContent]});
+    if(r[0]!=='甲乙丙')throw new Error('復原不對：'+r[0]);if(/今日想聽|複製|清空/.test(r[1])||/作者|出版社|誰讀的/.test(r[2]))throw new Error('英文版還有中文標籤')});
   // 投稿：Worker 說收到才顯示收到；沒收下時保留內容；Worker 連不上時改用直接送出，並說明無法確認
   for(const[n,rep,want,keep]of[['收下',{status:200,j:{ok:true}},/^收到了/,''],['沒收下',{status:422,j:{error:'Google 表單沒有收下，請檢查內容再送一次'}},/^Google 表單沒有收下.*你填的內容還在/,'測試歌'],['連不上',null,/^已經送出，但/,'']])
     await page('投稿：'+n,'index.html','',async pg=>{let direct=0;await pg.route(/docs\.google\.com/,r=>{direct++;return r.fulfill({status:200,contentType:'text/html',body:'ok'})});

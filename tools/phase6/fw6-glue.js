@@ -1,6 +1,6 @@
 {/* Phase 6：Ctrl/Cmd+K 全站搜尋、彈窗鍵盤操作、離線快取 */
   const arr=a=>Array.isArray(a)?a:[];const $=id=>document.getElementById(id);
-  const norm=s=>String(s||'').toLowerCase().normalize('NFKC');
+  const norm=s=>String(s||'').toLowerCase().normalize('NFKC').replace(/第\s*([一二三四五六七八九]|\d+)\s*(?=[季部期集])/g,(m,n)=>'第'+('一二三四五六七八九'.indexOf(n)+1||n));/* 「第 2 季」和「第二季」一樣 */
   /* 模糊比對：完整包含最高分，其次是字元依序出現 */
   const score=(q,t)=>{t=norm(t);if(!q||!t)return -1;const i=t.indexOf(q);if(i>=0)return 1000-i*2-t.length*.1;let j=0,gaps=0,prev=-1;for(let k=0;k<t.length&&j<q.length;k++){if(t[k]===q[j]){if(prev>=0)gaps+=k-prev-1;prev=k;j++}}return j===q.length?300-gaps-t.length*.1:-1};
   const setQ=(id,v)=>{const e=$(id);if(!e)return;e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))};
@@ -13,7 +13,7 @@
     [['#fans','粉絲專區・默契測驗・粉絲護照'],['#wrapped','年度回顧 Wrapped'],['#kuso','糞作鑑定所・推坑糞作'],['#wishform','推薦一款糞作'],['#songform','我想聽這首（點歌）']].forEach(([h,t])=>add('頁面',t,h,()=>{location.hash=h}));
     const seen=new Set();[...arr(typeof G2!=='undefined'?G2:[]),...arr(G)].forEach(g=>{if(!g||!g.n||seen.has(g.id))return;seen.add(g.id);add('遊戲',g.n,arr(g.t).slice(0,3).join('・'),()=>after('#games',()=>window.FWG.find(g.id)))});
     arr(VN).forEach(v=>v&&add('黑膠',v.t,v.a,()=>window.FWvinylAt?.(v),arr(v.tr)));
-    arr(SG).forEach(s=>s&&add('歌回',s.t,s.a,()=>after('#songs',()=>setQ('sgq2',s.t))));
+    arr(SG).forEach(s=>s&&add('歌回',s.t,[s.a,...arr(s.g).map(g=>String(g).replace(/#/g,''))].filter(Boolean).join('・'),()=>after('#songs',()=>setQ('sgq2',s.t))));
     arr(HL).forEach(c=>c&&c.title&&add('精華',c.title,c.ch||c.who||'',()=>after('#clips',()=>{const b=[...document.querySelectorAll('[data-cl]')].find(x=>(x.getAttribute('aria-label')||'').includes(c.title));b?b.click():0})));
     arr(PETS).forEach(p=>p&&add('動物',p.name,[p.title,p.kd,p.sp].filter(Boolean).join('・'),()=>{location.hash='#pet/'+encodeURIComponent(p.id)}));
     const F=FAN&&typeof FAN==='object'?FAN:{};arr(F.memes).forEach(m=>m&&add('台內梗',m.w,m.d,()=>{location.hash='#fans'}));

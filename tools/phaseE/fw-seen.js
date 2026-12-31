@@ -46,11 +46,14 @@
   const q=new URLSearchParams(location.search),day=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date()),D0=day();
   if(!q.has('ctl')&&q.get('obs')!=='roll'){let last=Date.now(),off='';
     for(const t of['pointerdown','keydown','wheel','touchstart'])addEventListener(t,()=>{last=Date.now()},{passive:true,capture:true});
-    const busy=()=>!!document.querySelector('dialog[open]')||[...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]),textarea')].some(i=>i.value!==i.defaultValue)
+    const busy=()=>!!document.querySelector('dialog[open]')||[...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]),textarea')].some(i=>!i.readOnly&&i.value!==i.defaultValue)
       ||[...document.querySelectorAll('audio,video')].some(m=>!m.paused&&!m.muted)||!!document.querySelector('#fw-bgm,.fwpl iframe,.page.on iframe')||/^#(museum|hud|games-roll)$/.test(location.hash)||!document.hidden&&Date.now()-last<120000;
+    // 換日重新整理後，週表還是原本選的那位成員
+    const re=()=>{try{sessionStorage.setItem('fw-wf',document.querySelector('#wtabs [aria-pressed=true]')?.dataset.k||'')}catch(e){}location.reload()};
+    try{const k=sessionStorage.getItem('fw-wf');sessionStorage.removeItem('fw-wf');if(k)document.querySelector(`#wtabs [data-k="${CSS.escape(k)}"]`)?.click()}catch(e){}
     const chk=()=>{if(day()===D0||!navigator.onLine)return;
-      if(q.has('obs')||!busy()){location.reload();return}
+      if(q.has('obs')||!busy()){re();return}
       if(off===day()||document.getElementById('fw-day'))return;const b=document.createElement('div');b.id='fw-day';b.setAttribute('role','status');b.innerHTML='<span>已經換日了，週表和倒數還是昨天的。</span><button type="button" class="btn p" data-d="1">重新整理</button><button type="button" class="btn" data-d="0">先不要</button>';
-      b.addEventListener('click',e=>{const k=e.target.dataset?.d;if(k==='1')location.reload();if(k==='0'){off=day();b.remove()}});document.body.append(b)};
+      b.addEventListener('click',e=>{const k=e.target.dataset?.d;if(k==='1')re();if(k==='0'){off=day();b.remove()}});document.body.append(b)};
     setInterval(chk,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});window.__fwday=chk}
 }
