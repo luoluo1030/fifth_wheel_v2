@@ -21,7 +21,7 @@
   const GHV='https://luoluo1030.github.io/fifth_wheel_v2/',fx=p=>typeof p==='string'&&p.startsWith('gear/')?GHV+p:p;
   const WN={l:'珞珞',n:'諾琳',b:'共用'};
   // 分類：cpu 之前是實況器材（console 遊戲主機、gamepad 搖桿，2027-01-01），後面是電腦零件（規格單照這個順序排）
-  const CAT={mic:['🎙','麥克風'],arm:['🦾','麥克風支架'],cable:['🔗','線材'],iface:['🎚','錄音介面／混音器'],hp:['🎧','耳機／監聽'],cam:['📷','攝影機'],light:['💡','燈光'],cap:['📼','擷取卡'],ctrl:['🎛','控制器／Stream Deck'],audio:['💿','唱盤／音響'],
+  const CAT={mic:['🎙','麥克風'],arm:['🦾','麥克風支架'],cable:['🔗','線材'],iface:['🎚','錄音介面／混音器'],hp:['🎧','耳機／監聽'],cam:['📷','攝影機'],light:['💡','燈光'],cap:['📼','擷取卡'],ctrl:['🎛','控制器／Stream Deck'],audio:['💿','音響'],
     console:['👾','遊戲主機'],gamepad:['🕹','搖桿'],cpu:['🧠','CPU'],gpu:['🎮','顯示卡'],ram:['🧩','記憶體'],mb:['🔌','主機板'],ssd:['💾','儲存裝置'],psu:['⚡','電源'],case:['🗄','機殼'],cool:['❄️','散熱'],mon:['🖥','螢幕'],kb:['⌨️','鍵盤'],mouse:['🖱','滑鼠'],pad:['🔋','滑鼠墊'],desk:['🪵','桌子'],chair:['🪑','椅子'],other:['📦','其他']};
   const CO=Object.keys(CAT);
   const demo=()=>[
@@ -36,7 +36,6 @@
     {id:'g8',t:'item',cat:'hp',n:'監聽耳機',mdl:'封閉式監聽耳機',yr:'2022',who:'l',st:'on',note:'戴整晚也不會夾頭。'},
     {id:'g9',t:'item',cat:'cam',n:'視訊鏡頭',mdl:'1080p 網路攝影機',yr:'2023',who:'n',st:'on'},
     {id:'g10',t:'item',cat:'ctrl',n:'場控按鈕',mdl:'15 鍵控制器',yr:'2024',who:'b',st:'on',note:'切場景、放音效、開投票都在這裡。'},
-    {id:'g11',t:'item',cat:'audio',n:'黑膠唱盤',mdl:'直驅式唱盤',yr:'2025',who:'l',st:'on',note:'聽歌台的主角。'},
     {id:'g12',t:'item',cat:'mic',n:'第一支麥克風',mdl:'USB 電容麥克風',yr:'2021',who:'l',st:'off',note:'剛開台時用的，現在退休當備用。'}];
   const SRC=(typeof GR!=='undefined'&&Array.isArray(GR))?GR:[];
   const ALL=(SRC.length?SRC:(/[?&](mock=true|gdemo=1)\b/.test(location.search)?demo():[])).filter(g=>g&&g.n)

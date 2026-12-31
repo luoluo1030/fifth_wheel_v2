@@ -254,6 +254,10 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     const jk=await pg.evaluate(()=>{const R=q=>document.querySelector(q).getBoundingClientRect(),j=R('#vinyl .jk'),w=R('#vinyl .jk .rm-rack'),c=R('#vinyl .jk .vctl'),v=R('.vc .fc');return c.top>w.bottom&&c.bottom<j.bottom&&v.top>w.top&&v.bottom<w.bottom});if(!jk)throw new Error('封套要在點唱機的玻璃窗裡、按鈕要在窗下的木面板上');
     await pg.click('[data-v=flip]');await pg.click('[data-side]');await pg.waitForTimeout(1900);if(!await pg.evaluate(()=>document.querySelectorAll('.slv.flip').length===1&&!!document.querySelector('.dsk.fl')))throw new Error('翻面沒有作用')},{viewport:{width:1300,height:900}});
   // 手機：黑膠唱片轉動時，頁面不能被撐寬（2026-12-25 會左右晃 7px）
+  await page('黑膠間聆聽設備','index.html','?hfdemo=1#vinyl',async pg=>{const e=await pg.evaluate(()=>{const o=[],q=s=>document.querySelector(s),D=FWhifi.list();
+    if(document.querySelectorAll('#hfroom [data-hf]').length!==D.length)o.push('件數不對');if(!q('#vinyl .hf-go .btn'))o.push('上面沒有前往按鈕');
+    q('#hfroom [data-hf]').click();if(!q('#hfdlg').open||!q('#hfdt').textContent)o.push('點了打不開');q('#hfdlg').close();
+    if(window.FWgear?.list().some(g=>D.some(x=>x.id===g.id)))o.push('聆聽設備混進裝備庫');return o});if(e.length)throw new Error(e.join('；'))});
   await page('手機黑膠頁不左右晃','index.html','#vinyl',async pg=>{const w=await pg.evaluate(async()=>{let m=0;for(let i=0;i<60;i++){m=Math.max(m,document.documentElement.scrollWidth-innerWidth);await new Promise(r=>setTimeout(r,80))}return m});
     if(w>0)throw new Error('超出 '+w+'px')},{viewport:{width:360,height:780},isMobile:true,hasTouch:true});
   // 鍵盤：第一個 Tab 是「跳到主要內容」；換頁後焦點在新頁面的大標；每一頁都剛好一個第一層標題
