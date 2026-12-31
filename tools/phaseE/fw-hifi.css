@@ -1,0 +1,47 @@
+/* 黑膠收藏間的聆聽設備（fw-hifi.js）：共用的木展示櫃（.rm-cab）當音響櫃，每個人一層。
+   訊號線從前一件的正下方垂到下一件；窄螢幕改成直的清單，線走在左邊。顏色寫死，晚上 --ink 變淺也看得清楚 */
+#vinyl .hf-go{margin:16px 0 0}
+#vinyl .hf-ld{margin:6px 0 18px;color:var(--soft)}
+#hfh{scroll-margin-top:90px}#hfh:focus{outline:none}
+#vinyl .hf-in{container-type:inline-size;margin:-2px;padding:clamp(10px,2cqw,26px) clamp(12px,2.4cqw,30px) clamp(16px,2.4cqw,30px);background:radial-gradient(ellipse 70% 60% at 50% 0,rgba(255,196,96,.2),transparent),#2b1710 url(../assets/museum/back.webp) 0 0/640px;box-shadow:inset 0 16px 22px -8px rgba(15,5,2,.8),inset 18px 0 22px -16px rgba(15,5,2,.8),inset -18px 0 22px -16px rgba(15,5,2,.8);color:#fff3dc}
+#vinyl .hf-sh+.hf-sh{margin-top:30px}
+#vinyl .hf-sh h4{margin:0 0 14px;font:900 20px/1.4 var(--px);color:#ffd98a}
+#vinyl .hf-sh ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));row-gap:26px}
+#vinyl .hf-sh li{position:relative;display:grid}
+#vinyl .hf-it{all:unset;box-sizing:border-box;display:grid;grid-template-rows:auto 1fr;cursor:pointer;min-width:0}
+#vinyl .hf-ph{position:relative;display:grid;place-items:center;height:170px;margin:0 9px;padding:14px;box-sizing:border-box;background:#fff8e8;border:1px solid #c79f6c;border-bottom:0;transition:translate .2s}
+#vinyl .hf-ph img{width:100%;height:100%;min-height:0;object-fit:contain;mix-blend-mode:multiply}
+#vinyl .hf-art{width:100%;max-width:180px;height:100%;min-height:0;fill:none;stroke:#5d331d;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#vinyl .hf-art .f{fill:#d6a447}
+#vinyl .hf-it:hover .hf-ph{translate:0 -4px}
+#vinyl .hf-it:focus-visible{outline:3px solid #ffd98a;outline-offset:3px}
+#vinyl .hf-tx{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:46px 9px 0;text-align:center;border-top:9px solid #a86414;box-shadow:inset 0 3px 0 #5a3410;font-size:14px;line-height:1.5}
+#vinyl .hf-tx i{font-style:normal;font-weight:700;color:#ffd98a}
+#vinyl .hf-tx b{font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+#vinyl .hf-tx span{color:#ecd9bd}
+#vinyl .hf-tx em{font-style:normal;font-size:13px;padding:0 8px;border:1px solid #c79f6c;color:#ecd9bd}
+/* 沒照片：線條圖直接站在層板上，不加底紙 */
+#vinyl .hf-ph.no{background:none;border-color:transparent;padding:14px 8px 0}
+#vinyl .hf-ph.no .hf-art{stroke:#f3d39a}#vinyl .hf-ph.no .hf-art .f{fill:#c98a2e}
+#vinyl .hf-sh ul{position:relative}
+#vinyl .hf-sh ul::before{content:"";position:absolute;inset:170px 0 auto;height:12px;background:#a86414;box-shadow:inset 0 -3px 0 #5a3410}
+/* 線：每一件（第一件除外）往左拉一條到前一件，兩端各有一個插頭 */
+#vinyl .hf-sh li.on::before{content:"";position:absolute;z-index:1;pointer-events:none;top:179px;left:calc(-50% + 9px);width:calc(100% - 18px);height:32px;box-sizing:border-box;border:solid #d98b3a;border-width:0 3px 3px;border-radius:0 0 50% 50%/0 0 100% 100%;filter:drop-shadow(0 3px 1px rgba(10,3,1,.7))}
+#vinyl .hf-sh li.on::after{content:"";position:absolute;z-index:2;pointer-events:none;top:177px;left:calc(-50% + 5px);width:calc(100% - 10px);height:12px;background:linear-gradient(#ffe39a,#a86414) 0 0/11px 12px no-repeat,linear-gradient(#ffe39a,#a86414) 100% 0/11px 12px no-repeat}
+@container (max-width:560px){
+#vinyl .hf-sh ul{grid-template-columns:minmax(0,1fr);row-gap:14px}
+#vinyl .hf-it{grid-template:auto/112px minmax(0,1fr);align-items:stretch}
+#vinyl .hf-sh ul::before{display:none}
+#vinyl .hf-ph,#vinyl .hf-ph.no{height:100px;margin:0;padding:9px;border-bottom:1px solid #c79f6c}#vinyl .hf-ph.no{border-color:#8a5a35}#vinyl .hf-it:hover .hf-ph{translate:none}
+#vinyl .hf-tx{align-items:flex-start;justify-content:center;text-align:left;border:0;box-shadow:none;padding:0 0 0 14px;gap:2px}
+#vinyl .hf-sh li.on::before{top:-18px;left:55px;width:0;height:22px;border-width:0 0 0 3px;border-radius:0}
+#vinyl .hf-sh li.on::after{top:-17px;left:51px;width:11px;height:20px;background:linear-gradient(#a86414,#ffe39a) 0 0/11px 6px no-repeat,linear-gradient(#ffe39a,#a86414) 0 100%/11px 6px no-repeat}}
+#hfdlg{width:min(760px,calc(100vw - 28px));max-height:88vh;overflow:auto;box-sizing:border-box;padding:clamp(18px,3vw,30px);border:7px solid #5d331d;outline:3px solid #d6a447;border-radius:0;background:#fff3dc;color:#4a2b26;color-scheme:light}
+#hfdlg::backdrop{background:rgba(20,8,4,.72)}
+#hfdlg>div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:26px;align-items:start}
+#hfdlg .hf-big{display:grid;place-items:center;aspect-ratio:1;padding:18px;box-sizing:border-box;background:#fffaf0;border:1px solid #c79f6c}
+#hfdlg .hf-big img{width:100%;height:100%;min-height:0;object-fit:contain;mix-blend-mode:multiply}#hfdlg .hf-art{width:100%;height:70%;fill:none;stroke:#5d331d;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#hfdlg .hf-art .f{fill:#d6a447}
+#hfdlg h3{margin:0 56px 12px 0;font:900 26px/1.3 var(--px);overflow-wrap:anywhere}
+#hfdlg dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 14px}#hfdlg dt{color:#6b4636}#hfdlg dd{margin:0;font-weight:700}
+#hfdlg .hf-q{margin:0 0 10px;font-weight:700}#hfdlg .hf-n{margin:0 0 18px;white-space:pre-line;line-height:1.75}
+@media(max-width:600px){#hfdlg>div{grid-template-columns:1fr;gap:16px}#hfdlg .hf-big{aspect-ratio:16/10}}
