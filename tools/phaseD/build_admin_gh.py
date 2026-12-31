@@ -486,6 +486,17 @@ rep("FW._open={rv:openRv,gp:openGp,", "FW._open={rv:(id,w)=>gmOpen(id,w,'rv'),gp
 rep('wn:whoName,openRv};', "wn:whoName,openRv:id=>gmOpen(id,undefined,'rv')};")
 rep('function startPets(){', open(os.path.join(here, 'fw-games-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startTreasure();', 'startTreasure();startGames();')
+# 44. 🚃 移動商店（2026-12-31，fw-store-admin.js；store 集合 → 網站「粉絲互動 → 移動商店」#store）
+BZBTN = '<button role="tab" aria-selected="false" data-p="biz">合作頁<small>公開的實績與受眾數據</small></button>'
+rep(BZBTN, '<button role="tab" aria-selected="false" data-p="mt">🚃 移動商店<small>商品上架、標成已售出</small></button>' + BZBTN)
+rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-mt" role="tabpanel">
+    <div class="bar"><h2>🚃 移動商店</h2><span class="note" style="margin:0">網站「粉絲互動 → 移動商店」的三節車廂。先在外部賣場（例如 7-11 賣貨便）上架，再把商品連結貼到這裡；付款、寄送、個資都在賣場處理。網站看不到賣場庫存，賣掉了要自己按「標成已售出」。存檔後約 3 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
+    <div style="margin-bottom:12px"><button class="btn p" type="button" id="mtNew">＋ 新增商品</button></div>
+    <div id="mtEdit"></div><div id="mtList"></div>
+  </section>
+  <section class="panel" id="p-pet" role="tabpanel">''')
+rep('function startPets(){', open(os.path.join(here, 'fw-store-admin.js'), encoding='utf-8').read() + 'function startPets(){')
+rep('startTreasure();startGames();', 'startTreasure();startGames();startStore();')
 # 34. 後台只能連到必要的服務（CSP，2026-12-22）：就算混進惡意內容，也不能把登入憑證送到別的網站
 def csp(connect, script='', img='', frame=''):
     return ('<meta http-equiv="Content-Security-Policy" content="' + "; ".join([

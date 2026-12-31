@@ -855,6 +855,15 @@ rep('</body>', '<script id="fw-shopjs">\n' + open(os.path.join(here, 'fw-shop.js
 # 2026-12-27：粉絲互動其他五頁（#ask、#wishform、#songform、#wrapped、#thanks）改成博物館的五個房間（fw-fans5.js／.css，圖在 assets/fans/）
 rep('</head>', '<style id="fw-fans5">\n' + open(os.path.join(here, 'fw-fans5.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-fans5js">\n' + open(os.path.join(here, 'fw-fans5.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2026-12-31：粉絲互動「移動商店」#store（fw-store.js／.css）：三節商店車廂，只展示商品，結帳到外部賣場。資料 repo 匯出 MT（store 集合），照片 store/<id>.jpg
+rep('<section class="band page" id="spotify">', '''<section class="band page store" id="store"><div class="mt-w">
+  <div class="mt-sign"><h2>伍輪移動商店</h2><p>點車窗裡的商品，結帳會開新分頁到外部賣場</p></div>
+  <div id="storebox"></div>
+</div></section>
+<section class="band page" id="spotify">''')
+rep('<a href="#thanks">💝 特別感謝</a></div></div>', '<a href="#store">🚃 移動商店</a><a href="#thanks">💝 特別感謝</a></div></div>')
+rep('<script id="fw-tidyjs">', '<script id="fw-mtdata">\nconst MT=[];\n</script>\n<script id="fw-storejs">\n' + open(os.path.join(here, 'fw-store.js'), encoding='utf-8').read() + '</script>\n<script id="fw-tidyjs">')
+rep('</head>', '<style id="fw-store">\n' + open(os.path.join(here, 'fw-store.css'), encoding='utf-8').read() + '</style>\n</head>')
 # 2026-12-26：首頁改成洋館門廳，只換樣式、不動架構（fw-home.css）
 rep('</head>', '<style id="fw-home">\n' + open(os.path.join(here, 'fw-home.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('<meta name="theme-color" content="#ffd23f">', '<meta name="theme-color" content="#3b2112">')
@@ -881,7 +890,7 @@ rep('諾琳在星空拱窗前的舞台上，對著復古麥克風唱歌', '諾�
 # 搜尋框：關閉鈕放進自己的標題列，不再蓋住輸入的字（fw-back.js 不會再另外加一顆）
 rep("""dlg.innerHTML='<input id="fwkq" type="search\"""", """dlg.innerHTML='<div class="fwk-h"><b>全站搜尋</b><button type="button" class="fw-dx" aria-label="關閉">✕</button></div><input id="fwkq" type="search\"""")
 rep("  document.body.append(dlg);let res=[],sel=0;", "  document.body.append(dlg);dlg.querySelector('.fw-dx').addEventListener('click',()=>dlg.close());let res=[],sel=0;")
-rep("const IC={'想入手':'🛒',", "const IC={'想入手':'🛒','藏寶庫':'🧁',")
+rep("const IC={'想入手':'🛒',", "const IC={'想入手':'🛒','藏寶庫':'🧁','商品':'🚃',")
 # 遊戲庫：標題跟著「兩人都有／只有珞珞有／只有諾琳有」換；共同遊戲庫帶入兩個人各自的成就，a＝完成度比較高的那位，全成就篩選和成就排序用它
 rep("'兩個人最近都在玩']];", "'兩人都有的遊戲']];const CT={b:'兩人都有的遊戲',l:'珞珞獨有收藏',n:'諾琳獨有收藏'};")
 rep("document.getElementById('grt').textContent=T[w][1];", "document.getElementById('grt').textContent=w===2?CT[CM]:T[w][1];")

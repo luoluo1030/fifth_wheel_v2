@@ -8,7 +8,7 @@
   const H={RV:['糞作鑑定所','kuso',id=>FWkuso.open(id)],SG:['歌回典藏廳','songs',id=>FWsongs.open(id)],HL:['精華','clips',(id,t)=>[...document.querySelectorAll('[data-cl]')].find(x=>(x.getAttribute('aria-label')||'').includes(t))?.click()],
     VN:['黑膠收藏間','vinyl',(id,t)=>[...document.querySelectorAll('#vinyl [data-i][aria-label]')].find(x=>x.getAttribute('aria-label').includes(t))?.click()],
     CD:['卡牌收藏櫃','cards',id=>FWcardsLoad().then(()=>setTimeout(()=>FWcards.open(id),50))],OF:['穿搭大衣櫃','closet',id=>FWcloset.open(id)],BK:['萬象藏書閣','books',id=>FWbooks.open(id)],FM:['光影放映室','films',id=>FWfilms.open(id)],
-    FA:['異想創意館','fanart',id=>FWart.open(id)],TS:['微奢收藏櫃','toys',id=>FWtoys.open(id)],WT:['館長想入手','want',id=>FWwant.open(id)],EA:['私房藏寶庫','treasure',id=>FWtreasure.open(id)],GR:['實況裝備庫','gear',id=>FWgear.open(id)],
+    FA:['異想創意館','fanart',id=>FWart.open(id)],TS:['微奢收藏櫃','toys',id=>FWtoys.open(id)],WT:['館長想入手','want',id=>FWwant.open(id)],EA:['私房藏寶庫','treasure',id=>FWtreasure.open(id)],GR:['實況裝備庫','gear',id=>FWgear.open(id)],MT:['移動商店','store',id=>FWstore.open(id)],
     TL:['時光標本室','timeline',id=>FWtl.open(id)],PETS:['小夥伴起居室','pets'],PDI:['夥伴日記','pets']};
   const now=Date.now(),demo=/[?&]nwdemo=1\b/.test(location.search);
   const src=demo?[['SG',0],['BK',1],['CD',2]].flatMap(([k,i])=>{const x=(k==='CD'?[{id:'x',n:'示範卡牌'}]:arr(k))[0];return x?[{k,id:x.id,t:x.t||x.n,at:Math.floor(now/1000)-i*864e2*3,n:k==='CD'?12:1}]:[]}):arr('NW');
