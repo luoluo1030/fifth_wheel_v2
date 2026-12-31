@@ -95,7 +95,7 @@ const CAT={top:'上衣',outer:'外套',bottom:'下身',dress:'洋裝／連身',s
   const render=()=>{const q=F.q.trim().toLowerCase();
     shown=L.filter(o=>(!F.m||o.d.startsWith(F.m))&&(!F.occ||o.occ===F.occ)&&(!q||[o.t,o.sub,o.note,...(o.colors||[]).map(c=>c&&c.n),...o.items.map(i=>[i.n,i.b,i.cl,i.v,CAT[i.c]].join(' '))].join(' ').toLowerCase().includes(q)));
     grid.innerHTML=shown.length?shown.map((o,i)=>`<button type="button" class="ofcell${o.d===T?' now':''}" data-i="${i}" aria-label="${E(md(o.d))}${o.t?'，'+E(o.t):''}"><i class="ofhook" aria-hidden="true"></i><span class="ofpic">${pic(o,0)}</span><span class="ofcap"><b>${E(md(o.d))}</b><span>${o.no?'LOOK '+E(o.no)+' ':''}${E(o.t||o.occ||'')}</span></span></button>`).join('')
-      :'<p class="small ofnone">沒有符合條件的穿搭，換個篩選試試看。</p>'};
+      :window.FWnone('closet')};
   const bar=box.querySelector('.ofbar');
   bar.addEventListener('change',e=>{const s=e.target.closest('select[data-of]');/* 搜尋框離開時也會觸發 change，重畫會吃掉剛點的那一下 */if(s){F[s.dataset.of]=s.value;render()}});
   bar.addEventListener('input',e=>{const s=e.target.closest('[data-of="q"]');if(s){F.q=s.value;render()}});

@@ -79,7 +79,7 @@
     body.innerHTML=L.length?`<div class="fm-reel"><i class="fm-roll" aria-hidden="true"></i><i class="fm-roll fm-roll2" aria-hidden="true"></i><button type="button" class="fm-nav" data-fn="-1" aria-label="往新的片捲">◀</button>
       <div class="fm-strip-h" tabindex="0" role="region" aria-label="片單膠卷，左右捲動">${G.map(g=>`<div class="fm-grp"><span class="fm-ym${g.k==='now'?' now':''}">${ymTxt(g.k)}</span><div class="fm-frs">${g.L.map(frame).join('')}</div></div>`).join('')}<span class="fm-tail" aria-hidden="true">THE END</span></div>
       <button type="button" class="fm-nav" data-fn="1" aria-label="往舊的片捲">▶</button></div><p class="small fm-hint">共 ${L.length} 部・左右滑動膠卷，越右邊越早看的</p>`
-      :'<p class="small fm-none">沒有符合條件的片，換個篩選試試看。</p>';
+      :window.FWnone('films',F.q);
     box.querySelectorAll('[data-ft]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ft===F.k))};
   // 滑鼠滾輪直向捲動時，改成橫向捲膠卷
   body.addEventListener('wheel',e=>{const h=e.target.closest('.fm-strip-h');if(!h||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
@@ -92,7 +92,7 @@
   render();
 
   // ---------- 檢視窗（膠卷邊框） ----------
-  const open=id=>{const f=ALL.find(x=>x.id===id);if(!f)return;view.dataset.id=id;
+  const open=id=>{const f=ALL.find(x=>x.id===id);if(!f)return;window.FWseen?.('films',f.id,f.n,f.img);view.dataset.id=id;
     const dl=[['類型',K[f.k][1]],['上映',f.yr&&f.yr+' 年'],['季數／集數',f.sea],['在哪看',f.plat],['誰看的',WN[f.who]],[f.st==='watching'?'狀態':'看完',f.st==='watching'?'追劇中':dTxt(f.ed)]].filter(x=>x[1]);
     const note=f.note?(f.spo?`<div class="fm-spo"><button type="button" class="btn" data-fspo aria-expanded="false">⚠️ 心得有雷，點我展開</button><p class="fm-note" hidden>${E(f.note)}</p></div>`:`<p class="fm-note">${E(f.note)}</p>`):'';
     view.innerHTML=`<div class="fm-strip"><div class="fm-v"><div class="fm-big">${f.img?`<a href="${E(IMG(f.img,'f'))}" target="_blank" rel="noopener"><img src="${E(IMG(f.img,'f'))}" alt="${E(f.n)} 海報" decoding="async"></a>`:poster(f)}</div>

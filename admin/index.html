@@ -5154,6 +5154,7 @@ const slotHTML=(sl,i)=>{const who=sl.who||(MEM[0]||{}).k||'w';
     <label>誰開台<select data-f="who">${opts}</select></label>
     <label>開台時間<input data-f="t" type="time" value="${esc(sl.t||'20:00')}" required></label>
     <label>狀態<select data-f="st"><option value="">照常</option><option value="cancel"${sl.st==='cancel'?' selected':''}>取消</option><option value="tbd"${sl.st==='tbd'?' selected':''}>時間未定</option></select></label>
+    <label title="加到日曆時用來算下播時間，不確定就不用選">預計時長<select data-f="dur"><option value="">不確定</option>${[60,90,120,150,180,240,300,360,480].map(m=>`<option value="${m}"${+sl.dur===m?' selected':''}>${m/60} 小時</option>`).join('')}</select></label>
     <label>標題<input data-f="g" value="${esc(sl.g)}" maxlength="40" placeholder="例如：Minecraft 火車 day"></label>
     <label>副標／聯動<input data-f="s" value="${esc(sl.s)}" maxlength="60" placeholder="例如：ft. 諾琳、CC"></label>
     <button class="btn d" type="button" data-rm aria-label="移除這個時段">移除</button>
@@ -5185,7 +5186,7 @@ async function schSave(f,q){const b=f.querySelector('[data-save]');
   const tm=t=>{const[h,m]=(t||'99:99').split(':');return +h*60+ +m};
   const slots=[...f.querySelectorAll('.slot')].map(r=>({who:r.querySelector('[data-f=who]').value,t:r.querySelector('[data-f=t]').value||'20:00',
     g:r.querySelector('[data-f=g]').value.trim(),s:r.querySelector('[data-f=s]').value.trim(),
-    p:[...r.querySelectorAll('[data-f=p]:checked')].map(x=>x.value),guests:r.querySelector('[data-f=guests]').value.trim(),st:r.querySelector('[data-f=st]')?.value||''})).sort((a,b)=>tm(a.t)-tm(b.t));
+    p:[...r.querySelectorAll('[data-f=p]:checked')].map(x=>x.value),guests:r.querySelector('[data-f=guests]').value.trim(),st:r.querySelector('[data-f=st]')?.value||'',dur:+r.querySelector('[data-f=dur]')?.value||0})).sort((a,b)=>tm(a.t)-tm(b.t));
   const dup=slots.find((x,i)=>i&&x.t===slots[i-1].t);if(dup&&!q&&!confirmDup(f)){return false}
   b.disabled=true;
   FW.gh.editing(f);const dt=f.dataset.date,data={d:+f.dataset.d,slots,rest:f.querySelector('[data-f=rest]').value.trim()};
@@ -5873,7 +5874,7 @@ header.mopen .gh-out{margin:12px 0 4px}
   const tm=t=>{const[h,m]=String(t||'').split(':');return +h*60+ +m};
   const readForm=f=>({slots:[...f.querySelectorAll('.slot')].map(r=>({who:r.querySelector('[data-f=who]').value,t:r.querySelector('[data-f=t]').value||'20:00',
       g:r.querySelector('[data-f=g]').value.trim(),s:r.querySelector('[data-f=s]').value.trim(),
-      p:[...r.querySelectorAll('[data-f=p]:checked')].map(x=>x.value),guests:r.querySelector('[data-f=guests]').value.trim(),st:r.querySelector('[data-f=st]')?.value||''})).sort((a,b)=>tm(a.t)-tm(b.t)),
+      p:[...r.querySelectorAll('[data-f=p]:checked')].map(x=>x.value),guests:r.querySelector('[data-f=guests]').value.trim(),st:r.querySelector('[data-f=st]')?.value||'',dur:+r.querySelector('[data-f=dur]')?.value||0})).sort((a,b)=>tm(a.t)-tm(b.t)),
     rest:(f.querySelector('[data-f=rest]')?.value||'').trim()});
   const people=sl=>{const M=FW.sch.mem();const all=M.map(m=>m.k);if(sl.who==='w')return new Set(all);return new Set([sl.who,...(sl.p||[])])};
   const nameOf=k=>(FW.sch.mem().find(m=>m.k===k)||{}).name||k;
