@@ -56,24 +56,50 @@
         x.textAlign='center';x.fillStyle='#1b1410';x.font='900 260px "Noto Sans TC",sans-serif';x.fillText(String(n),540,430);x.font='900 60px "Noto Sans TC",sans-serif';x.fillText('/ 10 分',540,600);
         x.fillStyle='#ffd23f';x.fillRect(190,680,700,110);x.strokeStyle='#1b1410';x.lineWidth=6;x.strokeRect(190,680,700,110);x.fillStyle='#1b1410';x.font='900 54px "Noto Sans TC",sans-serif';x.fillText(rankOf(n),540,737);
         x.font='700 32px "Noto Sans TC",sans-serif';x.fillText('護照 '+FW.pass.get().id+'・'+ymd.replace(/-/g,'/'),540,880);x.fillText('來挑戰 → luoluo1030.github.io/fifth_wheel_v2',540,950);
-        await FW.shareCanvas(c,'fifthwheel-quiz.png')}});
+        FW.shareSay(b,await FW.shareCanvas(c,FW.fname('默契測驗',n+'分')))}});
     box.addEventListener('change',e=>{if(e.target.matches('[data-qauto]'))auto=e.target.checked});
     box.innerHTML='<p>10 題隨機出題，題目來自黑膠、遊戲圖鑑、歌回和動物夥伴。考完可以下載成績卡曬給朋友看。</p><p class="fw-act"><button class="btn p" type="button" data-q="start">開始測驗</button></p>'};
 
   /* ---------- 4.2 粉絲護照 ---------- */
-  const pass=()=>{const box=$('fw4ps');if(!box)return;const p=FW.pass.get();const bs=FW.pass.badges(p);const got=bs.filter(b=>b.on).length;
+  // 館藏數量：收藏成就用來判斷現在拿不拿得到
+  // 有些館的資料排在這支後面才載入，所以每次畫護照時再數
+  const count=()=>{const c=f=>{try{const v=f();return Array.isArray(v)?v.filter(Boolean).length:undefined}catch(e){}};
+    FW.have={vinyl:c(()=>VN),books:c(()=>BK),pets:c(()=>PETS),treasure:c(()=>EA),gear:c(()=>GR),model:c(()=>TS.filter(t=>t?.glb)),films:c(()=>FM)}}
+  let ptab=0;
+  addEventListener('DOMContentLoaded',()=>pass());
+  const pass=()=>{const box=$('fw4ps');if(!box)return;count();const p=FW.pass.get();const all=FW.pass.badges(p),bs=all.filter(b=>!!b.need===(ptab===1)),n=f=>{const L=all.filter(f);return `${L.filter(b=>b.on).length} / ${L.length}`};
+    const cv=FW.pass.coverAt(p);document.querySelectorAll('[data-pcv]').forEach(i=>{const u=`assets/shop/pc${cv}.webp`;if(i.getAttribute('src')!==u)i.src=u});box.closest('.fbox').style.setProperty('--po',`url(../assets/shop/po${cv}.webp)`);box.closest('.fbox').style.setProperty('--pm',`url(../assets/shop/pm${cv}.webp)`);
+    const covers=()=>`<div class="fw-cvs" role="group" aria-label="護照封面">${FW.pass.covers.map(([t,d],i)=>{const ok=p.days.length>=d;return `<button type="button" data-cvp="${i}" aria-pressed="${i===cv}"${ok?'':' disabled'}><img src="assets/shop/pc${i}.webp" alt="" width="180" height="226" loading="lazy"><b>${t}</b><small>${ok?(i===cv?'使用中':'點一下換上'):`來訪滿 ${d} 天，還差 ${d-p.days.length} 天`}</small></button>`}).join('')}</div>`;
     box.innerHTML=`<div class="fw-pp"><div><small>護照號碼</small><b>${esc(p.id)}</b></div><div><small>來訪</small><b>${p.days.length} 天</b></div><div><small>測驗最高</small><b>${p.quiz} 分</b></div><div><small>看過唱片</small><b>${p.vinyl.length} 張</b></div><div><small>推坑</small><b>${p.wish} 次</b></div></div>
-      <p class="fw-qn">徽章 ${got} / ${bs.length}</p><div class="fw-bdg">${bs.map(b=>`<span class="${b.on?'on':''}" title="${esc(b.d)}"><i>${b.on?b.i:'🔒'}</i>${esc(b.t)}<small>${esc(b.d)}</small></span>`).join('')}</div>
-      <p class="fw-act"><button class="btn p" type="button" data-ps="card">📸 下載護照卡</button><button class="btn" type="button" data-ps="exp">匯出代碼</button><button class="btn" type="button" data-ps="imp">匯入代碼</button></p>
-      <p class="small" style="color:var(--soft);margin:0">不用註冊，紀錄存在這台裝置的瀏覽器。換手機前先「匯出代碼」，到新手機「匯入代碼」就能接續。</p>`};
+      <div class="fw-qn fw-ptb" role="group" aria-label="護照右頁">${[`徽章 ${n(b=>!b.need)}`,`收藏成就 ${n(b=>b.need)}`,'換封面'].map((t,i)=>`<button type="button" data-ptab="${i}" aria-pressed="${i===ptab}">${t}</button>`).join('')}</div>${ptab===2?covers():''}<div class="fw-bdg"${ptab===2?' hidden':''}>${bs.map(b=>`<span class="${b.on?'on':''}" title="${esc(b.d)}"><i>${b.on?b.i:'🔒'}</i>${esc(b.t)}<small>${esc(b.d)}</small></span>`).join('')}</div>
+      <p class="fw-act"><button class="btn p" type="button" data-ps="card">📸 下載護照卡</button><button class="btn" type="button" data-ps="exp">匯出代碼</button><button class="btn" type="button" data-ps="imp">匯入代碼</button><button class="btn" type="button" data-ps="file">下載備份檔</button>${FW.pass.bak()?'<button class="btn" type="button" data-ps="undo">退回匯入前</button>':''}</p><p class="fw-psm" role="status"></p>
+      <p class="small" style="color:var(--soft);margin:0">不用註冊，紀錄存在這台裝置的瀏覽器。換手機前先「匯出代碼」或下載備份檔，到新手機「匯入代碼」就能接續。清除瀏覽器資料會一起清掉。</p>`};
+  document.addEventListener('click',e=>{const t=e.target.closest('[data-ptab]'),c=e.target.closest('[data-cvp]');
+    if(t){ptab=+t.dataset.ptab;pass();$('fw4ps').querySelector(`[data-ptab="${ptab}"]`)?.focus({preventScroll:true})}
+    if(c){const ok=FW.pass.cover(+c.dataset.cvp);pass();$('fw4ps').querySelector(`[data-cvp="${c.dataset.cvp}"]`)?.focus({preventScroll:true});psay(ok?'換好封面了':'沒有存成功，這台瀏覽器現在存不了東西')}});
+  const psay=t=>{const m=$('fw4ps')?.querySelector('.fw-psm');if(m)m.textContent=t};
+  // 匯入：貼代碼或選備份檔 → 先看兩邊差多少、選要用哪個號碼 → 確定才寫入
+  const impDlg=()=>{let d=$('fw-imp');if(!d){d=document.createElement('dialog');d.id='fw-imp';d.className='fw-dlg';document.body.append(d);
+      d.addEventListener('input',e=>{if(e.target.matches('textarea'))look(d)});
+      d.addEventListener('change',async e=>{const f=e.target.matches('[type=file]')&&e.target.files[0];if(f){d.querySelector('textarea').value=f.size<4e6?await f.text().catch(()=>''):'';look(d)}});
+      d.addEventListener('click',e=>{if(!e.target.closest('[data-ipok]'))return;const r=FW.pass.peek(d.querySelector('textarea').value);if(!r)return;
+        if(FW.pass.imp(r,d.querySelector('[name=ipid]:checked')?.value==='inc')){d.close();pass();psay('匯入成功，兩邊的紀錄已經合併。不對的話可以按「退回匯入前」')}
+        else d.querySelector('.fw-ipm').textContent='沒有存成功，這台瀏覽器現在存不了東西（可能是空間滿了或在無痕模式）。原本的紀錄沒有變。'})}
+    d.innerHTML=`<h3>匯入護照</h3><label>貼上護照代碼（FW1. 開頭）<textarea rows="3" spellcheck="false" autocomplete="off"></textarea></label><label class="fw-ipf">或選備份檔 <input type="file" accept=".txt,text/plain"></label><div class="fw-ipv"></div><p class="fw-ipm" role="status"></p>`;d.showModal()};
+  const look=d=>{const t=d.querySelector('textarea').value.trim(),v=d.querySelector('.fw-ipv'),m=d.querySelector('.fw-ipm');v.innerHTML=m.textContent='';if(!t)return;const r=FW.pass.peek(t);
+    if(!r){m.textContent='代碼看起來不對，請確認有完整複製';return}const n=r.merge(r.cur.id),cnt=p=>FW.pass.badges(p).filter(b=>b.on).length;
+    v.innerHTML=`<table><tr><th></th><th>這台</th><th>匯入的</th><th>合併後</th></tr>${[['來訪天數',p=>p.days.length],['測驗最高',p=>p.quiz],['看過唱片',p=>p.vinyl.length],['推坑次數',p=>p.wish],['徽章',cnt]].map(([l,f])=>`<tr><th>${l}</th><td>${f(r.cur)}</td><td>${f(r.inc)}</td><td><b>${f(n)}</b></td></tr>`).join('')}</table>
+      ${r.idok&&r.inc.id!==r.cur.id?`<fieldset><legend>合併後用哪個護照號碼</legend><label><input type="radio" name="ipid" value="cur" checked> 這台的 ${esc(r.cur.id)}</label><label><input type="radio" name="ipid" value="inc"> 匯入的 ${esc(r.inc.id)}</label></fieldset>`:''}<p class="fw-act"><button class="btn p" type="button" data-ipok>合併進這台</button></p>`};
   document.addEventListener('click',async e=>{const b=e.target.closest('[data-ps]');if(!b)return;const k=b.dataset.ps;
     if(k==='exp')copy(FW.pass.exp(),b,'✅ 代碼已複製');
-    if(k==='imp'){const c=prompt('貼上護照代碼（FW1. 開頭）');if(c!=null){alert(FW.pass.imp(c)?'匯入成功，紀錄已經合併！':'代碼看起來不對，請確認有完整複製');pass()}}
+    if(k==='imp')impDlg();
+    if(k==='file'){FW.saveBlob(new Blob([FW.pass.exp()],{type:'text/plain'}),FW.fname('護照備份',FW.pass.get().id).replace(/png$/,'txt'));FW.shareSay(b,'saved')}
+    if(k==='undo'){const ok=FW.pass.undo();pass();psay(ok?'已經回到匯入前的紀錄':'沒有退回成功，這台瀏覽器現在存不了東西')}
     if(k==='card'){const p=FW.pass.get();const bs=FW.pass.badges(p).filter(x=>x.on);const[c,x]=FW.cardBase(1080,1350,'伍輪粉絲護照');
       x.font='900 72px "Noto Sans TC",sans-serif';x.fillText(p.id,60,230);x.font='700 36px "Noto Sans TC",sans-serif';
       [['來訪',p.days.length+' 天'],['測驗最高',p.quiz+' 分'],['看過唱片',p.vinyl.length+' 張'],['推坑',p.wish+' 次']].forEach(([l,v],i)=>{const X=60+(i%2)*500,Y=330+Math.floor(i/2)*110;x.fillStyle='#5e5246';x.fillText(l,X,Y);x.fillStyle='#1b1410';x.font='900 48px "Noto Sans TC",sans-serif';x.fillText(v,X+200,Y);x.font='700 36px "Noto Sans TC",sans-serif'});
       x.fillText(`徽章 ${bs.length} 枚`,60,600);bs.slice(0,12).forEach((g,i)=>{const X=60+(i%4)*245,Y=650+Math.floor(i/4)*200;x.strokeStyle='#1b1410';x.lineWidth=4;x.strokeRect(X,Y,225,180);x.font='72px sans-serif';x.textAlign='center';x.fillText(g.i,X+112,Y+70);x.font='700 28px "Noto Sans TC",sans-serif';x.fillText(FW.fitText(x,g.t,210),X+112,Y+145);x.textAlign='left'});
-      await FW.shareCanvas(c,'fifthwheel-passport.png')}});
+      FW.shareSay(b,await FW.shareCanvas(c,FW.fname('護照',p.id)))}});
 
   /* ---------- 4.2 九宮格推坑圖 ---------- */
   const grid=()=>{const box=$('fw4gd');if(!box)return;const l=FW.gpick.list();
@@ -94,9 +120,9 @@
       else{x.fillStyle=['#ffd23f','#b7b8ff','#ffb0b0','#9fe3b0'][i%4];x.fillRect(X,Y,S,S);x.fillStyle='#1b1410';x.font=`900 ${S>400?48:36}px "Noto Sans TC",sans-serif`;x.textAlign='center';x.textBaseline='middle';const ls=wrap(x,it.n,S-40);ls.forEach((t,j)=>x.fillText(t,X+S/2,Y+S/2+(j-(ls.length-1)/2)*(S>400?58:44)));x.textAlign='left'}
       x.restore();x.strokeStyle='#1b1410';x.lineWidth=5;x.strokeRect(X,Y,S,S)});
     x.fillStyle='#1b1410';x.font='700 30px "Noto Sans TC",sans-serif';x.textBaseline='middle';x.fillText('#伍輪推坑九宮格　luoluo1030.github.io/fifth_wheel_v2',ox,H-64);
-    return FW.shareCanvas(c,'fifthwheel-grid.png').catch(()=>false)};
+    return FW.shareCanvas(c,FW.fname('推坑九宮格',l.length+'格')).catch(()=>'')};
     // 圖片跨網域無法輸出時改用文字格
-    if(!await draw(true))await draw(false);FW.pass.badge('grid');grid()});
+    const res=await draw(true).catch(()=>'')||await draw(false).catch(()=>'');if(res)FW.pass.badge('grid');grid();pass();FW.shareSay(document.querySelector('#fw4gd [data-gd=make]'),res)});
 
   /* ---------- 4.2 企劃登機證（活動前 48 小時開放領取） ---------- */
   const evAt=e=>Date.parse(String(e.at||'').replace(' ','T')+':00+08:00');
@@ -104,7 +130,7 @@
     const ev=arr(F4.events).filter(e=>e&&e.t&&evAt(e)>now-6*36e5).sort((a,b)=>evAt(a)-evAt(b))[0];
     if(!ev||evAt(ev)-now>30*864e5){box.hidden=true;return}box.hidden=false;const open=evAt(ev)-now<=48*36e5;
     $('fw4tkb').innerHTML=`<p><b>${esc(ev.t)}</b>・${esc(ev.at)}（台北時間）</p>${ev.d?`<p>${esc(ev.d)}</p>`:''}
-      ${open?`<form class="fw-tkf"><label>你的暱稱<input name="nick" maxlength="20" required autocomplete="nickname"></label><button class="btn p">🎟 領取登機證</button></form>`:`<p class="lvo">活動前 48 小時開放領取（${new Date(evAt(ev)-48*36e5).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 起）</p>`}`;
+      ${open?`<form class="fw-tkf"><label>你的暱稱<input name="nick" maxlength="20" required autocomplete="nickname"></label><button class="btn p">🎟 領取登機證</button><small>紀念座號由暱稱算出來，可能和別人一樣，不是真的劃位</small></form>`:`<p class="lvo">活動前 48 小時開放領取（${new Date(evAt(ev)-48*36e5).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 起）</p>`}`;
     box.querySelector('form')?.addEventListener('submit',async e=>{e.preventDefault();const nick=e.target.nick.value.trim().slice(0,20);if(!nick)return;
       let h=0;for(const ch of nick+ev.t)h=(h*31+ch.codePointAt(0))>>>0;const seat=String(h%999+1).padStart(3,'0');
       const c=document.createElement('canvas');c.width=1200;c.height=560;const x=c.getContext('2d');
@@ -113,9 +139,11 @@
       x.fillStyle='#1b1410';x.textBaseline='middle';x.font='900 46px "Noto Sans TC",sans-serif';x.fillText('BOARDING PASS 伍輪航空',40,58);
       const f=(l,v,X,Y,sz=44)=>{x.fillStyle='#5e5246';x.font='700 22px "Noto Sans TC",sans-serif';x.fillText(l,X,Y);x.fillStyle='#1b1410';x.font=`900 ${sz}px "Noto Sans TC",sans-serif`;x.fillText(FW.fitText(x,v,800),X,Y+46)};
       f('PASSENGER 乘客',nick,40,160);f('FLIGHT 企劃',ev.t,40,280,40);f('DEPART 起飛',String(ev.at).replace(/-/g,'/'),40,400,36);f('GATE',"5",560,400,36);
-      x.fillStyle='#fff';x.font='700 26px "Noto Sans TC",sans-serif';x.fillText('SEAT',920,170);x.font='900 120px "Noto Sans TC",sans-serif';x.fillText(seat,920,270);
+      x.fillStyle='#fff';x.font='700 26px "Noto Sans TC",sans-serif';x.fillText('紀念座號',920,170);x.font='900 120px "Noto Sans TC",sans-serif';x.fillText(seat,920,270);
       x.font='700 24px "Noto Sans TC",sans-serif';x.fillText('FIFTH WHEEL',920,420);x.fillText('伍輪',920,460);
-      await FW.shareCanvas(c,'fifthwheel-boarding-pass.png')})};
+      FW.shareSay(e.target.querySelector('button'),await FW.shareCanvas(c,FW.fname('登機證',ev.t,nick)))});
+    // 到了開放時間自己換成領取表單，不用重新整理
+    clearTimeout(ticket.t);if(!open)ticket.t=setTimeout(ticket,Math.min(evAt(ev)-48*36e5-now+500,36e5))};
 
   /* ---------- 4.3 二創藝廊、數位周邊 ---------- */
   const tags=arr((F4.ugc||{}).tags).filter(x=>typeof x==='string');

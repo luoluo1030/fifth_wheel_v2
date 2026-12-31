@@ -51,7 +51,8 @@
   ob('quiz',hot('quiz','#fw4quiz','默契大考驗'),1264,440,180,236);
   ob('year',hot('year','#>wrapped','年度回顧','yr'),98,394,156,156);
   ob('wq',hot('wq','#wq','投稿進度'),1102,644,180,244);
-  const tb=ob('pass',hot('pass','#fw4pass','粉絲護照','tb'),1290,664,224,276);tb.prepend(Object.assign(new Image(),{loading:'lazy',src:'assets/shop/stamper.webp',alt:'',className:'s'}),Object.assign(new Image(),{loading:'lazy',src:'assets/shop/pass0.webp',alt:'',className:'p'}));
+  const tb=ob('pass',hot('pass','#fw4pass','粉絲護照','tb'),1290,664,224,276);tb.prepend(Object.assign(new Image(),{loading:'lazy',src:'assets/shop/stamper.webp',alt:'',className:'s'}),Object.assign(new Image(),{loading:'lazy',src:`assets/shop/pc${window.FW?.pass?.coverAt?.()||0}.webp`,alt:'',className:'p'}));
+  tb.querySelector('.p').dataset.pcv='';
   put(sh,mid,obs);
 
   /* ---- 原本的每一格換成紙，點了才在店裡攤開；一次只攤一張 ---- */
@@ -100,7 +101,7 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur&&!document.querySelector('dialog[open]'))shut(1)});
   document.addEventListener('click',e=>{if(e.target.closest?.('#fw-gpt'))setTimeout(()=>open('grid'),120)});   // 別頁的「九宮格 n/9」點過來，直接打開金框
   // 紙的底圖平常藏著不會載入，進到這頁先抓好，點開才不會空白一下
-  const warm=()=>{if(warm.d||!pg.classList.contains('on'))return;warm.d=1;setTimeout(()=>['card','note','pass',innerWidth>640?'marks':'pass1','book','frame','env','pad','marks'].forEach(n=>{new Image().src=`assets/shop/${n}.webp`}),1200)};
+  const warm=()=>{if(warm.d||!pg.classList.contains('on'))return;warm.d=1;setTimeout(()=>['card','note',(innerWidth>640?'po':'pm')+(window.FW?.pass?.coverAt?.()||0),'book','frame','env','pad','marks'].forEach(n=>{new Image().src=`assets/shop/${n}.webp`}),1200)};
   addEventListener('hashchange',()=>setTimeout(warm,60));setTimeout(warm,300);
   w.addEventListener('click',e=>{const t=e.target;if(t.closest('.sh-x'))return shut(1);const bg=t.closest('[data-pg]');if(bg){say(bg.dataset.pg);return open(bg.dataset.pg)}   // 護照上的徽章：換成那一張紙
     if(e.composedPath().some(n=>n.parentNode?.classList?.contains('sh-pg')))return;   // 用路徑認：測驗選項按下去就重畫，原本那顆已經不在頁面上

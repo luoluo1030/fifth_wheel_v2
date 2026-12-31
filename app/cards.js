@@ -18,11 +18,11 @@
 const fwCardId=(L,id)=>{if(typeof id!=='string'||id.length!==40||L.some(c=>c.id===id))return id;const m=L.filter(c=>c.id.startsWith(id));return m.length===1?m[0].id:id};
 // 分享：手機叫出系統分享，電腦複製網址，按鈕短暫顯示「已複製」
 async function fwCardShare(b,title,url){
-  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title,url});return}
+  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title,url});return}catch(e){if(e?.name==='AbortError')return}}
     await navigator.clipboard.writeText(url);b.dataset.t??=b.textContent;b.textContent='✅ 已複製';setTimeout(()=>{b.textContent=b.dataset.t},1800)}
   catch(x){if(x?.name!=='AbortError')prompt('請手動複製',url)}
 }
-const fwCardURL=q=>{const u=new URL(location.href.split('#')[0].split('?')[0]);for(const [k,v] of Object.entries(q))if(v!=null&&v!=='')u.searchParams.set(k,v);u.hash='cards';return u.href};
+const fwCardURL=q=>{const u=new URL(location.href.split('#')[0].split('?')[0]);for(const [k,v] of Object.entries(q))if(v!=null&&v!=='')u.searchParams.set(k,v);if(window.FW?.i18n?.get()==='en')u.searchParams.set('lang','en');u.hash='cards';return u.href};
 function fwCreateCardExhibit(box,L,E,IMG){
   const key='fw.cards.exhibit.v1',themes=['#302958','#70233b','#ffedc9'];
   const desk=box.querySelector('.cd-desk'),list=desk.querySelector('.cd-order');
@@ -373,7 +373,7 @@ const FWcardsInit=()=>{
     else if(F.sort==='old')shown.sort((a,b)=>String(a.got||'9999').localeCompare(String(b.got||'9999')));
     else if(F.sort==='name')shown.sort((a,b)=>String(a.n).localeCompare(String(b.n),'zh-Hant'));
     // 分批畫格子：先畫 PAGE 張，按「再顯示」才補，這樣捲得到頁尾（全部一次畫，iPhone 會記憶體不足）
-    lim=PAGE;drawn=0;grid.innerHTML=shown.length?'':`<p class="small cdnone">${F.q?'找不到名稱符合的收藏，換個關鍵字試試看。':'沒有符合條件的收藏，換個篩選試試看。'}</p>`;more();
+    lim=PAGE;drawn=0;grid.innerHTML=shown.length?'':window.FWnone('cards',F.q);more();
     if(F.ids){sumQ.innerHTML=`<span>所有分頁找到 ${shown.length} 筆</span>${F.q&&shown.length?SB:''}`;return}
     const more$=F.q?L.filter(c=>secOf(c)&&secOf(c)!==cur$()&&hit(c)).length:0;
     sumQ.innerHTML=F.q||filtered?`找到 ${count(shown)} ${cur$().u}（${shown.length} 款）${more$?`，其他分頁還有 ${more$} 筆 <button type="button" class="chip" data-call>全部一起看</button>`:''}${shown.length?SB:''}`:''};
@@ -408,7 +408,7 @@ const FWcardsInit=()=>{
   const dl=c=>c.kind==='frame'?[['框內卡片',incs(c).join('、')],['系列',c.set],['卡號',c.no],['語言',c.lang],['稀有度',c.rar],['持有組數',qty(c)>1?qty(c)+' 組':''],['收藏者',WN[c.who]],['入手日',c.got]].filter(x=>x[1])
     :c.kind==='pack'?[['系列',c.set],['語言',c.lang],['持有包數',qty(c)+' 包'],['類型','未開封卡包'],['收藏者',WN[c.who]],['入手日',c.got]].filter(x=>x[1])
     :[['系列',c.set],['卡號',c.no],['語言',c.lang],['稀有度',c.rar],['持有張數',qty(c)+' 張'],['類型',KN[c.kind]+(HN[c.holo]?'・'+HN[c.holo]:'')],['鑑定',grade(c)],['特典來源',c.src],['收藏者',WN[c.who]],['入手日',c.got],['圖片',picNote(c)]].filter(x=>x[1]);
-  const open=i=>{cur=(i+shown.length)%shown.length;flip=false;const c=shown[cur];
+  const open=i=>{cur=(i+shown.length)%shown.length;flip=false;const c=shown[cur];window.FWseen?.('cards',c.id,c.n,c.f);
     view.innerHTML=`<div class="cdstage" id="cdstage"><div class="cdt" id="cdt">${cardHTML(c,1)}</div></div>
       <div class="cdinfo"><h3 data-noi18n>${E(c.n)}</h3>${c.rar||grade(c)?`<p class="cdtags">${c.rar?`<span>${E(c.rar)}</span>`:''}${grade(c)?`<span class="g">${E(grade(c))}</span>`:''}${c.kind==='promo'?'<span>特典</span>':''}</p>`:''}
         <dl>${dl(c).map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${c.info?`<p class="cdmeta">${E(c.info)}</p>`:''}

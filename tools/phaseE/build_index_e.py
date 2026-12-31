@@ -769,7 +769,7 @@ rep('''<div class="pttags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</
 rep('<h3 style="font-size:26px;margin:40px 0 0">📷 相片牆 <small style="font-size:15px;color:var(--soft)">', '<h3 class="rm-s">相片牆 <small>')
 rep('<h3 style="font-size:26px;margin:40px 0 0">📔 ${esc(p.name)}的日記</h3>', '<h3 class="rm-s">${esc(p.name)}的日記</h3>')
 rep("window.__petShow=show;", "window.__petShow=id=>{show(id);window.FWpetnow?.()};")
-ONROOM = ':is(' + ','.join('#' + h for h in ROOMS + ['games-roll', 'games-tomb', 'm-l', 'm-n', 'vote']) + ')'   # 後四頁是 fw-roll.js、fw-member.js、fw-vote.js 做出來的，佈景寫在那三支裡
+ONROOM = ':is(' + ','.join('#' + h for h in ROOMS + ['games-roll', 'games-tomb', 'm-l', 'm-n', 'vote', 'obs-tools']) + ')'   # 後四頁是 fw-roll.js、fw-member.js、fw-vote.js 做出來的，佈景寫在那三支裡
 for f in ['fw-room', 'fw-vinylroom', 'fw-songsroom', 'fw-cardsroom', 'fw-closetroom', 'fw-gearroom', 'fw-timelineroom', 'fw-toysroom', 'fw-wantroom', 'fw-treasureroom', 'fw-filmsroom', 'fw-booksroom', 'fw-fanartroom', 'fw-lobby', 'fw-kusoroom', 'fw-petsroom', 'fw-rollroom', 'fw-tombroom', 'fw-memberroom', 'fw-voteroom']:
     rep('</head>', f'<style id="{f}">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read().replace('@ROOM 由', 'ROOM 由').replace('@ROOM', ONROOM) + '</style>\n</head>')
 rep('</body>', '<script id="fw-roomjs">\n' + open(os.path.join(here, 'fw-room.js'), encoding='utf-8').read() + '</script>\n</body>')
@@ -899,9 +899,9 @@ rep("${on&&others(r).length?`<span class=\"pp\">👥", "${on&&wf&&r.who!==wf&&r.
 rep('集滿 10 章可以打開大廳的寶箱。</p>\n', '集滿 10 章可以打開大廳的寶箱。</p>\n  <p class="lb-way"><button class="btn p" type="button" data-lb="tour">第一次來，跟我逛 5 站</button><button class="btn" type="button" data-lb="halls">直接挑展間</button></p>\n')
 # 粉絲護照：還沒拿到的徽章寫還差多少，點了帶去能拿到的地方（彩蛋不說在哪）
 rep("""bs.map(b=>`<span class="${b.on?'on':''}" title="${esc(b.d)}"><i>${b.on?b.i:'🔒'}</i>${esc(b.t)}<small>${esc(b.d)}</small></span>`)""",
-    """bs.map(b=>{const g=b.on?null:GO(b.k,p),h=`<i>${b.on?b.i:'🔒'}</i>${esc(b.t)}<small>${esc(b.d)}</small>${g?`<small class="fw-bgn">${g[0]}</small>`:''}`;
+    """bs.map(b=>{const g=b.on?null:GO(b.k,p,b),h=`<i${b.on?` class="${b.need?'m2':'m1'}" style="--m:${b.m}"`:''}>${b.on?b.i:'🔒'}</i>${esc(b.t)}<small>${esc(b.d)}</small>${g?`<small class="fw-bgn">${g[0]}</small>`:b.on?`<small class="fw-bgn">${b.at?b.at.replace(/-/g,'/')+' 拿到':'日期未記錄'}</small>`:''}`;
         return `<span class="${b.on?'on':''}" title="${esc(b.d)}">${g&&g[1]?g[1][0]==='#'?`<a class="fw-bgo" href="${g[1]}">${h}</a>`:`<button class="fw-bgo" type="button" data-pg="${g[1]}">${h}</button>`:h}</span>`})""")
-rep("  const pass=()=>{const box=$('fw4ps');", """  const GO=(k,p)=>{const m=k.match(/^(day|vin|wish|quiz)(\\\\d+)$/);if(k==='grid')return ['去做九宮格','grid'];if(!m)return null;
+rep("  const pass=()=>{const box=$('fw4ps');", """  const GO=(k,p,c)=>{if(c?.need){const a=c.need()-FW.pass.count(c.c,p);return [`還差 ${a} 件，去看看`,'#'+c.h]}const m=k.match(/^(day|vin|wish|quiz)(\\\\d+)$/);if(k==='grid')return ['去做九宮格','grid'];if(!m)return null;
     if(m[1]==='quiz')return [p.quiz?`最高 ${p.quiz} 分，再挑戰`:'去測驗','quiz'];const a=m[2]-{day:p.days.length,vin:p.vinyl.length,wish:p.wish}[m[1]];
     return m[1]==='day'?[`還差 ${a} 天`]:m[1]==='vin'?[`還差 ${a} 張，去看唱片`,'#vinyl']:[`還差 ${a} 次，去許願`,'#wishform']};
   const pass=()=>{const box=$('fw4ps');""".replace('\\\\d','\\d'))
@@ -950,4 +950,60 @@ rep("const CT={b:'兩人都有的遊戲',l:'珞珞獨有收藏',n:'諾琳獨有�
 rep("  const fld=(l,v,w)=>v?`", "  const fld=(l,v,w)=>(v=/^[?？\\s]+$/.test(v||'')?'尚未測量':v)?`")
 rep("${fld('家人',p.owner)}", "${fld('家人',FWown(p.owner))}")
 rep("{/* 動物夥伴圖鑑 */", "window.FWown=o=>{const m=/^(\\S+)\\s*[&＆、]\\s*(\\S+)$/.exec(o||'');return m?`${m[1]}與${m[2]}共同飼養`:o||''};\n{/* 動物夥伴圖鑑 */")
+# 2026-12-31：外部精修報告第七～十輪
+# ---- 週表（八輪 01–07）：單場加到日曆寫對主播和頻道、跨夜換日、可填預計時長（後台 dur，分鐘）
+rep("const calUrl=(r,x)=>{const s=ymd(x)+'T'+r.t.replace(':','')+'00';const e=ymd(x)+'T'+String(+r.t.slice(0,2)+3).padStart(2,'0')+r.t.slice(3)+'00';return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('猩猩實況：'+r.g)+'&dates='+s+'/'+e+'&ctz='+TZ+'&details='+encodeURIComponent('https://www.twitch.tv/luoluo1030')};",
+    """const CHN={l:'luoluo1030',n:'noreen_cani'};
+const calUrl=(r,x)=>{const [h,mi]=r.t.split(':').map(Number),n=+r.dur||180,u='https://www.twitch.tv/'+(CHN[r.who]||CHN.l),f=m=>new Date(+x+m*6e4).toISOString().replace(/[-:]/g,'').slice(0,15),s=h*60+(mi||0);
+  const d=[r.s,others(r).length?'參與：'+others(r).join('、'):'',r.dur?'':'下播時間是預估的（以 3 小時計算）','看直播：'+u,'週表：https://luoluo1030.github.io/fifth_wheel_v2/#schedule'].filter(Boolean).join('\\n');
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('【'+whoName(r.who)+'】'+(r.g||'開台'))+'&dates='+f(s)+'/'+f(s+n)+'&ctz='+TZ+'&details='+encodeURIComponent(d)+'&location='+encodeURIComponent(u)};""")
+# 倒數到了：對照 Twitch 實際狀態，不再停在「開台時間到了」；提早開台就收起倒數
+rep("const live=!tb&&n.k===0&&mins>=tmin(n.r.t);A.textContent=live?'現在應該在開台':(n.k===0?", "A.textContent=(n.k===0?")
+rep("if(tb||live){c&&c.remove();return}", "if(tb){c&&c.remove();return}")
+rep("c.dataset.at=Date.now()+((n.k*1440+tmin(n.r.t))-mins)*60000;nxcd()};", "c.dataset.at=Date.now()+((n.k*1440+tmin(n.r.t))-mins)*60000;c.dataset.ch=CHN[n.r.who]||'';nxcd()};")
+rep("c.textContent=(m<=0?'⏱ 開台時間到了！':'⏱ 還有 '+", "const tw=window.__tw,st=tw&&tw.st||{},on=c.dataset.ch?st[c.dataset.ch]:st[CHN.l]||st[CHN.n];if(on){c.textContent='';return}c.textContent=(m<=-180?'⏱ 這場的時間已經過了，之後的開台請看週表':m<=0?(!tw?'⏱ 時間到了，正在確認有沒有開台':tw.ok?'⏱ 時間到了，等待開台中':'⏱ 時間到了，暫時無法確認開台狀態'):'⏱ 還有 '+")
+rep("setInterval(nxcd,30000);", "setInterval(nxcd,30000);document.addEventListener('twitch',nxcd);")
+# 訂閱網址複製不了：把網址攤開、選好，手動也複製得到
+rep("catch(e){b.textContent='請手動複製下面的網址'}", "catch(e){const c=document.getElementById('icsu'),p=c.closest('p');p.hidden=false;getSelection().selectAllChildren(c);b.textContent='請複製下面選好的網址';return}")
+# 分享（八輪 08、09）：英文版連到英文畫面；系統分享失敗就改成複製，只有自己取消才安靜
+rep("const url=location.hash==='#cards'&&window.FWcards?.share?.()||new URL(at()+'/',document.baseURI.split(/[?#]/)[0]).href;", "const base=document.baseURI.split(/[?#]/)[0],en=window.FW?.i18n?.get()==='en',cd=location.hash==='#cards'&&window.FWcards?.share?.();let url=cd||(en?base+'?lang=en'+location.hash:new URL(at()+'/',base).href);if(cd&&en){const u=new URL(cd);u.searchParams.set('lang','en');url=u.href}")
+rep("try{await navigator.share({title:document.title,url})}catch(e){}return}\n    try{await navigator.clipboard.writeText(url);b.textContent='✅ 網址已複製'}", "try{await navigator.share({title:document.title,url});return}catch(e){if(e?.name==='AbortError')return}}\n    try{await navigator.clipboard.writeText(url);b.textContent='✅ 網址已複製'}")
+rep("await navigator.share({title,url});return}\n    await navigator.clipboard", "try{await navigator.share({title,url});return}catch(e){if(e?.name==='AbortError')return}}\n    await navigator.clipboard")
+rep("u.hash='cards';return u.href}", "if(window.FW?.i18n?.get()==='en')u.searchParams.set('lang','en');u.hash='cards';return u.href}")
+# ---- 播放、搜尋、點歌（七輪 01–07）
+rep("    fr.innerHTML=`<iframe src=\"${esc(emb(c.url))}\"", "    d.classList.toggle('v',/\\/shorts\\//.test(c.url));\n    fr.innerHTML=`<iframe src=\"${esc(emb(c.url))}\"")
+rep('</head>', """<style id="fw-r7">
+.cld.v{width:min(94vw,calc((100dvh - 150px)*.5625 + 28px));min-width:min(94vw,300px)}.cld.v .fr{aspect-ratio:9/16;max-height:calc(100dvh - 150px);margin:0 auto}
+.fw-picks .fw-pl{white-space:normal;max-height:4.6em;overflow:auto}.fw-picks b small{font-weight:700;color:var(--soft)}
+.fw-picks ul{flex:1 0 100%;order:9;list-style:none;margin:0;padding:0;max-height:min(46vh,340px);overflow:auto;display:grid;gap:4px}
+.fw-picks li{display:flex;align-items:center;gap:8px;border-top:1px dashed var(--line);padding-top:4px}.fw-picks li span{flex:1;min-width:0;overflow-wrap:anywhere}.fw-picks li button{min-width:44px;min-height:44px;border:0;background:none;color:inherit;font-size:18px;cursor:pointer}
+.fw-picks .fw-pm{flex:1 0 100%;margin:0;font-weight:700}
+</style>
+</head>""")
+rep("add('精華',c.title,c.ch||c.who||'',", "add('精華',c.title,[...new Set([c.ch||c.who,...arr(c.p)].filter(x=>typeof x==='string'&&x))].join('・'),")
+rep('data-pick="${esc(r.t)}" aria-pressed="${FW.picks.has(r.t)}"', 'data-pick="${esc(r.id)}" data-pt="${esc(r.t+(L.some(x=>x!==r&&x.t===r.t)&&r.a?`（${r.a}）`:\'\'))}" aria-pressed="${FW.picks.has(r.id)}"')
+rep("FW.picks.bar();\n", "FW.picks.fix(typeof SG!=='undefined'&&Array.isArray(SG)?SG:[]);FW.picks.bar();\n")
+rep('placeholder="搜尋歌名或原唱" aria-label="搜尋歌名或原唱"', 'placeholder="搜尋歌名、原唱或曲風" aria-label="搜尋歌名、原唱或曲風"')
+# ---- 護照（九輪）：匯入前預覽的彈窗
+rep('</head>', """<style id="fw-r9">
+#fw-imp{width:min(560px,94vw)}#fw-imp textarea{width:100%;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}#fw-imp label{display:block;margin:0 0 10px;font-weight:700}#fw-imp table{width:100%;border-collapse:collapse;margin:6px 0 12px}
+#fw-imp :is(th,td){padding:6px 8px;border-bottom:1px dashed var(--line);text-align:right}#fw-imp th:first-child{text-align:left}#fw-imp fieldset{border:2px solid var(--line);border-radius:10px;margin:0 0 12px}#fw-imp fieldset label{margin:6px 0;min-height:32px}
+.fw-ipm,.fw-psm{font-weight:700;margin:6px 0 0}.fw-psm:empty,.fw-ipm:empty{display:none}.fw-tkf small{flex-basis:100%;color:var(--soft)}
+</style>
+</head>""")
+# ---- 鑑定所（十輪 04～07、11～13）：全部鑑定、滿分標示、等級稱號、證書
+rep("let km='kuso',kyr='';", "let km='kuso',kyr='';\n  const LV=[[10,'伍輪國家級指定糞作'],[8,'人類文明的考驗'],[6,'精神耐力測試'],[4,'開始不對勁'],[2,'略有異味'],[0,'意外地正常']],lvOf=v=>v==null?'':LV.find(([n])=>v>=n)?.[1]||'';\n  document.querySelector('#kuso .ks-tools').insertAdjacentHTML('afterbegin','<button class=\"chip\" type=\"button\" data-km=\"all\" aria-pressed=\"false\">全部鑑定（新到舊）</button>');")
+rep(".map(r=>({r,v:val(r,km)}))/* 糞作榜只列有分數的 */.filter(x=>x.v!=null&&(km!=='kuso'||x.v>0)).sort((a,b)=>b.v-a.v||String(b.r.d).localeCompare(a.r.d)).slice(0,20);", ".map(r=>({r,v:val(r,km)}))/* 糞作榜只列有分數的；全部鑑定（all）每一份都列，依日期 */.filter(x=>km==='all'||x.v!=null&&(km!=='kuso'||x.v>0)).sort((a,b)=>km==='all'?String(b.r.d||'').localeCompare(a.r.d||''):b.v-a.v||String(b.r.d||'').localeCompare(a.r.d||''));const cnt=l.length;if(km!=='all')l.length=Math.min(20,cnt);document.querySelector('#kuso .ks-tools [data-km]').setAttribute('aria-pressed',km==='all');")
+rep("document.getElementById('kn').textContent=l.length?`共 ${l.length} 款`:'';", "document.getElementById('kn').textContent=cnt?`${new Set(l.map(x=>x.r.id)).size} 款遊戲、${cnt} 份鑑定${cnt>l.length?`，列出前 ${l.length} 名`:''}。每項滿分 10 分`:'';")
+rep("const txt=(r,i)=>`<small class=\"rk\">第 ${i} 名</small>", "const txt=(r,i)=>`<small class=\"rk\">${km==='all'?i===1?'最新鑑定':`第 ${i} 份`:`第 ${i} 名`}</small>")
+rep("const say=r=>`${r.s?`<q>${esc(r.s)}</q>`:''}", "const say=r=>`${lvOf(val(r,'kuso'))?`<span class=\"ks-lv\">鑑定等級：${lvOf(val(r,'kuso'))}</span>`:''}${r.s?`<q>${esc(r.s)}</q>`:''}<button class=\"ks-ct\" type=\"button\" data-kcert=\"${RR.indexOf(r)}\">看鑑定證書</button>")
+rep("if(b){km=b.dataset.km;drawK()}});ky.addEventListener", "if(b){km=b.dataset.km;drawK()}});document.querySelector('#kuso .ks-tools [data-km]').addEventListener('click',()=>{km=km==='all'?'kuso':'all';drawK()});ky.addEventListener")
+rep("const e=at();if(!e){km='kuso';drawK();window.FWG.find(r.id);location.hash='#games';return}", "let e=at();if(!e){km='all';drawK();e=at()}if(!e)return;")
+rep("window.FWkuso={open:", "window.FWkuso={rows:RR,D:K5,val,lv:lvOf,name:r=>GM.get(r.id)?.n||r.n||'Steam '+r.id,no:r=>`FW-KS-${(r.d||'').replace(/-/g,'')||'0'}-${r.id}`,pic:r=>CV.has(r.id)?`covers/${r.id}.jpg`:'',open:")
+# ---- 遊戲庫搜尋不到（七輪 22）
+rep("`<p>找不到這款，可能${WHO?'大狼':'猩猩'}還沒被它折磨過。</p>`", "window.FWnone('games',q.value.trim()||tg)")
+# ---- 新模組：最近看過＋換日、三分鐘路線、鑑定證書、OBS 總控台
+rep('</head>', '<style id="fw-r710">\n' + open(os.path.join(here, 'fw-r710.css'), encoding='utf-8').read() + '</style>\n</head>')
+for f in ['fw-seen', 'fw-walk', 'fw-cert', 'fw-obst']:
+    rep('</body>', f'<script id="{f}js">\n' + open(os.path.join(here, f + '.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

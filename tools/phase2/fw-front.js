@@ -43,20 +43,31 @@
   FW.romajiKey=r=>(String(r?.romaji??r?.ro??'')+' '+FW.kana2romaji(r?.t)).toLowerCase().replace(/[\s'’\-]/g,'');
 
   /* ---------- 2.3 今日想聽清單（一鍵複製成 Twitch 點歌指令） ---------- */
-  const PK='fw-picks-v1';
-  FW.picks={list:()=>LS.get(PK,[]),has:t=>FW.picks.list().includes(t),
-    toggle(t){const L=FW.picks.list();const i=L.indexOf(t);i<0?L.push(t):L.splice(i,1);LS.set(PK,L.slice(0,20));FW.picks.bar()},
-    clear(){LS.set(PK,[]);FW.picks.bar()},
-    cmd:()=>'!點歌 '+FW.picks.list().join(' / '),
+  // 每首記 {i:歌曲編號,t:要唸的歌名}，同名的歌才分得開；舊紀錄只有歌名，fix() 會用歌名補上編號
+  const PK='fw-picks-v1',MAX=20;let open=false,undo=null,msg='',mt;
+  const say=t=>{msg=t;clearTimeout(mt);mt=setTimeout(()=>{msg='';undo=null;FW.picks.bar()},8000)};
+  FW.picks={list:()=>{const L=LS.get(PK,[]);return (Array.isArray(L)?L:[]).map(x=>typeof x==='string'?{i:'',t:x}:x).filter(x=>x&&x.t)},
+    has:i=>FW.picks.list().some(x=>x.i===i),
+    fix(S){const L=FW.picks.list();let c=0;L.forEach(x=>{if(x.i)return;const s=S.find(s=>s.t===x.t);if(s){x.i=s.id;c=1}});if(c)LS.set(PK,L)},
+    toggle(i,t){const L=FW.picks.list(),k=L.findIndex(x=>x.i===i);undo=null;msg='';
+      if(k<0&&L.length>=MAX){say(`清單最多 ${MAX} 首，先移除一首才能再加`);open=true;FW.picks.bar();return}
+      k<0?L.push({i,t}):L.splice(k,1);LS.set(PK,L);FW.picks.bar()},
+    remove(k){const L=FW.picks.list();L.splice(k,1);LS.set(PK,L);FW.picks.bar()},
+    clear(){undo=FW.picks.list();LS.set(PK,[]);say('已清空');FW.picks.bar()},
+    cmd:()=>'!點歌 '+FW.picks.list().map(x=>x.t).join(' / '),
     bar(){let b=document.getElementById('fw-picks');const L=FW.picks.list();
-      document.querySelectorAll('[data-pick]').forEach(x=>x.setAttribute('aria-pressed',L.includes(x.dataset.pick)));
-      if(!L.length){b?.remove();return}
+      document.querySelectorAll('[data-pick]').forEach(x=>x.setAttribute('aria-pressed',L.some(y=>y.i===x.dataset.pick)));
+      if(!L.length&&!undo){b?.remove();open=false;return}
       if(!b){b=document.createElement('div');b.id='fw-picks';b.className='fw-picks';b.setAttribute('role','region');b.setAttribute('aria-label','今日想聽清單');document.body.append(b)}
-      b.innerHTML=`<b>🎤 今日想聽 ${L.length} 首</b><span class="fw-pl">${L.map(esc).join(' / ')}</span><button type="button" class="btn p" data-pk="copy">複製點歌指令</button><button type="button" class="btn" data-pk="clear">清空</button>`}};
+      const m=msg?`<p class="fw-pm" role="status">${esc(msg)}${undo?' <button type="button" class="btn" data-pk="undo">復原</button>':''}</p>`:'';
+      b.innerHTML=L.length?`${m}<b>🎤 今日想聽 ${L.length} / ${MAX} 首</b>${open?'':`<span class="fw-pl">${L.map(x=>esc(x.t)).join(' / ')}</span>`}<button type="button" class="btn p" data-pk="copy">複製點歌指令</button><button type="button" class="btn" data-pk="open" aria-expanded="${open}">${open?'收起清單':'整理清單'}</button><button type="button" class="btn" data-pk="clear">清空</button>${open?`<ul>${L.map((x,k)=>`<li><span>${esc(x.t)}</span><button type="button" data-pk="rm" data-n="${k}" aria-label="移除 ${esc(x.t)}">✕</button></li>`).join('')}</ul>`:''}`:m}};
   document.addEventListener('click',async e=>{
-    const p=e.target.closest('[data-pick]');if(p){e.preventDefault();FW.picks.toggle(p.dataset.pick);FW.sfx('tick');return}
-    const a=e.target.closest('#fw-picks [data-pk]');if(!a)return;
-    if(a.dataset.pk==='clear'){FW.picks.clear();return}
+    const p=e.target.closest('[data-pick]');if(p){e.preventDefault();FW.picks.toggle(p.dataset.pick,p.dataset.pt);FW.sfx('tick');return}
+    const a=e.target.closest('#fw-picks [data-pk]');if(!a)return;const k=a.dataset.pk;
+    if(k==='clear'){FW.picks.clear();return}
+    if(k==='undo'){LS.set(PK,undo||[]);undo=null;msg='';FW.picks.bar();return}
+    if(k==='open'){open=!open;FW.picks.bar();document.querySelector('#fw-picks [data-pk=open]')?.focus();return}
+    if(k==='rm'){FW.picks.remove(+a.dataset.n);return}
     try{await navigator.clipboard.writeText(FW.picks.cmd());a.textContent='✅ 已複製，貼到聊天室'}catch(x){prompt('複製這段到聊天室：',FW.picks.cmd())}
     setTimeout(()=>{if(a.isConnected)a.textContent='複製點歌指令'},2500)});
 

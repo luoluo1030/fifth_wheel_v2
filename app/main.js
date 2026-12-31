@@ -17,7 +17,10 @@ const now=tp();const y=+now.year,m=+now.month,dd=+now.day;const wd=['Sun','Mon',
 const base=new Date(Date.UTC(y,m-1,dd));const mon=new Date(base);mon.setUTCDate(dd-((wd+6)%7));
 const dateOf=d=>{const x=new Date(mon);x.setUTCDate(mon.getUTCDate()+((d+6)%7));return x};
 const ymd=x=>`${x.getUTCFullYear()}${String(x.getUTCMonth()+1).padStart(2,'0')}${String(x.getUTCDate()).padStart(2,'0')}`;
-const calUrl=(r,x)=>{const s=ymd(x)+'T'+r.t.replace(':','')+'00';const e=ymd(x)+'T'+String(+r.t.slice(0,2)+3).padStart(2,'0')+r.t.slice(3)+'00';return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('猩猩實況：'+r.g)+'&dates='+s+'/'+e+'&ctz='+TZ+'&details='+encodeURIComponent('https://www.twitch.tv/luoluo1030')};
+const CHN={l:'luoluo1030',n:'noreen_cani'};
+const calUrl=(r,x)=>{const [h,mi]=r.t.split(':').map(Number),n=+r.dur||180,u='https://www.twitch.tv/'+(CHN[r.who]||CHN.l),f=m=>new Date(+x+m*6e4).toISOString().replace(/[-:]/g,'').slice(0,15),s=h*60+(mi||0);
+  const d=[r.s,others(r).length?'參與：'+others(r).join('、'):'',r.dur?'':'下播時間是預估的（以 3 小時計算）','看直播：'+u,'週表：https://luoluo1030.github.io/fifth_wheel_v2/#schedule'].filter(Boolean).join('\n');
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('【'+whoName(r.who)+'】'+(r.g||'開台'))+'&dates='+f(s)+'/'+f(s+n)+'&ctz='+TZ+'&details='+encodeURIComponent(d)+'&location='+encodeURIComponent(u)};
 const others=r=>{const host=r.who==='w'?MEMS.map(m=>whoName(m.k)):[whoName(r.who)];return (r.p||[]).filter(n=>!host.includes(n))};
 const stT=r=>r.st==='tbd'?'未定':r.t;const stB=r=>r.st==='cancel'?'<span class="sst cx">取消</span>':r.st==='tbd'?'<span class="sst">時間未定</span>':'';
 const rowHTML=(r,same)=>{const x=dateOf(r.d);const on=!!r.who;const today=r.d===wd;return `<li class="${on?'':'off'} ${today?'today':''}${same?' cont':''}${on&&r.st==='cancel'?' cxl':''}">${same?'<div class="d"></div>':`<div class="d">週${DN[r.d]}<small>${x.getUTCMonth()+1}/${x.getUTCDate()}${today?' 今天':''}</small></div>`}<div class="t lat">${on?stT(r):SCHST.st==='unpub'?'未定':'停駛'}</div><div class="w"><b>${on?`${whoTag(r.who)}`:''}${on?stB(r):''}${esc(r.g)}</b>${r.s?`<span>${esc(r.s)}</span>`:''}${on&&wf&&r.who!==wf&&r.who!=='w'?`<span class="pp">${esc(whoName(wf)+'作客'+whoName(r.who)+'台')}</span>`:''}${on&&others(r).some(n=>!String(r.s||'').includes(n))?`<span class="pp">👥 ${others(r).map(esc).join('、')}</span>`:''}</div>${on&&!r.st?`<a class="cal" href="${calUrl(r,x)}">加到日曆</a>`:'<span></span>'}</li>`};
@@ -41,7 +44,7 @@ const tmin=t=>{const a=String(t||'20:00').split(':');return (+a[0])*60+(+a[1]||0
 let nx=null;for(let k=0;k<8&&!nx;k++){const d=(wd+k)%7;const rs=SCH.filter(s=>s.d===d&&s.who&&s.st!=='cancel').sort((a,b)=>tmin(a.t)-tmin(b.t));const r=k===0?rs.find(s=>mins<tmin(s.t)+180):rs[0];if(r)nx={r,k}}
 const nextFor=f=>{for(let k=0;k<8;k++){const d=(wd+k)%7;const rs=SCH.filter(s=>s.d===d&&s.who&&s.st!=='cancel'&&f(s)).sort((a,b)=>tmin(a.t)-tmin(b.t));const r=k===0?rs.find(s=>mins<tmin(s.t)+180):rs[0];if(r)return {r,k}}return null};
 const showNext=(n,a,b)=>{const A=document.getElementById(a),B=document.getElementById(b);if(!A)return;if(!n){A.textContent=SCHST.st==='unpub'?'這週的週表還沒公布':SCHST.st==='off'?'這週休假中':'這週還沒排開台';B.textContent=SCHST.st==='unpub'?'排好會馬上更新，敬請期待！':'';return}
-  const tb=n.r.st==='tbd';const live=!tb&&n.k===0&&mins>=tmin(n.r.t);A.textContent=live?'現在應該在開台':(n.k===0?(tb?'今天 ':'今晚 '):n.k===1?'明天 ':'週'+DN[n.r.d]+' ')+(tb?'開台（時間未定）':n.r.t+' 開台');B.textContent=(whoName(n.r.who)+'：')+n.r.g+'（依週表推算）';let c=B.parentElement.querySelector('.nxcd');if(tb||live){c&&c.remove();return}if(!c){c=document.createElement('small');c.className='nxcd';B.after(c)}c.dataset.at=Date.now()+((n.k*1440+tmin(n.r.t))-mins)*60000;nxcd()};const nxcd=()=>document.querySelectorAll('.nxcd').forEach(c=>{const m=Math.ceil((+c.dataset.at-Date.now())/60000);c.textContent=(m<=0?'⏱ 開台時間到了！':'⏱ 還有 '+(m>=1440?Math.floor(m/1440)+' 天 ':'')+(m>=60?Math.floor(m%1440/60)+' 小時 ':'')+(m<1440?m%60+' 分':'')).trim()});setInterval(nxcd,30000);
+  const tb=n.r.st==='tbd';A.textContent=(n.k===0?(tb?'今天 ':'今晚 '):n.k===1?'明天 ':'週'+DN[n.r.d]+' ')+(tb?'開台（時間未定）':n.r.t+' 開台');B.textContent=(whoName(n.r.who)+'：')+n.r.g+'（依週表推算）';let c=B.parentElement.querySelector('.nxcd');if(tb){c&&c.remove();return}if(!c){c=document.createElement('small');c.className='nxcd';B.after(c)}c.dataset.at=Date.now()+((n.k*1440+tmin(n.r.t))-mins)*60000;c.dataset.ch=CHN[n.r.who]||'';nxcd()};const nxcd=()=>document.querySelectorAll('.nxcd').forEach(c=>{const m=Math.ceil((+c.dataset.at-Date.now())/60000);const tw=window.__tw,st=tw&&tw.st||{},on=c.dataset.ch?st[c.dataset.ch]:st[CHN.l]||st[CHN.n];if(on){c.textContent='';return}c.textContent=(m<=-180?'⏱ 這場的時間已經過了，之後的開台請看週表':m<=0?(!tw?'⏱ 時間到了，正在確認有沒有開台':tw.ok?'⏱ 時間到了，等待開台中':'⏱ 時間到了，暫時無法確認開台狀態'):'⏱ 還有 '+(m>=1440?Math.floor(m/1440)+' 天 ':'')+(m>=60?Math.floor(m%1440/60)+' 小時 ':'')+(m<1440?m%60+' 分':'')).trim()});setInterval(nxcd,30000);document.addEventListener('twitch',nxcd);
 {const TW={l:'luoluo1030',n:'noreen_cani'};for(const [k,a,b] of [['l','nx','nxs'],['n','nx2','nxs2']]){const n=nextFor(s=>inSlot(s,k));showNext(n,a,b);const h=n&&n.r.who;if(!h||h===k||!TW[h])continue;
   const B=document.getElementById(b),c=B.closest('.slide').querySelector('.ctas .btn.p'),own=[c.href,c.textContent];B.textContent=whoName(k)+'作客'+whoName(h)+'台：'+n.r.g+'（依週表推算）';
   const to=me=>{[c.href,c.textContent]=me?own:['https://www.twitch.tv/'+TW[h],'到'+whoName(h)+'台看直播']};to(0);document.addEventListener('twitch',e=>to(e.detail.st[TW[k]]))}}
@@ -254,7 +257,7 @@ const q=document.getElementById('q');
 const tsel=document.getElementById('tag');let tg='';const tagOpts=()=>{const c={};D.forEach(g=>(g.t||[]).forEach(x=>c[x]=(c[x]||0)+1));tsel.innerHTML='<option value="">所有標籤</option>'+Object.entries(c).filter(e=>e[1]>=3).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<option value="${esc(k)}">${esc(k)}（${v}）</option>`).join('')};tagOpts();
 const pct=g=>g.a?g.a[0]/g.a[1]:-1;const ach=g=>g.own?['al','an'].filter(k=>g[k]&&g[k][1]).map(k=>ach({a:g[k]}).replace('title="成就','title="'+(k==='al'?'珞珞':'諾琳')+'的成就').replace(/(💯|🏆)/,(k==='al'?'🦍':'🐺')+' $1')).join(''):g.a?`<div class="ach${g.a[0]===g.a[1]?' full':''}" title="成就 ${g.a[0]} / ${g.a[1]}">${g.a[0]===g.a[1]?'💯':'🏆'} ${g.a[0]}/${g.a[1]}<i><u style="width:${Math.round(pct(g)*100)}%"></u></i>${Math.round(pct(g)*100)}%</div>`:'';
 const tags=g=>(g.t&&g.t.length)?`<div class="tg">${g.t.slice(0,4).map(x=>`<button type="button" data-t="${esc(x)}" aria-pressed="${x===tg}">${esc(x)}</button>`).join('')}</div>`:'';
-let LIM=24;const render=more=>{if(more!==true)LIM=24;const s=q.value.trim().toLowerCase();const list=D.filter(FL[fi][1]).filter(g=>!tg||(g.t||[]).includes(tg)).filter(g=>!s||g.n.toLowerCase().includes(s)||(g.t||[]).some(x=>x.toLowerCase().includes(s))).sort(FL[fi][2]||(so==='h'?(a,b)=>b.h-a.h:so==='a'?(a,b)=>pct(b)-pct(a)||b.h-a.h:(a,b)=>b.last.localeCompare(a.last)||b.h-a.h));document.getElementById('count').textContent=`${list.length} / ${D.length} 款`;document.getElementById('grid').innerHTML=list.length?list.slice(0,LIM).map(FWG.card=g=>`<article class="g" data-id="${g.id}">${cover(g)}${FWG.lab(g)}<b>${esc(g.n)}</b>${tags(g)}${gpChip(g)}${ach(g)}${rvChip(g)}${g.own?coHrs(g):`<span class="hrs">${g.h?`已玩 ${hr(g.h)}${g.w?`・近兩週 ${hr(g.w)}`:''}`:'還沒玩過，躺在遊戲庫裡'}</span>`}<div class="ft"><span>${g.last?'最近遊玩 '+fmt(g.last):g.h?'':'從未開啟'}</span></div><a href="https://store.steampowered.com/app/${g.id}/">在 Steam 查看</a></article>`).join(''):`<p>找不到這款，可能${WHO?'大狼':'猩猩'}還沒被它折磨過。</p>`;const mb=document.getElementById('gmore');if(mb){const left=list.length-Math.min(LIM,list.length);mb.hidden=left<=0;mb.querySelector('small').textContent=`已顯示 ${Math.min(LIM,list.length)} / ${list.length} 款`}};
+let LIM=24;const render=more=>{if(more!==true)LIM=24;const s=q.value.trim().toLowerCase();const list=D.filter(FL[fi][1]).filter(g=>!tg||(g.t||[]).includes(tg)).filter(g=>!s||g.n.toLowerCase().includes(s)||(g.t||[]).some(x=>x.toLowerCase().includes(s))).sort(FL[fi][2]||(so==='h'?(a,b)=>b.h-a.h:so==='a'?(a,b)=>pct(b)-pct(a)||b.h-a.h:(a,b)=>b.last.localeCompare(a.last)||b.h-a.h));document.getElementById('count').textContent=`${list.length} / ${D.length} 款`;document.getElementById('grid').innerHTML=list.length?list.slice(0,LIM).map(FWG.card=g=>`<article class="g" data-id="${g.id}">${cover(g)}${FWG.lab(g)}<b>${esc(g.n)}</b>${tags(g)}${gpChip(g)}${ach(g)}${rvChip(g)}${g.own?coHrs(g):`<span class="hrs">${g.h?`已玩 ${hr(g.h)}${g.w?`・近兩週 ${hr(g.w)}`:''}`:'還沒玩過，躺在遊戲庫裡'}</span>`}<div class="ft"><span>${g.last?'最近遊玩 '+fmt(g.last):g.h?'':'從未開啟'}</span></div><a href="https://store.steampowered.com/app/${g.id}/">在 Steam 查看</a></article>`).join(''):window.FWnone('games',q.value.trim()||tg);const mb=document.getElementById('gmore');if(mb){const left=list.length-Math.min(LIM,list.length);mb.hidden=left<=0;mb.querySelector('small').textContent=`已顯示 ${Math.min(LIM,list.length)} / ${list.length} 款`}};
 document.getElementById('sort').addEventListener('change',e=>{so=e.target.value;render()});
 chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;fi=+b.dataset.i;chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));render()});
 q.addEventListener('input',render);
@@ -381,7 +384,7 @@ if(window.FW?.mock&&FAN&&typeof FAN==='object'){/* ?mock=true：Phase 4 假資�
          Worker 連不上、或說「改用直接送出」時，才用隱藏 iframe 直接送到 Google，這條路看不到結果，所以只說「已經送出」 */
       const v={};Object.entries(cfg.f||{}).forEach(([fld,entry])=>{const src=f.elements[fld];if(src&&/^entry\.\d+$/.test(entry))v[fld]=src.value.trim()});
       const sentTo=v.to||'';btn.disabled=true;msg.textContent='送出中…';
-      const done=t=>{try{localStorage.setItem('fw_'+k,Date.now())}catch(x){}f.reset();btn.disabled=false;if(k!=='song')window.FW?.pass?.wish();msg.textContent=t};
+      const done=t=>{try{localStorage.setItem('fw_'+k,Date.now())}catch(x){}f.reset();btn.disabled=false;if(k!=='song')window.FW?.pass?.wish(f.dataset.wq);msg.textContent=t};
       const fail=t=>{btn.disabled=false;f.dispatchEvent(new CustomEvent('fw-sendfail',{bubbles:true}));msg.textContent=t+'。你填的內容還在'};
       const thx=()=>k==='kuso'?'收到了！糞作鑑定所會認真受苦的 💩':k==='wish'?({'珞珞':'收到了！謝謝推坑，猩猩已經在發抖了 🦍','諾琳':'收到了！謝謝推坑，大狼會好好研究的 🐺'}[sentTo]||'收到了！謝謝推坑，伍輪全員收到 🎮'):'收到了！大狼會看到你的點歌 🐺';
       const direct=()=>{const nm='fwif'+(++n);const ifr=document.createElement('iframe');ifr.name=nm;ifr.hidden=true;ifr.title='送出';document.body.appendChild(ifr);
@@ -421,6 +424,7 @@ if(window.FW?.mock&&FAN&&typeof FAN==='object'){/* ?mock=true：Phase 4 假資�
   document.addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(!b)return;const c=L[+b.dataset.cl];if(!c)return;
     if(!CAN||!d.showModal){window.location.href=c.url;return}
     document.getElementById('cldt').textContent=c.title;document.getElementById('cldo').href=c.url;
+    d.classList.toggle('v',/\/shorts\//.test(c.url));
     fr.innerHTML=`<iframe src="${esc(emb(c.url))}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="${esc(c.title)}"></iframe>`;d.showModal()});
   // 合作實績
   const cs=(Array.isArray(CS)?CS:[]).filter(c=>c&&c.title);
@@ -435,24 +439,26 @@ if(window.FW?.mock&&FAN&&typeof FAN==='object'){/* ?mock=true：Phase 4 假資�
   const GM=new Map([...G2,...G].map(g=>[g.id,g]));
   const val=(r,k)=>r.sc&&r.sc[k]!=null?+r.sc[k]:k==='kuso'&&r.f!=null&&!r.sc?r.f*2:k==='buy'&&r.r!=null&&!r.sc?r.r*2:null;
   const RR=[...(Array.isArray(RV)?RV:[]),...(window.FWkdemo||[])].filter(r=>r&&r.id);let km='kuso',kyr='';
+  const LV=[[10,'伍輪國家級指定糞作'],[8,'人類文明的考驗'],[6,'精神耐力測試'],[4,'開始不對勁'],[2,'略有異味'],[0,'意外地正常']],lvOf=v=>v==null?'':LV.find(([n])=>v>=n)?.[1]||'';
+  document.querySelector('#kuso .ks-tools').insertAdjacentHTML('afterbegin','<button class="chip" type="button" data-km="all" aria-pressed="false">全部鑑定（新到舊）</button>');
   const yrs=[...new Set(RR.map(r=>String(r.d||'').slice(0,4)).filter(Boolean))].sort().reverse();
   const ky=document.getElementById('ky');ky.innerHTML='<option value="">全部</option>'+yrs.map(y=>`<option>${y}</option>`).join('');
   const drawK=()=>{document.getElementById('kt').innerHTML=K5.map(([k,,t])=>`<button class="ks-b" type="button" data-km="${k}" aria-pressed="${k===km}"><i></i><span>${t}</span></button>`).join('');
-    const l=RR.filter(r=>!kyr||String(r.d||'').startsWith(kyr)).map(r=>({r,v:val(r,km)}))/* 糞作榜只列有分數的 */.filter(x=>x.v!=null&&(km!=='kuso'||x.v>0)).sort((a,b)=>b.v-a.v||String(b.r.d).localeCompare(a.r.d)).slice(0,20);
-    document.getElementById('kn').textContent=l.length?`共 ${l.length} 款`:'';
+    const l=RR.filter(r=>!kyr||String(r.d||'').startsWith(kyr)).map(r=>({r,v:val(r,km)}))/* 糞作榜只列有分數的；全部鑑定（all）每一份都列，依日期 */.filter(x=>km==='all'||x.v!=null&&(km!=='kuso'||x.v>0)).sort((a,b)=>km==='all'?String(b.r.d||'').localeCompare(a.r.d||''):b.v-a.v||String(b.r.d||'').localeCompare(a.r.d||''));const cnt=l.length;if(km!=='all')l.length=Math.min(20,cnt);document.querySelector('#kuso .ks-tools [data-km]').setAttribute('aria-pressed',km==='all');
+    document.getElementById('kn').textContent=cnt?`${new Set(l.map(x=>x.r.id)).size} 款遊戲、${cnt} 份鑑定${cnt>l.length?`，列出前 ${l.length} 名`:''}。每項滿分 10 分`:'';
     const $=i=>document.getElementById(i),nm=r=>GM.get(r.id)?.n||r.n||'Steam '+r.id;
     const pic=r=>`<div class="cv">${CV.has(r.id)?`<img src="covers/${r.id}.jpg" alt="" loading="lazy">`:'<div class="noc"></div>'}</div>`;
-    const txt=(r,i)=>`<small class="rk">第 ${i} 名</small><h3>${esc(nm(r))}</h3><span class="meta">${esc(r.who||'伍輪')}鑑定${r.d?'・'+esc(r.d.replace(/-/g,'/')):''}</span>`;
-    const say=r=>`${r.s?`<q>${esc(r.s)}</q>`:''}${https(r.v)?`<a href="${esc(r.v)}">看這段 VOD →</a>`:''}`;
+    const txt=(r,i)=>`<small class="rk">${km==='all'?i===1?'最新鑑定':`第 ${i} 份`:`第 ${i} 名`}</small><h3>${esc(nm(r))}</h3><span class="meta">${esc(r.who||'伍輪')}鑑定${r.d?'・'+esc(r.d.replace(/-/g,'/')):''}</span>`;
+    const say=r=>`${lvOf(val(r,'kuso'))?`<span class="ks-lv">鑑定等級：${lvOf(val(r,'kuso'))}</span>`:''}${r.s?`<q>${esc(r.s)}</q>`:''}<button class="ks-ct" type="button" data-kcert="${RR.indexOf(r)}">看鑑定證書</button>${https(r.v)?`<a href="${esc(r.v)}">看這段 VOD →</a>`:''}`;
     const seal=r=>`<span class="ks-seals" aria-hidden="true">${val(r,'kuso')>=6?'<i class="ks-sp"></i>':''}${val(r,'buy')>=8?'<i class="ks-ss"></i>':''}</span>`;
     const top=l[0]?.r;$('ksc').innerHTML=top?`${pic(top)}<div class="ks-i">${txt(top,1)}${say(top)}</div>${seal(top)}`:'<p class="ks-none">等待送驗<small>還沒有鑑定紀錄。成員在後台寫評論時給五項分數，就會出現在這裡。</small></p>';
     if(!$('kst').children.length)$('kst').innerHTML=K5.map(([k,l])=>`<div class="ks-t ${k}" data-k="${k}"><b aria-hidden="true"><u></u></b><span>${l}</span><strong></strong></div>`).join('');
     for(const t of $('kst').children){const v=top?val(top,t.dataset.k):null;t.style.setProperty('--v',Math.max(0,Math.min(10,v||0)));t.classList.toggle('on',t.dataset.k===km);t.lastElementChild.textContent=v==null?'—':v}
     $('ksc').dataset.rid=top?top.id:'';$('ksr').hidden=l.length<2;
     $('kl').innerHTML=l.slice(1).map(({r},i)=>`<article class="kc" data-rid="${esc(r.id)}">${pic(r)}${txt(r,i+2)}<div class="kb5">${K5.map(([k,l])=>{const v=val(r,k);return `<div class="${k===km?'on':''}"><span>${l}</span><u><i style="width:${v==null?0:v*10}%"></i></u><b>${v==null?'—':v}</b></div>`}).join('')}</div>${say(r)}${seal(r)}</article>`).join('')};
-  document.getElementById('kt').addEventListener('click',e=>{const b=e.target.closest('[data-km]');if(b){km=b.dataset.km;drawK()}});ky.addEventListener('change',()=>{kyr=ky.value;drawK()});drawK();
-  window.FWkuso={open:id=>{const r=RR.find(r=>String(r.id)===String(id));if(!r)return;kyr=ky.value='';const at=()=>[...document.querySelectorAll('#ksc,#kl .kc')].find(e=>e.dataset.rid===String(id));
-    for(const [k] of K5){if(val(r,k)==null)continue;km=k;drawK();if(at())break}const e=at();if(!e){km='kuso';drawK();window.FWG.find(r.id);location.hash='#games';return}
+  document.getElementById('kt').addEventListener('click',e=>{const b=e.target.closest('[data-km]');if(b){km=b.dataset.km;drawK()}});document.querySelector('#kuso .ks-tools [data-km]').addEventListener('click',()=>{km=km==='all'?'kuso':'all';drawK()});ky.addEventListener('change',()=>{kyr=ky.value;drawK()});drawK();
+  window.FWkuso={rows:RR,D:K5,val,lv:lvOf,name:r=>GM.get(r.id)?.n||r.n||'Steam '+r.id,no:r=>`FW-KS-${(r.d||'').replace(/-/g,'')||'0'}-${r.id}`,pic:r=>CV.has(r.id)?`covers/${r.id}.jpg`:'',open:id=>{const r=RR.find(r=>String(r.id)===String(id));if(!r)return;kyr=ky.value='';const at=()=>[...document.querySelectorAll('#ksc,#kl .kc')].find(e=>e.dataset.rid===String(id));
+    for(const [k] of K5){if(val(r,k)==null)continue;km=k;drawK();if(at())break}let e=at();if(!e){km='all';drawK();e=at()}if(!e)return;
     if(location.hash!=='#kuso')location.hash='#kuso';setTimeout(()=>{e.scrollIntoView({block:'center',behavior:'instant'});e.classList.add('fw-hit');setTimeout(()=>e.classList.remove('fw-hit'),4000)},200)}};
   // 粉絲專區
   const F=FAN&&typeof FAN==='object'?FAN:{};const out=[];
@@ -477,7 +483,7 @@ if(window.FW?.mock&&FAN&&typeof FAN==='object'){/* ?mock=true：Phase 4 假資�
   const u=F.ugc||{};if((u.rules||[]).length||(u.tags||[]).length)out.push(`<div class="fbox"><h3>二創與剪輯規範</h3>${(u.rules||[]).length?`<ul style="margin:0;padding-left:1.2em;line-height:1.9">${u.rules.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${(u.tags||[]).length?`<div class="tagl">${u.tags.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</div>`);
   document.getElementById('fg').innerHTML=out.join('')}
 
-{const b=document.getElementById('icscp');if(b)b.addEventListener('click',async()=>{const u=document.getElementById('icsu').textContent;try{await navigator.clipboard.writeText(u);b.textContent='✅ 已複製'}catch(e){b.textContent='請手動複製下面的網址'}setTimeout(()=>b.textContent='複製訂閱網址',3000)})}
+{const b=document.getElementById('icscp');if(b)b.addEventListener('click',async()=>{const u=document.getElementById('icsu').textContent;try{await navigator.clipboard.writeText(u);b.textContent='✅ 已複製'}catch(e){const c=document.getElementById('icsu'),p=c.closest('p');p.hidden=false;getSelection().selectAllChildren(c);b.textContent='請複製下面選好的網址';return}setTimeout(()=>b.textContent='複製訂閱網址',3000)})}
 if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEach(x=>{x.removeAttribute('download');x.href='https://luoluo1030.github.io/fifth_wheel_v2/'+x.getAttribute('href')});const o=document.getElementById('offi');o.hidden=false;o.querySelector('a').href='https://luoluo1030.github.io/fifth_wheel_v2/'+location.hash}
 {/* 歌回圖鑑 */
   const L=Array.isArray(SG)?SG.filter(x=>x&&x.t).map(x=>({...x,g:(x.g||[]).flatMap(t=>String(t).split(/\s+(?=[#＃])/)).map(t=>t.trim()).filter(Boolean)})):[];const LC={'中文':'#ffd23f','日文':'#ffb0b0','英文':'#b7b8ff','韓文':'#9fe0c9','台語':'#ffcf99','粵語':'#e6b3ff','其他':'#dddddd'};
@@ -493,7 +499,7 @@ if(/claude/i.test(location.hostname)){document.querySelectorAll('.kit a').forEac
       .sort(k==='n'?(a,b)=>cnt(b)-cnt(a)||last(b).localeCompare(last(a)):k==='t'?(a,b)=>(a.t||'').localeCompare(b.t||'','zh-Hant'):(a,b)=>last(b).localeCompare(last(a))||cnt(b)-cnt(a));
     document.getElementById('sgcnt').textContent=L.length?`${list.length} / ${L.length} 首`:'';
     if(!L.length){box.innerHTML='<p class="lvo" style="grid-column:1/-1">大狼的歌單還在整理中，敬請期待 🎤</p>';return}
-    box.innerHTML=list.length?list.map(r=>{const u=lastU(r),c=lastL(r,'c'),i=L.indexOf(r);return `<article class="sc" style="--dc:${LC[r.l]||LC['其他']}"><button type="button" class="fw-pick" data-pick="${esc(r.t)}" aria-pressed="${FW.picks.has(r.t)}">想聽</button><div class="sgrec" aria-hidden="true"></div>
+    box.innerHTML=list.length?list.map(r=>{const u=lastU(r),c=lastL(r,'c'),i=L.indexOf(r);return `<article class="sc" style="--dc:${LC[r.l]||LC['其他']}"><button type="button" class="fw-pick" data-pick="${esc(r.id)}" data-pt="${esc(r.t+(L.some(x=>x!==r&&x.t===r.t)&&r.a?`（${r.a}）`:''))}" aria-pressed="${FW.picks.has(r.id)}">想聽</button><div class="sgrec" aria-hidden="true"></div>
       <h4><button type="button" data-sg="${i}">${esc(r.t)}</button></h4><span class="ar">${r.a?esc(r.a):'原唱未填'}${r.who&&r.who!=='諾琳'?'・'+esc(r.who)+'唱':''}</span>
       <div class="tg">${[r.l||'其他',...(r.g||[])].slice(0,4).map(x=>`<button type="button" data-t="${esc(x)}">${esc(x)}</button>`).join('')}</div>
       <div class="scm"><span class="n">🎤 唱過 ${cnt(r)} 次</span>${last(r)?`<small>最近 ${fmt(last(r))}</small>`:''}${c?`<a href="${esc(c)}" target="_blank" rel="noopener">🎬 看精華</a>`:u?`<a href="${esc(u)}" target="_blank" rel="noopener">▶ 回去聽</a>`:''}</div></article>`}).join(''):'<p>找不到這首，可能大狼還沒唱過，敲碗看看？</p>'};
@@ -618,7 +624,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.fw-crk');if(!b)
 /* Phase 2：介面音效開關、導覽點擊音效 */
 document.addEventListener('click',e=>{if(e.target.closest('[data-sfx]')){FW.sfxToggle();return}if(e.target.closest('#mainnav a,#fwtab a,.ptabs a'))FW.sfx('tick')});FW.sfxSync();
 /* Phase 2：點歌清單與動物夥伴小卡 */
-FW.picks.bar();
+FW.picks.fix(typeof SG!=='undefined'&&Array.isArray(SG)?SG:[]);FW.picks.bar();
 {const pp=document.getElementById('petp');if(pp){const add=()=>{const h=location.hash;if(!h.startsWith('#pet/'))return;const id=decodeURIComponent(h.slice(5));const p=PETS.find(x=>x.id===id);const hero=pp.querySelector('.pthero');
   if(!p||!hero||pp.querySelector(`.fw-pet[data-pet="${CSS.escape(p.id)}"]`))return;pp.querySelectorAll('.fw-pet').forEach(x=>x.remove());hero.insertAdjacentHTML('afterend',FW.petCard(p))};
   new MutationObserver(add).observe(pp,{childList:true,subtree:true});addEventListener('hashchange',()=>setTimeout(add,0));add()}}
@@ -759,28 +765,54 @@ FW.picks.bar();
         x.textAlign='center';x.fillStyle='#1b1410';x.font='900 260px "Noto Sans TC",sans-serif';x.fillText(String(n),540,430);x.font='900 60px "Noto Sans TC",sans-serif';x.fillText('/ 10 分',540,600);
         x.fillStyle='#ffd23f';x.fillRect(190,680,700,110);x.strokeStyle='#1b1410';x.lineWidth=6;x.strokeRect(190,680,700,110);x.fillStyle='#1b1410';x.font='900 54px "Noto Sans TC",sans-serif';x.fillText(rankOf(n),540,737);
         x.font='700 32px "Noto Sans TC",sans-serif';x.fillText('護照 '+FW.pass.get().id+'・'+ymd.replace(/-/g,'/'),540,880);x.fillText('來挑戰 → luoluo1030.github.io/fifth_wheel_v2',540,950);
-        await FW.shareCanvas(c,'fifthwheel-quiz.png')}});
+        FW.shareSay(b,await FW.shareCanvas(c,FW.fname('默契測驗',n+'分')))}});
     box.addEventListener('change',e=>{if(e.target.matches('[data-qauto]'))auto=e.target.checked});
     box.innerHTML='<p>10 題隨機出題，題目來自黑膠、遊戲圖鑑、歌回和動物夥伴。考完可以下載成績卡曬給朋友看。</p><p class="fw-act"><button class="btn p" type="button" data-q="start">開始測驗</button></p>'};
 
   /* ---------- 4.2 粉絲護照 ---------- */
-  const GO=(k,p)=>{const m=k.match(/^(day|vin|wish|quiz)(\d+)$/);if(k==='grid')return ['去做九宮格','grid'];if(!m)return null;
+  // 館藏數量：收藏成就用來判斷現在拿不拿得到
+  // 有些館的資料排在這支後面才載入，所以每次畫護照時再數
+  const count=()=>{const c=f=>{try{const v=f();return Array.isArray(v)?v.filter(Boolean).length:undefined}catch(e){}};
+    FW.have={vinyl:c(()=>VN),books:c(()=>BK),pets:c(()=>PETS),treasure:c(()=>EA),gear:c(()=>GR),model:c(()=>TS.filter(t=>t?.glb)),films:c(()=>FM)}}
+  let ptab=0;
+  addEventListener('DOMContentLoaded',()=>pass());
+  const GO=(k,p,c)=>{if(c?.need){const a=c.need()-FW.pass.count(c.c,p);return [`還差 ${a} 件，去看看`,'#'+c.h]}const m=k.match(/^(day|vin|wish|quiz)(\d+)$/);if(k==='grid')return ['去做九宮格','grid'];if(!m)return null;
     if(m[1]==='quiz')return [p.quiz?`最高 ${p.quiz} 分，再挑戰`:'去測驗','quiz'];const a=m[2]-{day:p.days.length,vin:p.vinyl.length,wish:p.wish}[m[1]];
     return m[1]==='day'?[`還差 ${a} 天`]:m[1]==='vin'?[`還差 ${a} 張，去看唱片`,'#vinyl']:[`還差 ${a} 次，去許願`,'#wishform']};
-  const pass=()=>{const box=$('fw4ps');if(!box)return;const p=FW.pass.get();const bs=FW.pass.badges(p);const got=bs.filter(b=>b.on).length;
+  const pass=()=>{const box=$('fw4ps');if(!box)return;count();const p=FW.pass.get();const all=FW.pass.badges(p),bs=all.filter(b=>!!b.need===(ptab===1)),n=f=>{const L=all.filter(f);return `${L.filter(b=>b.on).length} / ${L.length}`};
+    const cv=FW.pass.coverAt(p);document.querySelectorAll('[data-pcv]').forEach(i=>{const u=`assets/shop/pc${cv}.webp`;if(i.getAttribute('src')!==u)i.src=u});box.closest('.fbox').style.setProperty('--po',`url(../assets/shop/po${cv}.webp)`);box.closest('.fbox').style.setProperty('--pm',`url(../assets/shop/pm${cv}.webp)`);
+    const covers=()=>`<div class="fw-cvs" role="group" aria-label="護照封面">${FW.pass.covers.map(([t,d],i)=>{const ok=p.days.length>=d;return `<button type="button" data-cvp="${i}" aria-pressed="${i===cv}"${ok?'':' disabled'}><img src="assets/shop/pc${i}.webp" alt="" width="180" height="226" loading="lazy"><b>${t}</b><small>${ok?(i===cv?'使用中':'點一下換上'):`來訪滿 ${d} 天，還差 ${d-p.days.length} 天`}</small></button>`}).join('')}</div>`;
     box.innerHTML=`<div class="fw-pp"><div><small>護照號碼</small><b>${esc(p.id)}</b></div><div><small>來訪</small><b>${p.days.length} 天</b></div><div><small>測驗最高</small><b>${p.quiz} 分</b></div><div><small>看過唱片</small><b>${p.vinyl.length} 張</b></div><div><small>推坑</small><b>${p.wish} 次</b></div></div>
-      <p class="fw-qn">徽章 ${got} / ${bs.length}</p><div class="fw-bdg">${bs.map(b=>{const g=b.on?null:GO(b.k,p),h=`<i>${b.on?b.i:'🔒'}</i>${esc(b.t)}<small>${esc(b.d)}</small>${g?`<small class="fw-bgn">${g[0]}</small>`:''}`;
+      <div class="fw-qn fw-ptb" role="group" aria-label="護照右頁">${[`徽章 ${n(b=>!b.need)}`,`收藏成就 ${n(b=>b.need)}`,'換封面'].map((t,i)=>`<button type="button" data-ptab="${i}" aria-pressed="${i===ptab}">${t}</button>`).join('')}</div>${ptab===2?covers():''}<div class="fw-bdg"${ptab===2?' hidden':''}>${bs.map(b=>{const g=b.on?null:GO(b.k,p,b),h=`<i${b.on?` class="${b.need?'m2':'m1'}" style="--m:${b.m}"`:''}>${b.on?b.i:'🔒'}</i>${esc(b.t)}<small>${esc(b.d)}</small>${g?`<small class="fw-bgn">${g[0]}</small>`:b.on?`<small class="fw-bgn">${b.at?b.at.replace(/-/g,'/')+' 拿到':'日期未記錄'}</small>`:''}`;
         return `<span class="${b.on?'on':''}" title="${esc(b.d)}">${g&&g[1]?g[1][0]==='#'?`<a class="fw-bgo" href="${g[1]}">${h}</a>`:`<button class="fw-bgo" type="button" data-pg="${g[1]}">${h}</button>`:h}</span>`}).join('')}</div>
-      <p class="fw-act"><button class="btn p" type="button" data-ps="card">📸 下載護照卡</button><button class="btn" type="button" data-ps="exp">匯出代碼</button><button class="btn" type="button" data-ps="imp">匯入代碼</button></p>
-      <p class="small" style="color:var(--soft);margin:0">不用註冊，紀錄存在這台裝置的瀏覽器。換手機前先「匯出代碼」，到新手機「匯入代碼」就能接續。</p>`};
+      <p class="fw-act"><button class="btn p" type="button" data-ps="card">📸 下載護照卡</button><button class="btn" type="button" data-ps="exp">匯出代碼</button><button class="btn" type="button" data-ps="imp">匯入代碼</button><button class="btn" type="button" data-ps="file">下載備份檔</button>${FW.pass.bak()?'<button class="btn" type="button" data-ps="undo">退回匯入前</button>':''}</p><p class="fw-psm" role="status"></p>
+      <p class="small" style="color:var(--soft);margin:0">不用註冊，紀錄存在這台裝置的瀏覽器。換手機前先「匯出代碼」或下載備份檔，到新手機「匯入代碼」就能接續。清除瀏覽器資料會一起清掉。</p>`};
+  document.addEventListener('click',e=>{const t=e.target.closest('[data-ptab]'),c=e.target.closest('[data-cvp]');
+    if(t){ptab=+t.dataset.ptab;pass();$('fw4ps').querySelector(`[data-ptab="${ptab}"]`)?.focus({preventScroll:true})}
+    if(c){const ok=FW.pass.cover(+c.dataset.cvp);pass();$('fw4ps').querySelector(`[data-cvp="${c.dataset.cvp}"]`)?.focus({preventScroll:true});psay(ok?'換好封面了':'沒有存成功，這台瀏覽器現在存不了東西')}});
+  const psay=t=>{const m=$('fw4ps')?.querySelector('.fw-psm');if(m)m.textContent=t};
+  // 匯入：貼代碼或選備份檔 → 先看兩邊差多少、選要用哪個號碼 → 確定才寫入
+  const impDlg=()=>{let d=$('fw-imp');if(!d){d=document.createElement('dialog');d.id='fw-imp';d.className='fw-dlg';document.body.append(d);
+      d.addEventListener('input',e=>{if(e.target.matches('textarea'))look(d)});
+      d.addEventListener('change',async e=>{const f=e.target.matches('[type=file]')&&e.target.files[0];if(f){d.querySelector('textarea').value=f.size<4e6?await f.text().catch(()=>''):'';look(d)}});
+      d.addEventListener('click',e=>{if(!e.target.closest('[data-ipok]'))return;const r=FW.pass.peek(d.querySelector('textarea').value);if(!r)return;
+        if(FW.pass.imp(r,d.querySelector('[name=ipid]:checked')?.value==='inc')){d.close();pass();psay('匯入成功，兩邊的紀錄已經合併。不對的話可以按「退回匯入前」')}
+        else d.querySelector('.fw-ipm').textContent='沒有存成功，這台瀏覽器現在存不了東西（可能是空間滿了或在無痕模式）。原本的紀錄沒有變。'})}
+    d.innerHTML=`<h3>匯入護照</h3><label>貼上護照代碼（FW1. 開頭）<textarea rows="3" spellcheck="false" autocomplete="off"></textarea></label><label class="fw-ipf">或選備份檔 <input type="file" accept=".txt,text/plain"></label><div class="fw-ipv"></div><p class="fw-ipm" role="status"></p>`;d.showModal()};
+  const look=d=>{const t=d.querySelector('textarea').value.trim(),v=d.querySelector('.fw-ipv'),m=d.querySelector('.fw-ipm');v.innerHTML=m.textContent='';if(!t)return;const r=FW.pass.peek(t);
+    if(!r){m.textContent='代碼看起來不對，請確認有完整複製';return}const n=r.merge(r.cur.id),cnt=p=>FW.pass.badges(p).filter(b=>b.on).length;
+    v.innerHTML=`<table><tr><th></th><th>這台</th><th>匯入的</th><th>合併後</th></tr>${[['來訪天數',p=>p.days.length],['測驗最高',p=>p.quiz],['看過唱片',p=>p.vinyl.length],['推坑次數',p=>p.wish],['徽章',cnt]].map(([l,f])=>`<tr><th>${l}</th><td>${f(r.cur)}</td><td>${f(r.inc)}</td><td><b>${f(n)}</b></td></tr>`).join('')}</table>
+      ${r.idok&&r.inc.id!==r.cur.id?`<fieldset><legend>合併後用哪個護照號碼</legend><label><input type="radio" name="ipid" value="cur" checked> 這台的 ${esc(r.cur.id)}</label><label><input type="radio" name="ipid" value="inc"> 匯入的 ${esc(r.inc.id)}</label></fieldset>`:''}<p class="fw-act"><button class="btn p" type="button" data-ipok>合併進這台</button></p>`};
   document.addEventListener('click',async e=>{const b=e.target.closest('[data-ps]');if(!b)return;const k=b.dataset.ps;
     if(k==='exp')copy(FW.pass.exp(),b,'✅ 代碼已複製');
-    if(k==='imp'){const c=prompt('貼上護照代碼（FW1. 開頭）');if(c!=null){alert(FW.pass.imp(c)?'匯入成功，紀錄已經合併！':'代碼看起來不對，請確認有完整複製');pass()}}
+    if(k==='imp')impDlg();
+    if(k==='file'){FW.saveBlob(new Blob([FW.pass.exp()],{type:'text/plain'}),FW.fname('護照備份',FW.pass.get().id).replace(/png$/,'txt'));FW.shareSay(b,'saved')}
+    if(k==='undo'){const ok=FW.pass.undo();pass();psay(ok?'已經回到匯入前的紀錄':'沒有退回成功，這台瀏覽器現在存不了東西')}
     if(k==='card'){const p=FW.pass.get();const bs=FW.pass.badges(p).filter(x=>x.on);const[c,x]=FW.cardBase(1080,1350,'伍輪粉絲護照');
       x.font='900 72px "Noto Sans TC",sans-serif';x.fillText(p.id,60,230);x.font='700 36px "Noto Sans TC",sans-serif';
       [['來訪',p.days.length+' 天'],['測驗最高',p.quiz+' 分'],['看過唱片',p.vinyl.length+' 張'],['推坑',p.wish+' 次']].forEach(([l,v],i)=>{const X=60+(i%2)*500,Y=330+Math.floor(i/2)*110;x.fillStyle='#5e5246';x.fillText(l,X,Y);x.fillStyle='#1b1410';x.font='900 48px "Noto Sans TC",sans-serif';x.fillText(v,X+200,Y);x.font='700 36px "Noto Sans TC",sans-serif'});
       x.fillText(`徽章 ${bs.length} 枚`,60,600);bs.slice(0,12).forEach((g,i)=>{const X=60+(i%4)*245,Y=650+Math.floor(i/4)*200;x.strokeStyle='#1b1410';x.lineWidth=4;x.strokeRect(X,Y,225,180);x.font='72px sans-serif';x.textAlign='center';x.fillText(g.i,X+112,Y+70);x.font='700 28px "Noto Sans TC",sans-serif';x.fillText(FW.fitText(x,g.t,210),X+112,Y+145);x.textAlign='left'});
-      await FW.shareCanvas(c,'fifthwheel-passport.png')}});
+      FW.shareSay(b,await FW.shareCanvas(c,FW.fname('護照',p.id)))}});
 
   /* ---------- 4.2 九宮格推坑圖 ---------- */
   const grid=()=>{const box=$('fw4gd');if(!box)return;const l=FW.gpick.list();
@@ -801,9 +833,9 @@ FW.picks.bar();
       else{x.fillStyle=['#ffd23f','#b7b8ff','#ffb0b0','#9fe3b0'][i%4];x.fillRect(X,Y,S,S);x.fillStyle='#1b1410';x.font=`900 ${S>400?48:36}px "Noto Sans TC",sans-serif`;x.textAlign='center';x.textBaseline='middle';const ls=wrap(x,it.n,S-40);ls.forEach((t,j)=>x.fillText(t,X+S/2,Y+S/2+(j-(ls.length-1)/2)*(S>400?58:44)));x.textAlign='left'}
       x.restore();x.strokeStyle='#1b1410';x.lineWidth=5;x.strokeRect(X,Y,S,S)});
     x.fillStyle='#1b1410';x.font='700 30px "Noto Sans TC",sans-serif';x.textBaseline='middle';x.fillText('#伍輪推坑九宮格　luoluo1030.github.io/fifth_wheel_v2',ox,H-64);
-    return FW.shareCanvas(c,'fifthwheel-grid.png').catch(()=>false)};
+    return FW.shareCanvas(c,FW.fname('推坑九宮格',l.length+'格')).catch(()=>'')};
     // 圖片跨網域無法輸出時改用文字格
-    if(!await draw(true))await draw(false);FW.pass.badge('grid');grid()});
+    const res=await draw(true).catch(()=>'')||await draw(false).catch(()=>'');if(res)FW.pass.badge('grid');grid();pass();FW.shareSay(document.querySelector('#fw4gd [data-gd=make]'),res)});
 
   /* ---------- 4.2 企劃登機證（活動前 48 小時開放領取） ---------- */
   const evAt=e=>Date.parse(String(e.at||'').replace(' ','T')+':00+08:00');
@@ -811,7 +843,7 @@ FW.picks.bar();
     const ev=arr(F4.events).filter(e=>e&&e.t&&evAt(e)>now-6*36e5).sort((a,b)=>evAt(a)-evAt(b))[0];
     if(!ev||evAt(ev)-now>30*864e5){box.hidden=true;return}box.hidden=false;const open=evAt(ev)-now<=48*36e5;
     $('fw4tkb').innerHTML=`<p><b>${esc(ev.t)}</b>・${esc(ev.at)}（台北時間）</p>${ev.d?`<p>${esc(ev.d)}</p>`:''}
-      ${open?`<form class="fw-tkf"><label>你的暱稱<input name="nick" maxlength="20" required autocomplete="nickname"></label><button class="btn p">🎟 領取登機證</button></form>`:`<p class="lvo">活動前 48 小時開放領取（${new Date(evAt(ev)-48*36e5).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 起）</p>`}`;
+      ${open?`<form class="fw-tkf"><label>你的暱稱<input name="nick" maxlength="20" required autocomplete="nickname"></label><button class="btn p">🎟 領取登機證</button><small>紀念座號由暱稱算出來，可能和別人一樣，不是真的劃位</small></form>`:`<p class="lvo">活動前 48 小時開放領取（${new Date(evAt(ev)-48*36e5).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 起）</p>`}`;
     box.querySelector('form')?.addEventListener('submit',async e=>{e.preventDefault();const nick=e.target.nick.value.trim().slice(0,20);if(!nick)return;
       let h=0;for(const ch of nick+ev.t)h=(h*31+ch.codePointAt(0))>>>0;const seat=String(h%999+1).padStart(3,'0');
       const c=document.createElement('canvas');c.width=1200;c.height=560;const x=c.getContext('2d');
@@ -820,9 +852,11 @@ FW.picks.bar();
       x.fillStyle='#1b1410';x.textBaseline='middle';x.font='900 46px "Noto Sans TC",sans-serif';x.fillText('BOARDING PASS 伍輪航空',40,58);
       const f=(l,v,X,Y,sz=44)=>{x.fillStyle='#5e5246';x.font='700 22px "Noto Sans TC",sans-serif';x.fillText(l,X,Y);x.fillStyle='#1b1410';x.font=`900 ${sz}px "Noto Sans TC",sans-serif`;x.fillText(FW.fitText(x,v,800),X,Y+46)};
       f('PASSENGER 乘客',nick,40,160);f('FLIGHT 企劃',ev.t,40,280,40);f('DEPART 起飛',String(ev.at).replace(/-/g,'/'),40,400,36);f('GATE',"5",560,400,36);
-      x.fillStyle='#fff';x.font='700 26px "Noto Sans TC",sans-serif';x.fillText('SEAT',920,170);x.font='900 120px "Noto Sans TC",sans-serif';x.fillText(seat,920,270);
+      x.fillStyle='#fff';x.font='700 26px "Noto Sans TC",sans-serif';x.fillText('紀念座號',920,170);x.font='900 120px "Noto Sans TC",sans-serif';x.fillText(seat,920,270);
       x.font='700 24px "Noto Sans TC",sans-serif';x.fillText('FIFTH WHEEL',920,420);x.fillText('伍輪',920,460);
-      await FW.shareCanvas(c,'fifthwheel-boarding-pass.png')})};
+      FW.shareSay(e.target.querySelector('button'),await FW.shareCanvas(c,FW.fname('登機證',ev.t,nick)))});
+    // 到了開放時間自己換成領取表單，不用重新整理
+    clearTimeout(ticket.t);if(!open)ticket.t=setTimeout(ticket,Math.min(evAt(ev)-48*36e5-now+500,36e5))};
 
   /* ---------- 4.3 二創藝廊、數位周邊 ---------- */
   const tags=arr((F4.ugc||{}).tags).filter(x=>typeof x==='string');
@@ -885,7 +919,7 @@ FW.picks.bar();
       {q:'可以指定遊玩內容或台詞嗎？',a:'可以提供重點和必提資訊，我們會用自己的風格自然帶到，不照稿念。'},
       {q:'直播結束後會提供數據嗎？',a:'會。我們會整理觀看人數、最高同時觀看、聊天互動和精華連結，做成結案報告給你。'},
       {q:'精華片段可以授權給品牌使用嗎？',a:'可以，授權範圍和期間在合作時談好就行。'},
-      {q:'多久前要預約檔期？',a:'建議提前 3 到 4 週聯絡。上面的月份燈號會顯示目前檔期狀況。'}];
+      {q:'多久前要預約檔期？',a:cap?'建議提前 3 到 4 週聯絡。上面的月份燈號會顯示目前檔期狀況。':'建議提前 3 到 4 週聯絡。想知道哪個月有空，來信附上希望的月份，我們會回覆能不能排。'}];
     $('fw5faq').innerHTML=L.map((x,i)=>`<details${i?'':' open'}><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('')}
 
   /* ---------- 5.1 獨立遊戲開發者投遞：有設定 Google 表單就送表單，沒有就開 Email ---------- */
@@ -974,7 +1008,7 @@ FW.picks.bar();
     const seen=new Set();[...arr(typeof G2!=='undefined'?G2:[]),...arr(G)].forEach(g=>{if(!g||!g.n||seen.has(g.id))return;seen.add(g.id);add('遊戲',g.n,arr(g.t).slice(0,3).join('・'),()=>after('#games',()=>window.FWG.find(g.id)))});
     arr(VN).forEach(v=>v&&add('黑膠',v.t,v.a,()=>window.FWvinylAt?.(v),arr(v.tr)));
     arr(SG).forEach(s=>s&&add('歌回',s.t,s.a,()=>after('#songs',()=>setQ('sgq2',s.t))));
-    arr(HL).forEach(c=>c&&c.title&&add('精華',c.title,c.ch||c.who||'',()=>after('#clips',()=>{const b=[...document.querySelectorAll('[data-cl]')].find(x=>(x.getAttribute('aria-label')||'').includes(c.title));b?b.click():0})));
+    arr(HL).forEach(c=>c&&c.title&&add('精華',c.title,[...new Set([c.ch||c.who,...arr(c.p)].filter(x=>typeof x==='string'&&x))].join('・'),()=>after('#clips',()=>{const b=[...document.querySelectorAll('[data-cl]')].find(x=>(x.getAttribute('aria-label')||'').includes(c.title));b?b.click():0})));
     arr(PETS).forEach(p=>p&&add('動物',p.name,[p.title,p.kd,p.sp].filter(Boolean).join('・'),()=>{location.hash='#pet/'+encodeURIComponent(p.id)}));
     const F=FAN&&typeof FAN==='object'?FAN:{};arr(F.memes).forEach(m=>m&&add('台內梗',m.w,m.d,()=>{location.hash='#fans'}));
     (window.FWSX||[]).forEach(f=>{try{f(add)}catch(e){}});

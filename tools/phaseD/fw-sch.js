@@ -18,7 +18,7 @@
   const tm=t=>{const[h,m]=String(t||'').split(':');return +h*60+ +m};
   const readForm=f=>({slots:[...f.querySelectorAll('.slot')].map(r=>({who:r.querySelector('[data-f=who]').value,t:r.querySelector('[data-f=t]').value||'20:00',
       g:r.querySelector('[data-f=g]').value.trim(),s:r.querySelector('[data-f=s]').value.trim(),
-      p:[...r.querySelectorAll('[data-f=p]:checked')].map(x=>x.value),guests:r.querySelector('[data-f=guests]').value.trim(),st:r.querySelector('[data-f=st]')?.value||''})).sort((a,b)=>tm(a.t)-tm(b.t)),
+      p:[...r.querySelectorAll('[data-f=p]:checked')].map(x=>x.value),guests:r.querySelector('[data-f=guests]').value.trim(),st:r.querySelector('[data-f=st]')?.value||'',dur:+r.querySelector('[data-f=dur]')?.value||0})).sort((a,b)=>tm(a.t)-tm(b.t)),
     rest:(f.querySelector('[data-f=rest]')?.value||'').trim()});
   const people=sl=>{const M=FW.sch.mem();const all=M.map(m=>m.k);if(sl.who==='w')return new Set(all);return new Set([sl.who,...(sl.p||[])])};
   const nameOf=k=>(FW.sch.mem().find(m=>m.k===k)||{}).name||k;

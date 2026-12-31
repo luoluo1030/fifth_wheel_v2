@@ -49,7 +49,7 @@ rep('<div class="wrap" style="margin-top:34px">\n  <div id="cases" hidden>','''<
     <label>遊戲或產品名稱<input name="prod" maxlength="80"></label>
     <fieldset><legend>合作形式（可複選）</legend><div class="fw5ty"><label><input type="checkbox" name="ty" value="單人試玩">單人試玩</label><label><input type="checkbox" name="ty" value="雙人試玩">雙人試玩</label><label><input type="checkbox" name="ty" value="精華授權">精華授權</label><label><input type="checkbox" name="ty" value="社群開箱">社群開箱</label><label><input type="checkbox" name="ty" value="聯動企劃">聯動企劃</label></div></fieldset>
     <label>預計月份<select name="mon"></select></label><span class="fw5cap" id="fw5cap" role="status" hidden></span>
-    <label>預算範圍<select name="bud"><option>尚未決定</option><option>NT$10,000 以下</option><option>NT$10,000–30,000</option><option>NT$30,000–60,000</option><option>NT$60,000 以上</option></select></label>
+    <label>預算範圍<select name="bud"><option>尚未決定</option><option>未滿 NT$10,000</option><option>NT$10,000–29,999</option><option>NT$30,000–59,999</option><option>NT$60,000 以上</option></select></label>
     <label>其他說明<textarea name="note" maxlength="500" rows="3"></textarea></label>
     <label>預覽<textarea id="fw5out" readonly data-noi18n></textarea></label>
     <p class="fw-act"><button class="btn p" type="button" data-q5="mail">用 Email 寄出</button><button class="btn" type="button" data-q5="copy">複製詢問信</button></p>
