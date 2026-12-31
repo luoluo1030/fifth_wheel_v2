@@ -58,7 +58,7 @@
       ${m?`<span class="ts-m">${m}</span>`:''}<span class="ts-pl">${t.sec?'★ ':''}${E(t.no&&t.k!=='fig'?t.no+' '+t.n:t.n)}</span></button>`};
   const render=()=>{
     const L=ALL.filter(t=>(!F.k||t.k===F.k)&&(!F.who||t.who===F.who||t.who==='b'));SHOWN=L;
-    if(!L.length){body.innerHTML='<p class="small ts-none">這個條件下沒有展品。</p>';return}
+    if(!L.length){body.innerHTML=window.FWnone('toys');return}
     const G=new Map();
     for(const k of KO)for(const t of L.filter(t=>t.k===k)){const key=k+'|'+(t.ser||'');if(!G.has(key))G.set(key,[]);G.get(key).push(t)}
     SHOWN=[...G.values()].flat();
@@ -86,7 +86,7 @@
   const no3d=(t,msg,my)=>{if(cur!==t||my!==seq)return;stage(t,t.spin.length>1?'spin':t.ph.length?'ph':'img');const h=view.querySelector('.ts-hint');if(h)h.insertAdjacentHTML('beforeend',`<small class="ts-no3d" role="status">${msg}</small>`)};
   const stage=(t,m)=>{const my=++seq;stop();stop=()=>{};rot=null;view.querySelector('.ts-dome').classList.toggle('photo',m==='ph');const st=view.querySelector('.ts-in'),hint=view.querySelector('.ts-hint');
     view.querySelectorAll('[data-tm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tm===m));
-    if(m==='3d'){st.innerHTML=`<div class="ts-wait">${t.img?`<img src="${E(IMG(t.img,'f'))}" alt="" draggable="false" decoding="async">`:''}<p class="ts-load" role="status">3D 載入中…</p></div>`;hint.innerHTML=rotbar+'<small class="ts-ai">3D 模型由 ChatGPT 生成，僅供參考</small>';const face=hint.querySelector('.ts-face');face.textContent='拖著轉・兩指縮放';
+    if(m==='3d'){window.FW?.pass?.seen('model',t.id);st.innerHTML=`<div class="ts-wait">${t.img?`<img src="${E(IMG(t.img,'f'))}" alt="" draggable="false" decoding="async">`:''}<p class="ts-load" role="status">3D 載入中…</p></div>`;hint.innerHTML=rotbar+'<small class="ts-ai">3D 模型由 ChatGPT 生成，僅供參考</small>';const face=hint.querySelector('.ts-face');face.textContent='拖著轉・兩指縮放';
       loadMV().then(()=>{if(cur!==t||my!==seq)return;  // 等待時已切到照片／多角度，或關掉又重開：晚到的 3D 不再蓋上去
         st.insertAdjacentHTML('beforeend',`<model-viewer src="${E(t.glb)}" alt="${E(t.n)} 的 3D 模型" camera-controls interaction-prompt="none" touch-action="pan-y" interpolation-decay="120" shadow-intensity="1.1" shadow-softness=".8" exposure="1.05" environment-image="neutral" camera-orbit="0deg 78deg auto" min-camera-orbit="auto 20deg auto" max-camera-orbit="auto 100deg auto"></model-viewer>`);
         const mv=st.querySelector('model-viewer');let th=0;
@@ -121,7 +121,7 @@
     stop=()=>cancelAnimationFrame(raf)};
   // 記住訪客自己按過的展示方式，下一件沿用（那件沒有就照預設順序）；3D 載入失敗退回照片時不改記錄
   const TM='fw-toys-mode',mGet=()=>{try{return localStorage.getItem(TM)}catch(e){return ''}},mSet=m=>{try{localStorage.setItem(TM,m)}catch(e){}};
-  const open=id=>{const t=SHOWN.find(x=>x.id===id)||ALL.find(x=>x.id===id);if(!t)return;cur=t;
+  const open=id=>{const t=SHOWN.find(x=>x.id===id)||ALL.find(x=>x.id===id);if(!t)return;cur=t;window.FWseen?.('toys',t.id,t.n,t.img);
     const M=modes(t),L=SHOWN.includes(t)?SHOWN:ALL,ix=L.indexOf(t);
     const dl=[['類型',KIND[t.k][1]],['系列',t.ser],['款號',t.no],['品牌',t.br],['比例',t.sc],['尺寸',t.sz],['收藏人',WN[t.who]],['入手',gotTxt(t.got)]].filter(x=>x[1]);
     view.innerHTML=`<div class="ts-v${t.sec?' sec':''}">

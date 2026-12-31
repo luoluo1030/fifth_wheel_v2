@@ -65,7 +65,7 @@
   box.querySelector('.ea-bar')?.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;who=b.dataset.w;box.querySelectorAll('.ea-bar [data-w]').forEach(c=>c.setAttribute('aria-pressed',c===b));draw()});
   // 收據卡
   const dlg=box.querySelector('dialog'),rc=box.querySelector('#earc');
-  const open=id=>{const x=ALL.find(y=>String(y.id)===String(id));if(!x)return;cur=x;
+  const open=id=>{const x=ALL.find(y=>String(y.id)===String(id));if(!x)return;cur=x;window.FWseen?.('treasure',x.id,x.n,x.img);
     const lv=+x.lv>=1&&+x.lv<=3?'$'.repeat(+x.lv):'';
     rc.innerHTML=`<p class="ea-k">${KN[x.k]}${x.hot?'・本日推薦':''}</p>
       <h3 id="eadt" data-noi18n>${E(x.n)}</h3>${x.k!=='rest'&&x.s?`<p class="ea-s" data-noi18n>${E(x.s)}</p>`:''}

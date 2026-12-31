@@ -108,6 +108,9 @@ def main():
             desc.append(r['s'])
         if r.get('p'):
             desc.append('參與：' + '、'.join(r['p']))
+        dur = r.get('dur') if isinstance(r.get('dur'), int) and 0 < r['dur'] <= 720 else 0  # 後台填的預計時長（分鐘），沒填先算 3 小時
+        if not dur and not tbd:
+            desc.append('下播時間是預估的（以 3 小時計算）')
         ch = TWITCH.get(who, 'luoluo1030')
         desc.append(f'https://www.twitch.tv/{ch}')
         desc.append('週表：' + SITE + '#schedule')
@@ -117,7 +120,7 @@ def main():
                 'BEGIN:VEVENT',
                 f'UID:fw-{day:%Y%m%d}-{seen[key]}@luoluo1030.github.io',
                 f'DTSTAMP:{day:%Y%m%d}T000000Z',
-                *([f'DTSTART;VALUE=DATE:{day:%Y%m%d}'] if tbd else [f'DTSTART:{start:%Y%m%dT%H%M%SZ}', 'DURATION:PT3H']),
+                *([f'DTSTART;VALUE=DATE:{day:%Y%m%d}'] if tbd else [f'DTSTART:{start:%Y%m%dT%H%M%SZ}', f'DURATION:PT{dur or 180}M']),
                 'SUMMARY:' + esc(f'【{name}】{title}' + ('（時間未定）' if tbd else '')),
                 'DESCRIPTION:' + esc('\n'.join(desc)),
                 f'URL:https://www.twitch.tv/{ch}',

@@ -82,7 +82,7 @@ body:has(#fans.on) #fw-gpt{display:none}   /* 九宮格就在這頁，不用再�
 #fans .bk.lg h3{width:auto;text-align:left}#fans .bk.lg .mg{column-gap:30px}
 #fans .fbox .wl{max-height:440px;overflow:auto;overscroll-behavior:auto}
 /* 護照本 */
-#fans .fbox.ps{background:url(../assets/shop/pass.webp) 0 0/100% 100%;aspect-ratio:706/459;padding:8% 7.6%;box-sizing:border-box;filter:drop-shadow(0 10px 9px #0008);display:grid;grid-template-columns:1fr;align-content:start}
+#fans .fbox.ps{background:var(--po,url(../assets/shop/po0.webp)) 0 0/100% 100%;aspect-ratio:706/459;padding:8% 7.6%;box-sizing:border-box;filter:drop-shadow(0 10px 9px #0008);display:grid;grid-template-columns:1fr;align-content:start}
 #fans .ps h3{width:44%;text-align:center;font-size:30px;margin-bottom:14px}
 #fans #fw4ps{display:grid;grid-template-columns:44.5% 47.5%;justify-content:space-between;grid-template-rows:auto auto auto 1fr;margin-top:-54px}
 #fans #fw4ps>*{grid-column:1}#fans #fw4ps>.fw-pp{grid-row:1/2;margin-top:62px}#fans #fw4ps>.fw-qn{grid-column:2;grid-row:1;text-align:center;font-size:18px;margin:14px 0 0}#fans #fw4ps>.fw-bdg{grid-column:2;grid-row:1/5;margin-top:54px;align-content:start}
@@ -91,7 +91,7 @@ body:has(#fans.on) #fw-gpt{display:none}   /* 九宮格就在這頁，不用再�
 #fans .ps .fw-bdg{grid-template-columns:repeat(4,1fr);gap:20px 6px}
 #fans .ps .fw-bdg span{border:0;border-radius:0;background:none!important;color:var(--gk)!important;padding:0;opacity:1!important;font-size:14px;line-height:1.35}#fans .ps .fw-bdg span:not(.on){color:var(--gs)!important}
 #fans .ps .fw-bdg i{font-size:0;width:92px;max-width:100%;aspect-ratio:1;margin:0 auto 2px;background:url(../assets/shop/marks.webp) 100% 0/1200% 100%;opacity:1!important}#fans .ps .fw-bdg span:not(.on) i{opacity:.62!important}
-#fans .ps .fw-bdg span.on:nth-child(1) i{background-position-x:calc(0*100%/11)}#fans .ps .fw-bdg span.on:nth-child(2) i{background-position-x:calc(1*100%/11)}#fans .ps .fw-bdg span.on:nth-child(3) i{background-position-x:calc(2*100%/11)}#fans .ps .fw-bdg span.on:nth-child(4) i{background-position-x:calc(3*100%/11)}#fans .ps .fw-bdg span.on:nth-child(5) i{background-position-x:calc(4*100%/11)}#fans .ps .fw-bdg span.on:nth-child(6) i{background-position-x:calc(5*100%/11)}#fans .ps .fw-bdg span.on:nth-child(7) i{background-position-x:calc(6*100%/11)}#fans .ps .fw-bdg span.on:nth-child(8) i{background-position-x:calc(7*100%/11)}#fans .ps .fw-bdg span.on:nth-child(9) i{background-position-x:calc(8*100%/11)}#fans .ps .fw-bdg span.on:nth-child(10) i{background-position-x:calc(9*100%/11)}#fans .ps .fw-bdg span.on:nth-child(11) i{background-position-x:calc(10*100%/11)}
+#fans .ps .fw-bdg i.m1{background-position-x:calc(var(--m)*100%/11)}#fans .ps .fw-bdg i.m2{background:url(../assets/shop/marks2.webp) calc(var(--m)*100%/7) 0/800% 100%}
 #fans .ps .fw-bdg small{color:var(--gs);line-height:1.3}
 /* 便條紙、扭蛋測驗 */
 #fans .fbox.nt{border-style:solid;border-color:#0000;border-width:34px 26px 24px;border-image:url(../assets/shop/note.webp) 64 60 40 fill/64px 60px 40px;background:linear-gradient(#fdeac6,#fdeac6) padding-box;padding:20px 14px 8px;filter:drop-shadow(0 7px 6px #0007)}
@@ -135,10 +135,17 @@ body:has(#fans.on) #fw-gpt{display:none}   /* 九宮格就在這頁，不用再�
 #fans .sh-tin.sh-in{padding:12px 6px}#fans .sh-pg[data-p=grid]:not([hidden]){grid-template-columns:minmax(0,1fr);gap:20px}#fans .sh-pg .sh-fr{max-width:300px}
 #fans .bk h3{width:auto;text-align:left}#fans .bk .mg{columns:1}
 #fans .bk.lg .mg{columns:1}
-#fans .fbox.ps{aspect-ratio:auto;background:linear-gradient(#fdeac6,#fdeac6) padding-box;border:solid #0000;border-width:30px 26px;border-image:url(../assets/shop/pass1.webp) 68 fill/50px;padding:14px 6px}
+#fans .fbox.ps{aspect-ratio:auto;background:linear-gradient(#fdeac6,#fdeac6) padding-box;border:solid #0000;border-width:30px 26px;border-image:var(--pm,url(../assets/shop/pm0.webp)) 68 fill/50px;padding:14px 6px}
 #fans .ps h3{width:auto;font-size:26px}#fans #fw4ps{display:block;margin:0}#fans #fw4ps>*{margin:0 0 14px!important}#fans .ps .fw-bdg{grid-template-columns:repeat(3,1fr);gap:14px 6px}
 #fans .sh-quiz{padding-top:134px}#fans .sh-qk{width:114px;height:142px}#fans .sh-quiz .cap{display:none}#fans .sh-env{padding-top:19%}#fans .sh-env p{margin:0 0 5px;font-size:14px}#fans .sh-env h3{font-size:20px;margin:0}#fans .sh-env .btn{min-height:40px;padding-block:4px}}
 /* 護照徽章：還差多少、點了帶路 */
 .fw-bgo{all:unset;display:block;cursor:pointer;width:100%;box-sizing:border-box}.fw-bgo:focus-visible{outline:3px solid #a9791f;outline-offset:3px}
 #fans .ps .fw-bdg .fw-bgn{color:#7a1f2b;font-weight:700}.fw-bgo .fw-bgn{text-decoration:underline;text-underline-offset:3px}
 @media(hover:hover){#fans .ps .fw-bdg span:not(.on) .fw-bgo:hover i{opacity:1!important}}
+/* 護照右頁的三個分頁和封面（2026-12-31） */
+#fans #fw4ps>.fw-ptb{position:relative;z-index:1;align-self:start;margin:0;font-size:17px}#fans .fw-ptb{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}#fans .fw-ptb button{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:6px 10px;font-weight:700;color:#6b4526;border-bottom:3px solid #0000}#fans .fw-ptb button[aria-pressed=true]{color:#3a1d10;border-bottom-color:#a9791f}#fans .fw-ptb button:focus-visible,#fans .fw-cvs button:focus-visible{outline:3px solid #a9791f;outline-offset:2px}
+#fans #fw4ps>.fw-cvs{grid-column:2;grid-row:1/5;margin-top:58px;align-content:start}#fans .fw-cvs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px}
+#fans .fw-cvs button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;color:#3a1d10;font-size:15px;line-height:1.35;padding:4px}#fans .fw-cvs img{display:block;width:min(100%,104px);height:auto;margin:0 auto 4px}#fans .fw-cvs small{display:block;font-size:13px;color:#6b4526}
+#fans .fw-cvs button[aria-pressed=true]{outline:3px solid #a9791f;background:#fff4d6}#fans .fw-cvs button:disabled{cursor:default}#fans .fw-cvs button:disabled img{filter:grayscale(1) opacity(.5)}
+#fans .ps .fw-bdg[hidden]{display:none}
+@media (max-width:640px){#fans .fw-cvs{gap:14px 6px}}

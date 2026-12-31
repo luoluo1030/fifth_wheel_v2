@@ -57,6 +57,7 @@
   const book=b=>`<button type="button" class="bk-book" style="--r:${(HUE(b.n)%5-2)*.6}deg" data-b="${E(b.id)}" aria-label="${lab(b)}">${cv(b,'(max-width:760px) 40vw, 170px')}
     <span class="bk-cap"><b>${E(b.n)}</b>${b.au?`<span>${E(b.au)}</span>`:''}${b.rate?stars(b.rate):''}</span></button>`;
   const render=()=>{const R=pick('reading'),W=pick('want'),D=pick('done'),none=F.who||F.tag?'沒有符合條件的書':'';
+    if(none&&!R.length&&!W.length&&!D.length){body.innerHTML=window.FWnone('books');return}
     const half=W.length>3?Math.ceil(W.length/2):W.length,low=W.slice(half);
     body.innerHTML=`<div class="bk-scene${R.length>1?' many':''}"><section class="bk-nook">${head('reading',R)}${R.length>1?`<p class="bk-swipe${R.length>2?' on':''}">左右滑動看另外 ${R.length-1} 本</p>`:''}<div class="bk-seat"><i class="bk-lamp" aria-hidden="true"></i><i class="bk-chair" aria-hidden="true"></i>
         <div class="bk-now">${R.map(now).join('')||sign(!ALL.length?'藏書閣整理中，書很快就會上架！':none||'現在沒有在讀的書。')}</div></div></section>
@@ -72,7 +73,7 @@
   render();
 
   // ---------- 檢視窗 ----------
-  const open=id=>{const b=ALL.find(x=>x.id===id);if(!b)return;const n=days(b.sd,b.ed);
+  const open=id=>{const b=ALL.find(x=>x.id===id);if(!b)return;window.FWseen?.('books',b.id,b.n,b.img);const n=days(b.sd,b.ed);
     const dl=[['作者',b.au],['出版社',b.press],['誰讀的',WN[b.who]],['開始讀',dTxt(b.sd)],['讀完',b.ed&&dTxt(b.ed)+(n?`（讀了 ${n} 天）`:'')],['ISBN',b.isbn]].filter(x=>x[1]);
     view.innerHTML=`<div class="bk-v"><div class="bk-big${b.img?'':' no'}">${b.img?`<a href="${E(IMG(b.img,'f'))}" target="_blank" rel="noopener"><img src="${E(IMG(b.img,'f'))}" alt="${E(b.n)} 封面" decoding="async"></a>`:cover(b)}</div>
       <div class="bk-vi"><p class="bk-st">${ST[b.st][0]} ${ST[b.st][1]}</p><h3>${E(b.n)}</h3>${b.rate?`<p class="bk-rate">${stars(b.rate)} <small>${b.rate} / 5</small></p>`:''}

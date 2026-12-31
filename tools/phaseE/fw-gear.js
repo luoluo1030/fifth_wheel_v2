@@ -78,7 +78,7 @@
     <span class="gr-it"><b>${E(g.mdl||g.n)}</b>${g.mdl&&g.n!==CAT[g.cat][1]?`<span class="gr-mdl">${E(g.n)}</span>`:''}${g.tag?`<span class="gr-tag">${E(g.tag)}</span>`:''}${own(g)||g.yr||g.st==='off'?`<span class="gr-meta">${[own(g),g.yr&&E(g.yr.slice(0,4)),g.st==='off'&&'退役'].filter(Boolean).join(' ・ ')}</span>`:''}</span></button>`;
   const crt=(scr,paper)=>`<div class="gr-cq"><div class="gr-crt"><div class="gr-scr">${scr}</div></div>${paper?`<div class="gr-paper">${paper}</div>`:''}</div>`;
   const con=h=>`<div class="gr-cq"><div class="gr-con"><p class="gr-air" aria-hidden="true">ON AIR</p><div class="gr-in">${h}</div></div></div>`;
-  const rack=()=>{const L=RACK.filter(ok);if(!L.length)return '<p class="small gr-none">沒有符合條件的裝備。</p>';
+  const rack=()=>{const L=RACK.filter(ok);if(!L.length)return window.FWnone('gear');
     return con(`<div class="gr-rack">${CO.filter(c=>L.some(g=>g.cat===c)).map(c=>`<section class="gr-shelf"><h4>${CAT[c][1]}</h4>
       <div class="gr-row">${L.filter(g=>g.cat===c).map(item).join('')}</div></section>`).join('')}</div>`)};
   const pch=p=>`<button type="button" class="gr-pch" data-g="${E(p.id)}"><span class="gr-ph">${ph(p,'(max-width:760px) 92vw, 460px')}</span>
@@ -107,7 +107,7 @@
         return `<tr role="row"><th role="rowheader" scope="row">${CAT[c][1]}</th>${el.length||en.length?td(el,'l')+td(en,'n'):''}${eb.length?`<td role="cell" class="gr-cb" colspan="2"><span class="gr-nil">兩人共用</span>${eb.map(g=>cell(g)).join('')}</td>`:''}</tr>`}).join('');return body&&`<table class="gr-cmp" role="table"><caption class="sr-only">珞珞和諾琳的${t.replace(/^\S+ /,'')}比較</caption><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">${same?`${same} 件同款`:'<span class="sr-only">分類</span>'}</th><th role="columnheader" scope="col" class="gr-cl">珞珞</th><th role="columnheader" scope="col" class="gr-cn">諾琳</th></tr></thead><tbody role="rowgroup"><tr class="gr-ch" role="row"><th role="columnheader" colspan="3">${t}</th></tr>${body}</tbody></table>`};
     const P=hasP?table('🖥 電腦配備',PCS.filter(ok).flatMap(p=>partsOf(p.id).filter(partOk).map(g=>({g,w:p.who||'b'})))):'',R=hasR?table('🎙 實況裝備',RACK.filter(ok).map(g=>({g,w:g.who||'b'}))):'';
     const none=heads&&!P&&F.eq?`<div class="gr-eqn"><p>${F.eq==='same'?'目前沒有確認同款的零件。':'目前沒有確認不同的零件。'}</p><button type="button" class="chip" data-gall>看全部配備</button></div>`:'';
-    if(!heads&&!P&&!R)return '<p class="small gr-none">沒有符合條件的裝備。</p>';
+    if(!heads&&!P&&!R)return window.FWnone('gear');
     return (heads?crt(heads,P||none):P&&`<div class="gr-cq"><div class="gr-paper">${P}</div></div>`)+(R&&con(R))};
   const render=()=>{IO?.disconnect();const q=box.querySelector('[data-eq]');if(q)q.hidden=!!F.who;const P=()=>`<div class="gr-pcs">${pcs()}</div>`,all=F.tab==='all',hp=PCS.some(ok),hr=RACK.some(ok);
     body.innerHTML=CMP&&!F.who?cmp():!all?(F.tab==='pc'?P():rack()):hp||hr?[hp&&P(),hr&&rack()].filter(Boolean).join(''):rack();
@@ -131,7 +131,7 @@
   const air=()=>box.classList.toggle('air',Object.values(window.__tw?.st||{}).some(Boolean));document.addEventListener('twitch',air);air();
 
   // ---------- 檢視窗 ----------
-  const open=id=>{const g=ALL.find(x=>x.id===id);if(!g)return;const pc=g.pc&&PCS.find(p=>p.id===g.pc);
+  const open=id=>{const g=ALL.find(x=>x.id===id);if(!g)return;window.FWseen?.('gear',g.id,g.mdl||g.n,g.img);const pc=g.pc&&PCS.find(p=>p.id===g.pc);
     const dl=[['分類',g.t==='pc'?'主機':CAT[g.cat][1]],['型號',g.mdl],['規格',g.spec],['屬於',pc&&pc.n],['使用人',WN[g.who]],['入手',g.yr&&`${yrTxt(g.yr)}（${age(g.yr)}）`]].filter(x=>x[1]);
     view.innerHTML=`<div class="gr-v">${g.mov?`<div class="gr-big"><video src="${E(g.mov)}" poster="${E(IMG(g.img,'f'))}" controls muted loop playsinline${CALM?'':' autoplay'} aria-label="${E(g.n)}"></video></div>`:g.img?`<a class="gr-big${g.t==='pc'?'':' gr-w'}" href="${E(IMG(g.img,'f'))}" target="_blank" rel="noopener"><img src="${E(IMG(g.img,'f'))}" alt="${E(g.n)}" decoding="async"></a>`:'<div class="gr-big gr-ic">？</div>'}
       <div class="gr-vi"><h3>${E(g.n)} ${badge(g)}</h3><dl>${dl.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${g.tag?`<p class="gr-tag">${E(g.tag)}</p>`:''}${g.note?`<p class="gr-note">${E(g.note)}</p>`:''}

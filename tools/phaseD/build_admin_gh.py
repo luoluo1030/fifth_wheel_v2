@@ -133,10 +133,10 @@ rep("if(ok){dirty.delete(f.dataset.id);renderSch()}else b.disabled=false});",
 rep("FW.sch={slotHTML,markDirty,mem:()=>MEM};", "FW.sch={slotHTML,markDirty,mem:()=>MEM,save:schSave,dirty:()=>dirty,render:()=>renderSch()};")
 # 19. 單場狀態（照常／取消／時間未定，存在每個時段的 st；資料 repo 匯出到前台 SCH）
 rep("<label>開台時間<input data-f=\"t\" type=\"time\" value=\"${esc(sl.t||'20:00')}\" required></label>",
-    "<label>開台時間<input data-f=\"t\" type=\"time\" value=\"${esc(sl.t||'20:00')}\" required></label>\n    <label>狀態<select data-f=\"st\"><option value=\"\">照常</option><option value=\"cancel\"${sl.st==='cancel'?' selected':''}>取消</option><option value=\"tbd\"${sl.st==='tbd'?' selected':''}>時間未定</option></select></label>")
+    "<label>開台時間<input data-f=\"t\" type=\"time\" value=\"${esc(sl.t||'20:00')}\" required></label>\n    <label>狀態<select data-f=\"st\"><option value=\"\">照常</option><option value=\"cancel\"${sl.st==='cancel'?' selected':''}>取消</option><option value=\"tbd\"${sl.st==='tbd'?' selected':''}>時間未定</option></select></label>\n    <label title=\"加到日曆時用來算下播時間，不確定就不用選\">預計時長<select data-f=\"dur\"><option value=\"\">不確定</option>${[60,90,120,150,180,240,300,360,480].map(m=>`<option value=\"${m}\"${+sl.dur===m?' selected':''}>${m/60} 小時</option>`).join('')}</select></label>")
 rep("  return `<div class=\"slot\">", "  return `<div class=\"slot${sl.st==='cancel'?' cx':''}\">")
 rep("guests:r.querySelector('[data-f=guests]').value.trim()})).sort((a,b)=>tm(a.t)-tm(b.t));\n  const dup",
-    "guests:r.querySelector('[data-f=guests]').value.trim(),st:r.querySelector('[data-f=st]')?.value||''})).sort((a,b)=>tm(a.t)-tm(b.t));\n  const dup")
+    "guests:r.querySelector('[data-f=guests]').value.trim(),st:r.querySelector('[data-f=st]')?.value||'',dur:+r.querySelector('[data-f=dur]')?.value||0})).sort((a,b)=>tm(a.t)-tm(b.t));\n  const dup")
 # 20. 🗳 每月投票分頁（2026-12-17，tools/phaseE/vote-admin.js；資料在 fw-live Worker，權限和提問箱共用）
 rep('<button role="tab" aria-selected="false" data-p="wish">', '<button role="tab" aria-selected="false" data-p="vote">🗳 每月投票<small>從許願池挑遊戲讓觀眾投</small></button><button role="tab" aria-selected="false" data-p="wish">')
 rep('<section class="panel" id="p-wish" role="tabpanel">', '''<section class="panel" id="p-vote" role="tabpanel">

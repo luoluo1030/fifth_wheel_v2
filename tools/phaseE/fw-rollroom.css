@@ -46,3 +46,8 @@
 @media(max-width:640px){#games-roll .rl-stage{min-height:320px;border-width:18px;border-image-width:20px;padding:8px;margin-inline:-6px}#games-roll .rl-act{border-width:12px;margin-inline:-6px}#games-roll .rl-go{flex:1 1 100%}
 #games-roll .rl-pp{margin-inline:-8px;border-width:50px 30px 36px;border-image-width:36px 24px 28px}#games-roll .rm-floor{height:130px}#games-roll .rm-props i{height:calc(var(--w)*var(--h)*1.6)}}
 @media(prefers-reduced-motion:reduce){#games-roll .go .rl-gacha i{animation:none}}
+/* 找標籤、跳過的規則、抽選紀錄（2026-12-31） */
+#games-roll [data-rtq]{width:120px;min-height:40px}#games-roll .rl-sk{gap:6px 20px;margin-top:8px}#games-roll .rl-sk label{display:flex;gap:8px;align-items:center;min-height:40px;font-weight:700}#games-roll .rl-sk input{width:20px;height:20px;accent-color:#8f2430}
+#games-roll .rl-his{margin:22px 0 0;padding:10px 18px;border:2px solid #805035;background:#fdf3dd;color:#4a2b26}#games-roll .rl-his summary{cursor:pointer;min-height:32px;font-weight:900;font-size:18px}
+#games-roll .rl-his ol{list-style:none;margin:8px 0;padding:0}#games-roll .rl-his li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;border-bottom:1px dashed #b98f5f;min-height:44px}#games-roll .rl-his li b{flex:1;min-width:0;overflow-wrap:anywhere}#games-roll .rl-his li button{all:unset;width:44px;height:40px;text-align:center;cursor:pointer}#games-roll .rl-his li button:focus-visible{outline:3px solid #30120a}
+#games-roll [data-pn]{white-space:nowrap}
