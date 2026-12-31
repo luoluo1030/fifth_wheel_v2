@@ -15,7 +15,7 @@ body.center .wrap{top:0;bottom:0;align-items:center}
 @keyframes in{from{opacity:0;transform:translateY(40px) scale(calc(var(--s,1)*.9))}}
 @keyframes out{to{opacity:0;transform:translateY(30px) scale(calc(var(--s,1)*.95))}}
 @media(prefers-reduced-motion:reduce){.card,.card.out{animation:none}}
-</style></head><body>
+</style><link rel="stylesheet" href="../theme.css"></head><body>
 <div class="wrap" id="w"></div>
 <script>
 (()=>{
@@ -23,7 +23,10 @@ body.center .wrap{top:0;bottom:0;align-items:center}
   if(q.get('pos')==='center')document.body.classList.add('center');
   const sc=parseFloat(q.get('scale'));if(sc>0.3&&sc<3)document.documentElement.style.setProperty('--s',sc);
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const w=document.getElementById('w');let last='';
+  const w=document.getElementById('w');
+  // ?theme=wood…：外框圖載得到才換（theme.css）
+  let tc='';const th=q.get('theme')||'',ap=()=>{const c=w.querySelector('.card');if(c&&tc)c.classList.add(...tc.split(' '))};if(/^(wood|station|theater|night|lab|platform|birthday|winter)$/.test(th)){const i=new Image();i.onload=()=>{tc='thm th-'+th+' th-wide';ap()};i.src='../../assets/keep/thw-'+th+'.webp'}new MutationObserver(ap).observe(document.getElementById('w'),{childList:true});
+  let last='';
   const show=a=>{const k=a&&a.on?a.id+'|'+a.r:'';if(k===last)return;last=k;
     const old=w.querySelector('.card');const put=()=>{w.innerHTML=a&&a.on?`<div class="card"><p class="top"><span class="tag">${esc(a.box||'💌 提問箱')}</span><span>${esc(a.n||'匿名')}</span></p><p class="txt">${esc(a.t)}</p>${a.r?`<p class="rep"><b>伍輪：</b>${esc(a.r)}</p>`:''}</div>`:''};
     if(old){old.classList.add('out');setTimeout(put,350)}else put()};

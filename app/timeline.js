@@ -82,10 +82,12 @@
   render();
 
   // ---------- 標本卡 ----------
+  // 照片外框看年代：2023 以前的頻道紀錄用錄影帶、其他用老相紙，2024 起用典藏名牌；沒有日期不猜，用中性木框（框在 fw-props.css，照片本身不改）
+  const yf=x=>{const y=+String(x.d||'').slice(0,4);return !y?'plain':y>2023?'plaque':x.k==='channel'?'tape':'photo'};
   const open=id=>{const x=ALL.find(v=>v.id===id);if(!x)return;
     view.innerHTML=`<article class="tl-card tl-k-${x.k}"><span class="tl-pin" aria-hidden="true"></span><span class="tl-stamp" aria-hidden="true">已典藏</span>
       <header><small>伍輪博物館・時光標本室</small><span class="tl-no">No. ${E(x.no)}</span></header>
-      <div class="tl-cv">${x.img?`<a class="tl-ph" href="${E(IMG(x.img,'f'))}" target="_blank" rel="noopener"><img src="${E(IMG(x.img,'f'))}" alt="${E(x.t)} 的照片" decoding="async"></a>`:`<span class="tl-big" aria-hidden="true">${E(icon(x))}</span>`}
+      <div class="tl-cv">${x.img?`<a class="tl-ph yf yf-${yf(x)}" href="${E(IMG(x.img,'f'))}" target="_blank" rel="noopener"><img src="${E(IMG(x.img,'f'))}" alt="${E(x.t)} 的照片" decoding="async"></a>`:`<span class="tl-big" aria-hidden="true">${E(icon(x))}</span>`}
       <div><h3>${x.star?'<span class="tl-st" title="重要里程碑">★</span> ':''}${E(x.t)}</h3>
       <dl><dt>採集日期</dt><dd>${E(dTxt(x.d))}</dd><dt>分類</dt><dd>${K[x.k][0]} ${K[x.k][1]}</dd><dt>所屬</dt><dd>${E(x.who?WN[x.who]:'伍輪 FIFTH WHEEL')}</dd></dl></div></div>
       ${x.x?`<p class="tl-x">${E(x.x)}</p>`:''}

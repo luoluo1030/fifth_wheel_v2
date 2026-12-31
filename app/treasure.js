@@ -96,9 +96,10 @@
     c.save();c.globalCompositeOperation='destination-out';for(let i=0;i<W;i+=40){for(const b of [0,y]){c.beginPath();c.moveTo(i,b);c.lineTo(i+20,b?b-20:20);c.lineTo(i+40,b);c.fill()}}c.restore();
     c.globalCompositeOperation='source-over';paint();
     c.globalCompositeOperation='destination-over';c.fillStyle='#8a5a34';c.fillRect(0,0,W,cv.height);return cv};
+  if(window.FW?.ren)FW.ren.eat=[({id})=>{const x=ALL.find(y=>String(y.id)===id);return x?ticket(x):null}];
   let cur=null;
   rc.addEventListener('click',async e=>{const b=e.target.closest('[data-etk]');if(!b||!cur)return;const m=b.nextElementSibling;b.disabled=true;
-    let ok=false;try{ok=await window.FW.shareCanvas(await ticket(cur),'點餐小票_'+cur.n.replace(/[\\/:*?"<>|]/g,'')+'.png')}catch(x){console.warn(x)}
+    let ok=false;try{ok=await window.FW.shareCanvas(await ticket(cur),'點餐小票_'+cur.n.replace(/[\\/:*?"<>|]/g,'')+'.png');if(ok==='saved'||ok==='shared')FW.keep('eat',cur.id,cur.n,{id:String(cur.id)})}catch(x){console.warn(x)}
     b.disabled=false;m.textContent=ok?'小票做好了':'小票做不出來，請換個瀏覽器試試'});
   box.addEventListener('click',e=>{const b=e.target.closest('[data-ea]');if(b)open(b.dataset.ea)});
   dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});

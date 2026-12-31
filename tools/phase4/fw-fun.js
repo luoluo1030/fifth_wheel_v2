@@ -32,17 +32,30 @@
 
   /* ---------- 4.2 無註冊粉絲護照（localStorage，可匯出／匯入代碼） ---------- */
   /* 欄位：id 號碼、days 來訪日（全部留著，次數就不會停在 400）、quiz 最高分、vinyl 看過的唱片、
-     wish 許願次數＝w0（以前只記次數的）＋wl（查詢碼，跨裝置才能去重）、b 手動徽章、bt 徽章拿到的日期（空字串＝以前拿的，沒記日期）、ex 各館看過的展品、cv 選用的封面 */
+     wish 許願次數＝w0（以前只記次數的）＋wl（查詢碼，跨裝置才能去重）、b 手動徽章、bt 徽章拿到的日期（空字串＝以前拿的，沒記日期）、ex 各館看過的展品、cv 選用的封面、fr 徽章展示框放哪幾枚（照順序）、
+     kp 紀念品櫃（2026-12-31，畫面在 fw-keep.js）：nk 暱稱、fv 最喜歡的小夥伴、y 每年看過的展品、h 每天逛過的館、s 紀念品、a 私人紀念日、c 時光膠囊、l 館員的信、q 每週委託、f 每月尋寶。
+     a、c 有修改時間 u，刪掉的留 x:1，合併時新的蓋舊的，刪掉的才不會又跑回來 */
   const PK='fw-pass-v1',BK='fw-pass-bak',CAP=20000,DAY=/^\d{4}-\d{2}-\d{2}$/,CODE=/^[2-9A-Z]{6}$/;
-  const blank=()=>({id:'FW-'+Math.random().toString(36).slice(2,6).toUpperCase().padEnd(4,'0')+Math.floor(Math.random()*90+10),days:[],quiz:0,vinyl:[],wish:0,w0:0,wl:[],b:[],bt:{},ex:{},cv:0});
+  const blank=()=>({id:'FW-'+Math.random().toString(36).slice(2,6).toUpperCase().padEnd(4,'0')+Math.floor(Math.random()*90+10),days:[],quiz:0,vinyl:[],wish:0,w0:0,wl:[],b:[],fr:[],bt:{},ex:{},cv:0,kp:{}});
   const strs=(a,f)=>[...new Set((Array.isArray(a)?a:[]).filter(x=>['string','number'].includes(typeof x)).map(x=>String(x).slice(0,60)).filter(x=>x&&(!f||f.test(x))))].slice(-CAP);
   const num=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0));
+  const isO=o=>!!o&&typeof o==='object'&&!Array.isArray(o),map=(o,re,f,m=3000)=>Object.fromEntries(Object.entries(isO(o)?o:{}).filter(([k,v])=>re.test(k)&&isO(v)).slice(-m).map(([k,v])=>[k,f(v)]).filter(x=>x[1]));
+  const txt=(v,n)=>typeof v==='string'?[...v.replace(/[\u0000-\u0009\u000b-\u001f\u202a-\u202e\u2066-\u2069]/g,'')].slice(0,n).join(''):'',day=v=>DAY.test(v)?v:'',ms=v=>num(v,1e14),MD=/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+  const par=(v,d=0)=>typeof v==='string'?txt(v,300):typeof v==='number'?(isFinite(v)?v:0):typeof v==='boolean'||v==null?v:d>4?null:Array.isArray(v)?v.slice(0,40).map(x=>par(x,d+1)):isO(v)?Object.fromEntries(Object.entries(v).slice(0,40).map(([k,x])=>[k.slice(0,30),par(x,d+1)])):null;
+  const halls=v=>Object.fromEntries(Object.entries(isO(v)?v:{}).filter(([k])=>/^[a-z]{2,10}$/.test(k)).map(([k,x])=>[k,strs(x)])),KID=/^[\w:.\-]{1,90}$/;
+  const kclean=k=>{k=isO(k)?k:{};return{nk:txt(k.nk,20).replace(/\n/g,' '),fv:txt(k.fv,60),y:map(k.y,/^\d{4}$/,halls),h:Object.fromEntries(Object.entries(isO(k.h)?k.h:{}).filter(([d])=>DAY.test(d)).map(([d,v])=>[d,strs(v,/^[a-z-]{2,12}$/)])),
+    s:map(k.s,KID,v=>/^[a-z]{2,8}$/.test(v.k)&&day(v.at)&&{k:v.k,at:v.at,t:txt(v.t,80),v:num(v.v,99)||1,p:par(v.p)??{}}),
+    a:map(k.a,KID,v=>v.x?{x:1,u:ms(v.u)}:MD.test(v.d)&&{k:num(v.k,4),d:v.d,c:day(v.c),u:ms(v.u)},200),c:map(k.c,KID,v=>v.x?{x:1,u:ms(v.u)}:day(v.at)&&day(v.o)&&{at:v.at,o:v.o,m:txt(v.m,1000),u:ms(v.u),...(v.r?{r:1}:{})},500),
+    l:map(k.l,KID,v=>day(v.at)&&{at:v.at,w:num(v.w,4),...(v.r?{r:1}:{})}),q:map(k.q,DAY,v=>({v:(Array.isArray(v.v)?v.v:[]).filter(Array.isArray).slice(-12).map(x=>[txt(String(x[0]??''),60),txt(x[1],80)]),...(day(v.at)?{at:v.at}:{})})),
+    f:map(k.f,/^\d{4}-\d{2}$/,v=>({h:strs(v.h,/^[a-z-]{2,12}$/).slice(0,5),g:[...new Set((Array.isArray(v.g)?v.g:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<5))]}))}};
   const clean=p=>{const o={...blank(),...(p&&typeof p==='object'&&!Array.isArray(p)?p:{})};
-    o.days=strs(o.days,DAY).sort();o.vinyl=strs(o.vinyl);o.b=strs(o.b);o.wl=strs(o.wl,CODE);o.quiz=num(o.quiz,10);
+    o.days=strs(o.days,DAY).sort();o.vinyl=strs(o.vinyl);o.b=strs(o.b);o.wl=strs(o.wl,CODE);o.fr=strs(o.fr).slice(0,5);o.quiz=num(o.quiz,10);
     o.w0=p&&p.w0==null?num(o.wish,1e6):num(o.w0,1e6);o.wish=o.w0+o.wl.length;o.cv=num(o.cv,5);
     o.bt=Object.fromEntries(Object.entries(o.bt&&typeof o.bt==='object'?o.bt:{}).filter(([k,v])=>v===''||DAY.test(v)));
     o.ex=Object.fromEntries(Object.entries(o.ex&&typeof o.ex==='object'?o.ex:{}).filter(([k])=>/^[a-z]{2,10}$/.test(k)).map(([k,v])=>[k,strs(v)]));
-    if(!/^FW-[A-Z0-9]{4}\d{2}$/.test(o.id))o.id=blank().id;return o};
+    if(!/^FW-[A-Z0-9]{4}\d{2}$/.test(o.id))o.id=blank().id;
+    // 來訪日不收未來的日期；紀念品櫃上線前看過的展品算在第一次來的那一年
+    const td=tpe();o.days=o.days.filter(d=>d<=td);const old=!isO(o.kp)||!o.kp.y;o.kp=kclean(o.kp);if(old&&o.days[0]&&(o.vinyl.length||Object.keys(o.ex).length))o.kp.y[o.days[0].slice(0,4)]={...o.ex,...(o.vinyl.length?{vinyl:[...o.vinyl]}:{})};return o};
   const load=()=>clean(ls.get(PK,null));
   const BADGES=[['day1','👋','初來乍到','第一次來伍輪',p=>p.days.length>=1],['day7','📅','常客','來訪 7 天',p=>p.days.length>=7],['day30','🏠','住在這裡','來訪 30 天',p=>p.days.length>=30],
     ['quiz6','🧠','默契及格','測驗 6 分以上',p=>p.quiz>=6],['quiz10','💯','靈魂伴侶','測驗滿分',p=>p.quiz>=10],
@@ -53,26 +66,41 @@
     ...[['cards','卡牌鑑定師','看過 50 張卡牌',50],['vinyl','唱針守護者','看過 15 張唱片',15],['books','深夜讀書人','看過 10 本藏書',10],['pets','動物溝通師','認識全部的小夥伴',0],
       ['treasure','伍輪美食家','看過 10 件藏寶',10],['gear','硬體研究員','看過 20 件裝備',20],['model','模型鑑賞家','轉過 3 件 3D 模型',3],['films','電影研究社','看過 10 部片的介紹',10]]
       .map(([k,t,d,n],m)=>{const need=()=>n||FW.have?.[k]||1;return ['c-'+k,'🏅',t,d,p=>p.bt['c-'+k]!=null||pass.count(k,p)>=need(),{h:k==='model'?'toys':k,c:k,m,need}]})];
-  const on=p=>BADGES.filter(b=>b[4](p)).map(b=>b[0]);
+  /* 時間限定章（2026-12-31）：[代號, 名稱, 那一年的起訖（台灣時間）]。這段時間內打開網站就蓋，每年各一枚，存在 b 的 t-代號-年份。
+     跨年末班車算發車那一年；農曆新年是除夕到初五，日期表到 2036 年，之後要補 */
+  const CNY={2027:'02-06',2028:'01-26',2029:'02-13',2030:'02-03',2031:'01-23',2032:'02-11',2033:'01-31',2034:'02-19',2035:'02-08',2036:'01-28'},TW=s=>Date.parse(s+':00+08:00'),D1=(y,d,n=1)=>{const a=TW(`${y}-${d}T00:00`);return[a,a+n*864e5]};
+  const LIM=[['ny','元旦',y=>D1(y,'01-01')],['cny','農曆新年',y=>{if(!CNY[y])return null;const[a]=D1(y,CNY[y]);return[a-864e5,a+5*864e5]}],['val','情人節',y=>D1(y,'02-14')],['apr','愚人節',y=>D1(y,'04-01')],['hal','萬聖節',y=>D1(y,'10-31')],['xmas','聖誕節',y=>D1(y,'12-24',2)],['ann','開台週年',y=>D1(y,'11-08')],['last','跨年末班車',y=>[TW(`${y}-12-31T18:00`),TW(`${y+1}-01-01T03:00`)]]],LK=/^t-([a-z]+)-(\d{4})$/;
+  const TY=t=>new Date(t+288e5).getUTCFullYear(),limNow=(t=Date.now())=>{const Y=TY(t),R=[];for(const y of[Y-1,Y])for(const[k,,f]of LIM){const w=f(y);if(w&&t>=w[0]&&t<w[1])R.push(`t-${k}-${y}`)}return R};
+  const limB=p=>p.b.map(k=>{const m=LK.exec(k),i=m?LIM.findIndex(x=>x[0]===m[1]):-1;return i<0?null:{k,i:m[2],t:m[2]+' '+LIM[i][1],d:'限定章',on:true,at:p.bt[k],m:i,lim:1,y:m[2]}}).filter(Boolean);
+  const on=p=>[...BADGES.filter(b=>b[4](p)).map(b=>b[0]),...limB(p).map(b=>b.k)];
   // 新拿到的徽章記下今天；存之前就已經有的（升級前拿的）留空字串，畫面寫「日期未記錄」
   const stamp=(p,old)=>{const had=new Set(old?on(old):[]);on(p).forEach(k=>{if(p.bt[k]==null)p.bt[k]=had.has(k)?'':tpe()});return p};
   const put=(p,old)=>ls.set(PK,stamp(p,old||load()));
   const CVN=[['牛皮紙',0],['墨綠燙金',7],['深藍燙銀',30],['酒紅燙金',100],['黑金',365],['象牙白',1000]];
   const early=(a,b)=>a&&b?(a<b?a:b):a||b||'';
-  const merge=(a,o,id)=>{const U=(x,y)=>[...new Set([...x,...y])];const m={...a,id,days:U(a.days,o.days).sort(),quiz:Math.max(a.quiz,o.quiz),vinyl:U(a.vinyl,o.vinyl),w0:Math.max(a.w0,o.w0),wl:U(a.wl,o.wl),b:U(a.b,o.b),bt:{},ex:{},cv:a.cv||o.cv};
+  const kmerge=(a,b)=>{const U=(x=[],y=[])=>[...new Set([...x,...y])],M=(x,y,f)=>{const r={...x};for(const k in y)r[k]=k in r?f(r[k],y[k]):y[k];return r},first=(x,y)=>({...(y.at<x.at?y:x),...(x.r||y.r?{r:1}:{})}),last=(x,y)=>y.u>x.u?y:x;
+    return{nk:a.nk||b.nk,fv:a.fv||b.fv,y:M(a.y,b.y,(x,y)=>M(x,y,U)),h:M(a.h,b.h,U),s:M(a.s,b.s,first),a:M(a.a,b.a,last),c:M(a.c,b.c,last),l:M(a.l,b.l,first),
+      q:M(a.q,b.q,(x,y)=>({v:U(x.v.map(v=>JSON.stringify(v)),y.v.map(v=>JSON.stringify(v))).map(v=>JSON.parse(v)),...(x.at||y.at?{at:early(x.at,y.at)}:{})})),f:M(a.f,b.f,(x,y)=>({h:x.h.length?x.h:y.h,g:U(x.g,y.g)}))}};
+  const merge=(a,o,id)=>{const U=(x,y)=>[...new Set([...x,...y])];const m={...a,id,days:U(a.days,o.days).sort(),quiz:Math.max(a.quiz,o.quiz),vinyl:U(a.vinyl,o.vinyl),w0:Math.max(a.w0,o.w0),wl:U(a.wl,o.wl),b:U(a.b,o.b),fr:a.fr.length?a.fr:o.fr,bt:{},ex:{},cv:a.cv||o.cv,kp:kmerge(a.kp,o.kp)};
     m.wish=m.w0+m.wl.length;for(const k of U(Object.keys(a.bt),Object.keys(o.bt)))m.bt[k]=early(a.bt[k],o.bt[k]);for(const k of U(Object.keys(a.ex),Object.keys(o.ex)))m.ex[k]=U(a.ex[k]||[],o.ex[k]||[]);return clean(m)};
+  const yr=(p,k,v)=>{const y=p.kp.y[tpe().slice(0,4)]??={},L=y[k]??=[];if(L.includes(v))return false;L.push(v);return true};
   const pass={
+    // 改紀念品櫃的資料：f 直接改 p.kp，回傳有沒有存成功
+    keep(f){const p=load();f(p.kp,p);return put(p)},
     get:load,save:p=>put(p),
-    visit(){const p=load(),t=tpe();if(!p.days.includes(t)){p.days.push(t);put(p)}return p},
-    vinyl(id){const p=load(),k=String(id||'').slice(0,60);if(k&&!p.vinyl.includes(k)){p.vinyl.push(k);put(p)}},
-    seen(k,id){const p=load(),v=String(id??'').slice(0,60),L=p.ex[k]||(p.ex[k]=[]);if(v&&!L.includes(v)){L.push(v);put(p)}},
+    visit(){const p=load(),t=tpe();if(!p.days.includes(t)){p.days.push(t);put(p)}pass.fresh=pass.stampLim();return p},
+    // 現在是限定章的時間就蓋，回傳這次新蓋的；lims＝每一種下一次（或正在進行）的起訖
+    stampLim(){const L=limNow();if(!L.length)return[];const p=load(),N=L.filter(k=>!p.b.includes(k));if(N.length){p.b.push(...N);if(!put(p))return[]}return N},
+    lims(t=Date.now()){const Y=TY(t);return LIM.map(([k,n,f],m)=>{for(const y of[Y-1,Y,Y+1]){const w=f(y);if(w&&t<w[1])return{k,n,m,y,from:w[0],to:w[1],now:t>=w[0]}}return{k,n,m}})},
+    vinyl(id){const p=load(),k=String(id||'').slice(0,60);if(!k)return;const n=yr(p,'vinyl',k);if(!p.vinyl.includes(k)){p.vinyl.push(k);put(p)}else if(n)put(p)},
+    seen(k,id){const p=load(),v=String(id??'').slice(0,60),L=p.ex[k]||(p.ex[k]=[]);if(!v)return;const n=yr(p,k,v);if(!L.includes(v)){L.push(v);put(p)}else if(n)put(p)},
     quiz(n){const p=load();if(n>p.quiz){p.quiz=n;put(p)}},
     wish(code){const p=load();if(CODE.test(code||'')){if(p.wl.includes(code))return;p.wl.push(code)}else p.w0++;p.wish=p.w0+p.wl.length;put(p)},
     unwish(code){const p=load(),i=p.wl.indexOf(code);if(i>=0){p.wl.splice(i,1);p.wish=p.w0+p.wl.length;put(p)}},
     badge(k){const p=load();if(!p.b.includes(k)){p.b.push(k);put(p)}},
     cover(n){const p=load();p.cv=num(n,5);return put(p)},
     count:(k,p=load())=>k==='vinyl'?p.vinyl.length:(p.ex[k]||[]).length,
-    badges:(p=load())=>BADGES.map(([k,i,t,d,f,c],m)=>({k,i,t,d,on:!!f(p),at:p.bt[k],m,...c})).filter(b=>!b.need||b.on||(FW.have?.[b.c]??1e9)>=b.need()),
+    badges:(p=load())=>BADGES.map(([k,i,t,d,f,c],m)=>({k,i,t,d,on:!!f(p),at:p.bt[k],m,...c})).filter(b=>!b.need||b.on||(FW.have?.[b.c]??1e9)>=b.need()).concat(limB(p)),
     // 封面：來訪天數到了就能換；at(p)＝實際顯示哪一款
     covers:CVN,coverAt:(p=load())=>{let i=p.cv;while(i&&p.days.length<CVN[i][1])i--;return i},
     // 匯出代碼：FW1. + base64(JSON)
@@ -103,6 +131,11 @@
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'FIFTH WHEEL 伍輪'});return 'shared'}catch(e){if(e.name==='AbortError')return 'cancel'}}
     FW.saveBlob(blob,name);return 'saved'};
   FW.saveBlob=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};
+  /* 紀念品：下載過的圖卡記下「畫的時候要的資料」，之後能照當時的版本重畫。
+     FW.ren[種類]＝[第 1 版, 第 2 版…]，改版面時往後加，舊的不要動；重複領同一張（id 相同）不會多一筆 */
+  FW.ren={};FW.redraw=(k,v,p)=>FW.ren[k]?.[(v||1)-1]?.(p);
+  FW.give=async(b,k,id,t,p,name,o={})=>{const c=await FW.redraw(k,o.v||FW.ren[k].length,p),go=c?FW.shareCanvas(c,name):'';if(c)window.FWpack?.(go);const r=await go;if(r==='shared'||r==='saved')FW.keep(k,id,t,p,o.upd);FW.shareSay(b,r);return r};
+  FW.keep=(k,id,t,p={},upd)=>{id=(k+':'+id).replace(/[^\w:.\-]/g,'').slice(0,90);const ok=pass.keep(K=>{const s=K.s[id];if(!s)K.s[id]={k,at:tpe(),t,v:FW.ren[k]?.length||1,p};else if(upd)Object.assign(s,{t,p,v:FW.ren[k]?.length||1})});document.dispatchEvent(new CustomEvent('fw-keep'));return ok};
   // 按鈕上短暫顯示結果
   FW.shareSay=(b,r)=>{if(!b)return;b.dataset.t??=b.textContent;b.textContent={shared:'✅ 已分享',saved:'✅ 已下載',cancel:'已取消，圖片沒有存下來'}[r]||'⚠️ 圖片做不出來，請再試一次';clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=b.dataset.t;delete b.dataset.t},2600)};
   // 檔名：伍輪_種類_細節_日期.png，去掉不能當檔名的字
