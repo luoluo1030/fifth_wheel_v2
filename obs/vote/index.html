@@ -18,7 +18,7 @@ h1{margin:0 0 4px;font-size:34px;font-weight:900}
 .o.top .bar i{background:#7a5cff}
 @keyframes in{from{opacity:0;transform:translateY(-30px) scale(calc(var(--s,1)*.9))}}
 @media(prefers-reduced-motion:reduce){.card{animation:none}.bar i{transition:none}}
-</style></head><body>
+</style><link rel="stylesheet" href="../theme.css"></head><body>
 <div class="wrap" id="w"></div>
 <script>
 (()=>{
@@ -26,7 +26,10 @@ h1{margin:0 0 4px;font-size:34px;font-weight:900}
   const pos=q.get('pos');if(pos==='left'||pos==='center')document.body.classList.add(pos);
   const sc=parseFloat(q.get('scale'));if(sc>0.3&&sc<3)document.documentElement.style.setProperty('--s',sc);
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const w=document.getElementById('w');let sig='';
+  const w=document.getElementById('w');
+  // ?theme=wood…：外框圖載得到才換（theme.css）
+  let tc='';const th=q.get('theme')||'',ap=()=>{const c=w.querySelector('.card');if(c&&tc)c.classList.add(...tc.split(' '))};if(/^(wood|station|theater|night|lab|platform|birthday|winter)$/.test(th)){const i=new Image();i.onload=()=>{tc='thm th-'+th+'';ap()};i.src='../../assets/keep/th-'+th+'.webp'}new MutationObserver(ap).observe(document.getElementById('w'),{childList:true});
+  let sig='';
   const show=p=>{if(!p||!p.opts||!p.opts.length){w.innerHTML='';sig='';return}
     const tot=p.opts.reduce((s,o)=>s+(o.v||0),0);const max=Math.max(...p.opts.map(o=>o.v||0));
     const s2=p.id+'|'+p.opts.map(o=>o.k).join(',');

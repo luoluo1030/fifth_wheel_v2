@@ -66,6 +66,16 @@ const P=(b,t,x={})=>({method:'POST',headers:t?{Authorization:'Bearer '+t}:{},bod
   const st=[];for(let i=0;i<11;i++)st.push((await v('a1','wait','d','5.5.5.5')).status);ok(st.filter(x=>x===200).length===10&&st[10]===429,'想入手投票：10 分鐘最多 10 次');
   const j=await(await call(env,'/api/want')).json();ok(j.n.a1.buy===1&&j.n.a1.wait===1&&!env.LIVE.writes.length,'想入手投票：看得到票數、不寫 KV');
   ok((await call(mk(false),'/api/want')).status===503,'想入手投票：計數器不能用時老實說');globalThis.fetch=F}
+// ---- 直播抽選台（2026-12-31）
+{const env=mk(true);env.MOD_TOKEN='mod';const G0=async()=>(await call(env,'/api/stage')).json(),po=(b,t='mod')=>call(env,'/api/stage',P(b,t));
+  ok((await po({op:'put',rev:0,s:{a:1},p:null},'')).status===401&&(await po({op:'get'},'nope')).status===401,'抽選台：沒有密碼不能遙控');
+  let r=await po({op:'put',rev:0,s:{m:'blind'},p:{g:620}});ok(r.status===200&&(await r.json()).rev===1,'抽選台：遙控寫得進去');
+  const t=JSON.stringify(await G0());ok(t==='{"rev":1,"s":{"m":"blind"}}','抽選台：公開畫面拿不到答案（'+t+'）');
+  r=await po({op:'put',rev:0,s:{m:'x'},p:{}});const j=await r.json();ok(r.status===409&&j.p.g===620&&(await G0()).rev===1,'抽選台：舊版本的指令不收，回目前的場次');
+  r=await(await po({op:'get'},'adm')).json();ok(r.rev===1&&r.p.g===620,'抽選台：重新連線讀得回場次');
+  const c=await Promise.all([1,2,3].map(i=>po({op:'put',rev:1,s:{i},p:{}})));ok(c.filter(x=>x.status===200).length===1,'抽選台：兩台同時按只收一個');
+  ok((await po({op:'put',rev:2,s:[1],p:{}})).status===400&&(await po('x'.repeat(90001))).status===413&&!env.LIVE.writes.length,'抽選台：亂填擋下、不寫 KV');
+  ok((await call(mk(false),'/api/stage')).status===503,'抽選台：計數器不能用時老實說')}
 // ---- 互動功能的完整流程
 {const env=mk(true);const adm=b=>call(env,'/api/ask/admin',P(b,'adm')).then(r=>r.json()),pub=()=>call(env,'/api/ask').then(r=>r.json());
   await adm({op:'cfg',block:['壞 話']});await ask(env,'5.0.0.1');await call(env,'/api/ask',{...P({box:'ask',t:'這是壞話'}),headers:{'CF-Connecting-IP':'5.0.0.2'}});await call(env,'/api/ask',{...P({box:'ask',t:'廣告',website:'x'}),headers:{'CF-Connecting-IP':'5.0.0.3'}});

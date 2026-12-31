@@ -7,6 +7,7 @@
 // 後台「用 GitHub 登入」：GET /gh/cfg、GET /gh/cb（GitHub 登入後回來）、POST /gh/refresh（續期）
 //   需要變數 GH_CLIENT_ID 和秘密 GH_CLIENT_SECRET（GitHub App 的 Client ID／Client secret）；沒設就不會出現登入按鈕
 // 館長想入手投票：GET/POST /api/want（公開；計數放在 Guard）
+// 直播抽選台：GET /api/stage（公開：直播畫面用）、POST /api/stage（要密碼：遙控；存在 Guard，不寫 KV）
 // 每月投票：GET/POST /api/vote（公開：看目前的投票、投票／改票）、POST /api/vote/admin（管理員：設定、結算）
 // 💝 特別感謝：GET /api/subs（公開訂閱者名單）、GET /tw/login?who=l|n（成員連結 Twitch）、POST /api/subs/admin（不公開名單、狀態）
 //   需要秘密 TWITCH_CLIENT_ID、TWITCH_CLIENT_SECRET（deploy-workers Action 會從 GitHub secrets 自動同步）
@@ -105,6 +106,16 @@ export class Guard {
         n[b.k] = (n[b.k] || 0) + 1; await this.s.put(vk, b.k); await this.s.put(k, n);
       });
       return Response.json({ n });
+    }
+    if (b.op === 'stage') { // 直播抽選台：一份目前的場次 {rev, s 公開畫面, p 遙控端才看得到}；版本對不上就不收，回目前的
+      let out;
+      await this.line(async () => {
+        const o = (await this.s.get('stage')) || { rev: 0, s: null, p: null };
+        if (!b.put) { out = o; return; }
+        if (b.put.rev !== o.rev) { out = { ...o, conflict: true }; return; }
+        out = { rev: o.rev + 1, s: b.put.s, p: b.put.p }; await this.s.put('stage', out);
+      });
+      return Response.json(out);
     }
     if (b.op === 'wants') return Response.json(Object.fromEntries([...(await this.s.list({ prefix: 'w:' }))].map(([k, v]) => [k.slice(2), v])));
     const out = {};
@@ -506,6 +517,21 @@ async function want(req, env) {
   const r = await guard(env, 'want', { op: 'want', id: b.id, k: b.k, v: await sha(b.v + '|' + b.id + '|' + salt(env)) });
   return r ? json({ ok: true, k: b.k, n: r.n }) : json({ error: '投票暫時不能用，等一下再試' }, 503);
 }
+// ---------- 2026-12-31 直播抽選台：遙控端寫、直播畫面讀 ----------
+// 公開只給 s（盲抽還沒揭曉時，網頁不會把答案放進 s）；p 是遙控端接手用的完整場次，要有密碼才拿得到。
+async function stage(req, env) {
+  if (req.method === 'GET') { const o = await guard(env, 'stage', { op: 'stage' }); return o ? json({ rev: o.rev, s: o.s }, 200, { 'Cache-Control': 'no-store' }) : json({ error: '暫時不能用' }, 503); }
+  if (req.method !== 'POST') return json({ error: 'not found' }, 404);
+  if (!(await roleOf(req, env))) return json({ error: 'unauthorized' }, 401);
+  const t = await req.text(); if (t.length > 90000) return json({ error: '內容太大' }, 413);
+  let b; try { b = JSON.parse(t); } catch (e) { return json({ error: 'bad json' }, 400); }
+  const obj = v => v === null || (typeof v === 'object' && !Array.isArray(v));
+  if (b?.op === 'put' && !(Number.isInteger(b.rev) && obj(b.s) && obj(b.p))) return json({ error: '格式不對' }, 400);
+  if (b?.op !== 'put' && b?.op !== 'get') return json({ error: '格式不對' }, 400);
+  const o = await guard(env, 'stage', b.op === 'put' ? { op: 'stage', put: { rev: b.rev, s: b.s, p: b.p } } : { op: 'stage' });
+  if (!o) return json({ error: '暫時不能用' }, 503);
+  const { conflict, ...x } = o; return json(x, conflict ? 409 : 200, { 'Cache-Control': 'no-store' });
+}
 async function vote(req, env, u) {
   const P = cleanPoll(await env.LIVE.get('vote', 'json'));
   const hist = (await env.LIVE.get('votehist', 'json')) || [];
@@ -855,6 +881,7 @@ export default {
     }
     if (u.pathname.startsWith('/api/ask')) return ask(req, env, u);
     if (u.pathname === '/api/want') return want(req, env);
+    if (u.pathname === '/api/stage') return stage(req, env);
     if (u.pathname.startsWith('/api/vote')) return vote(req, env, u);
     if (u.pathname.startsWith('/api/doodle')) return doodle(req, env, u);
     if (u.pathname.startsWith('/api/subs')) return subs(req, env, u);

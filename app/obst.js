@@ -3,12 +3,14 @@
 {const at=document.getElementById('games'),FW=window.FW;if(at&&FW&&!new URLSearchParams(location.search).has('obs')){
   const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const W=[['','兩個人'],['luo','珞珞'],['nor','諾琳']],P=['pos','位置'],SC=['scale','大小',[['','原本大小'],['0.8','小一點'],['1.2','大一點'],['1.5','很大']]];
+  const TH=['theme','主題外框',[['','原本的樣子'],['wood','木質館'],['station','黃銅車站'],['theater','酒紅劇院'],['night','午夜博物館'],['lab','糞作研究室'],['platform','零號月台'],['birthday','生日'],['winter','冬季節慶']]];
   // 名稱、說明、資料夾、參數 [key,名稱,[[值,字]…]]、有沒有範例內容
   const T=[['正在聆聽','兩人正在聽的 Spotify 歌曲，每 20 秒更新。沒在聽歌時是空的。','now-playing',[['who','顯示誰',W]],0],
     ['週表跑馬燈','未來 7 天的開台時間，從右往左跑。','schedule-ticker',[],0],
-    ['糞作輪盤','打開就抽一款，在 OBS 用「互動」點一下再抽。抽的範圍、標籤、跳過規則請到糞作輪盤頁設定再複製。','roll',[['who','誰的遊戲庫',[['','全部'],['l','珞珞'],['n','諾琳'],['b','兩人都有']]],['snd','音效',[['','靜音'],['1','有聲音']]]],0],
-    ['每月投票','目前投票的即時長條圖，每 10 秒更新。沒有投票時是空的。','vote',[[...P,[['','右邊'],['left','左邊'],['center','中間']]],SC],1],
-    ['提問箱','後台按「上直播」的那一則提問。','ask',[[...P,[['','下方'],['center','中間']]],SC],1],
+    ['糞作輪盤','打開就抽一款，在 OBS 用「互動」點一下再抽。抽的範圍、標籤、跳過規則請到糞作輪盤頁設定再複製。','roll',[['who','誰的遊戲庫',[['','全部'],['l','珞珞'],['n','諾琳'],['b','兩人都有']]],['snd','音效',[['','靜音'],['1','有聲音']]],TH],0],
+    ['直播抽選台','顯示直播抽選台目前的場次。控制在直播抽選台頁，打開「遙控直播畫面」就會同步，主題外框也在那裡換。','stage',[SC],1],
+    ['每月投票','目前投票的即時長條圖，每 10 秒更新。沒有投票時是空的。','vote',[[...P,[['','右邊'],['left','左邊'],['center','中間']]],SC,TH],1],
+    ['提問箱','後台按「上直播」的那一則提問。','ask',[[...P,[['','下方'],['center','中間']]],SC,TH],1],
     ['觀眾塗鴉','輪播博物館創作牆上核准過的像素畫。','doodle',[[...P,[['','右邊'],['left','左邊'],['center','中間']]],['sec','每張停留',[['','8 秒'],['5','5 秒'],['15','15 秒'],['30','30 秒']]],SC],1],
     ['片尾名單','下播前掛上去，特別感謝和 Twitch 訂閱者名單往上捲。','credits',[['who','誰的頻道',[['','兩個都放'],['l','只放珞珞'],['n','只放諾琳']]],['speed','速度',[['','普通'],['40','慢'],['100','快']]],['once','捲完之後',[['','重播'],['1','停在最後']]],['bg','背景',[['','透明'],['1','黑色']]],SC],1]];
   const CV=[['1920x1080','1920 × 1080（橫）'],['2560x1440','2560 × 1440（橫）'],['1080x1920','1080 × 1920（直）'],['','自己輸入']];
@@ -27,7 +29,7 @@
   const size=()=>{const v=$('[data-obc]').value;$('.ob-z').hidden=!!v;const n=(s,a,b)=>Math.max(a,Math.min(3840,Math.round(+$(s).value)||b));return v?v.split('x').map(Number):[n('[data-obw]',200,1280),n('[data-obh]',100,720)]};
   const fit=()=>{const f=$('.ob-f'),[w,h]=size(),bx=$('.ob-p').clientWidth;if(!bx)return;const k=Math.min(bx/w,Math.min(innerHeight*.62,620)/h);f.style.cssText=`width:${w*k}px;height:${h*k}px`;const i=f.querySelector('iframe');if(i)i.style.cssText=`width:${w}px;height:${h}px;transform:scale(${k})`;f.classList.toggle('safe',$('[data-obs-safe]').checked)};
   const load=()=>{const f=$('.ob-f');f.querySelector('iframe')?.remove();if(!sec.classList.contains('on'))return;const i=document.createElement('iframe');i.title=T[cur][0]+'預覽';i.tabIndex=-1;i.src=url($('[data-obs-mk]').checked).replace(/\/(\?|$)/,'/index.html$1');f.prepend(i);$('.ob-u code').textContent=url(0);fit()};
-  const draw=()=>{const t=T[cur];sec.querySelectorAll('[data-ob]').forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));$('h4').textContent=t[0];$('.ob-d').innerHTML=E(t[1])+(t[2]==='roll'?' <a href="#games-roll">去糞作輪盤設定</a>':'');$('[data-obs-mkl]').hidden=!t[4];
+  const draw=()=>{const t=T[cur];sec.querySelectorAll('[data-ob]').forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));$('h4').textContent=t[0];$('.ob-d').innerHTML=E(t[1])+(t[2]==='roll'?' <a href="#games-roll">去糞作輪盤設定</a>':t[2]==='stage'?' <a href="#draw-live">去直播抽選台</a>':'');$('[data-obs-mkl]').hidden=!t[4];
     $('.ob-o').innerHTML=t[3].map(([k,n,o])=>`<label>${n}<select data-obk="${k}">${o.map(([v,s])=>`<option value="${v}"${(V[cur][k]||'')===v?' selected':''}>${s}</option>`).join('')}</select></label>`).join('');$('.ob-s').textContent='';load()};
   sec.addEventListener('click',async e=>{const b=e.target.closest('[data-ob]');if(b){cur=+b.dataset.ob;return draw()}if(e.target.closest('[data-obre]'))return load();
     if(e.target.closest('[data-obcp]')){const [w,h]=size();try{await navigator.clipboard.writeText(url(0));$('.ob-s').textContent=`已複製。OBS 瀏覽器來源的寬填 ${w}、高填 ${h}。`}catch(x){getSelection().selectAllChildren($('.ob-u code'));$('.ob-s').textContent='這個瀏覽器不能自動複製，請複製上面選好的網址。'}}});

@@ -769,7 +769,7 @@ rep('''<div class="pttags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</
 rep('<h3 style="font-size:26px;margin:40px 0 0">📷 相片牆 <small style="font-size:15px;color:var(--soft)">', '<h3 class="rm-s">相片牆 <small>')
 rep('<h3 style="font-size:26px;margin:40px 0 0">📔 ${esc(p.name)}的日記</h3>', '<h3 class="rm-s">${esc(p.name)}的日記</h3>')
 rep("window.__petShow=show;", "window.__petShow=id=>{show(id);window.FWpetnow?.()};")
-ONROOM = ':is(' + ','.join('#' + h for h in ROOMS + ['games-roll', 'games-tomb', 'm-l', 'm-n', 'vote', 'obs-tools', 'myshow']) + ')'   # 後四頁是 fw-roll.js、fw-member.js、fw-vote.js 做出來的，佈景寫在那三支裡
+ONROOM = ':is(' + ','.join('#' + h for h in ROOMS + ['games-roll', 'games-tomb', 'm-l', 'm-n', 'vote', 'obs-tools', 'myshow', 'keep', 'draw-live', 'lost']) + ')'   # 後四頁是 fw-roll.js、fw-member.js、fw-vote.js 做出來的，佈景寫在那三支裡
 for f in ['fw-room', 'fw-vinylroom', 'fw-songsroom', 'fw-cardsroom', 'fw-closetroom', 'fw-gearroom', 'fw-timelineroom', 'fw-toysroom', 'fw-wantroom', 'fw-treasureroom', 'fw-filmsroom', 'fw-booksroom', 'fw-fanartroom', 'fw-lobby', 'fw-kusoroom', 'fw-petsroom', 'fw-rollroom', 'fw-tombroom', 'fw-memberroom', 'fw-voteroom']:
     rep('</head>', f'<style id="{f}">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read().replace('@ROOM 由', 'ROOM 由').replace('@ROOM', ONROOM) + '</style>\n</head>')
 rep('</body>', '<script id="fw-roomjs">\n' + open(os.path.join(here, 'fw-room.js'), encoding='utf-8').read() + '</script>\n</body>')
@@ -908,7 +908,7 @@ rep("${on&&others(r).length?`<span class=\"pp\">👥", "${on&&wf&&r.who!==wf&&r.
 rep('集滿 10 章可以打開大廳的寶箱。</p>\n', '集滿 10 章可以打開大廳的寶箱。</p>\n  <p class="lb-way"><button class="btn p" type="button" data-lb="tour">第一次來，跟我逛 5 站</button><button class="btn" type="button" data-lb="halls">直接挑展間</button></p>\n')
 # 粉絲護照：還沒拿到的徽章寫還差多少，點了帶去能拿到的地方（彩蛋不說在哪）
 rep("""bs.map(b=>`<span class="${b.on?'on':''}" title="${esc(b.d)}"><i>${b.on?b.i:'🔒'}</i>${esc(b.t)}<small>${esc(b.d)}</small></span>`)""",
-    """bs.map(b=>{const g=b.on?null:GO(b.k,p,b),h=`<i${b.on?` class="${b.need?'m2':'m1'}" style="--m:${b.m}"`:''}>${b.on?b.i:'🔒'}</i>${esc(b.t)}<small>${esc(b.d)}</small>${g?`<small class="fw-bgn">${g[0]}</small>`:b.on?`<small class="fw-bgn">${b.at?b.at.replace(/-/g,'/')+' 拿到':'日期未記錄'}</small>`:''}`;
+    """bs.map(b=>{const g=b.on?null:GO(b.k,p,b),h=`<i${b.on?` class="${b.lim?'m3':b.need?'m2':'m1'}" style="--m:${b.m}"`:''}>${b.on?b.i:'🔒'}</i>${esc(b.t)}<small>${esc(b.d)}</small>${g?`<small class="fw-bgn">${g[0]}</small>`:b.on?`<small class="fw-bgn">${b.at?b.at.replace(/-/g,'/')+' 拿到':'日期未記錄'}</small>`:''}`;
         return `<span class="${b.on?'on':''}" title="${esc(b.d)}">${g&&g[1]?g[1][0]==='#'?`<a class="fw-bgo" href="${g[1]}">${h}</a>`:`<button class="fw-bgo" type="button" data-pg="${g[1]}">${h}</button>`:h}</span>`})""")
 rep("  const pass=()=>{const box=$('fw4ps');", """  const GO=(k,p,c)=>{if(c?.need){const a=c.need()-FW.pass.count(c.c,p);return [`還差 ${a} 件，去看看`,'#'+c.h]}const m=k.match(/^(day|vin|wish|quiz)(\\\\d+)$/);if(k==='grid')return ['去做九宮格','grid'];if(!m)return null;
     if(m[1]==='quiz')return [p.quiz?`最高 ${p.quiz} 分，再挑戰`:'去測驗','quiz'];const a=m[2]-{day:p.days.length,vin:p.vinyl.length,wish:p.wish}[m[1]];
@@ -1024,4 +1024,13 @@ rep("const stT=r=>r.st==='tbd'?'未定':r.t;", "const stT=r=>r.st==='tbd'?'未�
 rep('</head>', '<style id="fw-b11">\n' + open(os.path.join(here, 'fw-b11.css'), encoding='utf-8').read() + '</style>\n</head>')
 for f in ['fw-kit', 'fw-tlday', 'fw-eatmap', 'fw-wantvote', 'fw-petmap', 'fw-duo', 'fw-toylab', 'fw-myshow', 'fw-tz', 'fw-imgst', 'fw-repair']:
     rep('</body>', f'<script id="{f}js">\n' + open(os.path.join(here, f + '.js'), encoding='utf-8').read() + '</script>\n</body>')
+# ---- 2026-12-31 外部精修清單補做第二批：紀念品櫃 #keep（資料在 fw-fun.js 的 FW.pass.kp）
+rep('</head>', '<style id="fw-keepcss">\n' + open(os.path.join(here, 'fw-keep.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-keepjs">\n' + open(os.path.join(here, 'fw-keep.js'), encoding='utf-8').read() + '</script>\n</body>')
+# ---- 2026-12-31 外部精修清單補做第三批：直播抽選台 #draw-live 和直播畫面 ?obs=stage
+rep('</head>', '<style id="fw-stagecss">\n' + open(os.path.join(here, 'fw-stage.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-stagejs">\n' + open(os.path.join(here, 'fw-stage.js'), encoding='utf-8').read() + '</script>\n</body>')
+# ---- 2026-12-31 用 13 張素材做的：實況桌、主題游標、限定章、徽章展示框、包裝動畫、失物招領處
+rep('</head>', '<style id="fw-propscss">\n' + open(os.path.join(here, 'fw-props.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('</body>', '<script id="fw-propsjs">\n' + open(os.path.join(here, 'fw-props.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
