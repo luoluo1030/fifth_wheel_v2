@@ -33,6 +33,9 @@ jobs:
       - run: python tools/phase6/test_crew.py
       - run: python tools/phase6/test_schedlog.py
       - run: python tools/phase6/test_shows.py
+      # 後台剛匯出的新展品還沒有館藏編號，要等下面的 generate 才會存進 repo；這裡先補在工作區，
+      # 不然這一關失敗、generate 被跳過，編號永遠補不上，main 和所有 PR 都會一直卡住
+      - run: python tools/phase6/gen_catno.py
       - run: python tools/phase6/test_catno.py
       # PR 不能帶著舊資料覆蓋網站資料行（資料只能從後台→資料 repo 匯出更新）
       - name: PR 沒有改到網站資料
