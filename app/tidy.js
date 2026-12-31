@@ -18,7 +18,7 @@
     let b=document.querySelector('.fw-404');if(!b){b=document.createElement('div');b.className='fw-404';b.setAttribute('role','status');document.body.append(b)}
     b.textContent='找不到這一頁，先帶你回首頁。';clearTimeout(tm);tm=setTimeout(()=>b.remove(),6000)};
   addEventListener('hashchange',check);check();
-  const OWN=[[/^(card|cq|csec|csort|call|desk|dn|dt|cf_\w+)$/,'cards'],[/^toy$/,'toys'],[/^film$/,'films'],[/^art$/,'fanart'],[/^tl$/,'timeline'],[/^eat$/,'treasure'],[/^show$/,'myshow'],[/^item$/,'store']];
+  const OWN=[[/^(card|cq|csec|csort|call|desk|dn|dt|cf_\w+)$/,'cards'],[/^toy$/,'toys'],[/^film$/,'films'],[/^art$/,'fanart'],[/^tl$/,'timeline'],[/^eat$/,'treasure'],[/^show$/,'myshow'],[/^item$/,'store'],[/^quiz$/,'fans']];
   const drop=()=>{const h=location.hash.slice(1);if(!h||!location.search)return;const u=new URL(location.href),K=[...u.searchParams.keys()].filter(k=>OWN.some(([r,p])=>r.test(k)&&p!==h));
     K.forEach(k=>u.searchParams.delete(k));if(K.length)history.replaceState(history.state,'',u)};
   addEventListener('hashchange',drop);drop();

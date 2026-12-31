@@ -5,14 +5,14 @@
    fwImgA(路徑,sizes) 回傳 <img> 的 src／srcset／sizes／onerror 屬性：webp 載不到就退回原圖。 */
 (function(){
   var RE=/^(.*?)((?:vinyl|pets|cards|outfits|gear|books|films|fanart|timeline|toys|want|crew|eats|store)\/[\w-]+)\.(jpe?g|png)$/i;
-  window.fwImg=function(u,k){
+  window.fwImg=function(u,k){if(k==='f'&&window.FWP&&FWP.save())k='t'; // 參觀設定選了省流量
     if(typeof u!=='string')return u;var m=RE.exec(u);if(!m)return u;
     return m[1]+m[2]+(k==='f'?'_full_1200w.webp':'_thumb_400w.webp');
   };
   window.fwImgA=function(u,sizes){
     if(typeof u!=='string'||!RE.test(u))return 'src="'+(u||'')+'"';
     var t=fwImg(u,'t'),f=fwImg(u,'f');
-    return 'src="'+t+'" srcset="'+t+' 400w, '+f+' 1200w" sizes="'+(sizes||'400px')+'" onerror="this.onerror=null;this.removeAttribute(\'srcset\');this.src=\''+u+'\'"';
+    return 'src="'+t+(f===t?'':'" srcset="'+t+' 400w, '+f+' 1200w" sizes="'+(sizes||'400px'))+'" onerror="this.onerror=null;this.removeAttribute(\'srcset\');this.src=\''+u+'\'"';
   };
   /* 背景圖（黑膠封套、圓標）沒有 onerror：webp 載不到時換回原圖 */
   var OK={},BG=/url\(['"]?([^'")]*_(?:thumb_400w|full_1200w)\.webp)['"]?\)/;

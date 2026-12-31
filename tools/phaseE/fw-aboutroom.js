@@ -38,7 +38,7 @@
   addEventListener('hashchange',route);route();
   document.addEventListener('twitch',e=>{st=e.detail?.st||{};lit()});if(window.__tw){st=window.__tw.st||{};lit()}
   const time=()=>{P.dataset.t=FWper();lit()};
-  time();setInterval(time,60000);
+  time();setInterval(time,60000);document.addEventListener('fw-prefs',time);
   // 螢幕上的畫面：底圖 s_*.webp 加上會動的零件 s_bits.webp（6 欄×4 列，每格 128），一秒畫 15 次，只畫正在看的那間；要換節目改 scr 的最後一個字
   // 每個節目都是 (g 畫布, t 秒數, V 看得到的範圍)，座標一律用 768×512 的底圖；螢幕比例不同就裁掉多的邊，[左右, 上下] 靠哪邊寫在 FOCUS
   const IM={},im=n=>IM[n]||(IM[n]=Object.assign(new Image,{src:`assets/about/s_${n}.webp`})),up=n=>im(n).complete&&im(n).naturalWidth;

@@ -23,7 +23,7 @@ const calUrl=(r,x)=>{const [h,mi]=r.t.split(':').map(Number),n=+r.dur||180,u='ht
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('【'+whoName(r.who)+'】'+(r.g||'開台'))+'&dates='+f(s)+'/'+f(s+n)+'&ctz='+TZ+'&details='+encodeURIComponent(d)+'&location='+encodeURIComponent(u)};
 const others=r=>{const host=r.who==='w'?MEMS.map(m=>whoName(m.k)):[whoName(r.who)];return (r.p||[]).filter(n=>!host.includes(n))};
 const stT=r=>r.st==='tbd'?'未定':/^\d{1,2}:\d\d$/.test(r.t||'')?`<time data-tz="${dateOf(r.d).toISOString().slice(0,10)}T${r.t.padStart(5,'0')}">${r.t}</time>`:esc(r.t||'');const stB=r=>r.st==='cancel'?'<span class="sst cx">取消</span>':r.st==='tbd'?'<span class="sst">時間未定</span>':'';
-const rowHTML=(r,same)=>{const x=dateOf(r.d);const on=!!r.who;const today=r.d===wd;return `<li class="${on?'':'off'} ${today?'today':''}${same?' cont':''}${on&&r.st==='cancel'?' cxl':''}">${same?'<div class="d"></div>':`<div class="d">週${DN[r.d]}<small>${x.getUTCMonth()+1}/${x.getUTCDate()}${today?' 今天':''}</small></div>`}<div class="t lat">${on?stT(r):SCHST.st==='unpub'?'未定':'停駛'}</div><div class="w"><b>${on?`${whoTag(r.who)}`:''}${on?stB(r):''}${esc(r.g)}</b>${r.s?`<span>${esc(r.s)}</span>`:''}${on&&wf&&r.who!==wf&&r.who!=='w'?`<span class="pp">${esc(whoName(wf)+'作客'+whoName(r.who)+'台')}</span>`:''}${on&&others(r).some(n=>!String(r.s||'').includes(n))?`<span class="pp">👥 ${others(r).map(esc).join('、')}</span>`:''}</div>${on&&!r.st?`<a class="cal" href="${calUrl(r,x)}">加到日曆</a>`:'<span></span>'}</li>`};
+const rowHTML=(r,same)=>{const x=dateOf(r.d);const on=!!r.who;const today=r.d===wd;return `<li class="${on?'':'off'} ${today?'today':''}${same?' cont':''}${on&&r.st==='cancel'?' cxl':''}"${on?` data-sd="${x.toISOString().slice(0,10)}|${r.who}|${r.st==='tbd'?'':esc(r.t||'')}"`:''}>${same?'<div class="d"></div>':`<div class="d">週${DN[r.d]}<small>${x.getUTCMonth()+1}/${x.getUTCDate()}${today?' 今天':''}</small></div>`}<div class="t lat">${on?stT(r):SCHST.st==='unpub'?'未定':'停駛'}</div><div class="w"><b>${on?`${whoTag(r.who)}`:''}${on?stB(r):''}${esc(r.g)}</b>${r.s?`<span>${esc(r.s)}</span>`:''}${on&&wf&&r.who!==wf&&r.who!=='w'?`<span class="pp">${esc(whoName(wf)+'作客'+whoName(r.who)+'台')}</span>`:''}${on&&others(r).some(n=>!String(r.s||'').includes(n))?`<span class="pp">👥 ${others(r).map(esc).join('、')}</span>`:''}</div>${on&&!r.st?`<a class="cal" href="${calUrl(r,x)}">加到日曆</a>`:'<span></span>'}</li>`};
 const inSlot=(r,k)=>!!r.who&&(r.who===k||r.who==='w'||(r.p||[]).includes(whoName(k)));
 let wf='';
 const WKX=['unpub','off'].includes(SCHST.st);
@@ -729,45 +729,67 @@ FW.picks.fix(typeof SG!=='undefined'&&Array.isArray(SG)?SG:[]);FW.picks.bar();
   if(word)document.addEventListener('input',e=>{if(e.target.matches?.('input[type=search]')&&e.target.value.trim().toLowerCase()===word){e.target.value='';e.target.dispatchEvent(new Event('input',{bubbles:true}));FW.egg.show()}});
 
   /* ---------- 4.2 默契大考驗 ---------- */
-  const qBank=()=>{const Q=[];const add=(q,a,o,x,go,at)=>{o=[...new Set(o.filter(Boolean).map(String).filter(x=>x!==String(a)))];if(o.length)Q.push({q,a:String(a),x,go,at,o:shuf([String(a),...shuf(o).slice(0,3)])})};
-    const vn=arr(VN).filter(v=>v&&v.t&&v.a);const arts=[...new Set(vn.map(v=>v.a))];
-    if(arts.length>=3)shuf(vn).slice(0,6).forEach(v=>add(`黑膠《${v.t}》是誰的作品？`,v.a,arts,[v.sub,v.y&&v.y+' 年發行'].filter(Boolean).join('，'),()=>window.FWvinylAt?.(v),'黑膠收藏間'));
-    const sg=arr(SG).filter(x=>x&&x.t&&x.a);const sa=[...new Set(sg.map(x=>x.a))];
-    if(sa.length>=3)shuf(sg).slice(0,5).forEach(x=>add(`歌回唱過的〈${x.t}〉原唱是誰？`,x.a,sa,`${x.who||'我們'}在歌回唱過這首`,()=>window.FWsongs?window.FWsongs.open(x.id):location.hash='#songs','歌回典藏廳'));
-    const pets=arr(PETS).filter(p=>p&&p.name);
-    pets.forEach(p=>{const px=[p.title,p.kd].filter(Boolean).join('，'),pg=()=>{location.hash='#pet/'+encodeURIComponent(p.id)},pa='動物夥伴';if(p.owner)add(`「${p.name}」是誰家的主子？`,FWown(p.owner),['珞珞','諾琳',FWown('珞珞 & 諾琳')].filter(x=>x!==FWown(p.owner)),px,pg,pa);
-      if(p.food)add(`「${p.name}」最愛吃什麼？`,p.food,[...pets.map(x=>x.food),'罐罐','肉泥','雞胸肉','乾乾'],px,pg,pa);
-      if(p.skill&&pets.length>1)add(`哪位主子的特技是「${p.skill}」？`,p.name,pets.map(x=>x.name),px,pg,pa);
-      if(p.hate)add(`「${p.name}」最討厭什麼？`,p.hate,[...pets.map(x=>x.hate),'洗澡','吸塵器','剪指甲','看醫生'],px,pg,pa)});const hr=g=>Math.round(+g.h/60),gg=g=>()=>{location.hash='#games';setTimeout(()=>window.FWG?.find(g.id),150)};
-    const gs=arr(G).filter(g=>g&&g.n&&Array.isArray(g.t)&&g.t.length);const tags=[...new Set(gs.flatMap(g=>g.t))].filter(t=>gs.filter(g=>g.t.includes(t)).length>=1);
-    shuf(tags).slice(0,8).forEach(t=>{const yes=shuf(gs.filter(g=>g.t.includes(t)))[0];const no=gs.filter(g=>!g.t.includes(t)).map(g=>g.n);if(yes&&no.length>=3)add(`哪款遊戲在伍輪圖鑑被標成「${t}」？`,yes.n,shuf(no).slice(0,6),'標籤：'+yes.t.slice(0,4).join('、'),gg(yes),'遊戲收藏館')});
-    const hs=arr(G).filter(g=>g&&g.n&&+g.h>0);
-    for(let i=0;i<3&&hs.length>=4;i++){const four=shuf(hs).slice(0,4);const top=four.reduce((a,b)=>+b.h>+a.h?b:a);if(four.filter(g=>+g.h===+top.h).length===1)add('這四款裡，我們玩最久的是哪一款？',top.n,four.map(g=>g.n),`玩了 ${hr(top).toLocaleString()} 小時`,gg(top),'遊戲收藏館')}
-    return shuf(Q).slice(0,10)};
+  /* 每一題都有代號（r），選項的順序由考卷的種子決定：同一個分享連結在每個人的裝置上都是同一組題目、同樣的順序（R04-08）。
+     v 黑膠、s 歌、o／f／k／h 動物的主人／愛吃／特技／討厭、t 標籤＋遊戲、g 四款比時數 */
+  const seeded=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.codePointAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/2**32}};
+  const mix=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const qMake=(ref,seed)=>{const [k,...R]=ref.split(':'),id=R[0],rn=seeded(seed+ref);const mk=(q,a,o,x,go,at)=>{o=[...new Set(o.filter(Boolean).map(String).filter(x=>x!==String(a)))].sort();return o.length?{r:ref,q,a:String(a),x,go,at,o:mix([String(a),...mix(o,rn).slice(0,3)],rn)}:null};
+    if(k==='v'){const V=arr(VN).filter(v=>v&&v.t&&v.a),v=V.find(v=>v.id===id);return v&&mk(`黑膠《${v.t}》是誰的作品？`,v.a,V.map(v=>v.a),[v.sub,v.y&&v.y+' 年發行'].filter(Boolean).join('，'),()=>window.FWvinylAt?.(v),'黑膠收藏間')}
+    if(k==='s'){const S=arr(SG).filter(x=>x&&x.t&&x.a),x=S.find(x=>x.id===id);return x&&mk(`歌回唱過的〈${x.t}〉原唱是誰？`,x.a,S.map(x=>x.a),`${x.who||'我們'}在歌回唱過這首`,()=>window.FWsongs?window.FWsongs.open(x.id):location.hash='#songs','歌回典藏廳')}
+    if('ofkh'.includes(k)&&k){const P=arr(PETS).filter(p=>p&&p.name),p=P.find(p=>p.id===id);if(!p)return null;const px=[p.title,p.kd].filter(Boolean).join('，'),pg=()=>{location.hash='#pet/'+encodeURIComponent(p.id)},pa='動物夥伴';
+      if(k==='o'&&p.owner)return mk(`「${p.name}」是誰家的主子？`,FWown(p.owner),['珞珞','諾琳',FWown('珞珞 & 諾琳')],px,pg,pa);
+      if(k==='f'&&p.food)return mk(`「${p.name}」最愛吃什麼？`,p.food,[...P.map(x=>x.food),'罐罐','肉泥','雞胸肉','乾乾'],px,pg,pa);
+      if(k==='k'&&p.skill&&P.length>1)return mk(`哪位主子的特技是「${p.skill}」？`,p.name,P.map(x=>x.name),px,pg,pa);
+      if(k==='h'&&p.hate)return mk(`「${p.name}」最討厭什麼？`,p.hate,[...P.map(x=>x.hate),'洗澡','吸塵器','剪指甲','看醫生'],px,pg,pa);return null}
+    const hr=g=>Math.round(+g.h/60),gg=g=>()=>{location.hash='#games';setTimeout(()=>window.FWG?.find(g.id),150)},GS=arr(G).filter(g=>g&&g.n);
+    if(k==='t'){const g=GS.find(g=>g.id===+id),t=R.slice(1).join(':'),T=GS.filter(g=>Array.isArray(g.t)&&g.t.length);if(!g||!arr(g.t).includes(t))return null;const no=T.filter(g=>!g.t.includes(t)).map(g=>g.n);return no.length>=3?mk(`哪款遊戲在伍輪圖鑑被標成「${t}」？`,g.n,no,'標籤：'+g.t.slice(0,4).join('、'),gg(g),'遊戲收藏館'):null}
+    if(k==='g'){const four=id.split('-').map(i=>GS.find(g=>g.id===+i)).filter(g=>g&&+g.h>0);if(four.length<4)return null;const top=four.reduce((a,b)=>+b.h>+a.h?b:a);if(four.filter(g=>+g.h===+top.h).length>1)return null;return mk('這四款裡，我們玩最久的是哪一款？',top.n,four.map(g=>g.n),`玩了 ${hr(top).toLocaleString()} 小時`,gg(top),'遊戲收藏館')}
+    return null};
+  const qBank=()=>{const Q=[],vn=arr(VN).filter(v=>v&&v.t&&v.a&&v.id),sg=arr(SG).filter(x=>x&&x.t&&x.a&&x.id);
+    if(new Set(vn.map(v=>v.a)).size>=3)shuf(vn).slice(0,6).forEach(v=>Q.push('v:'+v.id));if(new Set(sg.map(x=>x.a)).size>=3)shuf(sg).slice(0,5).forEach(x=>Q.push('s:'+x.id));
+    arr(PETS).filter(p=>p&&p.name&&p.id).forEach(p=>Q.push('o:'+p.id,'f:'+p.id,'k:'+p.id,'h:'+p.id));
+    const gs=arr(G).filter(g=>g&&g.n&&Array.isArray(g.t)&&g.t.length);shuf([...new Set(gs.flatMap(g=>g.t))]).slice(0,8).forEach(t=>Q.push('t:'+shuf(gs.filter(g=>g.t.includes(t)))[0].id+':'+t));
+    const hs=arr(G).filter(g=>g&&g.n&&+g.h>0);for(let i=0;i<3&&hs.length>=4;i++)Q.push('g:'+shuf(hs).slice(0,4).map(g=>g.id).join('-'));
+    const seed=Math.random().toString(36).slice(2,8),L=[];for(const r of shuf(Q)){const x=qMake(r,seed);if(x)L.push(x);if(L.length===10)break}return{seed,L}};
+  const qCode=(seed,L)=>[seed,...L.map(q=>q.r)].join('~');
+  const qRead=c=>{const [seed,...R]=String(c||'').slice(0,1500).split('~');if(!/^[a-z0-9]{3,8}$/.test(seed)||!R.length)return null;const L=R.slice(0,10).map(r=>qMake(r,seed));return{seed,L:L.filter(Boolean),lost:L.filter(x=>!x).length}};
+  FW.qz={bank:qBank,code:qCode,read:qRead};
   const RANK=[[10,'伍輪靈魂伴侶'],[8,'資深車手'],[6,'默契及格'],[3,'見習乘客'],[0,'剛上車的新朋友']];
   const rankOf=n=>RANK.find(r=>n>=r[0])[1];
   FW.ren.quiz=[({n,d,id})=>{const[c,x]=FW.cardBase(1080,1080,'伍輪默契大考驗');
         x.textAlign='center';x.fillStyle='#1b1410';x.font='900 260px "Noto Sans TC",sans-serif';x.fillText(String(n),540,430);x.font='900 60px "Noto Sans TC",sans-serif';x.fillText('/ 10 分',540,600);
         x.fillStyle='#ffd23f';x.fillRect(190,680,700,110);x.strokeStyle='#1b1410';x.lineWidth=6;x.strokeRect(190,680,700,110);x.fillStyle='#1b1410';x.font='900 54px "Noto Sans TC",sans-serif';x.fillText(rankOf(n),540,737);
         x.font='700 32px "Noto Sans TC",sans-serif';x.fillText('護照 '+id+'・'+d.replace(/-/g,'/'),540,880);x.fillText('來挑戰 → luoluo1030.github.io/fifth_wheel_v2',540,950);return c}];
-  const quiz=()=>{const box=$('fw4qz');if(!box)return;let Q=[],i=0,sc=0,auto=false;
-    const start=()=>{Q=qBank();i=0;sc=0;if(Q.length<5){box.innerHTML='<p class="lvo">題庫還在準備中，等圖鑑資料多一點再來挑戰！</p>';return}show()};
+  const quiz=()=>{const box=$('fw4qz');if(!box)return;let Q=[],i=0,sc=0,auto=false,seed='',from=null;
+    // 歷次成績（最近 30 次，只存在這台裝置）：{n 分數, at, c 考卷}
+    const HK='fw-quiz',his=()=>{try{const a=JSON.parse(localStorage.getItem(HK)||'[]');return Array.isArray(a)?a.filter(x=>x&&x.at&&x.n>=0&&x.n<=10):[]}catch(e){return[]}},hset=a=>{try{localStorage.setItem(HK,JSON.stringify(a.slice(0,30)))}catch(e){}};
+    const hisHTML=()=>{const H=his();return H.length?`<details class="fw-qhis"><summary>歷次成績（${H.length} 次）</summary><ol>${H.slice(0,10).map((x,k)=>`<li><time>${new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(x.at)}</time><b>${+x.n} 分</b>${x.c?`<button class="btn" type="button" data-qre="${k}">再考同一份</button>`:''}</li>`).join('')}</ol><button class="btn" type="button" data-q="hclr">清除成績紀錄</button></details>`:''};
+    const start=o=>{o=o||qBank();Q=o.L;seed=o.seed;i=0;sc=0;delete box.dataset.lock;if(Q.length<(o.lost==null?5:1)){box.innerHTML='<p class="lvo">題庫還在準備中，等圖鑑資料多一點再來挑戰！</p>';return}show()};
     const show=()=>{const q=Q[i];box.innerHTML=`<p class="fw-qn">第 ${i+1} / ${Q.length} 題・目前 ${sc} 分</p><p class="fw-qq">${esc(q.q)}</p><div class="fw-qo">${q.o.map((o,k)=>`<button class="btn" type="button" data-qo="${k}">${esc(o)}</button>`).join('')}</div><div class="fw-qr" role="status"></div><label class="fw-qa"><input type="checkbox" data-qauto${auto?' checked':''}> 答完自動換題</label>`};
     const next=()=>{delete box.dataset.lock;i++;if(i<Q.length){show();box.querySelector('[data-qo]')?.focus({preventScroll:true})}else end()};
-    const end=()=>{const n=Math.round(sc/Q.length*10);FW.pass.quiz(n);if(n>=10)FW.confetti(4000);
-      box.innerHTML=`<p class="fw-qs"><b>${n}</b> / 10 分</p><p style="text-align:center;font-weight:900;font-size:20px;margin:0 0 12px">稱號：${esc(rankOf(n))}</p><p class="fw-act"><button class="btn p" type="button" data-q="card">📸 下載成績卡</button><button class="btn" type="button" data-q="again">再玩一次</button></p>${Q.some(q=>q.p!==q.a)?`<h4 class="fw-qh">錯題回顧</h4><ol class="fw-ql">${Q.map((q,k)=>q.p===q.a?'':`<li><b>${esc(q.q)}</b><span>正解：${esc(q.a)}${q.x?`。${esc(q.x)}`:''}</span><small>你選了：${esc(q.p)}</small><button class="btn" type="button" data-qg="${k}">去${esc(q.at)}看</button></li>`).join('')}</ol>`:''}`;box.dataset.score=n;pass()};
+    const end=()=>{const n=Math.round(sc/Q.length*10);FW.pass.quiz(n);hset([{n,at:Date.now(),c:qCode(seed,Q)},...his()]);if(n>=10)FW.confetti(4000);
+      box.innerHTML=`<p class="fw-qs"><b>${n}</b> / 10 分</p><p style="text-align:center;font-weight:900;font-size:20px;margin:0 0 12px">稱號：${esc(rankOf(n))}</p><p class="fw-act"><button class="btn p" type="button" data-q="card">📸 下載成績卡</button><button class="btn" type="button" data-q="share">把這份考卷傳給朋友</button><button class="btn" type="button" data-q="again">換一份再考</button></p><p class="small" style="text-align:center">連結只帶題目，朋友看不到你的作答和分數。</p>${Q.some(q=>q.p!==q.a)?`<h4 class="fw-qh">錯題回顧</h4><ol class="fw-ql">${Q.map((q,k)=>q.p===q.a?'':`<li><b>${esc(q.q)}</b><span>正解：${esc(q.a)}${q.x?`。${esc(q.x)}`:''}</span><small>你選了：${esc(q.p)}</small><button class="btn" type="button" data-qg="${k}">去${esc(q.at)}看</button></li>`).join('')}</ol>`:''}${hisHTML()}`;box.dataset.score=n;pass()};
     box.addEventListener('click',async e=>{const o=e.target.closest('[data-qo]');
       if(o){if(box.dataset.lock)return;box.dataset.lock=1;const q=Q[i];q.p=q.o[+o.dataset.qo];const ok=q.p===q.a;if(ok)sc++;FW.sfx?.(ok?'pop':'tick');
         box.querySelectorAll('[data-qo]').forEach(b=>{b.disabled=true;if(q.o[+b.dataset.qo]===q.a)b.classList.add('fw-ok');else if(b===o)b.classList.add('fw-ng')});
         const at=i;box.querySelector('.fw-qr').innerHTML=`<p>${ok?'答對了！':`正解是「${esc(q.a)}」。`}${esc(q.x||'')}</p><button class="btn p" type="button" data-qn>${i+1<Q.length?'下一題':'看成績'}</button>`;box.querySelector('[data-qn]').focus({preventScroll:true});
         if(auto)setTimeout(()=>{if(auto&&i===at&&box.dataset.lock)next()},ok?700:1600);return}
       if(e.target.closest('[data-qn]')){if(box.dataset.lock)next();return}
-      const g=e.target.closest('[data-qg]');if(g){Q[+g.dataset.qg]?.go?.();return}
+      const g=e.target.closest('[data-qg]');if(g){Q[+g.dataset.qg]?.go?.();ret();return}
+      const re=e.target.closest('[data-qre]');if(re){const o=qRead(his()[+re.dataset.qre]?.c);if(o?.L.length)start(o);return}
       const b=e.target.closest('[data-q]');if(!b)return;
-      if(b.dataset.q==='again'||b.dataset.q==='start')start();
+      if(b.dataset.q==='again'||b.dataset.q==='start')start();if(b.dataset.q==='from')start(from);if(b.dataset.q==='hclr'){hset([]);b.closest('.fw-qhis').remove();return}
+      if(b.dataset.q==='share'){const u=new URL(document.baseURI.split(/[?#]/)[0]);u.searchParams.set('quiz',qCode(seed,Q));if(FW.i18n?.get()==='en')u.searchParams.set('lang','en');u.hash='fans';
+        if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'伍輪默契大考驗',url:u.href});return}catch(e){if(e?.name==='AbortError')return}}copy(u.href,b,'✅ 考卷連結已複製');return}
       if(b.dataset.q==='card'){const n=+box.dataset.score||0;FW.give(b,'quiz',ymd+'-'+n,`默契大考驗 ${n} 分`,{n,d:ymd,id:FW.pass.get().id},FW.fname('默契測驗',n+'分'))}});
     box.addEventListener('change',e=>{if(e.target.matches('[data-qauto]'))auto=e.target.checked});
-    box.innerHTML='<p>10 題隨機出題，題目來自黑膠、遊戲圖鑑、歌回和動物夥伴。考完可以下載成績卡曬給朋友看。</p><p class="fw-act"><button class="btn p" type="button" data-q="start">開始測驗</button></p>'};
+    // 去展館看答案時留一顆「回到考卷」，考卷還在原本那一頁
+    const ret=()=>{document.getElementById('fw-qret')?.remove();const b=document.createElement('button');b.id='fw-qret';b.type='button';b.className='btn p';b.textContent='回到考卷';b.onclick=()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='#fans';setTimeout(()=>window.FWshop?.('quiz'),250);b.remove()};document.body.append(b);
+      setTimeout(()=>addEventListener('hashchange',function f(){if(location.hash==='#fans'){b.remove();removeEventListener('hashchange',f)}}),600)};
+    from=qRead(new URLSearchParams(location.search).get('quiz'));
+    box.innerHTML=from?.L.length?`<p><b>朋友傳來一份考卷，共 ${from.L.length} 題。</b>你們的題目和順序一樣，考完再比分數。</p>${from.lost?`<p class="small">有 ${from.lost} 題的館藏已經撤下，所以少了幾題。</p>`:''}<p class="fw-act"><button class="btn p" type="button" data-q="from">開始作答</button><button class="btn" type="button" data-q="start">改考隨機題目</button></p>`:
+      `<p>10 題隨機出題，題目來自黑膠、遊戲圖鑑、歌回和動物夥伴。考完可以下載成績卡，也可以把同一份考卷傳給朋友。</p><p class="fw-act"><button class="btn p" type="button" data-q="start">開始測驗</button></p>${hisHTML()}`;
+    if(from?.L.length&&location.hash==='#fans')addEventListener('load',()=>setTimeout(()=>window.FWshop?.('quiz'),300))};
 
   /* ---------- 4.2 粉絲護照 ---------- */
   // 館藏數量：收藏成就用來判斷現在拿不拿得到

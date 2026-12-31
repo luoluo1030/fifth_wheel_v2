@@ -97,6 +97,7 @@
   const open=(k,b)=>{const p=[...pin.children].find(d=>d.dataset.p===k);if(!p)return;
     for(const d of pin.children)d.hidden=d!==p;cur=k;from=b||null;st.dataset.p=k;pan.hidden=false;w.classList.add('open');w.querySelectorAll('.sh-hot').forEach(h=>h.classList.toggle('sel',h.dataset.say===k));
     pin.scrollTop=0;if(!calm.matches)st.animate([{opacity:0,scale:.94,translate:'0 24px'},{}],{duration:220,easing:'ease-out'});p.focus({preventScroll:true});window.FWback?.add({key:st,on:()=>!!cur,off:()=>shut(1)});st.scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'})};
+  window.FWshop=k=>{say(k);open(k)};   // 別的地方要直接打開某一張紙
   addEventListener('hashchange',()=>shut());
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur&&!document.querySelector('dialog[open]'))shut(1)});
   document.addEventListener('click',e=>{if(e.target.closest?.('#fw-gpt'))setTimeout(()=>open('grid'),120)});   // 別頁的「九宮格 n/9」點過來，直接打開金框

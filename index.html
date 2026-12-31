@@ -25,13 +25,38 @@
 <link rel="artifact-thumbnail" href="og.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script id="fw-homenightjs">
-window.FWper=(d=new Date())=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'Asia/Taipei'}).format(d);return h<3||h>=19?2:h<7?3:h<15?0:1};
+/* 參觀設定（2026-12-31，外部精修 R08-18、R08-19）：最早執行的部分，畫面出來之前就要知道的設定。設定抽屜在 fw-prefs.js。
+   window.FWP：p 目前設定（localStorage fw-prefs）、calm() 要不要減少動態、save() 是不是省流量、css() 把字級和減少動態套進樣式表
+   - 減少動態：網站原本就有一套「裝置要求減少動態」的樣式，這裡讓那套在訪客自己選的時候也生效，不用再寫第二份
+   - 字級：只有選了放大才把樣式表裡的 font-size 乘上倍率；標準的人不受影響
+   - OBS 畫面和控制台（?obs、?ctl）一律用預設值 */
+{const K='fw-prefs',Q=new URLSearchParams(location.search),D=document.documentElement,off=Q.has('obs')||Q.has('ctl');
+  const DEF={fs:0,mo:0,bg:null,bv:70,sv:100,li:'auto',hq:navigator.connection?.saveData?1:0},FS=[1,1.12,1.25];
+  let p={...DEF};if(!off)try{const o=JSON.parse(localStorage.getItem(K));if(o&&typeof o==='object')for(const k in DEF)if(k in o)p[k]=o[k]}catch(e){}
+  if(!FS[p.fs])p.fs=0;if(![0,1,2].includes(p.mo))p.mo=0;if(!['auto','day','night'].includes(p.li))p.li='auto';for(const k of['bv','sv'])p[k]=Math.min(100,Math.max(0,+p[k]||0));
+  const mm=matchMedia.bind(window),RE=/prefers-reduced-motion/,own=()=>p.mo>0||!!p.hq,sys=mm('(prefers-reduced-motion: reduce)');
+  window.matchMedia=s=>{const m=mm(s);if(!RE.test(s))return m;
+    return{media:s,get matches(){return own()?!/no-preference/.test(s):m.matches},addEventListener:(t,f,o)=>{m.addEventListener(t,f,o);document.addEventListener('fw-mo',f,o)},removeEventListener:(t,f)=>{m.removeEventListener(t,f);document.removeEventListener('fw-mo',f)},addListener:f=>m.addListener(f),removeListener:f=>m.removeListener(f)}};
+  const M=new Map(),F=new Map();
+  const walk=L=>{for(const r of L){
+    if(r.media&&RE.test(M.get(r)??r.media.mediaText)){const o=M.get(r)??r.media.mediaText;M.set(r,o);const v=own()?o.replace(/\(prefers-reduced-motion:\s*reduce\)/g,'(min-width:0px)').replace(/\(prefers-reduced-motion:\s*no-preference\)/g,'(max-width:0px)'):o;if(r.media.mediaText!==v)r.media.mediaText=v}
+    if(r.style&&r.selectorText){let o=F.get(r);if(!o){const v=r.style.fontSize;if(v&&/\d(px|rem)/.test(v)&&!/var\(|cq/.test(v)&&!/^0(px)?$/.test(v)&&!/\btext\b|tspan|\.logo|\.navt|\.fw-snd/.test(r.selectorText))F.set(r,o=[v,r.style.getPropertyPriority('font-size')])}
+      if(o)r.style.setProperty('font-size',p.fs?`calc(${o[0]} * ${FS[p.fs]})`:o[0],o[1])}
+    if(r.cssRules?.length)walk(r.cssRules)}};
+  let used=0,ob;const css=()=>{D.dataset.mo=p.mo;D.dataset.fs=p.fs;D.toggleAttribute('data-save',!!p.hq);if(!used&&!p.fs&&!own())return;used=1;
+    for(const s of document.styleSheets){let L;try{L=s.cssRules}catch(e){continue}walk(L)}
+    // 之後才加進來的樣式（各館自己放的 <style>）也要套
+    if(!ob){let t;ob=new MutationObserver(l=>{if(l.some(r=>[...r.addedNodes].some(n=>/^(STYLE|LINK)$/.test(n.nodeName)))){clearTimeout(t);t=setTimeout(css,60)}});ob.observe(document.head,{childList:true})}};
+  window.FWP={DEF,FS,off,p,sys,calm:()=>own()||sys.matches,save:()=>!!p.hq&&!FWP.full,full:false,css,
+    set(o){Object.assign(p,o);try{localStorage.setItem(K,JSON.stringify(p))}catch(e){}css();document.dispatchEvent(new Event('fw-mo'));document.dispatchEvent(new CustomEvent('fw-prefs',{detail:o}))}};
+}
+window.FWper=(d=new Date())=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'Asia/Taipei'}).format(d),l=window.FWP?.p.li;if(l==='day')return 0;if(l==='night')return 2;return h<3||h>=19?2:h<7?3:h<15?0:1};
 /* 首頁夜燈版：台北時間晚上和凌晨在 <html> 加 data-hn，並換主視覺的圖；每分鐘看一次，開著網頁也會自己換。網址加 ?night=1 可以在白天預覽。
    VAR 是有另一張圖的時段（n 夜裡、d 白天），沒寫的就用原本那張。圖由 project-files home-page/素材處理_夜燈版.py 產生 */
 {const D=document.documentElement,q=new URLSearchParams(location.search).has('night'),VAR={luoluo:{n:'luoluo-night'},noreen:{d:'noreen-day'}},SZ='(max-width:760px) 92vw, 606px';
   const u=(n,w)=>`assets/home/${n}-banner${w}.webp?v=2`,pick=n=>VAR[n]?.[D.dataset.hn?'n':'d']||n,set=n=>`${u(n,'-720w')} 720w, ${u(n,'-1080w')} 1080w, ${u(n,'')} 1322w`;
   window.FWhero=()=>document.querySelectorAll('img[data-hero]').forEach(e=>{const n=pick(e.dataset.hero);if(e.dataset.now===n)return;e.dataset.now=n;e.srcset=set(n);e.src=u(n,'')});
-  const f=()=>{const t=q?2:FWper();if(t>1)D.dataset.hn=t;else delete D.dataset.hn;FWhero()};f();setInterval(f,60000);
+  const f=()=>{const t=q?2:FWper();if(t>1)D.dataset.hn=t;else delete D.dataset.hn;FWhero()};f();setInterval(f,60000);document.addEventListener('fw-prefs',f);
   // 第一張圖先開始抓，不用等樣式表
   const l=document.createElement('link');l.rel='preload';l.as='image';l.fetchPriority='high';l.imageSrcset=set(pick('luoluo'));l.imageSizes=SZ;document.head.append(l)}
 </script>
@@ -41,7 +66,7 @@ window.FWper=(d=new Date())=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400..900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400..900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="app/site.css?v=2759649b18">
+<link rel="stylesheet" href="app/site.css?v=02d4a68b40">
 <script id="fw-errjs">
 /* fw-err：前台錯誤回報。觀眾的瀏覽器出現 JavaScript 錯誤時，把「錯誤訊息、檔名、行號、頁面、裝置類型」送到 fw-live Worker 計數。
    不送網址參數、不送個人資料；同一個錯誤一次瀏覽只送一次，每台裝置每天最多 5 筆；外掛、跨網域、網路斷線這類跟網站無關的錯誤不送。
@@ -73,14 +98,14 @@ window.FWper=(d=new Date())=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-
    fwImgA(路徑,sizes) 回傳 <img> 的 src／srcset／sizes／onerror 屬性：webp 載不到就退回原圖。 */
 (function(){
   var RE=/^(.*?)((?:vinyl|pets|cards|outfits|gear|books|films|fanart|timeline|toys|want|crew|eats|store)\/[\w-]+)\.(jpe?g|png)$/i;
-  window.fwImg=function(u,k){
+  window.fwImg=function(u,k){if(k==='f'&&window.FWP&&FWP.save())k='t'; // 參觀設定選了省流量
     if(typeof u!=='string')return u;var m=RE.exec(u);if(!m)return u;
     return m[1]+m[2]+(k==='f'?'_full_1200w.webp':'_thumb_400w.webp');
   };
   window.fwImgA=function(u,sizes){
     if(typeof u!=='string'||!RE.test(u))return 'src="'+(u||'')+'"';
     var t=fwImg(u,'t'),f=fwImg(u,'f');
-    return 'src="'+t+'" srcset="'+t+' 400w, '+f+' 1200w" sizes="'+(sizes||'400px')+'" onerror="this.onerror=null;this.removeAttribute(\'srcset\');this.src=\''+u+'\'"';
+    return 'src="'+t+(f===t?'':'" srcset="'+t+' 400w, '+f+' 1200w" sizes="'+(sizes||'400px'))+'" onerror="this.onerror=null;this.removeAttribute(\'srcset\');this.src=\''+u+'\'"';
   };
   /* 背景圖（黑膠封套、圓標）沒有 onerror：webp 載不到時換回原圖 */
   var OK={},BG=/url\(['"]?([^'")]*_(?:thumb_400w|full_1200w)\.webp)['"]?\)/;
@@ -97,6 +122,7 @@ window.FWper=(d=new Date())=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-
 </script>
 <script type="application/ld+json" id="fw-ld">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://luoluo1030.github.io/fifth_wheel_v2/#org","name":"FIFTH WHEEL 伍輪","alternateName":["伍輪","Fifth Wheel"],"url":"https://luoluo1030.github.io/fifth_wheel_v2/","logo":"https://luoluo1030.github.io/fifth_wheel_v2/icon-512.png","image":"https://luoluo1030.github.io/fifth_wheel_v2/og.png","description":"珞珞（猩猩）和諾琳（大狼）的 Twitch 實況團體。","member":[{"@id":"https://luoluo1030.github.io/fifth_wheel_v2/#luo"},{"@id":"https://luoluo1030.github.io/fifth_wheel_v2/#nor"}],"sameAs":["https://www.twitch.tv/luoluo1030","https://www.twitch.tv/noreen_cani"]},{"@type":"Person","@id":"https://luoluo1030.github.io/fifth_wheel_v2/#luo","name":"珞珞","alternateName":["Luoluo","luoluo1030"],"jobTitle":"Twitch 實況主","description":"伍輪的猩猩，主要玩糞作和模擬遊戲。","memberOf":{"@id":"https://luoluo1030.github.io/fifth_wheel_v2/#org"},"url":"https://www.twitch.tv/luoluo1030","sameAs":["https://www.twitch.tv/luoluo1030","https://www.youtube.com/@luoluo1030","https://x.com/luoluo1030","https://www.instagram.com/168._.luo/","https://www.dcard.tw/@luoluo1030"]},{"@type":"Person","@id":"https://luoluo1030.github.io/fifth_wheel_v2/#nor","name":"諾琳","alternateName":["Noreen","noreen_cani"],"jobTitle":"Twitch 實況主","description":"伍輪的大狼，主要是歌回和雙人遊戲。","memberOf":{"@id":"https://luoluo1030.github.io/fifth_wheel_v2/#org"},"url":"https://www.twitch.tv/noreen_cani","sameAs":["https://www.twitch.tv/noreen_cani","https://www.youtube.com/@NoreenCani","https://x.com/Noreen_Cani"]},{"@type":"WebSite","@id":"https://luoluo1030.github.io/fifth_wheel_v2/#website","url":"https://luoluo1030.github.io/fifth_wheel_v2/","name":"FIFTH WHEEL 伍輪","inLanguage":["zh-Hant","en"],"publisher":{"@id":"https://luoluo1030.github.io/fifth_wheel_v2/#org"}}]}</script>
 <script>{const c=document.documentElement.classList,x=()=>c.remove("fw-wait");c.add("fw-wait");document.addEventListener("DOMContentLoaded",()=>/^#m[-\/][ln]$/.test(location.hash)||setTimeout(x));setTimeout(x,5000)}</script>
+<script>FWP.css()</script>
 </head>
 <body>
 <script id="fw-backjs" src="app/back.js?v=0ba67c9c06"></script>
@@ -105,8 +131,8 @@ window.FWper=(d=new Date())=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-
 <div class="offi" id="offi" hidden>你正在看預覽版，直播、多視角和日曆訂閱請到 <a href="https://luoluo1030.github.io/fifth_wheel_v2/">伍輪官網 luoluo1030.github.io/fifth_wheel_v2</a></div>
 <header class="nav"><div class="wrap">
   <a class="logo lat" href="#home">FIFTH WHEEL <span class="fw-logozh" data-noi18n style="font-family:'Noto Sans TC',sans-serif;font-weight:900">伍輪</span></a>
-  <nav id="mainnav" aria-label="主選單"><div class="fw-mtools"><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml2" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml2"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div></div><a href="#home">首頁</a><div class="dd"><a href="#schedule" id="navlive">實況中心</a><button type="button" aria-expanded="false" aria-controls="ddm2" aria-label="實況中心子選單">▾</button><div class="sub" id="ddm2"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></div></div><div class="dd"><a href="#museum">博物館</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="博物館子選單">▾</button><div class="sub" id="ddm3"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#timeline">⏳ 時光標本室</a><a href="#toys">🧸 微奢收藏櫃</a><a href="#want">🛒 館長想入手</a><a href="#treasure">🧁 私房藏寶庫</a><a href="#pets">🐾 小夥伴起居室</a></div></div><a href="#spotify">音樂動態</a><div class="dd"><a href="#fans">粉絲互動</a><button type="button" aria-expanded="false" aria-controls="ddm5" aria-label="粉絲互動子選單">▾</button><div class="sub" id="ddm5"><a href="#fans">🎟 粉絲專區</a><a href="#ask">💌 匿名提問箱</a><a href="#wishform">🎮 推薦糞作</a><a href="#songform">🎤 我想聽這首</a><a href="#wrapped">🎞 年度回顧</a><a href="#store">🚃 移動商店</a><a href="#thanks">💝 特別感謝</a></div></div><div class="dd"><a href="#crew">關於與專案</a><button type="button" aria-expanded="false" aria-controls="ddm4" aria-label="關於與專案子選單">▾</button><div class="sub" id="ddm4"><a href="#crew">🦍🐺 關於伍輪</a><a href="#projects">🛠 專案與伺服器</a></div></div><div class="dd"><a href="#biz">商務與連結</a><button type="button" id="ddb" aria-expanded="false" aria-controls="ddm" aria-label="商務與連結子選單">▾</button><div class="sub" id="ddm"><a href="#biz">🤝 合作</a><a href="#links">🔗 連結</a></div></div></nav>
-  <div class="fw-tools"><button class="fw-snd" type="button" data-fwk title="全站搜尋（Ctrl+K）" aria-label="全站搜尋">🔍</button><button class="fw-snd" type="button" data-sfx aria-pressed="false" aria-label="介面音效" title="開啟介面音效">🔇</button><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div></div>
+  <nav id="mainnav" aria-label="主選單"><div class="fw-mtools"><button class="fw-snd" type="button" data-prefs>⚙ 參觀設定</button><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml2" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml2"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div></div><a href="#home">首頁</a><div class="dd"><a href="#schedule" id="navlive">實況中心</a><button type="button" aria-expanded="false" aria-controls="ddm2" aria-label="實況中心子選單">▾</button><div class="sub" id="ddm2"><a href="#schedule">📅 週表</a><a href="#live">📺 直播卡片</a><a href="#multi">🖥 多視角</a><a href="#clips">🎬 精華</a></div></div><div class="dd"><a href="#museum">博物館</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="博物館子選單">▾</button><div class="sub" id="ddm3"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#timeline">⏳ 時光標本室</a><a href="#toys">🧸 微奢收藏櫃</a><a href="#want">🛒 館長想入手</a><a href="#treasure">🧁 私房藏寶庫</a><a href="#pets">🐾 小夥伴起居室</a></div></div><a href="#spotify">音樂動態</a><div class="dd"><a href="#fans">粉絲互動</a><button type="button" aria-expanded="false" aria-controls="ddm5" aria-label="粉絲互動子選單">▾</button><div class="sub" id="ddm5"><a href="#fans">🎟 粉絲專區</a><a href="#ask">💌 匿名提問箱</a><a href="#wishform">🎮 推薦糞作</a><a href="#songform">🎤 我想聽這首</a><a href="#wrapped">🎞 年度回顧</a><a href="#store">🚃 移動商店</a><a href="#thanks">💝 特別感謝</a></div></div><div class="dd"><a href="#crew">關於與專案</a><button type="button" aria-expanded="false" aria-controls="ddm4" aria-label="關於與專案子選單">▾</button><div class="sub" id="ddm4"><a href="#crew">🦍🐺 關於伍輪</a><a href="#projects">🛠 專案與伺服器</a></div></div><div class="dd"><a href="#biz">商務與連結</a><button type="button" id="ddb" aria-expanded="false" aria-controls="ddm" aria-label="商務與連結子選單">▾</button><div class="sub" id="ddm"><a href="#biz">🤝 合作</a><a href="#links">🔗 連結</a></div></div></nav>
+  <div class="fw-tools"><button class="fw-snd" type="button" data-prefs title="參觀設定" aria-label="參觀設定">⚙</button><button class="fw-snd" type="button" data-fwk title="全站搜尋（Ctrl+K）" aria-label="全站搜尋">🔍</button><button class="fw-snd" type="button" data-sfx aria-pressed="false" aria-label="介面音效" title="開啟介面音效">🔇</button><div class="dd fw-langdd" data-noi18n><button type="button" class="fw-snd" aria-expanded="false" aria-controls="ddml" aria-label="切換語言 Language">EN ▾</button><div class="sub" id="ddml"><button type="button" data-setlang="zh">中文</button><button type="button" data-setlang="en">English</button></div></div></div>
   <button class="navt" type="button" id="navt" aria-expanded="false" aria-controls="mainnav">☰ 選單</button>
 </div></header>
 <nav class="fw-tabbar" id="fwtab" aria-label="快速選單">
@@ -620,10 +646,10 @@ window.FWper=(d=new Date())=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-
   <p class="bga"><a class="btn p" href="#biz">看合作方式</a><a class="btn" href="#mediakit">📄 Media Kit</a></p>
 </div></section>
 </main>
-<footer><nav class="ftnav" aria-label="各頁網址"><a href="about/">關於伍輪</a><a href="schedule/">開台週表</a><a href="games/">遊戲收藏</a><a href="kuso/">糞作鑑定</a><a href="vinyl/">黑膠收藏</a><a href="cards/">卡牌收藏</a><a href="songs/">歌回典藏</a><a href="mediakit/">Media Kit</a><button type="button" id="ftshare" hidden>🔗 分享這一頁</button></nav><span>© 珞珞・伍輪 Fifth Wheel　遊戲很爛不是我的錯</span> <a class="ftadm" href="privacy/">隱私說明</a><a class="ftadm" href="privacy/#credits">素材聲明與下架</a><a class="ftadm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></footer>
+<footer><nav class="ftnav" aria-label="各頁網址"><a href="about/">關於伍輪</a><a href="schedule/">開台週表</a><a href="games/">遊戲收藏</a><a href="kuso/">糞作鑑定</a><a href="vinyl/">黑膠收藏</a><a href="cards/">卡牌收藏</a><a href="songs/">歌回典藏</a><a href="mediakit/">Media Kit</a><button type="button" id="ftshare" hidden>🔗 分享這一頁</button></nav><span>© 珞珞・伍輪 Fifth Wheel　遊戲很爛不是我的錯</span> <button type="button" class="ftadm" data-prefs>⚙ 參觀設定</button><a class="ftadm" href="privacy/">隱私說明</a><a class="ftadm" href="privacy/#credits">素材聲明與下架</a><a class="ftadm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></footer>
 
 <script id="fw-core" src="app/core.js?v=c8363ccd1f"></script>
-<script id="fw-front" src="app/front.js?v=15d71b7451"></script>
+<script id="fw-front" src="app/front.js?v=b5823e197e"></script>
 <script id="fw-live" src="app/live.js?v=41bc434470"></script>
 <script id="fw-p4js" src="app/p4.js?v=0bf39ea9ff"></script>
 <script id="fw-p5js" src="app/p5.js?v=d2000dc1d7"></script>
@@ -662,7 +688,7 @@ const CV=new Set([240720, 287980, 359840, 391540, 405640, 510420, 524220, 553420
 const MK={date:'2026-12-28',x:34051,xShown:'3.4萬',ig:5175,twitch:1373,dcard:1305,yt:154};
 const MK2={date:'2026-12-28',twitch:507,yt:193,x:423};
 </script>
-<script id="fw-main" src="app/main.js?v=3fd952c5de"></script>
+<script id="fw-main" src="app/main.js?v=bb95f3830c"></script>
 <script>{const h=document.querySelector('header.nav'),b=document.getElementById('navt');const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.textContent=o?'✕ 收起':'☰ 選單'};b.addEventListener('click',()=>set(!h.classList.contains('open')));addEventListener('hashchange',()=>set(false));
   // 點到目前這一頁時網址不會變，也要收起；Esc 收起後把焦點放回按鈕
   h.addEventListener('click',e=>{if(e.target.closest('#mainnav a'))set(false)});
@@ -677,8 +703,8 @@ const MK2={date:'2026-12-28',twitch:507,yt:193,x:423};
   new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});draw()});
 })();
 </script>
-<script id="fw-vcrkjs" src="app/vcrk.js?v=1503e27ec0"></script>
-<script id="fw-rolljs" src="app/roll.js?v=85b9cae3b2"></script>
+<script id="fw-vcrkjs" src="app/vcrk.js?v=9a36b02727"></script>
+<script id="fw-rolljs" src="app/roll.js?v=e13473b23e"></script>
 <script id="fw-tombjs" src="app/tomb.js?v=a80d8a5da4"></script>
 <script id="fw-livexjs" src="app/livex.js?v=e513f1ad9f"></script>
 <script id="fw-wqdata">
@@ -707,7 +733,7 @@ const CR=[{"k":"l","n":"珞珞","en":"LuoLuo1030","no":"FW-001","r":"糞作與�
 <script id="fw-badgejs" src="app/badge.js?v=6157da44dd"></script>
 <script id="fw-memberjs" src="app/member.js?v=129113be45"></script>
 <script id="fw-mkitjs" src="app/mkit.js?v=698122653b"></script>
-<script id="fw-sch30js" src="app/sch30.js?v=cb1095f4ec"></script>
+<script id="fw-sch30js" src="app/sch30.js?v=400f210a53"></script>
 <script id="fw-cbdata">
 const CB=[{"id":"cbmy063yvcflub","n":"太陽月亮伊布","pk":4,"pg":20,"c":"#3f6b4a","who":"n","sl":{"1-0":"cdmxw77lfvva27","1-1":"cdmxw77lfvz4de","1-2":"cdmxw77lfv3vdz","1-3":"cdmxw77lfvqmy9","2-0":"cdmxw77lfv70uk","2-1":"cdmxw51qokzjb4","2-2":"cdmxw77lfv4xdp","2-3":"cdmxw51qokz2le","3-0":"cdmxw77lfvtntl","3-1":"cdmxw77lfvbazn","3-2":"cdmxwiuwhs3e6a","3-3":"cdmxwiuwhs9gzt","4-0":"cdmxw51qokvug2","4-1":"cdpkms8bf101","4-2":"cdmxw77lfvie9j","4-3":"cdpkms8bf100"}},{"id":"cbpcgcollection","n":"寶可夢卡牌 Collection File","pk":9,"pg":40,"br":"Pokémon Card Game 3×3 Collection File（265×315×45 mm）","c":"#e9e7e2","sp":"cards/cb-pcg-collection-file-spine.jpg","cv":"cards/cb-pcg-collection-file-cover.jpg","who":"l","sl":{}},{"id":"cbumbreonelite","n":"月亮伊布 拉鍊卡冊","pk":9,"pg":40,"br":"Ultra PRO Elite Series 月亮伊布 9 格拉鍊卡冊（20 頁 × 9 格，最多 360 張）","c":"#1d1c1f","sp":"cards/cb-umbreon-elite-spine.jpg","cv":"cards/cb-umbreon-elite-cover.png","who":"l","sl":{}}];
 </script>
@@ -746,7 +772,7 @@ const TY=[];
 <script id="fw-tsdata">
 const TS=[{"id":"tsmy2shiba19","n":"19 點的柴犬先生（19時のシバさん）","k":"gacha","ser":"アフター5の動物たち 2軒目 ～今週もお疲れさまでした～（動物的下班後時光 第 2 彈／續攤篇）","br":"Takara Tomy A.R.T.S（タカラトミーアーツ）","sz":"約 4cm","img":"toys/ghmy2shiba19f.png","spin":["toys/ghmy2shiba19f.png","toys/ghmy2shiba19r.png","toys/ghmy2shiba19b.png","toys/ghmy2shiba19l.png"],"glb":"toys/ghmy2shiba19m.glb"},{"id":"tsmxuo1682q7za","n":"伊布","k":"blind","ser":"寶可夢《冒險吧！伊布》（伊布 2 代）盒玩","br":"FUNISM 玩樂主義","sc":"1/6","sz":"9cm","img":"toys/ghmxvtaahyrm9qn.png","spin":["toys/ghmy2cna49raw6x.png","toys/ghmy2cyauf7yu4j.png","toys/ghmy2coqcu74nxl.png","toys/ghmy2cyy2yjl482.png"],"glb":"toys/ghmxvsm0t69w1km.glb"},{"id":"tsmy2codf0cat1","n":"蘇格蘭摺耳貓","k":"gacha","ser":"合掌 匠～猫拝～（第 1 彈）","br":"YELL（エール）","sz":"約 5.5cm","img":"toys/ghmy2codf0catf.png","spin":["toys/ghmy2codf0catf.png","toys/ghmy2codf0catr.png","toys/ghmy2codf0catb.png","toys/ghmy2codf0catl.png"],"glb":"toys/ghmy2codf0cat3e.glb"},{"id":"tsmy2huxi5cat4","n":"黑貓（ネコ）","k":"gacha","ser":"ZooZooZoo 第 4 彈 のんきだ寝（休眠動物園 第 4 彈）","br":"熊貓之穴（パンダの穴）／Takara Tomy A.R.T.S","img":"toys/ghmy2huxi5cat4f.png","spin":["toys/ghmy2huxi5cat4f.png","toys/ghmy2huxi5cat4r.png","toys/ghmy2huxi5cat4b.png","toys/ghmy2huxi5cat4l.png"],"glb":"toys/ghmy2huxi5cat4m.glb"}];
 </script>
-<script id="fw-toysjs" src="app/toys.js?v=f9a9f8402a"></script>
+<script id="fw-toysjs" src="app/toys.js?v=017f5f6f12"></script>
 <script id="fw-bindersjs" src="app/binders.js?v=26901880f1"></script>
 <script id="fw-sxjs" src="app/sx.js?v=6e64e85aea"></script>
 <script id="fw-wtdata">
@@ -765,7 +791,7 @@ const MT=[];
 const NW=[];
 </script>
 <script id="fw-newsjs" src="app/news.js?v=3086dfe394"></script>
-<script id="fw-tidyjs" src="app/tidy.js?v=ee57339ffa"></script>
+<script id="fw-tidyjs" src="app/tidy.js?v=cd1faa5d76"></script>
 <script id="fw-a11yjs" src="app/a11y.js?v=4f2a7f9cc2"></script>
 <script id="fw-spplayjs">
 /* 黑膠頁：點了才放進 Spotify 播放器（fw-vcrk.js 看到 iframe 會自動接上黑膠底噪） */
@@ -790,20 +816,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-spplay]');
   A.forEach(([h],i)=>put(h,near(i,-1),near(i,1)));
   const g=A.findIndex(([h])=>h==='games');['kuso','games-roll','games-tomb'].forEach(h=>put(h,A[g],near(g,1)))}
 </script>
-<script id="fw-roomjs" src="app/room.js?v=79480c7979"></script>
+<script id="fw-roomjs" src="app/room.js?v=21fd5e1b0f"></script>
 <script id="fw-petsroomjs" src="app/petsroom.js?v=da44b2d6d4"></script>
 <script id="fw-lobbyjs" src="app/lobby.js?v=59a98e8eb7"></script>
 <script id="fw-gamesroomjs" src="app/gamesroom.js?v=a73aa42ef7"></script>
-<script id="fw-musicjs" src="app/music.js?v=3ca9be5931"></script>
-<script id="fw-stationjs" src="app/station.js?v=e050f1bd23"></script>
+<script id="fw-musicjs" src="app/music.js?v=01c494d0c5"></script>
+<script id="fw-stationjs" src="app/station.js?v=9327c774f6"></script>
 <script id="fw-guildjs" src="app/guild.js?v=03503aeea1"></script>
-<script id="fw-aboutroomjs" src="app/aboutroom.js?v=4daceb929e"></script>
-<script id="fw-shopjs" src="app/shop.js?v=e45a013bac"></script>
+<script id="fw-aboutroomjs" src="app/aboutroom.js?v=e34c9baf03"></script>
+<script id="fw-shopjs" src="app/shop.js?v=748b4eea06"></script>
 <script id="fw-fans5js" src="app/fans5.js?v=18980d2df2"></script>
-<script id="fw-seenjs" src="app/seen.js?v=b3597112ab"></script>
+<script id="fw-seenjs" src="app/seen.js?v=61cc73a9c7"></script>
 <script id="fw-walkjs" src="app/walk.js?v=af10780855"></script>
 <script id="fw-certjs" src="app/cert.js?v=b5b66474da"></script>
-<script id="fw-obstjs" src="app/obst.js?v=a421935be8"></script>
+<script id="fw-obstjs" src="app/obst.js?v=dc81f2d540"></script>
 <script id="fw-kitjs" src="app/kit.js?v=47e44efc2a"></script>
 <script id="fw-tldayjs" src="app/tlday.js?v=9cf7f47e97"></script>
 <script id="fw-eatmapjs" src="app/eatmap.js?v=deca0d9f53"></script>
@@ -816,8 +842,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-spplay]');
 <script id="fw-imgstjs" src="app/imgst.js?v=9d689ee3c7"></script>
 <script id="fw-repairjs" src="app/repair.js?v=e8bd8df9d7"></script>
 <script id="fw-keepjs" src="app/keep.js?v=9149b7e80b"></script>
-<script id="fw-stagejs" src="app/stage.js?v=7bdd7b0720"></script>
+<script id="fw-stagejs" src="app/stage.js?v=088659027e"></script>
+<script id="fw-obscardjs" src="app/obscard.js?v=f5b563aa4a"></script>
 <script id="fw-propsjs" src="app/props.js?v=c3b065322a"></script>
 <script id="fw-endlgjs" src="app/endlg.js?v=7aca07a0aa"></script>
+<script id="fw-prefsjs" src="app/prefs.js?v=3225d9b0ae"></script>
+<script id="fw-schedlogjs" src="app/schedlog.js?v=cb1b724a2c"></script>
 </body>
 </html>

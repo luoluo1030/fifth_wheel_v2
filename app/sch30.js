@@ -17,7 +17,7 @@
   const paused=['unpub','off'].includes(SCHST&&SCHST.st);
   const rowsFor=(date,wk)=>{if(wk===mon)return SCH.filter(r=>r&&r.d===wd(date));const P=L30.filter(r=>r.date===date);return P.length?P:(SCHB||[]).filter(r=>r&&+r.d===wd(date))};
   const slot=(r,date)=>{const m=M[r.who]||{n:r.who||'',c:'#ddd'};const cx=r.st==='cancel';
-    return `<div class="s30s${cx?' cx':''}"><span class="s30t">${r.st==='tbd'?'未定':/^\d{1,2}:\d\d$/.test(r.t||'')?`<time data-tz="${date}T${r.t.padStart(5,'0')}">${r.t}</time>`:E(r.t||'')}</span><span class="s30w" style="background:${E(m.c)}">${E(m.n)}</span><span class="s30g">${cx?'<b class="s30x">取消</b> ':''}${E(r.g||'開台')}${r.s?`<small>${E(r.s)}</small>`:''}</span></div>`};
+    return `<div class="s30s${cx?' cx':''}" data-sd="${date}|${E(r.who)}|${E(r.st==='tbd'?'':r.t)}"><span class="s30t">${r.st==='tbd'?'未定':/^\d{1,2}:\d\d$/.test(r.t||'')?`<time data-tz="${date}T${r.t.padStart(5,'0')}">${r.t}</time>`:E(r.t||'')}</span><span class="s30w" style="background:${E(m.c)}">${E(m.n)}</span><span class="s30g">${cx?'<b class="s30x">取消</b> ':''}${E(r.g||'開台')}${r.s?`<small>${E(r.s)}</small>`:''}</span></div>`};
   const none=[];const html=weeks.map(wk=>{const sun=add(wk,6);const planned=wk===mon||L30.some(r=>r.date>=wk&&r.date<=sun);
     const head=`<h4>${wk===mon?'這週':wk===add(mon,7)?'下週':md(wk)+' 那週'}<small>${md(wk)}（一）～${md(sun)}（日）</small></h4>`;
     if(wk===mon&&paused)return `<div class="s30w0">${head}<p class="lvo">${SCHST.st==='off'?'這週休假中':'這週的週表還沒公布'}</p></div>`;

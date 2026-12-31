@@ -59,3 +59,12 @@
 #games-roll .rl-wv input{width:76px;min-height:44px;margin-left:4px;padding:4px 8px;font:inherit;border:2px solid #805035;background:#fffdf6;color:#3a1d10;box-sizing:border-box}
 #games-roll .rl-wb summary{min-height:44px;display:list-item;line-height:44px;cursor:pointer;font-weight:700}#games-roll .rl-wb details{max-height:420px;overflow:auto;margin:0 0 12px}
 #games-roll .rl-wb table{width:100%;border-collapse:collapse}#games-roll .rl-wb :is(td,th){text-align:left;padding:6px 8px;border-bottom:1px solid #d3b482;overflow-wrap:anywhere}#games-roll .rl-wb :is(td,th):nth-child(n+3){white-space:nowrap}
+
+/* 排除條件、抽選紀錄（R10-18、R10-20） */
+.rr-g,.rr-k{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0;align-items:end}.rr-g label{display:grid;gap:4px;font-weight:700;flex:1 1 180px;max-width:280px}.rr-g select{min-height:44px;font:inherit;padding:4px 8px;border:2px solid #805035;border-radius:0;background:#fff8e6;color:#3a1d10;max-width:100%}
+.rr-c{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:700}.rr-c input{width:20px;height:20px;accent-color:#8f2430;flex:none}
+.rr-0{margin:12px 0 0;padding:14px 18px;background:#fdf3dd;color:#3a1d10;border:4px solid #8f2430;max-width:860px;box-sizing:border-box}.rr-0 b{font-size:18px}.rr-0 ul{list-style:none;margin:8px 0 0;padding:0}.rr-0 li{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px dashed #b98f5f}
+#games-roll .rl-his [data-rno] ul{list-style:none;margin:6px 0;padding:0}#games-roll .rl-his [data-rno] li button{all:unset;width:auto;padding:0 12px;text-decoration:underline;cursor:pointer}
+#games-roll .rl-log li select{min-height:40px;font:inherit;font-size:15px;padding:2px 6px;border:1px solid #805035;border-radius:0;background:#fff8e6;color:#3a1d10}#games-roll .rl-log li details{flex:1 1 100%;padding:0 0 10px}#games-roll .rl-log li summary{font-size:15px;font-weight:700}#games-roll .rl-log li details p{margin:4px 0;font-size:15px}
+#games-roll .rl-log li details ul{columns:3 200px;list-style:none;margin:6px 0 0;padding:8px 12px;max-height:260px;overflow:auto;background:#fff8e6;font-size:14px}#games-roll .rl-log li details li{display:block;min-height:0;border:0;padding:2px 0;break-inside:avoid}
+#games-roll .rl-w .rl-as{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 0}#games-roll .rl-w .note:empty{display:none}

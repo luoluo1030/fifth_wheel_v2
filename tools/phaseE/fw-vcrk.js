@@ -4,24 +4,25 @@
    - iPhone 不准網頁自己出聲：在使用者點擊黑膠頁時先建立靜音的音訊，之後才能直接調大音量
    - API 載不到時保留原本的播放器，只是不會自動配底噪 */
 (()=>{const FW=window.FW||{};const sec=document.getElementById('vinyl');if(!sec)return;
-  const AK='fw-crk-auto';const auto=()=>{try{return localStorage.getItem(AK)!=='0'}catch(e){return true}};
+  const AK='fw-crk-auto';const auto=()=>{if(window.FWP?.p.bg===false)return false;try{return localStorage.getItem(AK)!=='0'}catch(e){return true}};
   const setAuto=v=>{try{localStorage.setItem(AK,v?'1':'0')}catch(e){}};
   /* ---- 底噪音源（同 2.2 的炒豆聲＋嘶聲），用 gain 淡入淡出 ---- */
-  let A=null;
+  let A=null;const LV=()=>.7*(window.FWP?.p.bv??70)/100;
+  document.addEventListener('fw-prefs',()=>{if(A?.on)A.g.gain.setTargetAtTime(LV(),A.c.currentTime,.05)});
   const prime=()=>{if(A){if(A.c.state==='suspended')A.c.resume().catch(()=>{});return A}
     try{const c=new (window.AudioContext||window.webkitAudioContext)();const s=4,b=c.createBuffer(1,c.sampleRate*s,c.sampleRate),d=b.getChannelData(0);
       for(let i=0;i<d.length;i++){d[i]=(Math.random()*2-1)*.012;if(Math.random()<.00035){const a=(Math.random()*.6+.25)*(Math.random()<.5?-1:1);for(let k=0;k<40&&i+k<d.length;k++)d[i+k]+=a*Math.exp(-k/6)}}
       const src=c.createBufferSource();src.buffer=b;src.loop=true;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=120;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;
       const g=c.createGain();g.gain.value=0;src.connect(hp).connect(lp).connect(g).connect(c.destination);src.start();A={c,g,on:false};return A}catch(e){return null}};
   const fade=on=>{const a=on?prime():A;if(!a||a.on===on)return;a.on=on;const t=a.c.currentTime;if(on&&a.c.state==='suspended')a.c.resume().catch(()=>{});
-    a.g.gain.cancelScheduledValues(t);a.g.gain.setValueAtTime(a.g.gain.value,t);a.g.gain.linearRampToValueAtTime(on?.5:0,t+(on?1.2:.6));drawBtns()};
+    a.g.gain.cancelScheduledValues(t);a.g.gain.setValueAtTime(a.g.gain.value,t);a.g.gain.linearRampToValueAtTime(on?LV():0,t+(on?1.2:.6));drawBtns()};
   FW.vcrk={prime,fade,auto,playing:()=>!!(A&&A.on)};
   // 使用者在黑膠頁按下任何地方：先把音訊準備好（靜音）
   sec.addEventListener('pointerdown',()=>{if(auto())prime()},{capture:true,passive:true});
   /* ---- 開關按鈕 ---- */
   const drawBtns=()=>document.querySelectorAll('.fw-crka').forEach(b=>{const on=auto();b.setAttribute('aria-pressed',String(on));
     b.textContent=on?(A&&A.on?'🎧 黑膠底噪：播放中':'🎧 黑膠底噪：自動'):'🎧 黑膠底噪：關閉'});
-  document.addEventListener('click',e=>{const b=e.target.closest('.fw-crka');if(!b)return;const on=!auto();setAuto(on);if(on){prime();if(cur&&cur.playing)fade(true)}else fade(false);drawBtns()});
+  document.addEventListener('click',e=>{const b=e.target.closest('.fw-crka');if(!b)return;const on=!auto();setAuto(on);if(on&&window.FWP?.p.bg===false)FWP.set({bg:true});if(on){prime();if(cur&&cur.playing)fade(true)}else fade(false);drawBtns()});
   /* ---- Spotify 嵌入 API ---- */
   let API=null,waiting=[],cur=null;
   const loadApi=()=>{if(API||document.getElementById('fw-spapi'))return;const prev=window.onSpotifyIframeApiReady;
