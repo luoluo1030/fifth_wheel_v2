@@ -1,18 +1,18 @@
 /* fw-imgst（2026-12-31）：圖片的狀態和載入過場。
    - 大圖超過 0.6 秒還沒來：寫「館員正在搬運展品」，保留位置；有快取的不會閃
-   - 圖載不到（webp 和原圖都試過）：換成「展示櫃暫時維修中」，可以只重試這一張；畫面右下另外有一顆按鈕給鍵盤用，頁面都不會跳
+   - 圖載不到（webp 和原圖都試過）：換成「暫時維修中」，點圖可以只重試這一張（圖在連結或按鈕裡時照樣打開，不攔）；畫面右下另外有一顆按鈕給鍵盤用，頁面都不會跳
    - 分享連結指到已經撤下的展品：說明已經撤展
    - 卡牌櫃、像素博物館載入超過 0.6 秒才出現過場動畫（豆包玩毛線球），失敗會停下來並給重試 */
 {const {E}=FWK,SVG=(t,d)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="#e9d9b8"/><path d="M0 250h300v50H0z" fill="#b98a55"/>${d}<text x="150" y="222" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#4a2b26">${t}</text></svg>`);
-  const fixd='<path d="M95 185 135 60h30l40 125h-18l-8-26h-58l-8 26zM126 143h48l-7-22h-34z" fill="#805035"/><path d="M60 185h180v10H60z" fill="#4a2b26"/>',bad=new Set(),en=()=>FWK.lang()==='en';
+  const fixd='<path d="M95 185 135 60h30l40 125h-18l-8-26h-58l-8 26zM126 143h48l-7-22h-34z" fill="#805035"/><path d="M60 185h180v10H60z" fill="#4a2b26"/>',bad=new Set(),held=i=>i.closest('a,button,label,summary,[role=button],[tabindex]'),en=()=>FWK.lang()==='en';
   const inPage=i=>i.closest('.page,dialog')&&!i.closest('#hudb,#obs,.fwpl');
   const bar=document.createElement('button');bar.type='button';bar.id='fw-imr';bar.className='btn';bar.hidden=true;document.body.append(bar);
   const tell=()=>{for(const i of[...bad])if(!i.isConnected)bad.delete(i);const n=[...bad].filter(i=>i.offsetParent).length;bar.hidden=!n;bar.textContent=`${n} 張圖載不到，再試一次`};
   const again=i=>{const o=i._fw;if(!o)return;bad.delete(i);i.classList.remove('fw-imx');delete i._fw;i.title=o.title;if(!o.title)i.removeAttribute('title');if(o.set)i.srcset=o.set;const u=o.src;i.src='';i.src=u+(/^(data|blob):/.test(u)?'':(u.includes('?')?'&':'?')+'r='+Date.now());tell()};
   addEventListener('error',e=>{const i=e.target;if(!(i instanceof HTMLImageElement)||!inPage(i)||i._fw||/^data:/.test(i.src)||!i.getAttribute('src'))return;
     // 還有退路的先讓它自己換（fwImgA 的 onerror 會退回原圖）
-    if(i.onerror||i.hasAttribute('onerror')&&i.srcset)return;setTimeout(()=>{if(i._fw||i.complete&&i.naturalWidth||!i.isConnected)return;i._fw={src:i.getAttribute('src').replace(/[?&]r=\d+$/,''),set:i.getAttribute('srcset')||'',title:i.title};i.removeAttribute('srcset');i.classList.add('fw-imx');i.title=en()?'Click to load this picture again':'點一下重新載入這張圖';i.src=SVG(en()?'Under repair. Tap to retry':'暫時維修中，點我重試',fixd);bad.add(i);tell()},0)},true);
-  document.addEventListener('click',e=>{const i=e.target.closest?.('img.fw-imx')||e.target.querySelector?.(':scope>img.fw-imx,:scope>span>img.fw-imx');if(i&&e.detail){e.preventDefault();e.stopPropagation();again(i)}},true);
+    if(i.onerror||i.hasAttribute('onerror')&&i.srcset)return;setTimeout(()=>{if(i._fw||i.complete&&i.naturalWidth||!i.isConnected)return;i._fw={src:i.getAttribute('src').replace(/[?&]r=\d+$/,''),set:i.getAttribute('srcset')||'',title:i.title};i.removeAttribute('srcset');i.classList.add('fw-imx');const h=held(i);if(!h)i.title=en()?'Click to load this picture again':'點一下重新載入這張圖';i.src=SVG(en()?h?'Under repair':'Under repair. Tap to retry':h?'暫時維修中':'暫時維修中，點我重試',fixd);bad.add(i);tell()},0)},true);
+  document.addEventListener('click',e=>{const i=e.target.closest?.('img.fw-imx')||e.target.querySelector?.(':scope>img.fw-imx,:scope>span>img.fw-imx');if(i&&e.detail&&!held(i)){e.preventDefault();e.stopPropagation();again(i)}},true);
   bar.addEventListener('click',()=>{[...bad].filter(i=>i.offsetParent).forEach(again)});addEventListener('hashchange',()=>setTimeout(tell,300));
   // 彈窗裡的大圖等太久
   new MutationObserver(R=>{for(const r of R)for(const n of r.addedNodes){if(n.nodeType!==1)continue;for(const i of n.matches('dialog img')?[n]:n.closest('dialog')?n.querySelectorAll('img'):[]){if(i.complete)continue;setTimeout(()=>{if(i.complete||!i.isConnected||i._fw||i.clientWidth&&i.clientWidth<120||!i.parentElement||i.parentElement.querySelector('.fw-mv'))return;

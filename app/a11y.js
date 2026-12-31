@@ -17,7 +17,7 @@
   // 換頁有轉場動畫（startViewTransition），新頁面要等動畫準備好才出現，等多久不一定，所以直接看哪一頁變成 .on，不靠計時器
   let wait=0;const turn=()=>{const p=page();if(!p)return;const pet=p.id==='petp'&&hash!==location.hash;if(p.id===cur&&!pet)return;cur=p.id;hash=location.hash;clearTimeout(wait);
     if(head())move(p);else wait=setTimeout(()=>{if(page()===p)move(p)},80)}; // 大標還沒畫出來的頁面，晚一點再找一次
-  const mo=new MutationObserver(turn);document.querySelectorAll('.page').forEach(x=>mo.observe(x,{attributes:true,attributeFilter:['class'],childList:x.id==='petp',subtree:x.id==='petp'}));
+  const mo=new MutationObserver(turn),watch=x=>mo.observe(x,{attributes:true,attributeFilter:['class'],childList:x.id==='petp',subtree:x.id==='petp'});document.querySelectorAll('.page').forEach(watch);window.FWa11y=watch; // 後面才做出來的頁面（fw-kit.js 的 page）自己來登記
   function move(p){const h=head();const a=document.activeElement;
     if(a&&a!==document.body&&(p?.contains(a)&&shown(a)||a.closest('dialog[open]')))return;
     // 首頁的區塊連結（例如 #links）移到那一區的標題

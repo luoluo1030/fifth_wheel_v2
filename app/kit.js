@@ -18,7 +18,7 @@
     page(id,title,html){const at=document.getElementById('games-roll')||document.getElementById('games');if(!at)return null;
       const s=document.createElement('section');s.className='band page rm-room';s.id=id;if(window.FWper)s.dataset.t=FWper();
       s.innerHTML=`<div class="rm-beam" aria-hidden="true"></div><div class="rm-ivy l" aria-hidden="true"></div><div class="rm-ivy r" aria-hidden="true"></div><div class="wrap"><h2>博物館</h2><hr class="mdiv"><h3 class="rm-t">${title}</h3>${html}</div><div class="rm-floor" aria-hidden="true"></div>`;
-      at.after(s);window.FWG?.PG?.push(id);const on=()=>{if(location.hash==='#'+id&&!document.getElementById('fw-serif')){const l=document.createElement('link');l.id='fw-serif';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@900&display=swap';document.head.append(l)}};
+      at.after(s);window.FWG?.PG?.push(id);window.FWa11y?.(s);const on=()=>{if(location.hash==='#'+id&&!document.getElementById('fw-serif')){const l=document.createElement('link');l.id='fw-serif';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@900&display=swap';document.head.append(l)}};
       addEventListener('hashchange',on);on();if(location.hash==='#'+id)setTimeout(()=>dispatchEvent(new HashChangeEvent('hashchange')));return s},
     // 去背圖四周的空白：回傳 {im,x,y,w,h}；讀不到像素（跨網域）就用整張
     async cut(u){const im=await FW.loadImg(u);if(!im)return null;const W=im.naturalWidth,H=im.naturalHeight,r={im,x:0,y:0,w:W,h:H};
