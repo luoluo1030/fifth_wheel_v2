@@ -25,11 +25,11 @@ BEGIN:VEVENT
 UID:fw-20270103-1@luoluo1030.github.io
 DTSTAMP:20270103T000000Z
 DTSTART:20270103T120000Z
-DURATION:PT3H
+DURATION:PT180M
 SUMMARY:【珞珞】週日麻吉之夜
-DESCRIPTION:ft. 諾琳、CC、大梅\n參與：珞珞\nhttps://www.twitch
- .tv/luoluo1030\n週表：https://luoluo1030.github.io/fifth_wheel_v2/#sc
- hedule
+DESCRIPTION:ft. 諾琳、CC、大梅\n參與：珞珞\n下播時間是預
+ 估的（以 3 小時計算）\nhttps://www.twitch.tv/luoluo1030\n週表
+ ：https://luoluo1030.github.io/fifth_wheel_v2/#schedule
 URL:https://www.twitch.tv/luoluo1030
 LOCATION:Twitch @luoluo1030
 END:VEVENT
