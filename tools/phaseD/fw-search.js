@@ -4,6 +4,8 @@
    - 📱 手機預覽：在「前台排版」把目前的排版放進手機尺寸的框裡看（iPhone／Android／平板） */
 (()=>{
   const FW=window.FW;if(!FW)return;
+  /* 中文、日文輸入法選字時按的 Enter 和方向鍵是給輸入法用的，不要當成搜尋的「前往」或換選項（Safari 選完字那一下只認得出 keyCode 229） */
+  addEventListener('keydown',e=>{if((e.isComposing||e.keyCode===229)&&['Enter','ArrowUp','ArrowDown'].includes(e.key))e.stopImmediatePropagation()},true);
   const $=id=>document.getElementById(id);
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const T=m=>(window.toast||alert)(m);

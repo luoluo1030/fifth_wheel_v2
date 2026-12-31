@@ -25,7 +25,9 @@
   const WHO={l:'🦍 珞珞',n:'🐺 諾琳',b:'🦍＋🐺 兩人都有',a:'全部'};
   const pool=(who,p,tag,ids)=>{const f=p==='pick'&&ids?g=>ids.includes(g.id):(POOLS[p]||POOLS.dust)[1];return list(who).filter(g=>f(g)&&(!tag||g.t.includes(tag)))};
   // 跳過的規則：回傳 [留下的, 因為抽過跳過幾款, 因為玩過跳過幾款]
-  const skip=(L,cd,np)=>{const old=new Set(cd?hist().filter(x=>Date.now()-x.at<30*864e5).map(x=>x.id):[]);let a=0,b=0;const R=L.filter(g=>old.has(g.id)?(a++,false):np&&g.w>0?(b++,false):true);return [R,a,b]};
+  // x＝網址帶來的抽過紀錄（id.抽中的日子,…）：OBS 讀不到瀏覽器裡的紀錄，複製網址時一起帶過去
+  const day=t=>Math.floor(t/864e5);
+  const skip=(L,cd,np,x=[])=>{const old=new Set(cd?[...hist().filter(x=>Date.now()-x.at<30*864e5).map(x=>x.id),...x]:[]);let a=0,b=0;const R=L.filter(g=>old.has(g.id)?(a++,false):np&&g.w>0?(b++,false):true);return [R,a,b]};
   const hrs=g=>[g.hl!=null?`🦍 ${HR(g.hl)}`:'',g.hn!=null?`🐺 ${HR(g.hn)}`:''].filter(Boolean).join('　');
   const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
   // snd＝一定出聲（OBS 網址帶 snd=1）；沒帶就跟著網站的音效開關
@@ -43,7 +45,7 @@
     document.documentElement.classList.add('fw-obs');const o=document.createElement('div');o.id='fwobs';o.className='fw-obs-roll';document.body.append(o);
     const who=WHO[q.get('who')]?q.get('who'):'a',p=POOLS[q.get('pool')]?q.get('pool'):'dust',tag=q.get('tag')||'';
     const ids=(q.get('ids')||'').split(',').map(Number).filter(Number.isFinite).filter(Boolean);
-    const base=pool(who,p,tag,ids.length?ids:null),arr=()=>skip(base,q.get('cd')==='1',q.get('np')==='1')[0];
+    const base=pool(who,p,tag,ids.length?ids:null),xs=(q.get('x')||'').split(',').map(v=>v.split('.').map(Number)).filter(([i,d])=>i&&day(Date.now())-d<30).map(([i])=>i),arr=()=>skip(base,q.get('cd')==='1',q.get('np')==='1',xs)[0];
     const st=document.createElement('style');st.textContent=`#fwobs.fw-obs-roll{display:flex;justify-content:center;padding:16px;cursor:pointer}
 .fw-obs-roll .rl-o{width:min(92vw,620px);background:rgb(20 14 10/.82);border:3px solid #ffd54a;border-radius:22px;padding:18px 22px;text-align:center;color:#fff}
 .fw-obs-roll .rl-h{font-size:22px;font-weight:900;color:#ffd54a;margin:0 0 10px}.fw-obs-roll .rl-reel b,.fw-obs-roll .rl-w b{display:block;font-size:40px;line-height:1.25;font-weight:900}
@@ -95,7 +97,7 @@
     if(e.target.closest('[data-rgo]')){const m=$('.rl-m');m.classList.add('go');spin($('.rl-stage'),cur()[0],g=>{m.classList.remove('go');win(g)});return}
     if(e.target.closest('[data-robs]')){const u=new URL('obs/roll/',location.href.split('#')[0].replace(/[^/]*$/,''));u.searchParams.set('who',who);u.searchParams.set('pool',$('[data-rpool]').value);
       if($('[data-rtag]').value)u.searchParams.set('tag',$('[data-rtag]').value);if($('[data-rpool]').value==='pick')u.searchParams.set('ids',pick().join(','));
-      if($('[data-rcd]').checked)u.searchParams.set('cd','1');if($('[data-rnp]').checked)u.searchParams.set('np','1');
+      if($('[data-rcd]').checked){u.searchParams.set('cd','1');const x=hist().filter(x=>Date.now()-x.at<30*864e5).map(x=>x.id+'.'+day(x.at));if(x.length)u.searchParams.set('x',x.join(','))}if($('[data-rnp]').checked)u.searchParams.set('np','1');
       if(window.FW?.sfxOn?.())u.searchParams.set('snd','1');
       navigator.clipboard?.writeText(u.href).then(()=>alertish(`已複製 OBS 網址（${cur()[0].length} 款），貼到 OBS「瀏覽器來源」`)).catch(()=>prompt('複製這個網址到 OBS「瀏覽器來源」',u.href));return}
     const s=e.target.closest('[data-star]');if(s){const id=+s.dataset.star,p=pick();if(!p.includes(id)&&p.length>=MAX){count();$('[data-pn]').animate?.([{opacity:.2},{opacity:1}],400);return}
