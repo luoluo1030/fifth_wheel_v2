@@ -29,6 +29,15 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       for(const g of [pick('n'),pick('b'),pick('l')]){document.querySelectorAll('#chips .chip')[6].click();FW.palette.open();const i=document.getElementById('fwkq');i.value=g.n;i.dispatchEvent(new Event('input'));
         [...document.querySelectorAll('#fwkl [data-k]')].find(l=>l.querySelector('b').textContent===g.n&&l.textContent.includes('遊戲')).click();await W(300);if(!document.querySelector(`#grid [data-id="${g.id}"]`))out.push(g.own+' '+g.n)}return out});
     if(r.length)throw new Error('搜尋點進去看不到遊戲：'+r.join('、'))});
+  // 全站搜尋：輸入法選字按的 Enter 不能跳頁，選完字再按才跳
+  await page('輸入法選字','index.html','',async pg=>{const r=await pg.evaluate(()=>{FW.palette.open();const i=document.getElementById('fwkq'),d=document.getElementById('fwk'),k=o=>i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true,...o})),out=[];
+      i.value='黑膠';i.dispatchEvent(new Event('input'));k({isComposing:true});out.push(d.open);k({keyCode:229});out.push(d.open);k({});out.push(d.open);return out.join()});
+    if(r!=='true,true,false')throw new Error('輸入法的 Enter 處理不對：'+r)});
+  // 開台狀態：連續三次查不到就收起「正在直播」，查到還在開就留著；查詢服務回錯誤文字也算查不到
+  await page('開台查詢失敗','index.html','',async pg=>{let m='live';await pg.route(/decapi\.me\/twitch\/uptime\/luoluo1030/,r=>m==='live'?r.fulfill({body:'2 hours, 3 minutes',headers:{'access-control-allow-origin':'*'}}):m==='err'?r.fulfill({body:'Error from Twitch API: 503',headers:{'access-control-allow-origin':'*'}}):r.abort());
+    await pg.clock.install();await pg.reload();await pg.waitForTimeout(800);const on=()=>pg.evaluate(()=>!!window.__tw?.st.luoluo1030&&!!document.querySelector('#sl0 .is-live')),out=[await on()];
+    for(const x of ['err','down','live','err','down','down']){m=x;await pg.clock.runFor(60000);await pg.waitForTimeout(300);out.push(await on())}
+    if(out.join()!=='true,true,true,true,true,true,false')throw new Error('開台狀態不對：'+out)});
   // 卡牌檢視窗：按一次方向鍵只換一張
   await page('卡牌方向鍵','index.html','?mock=true#cards',async pg=>{await pg.waitForSelector('#cdroom .cdcell');const n=await pg.$$eval('#cdroom .cdcell .cdcap b',L=>L.slice(0,3).map(b=>b.textContent.replace(/ ×\d+$/,'')));await pg.click('#cdroom .cdcell');
     const at=()=>pg.$eval('dialog[open] .cdinfo h3',e=>e.textContent),seen=[await at()];for(const k of ['ArrowRight','ArrowRight','ArrowLeft']){await pg.keyboard.press(k);await pg.waitForTimeout(150);seen.push(await at())}

@@ -67,8 +67,8 @@ const showNext=(n,a,b)=>{const A=document.getElementById(a),B=document.getElemen
     else if(on[L.c]){sc.classList.remove('is-live');sc.querySelectorAll('iframe,.lvb').forEach(x=>x.remove());dot&&dot.classList.remove('live');if(A.dataset.o!=null){A.textContent=A.dataset.o;B.textContent=B.dataset.o}delete on[L.c]}};
   const zh=t=>t.replace(/(\d+) hours?/,'$1 小時').replace(/(\d+) minutes?/,'$1 分').replace(/,?\s*\d+ seconds?/,'').replace(/,\s*/g,' ').trim()||'剛開台';
   const check=async()=>{let ok=false;const was=Object.keys(on).length;
-    for(const L of LV){try{const r=await fetch('https://decapi.me/twitch/uptime/'+L.c,{cache:'no-store'});if(!r.ok)continue;const t=(await r.text()).trim();ok=true;
-      const up=!/offline|error|not found|invalid/i.test(t)&&/\d/.test(t);const was1=!!on[L.c];set(L,up?zh(t):'');if(up&&!was1&&hero.goTo)hero.goTo(L.s)}catch(e){}}
+    for(const L of LV){try{const r=await fetch('https://decapi.me/twitch/uptime/'+L.c,{cache:'no-store'});const t=r.ok?(await r.text()).trim():'',live=/^\d+ (year|month|week|day|hour|minute|second)/i.test(t);if(!live&&!/offline/i.test(t))throw 0;ok=true;L.miss=0;
+      const up=live;const was1=!!on[L.c];set(L,up?zh(t):'');if(up&&!was1&&hero.goTo)hero.goTo(L.s)}catch(e){L.miss=(L.miss||0)+1;if(L.miss>=3)set(L,'')}}
     const n=Object.keys(on).length;hero.dataset.live=n===1?'1':'';first=false;window.__tw={st:{...ST},ok};document.dispatchEvent(new CustomEvent('twitch',{detail:window.__tw}));return ok};
   check();setInterval(()=>{if(!document.hidden)check()},60000)}
 {/* 直播中心 */
@@ -899,7 +899,7 @@ FW.picks.fix(typeof SG!=='undefined'&&Array.isArray(SG)?SG:[]);FW.picks.bar();
 
   /* ---------- 5.1 詢問信產生器＋檔期燈號 ---------- */
   const cap=B.cap&&typeof B.cap==='object'?B.cap:null;
-  const capSt=ym=>{if(!cap)return['','歡迎來信洽詢'];const n=+cap[ym]||0;const full=Math.max(1,+B.full||3);return n>=full?['full','已滿檔']:n>=full-1?['busy','檔期緊湊']:['ok','尚有餘裕']};
+  const capSt=ym=>{if(!cap||cap[ym]==null)/* 後台還沒算到的月份不能說有空 */return['','歡迎來信洽詢'];const n=+cap[ym]||0;const full=Math.max(1,+B.full||3);return n>=full?['full','已滿檔']:n>=full-1?['busy','檔期緊湊']:['ok','尚有餘裕']};
   const q=$('fw5q');
   if(q){const ms=Array.from({length:6},(_,i)=>addM(ym0,i));
     q.elements.mon.innerHTML='<option value="">還不確定</option>'+ms.map(m=>{const[,t]=capSt(m);return `<option value="${m}">${m.replace('-','年')}月・${t}</option>`}).join('');
@@ -1001,6 +1001,8 @@ FW.picks.fix(typeof SG!=='undefined'&&Array.isArray(SG)?SG:[]);FW.picks.bar();
   const score=(q,t)=>{t=norm(t);if(!q||!t)return -1;const i=t.indexOf(q);if(i>=0)return 1000-i*2-t.length*.1;let j=0,gaps=0,prev=-1;for(let k=0;k<t.length&&j<q.length;k++){if(t[k]===q[j]){if(prev>=0)gaps+=k-prev-1;prev=k;j++}}return j===q.length?300-gaps-t.length*.1:-1};
   const setQ=(id,v)=>{const e=$(id);if(!e)return;e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))};
   const after=(h,fn)=>{if(location.hash!==h)location.hash=h;setTimeout(fn,120)};
+  /* 中文、日文輸入法選字時按的 Enter 和方向鍵是給輸入法用的，不要當成搜尋的「前往」或換選項（Safari 選完字那一下只認得出 keyCode 229） */
+  addEventListener('keydown',e=>{if((e.isComposing||e.keyCode===229)&&['Enter','ArrowUp','ArrowDown'].includes(e.key))e.stopImmediatePropagation()},true);
   let IDX=null;
   const build=()=>{const L=[];const add=(k,t,sub,go,ex)=>{if(t)L.push({k,t:String(t),sub:String(sub||''),go,ex})};/* ex＝另外能搜的字（黑膠曲目），對到才顯示 */
     document.querySelectorAll('header.nav nav a[href^="#"]').forEach(a=>{const h=a.getAttribute('href');if(h.length>1)add('頁面',a.textContent.trim(),h,()=>{location.hash=h})});

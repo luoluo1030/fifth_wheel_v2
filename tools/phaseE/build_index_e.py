@@ -1015,4 +1015,8 @@ rep("`<p>找不到這款，可能${WHO?'大狼':'猩猩'}還沒被它折磨過�
 rep('</head>', '<style id="fw-r710">\n' + open(os.path.join(here, 'fw-r710.css'), encoding='utf-8').read() + '</style>\n</head>')
 for f in ['fw-seen', 'fw-walk', 'fw-cert', 'fw-obst']:
     rep('</body>', f'<script id="{f}js">\n' + open(os.path.join(here, f + '.js'), encoding='utf-8').read() + '</script>\n</body>')
+# ---- 開台狀態查不到時不能一直掛著「正在直播」：連續 3 次（約 3 分鐘）沒有得到看得懂的回答，就先收起來
+rep("if(!r.ok)continue;const t=(await r.text()).trim();ok=true;", "const t=r.ok?(await r.text()).trim():'',live=/^\\d+ (year|month|week|day|hour|minute|second)/i.test(t);if(!live&&!/offline/i.test(t))throw 0;ok=true;L.miss=0;")
+rep("const up=!/offline|error|not found|invalid/i.test(t)&&/\\d/.test(t);", "const up=live;")
+rep("if(up&&!was1&&hero.goTo)hero.goTo(L.s)}catch(e){}}", "if(up&&!was1&&hero.goTo)hero.goTo(L.s)}catch(e){L.miss=(L.miss||0)+1;if(L.miss>=3)set(L,'')}}")
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
