@@ -52,6 +52,7 @@ jobs:
             echo "::error::成品和原始碼不一致。請改 tools/ 裡的原始碼，再跑 sh tools/build_all.sh tools/base/admin.base.html /tmp/admin.html，不要直接改 index.html 或 admin/。"
             git status --short; git diff --stat; exit 1
           fi
+      - run: python tools/phase6/presskit.py --check
       - run: node tools/phase6/test-workers.mjs
 
   smoke:

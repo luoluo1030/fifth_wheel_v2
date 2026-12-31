@@ -5,6 +5,8 @@
   const score=(q,t)=>{t=norm(t);if(!q||!t)return -1;const i=t.indexOf(q);if(i>=0)return 1000-i*2-t.length*.1;let j=0,gaps=0,prev=-1;for(let k=0;k<t.length&&j<q.length;k++){if(t[k]===q[j]){if(prev>=0)gaps+=k-prev-1;prev=k;j++}}return j===q.length?300-gaps-t.length*.1:-1};
   const setQ=(id,v)=>{const e=$(id);if(!e)return;e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))};
   const after=(h,fn)=>{if(location.hash!==h)location.hash=h;setTimeout(fn,120)};
+  /* 中文、日文輸入法選字時按的 Enter 和方向鍵是給輸入法用的，不要當成搜尋的「前往」或換選項（Safari 選完字那一下只認得出 keyCode 229） */
+  addEventListener('keydown',e=>{if((e.isComposing||e.keyCode===229)&&['Enter','ArrowUp','ArrowDown'].includes(e.key))e.stopImmediatePropagation()},true);
   let IDX=null;
   const build=()=>{const L=[];const add=(k,t,sub,go,ex)=>{if(t)L.push({k,t:String(t),sub:String(sub||''),go,ex})};/* ex＝另外能搜的字（黑膠曲目），對到才顯示 */
     document.querySelectorAll('header.nav nav a[href^="#"]').forEach(a=>{const h=a.getAttribute('href');if(h.length>1)add('頁面',a.textContent.trim(),h,()=>{location.hash=h})});

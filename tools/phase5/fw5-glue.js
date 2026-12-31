@@ -15,7 +15,7 @@
 
   /* ---------- 5.1 詢問信產生器＋檔期燈號 ---------- */
   const cap=B.cap&&typeof B.cap==='object'?B.cap:null;
-  const capSt=ym=>{if(!cap)return['','歡迎來信洽詢'];const n=+cap[ym]||0;const full=Math.max(1,+B.full||3);return n>=full?['full','已滿檔']:n>=full-1?['busy','檔期緊湊']:['ok','尚有餘裕']};
+  const capSt=ym=>{if(!cap||cap[ym]==null)/* 後台還沒算到的月份不能說有空 */return['','歡迎來信洽詢'];const n=+cap[ym]||0;const full=Math.max(1,+B.full||3);return n>=full?['full','已滿檔']:n>=full-1?['busy','檔期緊湊']:['ok','尚有餘裕']};
   const q=$('fw5q');
   if(q){const ms=Array.from({length:6},(_,i)=>addM(ym0,i));
     q.elements.mon.innerHTML='<option value="">還不確定</option>'+ms.map(m=>{const[,t]=capSt(m);return `<option value="${m}">${m.replace('-','年')}月・${t}</option>`}).join('');
