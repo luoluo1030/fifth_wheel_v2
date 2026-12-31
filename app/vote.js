@@ -11,7 +11,7 @@
   const mock={get(){try{const v=JSON.parse(localStorage.getItem(MK));if(v&&v.poll)return v}catch(e){}
       return{poll:{id:'mock-12',title:'12 月糞作投票',desc:'這個月要玩哪一款？一人一票，月底開獎！',from:'2026-12-01',to:'2026-12-31',open:true,
         opts:[{k:'a',n:'洗衣店模擬器',v:12},{k:'b',n:'Hand Simulator',v:30,id:657200},{k:'c',n:'Getting Over It',v:7,id:240720}]},
-        hist:[{id:'mock-11',title:'11 月糞作投票',end:'2026-11-30',opts:[{k:'a',n:'Goat Simulator',v:41},{k:'b',n:'Octodad',v:22}]}]}},
+        hist:[{id:'mock-11',title:'11 月糞作投票',end:'2026-11-30',opts:[{k:'a',n:'Goat Simulator',v:41},{k:'b',n:'Octodad',v:22}]},{id:'mock-10',title:'10 月糞作投票',end:'2026-10-31',opts:[{k:'a',n:'I Am Bread',v:8},{k:'b',n:'Surgeon Simulator',v:8},{k:'c',n:'Human Fall Flat',v:3}]},{id:'mock-09',title:'9 月糞作投票',end:'2026-09-30',opts:[{k:'a',n:'QWOP',v:0},{k:'b',n:'Getting Over It',v:0}]}]}},
     set(v){try{localStorage.setItem(MK,JSON.stringify(v))}catch(e){}}};
   const vid=()=>{try{let v=localStorage.getItem('fw-voter');if(!/^[a-z0-9]{16,40}$/.test(v||'')){const a=new Uint32Array(4);crypto.getRandomValues(a);v=[...a].map(x=>x.toString(36)).join('').slice(0,24).padEnd(16,'0');localStorage.setItem('fw-voter',v)}return v}catch(e){return''}};
   const mine=id=>{try{return localStorage.getItem('fw-vote-'+id)||''}catch(e){return''}};
@@ -49,8 +49,8 @@
           <span class="vs" aria-hidden="true"></span><b>${esc(o.n)}</b><span class="vn">${o.v||0} 票・${pc}%</span><span class="vb"><i style="width:${pc}%"></i></span></button>${o.id?`<a href="https://store.steampowered.com/app/${+o.id}/" target="_blank" rel="noopener">Steam 頁面</a>`:''}</li>`}).join('')}</ul>
         <p class="vmsg" role="status">${esc(msg)}</p>`;fresh=false}
     const h=(D.hist||[]).filter(x=>x&&x.opts&&x.opts.length);
-    $('vth').innerHTML=h.length?`<h3 class="rm-s">以前的投票結果</h3><ul class="vh">${h.map(x=>{const t=x.opts.reduce((s,o)=>s+(o.v||0),0);const w=[...x.opts].sort((a,b)=>(b.v||0)-(a.v||0))[0];
-      return `<li><small>${esc(x.title)}</small><b>${esc(w.n)}</b><span>最高票，${w.v||0} / ${t} 票</span></li>`}).join('')}</ul>`:'';
+    $('vth').innerHTML=h.length?`<h3 class="rm-s">以前的投票結果</h3><ul class="vh">${h.map(x=>{const t=x.opts.reduce((s,o)=>s+(o.v||0),0);const m=Math.max(...x.opts.map(o=>o.v||0)),w=m?x.opts.filter(o=>(o.v||0)===m):[];/* 平票全部列出來；沒人投就不選冠軍 */
+      return `<li><small>${esc(x.title)}</small>${w.map(o=>`<b>${esc(o.n)}</b>`).join('')}<span>${!m?'本期無人投票':w.length>1?`${w.length} 款並列最高票，各 ${m} / ${t} 票`:`最高票，${m} / ${t} 票`}</span></li>`}).join('')}</ul>`:'';
     const fg=$('fg');let bn=document.querySelector('.fw-vban');
     if(p&&p.open&&fg){if(!bn){bn=document.createElement('div');bn.className='fbox fw-vban';fg.before(bn)}bn.innerHTML=`<b>🗳 ${esc(p.title)}進行中！</b><a class="btn p" href="#vote">去投票</a>`}else bn?.remove()}
   sec.addEventListener('click',async e=>{const b=e.target.closest('.vo[data-k]');if(!b||busy||!D?.poll?.open)return;const k=b.dataset.k;const p=D.poll;

@@ -11,7 +11,7 @@
     A('TS').forEach(t=>t&&add('盒玩',t.n,J(t.ser,t.br),go('#toys',()=>window.FWtoys?.open(t.id))));
     A('OF').forEach(o=>o&&add('穿搭',o.t||o.d,J(o.d!==o.t&&o.d,o.sub),go('#closet',()=>window.FWcloset?.open(o.id))));
     A('BK').forEach(b=>b&&add('藏書',b.n,J(b.au,b.k),go('#books',()=>window.FWbooks?.open(b.id))));
-    A('FM').forEach(f=>f&&add('放映室',f.n,J(f.on,f.yr),go('#films',()=>window.FWfilms?.open(f.id))));
+    A('FM').forEach(f=>f&&add('放映室',f.n,J(f.sea,f.on,f.yr),go('#films',()=>window.FWfilms?.open(f.id))));
     A('GR').forEach(g=>g&&add('裝備',g.n,J(g.mdl,g.cat),go('#gear',()=>window.FWgear?.open(g.id))));
     A('FA').forEach(a=>a&&add('二創',a.n,a.ar?'作者 '+a.ar:'',go('#fanart',()=>window.FWart?.open(a.id))));
     A('WT').forEach(w=>w&&add('想入手',w.n,w.why||'',go('#want',()=>window.FWwant?.open(w.id))));

@@ -74,3 +74,16 @@
 #closet .rm-props .w4{right:28%;--h:.14;aspect-ratio:384/288;background-image:url(../assets/museum/shoebench.webp)}
 #closet .rm-props .w5{right:6%;--h:.14;aspect-ratio:282/288;background-image:url(../assets/museum/hatboxes.webp)}
 @media(max-width:640px){#closet .rm-floor{height:120px;margin-top:calc(var(--w)*.22 + 24px)}#closet .rm-props{bottom:48px}}
+/* 穿搭比較（2026-12-31）：兩張縮圖固定在上面，往下逐欄對照 */
+#closet .ofcmp{min-height:52px;border:1px solid #d6a447;border-radius:0;background:#6a3b22;color:#fff3dc;box-shadow:none}#closet .ofctl .btn:disabled{opacity:.45;cursor:default}
+#closet .ofcdlg{color:#4a2b26;--ink:#4a2b26;--soft:#5f3f31}#closet .ofct{margin:0 0 12px;font-size:26px}
+#closet .ofcs,#closet .ofch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+#closet .ofcs .ofsel{display:grid;gap:4px}#closet .ofcs select{width:100%;max-width:none;padding:0 8px;text-overflow:ellipsis}
+#closet .ofch{position:sticky;top:-20px;z-index:2;margin:0 -8px;padding:14px 8px 10px;background:#fff3dc;border-bottom:2px solid #805035}
+#closet .ofch button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:4px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#closet .ofch .ofpic{width:120px;border-width:3px;outline-width:1px;box-shadow:none}#closet .ofch b{overflow-wrap:anywhere}
+#closet .ofcr{margin:0}#closet .ofcr>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px;padding:10px 0;border-bottom:1px solid #d9b98a}
+#closet .ofcr dt{grid-column:1/-1;font-weight:800;color:#7a4425}#closet .ofcr dd{margin:0;display:grid;gap:4px;align-content:start;line-height:1.5;overflow-wrap:anywhere}#closet .ofcr em{font-style:normal;color:#7d5f50}
+#closet .ofcc{display:flex;gap:8px;align-items:center}#closet .ofcc i{flex:none;width:22px;height:22px;border:1px solid #805035}
+@media(max-width:760px){#closet .ofcdlg{padding:12px}#closet .ofch{top:-12px;gap:8px}#closet .ofch button{gap:8px}#closet .ofch .ofpic{width:62px}#closet .ofch b{font-size:14px}#closet .ofch button:last-child b{padding-right:34px}
+  #closet .ofctl .btn{padding:4px 10px;font-size:14px}}

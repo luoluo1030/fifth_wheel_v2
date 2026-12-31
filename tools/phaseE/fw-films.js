@@ -59,12 +59,15 @@
     <div class="fm-bar">${WHOS.length>1?`<div class="cdchips" role="group" aria-label="誰看的"><button type="button" class="chip" data-fc="who" data-v="" aria-pressed="true">全部</button>${WHOS.map(w=>`<button type="button" class="chip" data-fc="who" data-v="${w}" aria-pressed="false">${WN[w]}</button>`).join('')}</div>`:''}
       ${YRS.length>1?`<label class="fm-sel"><span>看完年份</span><select data-fs="yr"><option value="">全部</option>${YRS.map(y=>`<option value="${y}">${y}</option>`).join('')}</select></label>`:''}
       <label class="fm-sel"><span>評分</span><select data-fs="rate"><option value="0">全部</option><option value="5">★5 神作</option><option value="4">★4 以上</option><option value="3">★3 以上</option></select></label>
-      <label class="fm-q"><span class="sr-only">搜尋片名、標籤</span><input type="search" data-fs="q" placeholder="🔍 搜尋片名、原文名、標籤" maxlength="40"></label></div></div></div>
+      <label class="fm-q"><span class="sr-only">搜尋片名、標籤</span><input type="search" data-fs="q" placeholder="🔍 搜尋片名、季數、標籤" maxlength="40"></label></div></div></div>
     <div id="fmbody" aria-live="polite"></div>
     <dialog class="fm-dlg" id="fmdlg" aria-label="影片檢視"><div id="fmview"></div></dialog>`;
   const body=box.querySelector('#fmbody'),dlg=box.querySelector('#fmdlg'),view=box.querySelector('#fmview');
-  const hit=(f,q)=>!q||[f.n,f.on,f.plat,...f.tags].some(x=>String(x||'').toLowerCase().includes(q));
-  const list=()=>{const q=F.q.trim().toLowerCase();
+  // 搜尋不分大小寫、全形、空格；「第二季」「第 2 季」當成同一種寫法
+  const CN='零一二三四五六七八九',num=s=>/^\d+$/.test(s)?+s:s.includes('十')?(CN.indexOf(s.split('十')[0]||'一')*10+Math.max(0,CN.indexOf(s.split('十')[1]||'零'))):CN.indexOf(s);
+  const Z=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/\s+/g,'').replace(/第([一二三四五六七八九十]{1,3}|\d+)(?=[季部期集])/g,(m,n)=>'第'+num(n));
+  const hit=(f,q)=>!q||[f.n,f.on,f.plat,f.sea,...f.tags].some(x=>Z(x).includes(q));
+  const list=()=>{const q=Z(F.q);
     return [...watching,...done].filter(f=>(!F.k||f.k===F.k)&&(!F.who||!f.who||f.who===F.who||f.who==='b')&&(!F.yr||String(f.ed||'').startsWith(F.yr))&&(!F.rate||(f.rate||0)>=F.rate)&&hit(f,q))};
   // 海報牆不用格子：做成一捲橫向膠卷，依看完月份排成時間軸（左邊最新），追劇中的放在最前面「上映中」
   const frame=f=>`<button type="button" class="fm-fr" data-f="${E(f.id)}" aria-label="${E(f.n+'，'+K[f.k][1]+(f.rate?`，${f.rate} 顆星`:''))}"><span class="fm-p">${poster(f,'(max-width:760px) 38vw, 170px')}</span>
@@ -89,13 +92,13 @@
   render();
 
   // ---------- 檢視窗（膠卷邊框） ----------
-  const open=id=>{const f=ALL.find(x=>x.id===id);if(!f)return;
+  const open=id=>{const f=ALL.find(x=>x.id===id);if(!f)return;view.dataset.id=id;
     const dl=[['類型',K[f.k][1]],['上映',f.yr&&f.yr+' 年'],['季數／集數',f.sea],['在哪看',f.plat],['誰看的',WN[f.who]],[f.st==='watching'?'狀態':'看完',f.st==='watching'?'追劇中':dTxt(f.ed)]].filter(x=>x[1]);
     const note=f.note?(f.spo?`<div class="fm-spo"><button type="button" class="btn" data-fspo aria-expanded="false">⚠️ 心得有雷，點我展開</button><p class="fm-note" hidden>${E(f.note)}</p></div>`:`<p class="fm-note">${E(f.note)}</p>`):'';
     view.innerHTML=`<div class="fm-strip"><div class="fm-v"><div class="fm-big">${f.img?`<a href="${E(IMG(f.img,'f'))}" target="_blank" rel="noopener"><img src="${E(IMG(f.img,'f'))}" alt="${E(f.n)} 海報" decoding="async"></a>`:poster(f)}</div>
       <div class="fm-vi">${kTag(f)}<h3>${E(f.n)}</h3>${f.on?`<p class="fm-on">${E(f.on)}</p>`:''}${f.rate?`<p class="fm-rate">${stars(f.rate)} <small>${f.rate} / 5</small></p>`:''}
       ${f.one?`<p class="fm-one">${E(f.one)}</p>`:''}<dl>${dl.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${note}
-      ${f.tags.length?`<p class="fm-tg">${f.tags.map(t=>`<span>#${E(t)}</span>`).join('')}</p>`:''}
+      ${window.FWrel?.forFilm?.(f)||''}${f.tags.length?`<p class="fm-tg">${f.tags.map(t=>`<span>#${E(t)}</span>`).join('')}</p>`:''}
       <div class="fm-ctl">${f.link&&/^https:\/\//.test(f.link)?`<a class="btn p" href="${E(f.link)}" target="_blank" rel="noopener">▶ 看預告</a>`:''}<button class="btn" type="button" data-fx>關閉</button></div></div></div></div>`;
     if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}window.FW?.sfx?.('slide')};
   view.addEventListener('click',e=>{if(e.target.closest('[data-fx]')){dlg.close();return}
@@ -105,5 +108,8 @@
   // ?film=<id>#films 可以直接打開某一部（博物館遊戲 1F 影音館的電視會連過來）
   let did=false;const deep=()=>{if(did||location.hash!=='#films')return;const id=new URLSearchParams(location.search).get('film');if(id){did=true;setTimeout(()=>open(id),80)}};
   addEventListener('hashchange',deep);deep();
-  window.FWfilms={list:()=>ALL.slice(),open};
+  // 從原聲帶回來（上一頁或「相關動畫」）時，重新打開剛才那一部
+  let ret='';view.addEventListener('click',e=>{const a=e.target.closest('[data-fwv]');if(a){ret=view.dataset.id;dlg.close()}});
+  addEventListener('hashchange',()=>{if(location.hash==='#films'&&ret){const id=ret;ret='';setTimeout(()=>{if(!dlg.open)open(id)},80)}});
+  window.FWfilms={list:()=>ALL.slice(),open:id=>{ret='';open(id)}};
 })();

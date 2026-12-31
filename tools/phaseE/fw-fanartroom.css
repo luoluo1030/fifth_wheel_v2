@@ -73,3 +73,11 @@
 #fanart .fa-big{--f:.45px}
 #fanart .rm-floor{height:120px;margin-top:calc(var(--w)*.24 + 24px)}#fanart .rm-props{bottom:48px}}
 @media(prefers-reduced-motion:reduce){#fanart :is(.fa-hero,.fa-frame){transition:none}}
+/* 繪師展牆（2026-12-31） */
+#fanart .fa-arb{padding:8px 0;border:0;background:none;color:inherit;font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#fanart .fa-aw{padding:26px 24px;color:#4a2b26}#fanart .fa-aw h3{margin:0;font:900 clamp(24px,3vw,32px)/1.3 var(--px);overflow-wrap:anywhere}#fanart .fa-aw p{margin:6px 0 0}#fanart .fa-old{color:#6b4636}
+#fanart .fa-aw h4{margin:24px 0 10px;padding-bottom:6px;border-bottom:2px solid #c9a45a;font-size:20px}
+#fanart .fa-ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px;align-items:end}
+#fanart .fa-ag button{display:grid;gap:8px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}#fanart .fa-ag .fa-art{width:100%;box-sizing:border-box;border:6px solid #7a4425}#fanart .fa-ag b{overflow-wrap:anywhere}
+#fanart .fa-aw .btn{border:2px solid #7a4425;border-radius:0;background:#6a3b22;color:#fff3dc;box-shadow:none}#fanart .fa-aw .fa-x{margin-top:20px}
+@media(max-width:760px){#fanart .fa-aw{padding:18px 14px}#fanart .fa-ag{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}

@@ -382,6 +382,8 @@
   const WD={'週一':'Monday','週二':'Tuesday','週三':'Wednesday','週四':'Thursday','週五':'Friday','週六':'Saturday','週日':'Sunday'};
   const dn=x=>D[x]||x,ago=(n,u)=>`${n} ${u}${n==='1'?'':'s'} ago`;
   const ag=t=>t.replace(/^(\d+) (分鐘|小時|天)前$/,(m,a,u)=>ago(a,{分鐘:'minute',小時:'hour',天:'day'}[u]));
+  // 第三、四輪精修（2026-12-31）
+  Object.assign(D,{"穿搭比較": "Compare outfits", "跟別套比較": "Compare with another", "‹ 上一套": "‹ Older", "下一套 ›": "Newer ›", "左邊": "Left", "右邊": "Right", "主色": "Main colors", "場合": "Occasion", "情境": "Setting", "未標註": "Not noted", "🔍 搜尋片名、季數、標籤": "🔍 Search title, season, tags", "💿 館裡的原聲帶": "💿 Soundtrack in the collection", "🎞 相關動畫與影集": "🎞 Related shows", "未註明年份": "Year unknown", "看這位繪師的所有作品": "See all works by this artist", "繪師展牆": "Artist wall", "這封信會寄到：": "This goes to: ", "本期無人投票": "No votes this round", "這個條件沒有直播紀錄，換個月份或成員看看。": "No streams match. Try another month or member.", "答完自動換題": "Go to the next question automatically", "下一題": "Next", "看成績": "See my score", "錯題回顧": "Questions you missed", "去黑膠收藏間看": "See it in Vinyl Room", "去歌回典藏廳看": "See it in Karaoke Hall", "去動物夥伴看": "Meet them in Animal Companions", "去遊戲收藏館看": "See it in Game Library"});
   const RX=[[/^第 (\d+) 首，共 (\d+) 首$/,(m,a,b)=>`Song ${a} of ${b}`],[/^我現在正在聽 (.+) 的〈(.+)〉。$/,(m,a,b)=>`I'm listening to “${b}” by ${a}.`],[/^噓，我正在聽 (.+) 的〈(.+)〉。$/,(m,a,b)=>`Shh, I'm listening to “${b}” by ${a}.`],[/^我上次聽的是 (.+) 的〈(.+)〉，(\d+ \S+)。$/,(m,a,b,t)=>`Last time it was “${b}” by ${a}, ${ag(t)}.`],[/^上次聽的啊？(.+) 的〈(.+)〉，(\d+ \S+)。$/,(m,a,b,t)=>`The last one? “${b}” by ${a}, ${ag(t)}.`],[/^又是 (.+)，這首叫〈(.+)〉。$/,(m,a,b)=>`${a} again. This one is “${b}”.`],[/^還是 (.+)，換成〈(.+)〉。$/,(m,a,b)=>`Still ${a}, this time “${b}”.`],[/^(?:再來是|然後聽了) (.+) 的〈(.+)〉。$/,(m,a,b)=>`Then “${b}” by ${a}.`],[/^(?:還有|也聽了) (.+) 的〈(.+)〉，(\d+ \S+)聽的。$/,(m,a,b,t)=>`Also “${b}” by ${a}, ${ag(t)}.`],[/^(珞珞|諾琳)最近也聽了 (.+)。$/,(m,w,a)=>`${dn(w)} played ${a} lately too.`],
     [/^([🦍🐺]) ([\d,]+) 小時$/u,(m,a,b)=>`${a} ${b} h`],[/^(\d+) 分鐘前$/,(m,a)=>ago(a,'minute')],[/^(\d+) 小時前$/,(m,a)=>ago(a,'hour')],[/^(\d+) 天前$/,(m,a)=>ago(a,'day')],
     [/^上次聽：(\d+) (分鐘|小時|天)前$/,(m,a,u)=>'Last played '+ago(a,{分鐘:'minute',小時:'hour',天:'day'}[u])],[/^(珞珞|諾琳)最近聽過$/,(m,a)=>dn(a)+' recently played'],
@@ -400,6 +402,11 @@
   RX.push([/^(全片幅 )?([\d,]+) 萬畫素(主鏡頭)?(?:，搭配 (.+) 鏡頭)?$/,(m,a,n,b,l)=>`${a?'Full-frame, ':''}${+n.replace(/,/g,'')/100} MP${b?' main camera':''}${l?`, with the ${l} lens`:''}`],
     [/^(珞珞|諾琳)作客(珞珞|諾琳)台(?:：(.+)（依週表推算）)?$/,(m,a,b,g)=>`${dn(a)} is a guest on ${dn(b)}'s channel${g?`: ${D[g]||raw(g)||g}`:''}`],[/^到(珞珞|諾琳)台看直播$/,(m,a)=>`Watch on ${dn(a)}'s channel`],
     [/^這天新增 (\d+) 件$/,(m,a)=>`${a} new items that day`],
+    [/^玩了 ([\d,]+) 小時$/,(m,a)=>`${a} hours played`],[/^(\d{4}) 年$/,(m,a)=>a],[/^(\d{4}) 年 (\d+) 月$/,(m,y,a)=>`${y}/${a}`],
+    [/^(\d+) 款並列最高票，各 (\d+) \/ (\d+) 票$/,(m,a,b,c)=>`${a} tied for first, ${b} of ${c} votes each`],[/^（還有 (\d+) 場）$/,(m,a)=>`(${a} left)`],[/^再看 (\d+) 場$/,(m,a)=>`Show ${a} more`],
+    [/^‹ 上一套 (.+)（.）$/,(m,a)=>`‹ Older, ${a}`],[/^下一套 (.+)（.） ›$/,(m,a)=>`Newer, ${a} ›`],[/^曾用署名：(.+)$/,(m,a)=>`Also signed as: ${a}`],
+    [/^展出 (\d+) 件作品(?:，第一件是 (\d{4}) 年(?: (\d+) 月)?(?: (\d+) 日)?)?$/,(m,n,y,mo,d)=>`${n} ${n==='1'?'work':'works'} on display${y?`, the first from ${[y,mo,d].filter(Boolean).join('/')}`:''}`],
+    [/^答對了！(.*)$/,(m,a)=>'Correct! '+(raw(a)||a)],[/^正解是「(.+?)」。(.*)$/,(m,a,b)=>`The answer is ${raw(a)||a}. ${raw(b)||b}`],[/^正解：(.+?)(?:。(.*))?$/,(m,a,b)=>`Answer: ${raw(a)||a}${b?`. ${raw(b)||b}`:''}`],[/^你選了：(.+)$/,(m,a)=>`You picked: ${raw(a)||a}`],
     [/^還可以寫 (\d+) 字$/,(m,a)=>`${a} characters left`],[/^所有分頁找到 (\d+) 筆$/,(m,a)=>`${a} found across all tabs`],
     [/^還差 (\d+) 天$/,(m,a)=>`${a} more ${a==='1'?'day':'days'}`],[/^還差 (\d+) 張，去看唱片$/,(m,a)=>`${a} more to go. See the records`],[/^還差 (\d+) 次，去許願$/,(m,a)=>`${a} more to go. Make a wish`],[/^最高 (\d+) 分，再挑戰$/,(m,a)=>`Best: ${a}. Try again`],
     [/^到 Twitch (@\S+)$/,(m,a)=>`Visit ${a} on Twitch`],

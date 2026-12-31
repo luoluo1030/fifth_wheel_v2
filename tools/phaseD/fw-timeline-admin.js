@@ -19,7 +19,7 @@ function renderTimeline(){const A=Object.values(TLS).sort(tlSort),Y={};
   A.forEach(x=>{const y=String(x.d||'').slice(0,4)||'未填日期';(Y[y]=Y[y]||[]).push(x)});
   const row=x=>`<button class="card" type="button" data-tl="${esc(x.id)}" style="display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center;text-align:left;width:100%;cursor:pointer;margin:0 0 6px">
     <span style="font-size:28px;text-align:center">${esc(x.e||(TLKN[x.k]||'🌐').split(' ')[0])}</span>
-    <span><b>${x.star?'⭐ ':''}${esc(x.t||'未命名')}</b><br><small class="note" style="margin:0">${esc([x.d,(TLKN[x.k]||'').replace(/^\S+ /,''),{l:'珞珞',n:'諾琳',b:'兩人'}[x.who]].filter(Boolean).join('・'))}${x.pub===false?'・不公開':''}</small></span></button>`;
+    <span><b>${x.star?'⭐ ':''}${esc(x.t||'未命名')}</b><br><small class="note" style="margin:0">${esc([x.no,x.d,(TLKN[x.k]||'').replace(/^\S+ /,''),{l:'珞珞',n:'諾琳',b:'兩人'}[x.who]].filter(Boolean).join('・'))}${x.pub===false?'・不公開':''}</small></span></button>`;
   const ys=Object.keys(Y).sort().reverse();
   $('tlList').innerHTML=ys.length?ys.map(y=>`<h3 style="margin:16px 0 8px">${esc(y)} <small class="note">${Y[y].length} 件</small></h3>${Y[y].map(row).join('')}`).join('')
     :'<p class="note">還沒有標本，按「＋ 新增里程碑」開始。</p>'}
@@ -53,4 +53,6 @@ function startTimeline(){if(!$('tlList'))return;db.collection('timeline').onSnap
     if(!d.t){$('tlMsg').textContent='請填標題';return}
     if(!TLD.test(d.d)){$('tlMsg').textContent='日期請填 2022、2022-05 或 2022-05-20 這種格式';return}
     if(d.link&&!/^https:\/\//.test(d.link)){$('tlMsg').textContent='連結請用 https:// 開頭';return}
+    // 標本編號存下來就不再變（改日期、補登更早的事都一樣）；新的接在那一年最大號後面
+    const old=TLS[d.id]?.no,y=d.d.slice(0,4);d.no=/^FW-\d{4}-\d{3,}$/.test(old||'')?old:`FW-${y}-${String(Math.max(0,...Object.values(TLS).map(x=>{const m=/^FW-(\d{4})-(\d{3,})$/.exec(x.no||'');return m&&m[1]===y?+m[2]:0}))+1).padStart(3,'0')}`;
     if(await save(db.doc('timeline/'+d.id),d,'里程碑已存檔，約 3 分鐘後會更新到網站'))$('tlEdit').innerHTML=''})}

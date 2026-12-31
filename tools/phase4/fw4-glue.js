@@ -20,32 +20,36 @@
   if(word)document.addEventListener('input',e=>{if(e.target.matches?.('input[type=search]')&&e.target.value.trim().toLowerCase()===word){e.target.value='';e.target.dispatchEvent(new Event('input',{bubbles:true}));FW.egg.show()}});
 
   /* ---------- 4.2 默契大考驗 ---------- */
-  const qBank=()=>{const Q=[];const add=(q,a,o)=>{o=[...new Set(o.filter(Boolean).map(String).filter(x=>x!==String(a)))];if(o.length)Q.push({q,a:String(a),o:shuf([String(a),...shuf(o).slice(0,3)])})};
+  const qBank=()=>{const Q=[];const add=(q,a,o,x,go,at)=>{o=[...new Set(o.filter(Boolean).map(String).filter(x=>x!==String(a)))];if(o.length)Q.push({q,a:String(a),x,go,at,o:shuf([String(a),...shuf(o).slice(0,3)])})};
     const vn=arr(VN).filter(v=>v&&v.t&&v.a);const arts=[...new Set(vn.map(v=>v.a))];
-    if(arts.length>=3)shuf(vn).slice(0,6).forEach(v=>add(`黑膠《${v.t}》是誰的作品？`,v.a,arts));
+    if(arts.length>=3)shuf(vn).slice(0,6).forEach(v=>add(`黑膠《${v.t}》是誰的作品？`,v.a,arts,[v.sub,v.y&&v.y+' 年發行'].filter(Boolean).join('，'),()=>window.FWvinylAt?.(v),'黑膠收藏間'));
     const sg=arr(SG).filter(x=>x&&x.t&&x.a);const sa=[...new Set(sg.map(x=>x.a))];
-    if(sa.length>=3)shuf(sg).slice(0,5).forEach(x=>add(`歌回唱過的〈${x.t}〉原唱是誰？`,x.a,sa));
+    if(sa.length>=3)shuf(sg).slice(0,5).forEach(x=>add(`歌回唱過的〈${x.t}〉原唱是誰？`,x.a,sa,`${x.who||'我們'}在歌回唱過這首`,()=>window.FWsongs?window.FWsongs.open(x.id):location.hash='#songs','歌回典藏廳'));
     const pets=arr(PETS).filter(p=>p&&p.name);
-    pets.forEach(p=>{if(p.owner)add(`「${p.name}」是誰家的主子？`,p.owner,['珞珞','諾琳','伍輪全員'].filter(x=>x!==p.owner));
-      if(p.food)add(`「${p.name}」最愛吃什麼？`,p.food,[...pets.map(x=>x.food),'罐罐','肉泥','雞胸肉','乾乾']);
-      if(p.skill&&pets.length>1)add(`哪位主子的特技是「${p.skill}」？`,p.name,pets.map(x=>x.name));
-      if(p.hate)add(`「${p.name}」最討厭什麼？`,p.hate,[...pets.map(x=>x.hate),'洗澡','吸塵器','剪指甲','看醫生'])});
+    pets.forEach(p=>{const px=[p.title,p.kd].filter(Boolean).join('，'),pg=()=>{location.hash='#pet/'+encodeURIComponent(p.id)},pa='動物夥伴';if(p.owner)add(`「${p.name}」是誰家的主子？`,p.owner,['珞珞','諾琳','伍輪全員'].filter(x=>x!==p.owner),px,pg,pa);
+      if(p.food)add(`「${p.name}」最愛吃什麼？`,p.food,[...pets.map(x=>x.food),'罐罐','肉泥','雞胸肉','乾乾'],px,pg,pa);
+      if(p.skill&&pets.length>1)add(`哪位主子的特技是「${p.skill}」？`,p.name,pets.map(x=>x.name),px,pg,pa);
+      if(p.hate)add(`「${p.name}」最討厭什麼？`,p.hate,[...pets.map(x=>x.hate),'洗澡','吸塵器','剪指甲','看醫生'],px,pg,pa)});const hr=g=>Math.round(+g.h/60),gg=g=>()=>{location.hash='#games';setTimeout(()=>window.FWG?.find(g.id),150)};
     const gs=arr(G).filter(g=>g&&g.n&&Array.isArray(g.t)&&g.t.length);const tags=[...new Set(gs.flatMap(g=>g.t))].filter(t=>gs.filter(g=>g.t.includes(t)).length>=1);
-    shuf(tags).slice(0,8).forEach(t=>{const yes=shuf(gs.filter(g=>g.t.includes(t)))[0];const no=gs.filter(g=>!g.t.includes(t)).map(g=>g.n);if(yes&&no.length>=3)add(`哪款遊戲在伍輪圖鑑被標成「${t}」？`,yes.n,shuf(no).slice(0,6))});
+    shuf(tags).slice(0,8).forEach(t=>{const yes=shuf(gs.filter(g=>g.t.includes(t)))[0];const no=gs.filter(g=>!g.t.includes(t)).map(g=>g.n);if(yes&&no.length>=3)add(`哪款遊戲在伍輪圖鑑被標成「${t}」？`,yes.n,shuf(no).slice(0,6),'標籤：'+yes.t.slice(0,4).join('、'),gg(yes),'遊戲收藏館')});
     const hs=arr(G).filter(g=>g&&g.n&&+g.h>0);
-    for(let i=0;i<3&&hs.length>=4;i++){const four=shuf(hs).slice(0,4);const top=four.reduce((a,b)=>+b.h>+a.h?b:a);if(four.filter(g=>+g.h===+top.h).length===1)add('這四款裡，我們玩最久的是哪一款？',top.n,four.map(g=>g.n))}
+    for(let i=0;i<3&&hs.length>=4;i++){const four=shuf(hs).slice(0,4);const top=four.reduce((a,b)=>+b.h>+a.h?b:a);if(four.filter(g=>+g.h===+top.h).length===1)add('這四款裡，我們玩最久的是哪一款？',top.n,four.map(g=>g.n),`玩了 ${hr(top).toLocaleString()} 小時`,gg(top),'遊戲收藏館')}
     return shuf(Q).slice(0,10)};
   const RANK=[[10,'伍輪靈魂伴侶'],[8,'資深車手'],[6,'默契及格'],[3,'見習乘客'],[0,'剛上車的新朋友']];
   const rankOf=n=>RANK.find(r=>n>=r[0])[1];
-  const quiz=()=>{const box=$('fw4qz');if(!box)return;let Q=[],i=0,sc=0;
+  const quiz=()=>{const box=$('fw4qz');if(!box)return;let Q=[],i=0,sc=0,auto=false;
     const start=()=>{Q=qBank();i=0;sc=0;if(Q.length<5){box.innerHTML='<p class="lvo">題庫還在準備中，等圖鑑資料多一點再來挑戰！</p>';return}show()};
-    const show=()=>{const q=Q[i];box.innerHTML=`<p class="fw-qn">第 ${i+1} / ${Q.length} 題・目前 ${sc} 分</p><p class="fw-qq">${esc(q.q)}</p><div class="fw-qo">${q.o.map((o,k)=>`<button class="btn" type="button" data-qo="${k}">${esc(o)}</button>`).join('')}</div>`};
+    const show=()=>{const q=Q[i];box.innerHTML=`<p class="fw-qn">第 ${i+1} / ${Q.length} 題・目前 ${sc} 分</p><p class="fw-qq">${esc(q.q)}</p><div class="fw-qo">${q.o.map((o,k)=>`<button class="btn" type="button" data-qo="${k}">${esc(o)}</button>`).join('')}</div><div class="fw-qr" role="status"></div><label class="fw-qa"><input type="checkbox" data-qauto${auto?' checked':''}> 答完自動換題</label>`};
+    const next=()=>{delete box.dataset.lock;i++;if(i<Q.length){show();box.querySelector('[data-qo]')?.focus({preventScroll:true})}else end()};
     const end=()=>{const n=Math.round(sc/Q.length*10);FW.pass.quiz(n);if(n>=10)FW.confetti(4000);
-      box.innerHTML=`<p class="fw-qs"><b>${n}</b> / 10 分</p><p style="text-align:center;font-weight:900;font-size:20px;margin:0 0 12px">稱號：${esc(rankOf(n))}</p><p class="fw-act"><button class="btn p" type="button" data-q="card">📸 下載成績卡</button><button class="btn" type="button" data-q="again">再玩一次</button></p>`;box.dataset.score=n;pass()};
+      box.innerHTML=`<p class="fw-qs"><b>${n}</b> / 10 分</p><p style="text-align:center;font-weight:900;font-size:20px;margin:0 0 12px">稱號：${esc(rankOf(n))}</p><p class="fw-act"><button class="btn p" type="button" data-q="card">📸 下載成績卡</button><button class="btn" type="button" data-q="again">再玩一次</button></p>${Q.some(q=>q.p!==q.a)?`<h4 class="fw-qh">錯題回顧</h4><ol class="fw-ql">${Q.map((q,k)=>q.p===q.a?'':`<li><b>${esc(q.q)}</b><span>正解：${esc(q.a)}${q.x?`。${esc(q.x)}`:''}</span><small>你選了：${esc(q.p)}</small><button class="btn" type="button" data-qg="${k}">去${esc(q.at)}看</button></li>`).join('')}</ol>`:''}`;box.dataset.score=n;pass()};
     box.addEventListener('click',async e=>{const o=e.target.closest('[data-qo]');
-      if(o){if(box.dataset.lock)return;box.dataset.lock=1;const q=Q[i];const ok=q.o[+o.dataset.qo]===q.a;if(ok)sc++;FW.sfx?.(ok?'pop':'tick');
+      if(o){if(box.dataset.lock)return;box.dataset.lock=1;const q=Q[i];q.p=q.o[+o.dataset.qo];const ok=q.p===q.a;if(ok)sc++;FW.sfx?.(ok?'pop':'tick');
         box.querySelectorAll('[data-qo]').forEach(b=>{b.disabled=true;if(q.o[+b.dataset.qo]===q.a)b.classList.add('fw-ok');else if(b===o)b.classList.add('fw-ng')});
-        setTimeout(()=>{delete box.dataset.lock;i++;i<Q.length?show():end()},700);return}
+        const at=i;box.querySelector('.fw-qr').innerHTML=`<p>${ok?'答對了！':`正解是「${esc(q.a)}」。`}${esc(q.x||'')}</p><button class="btn p" type="button" data-qn>${i+1<Q.length?'下一題':'看成績'}</button>`;box.querySelector('[data-qn]').focus({preventScroll:true});
+        if(auto)setTimeout(()=>{if(auto&&i===at&&box.dataset.lock)next()},ok?700:1600);return}
+      if(e.target.closest('[data-qn]')){if(box.dataset.lock)next();return}
+      const g=e.target.closest('[data-qg]');if(g){Q[+g.dataset.qg]?.go?.();return}
       const b=e.target.closest('[data-q]');if(!b)return;
       if(b.dataset.q==='again'||b.dataset.q==='start')start();
       if(b.dataset.q==='card'){const n=+box.dataset.score||0;const[c,x]=FW.cardBase(1080,1080,'伍輪默契大考驗');
@@ -53,6 +57,7 @@
         x.fillStyle='#ffd23f';x.fillRect(190,680,700,110);x.strokeStyle='#1b1410';x.lineWidth=6;x.strokeRect(190,680,700,110);x.fillStyle='#1b1410';x.font='900 54px "Noto Sans TC",sans-serif';x.fillText(rankOf(n),540,737);
         x.font='700 32px "Noto Sans TC",sans-serif';x.fillText('護照 '+FW.pass.get().id+'・'+ymd.replace(/-/g,'/'),540,880);x.fillText('來挑戰 → luoluo1030.github.io/fifth_wheel_v2',540,950);
         await FW.shareCanvas(c,'fifthwheel-quiz.png')}});
+    box.addEventListener('change',e=>{if(e.target.matches('[data-qauto]'))auto=e.target.checked});
     box.innerHTML='<p>10 題隨機出題，題目來自黑膠、遊戲圖鑑、歌回和動物夥伴。考完可以下載成績卡曬給朋友看。</p><p class="fw-act"><button class="btn p" type="button" data-q="start">開始測驗</button></p>'};
 
   /* ---------- 4.2 粉絲護照 ---------- */
@@ -83,7 +88,7 @@
     const cols=l.length===4?2:3,rows=Math.ceil(l.length/cols),S=cols===2?480:320,G=12,W=1080,top=140;const H=top+rows*S+(rows-1)*G+120;
     const ox=(W-(cols*S+(cols-1)*G))/2;
     const draw=async useImg=>{const[c,x]=FW.cardBase(W,H,'我的伍輪推坑九宮格');const imgs=useImg?await Promise.all(l.map(it=>FW.loadImg(okImg(it.img)?it.img:''))):l.map(()=>null);
-    l.forEach((it,i)=>{const X=ox+(i%cols)*(S+G),Y=top+Math.floor(i/cols)*(S+G),im=imgs[i];
+    l.forEach((it,i)=>{const n=Math.min(cols,l.length-Math.floor(i/cols)*cols),X=(W-(n*S+(n-1)*G))/2+(i%cols)*(S+G),/* 最後一排依實際件數置中 */Y=top+Math.floor(i/cols)*(S+G),im=imgs[i];
       x.save();x.beginPath();x.rect(X,Y,S,S);x.clip();
       if(im){const k=Math.max(S/im.width,S/im.height);x.drawImage(im,X+(S-im.width*k)/2,Y+(S-im.height*k)/2,im.width*k,im.height*k);x.fillStyle='rgba(27,20,16,.72)';x.fillRect(X,Y+S-56,S,56);x.fillStyle='#fff';x.font='700 26px "Noto Sans TC",sans-serif';x.textBaseline='middle';x.fillText(FW.fitText(x,it.n,S-24),X+12,Y+S-28)}
       else{x.fillStyle=['#ffd23f','#b7b8ff','#ffb0b0','#9fe3b0'][i%4];x.fillRect(X,Y,S,S);x.fillStyle='#1b1410';x.font=`900 ${S>400?48:36}px "Noto Sans TC",sans-serif`;x.textAlign='center';x.textBaseline='middle';const ls=wrap(x,it.n,S-40);ls.forEach((t,j)=>x.fillText(t,X+S/2,Y+S/2+(j-(ls.length-1)/2)*(S>400?58:44)));x.textAlign='left'}
