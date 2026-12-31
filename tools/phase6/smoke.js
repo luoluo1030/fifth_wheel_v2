@@ -366,6 +366,25 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     // 今日狀態：魚和爬蟲用自己的句子，不會出現貓的
     bad.push(...await pg.evaluate(()=>{const cat=/罐罐|鍵盤|洗完澡|給摸|看鳥|滿屋子/,e=[];for(let i=0;i<60;i++)for(const kd of['肥尾守宮','侏儒鬆獅蜥','櫻桃燈','斑馬魚'])if(cat.test(FW.petToday({id:'t'+i,kd})))e.push(kd+'出現貓的狀態');return[...new Set(e)]}));
     if(bad.length)throw new Error(bad.join('；'))},o);
+  // 補做四（2026-12-31）：首頁影片卡、節目頁、小夥伴生日、歌曲時間軸、重新鑑定、送驗檔案、素材包單檔下載
+  for(const[n,o]of[['桌機',{viewport:{width:1300,height:900}}],['iPhone',devices['iPhone 13']]])await page(`補做四：節目、生日、鑑定版本（${n}）`,'index.html','#home',async pg=>{
+    const L=[{id:'2026-12-27-l',d:'2026-12-27',who:'l',t:'20:00',g:'週日麻吉之夜',p:['珞珞','諾琳'],at:'x'},{id:'2026-12-20-l',d:'2026-12-20',who:'l',t:'20:00',g:'週日麻吉之夜',st:'cancel',at:'x'},{id:'2027-08-01-l',d:'2027-08-01',who:'l',t:'20:00',g:'週日麻吉之夜',p:['珞珞'],at:'x'}];
+    await pg.route('http://fw.test/**',r=>{const u=new URL(r.request().url()).pathname,J=j=>r.fulfill({contentType:'application/json',body:JSON.stringify(j)});if(u==='/shows.json')return J({list:L});if(u==='/streams.json')return J({list:[]});
+      if(u==='/index.html')return r.fulfill({contentType:'text/html; charset=utf-8',body:require('fs').readFileSync(path.join(ROOT,'index.html'),'utf8').replace(/const SG=\[.*?\];\n/,()=>'const SG='+JSON.stringify([{id:'t1',t:'測試歌',a:'測',l:'中文',g:[],who:'諾琳',p:[{d:'2026-05-01',u:'https://www.twitch.tv/videos/1'},{d:'2024-08-02'},{d:'2023-07-06'}]},{id:'t2',t:'唯一',a:'測',l:'中文',g:[],who:'諾琳',p:[{d:'2023-07-03'}]}])+';\n')});
+      return r.fulfill({path:path.join(ROOT,decodeURIComponent(u))}).catch(()=>r.abort())});
+    await pg.route('**/api/ask',r=>r.fulfill({headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:JSON.stringify({boxes:[{id:'ask',title:'提問箱',desc:'',ph:'',open:true,from:'',to:''}],wall:{}})}));
+    await pg.addInitScript(()=>{window.FWkdemo=[{id:900000001,n:'改版測試',who:'珞珞',d:'2025-06-01',ver:'正式上市',s:'新評語',sc:{kuso:4},vs:[{ver:'搶先體驗',d:'2025-01-01',s:'舊評語',sc:{kuso:9}}]}]});
+    await pg.clock.install({time:new Date('2027-07-24T06:00:00Z')});await pg.goto('http://fw.test/index.html?labdemo=1#home');await pg.waitForTimeout(1200);const e=[],go=async h=>{await pg.evaluate(h=>location.hash=h,h);await pg.waitForTimeout(700);if(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))e.push(h+' 橫向溢出');return(await pg.textContent('.page.on')).replace(/\s+/g,' ')};
+    if(!await pg.evaluate(()=>[...document.querySelectorAll('[data-cl]')].some(e=>e.checkVisibility()&&e.getBoundingClientRect().top<innerHeight)))e.push('首頁看不到影片按鈕');
+    if(!/麻吉之夜/.test(await go('#show/2027-08-01-l')))e.push('節目頁沒有節目名稱');if(!/停播|取消/.test(await go('#show/2026-12-20-l')))e.push('停播的場次沒有寫明');if(!/麻吉之夜/.test(await go('#show/maji')))e.push('固定節目檔案是空的');
+    if(!/今天是生日派對.*小野獸/.test(await go('#pets'))||await pg.locator('.bd-hat').count()<1)e.push('生日當天沒有派對');
+    await pg.click('[data-bdw]');await pg.waitForTimeout(900);if(await pg.inputValue('#askf [name=t]')!=='給小野獸的生日祝福：')e.push('祝福沒有帶進提問箱');
+    await go('#songs');await pg.click('#songs [data-sg="0"]');await pg.waitForTimeout(300);let t=await pg.textContent('#sgd');if(!/2023\/7\/6有紀錄的第一次.*2024\/8\/2.*2026\/5\/1最近一次/.test(t.replace(/\s+/g,'')))e.push('時間軸順序不對：'+t.slice(0,200));await pg.evaluate(()=>document.getElementById('sgd').close());await pg.waitForTimeout(500);
+    await pg.click('#songs [data-sg="1"]');await pg.waitForTimeout(300);t=await pg.textContent('#sgd');if(!/目前有一次演唱紀錄/.test(t)||/最近一次|第一次/.test(t))e.push('只唱過一次的寫錯');await pg.evaluate(()=>document.getElementById('sgd').close());await pg.waitForTimeout(500);
+    await go('#kuso');const V=pg.locator('.ks-vs button');if(await V.count()!==2||!/新評語/.test(await pg.textContent('#kuso')))e.push('沒有版本切換');else{await V.nth(1).click();await pg.waitForTimeout(200);t=await pg.textContent('#kuso');if(!/舊評語/.test(t)||/新評語/.test(t)||!/榜單用最新版本/.test(t))e.push('切換版本沒有換評語')}
+    if(await pg.locator('.lab article').count()!==4||!/示範：票選中/.test(await pg.textContent('.lab'))||await pg.locator('.lab-s li.n').count()!==4)e.push('送驗檔案不對');
+    await go('#mediakit');await pg.locator('#mediakit .pkl summary').click();await pg.waitForTimeout(500);if(await pg.locator('#mediakit .pkf').count()<10)e.push('素材包沒有單檔下載');
+    if(e.length)throw new Error(e.join('；'))},o);
   // 糞作鑑定所：每個榜的第一名都在鑑定儀上，玻璃管高度等於分數，其他名次是報告；沒有紀錄的年份也不會壞
   for(const[n,o]of[['桌機',{viewport:{width:1400,height:900}}],['iPhone',devices['iPhone 13']]])await page(`糞作鑑定所（${n}）`,'index.html','#games',async pg=>{
     await pg.addInitScript(()=>{window.FWkdemo=[0,1,2,3].map(i=>({id:900000000+i,n:'測試糞作'+i,who:'珞珞',d:`2025-01-0${i+1}`,s:i?'測試':'很長的評論'.repeat(30),sc:{kuso:9-i,fun:i*3,show:5,pol:i?null:8,buy:i*2}}))});

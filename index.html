@@ -66,7 +66,7 @@ window.FWper=(d=new Date())=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400..900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400..900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="app/site.css?v=ede74a5e81">
+<link rel="stylesheet" href="app/site.css?v=4952bf88df">
 <script id="fw-errjs">
 /* fw-err：前台錯誤回報。觀眾的瀏覽器出現 JavaScript 錯誤時，把「錯誤訊息、檔名、行號、頁面、裝置類型」送到 fw-live Worker 計數。
    不送網址參數、不送個人資料；同一個錯誤一次瀏覽只送一次，每台裝置每天最多 5 筆；外掛、跨網域、網路斷線這類跟網站無關的錯誤不送。
@@ -622,7 +622,7 @@ window.FWper=(d=new Date())=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-
   <div class="bz2">
     <div id="aud" hidden><h3 style="font-size:22px;margin:0 0 6px">受眾輪廓</h3><p class="small" id="audp" style="margin:0 0 10px"></p><div class="audg" id="audg"></div><p class="small" id="audn" style="margin:10px 0 0"></p></div>
     <div><h3 style="font-size:22px;margin:0 0 6px">媒體素材包</h3><p class="small" style="margin:0 0 10px">Logo、頭像、品牌色碼，製作宣傳圖或聯動縮圖都可以直接用。</p>
-      <div class="kit"><a href="presskit.zip" download><b>⬇ 下載全部（ZIP）</b><span>Logo、圖示、頭像、色碼</span></a><a href="og.png" download><b>品牌主視覺</b><span>1200×630 PNG</span></a><a href="icon-512.png" download><b>網站圖示</b><span>512×512 PNG</span></a></div>
+      <div class="kit"><a href="presskit.zip" download><b>下載全部（ZIP）</b><span>介紹 PDF、插圖、頭像、標誌、色碼</span><small data-noi18n>4.0 MB，2026/12/31</small></a><details class="pkl"><summary>單獨下載</summary><div aria-live="polite"></div></details><p class="small">可用於合作宣傳、聯動縮圖與報導，請勿變形、改色或加上其他品牌。</p></div>
       <div class="swl"><span style="background:#ffd23f">#FFD23F</span><span style="background:#1b1410;color:#fff">#1B1410</span><span style="background:#b7b8ff">#B7B8FF</span><span style="background:#ffb0b0">#FFB0B0</span><span style="background:#9146ff;color:#fff">#9146FF</span></div>
     </div>
   </div>
@@ -662,7 +662,7 @@ window.FWper=(d=new Date())=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-
 <script id="fw-live" src="app/live.js?v=41bc434470"></script>
 <script id="fw-p4js" src="app/p4.js?v=7019601d09"></script>
 <script id="fw-p5js" src="app/p5.js?v=d2000dc1d7"></script>
-<script id="fw-askjs" src="app/ask.js?v=497283b1e2"></script>
+<script id="fw-askjs" src="app/ask.js?v=ef45a32fef"></script>
 <script id="fw-data">
 const SCH=[{"d":1,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":2,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":3,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":4,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":5,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":6,"who":"","t":"","g":"猩猩與大狼的補眠時間"},{"d":0,"who":"l","t":"20:00","g":"週日麻吉之夜","s":"CC、大梅","p":["珞珞","諾琳"]}];
 const SCHST={"st":""};
@@ -697,7 +697,7 @@ const CV=new Set([240720, 287980, 359840, 391540, 405640, 510420, 524220, 553420
 const MK={date:'2026-12-28',x:34051,xShown:'3.4萬',ig:5175,twitch:1373,dcard:1305,yt:154};
 const MK2={date:'2026-12-28',twitch:507,yt:193,x:423};
 </script>
-<script id="fw-main" src="app/main.js?v=9f3e4dd387"></script>
+<script id="fw-main" src="app/main.js?v=0f0de23173"></script>
 <script>{const h=document.querySelector('header.nav'),b=document.getElementById('navt');const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.textContent=o?'✕ 收起':'☰ 選單'};b.addEventListener('click',()=>set(!h.classList.contains('open')));addEventListener('hashchange',()=>set(false));
   // 點到目前這一頁時網址不會變，也要收起；Esc 收起後把焦點放回按鈕
   h.addEventListener('click',e=>{if(e.target.closest('#mainnav a'))set(false)});
@@ -719,8 +719,8 @@ const MK2={date:'2026-12-28',twitch:507,yt:193,x:423};
 <script id="fw-wqdata">
 const WQ={"0b738cf0c788":["w","考慮中"]};
 </script>
-<script id="fw-wishqjs" src="app/wishq.js?v=4eb09bd8db"></script>
-<script id="fw-votejs" src="app/vote.js?v=533b9edc5f"></script>
+<script id="fw-wishqjs" src="app/wishq.js?v=071d67a002"></script>
+<script id="fw-votejs" src="app/vote.js?v=c833adfe46"></script>
 <script id="fw-crdata">
 const CR=[{"k":"l","n":"珞珞","en":"LuoLuo1030","no":"FW-001","r":"糞作與模擬器擔當","job":"糞作鑑定士","hp":"遊戲越爛，血越厚","mp":"咖啡因，開台前要先補滿","line":"遊戲很爛的時候，通常我比遊戲更爛。","intro":"嗨嗨！！這裡是任性無比的珞珞luoluo。\n我很平凡，\n但我依然在掙扎著成為平凡中的不平凡。\n\n什麼遊戲都玩，最愛模擬器類的糞作。風格是有趣加自嘲：遊戲很爛的時候，通常我比遊戲更爛。","hpv":88,"mpv":45,"sk":["糞作鑑定","模擬器駕駛","自嘲","買遊戲不玩"],"aka":["珞主播","猩主播","阿猩"],"color":"#b7b8ff","tw":"https://www.twitch.tv/luoluo1030","yt":"https://www.youtube.com/@luoluo1030","x":"https://x.com/luoluo1030","ig":"https://www.instagram.com/168._.luo/","dc":"https://www.dcard.tw/@luoluo1030"},{"k":"n","n":"諾琳．凱尼路普斯","en":"Noreen Canilupus","no":"FW-002","r":"歌唱擔當","job":"異世界社畜狼","hp":"上班日自動扣血","mp":"聊天室皮一次扣 10","line":"在聊天室不要皮，我脾氣很差🐺","intro":"嗨，我是諾琳，一個因意外從異世界穿越來的狼人。\n但我不會受月亮制約，所以你各位可以收起那個「期待我會因為月亮而忍不住爆衣」的想法了🙃\n我現在在這裡是。一個。TMD。辦公室社畜😍\n在聊天室不要皮，我脾氣很差🐺","hpv":35,"mpv":60,"sk":["唱歌","打麻將","瞪人","不受月亮制約"],"aka":["諾小姐","諾","大狼"],"color":"#ffb0b0","tw":"https://www.twitch.tv/noreen_cani","yt":"https://www.youtube.com/channel/UCZZYrcQKMyaSRGpHlkSLL8w","x":"https://x.com/Noreen_Cani"}];
 </script>
@@ -800,7 +800,7 @@ const MT=[];
 const NW=[];
 </script>
 <script id="fw-newsjs" src="app/news.js?v=3086dfe394"></script>
-<script id="fw-tidyjs" src="app/tidy.js?v=cd1faa5d76"></script>
+<script id="fw-tidyjs" src="app/tidy.js?v=e5c84b8040"></script>
 <script id="fw-a11yjs" src="app/a11y.js?v=4f2a7f9cc2"></script>
 <script id="fw-spplayjs">
 /* 黑膠頁：點了才放進 Spotify 播放器（fw-vcrk.js 看到 iframe 會自動接上黑膠底噪） */
@@ -837,7 +837,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-spplay]');
 <script id="fw-fans5js" src="app/fans5.js?v=18980d2df2"></script>
 <script id="fw-seenjs" src="app/seen.js?v=61cc73a9c7"></script>
 <script id="fw-walkjs" src="app/walk.js?v=af10780855"></script>
-<script id="fw-certjs" src="app/cert.js?v=b5b66474da"></script>
+<script id="fw-certjs" src="app/cert.js?v=966b6d0d27"></script>
 <script id="fw-obstjs" src="app/obst.js?v=dc81f2d540"></script>
 <script id="fw-kitjs" src="app/kit.js?v=47e44efc2a"></script>
 <script id="fw-tldayjs" src="app/tlday.js?v=9cf7f47e97"></script>
@@ -850,9 +850,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-spplay]');
 <script id="fw-tzjs" src="app/tz.js?v=370a9b4fe8"></script>
 <script id="fw-imgstjs" src="app/imgst.js?v=9d689ee3c7"></script>
 <script id="fw-repairjs" src="app/repair.js?v=e8bd8df9d7"></script>
-<script id="fw-keepjs" src="app/keep.js?v=5376328d57"></script>
+<script id="fw-keepjs" src="app/keep.js?v=e089ac059b"></script>
 <script id="fw-stagejs" src="app/stage.js?v=088659027e"></script>
-<script id="fw-obscardjs" src="app/obscard.js?v=f5b563aa4a"></script>
+<script id="fw-obscardjs" src="app/obscard.js?v=af1fe635ec"></script>
 <script id="fw-propsjs" src="app/props.js?v=c3b065322a"></script>
 <script id="fw-endlgjs" src="app/endlg.js?v=7aca07a0aa"></script>
 <script id="fw-prefsjs" src="app/prefs.js?v=3225d9b0ae"></script>
@@ -861,5 +861,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-spplay]');
 <script id="fw-bookjs" src="app/book.js?v=01265697c3"></script>
 <script id="fw-tourjs" src="app/tour.js?v=4ee06499a2"></script>
 <script id="fw-weatherjs" src="app/weather.js?v=661f49ec6c"></script>
+<script id="fw-firstjs" src="app/first.js?v=e707f00086"></script>
+<script id="fw-showjs" src="app/show.js?v=c162dadced"></script>
+<script id="fw-bdayjs" src="app/bday.js?v=15df617613"></script>
+<script id="fw-labjs" src="app/lab.js?v=3f5df22f76"></script>
 </body>
 </html>

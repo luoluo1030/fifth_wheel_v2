@@ -175,6 +175,11 @@ function repo(login,people,more={},push=true){ // 最小的假 GitHub
   await pg.click('#gmOk');await pg.waitForSelector('#gmGrid .gmc');ok(G().p['1203620'].pc===10,'再按一次就存成功');
   await pg.click('[data-gm="1203620"]');await pg.fill('#gpForm [name=pc]','20');await pg.click('#gmOk');await pg.fill('#gpForm [name=pc]','30');await wait(1500);ok(G().p['1203620'].pc===20&&await pg.inputValue('#gpForm [name=pc]')==='30','存檔途中又改的內容不會被清掉');
   await pg.click('#gmOk');await pg.waitForSelector('#gmGrid .gmc');ok(G().p['1203620'].pc===30,'再按一次就把後來改的也存好');
+  // 重新鑑定（2026-12-31）：舊的那份連分數、評語一起收進 vs，再改一次不會掉
+  await pg.fill('#gmQ','Portal 2');await pg.click('[data-gm="620"]');await pg.selectOption('#rvForm [name=ver]','搶先體驗');await pg.fill('#rvForm [name=vd]','2025-03-01');await pg.click('#gmOk');await pg.waitForSelector('#gmGrid .gmc');
+  await pg.click('[data-gm="620"]');await pg.click('[data-rvre]');await pg.selectOption('#rvForm [name=ver]','正式上市');await pg.fill('#rvForm [name=s]','改版後更好玩');await pg.click('#gmOk');await pg.waitForSelector('#gmGrid .gmc');
+  {const r=G().r['620_l'],o=r.vs?.[0];ok(r.ver==='正式上市'&&r.s==='改版後更好玩'&&/^\d{4}-\d\d-\d\d$/.test(r.vd)&&r.vs.length===1&&o.ver==='搶先體驗'&&o.d==='2025-03-01'&&o.s==='好玩'&&o.t==='完整評論'&&o.r===4,'重新鑑定會保留舊的那份 '+JSON.stringify(r))}
+  await pg.click('[data-gm="620"]');await pg.fill('#rvForm [name=t]','補一句');await pg.click('#gmOk');await pg.waitForSelector('#gmGrid .gmc');ok(G().r['620_l'].vs?.length===1&&G().r['620_l'].t==='補一句','之後再改評語，舊的鑑定還在');
   await pg.fill('#gmQ','Portal 2');await pg.click('[data-gm="620"]');await pg.click('#rvForm [data-del]');await pg.click('#rvForm [data-del]');await wait(1200);ok(!G().r['620_l']&&!!G().p['620_l']&&await pg.isVisible('#gmEd'),'刪評論不會動到進度');await pg.click('#gmBack');
   ok(!pg.errs.length,'遊戲頁沒有程式錯誤 '+pg.errs.slice(0,2).join(' | '));await cx.close()}
   await br.close();srv.close();console.log(fails?`${fails} 項沒過`:'全部通過');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});

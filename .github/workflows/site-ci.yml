@@ -32,6 +32,7 @@ jobs:
       - run: python tools/phase6/test_board.py
       - run: python tools/phase6/test_crew.py
       - run: python tools/phase6/test_schedlog.py
+      - run: python tools/phase6/test_shows.py
       - run: python tools/phase6/test_catno.py
       # PR 不能帶著舊資料覆蓋網站資料行（資料只能從後台→資料 repo 匯出更新）
       - name: PR 沒有改到網站資料
@@ -93,7 +94,7 @@ jobs:
             git fetch origin "$GITHUB_REF_NAME"
             git reset --hard FETCH_HEAD
             python tools/phase6/gen_site.py
-            git add -A sitemap.xml robots.txt share tags_master.json public_stats.json rq.json museum-data.json games-lib.json museum-gene.json museum-board.json museum-crew.json museum-bots.json schedlog.json catno.json works.json about schedule games kuso songs mediakit vinyl/index.html cards/index.html
+            git add -A sitemap.xml robots.txt share tags_master.json public_stats.json rq.json museum-data.json games-lib.json museum-gene.json museum-board.json museum-crew.json museum-bots.json schedlog.json shows.json catno.json works.json about schedule games kuso songs mediakit vinyl/index.html cards/index.html
             if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
             git commit -m "自動更新 sitemap、分享預覽頁與公開統計 [skip ci]"
             if git push origin "HEAD:$GITHUB_REF_NAME"; then exit 0; fi

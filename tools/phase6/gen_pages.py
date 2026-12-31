@@ -134,7 +134,7 @@ def pages(s,cards):
         +'<h2>合作形式</h2><ul class="l"><li><b>遊戲業配</b>　實況試玩、短影音</li><li><b>產品業配</b>　開箱、直播中露出</li><li><b>聯動</b>　多人合作、對戰</li></ul>'
         +(f'<h2>過往合作</h2><ul class="l">{"".join("<li>"+E("・".join(str(c[k]) for k in ("title","brand","type","date") if c.get(k)))+"</li>" for c in cs)}</ul>' if cs else '')
         +'<h2>合作流程</h2><ol class="l"><li>私訊或來信，說明品牌、遊戲、時程與預算範圍</li><li>三個工作天內回覆</li><li>確認開台日期、時長和露出方式</li><li>直播結束後提供觀看數據</li></ol>'
-        +(f'<h2>聯絡信箱</h2><p><a href="mailto:{E(mail)}">{E(mail)}</a></p>' if mail else '')+'<p><a href="../presskit.zip">下載媒體素材包（Logo、頭像、色碼）</a></p>',{'@type':'WebPage'}))
+        +(f'<h2>聯絡信箱</h2><p><a href="mailto:{E(mail)}">{E(mail)}</a></p>' if mail else '')+'<p><a href="../presskit.zip">下載媒體素材包（介紹 PDF、插圖、標誌、色碼）</a></p>',{'@type':'WebPage'}))
     return out
 
 def build(s,SITE):

@@ -17,7 +17,7 @@ def slot(r):
             'st': r.get('st') if r.get('st') in ('cancel', 'tbd') else ''}
 
 
-def rows(sch, sch30, st, now):
+def rows(sch, sch30, st, now, slot=slot):
     """現在的週表攤成 {日期: [場次]}；只有今天以後、確定有公開的日子。"""
     today = now.date(); mon = today - dt.timedelta(days=now.weekday()); out = {}
     paused = st.get('st') in ('unpub', 'off') and not (st.get('until') and today.isoformat() > st['until'])

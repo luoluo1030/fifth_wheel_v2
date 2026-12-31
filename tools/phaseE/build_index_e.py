@@ -6,7 +6,7 @@
 - 首頁合作區的四個工具收成可展開的標題（fw-fold.js）
 - 黑膠：Spotify 播放時自動配底噪，開關移到 Spotify 下方（fw-vcrk.js）
 用法：python3 tools/phaseE/build_index_e.py index.html"""
-import os, sys
+import json, os, sys
 p = sys.argv[1]; here = os.path.dirname(os.path.abspath(__file__))
 s = open(p, encoding='utf-8').read()
 assert 'id="ask"' not in s, '已經套用過'
@@ -770,7 +770,7 @@ rep('''<div class="pttags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</
 rep('<h3 style="font-size:26px;margin:40px 0 0">📷 相片牆 <small style="font-size:15px;color:var(--soft)">', '<h3 class="rm-s">相片牆 <small>')
 rep('<h3 style="font-size:26px;margin:40px 0 0">📔 ${esc(p.name)}的日記</h3>', '<h3 class="rm-s">${esc(p.name)}的日記</h3>')
 rep("window.__petShow=show;", "window.__petShow=id=>{show(id);window.FWpetnow?.()};")
-ONROOM = ':is(' + ','.join('#' + h for h in ROOMS + ['games-roll', 'games-tomb', 'm-l', 'm-n', 'vote', 'obs-tools', 'myshow', 'keep', 'draw-live', 'lost']) + ')'   # 後四頁是 fw-roll.js、fw-member.js、fw-vote.js 做出來的，佈景寫在那三支裡
+ONROOM = ':is(' + ','.join('#' + h for h in ROOMS + ['games-roll', 'games-tomb', 'm-l', 'm-n', 'vote', 'obs-tools', 'myshow', 'keep', 'draw-live', 'lost', 'show']) + ')'   # 後四頁是 fw-roll.js、fw-member.js、fw-vote.js 做出來的，佈景寫在那三支裡
 for f in ['fw-room', 'fw-vinylroom', 'fw-songsroom', 'fw-cardsroom', 'fw-closetroom', 'fw-gearroom', 'fw-timelineroom', 'fw-toysroom', 'fw-wantroom', 'fw-treasureroom', 'fw-filmsroom', 'fw-booksroom', 'fw-fanartroom', 'fw-lobby', 'fw-kusoroom', 'fw-petsroom', 'fw-rollroom', 'fw-tombroom', 'fw-memberroom', 'fw-voteroom']:
     rep('</head>', f'<style id="{f}">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read().replace('@ROOM 由', 'ROOM 由').replace('@ROOM', ONROOM) + '</style>\n</head>')
 rep('</body>', '<script id="fw-roomjs">\n' + open(os.path.join(here, 'fw-room.js'), encoding='utf-8').read() + '</script>\n</body>')
@@ -1049,6 +1049,29 @@ rep('<div class="fw-tools">', '<div class="fw-tools"><button class="fw-snd" type
 rep('<a class="ftadm" href="privacy/">', '<button type="button" class="ftadm" data-prefs>⚙ 參觀設定</button><a class="ftadm" href="privacy/">')
 # ---- 2026-12-31 部分執行補完第二批：展品視窗的麵包屑、館藏編號、其他館的同作品
 for f in ['fw-item', 'fw-book', 'fw-tour', 'fw-weather']:
+    rep('</head>', f'<style id="{f}css">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read() + '</style>\n</head>')
+    rep('</body>', f'<script id="{f}js">\n' + open(os.path.join(here, f + '.js'), encoding='utf-8').read() + '</script>\n</body>')
+# ---- 2026-12-31 未執行清單補做第一批：首頁先看 30 秒、單場節目頁 #show/<場次>
+rep("const go=()=>{const h=location.hash.slice(1);const isPet=", "const go=()=>{const h=location.hash.slice(1).replace(/^show\\/.*/,'show');const isPet=")
+rep("live:['schedule','live','multi','clips']", "live:['schedule','live','multi','clips','show']")
+# 小夥伴生日、歌曲時間軸、重新鑑定的版本切換、送驗檔案
+rep("let km='kuso',kyr='';", "let km='kuso',kyr='';\n  /* 重新鑑定（2026-12-31）：r 是最新的一份，舊的在 r.vs（新到舊）。榜單一律用最新版本；卡片可以切換看舊的 */\n  const VS=new Map(),VN_=new Map(),vers=r=>{if(!VS.has(r))VS.set(r,[r,...(Array.isArray(r.vs)?r.vs:[]).map(o=>({...o,id:r.id,n:r.n,who:r.who}))]);return VS.get(r)},cur=r=>vers(r)[VN_.get(r)||0]||r,vsel=r=>vers(r).length<2?'':`<span class=\"ks-vs\" role=\"group\" aria-label=\"鑑定版本\">${vers(r).map((o,i)=>`<button type=\"button\" data-kvs=\"${RR.indexOf(r)}|${i}\" aria-pressed=\"${i===(VN_.get(r)||0)}\">${esc(o.ver||(i?'舊版本':'最新版本'))}${o.d?` ${esc(o.d.slice(0,7).replace('-','/'))}`:''}</button>`).join('')}</span>`;")
+rep("const txt=(r,i)=>`", "const txt=(R,i,r=cur(R))=>`")
+rep("鑑定${r.d?'・'+esc(r.d.replace(/-/g,'/')):''}</span>`;", "鑑定${r.d?'・'+esc(r.d.replace(/-/g,'/')):''}</span>${vsel(R)}`;")
+rep("const say=r=>`${lvOf(", "const say=(R,r=cur(R))=>`${lvOf(")
+rep('data-kcert="${RR.indexOf(r)}"', 'data-kcert="${RR.indexOf(R)}" data-kcv="${VN_.get(R)||0}"')
+rep("const seal=r=>`", "const seal=(R,r=cur(R))=>`")
+rep("const v=top?val(top,t.dataset.k):null;", "const v=top?val(cur(top),t.dataset.k):null;")
+rep("${K5.map(([k,l])=>{const v=val(r,k);return `<div class=\"${k===km?'on':''}\">", "${K5.map(([k,l])=>{const v=val(cur(r),k);return `<div class=\"${k===km?'on':''}\">")
+rep("。每項滿分 10 分`:'';", "。每項滿分 10 分${l.some(x=>vers(x.r).length>1)?'，榜單用最新版本的分數':''}`:'';")
+rep("window.FWkuso={rows:RR,", "document.getElementById('kuso').addEventListener('click',e=>{const b=e.target.closest('[data-kvs]');if(!b)return;const[i,n]=b.dataset.kvs.split('|').map(Number);VN_.set(RR[i],n);drawK();document.querySelector(`[data-kvs=\"${i}|${n}\"]`)?.focus({preventScroll:true})});window.FWkuso={rows:RR,vers,")
+rep("""<p><b>🎤 總共唱過 ${ps.length} 次</b></p>${ps.length?`<ul>${ps.map(x=>`<li${x.d===day?' class="fw-hit"':''}><span>${fmt(x.d)}</span>""", """<p><b>${ps.length>1?`有紀錄的演唱 ${ps.length} 次`:ps.length?'目前有一次演唱紀錄':'還沒有演唱紀錄'}</b></p>${ps.length?`<ol class="sg-tl">${[...ps].reverse().map((x,i,L)=>`<li${x.d===day?' class="fw-hit"':''}><b>${fmt(x.d)}</b>${L.length>1&&i===0?'<em>有紀錄的第一次</em>':''}${L.length>1&&i===L.length-1?'<em>最近一次</em>':''}""")
+rep(""":'<span style="color:var(--soft)">沒有存檔連結</span>'}</li>`).join('')}</ul>`:''}`;""", """:'<p style="color:var(--soft)">沒有公開回放，只留下日期</p>'}</li>`).join('')}</ol>`:''}`;""")
+# 媒體素材包：清單、大小、更新日期都來自 presskit/list.json（presskit.py 產生）；單檔下載的清單打開時才讀（fw-lab.js）
+PKL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../presskit/list.json'), encoding='utf-8'))
+rep('<a href="presskit.zip" download><b>⬇ 下載全部（ZIP）</b><span>Logo、圖示、頭像、色碼</span></a><a href="og.png" download><b>品牌主視覺</b><span>1200×630 PNG</span></a><a href="icon-512.png" download><b>網站圖示</b><span>512×512 PNG</span></a>',
+    f'<a href="presskit.zip" download><b>下載全部（ZIP）</b><span>介紹 PDF、插圖、頭像、標誌、色碼</span><small data-noi18n>{PKL["size"]}，{PKL["d"].replace("-", "/")}</small></a><details class="pkl"><summary>單獨下載</summary><div aria-live="polite"></div></details><p class="small">可用於合作宣傳、聯動縮圖與報導，請勿變形、改色或加上其他品牌。</p>')
+for f in ['fw-first', 'fw-show', 'fw-bday', 'fw-lab']:
     rep('</head>', f'<style id="{f}css">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read() + '</style>\n</head>')
     rep('</body>', f'<script id="{f}js">\n' + open(os.path.join(here, f + '.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

@@ -2428,6 +2428,15 @@ const findGame=v=>{v=v.trim();const hit=GL.find(([id,n])=>n===v)||GL.find(([id,n
 const sel=(n,mx,ch,v)=>Array.from({length:mx-n+1},(_,i)=>i+n).map(k=>`<option value="${k}"${k===v?' selected':''}>${k?ch.repeat(k):'0（意外地正常）'}</option>`).join('');
 const SC5=[['fun','趣味性','越高越好玩'],['kuso','糞作指數','越高越糞'],['pol','精神污染','越高越崩潰'],['show','節目效果','越高越好笑'],['buy','推薦購買','越高越推']];
 document.addEventListener('input',e=>{const x=e.target.closest('.scr input');if(!x)return;x.dataset.set='1';x.nextElementSibling.textContent=x.value});
+const RVV=['搶先體驗','正式上市','重大更新'],rvDay=at=>at?new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date(at)):'';
+function rvVs(){const f=$('rvForm'),L=JSON.parse(f.elements.vs.value||'[]'),r=RVS[rvCur];
+  f.querySelector('[data-rvl]').innerHTML=(L.length?`<p class="note" style="margin:0 0 6px">以前的鑑定（網站上可以切換看，榜單只算最新的）</p><ul style="margin:0 0 8px;padding-left:20px">${L.map((o,i)=>`<li>${esc(o.ver||'沒註明版本')}・${esc((o.d||'').replace(/-/g,'/'))}${o.sc?.kuso!=null?'・糞作指數 '+(+o.sc.kuso):''}${o.s?`「${esc(o.s)}」`:''} <button class="btn d" type="button" data-rvx="${i}">刪掉這份</button></li>`).join('')}</ul>`:'')
+    +(r&&!f.dataset.re?`<button class="btn" type="button" data-rvre${L.length>7?' disabled':''}>重新鑑定（保留現在這份）</button><span class="note"> 遊戲改版後想再評一次時用。${L.length>7?'最多保留 8 份，請先刪掉一份。':''}</span>`:f.dataset.re?'<p class="note" style="margin:0">上一份已經收進「以前的鑑定」。改好新的分數和評語再按存檔；不存就不會變。</p>':'')}
+$('rvEdit').addEventListener('click',e=>{const b=e.target.closest('[data-rvre],[data-rvx]');if(!b)return;const f=$('rvForm'),v=f.elements.vs,L=JSON.parse(v.value||'[]');
+  if(b.dataset.rvx!=null){if(!twoStep(b,'再按一次確定刪掉'))return;L.splice(+b.dataset.rvx,1)}
+  else{const r=RVS[rvCur];if(!r||L.length>7)return;L.unshift({ver:r.ver||'',d:r.vd||rvDay(r.at),r:r.r||0,f:r.f||0,s:r.s||'',t:r.t||'',...(r.sc?{sc:r.sc}:{}),...(r.v?{v:r.v}:{})});
+    f.dataset.re=1;f.elements.vd.value=tpeDay();f.elements.ver.value='';f.elements.s.value=f.elements.t.value=f.elements.v.value=''}
+  v.value=JSON.stringify(L);rvVs();if('rvre' in b.dataset)f.elements.ver.focus()});
 function openRv(id,w){rvGame=String(id);const mine=(PEOPLE[myId]||{}).k||'';
   const who=w||mine||(MEM[0]||{}).k||'';rvCur=rvKey(rvGame,who);const r=RVS[rvCur]||{};
   const others=Object.values(RVS).filter(x=>String(x.id)===rvGame&&x.who!==who).map(x=>x.who==='w'?'伍輪全員':((MEM.find(m=>m.k===x.who)||{}).name||''));
@@ -2440,6 +2449,9 @@ function openRv(id,w){rvGame=String(id);const mine=(PEOPLE[myId]||{}).k||'';
       <fieldset class="full sc5"><legend>伍輪鑑定（0–10 分，用在糞作鑑定所排行榜；不想評可以不動）</legend>
         ${SC5.map(([k,l,h])=>{const v=(r.sc&&r.sc[k]!=null)?r.sc[k]:(k==='kuso'&&r.f!=null&&!r.sc?r.f*2:k==='buy'&&r.r!=null&&!r.sc?r.r*2:'');return `<label>${l}<span class="note" style="margin:0">${h}</span><span class="scr"><input type="range" min="0" max="10" step="1" name="sc_${k}" value="${v===''?5:v}" data-set="${v===''?0:1}"><output>${v===''?'未評':v}</output></span></label>`}).join('')}
       </fieldset>
+      <label>鑑定的版本<select name="ver"><option value="">（不註明）</option>${RVV.map(v=>`<option${v===r.ver?' selected':''}>${v}</option>`).join('')}</select></label>
+      <label>鑑定日期（可空）<input name="vd" type="date" value="${esc(r.vd||'')}"></label>
+      <div class="full" data-rvvs><input type="hidden" name="vs"><div data-rvl></div></div>
       <label class="full">VOD 或精華連結（選填）<input name="v" maxlength="200" value="${esc(r.v||'')}" placeholder="https://"></label>
       <label class="full">一句話短評（卡片上會顯示）<input name="s" maxlength="40" value="${esc(r.s)}" placeholder="例如：物理引擎比我人生還穩定"></label>
       <label class="full">完整評論（點卡片後跳出來看）<textarea name="t" maxlength="1500" placeholder="想說什麼都寫，換行會保留">${esc(r.t)}</textarea></label>
@@ -2448,12 +2460,13 @@ function openRv(id,w){rvGame=String(id);const mine=(PEOPLE[myId]||{}).k||'';
         <label class="chk"><input type="checkbox" name="pub"${r.pub?' checked':''}> 公開到網站</label>
         <button class="btn p">存檔</button><button class="btn" type="button" data-pv="rv">👀 預覽前台</button><button class="btn" type="button" data-fwfmt="steam">📋 Steam 鑑賞家</button><button class="btn" type="button" data-fwfmt="baha">📋 巴哈 BBCode</button><button class="btn" type="button" data-cancel>收起</button>${RVS[rvCur]?'<button class="btn d" type="button" data-del>刪除這篇評論</button>':''}
       </div></div></form>`;
+  $('rvForm').elements.vs.value=JSON.stringify(Array.isArray(r.vs)?r.vs:[]);rvVs();
   $('rvEdit').querySelector('h3').textContent=GN[rvGame]||('Steam '+rvGame);
   $('rvEdit').querySelector('[data-rvwho]').addEventListener('change',e=>openRv(rvGame,e.target.value));}
 $('rvEdit').addEventListener('submit',e=>{e.preventDefault();gmSave()});
 async function rvSave(f){const v=Object.fromEntries(new FormData(f));
   const sc={};f.querySelectorAll('.scr input').forEach(x=>{if(x.dataset.set==='1')sc[x.name.slice(3)]=+x.value});const vu=(v.v||'').trim();if(vu&&!/^https:\/\//.test(vu)){toast('連結要是 https:// 開頭');return}
-  const ok=await save(db.doc('reviews/'+rvCur),{id:+rvGame,n:GN[rvGame]||'',r:+v.r,f:+v.f,who:v.who,s:v.s.trim(),t:v.t.trim(),pub:!!v.pub,...(Object.keys(sc).length?{sc}:{}),...(vu?{v:vu}:{}),...(f.dataset.tg?{tg:JSON.parse(f.dataset.tg)}:(RVS[rvCur]?.tg?{tg:RVS[rvCur].tg}:{}))},v.pub?'已存檔，約 3 分鐘後就會出現在網站':'已存成草稿（不公開）');
+  const ok=await save(db.doc('reviews/'+rvCur),{id:+rvGame,n:GN[rvGame]||'',r:+v.r,f:+v.f,who:v.who,s:v.s.trim(),t:v.t.trim(),pub:!!v.pub,...(Object.keys(sc).length?{sc}:{}),...(vu?{v:vu}:{}),...(v.ver?{ver:v.ver}:{}),...(v.vd?{vd:v.vd}:{}),...(v.vs&&v.vs!=='[]'?{vs:JSON.parse(v.vs)}:{}),...(f.dataset.tg?{tg:JSON.parse(f.dataset.tg)}:(RVS[rvCur]?.tg?{tg:RVS[rvCur].tg}:{}))},v.pub?'已存檔，約 3 分鐘後就會出現在網站':'已存成草稿（不公開）');
   return ok}
 $('rvEdit').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;if(!twoStep(b,'再按一次確定刪除'))return;
   try{await (async r=>{await FW.tm?.snap(r,'刪除');return r.delete()})(db.doc('reviews/'+rvCur));toast('已刪除');setTimeout(gmFill,0)}catch(x){toast('刪除失敗：你可能沒有權限')}});

@@ -483,6 +483,20 @@ rep("$('gpEdit').addEventListener('change',e=>{if(e.target.name==='st'){", "$('g
 rep("where:v.at2.trim(),note:v.note.trim(),pub:!!v.pub}", "where:v.at2.trim(),tomb:v.tomb.trim(),rev:v.rev.trim(),td:v.td,rvd:v.rvd,note:v.note.trim(),pub:!!v.pub}")
 rep("  if(ok)$('gpEdit').innerHTML=''});", "  return ok}")
 rep("FW._open={rv:openRv,gp:openGp,", "FW._open={rv:(id,w)=>gmOpen(id,w,'rv'),gp:(id,w)=>gmOpen(id,w),game:gmFind,")
+# 2026-12-31：重新鑑定。同一款遊戲改版後再評一次，舊的那份收進 vs（最多 8 份），網站可以切換看；ver 版本、vd 鑑定日期
+rep("      <label class=\"full\">VOD 或精華連結（選填）", "      <label>鑑定的版本<select name=\"ver\"><option value=\"\">（不註明）</option>${RVV.map(v=>`<option${v===r.ver?' selected':''}>${v}</option>`).join('')}</select></label>\n      <label>鑑定日期（可空）<input name=\"vd\" type=\"date\" value=\"${esc(r.vd||'')}\"></label>\n      <div class=\"full\" data-rvvs><input type=\"hidden\" name=\"vs\"><div data-rvl></div></div>\n      <label class=\"full\">VOD 或精華連結（選填）")
+rep("  $('rvEdit').querySelector('h3').textContent=GN[rvGame]", "  $('rvForm').elements.vs.value=JSON.stringify(Array.isArray(r.vs)?r.vs:[]);rvVs();\n  $('rvEdit').querySelector('h3').textContent=GN[rvGame]")
+rep("function openRv(id,w){", """const RVV=['搶先體驗','正式上市','重大更新'],rvDay=at=>at?new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date(at)):'';
+function rvVs(){const f=$('rvForm'),L=JSON.parse(f.elements.vs.value||'[]'),r=RVS[rvCur];
+  f.querySelector('[data-rvl]').innerHTML=(L.length?`<p class="note" style="margin:0 0 6px">以前的鑑定（網站上可以切換看，榜單只算最新的）</p><ul style="margin:0 0 8px;padding-left:20px">${L.map((o,i)=>`<li>${esc(o.ver||'沒註明版本')}・${esc((o.d||'').replace(/-/g,'/'))}${o.sc?.kuso!=null?'・糞作指數 '+(+o.sc.kuso):''}${o.s?`「${esc(o.s)}」`:''} <button class="btn d" type="button" data-rvx="${i}">刪掉這份</button></li>`).join('')}</ul>`:'')
+    +(r&&!f.dataset.re?`<button class="btn" type="button" data-rvre${L.length>7?' disabled':''}>重新鑑定（保留現在這份）</button><span class="note"> 遊戲改版後想再評一次時用。${L.length>7?'最多保留 8 份，請先刪掉一份。':''}</span>`:f.dataset.re?'<p class="note" style="margin:0">上一份已經收進「以前的鑑定」。改好新的分數和評語再按存檔；不存就不會變。</p>':'')}
+$('rvEdit').addEventListener('click',e=>{const b=e.target.closest('[data-rvre],[data-rvx]');if(!b)return;const f=$('rvForm'),v=f.elements.vs,L=JSON.parse(v.value||'[]');
+  if(b.dataset.rvx!=null){if(!twoStep(b,'再按一次確定刪掉'))return;L.splice(+b.dataset.rvx,1)}
+  else{const r=RVS[rvCur];if(!r||L.length>7)return;L.unshift({ver:r.ver||'',d:r.vd||rvDay(r.at),r:r.r||0,f:r.f||0,s:r.s||'',t:r.t||'',...(r.sc?{sc:r.sc}:{}),...(r.v?{v:r.v}:{})});
+    f.dataset.re=1;f.elements.vd.value=tpeDay();f.elements.ver.value='';f.elements.s.value=f.elements.t.value=f.elements.v.value=''}
+  v.value=JSON.stringify(L);rvVs();if('rvre' in b.dataset)f.elements.ver.focus()});
+function openRv(id,w){""")
+rep("...(vu?{v:vu}:{}),", "...(vu?{v:vu}:{}),...(v.ver?{ver:v.ver}:{}),...(v.vd?{vd:v.vd}:{}),...(v.vs&&v.vs!=='[]'?{vs:JSON.parse(v.vs)}:{}),")
 rep('wn:whoName,openRv};', "wn:whoName,openRv:id=>gmOpen(id,undefined,'rv')};")
 rep('function startPets(){', open(os.path.join(here, 'fw-games-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startTreasure();', 'startTreasure();startGames();')
