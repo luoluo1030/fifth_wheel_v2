@@ -79,7 +79,7 @@
       ${b.one?`<p class="bk-one">${E(b.one)}</p>`:''}<dl>${dl.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>
       ${b.quote?`<blockquote class="bk-q">${E(b.quote)}</blockquote>`:''}${b.note?`<p class="bk-note">${E(b.note)}</p>`:''}
       ${b.tags.length?`<p class="bk-tg">${b.tags.map(t=>`<span>#${E(t)}</span>`).join('')}</p>`:''}
-      <div class="bk-ctl">${b.link&&/^https:\/\//.test(b.link)?`<a class="btn" href="${E(b.link)}" target="_blank" rel="noopener">看這本書的介紹 ↗</a>`:''}<button class="btn" type="button" data-bx>關閉</button></div></div></div>`;
+      <div class="bk-ctl">${b.link&&/^https:\/\//.test(b.link)?`<a class="btn" href="${E(b.link)}" target="_blank" rel="noopener">看這本書的介紹 ↗</a>`:''}${window.FWask?.('book',b.id)||''}<button class="btn" type="button" data-bx>關閉</button></div></div></div>`;
     if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}window.FW?.sfx?.('slide')};
   view.addEventListener('click',e=>{if(e.target.closest('[data-bx]'))dlg.close()});
   dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});

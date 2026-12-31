@@ -143,6 +143,30 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       location.hash='#games';await W(100);$('#gwho [data-w="2"]').click();const T=['b','l','n'].map(k=>{$(`#gco [data-cm="${k}"]`).click();return $('#grt').textContent});if(new Set(T).size!==3)out.push('遊戲庫標題沒有換：'+T);if(!FWG.GC.some(g=>g.own==='b'&&g.al&&g.an))out.push('共同遊戲庫沒有成就');
       $('#ddm3').classList.add('on');const s=$('#ddm3');s.scrollTop=9999;if(s.lastElementChild.getBoundingClientRect().bottom>innerHeight)out.push('博物館選單最後一項被切掉');s.classList.remove('on');
       location.hash='#fans';await W(300);$('[data-k="pass"]').click();$('[data-pg="quiz"]').click();if($('.sh-st').dataset.p!=='quiz')out.push('徽章沒有帶到測驗');return out});if(r.length)throw new Error(r.join('；'))},{viewport:{width:1366,height:620}});
+  // 2026-12-31 精修報告第五、六輪：時數門檻、共同庫合計和個人、近兩週有幾款列幾款、沒量過的體長、模型記住展示方式、裝備比較與複製、今日推薦只算有標記的
+  await page('精修報告五六','index.html','?eatdemo=1',async pg=>{const r=await pg.evaluate(async()=>{const W=n=>new Promise(k=>setTimeout(k,n)),out=[],$=q=>document.querySelector(q),ok=(c,m)=>{if(!c)out.push(m)};
+      const chip=t=>[...document.querySelectorAll('#chips .chip')].find(c=>c.textContent===t),n=()=>+$('#count').textContent.split('/')[0];
+      location.hash='#games';await W(100);ok(chip('兩人合計滿 100 小時').hidden,'個人遊戲庫出現共同篩選');
+      const G=[FWG.G,FWG.G2][1];$('#gwho [data-w="1"]').click();chip('10 小時以下').click();ok(n()===G.filter(g=>g.h>0&&g.h<=600).length,'10 小時以下的數量');
+      const w=G.filter(g=>g.w>0).length;ok(document.querySelectorAll('#recent .rc').length===(w?Math.min(3,w):3),'近兩週款數');
+      $('#gwho [data-w="2"]').click();ok(chip('10 小時以下').hidden&&n()===FWG.GC.filter(g=>g.own==='b').length,'換到共同庫沒有回到全部');
+      const B=FWG.GC.filter(g=>g.own==='b'),f=a=>a&&a[1]&&a[0]===a[1];chip('任一人滿 100 小時').click();ok(n()===B.filter(g=>g.hl>=6000||g.hn>=6000).length,'任一人滿 100');chip('兩人合計滿 100 小時').click();ok(n()===B.filter(g=>g.hl+g.hn>=6000).length,'合計滿 100');
+      chip('兩人都全成就 💯').click();ok(n()===B.filter(g=>f(g.al)&&f(g.an)).length,'兩人都全成就');
+      ok(!/[?？]{3}/.test($('#ptg').textContent),'小夥伴還有問號');ok(FWown('珞珞 & 諾琳')==='珞珞與諾琳共同飼養'&&FWown('珞珞')==='珞珞','共同飼養');
+      location.hash='#treasure';await W(100);const H=FWtreasure.list().filter(x=>x.hot&&x.k==='drink').length;ok($('.ea-chalk').textContent.includes(H+' 杯飲料'),'今日推薦');
+      location.hash='#gear';await W(100);let cp=null;Object.defineProperty(navigator,'clipboard',{value:{writeText:t=>{cp=t;return Promise.resolve()}},configurable:true});
+      const gc=(k,v)=>$(`#gear [data-gc="${k}"][data-v="${v}"]`);if(gc('eq','same')){gc('tab','pc').click();gc('eq','same').click();if(!$('#grbody .gr-cmp')){ok($('[data-gall]'),'沒有說明為什麼只剩主機');$('[data-gcopy]').click();await W(50);ok(cp===null,'空清單還是複製了');$('[data-gall]')?.click();ok($('#grbody .gr-cmp'),'看全部配備沒反應')}
+        gc('tab','rack').click();gc('eq','same').click();$('[data-gcopy]').click();await W(50);ok(cp&&!/🖥/.test(cp),'同款清單有空標題')}
+      return out});if(r.length)throw new Error(r.join('；'))});
+  // 第五、六輪新體驗：點餐小票拆甜度冰量；申請單和館藏互相跳；墓園只收棄坑的，直接開網址也看得到；迎接一天一次
+  await page('點餐小票','index.html','?eatdemo=1#treasure',async pg=>{const r=await pg.evaluate(async()=>{const h=t=>JSON.stringify(FWtreasure.how(t)),c=await FWtreasure.ticket(FWtreasure.list()[0]);return[h('無糖去冰'),h('半糖、熱'),h('不切、加辣'),c.width,c.height>600]});
+    if(JSON.stringify(r)!==JSON.stringify(['{"sugar":"無糖","ice":"去冰"}','{"sugar":"半糖","ice":"熱"}','{"how":"不切、加辣"}',1080,true]))throw new Error(JSON.stringify(r))});
+  await page('申請單和館藏互相跳','index.html','?wtdemo=1#want',async pg=>{const r=await pg.evaluate(async()=>{const W=n=>new Promise(k=>setTimeout(k,n)),o=[document.querySelectorAll('.wt-dr li').length,document.querySelector('.wt-head p').textContent];const b=document.querySelector('[data-wcol]');if(!b)return[...o,'沒有館藏'];b.click();await W(700);o.push(location.hash,!!document.querySelector('dialog[open] [data-wask]'));document.querySelector('[data-wask]').click();await W(700);return[...o,location.hash,document.activeElement.id]});
+    if(r[2]!=='沒有館藏'&&r.join('|')!=='1|還想要 2 件・已入手 2 件|#toys|true|#want|want-w5')throw new Error(r.join('|'))});
+  for(const[n,o]of[['桌機',{viewport:{width:1300,height:900}}],['iPhone',devices['iPhone 13']]])await page(`棄坑墓園（${n}）`,'index.html','?tombdemo=1#games-tomb',async pg=>{const r=await pg.evaluate(()=>{const s=document.querySelector('#games-tomb'),o=[s.classList.contains('on'),FWtomb.list().length,s.querySelectorAll('.tb-st.alive').length,document.documentElement.scrollWidth<=innerWidth];s.querySelector('.alive').click();o.push(/復活日/.test(s.querySelector('dialog[open]')?.innerText));return o});
+    if(r.join()!=='true,3,1,true,true')throw new Error(r.join())},o);
+  await page('迎接小夥伴一天一次','index.html','?hello=1',async pg=>{await pg.waitForSelector('.fw-hello.on');const h=await pg.evaluate(()=>{const d=document.querySelector('.fw-hello'),a=d.querySelector('a').getAttribute('href');d.querySelector('button').click();return a});if(!h.startsWith('#pet/'))throw new Error('連結不對：'+h);
+    await pg.goto(url('index.html'));await pg.waitForTimeout(2200);if(await pg.$('.fw-hello'))throw new Error('同一天又出現')});
   await page('卡牌全部一起看','index.html','?mock=true#cards',async pg=>{await pg.waitForSelector('#cdroom .cdcell');const r=await pg.evaluate(()=>{const A=FWcards.list(),i=document.querySelector('[data-cq]');FWcards.show(A.map(c=>c.id),A[0].n);i.value=A[0].n.slice(0,1);i.dispatchEvent(new Event('input'));return document.querySelector('.cdsum').textContent});if(!r.includes('所有分頁'))throw new Error('改關鍵字後範圍被重設：'+r)});
   // 2026-12-31 精修報告第二輪：單卡網址離開就拿掉、留言上限、搜尋和展桌的分享網址能重現、空卡冊看封面
   await page('單卡網址不搶頁','index.html','?mock=true&card=cd1#cards',async pg=>{await pg.waitForSelector('#cddlg[open]');const u=await pg.evaluate(async()=>{const W=n=>new Promise(k=>setTimeout(k,n));document.querySelector('#cddlg').close();await W(300);location.hash='#schedule';await W(300);return location.href});

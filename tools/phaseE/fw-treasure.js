@@ -58,14 +58,14 @@
   const arrows=z=>{const s=z.querySelector('.ea-sh'),m=s.scrollWidth-s.clientWidth;z.querySelector('.l').hidden=s.scrollLeft<4;z.querySelector('.r').hidden=m-s.scrollLeft<4};
   const draw=()=>{const L=ALL.filter(x=>!who||x.who===who||x.who==='b');
     sh.forEach(s=>{const k=s.dataset.k,l=L.filter(x=>x.k===k);s.innerHTML=l.length?l.map(item).join('')+DECO[k]:`<p class="ea-none">${EMPTY[k]}</p>${DECO[k]}`;s.scrollLeft=0;arrows(s.parentNode)});
-    const b=document.querySelector('#treasure .rm-props .e1');if(b)b.innerHTML=`<span class="ea-chalk"><b>今日<br>推薦</b>${[[L.filter(x=>x.k!=='rest').length,'樣小點'],[L.filter(x=>x.k==='rest').length,'家餐廳']].map(([n,u])=>n?`<span><em>${n}</em> ${u}</span>`:'').join('')}</span>`};
+    const b=document.querySelector('#treasure .rm-props .e1'),H=L.filter(x=>x.hot);if(b)b.hidden=!H.length,b.innerHTML=`<span class="ea-chalk"><b>今日<br>推薦</b>${[['drink','杯飲料'],['food','份美食'],['rest','家餐廳']].map(([k,u])=>[H.filter(x=>x.k===k).length,u]).map(([n,u])=>n?`<span><em>${n}</em> ${u}</span>`:'').join('')}</span>`};
   box.querySelectorAll('.ea-zone').forEach(z=>{const s=z.querySelector('.ea-sh');s.addEventListener('scroll',()=>arrows(z),{passive:true});
     z.querySelectorAll('.ea-ar').forEach(a=>a.addEventListener('click',()=>s.scrollBy({left:(a.classList.contains('l')?-.8:.8)*s.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})))});
   new ResizeObserver(()=>box.querySelectorAll('.ea-zone').forEach(arrows)).observe(box);
   box.querySelector('.ea-bar')?.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;who=b.dataset.w;box.querySelectorAll('.ea-bar [data-w]').forEach(c=>c.setAttribute('aria-pressed',c===b));draw()});
   // 收據卡
   const dlg=box.querySelector('dialog'),rc=box.querySelector('#earc');
-  const open=id=>{const x=ALL.find(y=>String(y.id)===String(id));if(!x)return;
+  const open=id=>{const x=ALL.find(y=>String(y.id)===String(id));if(!x)return;cur=x;
     const lv=+x.lv>=1&&+x.lv<=3?'$'.repeat(+x.lv):'';
     rc.innerHTML=`<p class="ea-k">${KN[x.k]}${x.hot?'・本日推薦':''}</p>
       <h3 id="eadt" data-noi18n>${E(x.n)}</h3>${x.k!=='rest'&&x.s?`<p class="ea-s" data-noi18n>${E(x.s)}</p>`:''}
@@ -73,11 +73,36 @@
       <dl>${x.rate?`<div><dt>評分</dt><dd>${stars(x.rate)}</dd></div>`:''}${lv?`<div><dt>價位</dt><dd class="ea-lv" aria-label="價位 ${lv.length}／3">${lv}<span>${'$'.repeat(3-lv.length)}</span></dd></div>`:''}${place(x)?`<div><dt>店在</dt><dd>${E(place(x))}</dd></div>`:''}${x.how?`<div><dt>${x.k==='rest'?'必點':'怎麼點'}</dt><dd data-noi18n>${E(x.how)}</dd></div>`:''}</dl>
       ${x.x?`<p class="ea-x2" data-noi18n>${E(x.x)}</p>`:''}${x.tags.length?`<p class="ea-tags">${x.tags.map(t=>`<span>#${E(t)}</span>`).join('')}</p>`:''}
       ${/^https:\/\//.test(x.map||'')?`<a class="ea-map" href="${E(x.map)}" target="_blank" rel="noopener noreferrer">在地圖上看店家 ↗</a>`:''}
+      <p class="ea-tk"><button type="button" class="btn" data-etk>存成點餐小票</button><small role="status"></small></p>
       <span class="ea-stamp" aria-label="推薦人：${x.who?WN[x.who]:'伍輪'}"><b>${x.who?STAMP[x.who]:'伍輪'}</b><small>推薦</small></span>`;
     if(!dlg.open)dlg.showModal();rc.scrollTop=0};
+  // 點餐小票：畫成一張長圖存進手機，點餐時直接給店員看。「無糖去冰」拆成甜度、冰量兩格，拆不出來就整句放「怎麼點」
+  const how=t=>{t=String(t||'').trim();const a=/^((?:正常|全|半|少|微|無|[一二三四五六七八九\d]分?)(?:甜|糖)|不加糖)[\s、，,／/]*((?:正常|多|少|微|去|完全去)冰|熱|溫|常溫)(?:的|飲)?$/.exec(t);return a?{sugar:a[1],ice:a[2]}:{how:t}};
+  const ticket=async x=>{const F='"Noto Sans TC",sans-serif',H='"Noto Serif TC","Noto Sans TC",serif',W=1080,P=90,h=how(x.how);
+    try{await Promise.all(['900 90px '+H,'900 60px '+F,'500 40px '+F].map(f=>document.fonts.load(f,x.n+(x.s||'')+(x.how||''))))}catch(e){}
+    const cv=document.createElement('canvas'),c=cv.getContext('2d');let y=0,draw=false;
+    const wrap=(t,w)=>{const out=[];for(const q of String(t).split('\n')){let l='';for(const ch of q.match(/[A-Za-z0-9'’&.-]+|[\s\S]/g)||[]){if(l&&c.measureText(l+ch).width>w){out.push(l);l=ch.trim()}else l+=ch}out.push(l)}return out};
+    const txt=(t,f,col,lh,al='left',ax=P,w=W-P*2)=>{c.font=f;for(const l of wrap(t,w)){y+=lh;if(draw){c.fillStyle=col;c.textAlign=al;c.fillText(l,al==='center'?ax+w/2:ax,y-lh*.24)}}};
+    const dash=()=>{y+=34;if(draw){c.strokeStyle='#b08a5c';c.lineWidth=3;c.setLineDash([14,12]);c.beginPath();c.moveTo(P,y);c.lineTo(W-P,y);c.stroke();c.setLineDash([])}y+=30};
+    const cell=(k,v,x0,w)=>{const y0=y;if(draw){c.fillStyle='#fffaf0';c.strokeStyle='#5b3727';c.lineWidth=5;c.fillRect(x0,y0,w,230);c.strokeRect(x0,y0,w,230)}y=y0+16;txt(k,'700 36px '+F,'#7a4a22',52,'center',x0,w);txt(v,'900 88px '+F,'#2b1410',122,'center',x0,w);y=y0};
+    const paint=()=>{y=70;txt('點餐小票','700 36px '+F,'#7a4a22',54,'center');
+      const shop=x.k==='rest'?x.n:x.s;if(shop)txt(shop,'900 64px '+H,'#2b1410',88,'center');dash();
+      if(x.k!=='rest')txt(x.n,'900 '+(x.n.length>16?74:90)+'px '+H,'#2b1410',x.n.length>16?102:122,'center');y+=26;
+      if(h.sugar){const w=(W-P*2-30)/2;cell('甜度',h.sugar,P,w);cell('冰量',h.ice,P+w+30,w);y+=230}
+      else if(h.how){txt(x.k==='rest'?'必點':'怎麼點','700 36px '+F,'#7a4a22',54,'center');txt(h.how,'900 72px '+F,'#2b1410',100,'center')}
+      dash();txt((x.who?WN[x.who]:'伍輪')+'推薦'+(x.rate?`　${x.rate}／5`:''),'700 42px '+F,'#b3261e',62);
+      if(x.x)txt('「'+x.x+'」','500 42px '+F,'#3b2417',66);y+=20;txt('FIFTH WHEEL 伍輪・私房藏寶庫','500 30px '+F,'#7a4a22',46);y+=60};
+    cv.width=W;paint();cv.height=y;draw=true;c.fillStyle='#fdf3dd';c.fillRect(0,0,W,y);
+    c.save();c.globalCompositeOperation='destination-out';for(let i=0;i<W;i+=40){for(const b of [0,y]){c.beginPath();c.moveTo(i,b);c.lineTo(i+20,b?b-20:20);c.lineTo(i+40,b);c.fill()}}c.restore();
+    c.globalCompositeOperation='source-over';paint();
+    c.globalCompositeOperation='destination-over';c.fillStyle='#8a5a34';c.fillRect(0,0,W,cv.height);return cv};
+  let cur=null;
+  rc.addEventListener('click',async e=>{const b=e.target.closest('[data-etk]');if(!b||!cur)return;const m=b.nextElementSibling;b.disabled=true;
+    let ok=false;try{ok=await window.FW.shareCanvas(await ticket(cur),'點餐小票_'+cur.n.replace(/[\\/:*?"<>|]/g,'')+'.png')}catch(x){console.warn(x)}
+    b.disabled=false;m.textContent=ok?'小票做好了':'小票做不出來，請換個瀏覽器試試'});
   box.addEventListener('click',e=>{const b=e.target.closest('[data-ea]');if(b)open(b.dataset.ea)});
   dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
   draw();
   const q=new URLSearchParams(location.search).get('eat');if(q&&ALL.some(x=>String(x.id)===q))setTimeout(()=>{if(location.hash==='#treasure')open(q)},400);
-  window.FWtreasure={list:()=>ALL,open};
+  window.FWtreasure={list:()=>ALL,open,ticket,how};
 })();

@@ -1,0 +1,18 @@
+/* 棄坑墓園（#games-tomb，2026-12-31）：內容由 fw-tomb.js 產生，共用佈景在 fw-room.css。圖來之前墓碑先用 CSS 畫 */
+#games-tomb .tb-yard{margin-top:26px;padding:48px 28px 34px;background:linear-gradient(#6b5a86,#d99a6c 48%,#5f7a45 48.2%,#3f5a35);border:6px solid #4a281a;box-shadow:inset 0 0 0 3px #b07a4a}
+#games-tomb .tb-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:34px 26px;list-style:none;margin:0;padding:0;align-items:end}
+#games-tomb .tb-st{all:unset;box-sizing:border-box;display:grid;place-items:center;width:100%;aspect-ratio:5/6;padding:16px;cursor:pointer;text-align:center;color:#2f2a2c;background:linear-gradient(100deg,#c9c5c0,#a39e9b);border:4px solid #4d4648;border-radius:48% 48% 6px 6px/36% 36% 6px 6px;box-shadow:inset 0 0 0 5px #bab5b0,0 10px 0 -2px #3a2a1c}
+#games-tomb .tb-st:focus-visible{outline:4px solid #ffd23f;outline-offset:4px}
+#games-tomb .tb-st.alive{background:linear-gradient(100deg,#fbeab4,#d9b45c);border-color:#7a5418}
+#games-tomb .tb-tx b{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font:900 19px/1.35 var(--px);overflow-wrap:anywhere}
+#games-tomb .tb-tx small{display:block;margin-top:8px;font-size:15px;font-weight:700}
+#games-tomb .tb-sum{margin:16px 0 0;font-size:16px;font-weight:700;text-align:center}
+#games-tomb .tb-d{box-sizing:border-box;width:min(560px,100vw - 24px);max-height:calc(100dvh - 24px);padding:0;overflow:auto;border:6px solid #6b3b24;background:#fdf3dd;color:#3b2417}
+#games-tomb .tb-d::backdrop{background:rgba(20,8,4,.72)}
+#games-tomb .tb-d .cv{position:static;display:block;width:100%;height:auto;aspect-ratio:460/215;border:0;border-radius:0;filter:grayscale(.75)}
+#games-tomb .tb-c{padding:18px 22px 22px}#games-tomb .tb-k{margin:0;color:#7a4a22;font-weight:700}
+#games-tomb .tb-c h3{margin:2px 0 12px;font:900 26px/1.35 var(--px);overflow-wrap:anywhere}
+#games-tomb .tb-c dl{display:grid;gap:8px;margin:0}#games-tomb .tb-c dl div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px}
+#games-tomb .tb-c dt{color:#7a4a22;font-weight:700}#games-tomb .tb-c dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+#games-tomb .tb-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+@media(max-width:640px){#games-tomb .tb-yard{padding:30px 14px 24px}#games-tomb .tb-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}#games-tomb .tb-st{padding:10px}#games-tomb .tb-tx b{font-size:16px}}

@@ -44,8 +44,8 @@
 #treasure .ea-ar.l{left:-22px}#treasure .ea-ar.r{right:-22px}
 #treasure .ea-ar[hidden]{display:none}
 /* 收據卡：迴紋針、鋸齒撕邊和紅色圓章是圖；中間的橫線一格一格重複，內容多長紙就多長。--r 是收據圖（819×550）的 1 像素多寬 */
-#treasure dialog.ea-dlg{--r:calc(min(680px,100vw - 20px)/819);width:min(680px,100vw - 20px);max-width:none;max-height:calc(100dvh - 20px);padding:0;overflow:visible;border:solid transparent;border-width:calc(var(--r)*108) calc(var(--r)*147) calc(var(--r)*173) calc(var(--r)*102);border-image:url(../assets/museum/ea_receipt.webp) 108 147 173 102 fill stretch round;outline:0;background:none;color:#3b2417;filter:drop-shadow(0 10px 10px rgba(20,8,4,.55))}
-#treasure .ea-rc{max-height:calc(100dvh - 20px - var(--r)*250);margin:calc(var(--r)*-24) calc(var(--r)*-70) 0 calc(var(--r)*-52);padding:0 4px calc(var(--r)*40);overflow:auto;overscroll-behavior:contain}
+#treasure dialog.ea-dlg{--r:calc(min(680px,100vw - 20px)/819);width:min(680px,100vw - 20px);max-width:none;max-height:calc(100dvh - 20px);padding:0;overflow:visible;border:solid transparent;border-width:calc(var(--r)*124) calc(var(--r)*147) calc(var(--r)*173) calc(var(--r)*102);border-image:url(../assets/museum/ea_receipt.webp) 124 147 173 102 fill stretch round;outline:0;background:none;color:#3b2417;filter:drop-shadow(0 10px 10px rgba(20,8,4,.55))}
+#treasure .ea-rc{max-height:calc(100dvh - 20px - var(--r)*250);margin:calc(var(--r)*-40) calc(var(--r)*-70) 0 calc(var(--r)*-52);padding:0 4px calc(var(--r)*40);overflow:auto;overscroll-behavior:contain}
 #treasure .ea-k{margin:0;padding-left:calc(var(--r)*80);color:#7a4a22;font:700 15px/1.5 var(--px);letter-spacing:.1em}
 #treasure .ea-rc h3{margin:2px 0 0;font:900 clamp(24px,5.4vw,32px)/1.3 var(--px);overflow-wrap:anywhere}
 #treasure .ea-s{margin:4px 0 0;color:#6b4636;font-size:16px;font-weight:700}
@@ -61,15 +61,17 @@
 #treasure .ea-x2{clear:both;margin:14px 0 0;font-size:16px;line-height:1.85;white-space:pre-line;overflow-wrap:anywhere}
 #treasure .ea-tags{display:flex;flex-wrap:wrap;gap:2px 14px;margin:10px 0 0;color:#23465e;font-size:15px;font-weight:700}
 #treasure .ea-map{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;color:#23465e;font-size:16px;font-weight:700;text-underline-offset:4px}
+#treasure .ea-tk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 0 0;padding-right:calc(var(--r)*40)}#treasure .ea-tk small{font-size:15px;font-weight:700;color:#7a4a22}
 #treasure .ea-stamp{position:absolute;right:calc(var(--r)*-62);bottom:calc(var(--r)*-94);translate:50% 50%;display:grid;place-content:center;justify-items:center;width:calc(var(--r)*106);aspect-ratio:1;color:#b3261e;rotate:-12deg;mix-blend-mode:multiply;pointer-events:none}
 #treasure .ea-stamp b{font:900 calc(var(--r)*27)/1.1 var(--px);letter-spacing:.04em}
 #treasure .ea-stamp small{font:900 calc(var(--r)*17)/1.2 var(--px);letter-spacing:.2em}
-#treasure .ea-x{position:absolute;top:calc(var(--r)*-84);right:calc(var(--r)*-118);display:grid;place-items:center;width:44px;height:44px;padding:0;border:2px solid #d6a447;border-radius:50%;background:#6a3b22;color:#fff3dc;font-size:20px;cursor:pointer;box-shadow:0 3px 4px rgba(43,20,16,.45)}
+#treasure .ea-x{position:absolute;top:calc(var(--r)*-100);right:calc(var(--r)*-118);display:grid;place-items:center;width:44px;height:44px;padding:0;border:2px solid #d6a447;border-radius:50%;background:#6a3b22;color:#fff3dc;font-size:20px;cursor:pointer;box-shadow:0 3px 4px rgba(43,20,16,.45)}
 /* 地板上的小黑板、盆栽、蛋糕盒、餅乾罐、紫色小花 */
 #treasure .rm-floor{--w:min(1080px,100vw - 32px);height:170px;margin-top:calc(var(--w)*.15 + 30px)}
 #treasure .rm-props{position:absolute;left:50%;bottom:60px;translate:-50%;width:var(--w);height:0;filter:var(--sp) drop-shadow(0 9px 6px rgba(43,20,16,.5))}
 #treasure .rm-props i{position:absolute;bottom:0;height:calc(var(--w)*var(--h));background:50% 100%/100% 100% no-repeat}
 #treasure .rm-props .e1{left:5%;--h:.17;aspect-ratio:261/278;background-image:url(../assets/museum/ea_board.webp)}
+#treasure .rm-props .e1[hidden]{display:none}
 #treasure .ea-chalk{position:absolute;left:30%;right:20%;top:14%;height:55%;gap:calc(var(--w)*.004);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f4f0e2;font:700 calc(var(--w)*.0125)/1.25 var(--px);text-align:center;text-shadow:0 0 2px rgba(255,255,255,.35)}
 #treasure .ea-chalk b{font-size:calc(var(--w)*.019);line-height:1.2;color:#ffe9a8}#treasure .ea-chalk em{font-style:normal;font-size:1.35em;color:#ffe9a8}
 #treasure .rm-props .e2{left:21%;--h:.15;aspect-ratio:244/300;background-image:url(../assets/museum/ea_plant.webp)}

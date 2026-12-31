@@ -6,7 +6,7 @@
 (()=>{
   const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const SRC=window.FWG;if(!SRC||!SRC.G)return;
-  const HR=m=>m>=60?Math.round(m/60).toLocaleString('en-US')+' 小時':m>0?'不到 1 小時':'還沒玩';
+  const HR=m=>m>=6000?Math.floor(m/60).toLocaleString('en-US')+' 小時':m>=60?Math.floor(m/60)+' 小時'+(m%60?` ${m%60} 分`:''):m>0?'不到 1 小時':'還沒玩';
   const COV=g=>{try{return SRC.cover(g)}catch(e){return '<div class="cv no" aria-hidden="true">STEAM</div>'}};
   const STEAM=g=>'https://store.steampowered.com/app/'+g.id+'/';
   const LS='fw-roll-pick';

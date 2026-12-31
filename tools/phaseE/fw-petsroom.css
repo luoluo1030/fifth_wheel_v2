@@ -110,3 +110,15 @@
 #petp .ptnav .btn{border:solid transparent;border-width:6px 10px;border-image:url(../assets/museum/plate.webp) 15 fill/5px;border-radius:0;background:none;box-shadow:none;color:#4a2b26;filter:drop-shadow(0 3px 2px rgba(43,20,16,.35))}
 @media(max-width:760px){#petp .pthero{grid-template-columns:minmax(0,1fr);padding:4px;gap:40px}#petp .pthero .ptph{border-width:20px}#petp .pthero .ptst{bottom:-28px}#petp .rm-floor{margin-top:34px}}
 @media(prefers-reduced-motion:reduce){#pets .fs-f{animation:none!important}#pets .fs-f i,#pets .fs-bb,#pets .lr-cat i,#pets .rp-t b i,#petp .lr-spr,#pets .lr-fire::before,#pets .lr-glow{animation:none}}
+/* 今天誰來迎接你：左下角探頭，手機放在快速選單上面，不蓋住按鈕 */
+.fw-hello{position:fixed;z-index:55;left:14px;bottom:0;display:flex;align-items:flex-end;pointer-events:none;translate:0 110%;transition:translate .6s cubic-bezier(.2,1.3,.4,1)}
+.fw-hello.on{translate:0 0}.fw-hello.on>*{pointer-events:auto}
+.fw-hello a{display:grid;justify-items:center;gap:6px;color:#3b2417;text-decoration:none}
+.fw-hello a i{display:block;background-size:400% 100%;background-repeat:no-repeat;animation:lr4 3s steps(4) infinite;filter:drop-shadow(0 4px 3px rgba(20,8,4,.5))}
+.fw-hello .fh-say{position:relative;box-sizing:border-box;max-width:min(230px,60vw);padding:8px 14px;border:3px solid #6b3b24;background:#fdf3dd;font-size:15px;line-height:1.4;text-align:center}
+.fw-hello .fh-say b{display:block;font-size:17px}.fw-hello .fh-say small{font-size:14px;font-weight:700;color:#6b4636}
+.fw-hello button{all:unset;box-sizing:border-box;align-self:flex-start;display:grid;place-items:center;width:44px;height:44px;margin-left:-6px;color:#fdf3dd;cursor:pointer;font-size:15px;filter:drop-shadow(0 1px 2px #000)}
+.fw-hello button:focus-visible,.fw-hello a:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+@media(max-width:760px){.fw-hello{bottom:calc(62px + env(safe-area-inset-bottom));z-index:58}.fw-hello:not(.on){translate:0 calc(100% + 80px)}}
+@media(prefers-reduced-motion:reduce){.fw-hello{transition:none}.fw-hello a i{animation:none!important}}
+@media print{.fw-hello{display:none}}
