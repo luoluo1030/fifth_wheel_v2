@@ -5,7 +5,7 @@
    - 卡牌櫃、像素博物館載入超過 0.6 秒才出現過場動畫（豆包玩毛線球），失敗會停下來並給重試 */
 {const {E}=FWK,SVG=(t,d)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="#e9d9b8"/><path d="M0 250h300v50H0z" fill="#b98a55"/>${d}<text x="150" y="222" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#4a2b26">${t}</text></svg>`);
   const fixd='<path d="M95 185 135 60h30l40 125h-18l-8-26h-58l-8 26zM126 143h48l-7-22h-34z" fill="#805035"/><path d="M60 185h180v10H60z" fill="#4a2b26"/>',bad=new Set(),held=i=>i.closest('a,button,label,summary,[role=button],[tabindex]'),en=()=>FWK.lang()==='en';
-  const inPage=i=>i.closest('.page,dialog')&&!i.closest('#hudb,#obs,.fwpl');
+  const inPage=i=>i.closest('.page,dialog,#links')&&!i.closest('#hudb,#obs,.fwpl');
   const bar=document.createElement('button');bar.type='button';bar.id='fw-imr';bar.className='btn';bar.hidden=true;document.body.append(bar);
   const tell=()=>{for(const i of[...bad])if(!i.isConnected)bad.delete(i);const n=[...bad].filter(i=>i.offsetParent).length;bar.hidden=!n;bar.textContent=`${n} 張圖載不到，再試一次`};
   const again=i=>{const o=i._fw;if(!o)return;bad.delete(i);i.classList.remove('fw-imx');delete i._fw;i.title=o.title;if(!o.title)i.removeAttribute('title');if(o.set)i.srcset=o.set;const u=o.src;i.src='';i.src=u+(/^(data|blob):/.test(u)?'':(u.includes('?')?'&':'?')+'r='+Date.now());tell()};
