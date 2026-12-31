@@ -69,7 +69,7 @@ rep('<style id="fw-p4">', """<style id="fw-nav1">
 .nav .fw-langdd>button.fw-snd[aria-expanded=true]{background:color-mix(in srgb,var(--banI) 12%,transparent)}
 .fw-langdd .sub{left:auto;right:0;min-width:120px}
 .fw-langdd .sub button{font:inherit;font-weight:700;text-align:left;padding:10px 12px;border:0;border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
-.fw-langdd .sub button[aria-current=true]{background:var(--ban);color:var(--banI)}
+.fw-langdd .sub button[aria-current=true],.fw-langdd .sub button[aria-current=true]:hover{background:var(--ban);color:var(--banI)}
 .fw-langdd .sub button:hover{background:color-mix(in srgb,var(--ban) 40%,transparent)}
 .nav .adm2{display:inline-flex;align-items:center;gap:4px;padding:8px 16px;border:2px solid var(--banI);border-radius:999px;font-weight:800;font-size:15px;text-decoration:none;color:var(--banI);box-shadow:0 3px 0 var(--banI);white-space:nowrap}
 .nav .adm2:hover{background:color-mix(in srgb,var(--banI) 10%,transparent)}
