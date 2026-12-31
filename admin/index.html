@@ -4150,25 +4150,34 @@ function startToys(){if(!$('tsList'))return;db.collection('toys').onSnapshot(s=>
    pr 價格、shop 店家只留在後台，資料匯出不會放到網站。價格欄不要放範例金額：剛好填一樣的數字時，資料 repo 的 leak_check 會當成外洩、擋下整次匯出。 */
 let WANTS={};
 const WTK=[['game','🎮 遊戲'],['vinyl','💿 黑膠'],['card','🃏 卡牌'],['toy','🧸 盒玩模型'],['book','📚 書'],['gear','🎙 裝備'],['wear','👗 穿搭'],['other','🎁 其他']];
-const WTKN=Object.fromEntries(WTK),WTS=[['want','想要'],['save','存錢中'],['got','已入手']],WTSN=Object.fromEntries(WTS);
+const WTKN=Object.fromEntries(WTK),WTS=[['want','想要'],['save','存錢中'],['got','已入手'],['drop','撤回申請']],WTSN=Object.fromEntries(WTS);
 const WTF=[{k:'n',label:'名稱',max:80,ph:'例如：想收的那台掌機'},{k:'k',label:'類別',list:WTK},
-  {k:'st',label:'狀態（已入手的會排到最後）',list:WTS},{k:'lv',label:'想要程度',list:[['1','★ 有緣再說'],['2','★★ 很想要'],['3','★★★ 非要不可']]},
+  {k:'st',label:'狀態（已入手排最後，撤回的收進抽屜）',list:WTS},{k:'lv',label:'想要程度',list:[['1','★ 有緣再說'],['2','★★ 很想要'],['3','★★★ 非要不可']]},
+  {k:'ask',label:'申請日期',type:'date'},{k:'gotd',label:'入手日期（改成已入手時自動填今天）',type:'date'},
+  {k:'col',label:'對應的館藏（已入手才用；先選類別，再打名稱挑）',max:160,ph:'還沒建檔就空著，網站會寫「整理中」'},
+  {k:'dropd',label:'撤回日期（改成撤回時自動填今天）',type:'date'},{k:'dropx',label:'撤回原因（會公開；重新申請後也會留著）',max:200,ph:'例如：家裡真的放不下'},
   {k:'link',label:'商品連結（選填，會公開）',max:500,ph:'https://'},{k:'order',label:'排序（數字小的在前）',type:'number'},
   {k:'shop',label:'🔒 店家（不會上網站）',max:80},{k:'pr',label:'🔒 價格（不會上網站）',max:30},
   {k:'why',label:'想要的理由',type:'textarea',full:1,max:300},{k:'pub',label:'公開到網站和博物館',type:'check'}];
-const wtSort=(a,b)=>(a.st==='got')-(b.st==='got')||(+a.order||0)-(+b.order||0)||(+b.lv||1)-(+a.lv||1)||String(a.n).localeCompare(String(b.n));
+/* 館藏清單：跟類別同一館。欄位裡顯示「名稱（編號）」，存檔只存編號 */
+const WTC={toy:()=>Object.values(TOYS).map(x=>[x.id,x.n]),vinyl:()=>Object.entries(VIN).map(([k,x])=>[x.id||k,x.t]),card:()=>Object.values(CARDS).map(x=>[x.id,[x.n,x.no].filter(Boolean).join(' ')]),book:()=>Object.values(BOOKS).map(x=>[x.id,x.n]),
+  gear:()=>Object.values(GEAR).map(x=>[x.id,x.mdl||x.n]),wear:()=>Object.values(OUTFITS).map(x=>[x.id,[x.d,x.t].filter(Boolean).join(' ')]),game:()=>GL.map(g=>[String(g[0]),GN[g[0]]||g[1]])};
+const wtcList=k=>{try{return (WTC[k]?.()||[]).filter(x=>x[0])}catch(e){return[]}};
+const wtcId=v=>{const m=/（([\w-]+)）\s*$/.exec(v);return m?m[1]:v.trim()};
+const wtSort=(a,b)=>({got:1,drop:2}[a.st]||0)-({got:1,drop:2}[b.st]||0)||(+a.order||0)-(+b.order||0)||(+b.lv||1)-(+a.lv||1)||String(a.n).localeCompare(String(b.n));
 function renderWants(){const A=Object.values(WANTS).sort(wtSort);
   $('wtList').innerHTML=A.length?`<div class="pphg">${A.map(t=>`<button class="card petc" type="button" data-wt="${esc(t.id)}"><div class="ph" ${bg(t.img)} style="aspect-ratio:1">${t.img?'':(WTKN[t.k]||'🎁').split(' ')[0]}</div><b>${esc(t.n||'未命名')}</b><span>${'★'.repeat(+t.lv||1)}・${WTSN[t.st]||'想要'}${t.pub===true?'':'・不公開'}</span></button>`).join('')}</div>`
     :'<p class="note">清單還是空的，按「＋ 新增想入手的東西」開始。</p>'}
-function wantForm(t){t=t||{id:'',pub:true,k:'game',st:'want',lv:2,order:Object.values(WANTS).reduce((m,x)=>Math.max(m,+x.order||0),0)+1};
-  const fld=f=>{const val=t[f.k]??'',lab=`<span>${esc(f.label)}</span>`;
+function wantForm(t){t=t||{id:'',pub:true,k:'game',st:'want',lv:2,ask:tpeDay(),order:Object.values(WANTS).reduce((m,x)=>Math.max(m,+x.order||0),0)+1};
+  const cols=wtcList(t.k),cn=cols.find(x=>String(x[0])===String(t.col));
+  const fld=f=>{const val=f.k==='col'&&t.col?`${cn?cn[1]:'找不到這件'}（${t.col}）`:t[f.k]??'',lab=`<span>${esc(f.label)}</span>`;
     if(f.type==='check')return `<label class="ck" style="display:flex;align-items:center;gap:8px"><input type="checkbox" style="width:22px;height:22px;flex:none;margin:0" name="${f.k}"${val===true?' checked':''}> ${esc(f.label)}</label>`;
     if(f.type==='textarea')return `<label class="full" style="grid-column:1/-1">${lab}<textarea name="${f.k}" maxlength="${f.max}" placeholder="為什麼想要它？">${esc(val)}</textarea></label>`;
     if(f.list)return `<label>${lab}<select name="${f.k}">${f.list.map(([k,n])=>`<option value="${k}"${String(val)===k?' selected':''}>${n}</option>`).join('')}</select></label>`;
-    return `<label>${lab}<input name="${f.k}" type="${f.type||'text'}"${f.max?` maxlength="${f.max}"`:''}${f.ph?` placeholder="${esc(f.ph)}"`:''} value="${esc(val)}"></label>`};
+    return `<label>${lab}<input name="${f.k}"${f.k==='col'?' list="wtcl"':''} type="${f.type||'text'}"${f.max?` maxlength="${f.max}"`:''}${f.ph?` placeholder="${esc(f.ph)}"`:''} value="${esc(val)}"></label>`};
   $('wtEdit').innerHTML=`<form class="card" id="wtF" data-id="${esc(t.id)}" style="margin-bottom:14px"><h3 style="margin:0 0 10px">${t.id?'編輯':'新增'}想入手的東西</h3>
     <div style="display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px"><label class="pthumb" style="display:grid;gap:6px;cursor:pointer;width:140px"><div class="ph" ${bg(t.img)} style="aspect-ratio:1;border:2px solid var(--line);border-radius:10px;background:var(--bg) center/contain no-repeat;display:grid;place-items:center">${t.img?'':'📷'}</div><span class="note" style="margin:0">照片（選填，不裁切）</span><input type="file" accept="image/*" data-wtimg hidden></label><button class="btn" type="button" id="wtImgX"${t.img?'':' style="display:none"'}>移除照片</button><input type="hidden" name="img" value="${esc(t.img||'')}"></div>
-    <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">${WTF.map(fld).join('')}</div>
+    <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">${WTF.map(fld).join('')}</div><datalist id="wtcl">${cols.map(([i,n])=>`<option value="${esc(n)}（${esc(i)}）">`).join('')}</datalist>
     <p class="note" id="wtMsg"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" type="submit">存檔</button><button class="btn" type="button" id="wtX">取消</button>${t.id?'<button class="btn" type="button" id="wtDel">刪除</button>':''}</div></form>`;
   const ph=$('wtF').querySelector('.ph');if(t.img)ph.style.backgroundImage=`url('${blob(t.img)}')`;
   $('wtF').scrollIntoView({block:'start',behavior:'smooth'})}
@@ -4177,6 +4186,8 @@ function startWants(){if(!$('wtList'))return;db.collection('want').onSnapshot(s=
   $('wtList').addEventListener('click',e=>{const b=e.target.closest('[data-wt]');if(b)wantForm(WANTS[b.dataset.wt])});
   const msg=t=>{const m=$('wtMsg');if(m)m.textContent=t};
   const setImg=id=>{const f=$('wtF'),ph=f.querySelector('.ph');f.querySelector('[name="img"]').value=id;ph.style.backgroundImage=id?`url('${blob(id)}')`:'none';ph.textContent=id?'':'📷';$('wtImgX').style.display=id?'':'none'};
+  $('wtEdit').addEventListener('change',e=>{const f=$('wtF').elements;if(e.target.name==='k'){f.col.value='';$('wtcl').innerHTML=wtcList(e.target.value).map(([i,n])=>`<option value="${esc(n)}（${esc(i)}）">`).join('')}
+    if(e.target.name==='st'){if(f.st.value==='got'&&!f.gotd.value)f.gotd.value=tpeDay();if(f.st.value==='drop'&&!f.dropd.value)f.dropd.value=tpeDay()}});
   $('wtEdit').addEventListener('change',async e=>{if(!e.target.matches('[data-wtimg]')||!e.target.files?.[0])return;
     const form=$('wtF'),A=await getAssets();if(!A){toast('這個帳號不能上傳（需要編輯權限）');return}
     const G=FW.up(form,'img');try{msg('上傳中…');const b=await shrink(e.target.files[0],{max:1200});const up=await A.upload(FW.fileOf(b,'want'));if(!G.ok())return;setImg(up.id);msg('已上傳，記得按存檔')}
@@ -4188,6 +4199,8 @@ function startWants(){if(!$('wtList'))return;db.collection('want').onSnapshot(s=
   $('wtEdit').addEventListener('submit',async e=>{e.preventDefault();const F=new FormData(e.target),d={id:e.target.dataset.id||newId('wt'),img:String(F.get('img')||'')};
     for(const f of WTF)d[f.k]=f.type==='check'?F.has(f.k):f.type==='number'||f.k==='lv'?+F.get(f.k)||0:String(F.get(f.k)||'').trim();
     if(!d.n){msg('請填名稱');return}
+    d.col=wtcId(d.col);if(d.col&&!wtcList(d.k).some(x=>String(x[0])===d.col)){msg('找不到這件館藏，請從清單裡挑，或先空著');return}
+    if(d.ask&&d.gotd&&d.gotd<d.ask){msg('入手日期不能比申請日期早');return}
     if(d.link&&!/^https:\/\//.test(d.link)){msg('商品連結要是 https:// 開頭的網址');return}
     if(await save(db.doc('want/'+d.id),d,'已存檔，約 3 分鐘後會更新到網站和博物館'))$('wtEdit').innerHTML=''})}
 /* 🧪 基因彩蛋（2026-12-24）：資料在 gene 集合，博物館 2F 實驗室的鍊金台（興趣基因圖譜）用
@@ -4487,6 +4500,7 @@ function openGp(id,w){gpGame=String(id);const mine=(PEOPLE[myId]||{}).k||(MEM[0]
       <label>進度 %<input name="pc" type="number" min="0" max="100" step="5" value="${esc(r.pc??0)}"></label>
       <label>誰在玩<select name="who" data-gpwho>${MEM.map(m=>`<option value="${esc(m.k)}"${m.k===who?' selected':''}>${esc(m.name)}</option>`).join('')}<option value="w"${who==='w'?' selected':''}>伍輪全員</option></select></label>
       <label class="full">目前玩到哪（卡片上會顯示）<input name="at2" maxlength="40" value="${esc(r.where)}" placeholder="例如：第三章、鐵路蓋到北邊雪山"></label>
+      <fieldset class="full" data-tomb style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:0;padding:12px;border:2px dashed var(--line);border-radius:10px"${r.st==='棄坑'||r.tomb||r.rvd?'':' hidden'}><legend>🪦 墓誌（網站的棄坑墓園）</legend><label>死因<input name="tomb" maxlength="80" value="${esc(r.tomb||'')}" placeholder="例如：連教學都還沒看完就想睡了"></label><label>復活機率<input name="rev" maxlength="40" value="${esc(r.rev||'')}" placeholder="例如：除非聊天室強烈要求"></label><label>棄坑日（可空）<input name="td" type="date" value="${esc(r.td||'')}"></label><label>復活日（重新開玩時自動填）<input name="rvd" type="date" value="${esc(r.rvd||'')}"></label></fieldset>
       <label class="full">備註（只在後台看得到）<textarea name="note" maxlength="600" placeholder="例如：下次要先存檔再打 Boss">${esc(r.note)}</textarea></label>
       <div class="full act" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <label class="chk"><input type="checkbox" name="pub"${r.pub!==false?' checked':''}> 公開到網站</label>
@@ -4494,11 +4508,11 @@ function openGp(id,w){gpGame=String(id);const mine=(PEOPLE[myId]||{}).k||(MEM[0]
       </div></div></form>`;
   $('gpEdit').querySelector('h3').textContent=GN[gpGame]||('Steam '+gpGame);
   $('gpEdit').querySelector('[data-gpwho]').addEventListener('change',e=>openGp(gpGame,e.target.value));}
-$('gpEdit').addEventListener('change',e=>{if(e.target.name==='st'){const pc=$('gpEdit').querySelector('[name=pc]');if(['已破關','全成就'].includes(e.target.value))pc.value=100}});
+$('gpEdit').addEventListener('change',e=>{if(e.target.name==='st'){const f=e.target.form,o=GPS[gpCur]||{},dead=e.target.value==='棄坑';f.querySelector('[data-tomb]').hidden=!(dead||o.st==='棄坑'||o.tomb||o.rvd);f.elements.rvd.value=dead?'':o.st==='棄坑'&&!f.elements.rvd.value?tpeDay():f.elements.rvd.value;const pc=$('gpEdit').querySelector('[name=pc]');if(['已破關','全成就'].includes(e.target.value))pc.value=100}});
 $('gpEdit').addEventListener('submit',e=>{e.preventDefault();gmSave()});
 async function gpSave(f){const v=Object.fromEntries(new FormData(f));
   const pc=Math.max(0,Math.min(100,Math.round(+v.pc||0)));
-  const ok=await save(db.doc('progress/'+gpCur),{id:+gpGame,n:GN[gpGame]||'',st:v.st,pc,who:v.who,where:v.at2.trim(),note:v.note.trim(),pub:!!v.pub},'進度已存檔');
+  const ok=await save(db.doc('progress/'+gpCur),{id:+gpGame,n:GN[gpGame]||'',st:v.st,pc,who:v.who,where:v.at2.trim(),tomb:v.tomb.trim(),rev:v.rev.trim(),td:v.td,rvd:v.rvd,note:v.note.trim(),pub:!!v.pub},'進度已存檔');
   return ok}
 $('gpEdit').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;if(!twoStep(b,'再按一次確定刪除'))return;
   try{await (async r=>{await FW.tm?.snap(r,'刪除');return r.delete()})(db.doc('progress/'+gpCur));toast('已刪除');setTimeout(gmFill,0)}catch(x){toast('刪除失敗：你可能沒有權限')}});

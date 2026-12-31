@@ -55,5 +55,20 @@
   const on=(id,v)=>document.querySelectorAll('#pets [data-pet]').forEach(e=>{const x=e.closest('.ptc,.lr-cat,.rp-t,.fs-f');if(x)x.classList.toggle('hi',v&&e.dataset.pet===id)});
   const pet=e=>{const c=e.target.closest?.('.ptc,.lr-cat,.rp-t,.fs-f');return c&&(c.dataset.pet||c.querySelector('.ptnow')?.dataset.pet)};
   const sec=document.getElementById('pets');for(const[n,v]of[['pointerover',1],['pointerout',0],['focusin',1],['focusout',0]])sec.addEventListener(n,e=>{const id=pet(e);if(id)on(id,!!v)});
+  /* 今天誰來迎接你（2026-12-31）：每天第一次打開首頁，貓和爬蟲裡隨機一位從左下角探頭，點了進牠的頁面。
+     用的是起居室這個時段的動作；同一天重新整理不再出現。?hello=1 可以強制看，?hello=<寵物 id> 指定哪一隻 */
+  (()=>{const K='fw-hello',day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date()),force=new URLSearchParams(location.search).get('hello');
+    const C=PALL.filter(p=>CATS[p.id]&&!FS[p.id]&&!p.rip);if(!C.length||document.documentElement.classList.contains('fw-obs')||new URLSearchParams(location.search).has('obs'))return;
+    const show=()=>{if(!/^#?(home)?$/.test(location.hash))return;removeEventListener('hashchange',show);
+      try{if(!force&&localStorage.getItem(K)===day)return;localStorage.setItem(K,day)}catch(e){if(!force)return}
+      const p=C.find(p=>p.id===force)||C[Math.floor(Math.random()*C.length)],t=hour(),v=CATS[p.id][1][t],z=Math.min(1,150/v[2],130/v[3]);
+      const d=document.createElement('aside');d.className='fw-hello';d.setAttribute('aria-label','今天來迎接你的小夥伴');
+      d.innerHTML=`<a href="#pet/${encodeURIComponent(p.id)}"><span class="fh-say"><b data-noi18n></b><small></small></span><i aria-hidden="true" style="width:${v[2]*z}px;height:${v[3]*z}px;${spr(CATS[p.id][0],t,v[4])}"></i></a><button type="button" aria-label="讓牠回去休息">✕</button>`;
+      d.querySelector('b').textContent=p.name;d.querySelector('small').textContent=v[5]+'，被你發現了';
+      const bye=()=>{d.classList.remove('on');setTimeout(()=>d.remove(),700)};d.querySelector('button').addEventListener('click',bye);
+      document.body.append(d);setTimeout(()=>d.classList.add('on'),60);addEventListener('hashchange',bye,{once:true});
+      let left=14000,at=0,tm=0;const go=()=>{at=Date.now();tm=setTimeout(bye,left)},hold=()=>{clearTimeout(tm);left=Math.max(3000,left-(Date.now()-at))};
+      d.addEventListener('pointerenter',hold);d.addEventListener('pointerleave',go);d.addEventListener('focusin',hold);d.addEventListener('focusout',go);go()};
+    addEventListener('hashchange',show);setTimeout(show,1200)})();
   window.FWpetnow=draw;draw();setInterval(()=>{const n=hour();if(n!==now){now=n;draw()}},60000);
 }

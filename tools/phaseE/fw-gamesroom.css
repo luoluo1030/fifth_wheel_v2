@@ -28,7 +28,7 @@
 #games #grid .rm-lab{order:3;margin-top:-25px;z-index:1;width:calc(100% - 8px);border-width:7px 12px;border-image-width:11px}
 #games #grid .rm-lab b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #games #grid .rm-lab small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#games .rm-lab small span+span{margin-left:.7em}
+/* 兩個人的時數並排，放不下就換行，不切掉 */#games #grid .rm-lab small:has(span){white-space:normal}#games .rm-lab small span{display:inline-block;margin:0 .35em;white-space:nowrap}
 #games .rm-fl{position:absolute;z-index:1;top:24px;left:9px;display:flex;gap:4px;pointer-events:none}
 #games .rm-fl i{font:700 12px/1.5 "Noto Sans TC",sans-serif;padding:1px 7px;background:#682d3d;color:#fff3dc;border:1px solid #d6a447}
 #games .rm-fl i+i,#games .rm-fl .a{background:#4f6128}

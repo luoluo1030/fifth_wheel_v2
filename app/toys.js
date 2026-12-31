@@ -119,6 +119,8 @@
     const loop=now=>{ob.style.transform=`rotateY(${Math.sin((now-t0)/1600)*8}deg)`;raf=requestAnimationFrame(loop)};
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)raf=requestAnimationFrame(loop);
     stop=()=>cancelAnimationFrame(raf)};
+  // 記住訪客自己按過的展示方式，下一件沿用（那件沒有就照預設順序）；3D 載入失敗退回照片時不改記錄
+  const TM='fw-toys-mode',mGet=()=>{try{return localStorage.getItem(TM)}catch(e){return ''}},mSet=m=>{try{localStorage.setItem(TM,m)}catch(e){}};
   const open=id=>{const t=SHOWN.find(x=>x.id===id)||ALL.find(x=>x.id===id);if(!t)return;cur=t;
     const M=modes(t),L=SHOWN.includes(t)?SHOWN:ALL,ix=L.indexOf(t);
     const dl=[['類型',KIND[t.k][1]],['系列',t.ser],['款號',t.no],['品牌',t.br],['比例',t.sc],['尺寸',t.sz],['收藏人',WN[t.who]],['入手',gotTxt(t.got)]].filter(x=>x[1]);
@@ -127,12 +129,12 @@
         <p class="ts-hint"></p>${M.length>1?`<div class="ts-modes" role="group" aria-label="展示方式">${M.map(([k,n])=>`<button type="button" data-tm="${k}" aria-pressed="false">${n}</button>`).join('')}</div>`:''}</div>
       <div class="ts-card"><p class="ts-cat">${KIND[t.k][0]} ${KIND[t.k][1]}${t.ser?`・${E(t.ser)}`:''}</p><h3>${E(t.n)}</h3>${t.sec?'<p class="ts-secb">★ 隱藏款</p>':''}
         <dl>${dl.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${t.story?`<p class="ts-story">${E(t.story)}</p>`:''}
-        <div class="ts-ctl"><button class="btn" type="button" data-tn="-1"${ix<1?' disabled':''}>‹ 上一件</button><button class="btn" type="button" data-tn="1"${ix>=L.length-1?' disabled':''}>下一件 ›</button><button class="btn" type="button" data-tx>關閉</button></div></div></div>`;
+        <div class="ts-ctl"><button class="btn" type="button" data-tn="-1"${ix<1?' disabled':''}>‹ 上一件</button><button class="btn" type="button" data-tn="1"${ix>=L.length-1?' disabled':''}>下一件 ›</button>${window.FWask?.('toy',t.id)||''}<button class="btn" type="button" data-tx>關閉</button></div></div></div>`;
     view.dataset.ix=ix;view._L=L;
     if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
-    stage(t,M[0]?.[0]||'img');dlg.scrollTop=0;setTimeout(()=>{dlg.scrollTop=0},60);window.FW?.sfx?.('slide')};
+    const lm=mGet();stage(t,(M.find(m=>m[0]===lm)||M[0])?.[0]||'img');dlg.scrollTop=0;setTimeout(()=>{dlg.scrollTop=0},60);window.FW?.sfx?.('slide')};
   view.addEventListener('click',e=>{const r=e.target.closest('[data-rot]');if(r){rot&&rot(+r.dataset.rot);return}
-    const m=e.target.closest('[data-tm]');if(m&&cur){stage(cur,m.dataset.tm);return}
+    const m=e.target.closest('[data-tm]');if(m&&cur){mSet(m.dataset.tm);stage(cur,m.dataset.tm);return}
     const n=e.target.closest('[data-tn]');if(n){const L=view._L||ALL,t=L[+view.dataset.ix+ +n.dataset.tn];if(t)open(t.id);return}
     if(e.target.closest('[data-tx]'))dlg.close()});
   dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});

@@ -227,7 +227,9 @@ rep("const lbShow=()=>{const x=LB[LI];if(!x)return;$l('plbi').src=x.src;", "cons
 rep("const GCN={b:", "window.FWG={G,G2,GC,cover};const GCN={b:")
 rep("const PG=[...document.querySelectorAll('.page')].map(x=>x.id);", "const PG=[...document.querySelectorAll('.page')].map(x=>x.id);FWG.PG=PG;")
 rep('</body>', '<script id="fw-rolljs">\n' + open(os.path.join(here, 'fw-roll.js'), encoding='utf-8').read() + '</script>\n</body>')
-rep("dex:['museum','games','games-done','kuso',", "dex:['museum','games','games-done','games-roll','kuso',")
+rep("dex:['museum','games','games-done','kuso',", "dex:['museum','games','games-done','games-roll','games-tomb','kuso',")
+# 2026-12-31：🪦 棄坑墓園（#games-tomb，fw-tomb.js；資料是進度 GP 裡標「棄坑」的，沒有就整頁不出現）
+rep('</body>', '<script id="fw-tombjs">\n' + open(os.path.join(here, 'fw-tomb.js'), encoding='utf-8').read() + '</script>\n</body>')
 # 2026-12-17：首頁「下一場」卡片加開台倒數（每 30 秒更新；時間未定、已經在開台就不顯示）
 rep("B.textContent=(whoName(n.r.who)+'：')+n.r.g+'（依週表推算）'};",
     "B.textContent=(whoName(n.r.who)+'：')+n.r.g+'（依週表推算）';"
@@ -595,7 +597,7 @@ rep('</body>', """<script id="fw-hallnav">
     n.innerHTML=[['上一間',p],['',['museum','🏛 回博物館大廳']],['下一間',x]].map(([t,x])=>`<a href="#${x[0]}"${t?'':' class="hall0"'}>${t?`<small>${t}</small>`:''}<b>${x[1]}</b></a>`).join('');s.append(n)};
   const near=(i,d)=>{for(let k=1;k<=A.length;k++){const x=A[(i+d*k+A.length*k)%A.length];if(open(x[0]))return x}};
   A.forEach(([h],i)=>put(h,near(i,-1),near(i,1)));
-  const g=A.findIndex(([h])=>h==='games');['kuso','games-roll'].forEach(h=>put(h,A[g],near(g,1)))}
+  const g=A.findIndex(([h])=>h==='games');['kuso','games-roll','games-tomb'].forEach(h=>put(h,A[g],near(g,1)))}
 </script>
 </body>""")
 rep('</head>', '<style id="fw-endcss">.hallnav{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;margin-top:34px}.hallnav .hall0{align-content:center;text-align:center}@media (max-width:760px){.hallnav{grid-template-columns:1fr 1fr}.hallnav .hall0{grid-column:1/-1;order:3}}.hallnav a{display:grid;gap:2px;padding:12px 16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none}.hallnav a:last-child{text-align:right}.hallnav a:hover{background:var(--ban);color:var(--banI)}.hallnav small{font-size:14px}.hallnav b{font-size:17px}.ts-no3d{display:block;font-size:14px;margin-top:6px}</style>\n</head>')
@@ -648,7 +650,7 @@ rep('按「↻ 翻面」', '按「翻面」')
 # 換頁：舊頁先淡出再換新頁；導覽列和手機底部選單不跟著閃
 rep("window.addEventListener('hashchange',()=>FW.vt(go));", "window.addEventListener('hashchange',()=>FW.vt(go,1));")
 # 糞作輪盤頁：上方「博物館」選單也要亮；通關神作：直接捲到篩選和清單
-rep("id==='kuso'?'games':id)", "id==='kuso'||id==='games-roll'?'games':id)")
+rep("id==='kuso'?'games':id)", "id==='kuso'||id==='games-roll'||id==='games-tomb'?'games':id)")
 rep("scrollIntoView();else window.scrollTo(0,0)};", "scrollIntoView();else if(h==='games-done')document.getElementById('chips').scrollIntoView({behavior:'instant'});else window.scrollTo(0,0)};")
 # 博物館大廳：遊戲框一有畫面就收掉「載入中」（原本要等所有圖片都下載完）
 rep("if(d.fw==='museum-h'&&d.h>200)f.style.height=Math.ceil(d.h)+'px';", "if(d.fw==='museum-h'&&d.h>200){f.style.height=Math.ceil(d.h)+'px';document.getElementById('musw')?.remove()}")
@@ -767,8 +769,8 @@ rep('''<div class="pttags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</
 rep('<h3 style="font-size:26px;margin:40px 0 0">📷 相片牆 <small style="font-size:15px;color:var(--soft)">', '<h3 class="rm-s">相片牆 <small>')
 rep('<h3 style="font-size:26px;margin:40px 0 0">📔 ${esc(p.name)}的日記</h3>', '<h3 class="rm-s">${esc(p.name)}的日記</h3>')
 rep("window.__petShow=show;", "window.__petShow=id=>{show(id);window.FWpetnow?.()};")
-ONROOM = ':is(' + ','.join('#' + h for h in ROOMS + ['games-roll', 'm-l', 'm-n', 'vote']) + ')'   # 後四頁是 fw-roll.js、fw-member.js、fw-vote.js 做出來的，佈景寫在那三支裡
-for f in ['fw-room', 'fw-vinylroom', 'fw-songsroom', 'fw-cardsroom', 'fw-closetroom', 'fw-gearroom', 'fw-timelineroom', 'fw-toysroom', 'fw-wantroom', 'fw-treasureroom', 'fw-filmsroom', 'fw-booksroom', 'fw-fanartroom', 'fw-lobby', 'fw-kusoroom', 'fw-petsroom', 'fw-rollroom', 'fw-memberroom', 'fw-voteroom']:
+ONROOM = ':is(' + ','.join('#' + h for h in ROOMS + ['games-roll', 'games-tomb', 'm-l', 'm-n', 'vote']) + ')'   # 後四頁是 fw-roll.js、fw-member.js、fw-vote.js 做出來的，佈景寫在那三支裡
+for f in ['fw-room', 'fw-vinylroom', 'fw-songsroom', 'fw-cardsroom', 'fw-closetroom', 'fw-gearroom', 'fw-timelineroom', 'fw-toysroom', 'fw-wantroom', 'fw-treasureroom', 'fw-filmsroom', 'fw-booksroom', 'fw-fanartroom', 'fw-lobby', 'fw-kusoroom', 'fw-petsroom', 'fw-rollroom', 'fw-tombroom', 'fw-memberroom', 'fw-voteroom']:
     rep('</head>', f'<style id="{f}">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read().replace('@ROOM 由', 'ROOM 由').replace('@ROOM', ONROOM) + '</style>\n</head>')
 rep('</body>', '<script id="fw-roomjs">\n' + open(os.path.join(here, 'fw-room.js'), encoding='utf-8').read() + '</script>\n</body>')
 rep('</body>', '<script id="fw-petsroomjs">\n' + open(os.path.join(here, 'fw-petsroom.js'), encoding='utf-8').read() + '</script>\n</body>')
@@ -922,4 +924,30 @@ rep("    if(d.showModal)d.showModal();else d.setAttribute('open','')});\n  draw(
 rep('</head>', '<style id="fw-news">\n' + open(os.path.join(here, 'fw-news.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('<section class="band page-home" id="fanblk"', '<section class="band page-home" id="nwblk" hidden aria-labelledby="nwt"><div class="wrap"><div class="nw-h"><h2 id="nwt">館長公告欄</h2><p>博物館最近的新東西</p></div><ul></ul></div></section>\n\n<section class="band page-home" id="fanblk"')
 rep('<script id="fw-tidyjs">', '<script id="fw-nwdata">\nconst NW=[];\n</script>\n<script id="fw-newsjs">\n' + open(os.path.join(here, 'fw-news.js'), encoding='utf-8').read() + '</script>\n<script id="fw-tidyjs">')
+# 2026-12-31：外部精修報告第五、六輪（遊戲收藏館、小夥伴）
+# 時數：不滿 100 小時寫到分鐘，100 小時以上只寫小時，一律不進位，篩選門檻才會和畫面一致
+rep("const hr=m=>m>=60?Math.round(m/60).toLocaleString('en-US')+' 小時':m>0?'不到 1 小時':'';", "const hr=m=>m>=6000?Math.floor(m/60).toLocaleString('en-US')+' 小時':m>=60?Math.floor(m/60)+' 小時'+(m%60?` ${m%60} 分`:''):m>0?'不到 1 小時':'';")
+# 篩選：第四格 p＝只在個人遊戲庫出現、c＝只在共同遊戲庫出現（合計和個人分清楚）
+rep("['100 小時以上',g=>g.h>=6000]", "['100 小時以上',g=>g.h>=6000,null,'p'],['兩人合計滿 100 小時',g=>g.h>=6000,null,'c'],['任一人滿 100 小時',g=>Math.max(g.hl||0,g.hn||0)>=6000,null,'c']")
+rep("['10 小時以下',g=>g.h>0&&g.h<600]", "['10 小時以下',g=>g.h>0&&g.h<=600,null,'p'],['兩人合計 10 小時以下',g=>g.h>0&&g.h<=600,null,'c']")
+rep("['全成就達成 💯',g=>g.a&&g.a[0]===g.a[1]]", "['全成就達成 💯',g=>full(g.a),null,'p'],['任一人全成就 💯',g=>full(g.al)||full(g.an),null,'c'],['兩人都全成就 💯',g=>full(g.al)&&full(g.an),null,'c']")
+rep("const FL=[['全部',", "const full=a=>!!a&&a[1]>0&&a[0]===a[1];const FL=[['全部',")
+rep('data-i="${i}" aria-pressed="${i===0}">${f[0]}', 'data-i="${i}" aria-pressed="${i===0}"${f[3]===\'c\'?\' hidden\':\'\'}>${f[0]}')
+rep("chips.querySelectorAll('.chip').forEach(c=>{if(+c.dataset.i===2)c.hidden=!hasLast});if(fi===2&&!hasLast){", "const no=i=>i===2?!hasLast:FL[i][3]===(w===2?'p':'c');chips.querySelectorAll('.chip').forEach(c=>{c.hidden=no(+c.dataset.i)});if(no(fi)){")
+# 全成就徽章：共同遊戲庫寫清楚是誰的；只有一人有成就紀錄時也標名字
+rep("(g.a&&g.a[1]&&g.a[0]===g.a[1]?'<i class=\"a\">全成就</i>':'')", "(g.own?(full(g.al)?'<i class=\"a\">珞珞全成就</i>':'')+(full(g.an)?'<i class=\"a\">諾琳全成就</i>':''):full(g.a)?'<i class=\"a\">全成就</i>':'')")
+rep("const ach=g=>g.al&&g.an?['al','an'].map(", "const ach=g=>g.own?['al','an'].filter(k=>g[k]&&g[k][1]).map(")
+rep("'還沒玩'}</i></div>`;\n", "'還沒玩'}</i></div>${g.hl&&g.hn?`<span class=\"hrs\">兩人合計 ${hr(g.h)}（各玩各的也算）</span>`:''}`;\n")
+# 共同遊戲庫的名牌要並排兩個人，只寫小時；分鐘在介紹卡裡
+rep("FWG.lab=g=>{const w=m=>m==null?'沒有':m?hr(m):'還沒玩';", "FWG.lab=g=>{const w=m=>m==null?'沒有':m?(g.own?hr(m).replace(/ \\d+ 分$/,''):hr(m)):'還沒玩';")
+# 想入手：唱片頁也能回看當初的申請單
+rep("const fl=flms().filter(f=>same(f,v)).slice(0,4);\n", "const fl=flms().filter(f=>same(f,v)).slice(0,4);\n      {const a=window.FWask?.('vinyl',v.id);if(a)box.insertAdjacentHTML('beforeend',`<p>${a}</p>`)}\n")
+# 近兩週：有幾款列幾款；一款都沒有才改列「累計玩最久」
+rep("const head=()=>{document.getElementById('recent').innerHTML=[...D].sort((a,b)=>(b.w||0)-(a.w||0)||b.last.localeCompare(a.last)).slice(0,3).map(", "const head=()=>{const rw=D.filter(g=>g.w>0).sort((a,b)=>b.w-a.w),top=rw.length?rw:D.filter(g=>g.h>0).sort((a,b)=>b.h-a.h);document.getElementById('grt').textContent=(WHO===2?{b:'兩人都有的遊戲',l:'珞珞獨有收藏',n:'諾琳獨有收藏'}[CM]:WHO?'大狼最近在受苦':'猩猩最近在受苦')+(rw.length?'':'：累計玩最久');document.getElementById('recent').innerHTML=top.slice(0,3).map(")
+rep("document.getElementById('grt').textContent=w===2?CT[CM]:T[w][1];", "")
+rep("const CT={b:'兩人都有的遊戲',l:'珞珞獨有收藏',n:'諾琳獨有收藏'};", "")
+# 小夥伴：沒量過的不顯示問號；家人寫清楚是一起養的（測驗也用同一句，見 fw4-glue.js）
+rep("  const fld=(l,v,w)=>v?`", "  const fld=(l,v,w)=>(v=/^[?？\\s]+$/.test(v||'')?'尚未測量':v)?`")
+rep("${fld('家人',p.owner)}", "${fld('家人',FWown(p.owner))}")
+rep("{/* 動物夥伴圖鑑 */", "window.FWown=o=>{const m=/^(\\S+)\\s*[&＆、]\\s*(\\S+)$/.exec(o||'');return m?`${m[1]}與${m[2]}共同飼養`:o||''};\n{/* 動物夥伴圖鑑 */")
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

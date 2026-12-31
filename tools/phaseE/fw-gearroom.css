@@ -64,3 +64,4 @@
 #gear .gr-air{width:calc(var(--k)*362);font-size:calc(var(--k)*60);letter-spacing:.04em}
 #gear .gr-pcs .gr-crt .gr-pch{display:flex}#gear .gr-crt .gr-pct{font-size:14px}#gear .gr-ci{padding:6px 4px}
 #gear .gr-tabs button,#gear .gr-bar .chip{padding:0 2px}#gear .gr-tabs,#gear .gr-bar,#gear .cdchips{gap:8px 6px}}
+#gear .gr-eqn{padding:18px 14px;text-align:center}#gear .gr-eqn p{margin:0 0 10px}

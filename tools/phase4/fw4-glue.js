@@ -26,7 +26,7 @@
     const sg=arr(SG).filter(x=>x&&x.t&&x.a);const sa=[...new Set(sg.map(x=>x.a))];
     if(sa.length>=3)shuf(sg).slice(0,5).forEach(x=>add(`歌回唱過的〈${x.t}〉原唱是誰？`,x.a,sa,`${x.who||'我們'}在歌回唱過這首`,()=>window.FWsongs?window.FWsongs.open(x.id):location.hash='#songs','歌回典藏廳'));
     const pets=arr(PETS).filter(p=>p&&p.name);
-    pets.forEach(p=>{const px=[p.title,p.kd].filter(Boolean).join('，'),pg=()=>{location.hash='#pet/'+encodeURIComponent(p.id)},pa='動物夥伴';if(p.owner)add(`「${p.name}」是誰家的主子？`,p.owner,['珞珞','諾琳','伍輪全員'].filter(x=>x!==p.owner),px,pg,pa);
+    pets.forEach(p=>{const px=[p.title,p.kd].filter(Boolean).join('，'),pg=()=>{location.hash='#pet/'+encodeURIComponent(p.id)},pa='動物夥伴';if(p.owner)add(`「${p.name}」是誰家的主子？`,FWown(p.owner),['珞珞','諾琳',FWown('珞珞 & 諾琳')].filter(x=>x!==FWown(p.owner)),px,pg,pa);
       if(p.food)add(`「${p.name}」最愛吃什麼？`,p.food,[...pets.map(x=>x.food),'罐罐','肉泥','雞胸肉','乾乾'],px,pg,pa);
       if(p.skill&&pets.length>1)add(`哪位主子的特技是「${p.skill}」？`,p.name,pets.map(x=>x.name),px,pg,pa);
       if(p.hate)add(`「${p.name}」最討厭什麼？`,p.hate,[...pets.map(x=>x.hate),'洗澡','吸塵器','剪指甲','看醫生'],px,pg,pa)});const hr=g=>Math.round(+g.h/60),gg=g=>()=>{location.hash='#games';setTimeout(()=>window.FWG?.find(g.id),150)};
