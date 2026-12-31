@@ -1071,6 +1071,20 @@ rep(""":'<span style="color:var(--soft)">沒有存檔連結</span>'}</li>`).join
 PKL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../presskit/list.json'), encoding='utf-8'))
 rep('<a href="presskit.zip" download><b>⬇ 下載全部（ZIP）</b><span>Logo、圖示、頭像、色碼</span></a><a href="og.png" download><b>品牌主視覺</b><span>1200×630 PNG</span></a><a href="icon-512.png" download><b>網站圖示</b><span>512×512 PNG</span></a>',
     f'<a href="presskit.zip" download><b>下載全部（ZIP）</b><span>介紹 PDF、插圖、頭像、標誌、色碼</span><small data-noi18n>{PKL["size"]}，{PKL["d"].replace("-", "/")}</small></a><details class="pkl"><summary>單獨下載</summary><div aria-live="polite"></div></details><p class="small">可用於合作宣傳、聯動縮圖與報導，請勿變形、改色或加上其他品牌。</p>')
+# 補充內容（fw-more.js）：黑膠帶路和便條、練歌筆記、成長手冊；排在主程式前面，第一次畫詳情時就用得到
+rep("${v.story?`<p class=\"vstory\">${esc(v.story)}</p>`:''}</div>", "${window.FWmo.lp(v)}</div>")
+rep("<ol>${v.tr.map(x=>`<li>${esc(x)}</li>`)", "<ol>${v.tr.map(x=>`<li${window.FWmo.isTk(v,x)?' class=\"mo-pick\"':''}>${esc(x)}${window.FWmo.isTk(v,x)?'<em>私心推薦</em>':''}</li>`)")
+rep(""":'<p style="color:var(--soft)">沒有公開回放，只留下日期</p>'}</li>`).join('')}</ol>`:''}`;""", """:'<p style="color:var(--soft)">沒有公開回放，只留下日期</p>'}</li>`).join('')}</ol>`:''}${window.FWmo.song(r)}`;""")
+rep("""      <h3 class="rm-s">相片牆 <small>""", """      ${window.FWmo.pet(p,ph,ds)}
+      <h3 class="rm-s">相片牆 <small>""")
+# 精華：成員和情緒兩排篩選可以交叉，各自清除；沒有任何標籤時只有成員那一排
+rep("""<small class="clp">參與：${pps(c).map(esc).join('、')}</small>`:''}</div>""", """<small class="clp">參與：${pps(c).map(esc).join('、')}</small>`:''}${mds(c).length?`<p class="mo-md">${mds(c).map(m=>`<span>${esc(m)}</span>`).join('')}</p>`:''}</div>""")
+rep("const card=(c,i)=>{const id=yt(c.url);", "const mds=c=>Array.isArray(c.md)?c.md.filter(x=>typeof x==='string'&&x):[];const card=(c,i)=>{const id=yt(c.url);")
+rep("let cw='';const clf=document.getElementById('clf');", "let cw='',cm='';const clf=document.getElementById('clf'),clm=document.createElement('div'),cms=[...new Set(L.flatMap(mds))];clm.id='clm';clm.className=clf.className;clm.setAttribute('role','group');clm.setAttribute('aria-label','情緒');if(cms.length)clf.after(clm);clm.addEventListener('click',e=>{const b=e.target.closest('[data-cm]');if(b){cm=b.dataset.cm;drawC();clm.querySelector(`[data-cm=\"${cm}\"]`)?.focus()}});document.getElementById('clg').addEventListener('click',e=>{if(e.target.closest('[data-cx]')){cw=cm='';drawC()}});")
+rep("const l=L.filter(c=>!cw||chn(c)===cw||pps(c).includes(cw));document.getElementById('clg').innerHTML=l.length?", "clm.innerHTML=['全部情緒',...cms].map((m,i)=>`<button class=\"chip\" type=\"button\" data-cm=\"${i?esc(m):''}\" aria-pressed=\"${(i?m:'')===cm}\">${esc(m)}</button>`).join('');const l=L.filter(c=>(!cw||chn(c)===cw||pps(c).includes(cw))&&(!cm||mds(c).includes(cm)));document.getElementById('clg').innerHTML=!l.length&&L.length?'<p class=\"lvo\">這個組合還沒有精華　<button type=\"button\" class=\"btn\" data-cx>清除條件</button></p>':l.length?")
+css = open(os.path.join(here, 'fw-more.css'), encoding='utf-8').read()
+rep('</head>', '<style id="fw-morecss">\n' + css + '</style>\n</head>')
+rep('<script id="fw-askjs">', '<script id="fw-morejs">\n' + open(os.path.join(here, 'fw-more.js'), encoding='utf-8').read() + '</script>\n<script id="fw-askjs">')
 for f in ['fw-first', 'fw-show', 'fw-bday', 'fw-lab']:
     rep('</head>', f'<style id="{f}css">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read() + '</style>\n</head>')
     rep('</body>', f'<script id="{f}js">\n' + open(os.path.join(here, f + '.js'), encoding='utf-8').read() + '</script>\n</body>')

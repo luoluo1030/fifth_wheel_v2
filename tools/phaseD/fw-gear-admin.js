@@ -10,6 +10,7 @@ const GRF=[{k:'n',label:'名稱',max:80,ph:'例如：主麥克風、珞珞的實
   {k:'cat',label:'分類',list:GRC,item:1},{k:'pc',label:'屬於哪台主機（電腦零件才選）',pcs:1,item:1},
   {k:'spec',label:'規格（一句話）',max:120,ph:'例如：12GB、16GB × 2、Ryzen 7 / RTX 4070 / 32GB'},{k:'yr',label:'入手年份',max:7,ph:'例如：2024 或 2024-03'},
   {k:'who',label:'誰在用',list:[['','不填'],['l','珞珞'],['n','諾琳'],['b','共用']]},{k:'st',label:'狀態',list:[['on','現役'],['off','退役']]},
+  {k:'ofy',label:'退役年份（退役了才填，不確定就空著）',max:7,ph:'例如：2025 或 2025-08'},{k:'pv',label:'用來換掉哪一件（選填，網站的演進史會連起來）',prev:1},
   {k:'tag',label:'一句吐槽（直接顯示在卡片上）',max:60,ph:'例如：完整收錄每一聲慘叫'},
   {k:'shop',label:'🔒 購入店家（不會上網站）',max:80},{k:'pr',label:'🔒 入手價格（不會上網站）',max:30,ph:'例如：NT$12,900'},
   {k:'note',label:'使用心得',type:'textarea',full:1,max:800},{k:'order',label:'排序（數字小的在前）',type:'number'},{k:'pub',label:'公開到網站',type:'check'}];
@@ -26,6 +27,7 @@ function gearForm(g){g=g||{id:'',t:'item',pub:true,st:'on',cat:'mic'};const isPc
   const fld=f=>{if(f.item&&isPc)return '';const val=g[f.k]??'';const lab=`<span>${esc(f.label)}</span>`;
     if(f.type==='check')return `<label class="ck"><input type="checkbox" name="${f.k}"${val!==false?' checked':''}> ${esc(f.label)}</label>`;
     if(f.type==='textarea')return `<label class="full">${lab}<textarea name="${f.k}" maxlength="${f.max}" placeholder="用起來的感覺、為什麼選它、小故事…">${esc(val)}</textarea></label>`;
+    if(f.prev)return `<label>${lab}<select name="${f.k}"><option value="">不填</option>${Object.values(GEAR).filter(x=>x.id!==g.id&&(x.t==='pc')===isPc).sort((a,b)=>(b.cat===g.cat)-(a.cat===g.cat)||grSort(a,b)).map(p=>`<option value="${esc(p.id)}"${val===p.id?' selected':''}>${esc([p.n,p.mdl].filter(Boolean).join('・'))}${p.st==='off'?'（退役）':''}</option>`).join('')}</select></label>`;
     if(f.pcs)return `<label>${lab}<select name="${f.k}"><option value="">不屬於主機（放器材架）</option>${P.map(p=>`<option value="${esc(p.id)}"${val===p.id?' selected':''}>${esc(p.n)}</option>`).join('')}</select></label>`;
     if(f.list)return `<label>${lab}<select name="${f.k}">${f.list.map(([k,n])=>`<option value="${k}"${val===k?' selected':''}>${n}</option>`).join('')}</select></label>`;
     return `<label${f.full?' class="full"':''}>${lab}<input name="${f.k}" type="${f.type||'text'}"${f.max?` maxlength="${f.max}"`:''}${f.ph?` placeholder="${esc(f.ph)}"`:''} value="${esc(val)}"></label>`};
@@ -33,7 +35,7 @@ function gearForm(g){g=g||{id:'',t:'item',pub:true,st:'on',cat:'mic'};const isPc
     <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px"><label class="pthumb" style="display:grid;gap:6px;cursor:pointer;width:140px"><div class="ph" ${bg(g.img)} style="aspect-ratio:1;border:2px solid var(--line);border-radius:10px;background:var(--bg) center/cover no-repeat;display:grid;place-items:center">${g.img?'':'📷'}</div><span class="note" style="margin:0">照片（裁成正方形）</span><input type="file" accept="image/*" data-grimg hidden></label><input type="hidden" name="img" value="${esc(g.img||'')}"><input type="hidden" name="mov" value="${esc(g.mov||'')}">${g.mov?'<label class="ck"><input type="checkbox" name="movoff"> 移除動態版（只留照片）</label>':''}
     <p class="note" style="margin:0;flex:1;min-width:200px">${isPc?'主機先建好，再按「＋ 加零件」把 CPU、顯卡、記憶體…掛在底下，網站會排成一張規格單。':'電腦零件請選「屬於哪台主機」；麥克風、耳機這類實況器材不用選，會放在網站的器材架。'}🔒 欄位只存在後台。</p></div>
     <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">${GRF.map(fld).join('')}</div>
-    <p class="note" id="grMsg"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" type="submit">存檔</button><button class="btn" type="button" id="grX">取消</button>${g.id?'<button class="btn" type="button" id="grDel">刪除</button>':''}</div></form>`;
+    ${moHtml('gear',g)}<p class="note" id="grMsg"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" type="submit">存檔</button><button class="btn" type="button" id="grX">取消</button>${g.id?'<button class="btn" type="button" id="grDel">刪除</button>':''}</div></form>`;
   $('grF').scrollIntoView({block:'start',behavior:'smooth'})}
 function startGear(){if(!$('grList'))return;db.collection('gear').onSnapshot(s=>{GEAR={};s.docs.forEach(d=>GEAR[d.id]=d.data());renderGear()},err);
   $('grNewPc').addEventListener('click',()=>gearForm({id:'',t:'pc',pub:true,st:'on'}));
@@ -54,4 +56,6 @@ function startGear(){if(!$('grList'))return;db.collection('gear').onSnapshot(s=>
     d.img=String(F.get('img')||'');if(F.get('mov')&&!F.has('movoff'))d.mov=String(F.get('mov'));
     if(!d.n){$('grMsg').textContent='請填名稱';return}
     if(d.yr&&!/^\d{4}(-(0[1-9]|1[0-2]))?$/.test(d.yr)){$('grMsg').textContent='入手年份請填 2024 或 2024-03 這種格式';return}
-    if(await save(db.doc('gear/'+d.id),d,(t==='pc'?'主機':'裝備')+'已存檔，約 3 分鐘後會更新到網站'))$('grEdit').innerHTML=''})}
+    if(d.ofy&&!/^\d{4}(-(0[1-9]|1[0-2]))?$/.test(d.ofy)){$('grMsg').textContent='退役年份請填 2025 或 2025-08 這種格式';return}
+    if(d.yr&&d.ofy&&d.ofy.slice(0,4)<d.yr.slice(0,4)){$('grMsg').textContent='退役年份比入手還早，請再檢查一下';return}
+    if(await save(db.doc('gear/'+d.id),moClean({...d,...moRead(e.target)}),(t==='pc'?'主機':'裝備')+'已存檔，約 3 分鐘後會更新到網站'))$('grEdit').innerHTML=''})}

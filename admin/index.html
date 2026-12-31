@@ -1412,13 +1412,15 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
       <div class="fw5cg">${Object.entries(cap).map(([k,n])=>`<span><b>${k.replace('-','/')}</b>${n} 件・${lab(n,full)}</span>`).join('')}</div>
       <label>幾件算滿檔<input name="full" type="number" min="1" max="20" value="${full}" data-nodraft></label>
       <label class="full">合作常見問題（問題｜回答，一行一題；留白會用網站預設的 5 題）<textarea name="faq" rows="4" data-nodraft>${esc((BIZ.faq||[]).map(x=>x.q+'｜'+x.a).join('\n'))}</textarea></label>
+      <fieldset class="full" style="grid-column:1/-1;min-width:0;padding:12px;border:2px dashed var(--line);border-radius:10px;display:grid;gap:10px"><legend>合作規格表（有填的才會出現在網站；報價不要寫在這裡）</legend><label>Twitch 遊戲實況<input name="sp_tw" maxlength="200" data-nodraft value="${esc((BIZ.spec||{}).tw||'')}" placeholder="例如：時長、參與人數、回放保留多久"></label><label>YouTube 精華<input name="sp_yt" maxlength="200" data-nodraft value="${esc((BIZ.spec||{}).yt||'')}" placeholder="例如：影片長度、上架頻道、修改次數"></label><label>Shorts／Reels<input name="sp_sh" maxlength="200" data-nodraft value="${esc((BIZ.spec||{}).sh||'')}" placeholder="例如：比例、秒數、發布平台"></label><label>社群貼文<input name="sp_so" maxlength="200" data-nodraft value="${esc((BIZ.spec||{}).so||'')}" placeholder="例如：圖片數量、文案形式、標註方式"></label><label>多人聯動<input name="sp_co" maxlength="200" data-nodraft value="${esc((BIZ.spec||{}).co||'')}" placeholder="例如：成員組合、主台、企劃內容"></label><label>素材授權<input name="sp_li" maxlength="200" data-nodraft value="${esc((BIZ.spec||{}).li||'')}" placeholder="例如：使用期間、平台與範圍"></label><label>實體活動<input name="sp_ev" maxlength="200" data-nodraft value="${esc((BIZ.spec||{}).ev||'')}" placeholder="例如：出席形式、活動地區、交通安排"></label></fieldset>
       <label class="full">設備與好物（誰｜名稱｜說明｜連結｜圖片網址，後兩個選填）<textarea name="gear" rows="4" data-nodraft placeholder="珞珞｜Shure SM7B｜動態麥克風，吃雜音很乖｜https://…">${esc((BIZ.gear||[]).map(x=>[x.who||'',x.t,x.d||'',x.u||'',x.img||''].join('｜').replace(/｜+$/,'')).join('\n'))}</textarea></label>
       <div class="full act"><button class="btn p">存檔並更新燈號</button>${BIZ.at?`<span class="note">上次更新 ${new Date(BIZ.at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})}</span>`:''}</div>`};
   const saveBiz=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));const bad=[];
     const faq=rows(v.faq,20).filter(p=>p[0]&&p[1]).map(([q,a])=>({q:q.slice(0,80),a:a.slice(0,300)}));
     const gear=rows(v.gear,24).filter(p=>p[1]).map(([who,t,d,u,img])=>{const o={t:t.slice(0,60)};if(who)o.who=who.slice(0,20);if(d)o.d=d.slice(0,160);if(u){if(H(u))o.u=H(u);else bad.push(`「${t}」的連結要是 https`)}if(img){if(H(img))o.img=H(img);else bad.push(`「${t}」的圖片網址要是 https`)}return o});
     if(bad.length)return T(bad[0]);
-    try{await db().doc('cfg/biz').set({cap:capNow(),full:Math.max(1,Math.min(20,+v.full||3)),faq,gear,by:window.myId||'',at:Date.now()});document.activeElement?.blur();T('商務頁設定已存檔，約 3 分鐘後就會更新網站')}catch(x){console.warn(x);T('存檔失敗：你可能沒有編輯權限')}};
+    const spec=Object.fromEntries(Object.keys(v).filter(k=>k.startsWith('sp_')&&v[k].trim()).map(k=>[k.slice(3),v[k].trim()]));
+    try{await db().doc('cfg/biz').set({...(Object.keys(spec).length?{spec}:{}),cap:capNow(),full:Math.max(1,Math.min(20,+v.full||3)),faq,gear,by:window.myId||'',at:Date.now()});document.activeElement?.blur();T('商務頁設定已存檔，約 3 分鐘後就會更新網站')}catch(x){console.warn(x);T('存檔失敗：你可能沒有編輯權限')}};
 
   /* ---------- 結案戰報 ---------- */
   const ED=['待結案','已完成'];
@@ -2494,6 +2496,7 @@ function openSg(id,preset){sgCur=id||null;const r=(id&&SGS[id])||{t:preset||'',p
       <label class="full">標籤（用逗號分隔，例如：抒情, 動漫, 合唱）<input name="g" maxlength="120" value="${esc((r.g||[]).join(', '))}"></label>
       <div class="full"><b style="font-size:14px">演唱紀錄（${sgPerf.length} 次）</b><span class="note" style="margin:0 0 0 8px">VOD 和精華都選填，網站會優先放精華。Twitch VOD 會過期，想永久留的請補精華。每天早上 6 點會自動補 VOD、列出當天的 Twitch 剪輯。</span><div id="sgPerf" style="margin-top:6px">${sgPerfRows()}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" type="button" data-addp="today">🎤 今天又唱了一次</button><button class="btn" type="button" data-addp="">＋ 新增一次（自己填日期）</button></div></div>
+      ${moHtml('songs',r)}
       <label class="full">備註（只在後台看得到）<textarea name="note" maxlength="600" style="min-height:70px" placeholder="例如：要降兩個 key">${esc(r.note||'')}</textarea></label>
       <div class="full act" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <label class="chk"><input type="checkbox" name="pub"${r.pub!==false?' checked':''}> 公開到網站</label>
@@ -2513,7 +2516,7 @@ $('sgEdit').addEventListener('submit',async e=>{e.preventDefault();sgSync();cons
   const bad=sgPerf.find(x=>(x.u&&!okUrl(x.u))||(x.c&&!okUrl(x.c)));if(bad){toast('連結要是 https:// 開頭');return}
   const perf=sgPerf.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.d)).map(({u,c,tm,...o})=>({...o,...(u?{u}:{}),...(c?{c}:{}),...(tm?{tm}:{})})).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,300);
   const id=sgCur||sgId();
-  const ok=await save(db.doc('songs/'+id),{id,t,a:v.a.trim(),l:v.l,who:v.who,g:v.g.split(/[,，、]/).map(x=>x.trim()).filter(Boolean).slice(0,8),perf,note:v.note.trim(),romaji:String(v.romaji||'').trim().slice(0,120),pub:!!v.pub},v.pub?'已存檔，約 3 分鐘後就會出現在網站':'已存成草稿（不公開）');
+  const nt=moRead(e.target).nt;const ok=await save(db.doc('songs/'+id),{...(nt?{nt}:{}),id,t,a:v.a.trim(),l:v.l,who:v.who,g:v.g.split(/[,，、]/).map(x=>x.trim()).filter(Boolean).slice(0,8),perf,note:v.note.trim(),romaji:String(v.romaji||'').trim().slice(0,120),pub:!!v.pub},v.pub?'已存檔，約 3 分鐘後就會出現在網站':'已存成草稿（不公開）');
   if(ok)$('sgEdit').innerHTML=''});
 $('sgnew').addEventListener('click',()=>{const t=$('sgq').value.trim();const hit=t&&sgFind(t);if(hit){openSg(hit)}else openSg(null,t);$('sgq').value=''});
 $('sgq').addEventListener('change',()=>{const hit=sgFind($('sgq').value);if(hit){openSg(hit);$('sgq').value=''}});
@@ -2566,7 +2569,7 @@ function field(f,v){const id='f_'+f.k;const L=`<label class="${f.full?'full':''}
 function mkEditor(cfg){const C=cfg;ED[C.coll]=C;DATA[C.coll]=DATA[C.coll]||{};
   C.open=(id,preset)=>{C.cur=id||null;const r=(id&&DATA[C.coll][id])||{...(preset||{})};
     $(C.edit).innerHTML=`<form class="card ge"><div class="rvh"><h3>${id?'編輯':'新增'}${esc(C.name)}</h3><span class="note" style="margin:0">${r.at?'上次修改 '+fmtT(r.at):''}</span></div>
-      ${C.top?C.top(r):''}<div class="rvf">${C.fields.map(f=>field(f,f.type==='parts'?r:r[f.k])).join('')}
+      ${C.top?C.top(r):''}<div class="rvf">${C.fields.map(f=>field(f,f.type==='parts'?r:r[f.k])).join('')}${moHtml(C.coll,r)}
       <div class="full act" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn p">存檔</button><button class="btn" type="button" data-cancel>收起</button>${id?`<button class="btn d" type="button" data-del>刪除</button>`:''}</div></div></form>`;
     $(C.edit).scrollIntoView({behavior:'smooth',block:'start'})};
   $(C.edit).addEventListener('click',async e=>{if(e.target.closest('[data-cancel]')){$(C.edit).innerHTML='';return}
@@ -2576,7 +2579,7 @@ function mkEditor(cfg){const C=cfg;ED[C.coll]=C;DATA[C.coll]=DATA[C.coll]||{};
     for(const f of C.fields){if(f.type==='parts'){v.p=fd.getAll('p');v.guests=String(fd.get('guests')??'').trim()}else if(f.type==='check')v[f.k]=fd.has(f.k);else if(f.type==='number'){const x=fd.get(f.k);v[f.k]=x===''||x==null?null:+x}else v[f.k]=String(fd.get(f.k)??'').trim()}
     const bad=C.check&&C.check(v);if(bad){toast(bad);return}
     const id=C.cur||newId(C.coll[0]);const old=DATA[C.coll][id]||{};
-    if(await save(db.doc(C.coll+'/'+id),{...(C.keep?C.keep(old):{}),...v,id},C.okMsg||'已存檔'))$(C.edit).innerHTML=''});
+    if(await save(db.doc(C.coll+'/'+id),moClean({...(C.keep?C.keep(old):{}),...v,...moRead(e.target),id}),C.okMsg||'已存檔'))$(C.edit).innerHTML=''});
   $(C.list).addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)C.open(b.dataset.open);if(C.onList)C.onList(e)});
   return C}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-new]');if(b&&ED[b.dataset.new==='key'?'keys':b.dataset.new==='deal'?'deals':b.dataset.new==='case'?'cases':b.dataset.new])ED[b.dataset.new==='key'?'keys':b.dataset.new==='deal'?'deals':b.dataset.new==='case'?'cases':b.dataset.new].open()});
@@ -2756,7 +2759,7 @@ function petForm(p){return `<form class="card" id="petF"><div class="rvh"><h3>${
   if(f.type==='color')return `<label>${f.label}<input type="color" name="${f.k}" value="${esc(/^#[0-9a-f]{6}$/i.test(v||'')?v:'#ffd23f')}" style="height:38px;padding:2px"></label>`;
   const val=f.k==='tags'?(Array.isArray(v)?v.join(', '):''):(v??'');
   return `<label class="${f.full?'full':''}">${f.label}<input name="${f.k}" ${f.type==='date'?'type="date"':f.type==='number'?'type="number" step="any"':''} maxlength="${f.max||40}" value="${esc(val)}" placeholder="${esc(f.ph||'')}"${f.list?` list="pl_${f.k}"`:''}>${f.list?`<datalist id="pl_${f.k}">${f.list.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:''}</label>`}).join('')}
-  <div class="full" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn p">存檔</button><button class="btn" type="button" data-pclose>收起</button>${p.id?'<button class="btn d" type="button" data-pdel>刪除這位夥伴</button>':''}<span class="note" style="margin:0">封面與滑過照片：存檔後在下面的相片牆設定。</span></div></div></form>`}
+  ${moHtml('pets',p)}<div class="full" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn p">存檔</button><button class="btn" type="button" data-pclose>收起</button>${p.id?'<button class="btn d" type="button" data-pdel>刪除這位夥伴</button>':''}<span class="note" style="margin:0">封面與滑過照片：存檔後在下面的相片牆設定。</span></div></div></form>`}
 function renderPetWork(){const p=curPet==='new'?{pub:true}:PETS[curPet];if(!p){$('petWork').innerHTML='';return}
   const act=document.activeElement;if(act&&$('petWork').contains(act)&&/INPUT|TEXTAREA|SELECT/.test(act.tagName)&&act.closest('#petF'))return; // 編輯中不重畫表單
   let h=`<div class="pwork">${petForm(p)}`;
@@ -2765,7 +2768,7 @@ function renderPetWork(){const p=curPet==='new'?{pub:true}:PETS[curPet];if(!p){$
       <div class="upz" style="margin:10px 0"><label class="btn p" style="display:inline-flex;cursor:pointer">上傳照片<input type="file" accept="image/*" multiple id="phUp" hidden></label><span class="note" id="phMsg" style="margin:0">可以一次選很多張；會自動縮小成 1600px 再上傳。</span></div>
       <div class="pphg">${ph.map(x=>`<div class="card pthumb" data-ph="${esc(x.id)}"><div class="ph" ${bg(x.a)}></div><div class="tg">${p.cover===x.id?'<span class="badge adm">封面</span>':''}${p.hover===x.id?'<span class="badge adm">滑過照片</span>':''}${x.pub===false?'<span class="badge off">不公開</span>':''}</div>
         <input data-f="cap" value="${esc(x.cap||'')}" maxlength="60" placeholder="照片說明（選填）"><input data-f="d" type="date" value="${esc(x.d||'')}">
-        <div class="row"><button class="btn" type="button" data-set="cover">設為封面</button><button class="btn" type="button" data-set="hover">設為滑過照片</button><button class="btn" type="button" data-pub>${x.pub===false?'改為公開':'不公開'}</button><button class="btn d" type="button" data-phdel>刪除</button></div></div>`).join('')||'<p class="msg">還沒有照片。</p>'}</div></div>`;
+        <div class="row"><button class="btn" type="button" data-set="cover">設為封面</button><button class="btn" type="button" data-set="hover">設為滑過照片</button><button class="btn" type="button" data-set="hph">${p.hph===x.id?'✓ ':''}第一次到家</button><button class="btn" type="button" data-set="bph">${p.bph===x.id?'✓ ':''}小時候</button><button class="btn" type="button" data-pub>${x.pub===false?'改為公開':'不公開'}</button><button class="btn d" type="button" data-phdel>刪除</button></div></div>`).join('')||'<p class="msg">還沒有照片。</p>'}</div></div>`;
     const ds=Object.values(PDI).filter(x=>x.pet===p.id).sort((a,b)=>String(b.d).localeCompare(a.d)||(b.at||0)-(a.at||0));
     h+=`<div class="card"><div class="rvh"><h3>日記（${ds.length}）</h3><button class="btn p" type="button" data-dnew>＋ 寫一篇日記</button></div><div id="dEdit"></div>
       <div class="pj" style="margin-top:10px">${ds.map(d=>`<div class="card drow"><div class="rvh"><b>${esc(d.d||'')}　${esc(d.t||'（無標題）')}</b><span class="badge${d.pub!==false?' adm':''}">${d.pub!==false?'公開':'草稿'}</span></div><span class="note" style="margin:0;white-space:pre-line">${esc(String(d.x||'').slice(0,120))}${String(d.x||'').length>120?'…':''}</span>${(d.ph||[]).length?`<div class="dph">${d.ph.map(i=>PPH[i]?`<span ${bg(PPH[i].a)}></span>`:'').join('')}</div>`:''}<div><button class="btn" type="button" data-dopen="${esc(d.id)}">編輯</button></div></div>`).join('')||'<p class="msg">還沒有日記。</p>'}</div></div>`}
@@ -2786,7 +2789,7 @@ $('petWork').addEventListener('submit',async e=>{e.preventDefault();const f=e.ta
     v.tags=v.tags?v.tags.split(/[,，、]/).map(x=>x.trim()).filter(Boolean).slice(0,8):[];
     if(!v.name){toast('請填名字');return}if(v.bday&&!/^(\d{4}-)?\d{2}-\d{2}$/.test(v.bday)){toast('生日格式要像 2021-05-20 或 05-20');return}
     const old=curPet!=='new'&&PETS[curPet]||{};const id=old.id||newId('pet');
-    if(await save(db.doc('pets/'+id),{...old,...v,id},'已存檔，約 3 分鐘後就會出現在網站')){curPet=id;document.activeElement&&document.activeElement.blur();setTimeout(renderPets,50)}}
+    if(await save(db.doc('pets/'+id),moClean({...old,...v,...moRead(f),id}),'已存檔，約 3 分鐘後就會出現在網站')){curPet=id;document.activeElement&&document.activeElement.blur();setTimeout(renderPets,50)}}
   if(f.id==='dF'){const fd=new FormData(f);const p=PETS[curPet];if(!p)return;const id=f.dataset.id||newId('pd');const old=PDI[id]||{};
     const v={id,pet:p.id,d:String(fd.get('d')||todayTpe()),t:String(fd.get('t')||'').trim(),x:String(fd.get('x')||'').trim(),who:String(fd.get('who')||''),ph:fd.getAll('ph').slice(0,12),pub:fd.has('pub')};
     if(!v.t&&!v.x&&!v.ph.length){toast('日記至少要有標題、內容或照片');return}
@@ -2797,7 +2800,7 @@ $('petWork').addEventListener('click',async e=>{const t=e.target;const p=PETS[cu
     try{for(const x of Object.values(PDI).filter(x=>x.pet===p.id))await (async r=>{await FW.tm?.snap(r,'刪除');return r.delete()})(db.doc('petdiary/'+x.id));for(const x of Object.values(PPH).filter(x=>x.pet===p.id))await (async r=>{await FW.tm?.snap(r,'刪除');return r.delete()})(db.doc('petph/'+x.id));await (async r=>{await FW.tm?.snap(r,'刪除');return r.delete()})(db.doc('pets/'+p.id));curPet=null;$('petWork').innerHTML='';toast('已刪除')}catch(x){toast('刪除失敗：你可能沒有權限')}return}
   const th=t.closest('[data-ph]');
   if(th&&p){const x=PPH[th.dataset.ph];if(!x)return;
-    const sb=t.closest('[data-set]');if(sb){const k=sb.dataset.set;await save(db.doc('pets/'+p.id),{...p,[k]:p[k]===x.id?'':x.id},p[k]===x.id?'已取消':k==='cover'?'已設為封面':'已設為滑過照片');return}
+    const sb=t.closest('[data-set]');if(sb){const k=sb.dataset.set;await save(db.doc('pets/'+p.id),{...p,[k]:p[k]===x.id?'':x.id},p[k]===x.id?'已取消':k==='cover'?'已設為封面':k==='hph'?'已設為第一次到家的照片':k==='bph'?'已設為小時候的照片':'已設為滑過照片');return}
     if(t.closest('[data-pub]')){await save(db.doc('petph/'+x.id),{...x,pub:x.pub===false},x.pub===false?'照片改為公開':'照片改為不公開');return}
     const db2=t.closest('[data-phdel]');if(db2){if(!twoStep(db2,'確定刪除？'))return;try{await (async r=>{await FW.tm?.snap(r,'刪除');return r.delete()})(db.doc('petph/'+x.id));
       const A=await getAssets();const still=Object.values(PPH).some(y=>y.id!==x.id&&y.a===x.a);if(A&&!still)A.delete(x.a).catch(()=>{});
@@ -2817,7 +2820,7 @@ let VIN={};
 const VINF=[{k:'t',label:'專輯名稱',max:80,req:1},{k:'sub',label:'專輯名稱小標',max:120,ph:'例如：《葬送的芙莉蓮》動畫原聲帶'},{k:'a',label:'歌手／樂團',max:300,req:1,full:1},{k:'y',label:'發行年',max:4,ph:'1999'},{k:'lb',label:'唱片公司',max:60},
   {k:'gn',label:'曲風（逗號分隔）',max:80,ph:'例如：City Pop, 爵士'},{k:'fmt',label:'版本',max:60,ph:'例如：透明紅彩膠、限量 500 張第 123 號'},{k:'who',label:'誰的收藏',list:[['l','珞珞'],['n','諾琳'],['b','兩個人的']]},{k:'got',label:'入手日期',type:'date'},{k:'shop',label:'購入店家',max:80,ph:'例如：佳佳唱片、日本 Tower Records 澀谷店'},{k:'pr',label:'入手價格',max:30,ph:'例如：NT$1,280'},{k:'prpub',label:'在網站顯示價格',type:'check'},
   {k:'sp',label:'Spotify 連結（專輯優先，沒有可放歌單或單曲）',max:200,ph:'https://open.spotify.com/album/… 或 /playlist/…',full:1},{k:'tr',label:'曲目（一行一首，可寫「A1 歌名」）',type:'textarea',full:1,max:3000},
-  {k:'intro',label:'專輯介紹',type:'textarea',full:1,max:1500},{k:'abio',label:'歌手／樂團介紹',type:'textarea',full:1,max:1500},{k:'story',label:'收藏小故事',type:'textarea',full:1,max:800},{k:'col',label:'圓標底色（沒有圓標照片時用）',type:'color'},{k:'order',label:'排序（數字小的在前）',type:'number'},{k:'pub',label:'公開到網站',type:'check'}];
+  {k:'intro',label:'專輯介紹',type:'textarea',full:1,max:1500},{k:'abio',label:'歌手／樂團介紹',type:'textarea',full:1,max:1500},{k:'story',label:'收藏小故事（網站會做成署名便條）',type:'textarea',full:1,max:800},{k:'tk',label:'私心推薦哪一首（要跟曲目裡的歌名一樣）',max:120},{k:'tm',label:'適合什麼時候聽',list:[['','不填'],['早上','早上'],['下午','下午'],['傍晚','傍晚'],['晚上','晚上'],['凌晨','凌晨'],['什麼時候都可以','什麼時候都可以']]},{k:'dk',label:'搭配的飲品或情境',max:60,ph:'例如：熱紅茶、下雨天'},{k:'first',label:'第一次聽的回憶',type:'textarea',full:1,max:400},{k:'col',label:'圓標底色（沒有圓標照片時用）',type:'color'},{k:'order',label:'排序（數字小的在前）',type:'number'},{k:'pub',label:'公開到網站',type:'check'}];
 const VIMG=[['f','封面'],['b','背面']];const VDN=3;
 const VDISC=(v,i)=>{const d=(v.d||[])[i]||{};return `<fieldset class="card" style="margin:0 0 10px;padding:10px"><legend style="font-weight:800">第 ${i+1} 張黑膠${i?'（沒有就留空）':''}</legend><div class="pphg" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr));align-items:end">${[['a','正面整張照片'],['b','背面整張照片'],['s','這張的小封套（選填）'],['sb','小封套背面（選填）']].map(([k,n])=>`<label class="pthumb" style="display:grid;gap:6px;cursor:pointer"><div class="ph" ${bg(d[k])} style="aspect-ratio:1;border:2px solid var(--line);border-radius:50%;background:var(--bg) center/cover no-repeat;display:grid;place-items:center">${d[k]?'':'💿'}</div><span class="note" style="margin:0">${n}</span><input type="file" accept="image/*" data-vimg="d${i}${k}" hidden></label><input type="hidden" name="d${i}${k}" value="${esc(d[k]||'')}">`).join('')}<label><span>這張的名稱（選填，例如 Season 1）</span><input name="d${i}n" maxlength="40" value="${esc(d.n||'')}"></label><label><span>黑膠顏色（沒照片時用）</span><input type="color" name="d${i}c" value="${esc(/^#[0-9a-f]{6}$/i.test(d.c||'')?d.c:'#161616')}"></label><label class="ck"><input type="checkbox" name="d${i}on"${i===0||(v.d||[])[i]?' checked':''}> 有這張</label></div></fieldset>`};
 function renderVin(){FW._VIN=VIN;try{FW.vinPriv?.render()}catch(e){}const L=Object.values(VIN).sort((a,b)=>(+a.order||0)-(+b.order||0)||String(a.t).localeCompare(b.t));
@@ -2846,6 +2849,7 @@ function startVinyl(){db.collection('vinyl').onSnapshot(s=>{VIN={};s.docs.forEac
     d.d=[0,1,2].filter(i=>F.has(`d${i}on`)).map(i=>({a:String(F.get(`d${i}a`)||''),b:String(F.get(`d${i}b`)||''),c:String(F.get(`d${i}c`)||'#161616'),s:String(F.get(`d${i}s`)||''),sb:String(F.get(`d${i}sb`)||''),n:String(F.get(`d${i}n`)||'').trim()}));if(!d.d.length)d.d=[{a:'',b:'',c:'#161616'}];
     if(!d.t||!d.a){$('vinMsg').textContent='請填專輯名稱和歌手';return}
     if(d.sp&&!/^https:\/\/open\.spotify\.com\/(intl-[a-z-]+\/)?(album|playlist|track)\/[A-Za-z0-9]{22}/.test(d.sp)){$('vinMsg').textContent='Spotify 連結要是專輯、歌單或單曲連結（open.spotify.com/album/…、/playlist/…）';return}
+    if(d.tk&&d.tr.length){const z=t=>String(t).toLowerCase().replace(/^[a-f]\d+[.、\s]+/i,'').replace(/\s/g,'');if(!d.tr.some(t=>z(t)===z(d.tk)||z(t).includes(z(d.tk)))){$('vinMsg').textContent='「私心推薦」的歌名在曲目裡找不到，請照曲目的寫法填';return}}
     if(await save(db.doc('vinyl/'+d.id),d,'唱片已存檔，約 3 分鐘後會更新到網站'))$('vinEdit').innerHTML=''})}
 /* 🃏 卡牌收藏（2026-12-19）：資料在 cards 集合，網站「博物館 → 卡牌收藏櫃」（#cards）
    build_admin_gh.py 把這段放進後台主程式（跟黑膠同一層），所以可以直接用 db、save、shrink、getAssets、blob、bg、esc、toast、twoStep、newId。
@@ -3678,6 +3682,7 @@ const GRF=[{k:'n',label:'名稱',max:80,ph:'例如：主麥克風、珞珞的實
   {k:'cat',label:'分類',list:GRC,item:1},{k:'pc',label:'屬於哪台主機（電腦零件才選）',pcs:1,item:1},
   {k:'spec',label:'規格（一句話）',max:120,ph:'例如：12GB、16GB × 2、Ryzen 7 / RTX 4070 / 32GB'},{k:'yr',label:'入手年份',max:7,ph:'例如：2024 或 2024-03'},
   {k:'who',label:'誰在用',list:[['','不填'],['l','珞珞'],['n','諾琳'],['b','共用']]},{k:'st',label:'狀態',list:[['on','現役'],['off','退役']]},
+  {k:'ofy',label:'退役年份（退役了才填，不確定就空著）',max:7,ph:'例如：2025 或 2025-08'},{k:'pv',label:'用來換掉哪一件（選填，網站的演進史會連起來）',prev:1},
   {k:'tag',label:'一句吐槽（直接顯示在卡片上）',max:60,ph:'例如：完整收錄每一聲慘叫'},
   {k:'shop',label:'🔒 購入店家（不會上網站）',max:80},{k:'pr',label:'🔒 入手價格（不會上網站）',max:30,ph:'例如：NT$12,900'},
   {k:'note',label:'使用心得',type:'textarea',full:1,max:800},{k:'order',label:'排序（數字小的在前）',type:'number'},{k:'pub',label:'公開到網站',type:'check'}];
@@ -3694,6 +3699,7 @@ function gearForm(g){g=g||{id:'',t:'item',pub:true,st:'on',cat:'mic'};const isPc
   const fld=f=>{if(f.item&&isPc)return '';const val=g[f.k]??'';const lab=`<span>${esc(f.label)}</span>`;
     if(f.type==='check')return `<label class="ck"><input type="checkbox" name="${f.k}"${val!==false?' checked':''}> ${esc(f.label)}</label>`;
     if(f.type==='textarea')return `<label class="full">${lab}<textarea name="${f.k}" maxlength="${f.max}" placeholder="用起來的感覺、為什麼選它、小故事…">${esc(val)}</textarea></label>`;
+    if(f.prev)return `<label>${lab}<select name="${f.k}"><option value="">不填</option>${Object.values(GEAR).filter(x=>x.id!==g.id&&(x.t==='pc')===isPc).sort((a,b)=>(b.cat===g.cat)-(a.cat===g.cat)||grSort(a,b)).map(p=>`<option value="${esc(p.id)}"${val===p.id?' selected':''}>${esc([p.n,p.mdl].filter(Boolean).join('・'))}${p.st==='off'?'（退役）':''}</option>`).join('')}</select></label>`;
     if(f.pcs)return `<label>${lab}<select name="${f.k}"><option value="">不屬於主機（放器材架）</option>${P.map(p=>`<option value="${esc(p.id)}"${val===p.id?' selected':''}>${esc(p.n)}</option>`).join('')}</select></label>`;
     if(f.list)return `<label>${lab}<select name="${f.k}">${f.list.map(([k,n])=>`<option value="${k}"${val===k?' selected':''}>${n}</option>`).join('')}</select></label>`;
     return `<label${f.full?' class="full"':''}>${lab}<input name="${f.k}" type="${f.type||'text'}"${f.max?` maxlength="${f.max}"`:''}${f.ph?` placeholder="${esc(f.ph)}"`:''} value="${esc(val)}"></label>`};
@@ -3701,7 +3707,7 @@ function gearForm(g){g=g||{id:'',t:'item',pub:true,st:'on',cat:'mic'};const isPc
     <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px"><label class="pthumb" style="display:grid;gap:6px;cursor:pointer;width:140px"><div class="ph" ${bg(g.img)} style="aspect-ratio:1;border:2px solid var(--line);border-radius:10px;background:var(--bg) center/cover no-repeat;display:grid;place-items:center">${g.img?'':'📷'}</div><span class="note" style="margin:0">照片（裁成正方形）</span><input type="file" accept="image/*" data-grimg hidden></label><input type="hidden" name="img" value="${esc(g.img||'')}"><input type="hidden" name="mov" value="${esc(g.mov||'')}">${g.mov?'<label class="ck"><input type="checkbox" name="movoff"> 移除動態版（只留照片）</label>':''}
     <p class="note" style="margin:0;flex:1;min-width:200px">${isPc?'主機先建好，再按「＋ 加零件」把 CPU、顯卡、記憶體…掛在底下，網站會排成一張規格單。':'電腦零件請選「屬於哪台主機」；麥克風、耳機這類實況器材不用選，會放在網站的器材架。'}🔒 欄位只存在後台。</p></div>
     <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">${GRF.map(fld).join('')}</div>
-    <p class="note" id="grMsg"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" type="submit">存檔</button><button class="btn" type="button" id="grX">取消</button>${g.id?'<button class="btn" type="button" id="grDel">刪除</button>':''}</div></form>`;
+    ${moHtml('gear',g)}<p class="note" id="grMsg"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" type="submit">存檔</button><button class="btn" type="button" id="grX">取消</button>${g.id?'<button class="btn" type="button" id="grDel">刪除</button>':''}</div></form>`;
   $('grF').scrollIntoView({block:'start',behavior:'smooth'})}
 function startGear(){if(!$('grList'))return;db.collection('gear').onSnapshot(s=>{GEAR={};s.docs.forEach(d=>GEAR[d.id]=d.data());renderGear()},err);
   $('grNewPc').addEventListener('click',()=>gearForm({id:'',t:'pc',pub:true,st:'on'}));
@@ -3722,7 +3728,9 @@ function startGear(){if(!$('grList'))return;db.collection('gear').onSnapshot(s=>
     d.img=String(F.get('img')||'');if(F.get('mov')&&!F.has('movoff'))d.mov=String(F.get('mov'));
     if(!d.n){$('grMsg').textContent='請填名稱';return}
     if(d.yr&&!/^\d{4}(-(0[1-9]|1[0-2]))?$/.test(d.yr)){$('grMsg').textContent='入手年份請填 2024 或 2024-03 這種格式';return}
-    if(await save(db.doc('gear/'+d.id),d,(t==='pc'?'主機':'裝備')+'已存檔，約 3 分鐘後會更新到網站'))$('grEdit').innerHTML=''})}
+    if(d.ofy&&!/^\d{4}(-(0[1-9]|1[0-2]))?$/.test(d.ofy)){$('grMsg').textContent='退役年份請填 2025 或 2025-08 這種格式';return}
+    if(d.yr&&d.ofy&&d.ofy.slice(0,4)<d.yr.slice(0,4)){$('grMsg').textContent='退役年份比入手還早，請再檢查一下';return}
+    if(await save(db.doc('gear/'+d.id),moClean({...d,...moRead(e.target)}),(t==='pc'?'主機':'裝備')+'已存檔，約 3 分鐘後會更新到網站'))$('grEdit').innerHTML=''})}
 /* 📚 萬象藏書閣（2026-12-19）：資料在 books 集合，網站「博物館 → 萬象藏書閣」（#books），博物館遊戲 2F 藏書閣也會讀
    build_admin_gh.py 把這段放進後台主程式（跟卡牌同一層），所以可以直接用 db、save、shrink、getAssets、blob、bg、esc、toast、twoStep、newId。
    st：reading 在讀／done 讀完／want 想讀。封面 img 照原圖比例，不裁切。
@@ -3737,6 +3745,7 @@ const BKF=[{k:'n',label:'書名',max:120,ph:'例如：原子習慣'},{k:'au',lab
   {k:'rate',label:'評分',list:[['','不評分'],...[5,4.5,4,3.5,3,2.5,2,1.5,1,.5].map(r=>[String(r),'★'.repeat(Math.floor(r))+(r%1?'½':'')+` ${r}`])]},
   {k:'tags',label:'標籤（用「、」或空格隔開）',max:120,ph:'例如：小說、推理'},
   {k:'one',label:'一句心得（書架上會先看到）',max:120,full:1,ph:'例如：一個晚上看完，結尾起雞皮疙瘩。'},
+  {k:'fav',label:'最喜歡的段落在哪裡（選填，會印在藏書章旁邊）',max:60,ph:'例如：第 7 章、第 183 頁'},
   {k:'quote',label:'金句摘錄',type:'textarea',full:1,max:600,ph:'書裡最喜歡的一句話'},
   {k:'note',label:'心得',type:'textarea',full:1,max:2000,ph:'讀完的感想、推薦給誰…'},
   {k:'link',label:'書籍介紹連結（https 開頭，選填）',max:300,full:1,ph:'例如博客來、讀墨的書籍頁'},
@@ -3816,7 +3825,7 @@ function filmForm(f){f=f||{id:'',pub:true,st:'done',k:'anime'};
     <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px"><label class="pthumb" style="display:grid;gap:6px;cursor:pointer;width:120px"><div class="ph" ${bg(f.img)} style="aspect-ratio:2/3;border:2px solid var(--line);border-radius:8px;background:var(--bg) center/cover no-repeat;display:grid;place-items:center">${f.img?'':'🎬'}</div><span class="note" style="margin:0">海報（裁成 2:3）</span><input type="file" accept="image/*" data-fmimg hidden></label><input type="hidden" name="img" value="${esc(f.img||'')}">
     <p class="note" style="margin:0;flex:1;min-width:200px">海報可以存官方海報圖再上傳。沒有海報時，網站會用片名畫一張色塊海報。看完要填「看完日期」，網站的膠卷才會排在正確的月份；最新看完的那部會上看板。🔒 欄位只存在後台。</p></div>
     <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">${FMF.map(fld).join('')}</div>
-    <p class="note" id="fmMsg"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" type="submit">存檔</button><button class="btn" type="button" id="fmX">取消</button>${f.id?'<button class="btn" type="button" id="fmDel">刪除</button>':''}</div></form>`;
+    ${moHtml('films',f)}<p class="note" id="fmMsg"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" type="submit">存檔</button><button class="btn" type="button" id="fmX">取消</button>${f.id?'<button class="btn" type="button" id="fmDel">刪除</button>':''}</div></form>`;
   $('fmF').scrollIntoView({block:'start',behavior:'smooth'})}
 function startFilms(){if(!$('fmList'))return;db.collection('films').onSnapshot(s=>{FILMS={};s.docs.forEach(d=>FILMS[d.id]=d.data());renderFilms()},err);
   $('fmNew').addEventListener('click',()=>filmForm());
@@ -3838,7 +3847,7 @@ function startFilms(){if(!$('fmList'))return;db.collection('films').onSnapshot(s
     if(d.yr&&!/^\d{4}$/.test(d.yr)){$('fmMsg').textContent='上映年份請填四位數字，例如 2023';return}
     if(d.link&&!/^https:\/\//.test(d.link)){$('fmMsg').textContent='預告片連結請用 https:// 開頭';return}
     if(d.spo&&!d.note)d.spo=false;
-    if(await save(db.doc('films/'+d.id),d,'影片已存檔，約 3 分鐘後會更新到網站'))$('fmEdit').innerHTML=''})}
+    if(await save(db.doc('films/'+d.id),moClean({...d,...moRead(e.target)}),'影片已存檔，約 3 分鐘後會更新到網站'))$('fmEdit').innerHTML=''})}
 /* 🎨 異想創意館（2026-12-19）：資料在 fanart 集合，網站「博物館 → 異想創意館」（#fanart）
    build_admin_gh.py 把這段放進後台主程式（跟卡牌同一層），所以可以直接用 db、save、getAssets、blob、bg、esc、toast、twoStep、newId、err。
    k：fan 觀眾二創／com 委託作品／gift 贈圖。ar 作者署名、al 作者連結（不能叫 by，by 是後台編輯者）。
@@ -4305,7 +4314,7 @@ function eaForm(x){x=x||{id:'',pub:true,k:'drink'};
     <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px"><label class="pthumb" style="display:grid;gap:6px;cursor:pointer;width:140px"><div class="ph" ${bg(x.img)}>${x.img?'':'📷'}</div><span class="note" style="margin:0">照片（選填，裁成正方形）</span><input type="file" accept="image/*" data-eaimg hidden></label><input type="hidden" name="img" value="${esc(x.img||'')}">
     <p class="note" style="margin:0;flex:1;min-width:200px">網站上飲料放在甜點櫃上層、美食放下層、餐廳是櫃台下的菜單卡，點開是一張店家收據卡。<br>🔒 隱私提醒：縣市、行政區、地圖連結只放<b>店家本身</b>的位置；不要寫「家附近」「每週幾都會去」這類會透露你們行蹤的字。${x.img?'<br><button class="btn" type="button" id="eaNoImg" style="margin-top:6px">移除照片</button>':''}</p></div>
     <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">${EAF.map(fld).join('')}</div>
-    <p class="note" id="eaMsg"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" type="submit">存檔</button><button class="btn" type="button" id="eaX">取消</button>${x.id?'<button class="btn" type="button" id="eaDel">刪除</button>':''}</div></form>`;
+    ${moHtml('eats',x)}<p class="note" id="eaMsg"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" type="submit">存檔</button><button class="btn" type="button" id="eaX">取消</button>${x.id?'<button class="btn" type="button" id="eaDel">刪除</button>':''}</div></form>`;
   $('eaF').scrollIntoView({block:'start',behavior:'smooth'})}
 function startTreasure(){if(!$('eaList'))return;db.collection('eats').onSnapshot(s=>{EATS={};s.docs.forEach(d=>EATS[d.id]=d.data());renderEats()},err);
   $('eaNew').addEventListener('click',()=>eaForm());
@@ -4332,7 +4341,7 @@ function startTreasure(){if(!$('eaList'))return;db.collection('eats').onSnapshot
     d.rate=Math.round(d.rate*2)/2;
     if(d.map&&!/^https:\/\//.test(d.map)){$('eaMsg').textContent='地圖連結請用 https:// 開頭';return}
     if(/家附近|住家|我家|老家|住的地方|公司附近/.test([d.x,d.how,d.area,d.city,(d.tags||[]).join(' ')].join(' '))){$('eaMsg').textContent='🔒 公開欄位裡有「家附近」之類的字，為了隱私請改掉（可以寫在私人筆記）';return}
-    if(await save(db.doc('eats/'+d.id),d,'推薦已存檔，約 3 分鐘後會更新到網站'))$('eaEdit').innerHTML=''})}
+    if(await save(db.doc('eats/'+d.id),moClean({...d,...moRead(e.target)}),'推薦已存檔，約 3 分鐘後會更新到網站'))$('eaEdit').innerHTML=''})}
 /* 🪪 館員證（2026-12-25）：crew 集合，文件 id 固定是 l（珞珞）和 n（諾琳）。
    網站「關於伍輪」介紹卡、成員頁（#m/l、#m/n）和博物館的工作證共用這一份；等級、常玩類型、收藏數由網站的 gen_crew.py 自動算。
    build_admin_gh.py 把這段放進後台主程式（跟基因彩蛋同一層），所以可以直接用 db、save、shrink、getAssets、blob、bg、esc、toast。
@@ -4463,6 +4472,43 @@ function startGames(){
     s.value=old;if(gmDirty('gp')){toast('這份進度還沒存檔，請先存檔再換');return}gmGp(v)},true);
   fetch('../games-lib.json').then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{for(const k of['l','n'])GM.lib[k]=new Map(j[k].map(g=>[String(g.id),g]));
     for(const k of['l','n'])for(const g of j[k])if(!GN[g.id]){GN[g.id]=g.n;GL.push([g.id,g.n])}gmDraw()}).catch(e=>console.warn('讀不到遊戲清單，改用內建的',e))}
+/* 補充內容（2026-12-31，外部精修第二批）：網站上「填了才會出現」的欄位，各表單共用這一套。
+   films.mo／gear.mo：珞珞和諾琳各寫各的（{l:{…},n:{…}}）；songs.nt：練歌筆記（on 勾了才公開）；hl.md 情緒標籤、hl.d 直播日期；
+   eats.vis 到訪紀錄、pets.grow 尺寸、pets.fst 第一次：一列一筆。存檔時 moRead(表單) 回傳要併進文件的欄位，空的不存。 */
+const MO5=[['','不填'],...[5,4.5,4,3.5,3,2.5,2,1.5,1,.5].map(r=>[String(r),`${r}／5`])];
+const MOOD=['珞珞崩潰','諾琳爆笑','CC 語出驚人','大梅神操作','全員失控','意外感動','經典失誤','聊天室搞事'];
+const MOD={
+  films:{key:'mo',per:1,t:'兩個人的心得（只寫一個人也可以，另一欄會顯示「還沒寫」）',f:[{k:'rate',l:'個人評分',o:MO5},{k:'ch',l:'最喜歡的角色',m:60},{k:'re',l:'願意重看嗎',o:[['','不填'],['yes','願意'],['mood','看心情'],['no','一次就夠']]},{k:'x',l:'心得',a:800},{k:'spo',l:'心得有雷（網站先摺起來）',c:1}]},
+  gear:{key:'mo',per:1,t:'使用心得（兩人各寫各的，填一欄就會顯示一欄）',f:[{k:'why',l:'入手理由',m:120},{k:'like',l:'最喜歡的地方',m:120},{k:'pain',l:'使用困擾',m:120},{k:'re',l:'會不會回購',o:[['','不填'],['yes','會'],['maybe','看價錢'],['no','不會']]},{k:'next',l:'下一步想升級',m:120}]},
+  songs:{key:'nt',t:'練歌筆記（勾「公開」才會出現在網站，沒勾就是草稿）',f:[{k:'lv',l:'練習難度',o:[['','不填'],...[1,2,3,4,5].map(n=>[String(n),`${n}／5`])]},{k:'like',l:'最喜歡的段落',m:120},{k:'hard',l:'演唱難點',m:120},{k:'re',l:'重唱意願',o:[['','不填'],['yes','想再唱'],['mood','看心情'],['no','先放著']]},{k:'next',l:'下次想挑戰',m:120},{k:'on',l:'公開練歌筆記',c:1}]},
+  hl:{flat:1,t:'名場面標籤（可以選好幾個；網站可以照情緒找影片）',f:[{k:'md',l:'情緒',g:MOOD},{k:'d',l:'直播日期（會連到那一場的節目單）',d:1}]},
+  eats:{rows:[{key:'vis',t:'到訪紀錄（一列是去一次；同一次點兩樣餐寫在同一列）',f:[{k:'d',l:'日期',d:1,q:1},{k:'o',l:'點了什麼',m:80,p:'例如：芋頭鮮奶、鹽酥雞'},{k:'x',l:'心得',m:200},{k:'lim',l:'季節限定',c:1}]}]},
+  pets:{rows:[{key:'grow',t:'成長紀錄（體重或體長填一個就可以）',f:[{k:'d',l:'量測日期',d:1,q:1},{k:'w',l:'體重',n:1},{k:'wu',l:'體重單位',o:[['g','公克'],['kg','公斤']]},{k:'l',l:'體長（公分）',n:1}]},{key:'fst',t:'第一次（例如第一次脫皮、第一次上直播）',f:[{k:'d',l:'日期',d:1,q:1},{k:'t',l:'發生什麼事',m:120,q:1}]}]}};
+const moIn=(f,v,at)=>{const A=`data-mf="${f.k}" data-nodraft ${at||''}`;
+  if(f.g)return`<div class="full" style="display:flex;flex-wrap:wrap;gap:6px 14px" role="group" aria-label="${f.l}">${f.g.map(x=>`<label class="chk"><input type="checkbox" data-mg="${f.k}" value="${esc(x)}"${(Array.isArray(v)?v:[]).includes(x)?' checked':''}> ${esc(x)}</label>`).join('')}</div>`;
+  if(f.c)return`<label class="chk"><input type="checkbox" ${A}${v===true?' checked':''}> ${f.l}</label>`;
+  if(f.o)return`<label>${f.l}<select ${A}>${f.o.map(([k,n])=>`<option value="${k}"${String(v??'')===k?' selected':''}>${n}</option>`).join('')}</select></label>`;
+  if(f.a)return`<label class="full" style="grid-column:1/-1">${f.l}<textarea ${A} maxlength="${f.a}" rows="3">${esc(v??'')}</textarea></label>`;
+  return`<label>${f.l}<input ${A} type="${f.d?'date':f.n?'number':'text'}"${f.n?' min="0" step="any"':''}${f.m?` maxlength="${f.m}"`:''} placeholder="${esc(f.p||'')}" value="${esc(v??'')}"></label>`};
+const moGrid='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;align-items:end';
+const moRow=(R,o)=>`<div data-mrow style="${moGrid};padding:10px;margin:0 0 8px;border:2px solid var(--line);border-radius:8px">${R.f.map(f=>moIn(f,o[f.k])).join('')}<button class="btn" type="button" data-mdel>刪掉這列</button></div>`;
+const moHtml=(c,r)=>{const M=MOD[c];r=r||{};if(!M)return'';const box=(t,h,at)=>`<fieldset class="full" ${at} style="grid-column:1/-1;min-width:0;margin:10px 0 0;padding:12px;border:2px dashed var(--line);border-radius:10px"><legend>${t}</legend>${h}</fieldset>`;
+  if(M.rows)return M.rows.map(R=>box(R.t,`<div data-mrows>${(Array.isArray(r[R.key])?r[R.key]:[]).map(o=>moRow(R,o||{})).join('')}</div><button class="btn" type="button" data-madd="${c}|${R.key}">＋ 加一列</button>`,`data-mo="${c}|${R.key}"`)).join('');
+  const v=M.flat?r:r[M.key]||{};
+  return box(M.t,M.per?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px">${[['l','珞珞'],['n','諾琳']].map(([p,n])=>`<div data-mp="${p}"><b>${n}</b><div style="${moGrid};margin-top:6px">${M.f.map(f=>moIn(f,(v[p]||{})[f.k])).join('')}</div></div>`).join('')}</div>`:`<div style="${moGrid}">${M.f.map(f=>moIn(f,v[f.k])).join('')}</div>`,`data-mo="${c}|"`)};
+const moGet=(el,F)=>{const o={};for(const f of F){if(f.g){const L=[...el.querySelectorAll(`[data-mg="${f.k}"]:checked`)].map(x=>x.value);if(L.length)o[f.k]=L;continue}
+  const x=el.querySelector(`[data-mf="${f.k}"]`);if(!x)continue;if(f.c){if(x.checked)o[f.k]=true;continue}const v=x.value.trim();if(!v)continue;if(f.n){if(+v>0)o[f.k]=+v}else o[f.k]=v}return o};
+/* 回傳要併進文件的欄位；整組都空的回傳 undefined（存檔時不會留下空欄位）。每一列沒填必填（日期、事情）的不存，並提醒 */
+function moRead(form){const o={};let miss=0;form.querySelectorAll('[data-mo]').forEach(b=>{const[c,k]=b.dataset.mo.split('|'),M=MOD[c];
+    if(k){const R=M.rows.find(r=>r.key===k);const L=[...b.querySelectorAll('[data-mrow]')].map(r=>moGet(r,R.f)).filter(x=>{const n=Object.keys(x).filter(y=>y!=='wu').length;if(!n)return false;const ok=R.f.every(f=>!f.q||x[f.k])&&(k!=='grow'||x.w||x.l);if(!ok)miss++;return ok}).map(x=>{if(!x.w)delete x.wu;return x}).sort((a,z)=>z.d.localeCompare(a.d)).slice(0,100);o[k]=L.length?L:undefined}
+    else if(M.flat){const v=moGet(b,M.f);for(const f of M.f)o[f.k]=v[f.k]}
+    else if(M.per){const v={};b.querySelectorAll('[data-mp]').forEach(p=>{const x=moGet(p,M.f);if(x.spo&&!x.x)delete x.spo;if(Object.keys(x).length)v[p.dataset.mp]=x});o[M.key]=Object.keys(v).length?v:undefined}
+    else{const v=moGet(b,M.f);o[M.key]=Object.keys(v).some(x=>x!=='on')?v:undefined}});
+  if(miss)toast(`有 ${miss} 列沒填日期或內容，那幾列沒有存`);return o}
+const moClean=d=>{for(const k in d)if(d[k]===undefined)delete d[k];return d};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-madd]'),x=e.target.closest('[data-mdel]');
+  if(a){const[c,k]=a.dataset.madd.split('|'),b=a.closest('[data-mo]').querySelector('[data-mrows]');b.insertAdjacentHTML('afterbegin',moRow(MOD[c].rows.find(r=>r.key===k),{d:todayTpe()}));b.querySelector('input:not([type=date])')?.focus()}
+  else if(x)x.closest('[data-mrow]').remove()});
 /* 🚃 移動商店（2026-12-31）：資料在 store 集合，網站「粉絲互動 → 移動商店」（#store）三節商店車廂
    build_admin_gh.py 把這段放進後台主程式（跟藏寶庫同一層），所以可以直接用 db、save、shrink、getAssets、blob、bg、esc、toast、twoStep、newId。
    一筆＝一件商品：k 車廂（goods 自製周邊／used 二手收藏／dl 數位商品）n 名稱 amt 售價 st（on 販售中／pre 預購中／sold 已售出）url 賣場連結 mk 賣場名稱

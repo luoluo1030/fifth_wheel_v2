@@ -97,7 +97,7 @@
     const note=f.note?(f.spo?`<div class="fm-spo"><button type="button" class="btn" data-fspo aria-expanded="false">⚠️ 心得有雷，點我展開</button><p class="fm-note" hidden>${E(f.note)}</p></div>`:`<p class="fm-note">${E(f.note)}</p>`):'';
     view.innerHTML=`<div class="fm-strip"><div class="fm-v"><div class="fm-big">${f.img?`<a href="${E(IMG(f.img,'f'))}" target="_blank" rel="noopener"><img src="${E(IMG(f.img,'f'))}" alt="${E(f.n)} 海報" decoding="async"></a>`:poster(f)}</div>
       <div class="fm-vi">${kTag(f)}<h3>${E(f.n)}</h3>${f.on?`<p class="fm-on">${E(f.on)}</p>`:''}${f.rate?`<p class="fm-rate">${stars(f.rate)} <small>${f.rate} / 5</small></p>`:''}
-      ${f.one?`<p class="fm-one">${E(f.one)}</p>`:''}<dl>${dl.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${note}
+      ${f.one?`<p class="fm-one">${E(f.one)}</p>`:''}<dl>${dl.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${note}${window.FWmo?.film(f)||''}
       ${window.FWrel?.forFilm?.(f)||''}${f.tags.length?`<p class="fm-tg">${f.tags.map(t=>`<span>#${E(t)}</span>`).join('')}</p>`:''}
       <div class="fm-ctl">${f.link&&/^https:\/\//.test(f.link)?`<a class="btn p" href="${E(f.link)}" target="_blank" rel="noopener">▶ 看預告</a>`:''}<button class="btn" type="button" data-fx>關閉</button></div></div></div></div>`;
     if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}window.FW?.sfx?.('slide')};

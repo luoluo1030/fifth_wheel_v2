@@ -74,10 +74,10 @@
 
   // ---------- 檢視窗 ----------
   const open=id=>{const b=ALL.find(x=>x.id===id);if(!b)return;window.FWseen?.('books',b.id,b.n,b.img);const n=days(b.sd,b.ed);
-    const dl=[['作者',b.au],['出版社',b.press],['誰讀的',WN[b.who]],['開始讀',dTxt(b.sd)],['讀完',b.ed&&dTxt(b.ed)+(n?`（讀了 ${n} 天）`:'')],['ISBN',b.isbn]].filter(x=>x[1]);
-    view.innerHTML=`<div class="bk-v"><div class="bk-big${b.img?'':' no'}">${b.img?`<a href="${E(IMG(b.img,'f'))}" target="_blank" rel="noopener"><img src="${E(IMG(b.img,'f'))}" alt="${E(b.n)} 封面" decoding="async"></a>`:cover(b)}</div>
+    const dl=[['作者',b.au],['出版社',b.press],['誰讀的',WN[b.who]],['開始讀',dTxt(b.sd)],['讀完',b.st!=='done'&&b.ed&&dTxt(b.ed)],['ISBN',b.isbn]].filter(x=>x[1]);
+    view.innerHTML=`<div class="bk-v"><div class="bk-big${b.img?'':' no'}${b.st==='reading'?' mo-rb':''}">${b.img?`<a href="${E(IMG(b.img,'f'))}" target="_blank" rel="noopener"><img src="${E(IMG(b.img,'f'))}" alt="${E(b.n)} 封面" decoding="async"></a>`:cover(b)}</div>
       <div class="bk-vi"><p class="bk-st">${ST[b.st][0]} ${ST[b.st][1]}</p><h3>${E(b.n)}</h3>${b.rate?`<p class="bk-rate">${stars(b.rate)} <small>${b.rate} / 5</small></p>`:''}
-      ${b.one?`<p class="bk-one">${E(b.one)}</p>`:''}<dl>${dl.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>
+      ${b.st==='done'&&window.FWmo?window.FWmo.seal(b,b.ed&&dTxt(b.ed)+(n?`（讀了 ${n} 天）`:'')):b.one?`<p class="bk-one">${E(b.one)}</p>`:''}<dl>${dl.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>
       ${b.quote?`<blockquote class="bk-q">${E(b.quote)}</blockquote>`:''}${b.note?`<p class="bk-note">${E(b.note)}</p>`:''}
       ${b.tags.length?`<p class="bk-tg">${b.tags.map(t=>`<span>#${E(t)}</span>`).join('')}</p>`:''}
       <div class="bk-ctl">${b.link&&/^https:\/\//.test(b.link)?`<a class="btn" href="${E(b.link)}" target="_blank" rel="noopener">看這本書的介紹 ↗</a>`:''}${window.FWask?.('book',b.id)||''}<button class="btn" type="button" data-bx>關閉</button></div></div></div>`;

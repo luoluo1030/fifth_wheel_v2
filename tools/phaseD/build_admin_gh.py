@@ -500,6 +500,22 @@ rep("...(vu?{v:vu}:{}),", "...(vu?{v:vu}:{}),...(v.ver?{ver:v.ver}:{}),...(v.vd?
 rep('wn:whoName,openRv};', "wn:whoName,openRv:id=>gmOpen(id,undefined,'rv')};")
 rep('function startPets(){', open(os.path.join(here, 'fw-games-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startTreasure();', 'startTreasure();startGames();')
+# 45. 補充內容（2026-12-31，fw-more-admin.js）：兩人心得、練歌筆記、情緒標籤、到訪紀錄、成長紀錄、黑膠推薦曲、合作規格
+rep('function startPets(){', open(os.path.join(here, 'fw-more-admin.js'), encoding='utf-8').read() + 'function startPets(){')
+rep("{k:'story',label:'收藏小故事',type:'textarea',full:1,max:800},{k:'col'", "{k:'story',label:'收藏小故事（網站會做成署名便條）',type:'textarea',full:1,max:800},{k:'tk',label:'私心推薦哪一首（要跟曲目裡的歌名一樣）',max:120},{k:'tm',label:'適合什麼時候聽',list:[['','不填'],['早上','早上'],['下午','下午'],['傍晚','傍晚'],['晚上','晚上'],['凌晨','凌晨'],['什麼時候都可以','什麼時候都可以']]},{k:'dk',label:'搭配的飲品或情境',max:60,ph:'例如：熱紅茶、下雨天'},{k:'first',label:'第一次聽的回憶',type:'textarea',full:1,max:400},{k:'col'")
+rep("    if(await save(db.doc('vinyl/'+d.id),d,", "    if(d.tk&&d.tr.length){const z=t=>String(t).toLowerCase().replace(/^[a-f]\\d+[.、\\s]+/i,'').replace(/\\s/g,'');if(!d.tr.some(t=>z(t)===z(d.tk)||z(t).includes(z(d.tk)))){$('vinMsg').textContent='「私心推薦」的歌名在曲目裡找不到，請照曲目的寫法填';return}}\n    if(await save(db.doc('vinyl/'+d.id),d,")
+rep("${C.fields.map(f=>field(f,f.type==='parts'?r:r[f.k])).join('')}", "${C.fields.map(f=>field(f,f.type==='parts'?r:r[f.k])).join('')}${moHtml(C.coll,r)}")
+rep("{...(C.keep?C.keep(old):{}),...v,id}", "moClean({...(C.keep?C.keep(old):{}),...v,...moRead(e.target),id})")
+rep('      <label class="full">備註（只在後台看得到）<textarea name="note" maxlength="600" style="min-height:70px" placeholder="例如：要降兩個 key">', '      ${moHtml(\'songs\',r)}\n      <label class="full">備註（只在後台看得到）<textarea name="note" maxlength="600" style="min-height:70px" placeholder="例如：要降兩個 key">')
+rep("const ok=await save(db.doc('songs/'+id),{id,t,", "const nt=moRead(e.target).nt;const ok=await save(db.doc('songs/'+id),{...(nt?{nt}:{}),id,t,")
+rep("""  <div class="full" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn p">存檔</button><button class="btn" type="button" data-pclose>""", """  ${moHtml('pets',p)}<div class="full" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn p">存檔</button><button class="btn" type="button" data-pclose>""")
+rep("save(db.doc('pets/'+id),{...old,...v,id},", "save(db.doc('pets/'+id),moClean({...old,...v,...moRead(f),id}),")
+rep('data-set="hover">設為滑過照片</button>', 'data-set="hover">設為滑過照片</button><button class="btn" type="button" data-set="hph">${p.hph===x.id?\'✓ \':\'\'}第一次到家</button><button class="btn" type="button" data-set="bph">${p.bph===x.id?\'✓ \':\'\'}小時候</button>')
+rep("k==='cover'?'已設為封面':'已設為滑過照片'", "k==='cover'?'已設為封面':k==='hph'?'已設為第一次到家的照片':k==='bph'?'已設為小時候的照片':'已設為滑過照片'")
+SPEC = [('tw', 'Twitch 遊戲實況', '時長、參與人數、回放保留多久'), ('yt', 'YouTube 精華', '影片長度、上架頻道、修改次數'), ('sh', 'Shorts／Reels', '比例、秒數、發布平台'), ('so', '社群貼文', '圖片數量、文案形式、標註方式'), ('co', '多人聯動', '成員組合、主台、企劃內容'), ('li', '素材授權', '使用期間、平台與範圍'), ('ev', '實體活動', '出席形式、活動地區、交通安排')]
+rep('''      <label class="full">設備與好物（誰｜名稱''', '''      <fieldset class="full" style="grid-column:1/-1;min-width:0;padding:12px;border:2px dashed var(--line);border-radius:10px;display:grid;gap:10px"><legend>合作規格表（有填的才會出現在網站；報價不要寫在這裡）</legend>''' + ''.join(f'<label>{n}<input name="sp_{k}" maxlength="200" data-nodraft value="${{esc((BIZ.spec||{{}}).{k}||\'\')}}" placeholder="例如：{h}"></label>' for k, n, h in SPEC) + '''</fieldset>
+      <label class="full">設備與好物（誰｜名稱''')
+rep("if(bad.length)return T(bad[0]);\n    try{await db().doc('cfg/biz').set({", "if(bad.length)return T(bad[0]);\n    const spec=Object.fromEntries(Object.keys(v).filter(k=>k.startsWith('sp_')&&v[k].trim()).map(k=>[k.slice(3),v[k].trim()]));\n    try{await db().doc('cfg/biz').set({...(Object.keys(spec).length?{spec}:{}),")
 # 44. 🚃 移動商店（2026-12-31，fw-store-admin.js；store 集合 → 網站「粉絲互動 → 移動商店」#store）
 BZBTN = '<button role="tab" aria-selected="false" data-p="biz">合作頁<small>公開的實績與受眾數據</small></button>'
 rep(BZBTN, '<button role="tab" aria-selected="false" data-p="mt">🚃 移動商店<small>商品上架、標成已售出</small></button>' + BZBTN)
