@@ -1013,7 +1013,7 @@ FW.picks.fix(typeof SG!=='undefined'&&Array.isArray(SG)?SG:[]);FW.picks.bar();
     const F=FAN&&typeof FAN==='object'?FAN:{};arr(F.memes).forEach(m=>m&&add('台內梗',m.w,m.d,()=>{location.hash='#fans'}));
     (window.FWSX||[]).forEach(f=>{try{f(add)}catch(e){}});
     return L};
-  const IC={'想入手':'🛒','藏寶庫':'🧁','卡牌':'🃏','盒玩':'🧸','穿搭':'👗','藏書':'📚','放映室':'🎞','裝備':'🎙','二創':'🎨','年表':'⏳','頁面':'🧭','遊戲':'🎮','黑膠':'💿','歌回':'🎤','精華':'🎬','動物':'🐾','台內梗':'💬'};
+  const IC={'想入手':'🛒','藏寶庫':'🧁','商品':'🚃','卡牌':'🃏','盒玩':'🧸','穿搭':'👗','藏書':'📚','放映室':'🎞','裝備':'🎙','二創':'🎨','年表':'⏳','頁面':'🧭','遊戲':'🎮','黑膠':'💿','歌回':'🎤','精華':'🎬','動物':'🐾','台內梗':'💬'};
   const dlg=document.createElement('dialog');dlg.id='fwk';dlg.className='fw-dlg fwk';dlg.setAttribute('aria-label','全站搜尋');
   dlg.innerHTML='<div class="fwk-h"><b>全站搜尋</b><button type="button" class="fw-dx" aria-label="關閉">✕</button></div><input id="fwkq" type="search" placeholder="搜尋遊戲、卡牌、收藏、黑膠、歌、精華、頁面…" aria-label="全站搜尋" autocomplete="off" role="combobox" aria-controls="fwkl" aria-expanded="true"><ul id="fwkl" role="listbox"></ul><p class="small" style="margin:8px 0 0;color:var(--soft)">↑↓ 選擇・Enter 前往・Esc 關閉　｜　快捷鍵 Ctrl+K／⌘K</p>';
   document.body.append(dlg);dlg.querySelector('.fw-dx').addEventListener('click',()=>dlg.close());let res=[],sel=0;

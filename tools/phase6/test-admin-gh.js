@@ -148,6 +148,16 @@ function repo(login,people,more={},push=true){ // 最小的假 GitHub
     ok(held&&await o.pg.evaluate(([f])=>{const e=document.getElementById(f);return e.dataset.id==='B'&&![...e.querySelectorAll('input[type=hidden]')].some(i=>i.value==='photoOfA')},[f]),(col==='vinyl'?'黑膠':'私房藏寶庫')+'：晚到的照片不會填進另一件');await o.cx.close()}
   o=await go({[P]:{A:card('A'),B:card('B')}});await o.pg.click('[data-cdtool=img]');await o.pg.setInputFiles('#cdImgF',['A','B'].map(n=>({name:n+'_f.png',mimeType:'image/png',buffer:png})));await wait(300);o.S.down=1;await o.pg.click('#cdImgGo');await wait(2500);
   const t1=await o.pg.innerText('#cdTool');o.S.down=0;const kept=!o.all().A.f&&/沒有存到卡片/.test(t1)&&/再試一次/.test(t1);if(kept){await o.pg.click('#cdImgGo');await wait(1500)}ok(kept&&o.all().A.f&&o.all().B.f,'批量照片存檔失敗會留在清單，再試一次就存好');await o.cx.close();
+  // 移動商店：欄位跟著車廂換、存檔內容、擋掉不是 https 的連結、一鍵標成已售出、晚到的照片不會填進另一件
+  {o=await go({[P]:{},'data/store.json':{B:{id:'B',k:'used',n:'乙',amt:100,st:'on',cond:'九成新',ph:[],pub:true}}});const pg=o.pg,all=()=>JSON.parse(o.S.files['data/store.json']);
+    await pg.evaluate(()=>document.getElementById('mtNew').click());await pg.waitForSelector('#mtF',{state:'attached'});
+    const set=(n,v)=>pg.evaluate(([n,v])=>{const e=document.getElementById('mtF').elements[n];e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))},[n,v]),send=()=>pg.evaluate(()=>document.getElementById('mtF').requestSubmit()),till=async f=>{for(let i=0;i<40&&!f();i++)await wait(200)};
+    await set('size','10 cm');await set('k','dl');ok(await pg.evaluate(()=>{const h=n=>document.getElementById('mtF').elements[n].closest('label').hidden;return h('size')&&h('cond')&&!h('fmt')}),'移動商店：欄位跟著車廂換');
+    await set('n','桌布');await set('amt','90');await set('url','http://example.com');await send();await wait(900);ok(Object.keys(all()).length===1,'移動商店：不是 https 的連結存不進去');
+    await pg.locator('#mtF [data-mtimg]').setInputFiles({name:'a.png',mimeType:'image/png',buffer:png});await pg.waitForFunction(()=>document.getElementById('mtF').elements.ph.value);
+    await set('url','https://example.com/a');await send();await till(()=>Object.keys(all()).length>1);const x=Object.values(all()).find(x=>x.n==='桌布')||{};ok(x.amt===90&&x.k==='dl'&&x.size===''&&x.ph?.length===1&&x.pub===true&&x.st==='on','移動商店：存檔內容 '+JSON.stringify(x));
+    await pg.evaluate(()=>document.querySelector('[data-mtsold=B]').click());await till(()=>all().B.st==='sold');ok(all().B.st==='sold'&&all().B.cond==='九成新','移動商店：一鍵標成已售出');
+    ok(!pg.errs.length,'移動商店沒有程式錯誤'+pg.errs.join());await o.cx.close()}
   o=await go({[P]:{A:card('A',{f:'x1',no:'040/095'})}});ok(/040\/095/.test(await o.pg.innerText('#cdList [data-cd=A]')),'卡牌清單看得到卡號');await o.pg.focus('#cdList [data-cd=A]');await o.pg.keyboard.press('Enter');await o.pg.focus('#cdX');await o.pg.keyboard.press('Enter');
   ok(await o.pg.evaluate(()=>document.activeElement?.dataset?.cd==='A'),'關掉編輯視窗後，鍵盤焦點回到原本那張卡');ok(!o.pg.errs.length,'卡牌工具沒有程式錯誤'+o.pg.errs.join());await o.cx.close()}
   // 遊戲進度與評論（2026-12-27）：同一頁一起填、一次存檔；只改一邊就只存那一邊
