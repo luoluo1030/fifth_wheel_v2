@@ -285,7 +285,7 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
   // 展廳上一間／下一間：一路按下一間能走完每一間再繞回來；籌備中的展間也要有導覽；3D 載不到要換成照片
   await page('展廳上一間下一間','index.html','#games',async pg=>{const seen=[];for(let i=0;i<20;i++){const h=await pg.evaluate(()=>location.hash.slice(1));if(seen.includes(h))break;seen.push(h);
       await pg.click(`#${h} .hallnav a:last-child`);await pg.waitForFunction(h=>!document.getElementById(h).classList.contains('on'),h);await pg.waitForTimeout(500)}
-    const n=await pg.evaluate(()=>document.querySelectorAll('#ddm3 a').length-1);if(seen.length!==n)throw new Error(`走了 ${seen.length} 間，選單有 ${n} 間`);
+    const n=await pg.evaluate(()=>document.querySelectorAll('#ddm3 a:not([href="#lost"])').length-1)/* 失物招領處不是展廳，不在上一間下一間裡 */;if(seen.length!==n)throw new Error(`走了 ${seen.length} 間，選單有 ${n} 間`);
     const no=await pg.evaluate(()=>['kuso','games-roll',...FWG.HALLS.map(x=>x[0])].filter(h=>h!=='museum'&&!document.querySelector(`#${h} .hallnav a.hall0[href="#museum"]`)));if(no.length)throw new Error('沒有導覽：'+no)},{viewport:{width:1300,height:900}});
   // 館員工作證：翻面後看不到的那一面不能被鍵盤或朗讀讀到；手機不能左右捲
   await page('館員工作證','index.html','#m/l',async pg=>{const r=await pg.evaluate(()=>{const b=FWBadge.make({k:'l',n:'<b>測試</b>',job:'職業',hp:'文案',hpv:140,lv:3,sk:['技能'],bars:[['合作','🤝',30]],cnt:[['遊戲',1234,'款']],tw:'https://example.com/',x:'javascript:1',spr:'og.png'});
