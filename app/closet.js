@@ -108,7 +108,7 @@ const CAT={top:'上衣',outer:'外套',bottom:'下身',dress:'洋裝／連身',s
   const nav=(k,o)=>`<button class="btn" type="button" data-ov="${k}"${o?` aria-label="${k==='prev'?'上一套':'下一套'}，${E(md(o.d))}${o.t?' '+E(o.t):''}"`:' disabled'}>${k==='prev'?'‹ 上一套':'下一套'}${o?` ${E(md(o.d))}`:''}${k==='next'?' ›':''}</button>`;
   const open=(i,list)=>{V=list||V;if(!V[i])return;cur=i;const o=V[cur];
     view.innerHTML=detail(o,1,o.d===T?'今日穿搭':'')+`<div class="ofctl">${V.length>1?nav('prev',V[cur+1]):''}${L.length>1?'<button class="btn" type="button" data-ov="cmp">跟別套比較</button>':''}${window.FWask?.('wear',o.id)||''}<button class="btn" type="button" data-ov="x">關閉</button>${V.length>1?nav('next',V[cur-1]):''}</div>`;
-    if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}dlg.tabIndex=-1;dlg.focus({preventScroll:true});dlg.scrollTop=0;window.FW?.sfx?.('slide')};
+    if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}dlg.tabIndex=-1;dlg.focus({preventScroll:true});dlg.scrollTop=0;window.FWitem?.('closet',o.id,o.t||o.d);window.FW?.sfx?.('slide')};
   view.addEventListener('click',e=>{const b=e.target.closest('[data-ov]');if(!b)return;const k=b.dataset.ov;if(k==='prev')open(cur+1);else if(k==='next')open(cur-1);else if(k==='cmp'){const o=V[cur];dlg.close();cmp(o)}else dlg.close()});
   dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
   dlg.addEventListener('close',()=>{view.innerHTML=''});

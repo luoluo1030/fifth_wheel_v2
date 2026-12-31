@@ -2,7 +2,7 @@
 用法：python3 tools/phase6/gen_site.py"""
 import datetime,json,os,re,subprocess,html as H
 from sitedata import ROOT,html,const,site
-import gen_pages,gen_gene,gen_board,gen_crew,gen_schedlog
+import gen_pages,gen_gene,gen_board,gen_crew,gen_schedlog,gen_catno
 s=html();SITE=site(s);base=re.sub(r'^https?://[^/]+','',SITE)
 arr=lambda x:x if isinstance(x,list) else []
 G=arr(const(s,'G'))+arr(const(s,'G2'));VN=arr(const(s,'VN'));PETS=arr(const(s,'PETS'));RV=arr(const(s,'RV'));CS=arr(const(s,'CS'))
@@ -132,3 +132,4 @@ W('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://w
 W('robots.txt',f'User-agent: *\nAllow: {base}\nDisallow: {base}admin/\nDisallow: {base}obs/\nSitemap: {SITE}sitemap.xml\n')
 print('ok',SITE,'share pages',len(urls),'tags',len(cnt))
 gen_schedlog.main()   # 週表異動紀錄（schedlog.json）
+gen_catno.main()   # 館藏編號（catno.json，只加不改）

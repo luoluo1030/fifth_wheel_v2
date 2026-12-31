@@ -33,19 +33,21 @@
   // 跳過的規則：回傳 [留下的, 因為抽過跳過幾款, 因為玩過跳過幾款]
   // x＝網址帶來的抽過紀錄（id.抽中的日子,…）：OBS 讀不到瀏覽器裡的紀錄，複製網址時一起帶過去
   const day=t=>Math.floor(t/864e5);
-  const R0={cd:0,np:0,dn:0,rf:0,no:0,un:0},rclean=o=>{const n=(v,L,t)=>v===true||+v===1?t:L.includes(+v)?+v:0;return{cd:n(o?.cd,[7,30],30),np:n(o?.np,[14,30],14),dn:o?.dn?1:0,rf:o?.rf?1:0,no:o?.no?1:0,un:o?.un?1:0}};
+  const R0={cd:0,np:0,dn:0,rf:0,no:0,un:0,co:0},rclean=o=>{const n=(v,L,t)=>v===true||+v===1?t:L.includes(+v)?+v:0;return{cd:n(o?.cd,[7,30],30),np:n(o?.np,[14,30],14),dn:o?.dn?1:0,rf:o?.rf?1:0,no:o?.no?1:0,un:o?.un?1:0,co:n(o?.co,[1,2],1)}};
   const GPS=()=>typeof GP!=='undefined'&&Array.isArray(GP)?GP:[];
   // 玩過：y 是、n 不是、? 看不出來。珞珞有最後遊玩日，諾琳只知道近兩週有沒有玩
   const played=(g,d)=>g.w>0?'y':!g.h?'n':d<=14?'n':g.last?Date.now()-Date.parse(g.last+'T00:00:00+08:00')<d*864e5?'y':'n':'?';
   const beat=g=>!g.h?'n':g.a&&g.a[1]>0&&g.a[0]===g.a[1]||GPS().some(r=>r&&r.id===g.id&&/^(已破關|全成就)$/.test(r.st))?'y':GPS().some(r=>r&&r.id===g.id&&r.st)?'n':'?';
-  const WHY={cd:r=>`${r.cd} 天內抽過`,np:r=>r.np===14?'近兩週玩過':`近 ${r.np} 天玩過`,dn:()=>'已破關',rf:()=>'已退款',no:()=>'暫時不想玩',un:()=>'資料不夠，無法判定'};
+  // 能不能一起玩只看 Steam 標籤：co 1 要有合作、2 合作或多人都可以。沒有標籤的遊戲不猜，算無法判定
+  const coop=(g,c)=>!g.t?.length?'?':g.t.some(t=>/合作/.test(t)||c===2&&/^(多人|大型多人連線|玩家對戰|派對遊戲)$/.test(t))?'n':'y';
+  const WHY={cd:r=>`${r.cd} 天內抽過`,np:r=>r.np===14?'近兩週玩過':`近 ${r.np} 天玩過`,dn:()=>'已破關',rf:()=>'已退款',no:()=>'暫時不想玩',un:()=>'資料不夠，無法判定',co:r=>r.co===2?'沒有合作或多人標籤':'沒有合作標籤'};
   // 回傳 {R 留下的, out 每個原因跳過幾款, un 留下來但資料不夠的有幾款}；x＝別處帶來的 {抽過的 id:幾天前}，f＝標過的
   const sift=(L,o,x={},f=FL.get())=>{const r=rclean(o),out={},old=new Set(Object.entries(x).filter(([,d])=>d<r.cd).map(([i])=>+i));if(r.cd)hist().forEach(h=>{if(Date.now()-h.at<r.cd*864e5)old.add(h.id)});let un=0;
-    const R=L.filter(g=>{const p=r.np?played(g,r.np):'n',b=r.dn?beat(g):'n',u=p==='?'||b==='?',k=r.rf&&f[g.id]==='rf'?'rf':r.no&&f[g.id]==='no'?'no':r.cd&&old.has(g.id)?'cd':p==='y'?'np':b==='y'?'dn':r.un&&u?'un':'';if(k){out[k]=(out[k]||0)+1;return false}if(u)un++;return true});return{r,R,out,un}};
+    const R=L.filter(g=>{const p=r.np?played(g,r.np):'n',b=r.dn?beat(g):'n',c=r.co?coop(g,r.co):'n',u=p==='?'||b==='?'||c==='?',k=r.rf&&f[g.id]==='rf'?'rf':r.no&&f[g.id]==='no'?'no':r.cd&&old.has(g.id)?'cd':p==='y'?'np':b==='y'?'dn':c==='y'?'co':r.un&&u?'un':'';if(k){out[k]=(out[k]||0)+1;return false}if(u)un++;return true});return{r,R,out,un}};
   const skip=(L,cd,np)=>{const s=sift(L,{cd:cd?30:0,np:np?14:0});return[s.R,s.out.cd||0,s.out.np||0]};
   // 排除條件的選單，輪盤頁和直播抽選台共用；n 是 data 屬性的名字
   const ruleUI=(o,n)=>{const r=rclean(o),s=(k,t,L)=>`<label>${t}<select data-${n}="${k}">${L.map(([v,x])=>`<option value="${v}"${r[k]===v?' selected':''}>${x}</option>`).join('')}</select></label>`,c=(k,t)=>`<label class="rr-c"><input type="checkbox" data-${n}="${k}"${r[k]?' checked':''}> ${t}</label>`;
-    return `<div class="rr-g">${s('cd','抽過的',[[0,'不排除'],[7,'排除 7 天內抽過'],[30,'排除 30 天內抽過']])}${s('np','玩過的',[[0,'不排除'],[14,'排除近兩週玩過'],[30,'排除近 30 天玩過']])}${s('un','資料不夠判定的',[[0,'保留'],[1,'也排除']])}</div><div class="rr-k">${c('dn','排除已破關')}${c('rf','排除已退款')}${c('no','排除暫時不想玩')}</div>`};
+    return `<div class="rr-g">${s('cd','抽過的',[[0,'不排除'],[7,'排除 7 天內抽過'],[30,'排除 30 天內抽過']])}${s('np','玩過的',[[0,'不排除'],[14,'排除近兩週玩過'],[30,'排除近 30 天玩過']])}${s('co','幾個人玩',[[0,'不限'],[1,'只要能合作的'],[2,'能合作或多人的']])}${s('un','資料不夠判定的',[[0,'保留'],[1,'也排除']])}</div><div class="rr-k">${c('dn','排除已破關')}${c('rf','排除已退款')}${c('no','排除暫時不想玩')}</div>`};
   const ruleSay=s=>{const k=Object.keys(s.out);return (k.length?`，排除 ${k.map(k=>`${WHY[k](s.r)} ${s.out[k]} 款`).join('、')}`:'')+(s.un?`，其中 ${s.un} 款資料不夠、無法判定`:'')};
   // 全部被排除：列出原因，每個原因一顆放寬的按鈕，不會自己把排除的抽回來
   const relax=(s,n)=>`<div class="rr-0"><b>這個範圍的遊戲都被排除了</b><ul>${Object.keys(s.out).map(k=>`<li><span>${WHY[k](s.r)}：${s.out[k]} 款</span><button class="btn" type="button" data-${n}off="${k}">放寬這一項</button></li>`).join('')}</ul></div>`;
@@ -77,7 +79,7 @@
     document.documentElement.classList.add('fw-obs');const o=document.createElement('div');o.id='fwobs';o.className='fw-obs-roll';document.body.append(o);
     const who=WHO[q.get('who')]?q.get('who'):'a',p=POOLS[q.get('pool')]?q.get('pool'):'dust',tag=q.get('tag')||'';
     const ids=(q.get('ids')||'').split(',').map(Number).filter(Number.isFinite).filter(Boolean);
-    const base=pool(who,p,tag,ids.length?ids:null),xs=Object.fromEntries((q.get('x')||'').split(',').map(v=>v.split('.').map(Number)).filter(([i])=>i).map(([i,d])=>[i,day(Date.now())-d])),no=Object.fromEntries((q.get('out')||'').split(',').map(Number).filter(Boolean).map(i=>[i,'no'])),ru=rclean({cd:q.get('cd'),np:q.get('np'),dn:q.get('bt')==='1',un:q.get('un')==='1',no:q.has('out')}),arr=()=>sift(base,ru,xs,no).R;
+    const base=pool(who,p,tag,ids.length?ids:null),xs=Object.fromEntries((q.get('x')||'').split(',').map(v=>v.split('.').map(Number)).filter(([i])=>i).map(([i,d])=>[i,day(Date.now())-d])),no=Object.fromEntries((q.get('out')||'').split(',').map(Number).filter(Boolean).map(i=>[i,'no'])),ru=rclean({cd:q.get('cd'),np:q.get('np'),dn:q.get('bt')==='1',un:q.get('un')==='1',co:q.get('co'),no:q.has('out')}),arr=()=>sift(base,ru,xs,no).R;
     const wt=q.get('wt'),wc=wclean(wt?{on:true,v:wt.split(',').map(Number)}:{}),pk=(q.get('pk')||'').split(',').map(Number).filter(Boolean);
     const st=document.createElement('style');st.textContent=`#fwobs.fw-obs-roll{display:flex;justify-content:center;padding:16px;cursor:pointer}
 .fw-obs-roll .rl-o{width:min(92vw,620px);background:rgb(20 14 10/.82);border:3px solid #ffd54a;border-radius:22px;padding:18px 22px;text-align:center;color:#fff}
@@ -99,6 +101,7 @@
   <h3 class="rm-t">糞作輪盤</h3>
   <p class="lede">不知道今天玩什麼？從遊戲庫抽一款。預設只抽「買了還沒玩」的積灰遊戲，抽到就是命運。</p>
   <div class="gwho" role="group" aria-label="誰的遊戲庫" data-rwho>${Object.entries(WHO).map(([k,v])=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${k==='a'}">${v}</button>`).join('')}</div>
+  <p class="rl-two"><button class="btn" type="button" data-rtwo>今晚兩個人玩什麼</button><span class="small">一鍵選好：兩人都有、有合作標籤的遊戲。只看標籤，實際人數以 Steam 頁面為準。</span></p>
   <div class="rl-ctl"><select class="chip" data-rpool aria-label="抽的範圍">${Object.entries(POOLS).map(([k,v])=>`<option value="${k}">${bare(v[0])}</option>`).join('')}</select>
     <select class="chip" data-rtag aria-label="標籤"><option value="">所有標籤</option></select><input class="chip" type="search" data-rtq placeholder="找標籤" aria-label="找標籤"><span class="count" data-rn role="status"></span></div>
   <details class="rl-his rl-ru"><summary>排除條件</summary><div data-rru></div><p class="small">諾琳只查得到近兩週有沒有玩；破關看全成就和進度紀錄，沒有紀錄就算無法判定。退款和不想玩的，抽到之後自己標。</p><div data-rno></div></details>
@@ -149,6 +152,7 @@
   const win=(g,L)=>{$('.rl-stage').innerHTML=g?`<div class="rl-w">${COV(g)}<b>${E(g.n)}</b><small>${E(hrs(g))}</small><div class="tg">${g.t.slice(0,6).map(t=>`<span>${E(t)}</span>`).join('')}</div><a class="btn" href="${STEAM(g)}" target="_blank" rel="noopener">Steam 頁面</a><p class="rl-as"><button class="btn" type="button" data-rpl="y">決定玩這款</button><button class="btn" type="button" data-rpl="n">先跳過</button><button class="btn" type="button" data-fl="${g.id}|no">暫時不想玩</button><button class="btn" type="button" data-fl="${g.id}|rf">已經退款了</button></p><p class="note" role="status"></p></div>`:'<p class="note">這個範圍沒有遊戲，換個範圍試試</p>';if(g){log(g,$('[data-rpool]').value,{w:who,t:$('[data-rtag]').value,r:rget(),L});count();window.FW?.confetti?.(1200)}};
   sec.addEventListener('click',e=>{const w=e.target.closest('[data-rwho] [data-k]');if(w){who=w.dataset.k;sec.querySelectorAll('[data-rwho] [data-k]').forEach(b=>b.setAttribute('aria-pressed',b===w));tags();count();return}
     if(e.target.closest('[data-rgo]')){const m=$('.rl-m');m.classList.add('go');const L=cur().R;spin($('.rl-stage'),L,g=>{m.classList.remove('go');win(g,L)});return}
+    if(e.target.closest('[data-rtwo]')){who='b';sec.querySelectorAll('[data-rwho] [data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==='b'));$('[data-rpool]').value='all';$('[data-rtq]').value='';$('[data-rtag]').value='';rput({...rget(),co:1});rui();tags();count();$('.rl-ru').open=true;$('[data-rgo]:not(.rl-gacha)')?.focus({preventScroll:true});return}
     const ro=e.target.closest('[data-rroff]')?.dataset.rroff;if(ro){rput({...rget(),[ro]:0});rui();count();return}
     const pl=e.target.closest('[data-rpl]')?.dataset.rpl;if(pl){const H=hist();if(H[0]){H[0].pl=pl;setHist(H);count();$('.rl-w .note').textContent=pl==='y'?'記下來了：開玩了。':'記下來了：這次跳過。'}return}
     const fl=e.target.closest('[data-fl]')?.dataset.fl;if(fl){const [id,v]=fl.split('|');FL.set(id,v);if(v)rput({...rget(),[v]:1});rui();count();const n=$('.rl-w .note');if(v&&n)n.textContent=v==='rf'?'標成已退款，之後不會再抽到。':'標成暫時不想玩，之後不會再抽到。要恢復就到排除條件裡取消。';return}
@@ -157,7 +161,7 @@
     if(e.target.closest('[data-rwd]')){wset({on:true});count();return}
     if(e.target.closest('[data-robs]')){const u=new URL('obs/roll/',location.href.split('#')[0].replace(/[^/]*$/,''));u.searchParams.set('who',who);u.searchParams.set('pool',$('[data-rpool]').value);
       if($('[data-rtag]').value)u.searchParams.set('tag',$('[data-rtag]').value);if($('[data-rpool]').value==='pick')u.searchParams.set('ids',pick().join(','));
-      const ru=rget(),F=FL.get();if(ru.cd){u.searchParams.set('cd',ru.cd);const x=hist().filter(x=>Date.now()-x.at<ru.cd*864e5).map(x=>x.id+'.'+day(x.at));if(x.length)u.searchParams.set('x',x.join(','))}if(ru.np)u.searchParams.set('np',ru.np);if(ru.dn)u.searchParams.set('bt','1');if(ru.un)u.searchParams.set('un','1');const no=Object.keys(F).filter(i=>ru[F[i]]);if(no.length)u.searchParams.set('out',no.join(','));
+      const ru=rget(),F=FL.get();if(ru.cd){u.searchParams.set('cd',ru.cd);const x=hist().filter(x=>Date.now()-x.at<ru.cd*864e5).map(x=>x.id+'.'+day(x.at));if(x.length)u.searchParams.set('x',x.join(','))}if(ru.np)u.searchParams.set('np',ru.np);if(ru.dn)u.searchParams.set('bt','1');if(ru.un)u.searchParams.set('un','1');if(ru.co)u.searchParams.set('co',ru.co);const no=Object.keys(F).filter(i=>ru[F[i]]);if(no.length)u.searchParams.set('out',no.join(','));
       const wc=wget();if(wc.on){u.searchParams.set('wt',wc.v.join(','));if(pick().length)u.searchParams.set('pk',pick().join(','))}
       if(window.FW?.sfxOn?.())u.searchParams.set('snd','1');
       navigator.clipboard?.writeText(u.href).then(()=>alertish(`已複製 OBS 網址（${cur().R.length} 款），貼到 OBS「瀏覽器來源」`)).catch(()=>prompt('複製這個網址到 OBS「瀏覽器來源」',u.href));return}

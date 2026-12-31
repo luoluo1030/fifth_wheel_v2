@@ -61,11 +61,20 @@ rep('<div class="wrap" style="margin-top:34px">\n  <div id="cases" hidden>','''<
       <h3>🎮 獨立遊戲開發者投遞</h3><p class="small" style="margin:0 0 10px">歡迎丟遊戲給我們！填完會寄到合作信箱，我們看過會回覆。</p>
       <label>遊戲名稱 <em>必填</em><input name="g" maxlength="80" required></label>
       <label>商店或試玩連結<input name="u" type="url" maxlength="300" placeholder="https://store.steampowered.com/app/…"></label>
+      <fieldset class="in-f"><legend>平台（可以複選）</legend><div><label><input type="checkbox" name="pf" value="Windows"> Windows</label><label><input type="checkbox" name="pf" value="Mac"> Mac</label><label><input type="checkbox" name="pf" value="Linux／Steam Deck"> Linux／Steam Deck</label><label><input type="checkbox" name="pf" value="Switch"> Switch</label><label><input type="checkbox" name="pf" value="PlayStation"> PlayStation</label><label><input type="checkbox" name="pf" value="Xbox"> Xbox</label><label><input type="checkbox" name="pf" value="手機"> 手機</label><label><input type="checkbox" name="pf" value="網頁"> 網頁</label></div></fieldset>
+      <div class="in-g"><label>支援語言<input name="lg" maxlength="80" placeholder="例如：繁中、英文"></label>
+      <label>遊玩人數<select name="pp"><option value="">還沒決定</option><option>單人</option><option>雙人合作</option><option>多人合作</option><option>多人對戰</option><option>單人和多人都有</option></select></label>
+      <label>發售日或預計時間<input name="rd" maxlength="40" placeholder="例如：2027 年春天"></label>
+      <label>有試玩版嗎<select name="dm"><option value="">還沒決定</option><option>有，已經公開</option><option>有，要另外提供</option><option>沒有</option></select></label>
+      <label>合作預算<select name="bg"><option value="">還沒決定</option><option>沒有預算，想讓你們知道這款遊戲</option><option>有預算，信裡再談</option></select></label>
+      <label>公開時間限制<input name="em" maxlength="80" placeholder="例如：3/1 之前不能公開畫面"></label>
+      <label>可以直播嗎<select name="ls"><option value="">還沒決定</option><option>可以</option><option>可以，但有些內容不能播</option><option>不可以</option></select></label>
+      <label>可以剪成精華影片嗎<select name="ed"><option value="">還沒決定</option><option>可以</option><option>要先給我們看過</option><option>不可以</option></select></label></div>
       <label>你的聯絡方式 <em>必填</em><input name="c" maxlength="120" required placeholder="Email、X 或 Discord"></label>
       <label>想跟我們說的話<textarea name="m" maxlength="800" rows="3"></textarea></label>
-      <p class="small" style="margin:0 0 10px">測試序號請不要填在這裡，我們回覆後再用私訊或信件給。</p>
+      <p class="small" style="margin:0 0 10px">測試序號、下載密碼請不要填在這裡，我們回覆後再用私訊或信件給。</p>
       <label class="hpot" aria-hidden="true">網站<input name="website" tabindex="-1" autocomplete="off"></label>
-      <div class="fact"><button class="btn p" type="submit">送出投遞</button><span class="fmsg" role="status"></span></div>
+      <div class="fact"><button class="btn p" type="submit">預覽內容</button><span class="fmsg" role="status"></span></div>
     </form>
   </div>
 </div>

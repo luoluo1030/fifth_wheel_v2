@@ -796,24 +796,26 @@ FW.picks.fix(typeof SG!=='undefined'&&Array.isArray(SG)?SG:[]);FW.picks.bar();
   // 有些館的資料排在這支後面才載入，所以每次畫護照時再數
   const count=()=>{const c=f=>{try{const v=f();return Array.isArray(v)?v.filter(Boolean).length:undefined}catch(e){}};
     FW.have={vinyl:c(()=>VN),books:c(()=>BK),pets:c(()=>PETS),treasure:c(()=>EA),gear:c(()=>GR),model:c(()=>TS.filter(t=>t?.glb)),films:c(()=>FM)}}
-  let ptab=0;
+  let ptab=0;const PORD=[2,5,0,1,3,6,4,7];   // 翻頁的順序；代號別的地方會用到，不要改
   addEventListener('DOMContentLoaded',()=>pass());
   const GO=(k,p,c)=>{if(c?.need){const a=c.need()-FW.pass.count(c.c,p);return [`還差 ${a} 件，去看看`,'#'+c.h]}const m=k.match(/^(day|vin|wish|quiz)(\d+)$/);if(k==='grid')return ['去做九宮格','grid'];if(!m)return null;
     if(m[1]==='quiz')return [p.quiz?`最高 ${p.quiz} 分，再挑戰`:'去測驗','quiz'];const a=m[2]-{day:p.days.length,vin:p.vinyl.length,wish:p.wish}[m[1]];
     return m[1]==='day'?[`還差 ${a} 天`]:m[1]==='vin'?[`還差 ${a} 張，去看唱片`,'#vinyl']:[`還差 ${a} 次，去許願`,'#wishform']};
-  const pass=()=>{const box=$('fw4ps');if(!box)return;count();const p=FW.pass.get();const all=FW.pass.badges(p),bs=all.filter(b=>ptab===3?b.lim:!b.lim&&!!b.need===(ptab===1)),n=f=>{const L=all.filter(f);return `${L.filter(b=>b.on).length} / ${L.length}`};
+  const pass=()=>{const box=$('fw4ps');if(!box)return;count();const p=FW.pass.get();const all=FW.pass.badges(p),bs=all.filter(b=>ptab===6?b.hid:ptab===3?b.lim:!b.lim&&!b.hid&&!!b.need===(ptab===1)),n=f=>{const L=all.filter(f);return `${L.filter(b=>b.on).length} / ${L.length}`};
     const cv=FW.pass.coverAt(p);document.querySelectorAll('[data-pcv]').forEach(i=>{const u=`assets/shop/pc${cv}.webp`;if(i.getAttribute('src')!==u)i.src=u});box.closest('.fbox').style.setProperty('--po',`url(../assets/shop/po${cv}.webp)`);box.closest('.fbox').style.setProperty('--pm',`url(../assets/shop/pm${cv}.webp)`);
     const covers=()=>`<div class="fw-cvs" role="group" aria-label="護照封面">${FW.pass.covers.map(([t,d],i)=>{const ok=p.days.length>=d;return `<button type="button" data-cvp="${i}" aria-pressed="${i===cv}"${ok?'':' disabled'}><img src="assets/shop/pc${i}.webp" alt="" width="180" height="226" loading="lazy"><b>${t}</b><small>${ok?(i===cv?'使用中':'點一下換上'):`來訪滿 ${d} 天，還差 ${d-p.days.length} 天`}</small></button>`}).join('')}</div>`;
     const ti=(t,h)=>new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',...(h?{hour:'2-digit',minute:'2-digit',hour12:false}:{})}).format(t);
     const lims=()=>`<div class="lm-n"><p>在下面的時間打開網站就會蓋章，每年一枚（台灣時間）。</p><ul>${FW.pass.lims().filter(x=>x.y).sort((a,b)=>a.from-b.from).map(x=>{const h=x.k==='last',a=ti(x.from,h),b=ti(h?x.to:x.to-1,h);return `<li><b>${x.y} ${x.n}</b><span>${a===b?a:a+' 到 '+b}</span>${x.now?'<em>現在</em>':''}</li>`}).join('')}</ul></div>`;
     box.innerHTML=`<div class="fw-pp"><div><small>護照號碼</small><b>${esc(p.id)}</b></div><div><small>來訪</small><b>${p.days.length} 天</b></div><div><small>測驗最高</small><b>${p.quiz} 分</b></div><div><small>看過唱片</small><b>${p.vinyl.length} 張</b></div><div><small>推坑</small><b>${p.wish} 次</b></div></div>${ptab===4?'':window.FWframe?.mini(p)||''}
-      <div class="fw-qn fw-ptb" role="group" aria-label="護照右頁">${[`徽章 ${n(b=>!b.need&&!b.lim)}`,`收藏成就 ${n(b=>b.need)}`,'換封面',`限定章 ${all.filter(b=>b.lim).length}`,'展示框'].map((t,i)=>`<button type="button" data-ptab="${i}" aria-pressed="${i===ptab}">${t}</button>`).join('')}</div>${ptab===2?covers():ptab===4?window.FWframe?.ui(p)||'':''}<div class="fw-bdg"${ptab===2||ptab===4?' hidden':''}>${bs.map(b=>{const g=b.on?null:GO(b.k,p,b),h=`<i${b.on?` class="${b.lim?'m3':b.need?'m2':'m1'}" style="--m:${b.m}"`:''}>${b.on?b.i:'🔒'}</i>${esc(b.t)}<small>${esc(b.d)}</small>${g?`<small class="fw-bgn">${g[0]}</small>`:b.on?`<small class="fw-bgn">${b.at?b.at.replace(/-/g,'/')+' 拿到':'日期未記錄'}</small>`:''}`;
-        return `<span class="${b.on?'on':''}" title="${esc(b.d)}">${g&&g[1]?g[1][0]==='#'?`<a class="fw-bgo" href="${g[1]}">${h}</a>`:`<button class="fw-bgo" type="button" data-pg="${g[1]}">${h}</button>`:h}</span>`}).join('')}${ptab===3?lims():''}</div>
+      <div class="fw-qn fw-ptb" role="group" aria-label="護照右頁">${PORD.map(i=>`<button type="button" data-ptab="${i}" aria-pressed="${i===ptab}">${['徽章','收藏成就','換封面','限定章','展示框','入館紀錄','隱藏成就','館長留言'][i]}<small>${[()=>n(b=>!b.need&&!b.lim&&!b.hid),()=>n(b=>b.need),()=>'',()=>all.filter(b=>b.lim).length+' 枚',()=>'',()=>p.days.length+' 天',()=>n(b=>b.hid),()=>''][i]()}</small></button>`).join('')}</div><div class="fw-pgr"><button type="button" class="btn" data-pgo="-1"${ptab===PORD[0]?' disabled':''}>‹ 上一頁</button><span aria-live="polite">第 ${PORD.indexOf(ptab)+1} 頁，共 ${PORD.length} 頁</span><button type="button" class="btn" data-pgo="1"${ptab===PORD[PORD.length-1]?' disabled':''}>下一頁 ›</button></div>${ptab===2?covers():ptab===4?window.FWframe?.ui(p)||'':ptab===5||ptab===7?window.FWbook?.page(ptab,p)||'':''}<div class="fw-bdg"${[2,4,5,7].includes(ptab)?' hidden':''}>${bs.map(b=>{const g=b.on?null:GO(b.k,p,b),h=`<i${b.on?` class="${b.hid?'m4':b.lim?'m3':b.need?'m2':'m1'}" style="--m:${b.m}"`:''}>${b.on?b.i:'🔒'}</i>${b.hid&&!b.on?'還沒發現':esc(b.t)}<small>${esc(b.d)}</small>${g?`<small class="fw-bgn">${g[0]}</small>`:b.on?`<small class="fw-bgn">${b.at?b.at.replace(/-/g,'/')+' 拿到':'日期未記錄'}</small>`:''}`;
+        return `<span class="${b.on?'on':''}" title="${esc(b.d)}">${g&&g[1]?g[1][0]==='#'?`<a class="fw-bgo" href="${g[1]}">${h}</a>`:`<button class="fw-bgo" type="button" data-pg="${g[1]}">${h}</button>`:b.on?`<button class="fw-bgo" type="button" data-bdk="${b.k}">${h}</button>`:h}</span>`}).join('')}${ptab===3?lims():''}</div>
       <p class="fw-act"><button class="btn p" type="button" data-ps="card">📸 下載護照卡</button><a class="btn" href="#keep">打開紀念品櫃</a><button class="btn" type="button" data-ps="exp">匯出代碼</button><button class="btn" type="button" data-ps="imp">匯入代碼</button><button class="btn" type="button" data-ps="file">下載備份檔</button>${FW.pass.bak()?'<button class="btn" type="button" data-ps="undo">退回匯入前</button>':''}</p><p class="fw-psm" role="status"></p>
       <p class="small" style="color:var(--soft);margin:0">不用註冊，紀錄存在這台裝置的瀏覽器。換手機前先「匯出代碼」或下載備份檔，到新手機「匯入代碼」就能接續。清除瀏覽器資料會一起清掉。代碼和備份檔裡有你寫的時光膠囊和紀念日，不要貼給別人。</p>`;window.FWframe?.after(box)};
+  window.FWpgo=(d,foc)=>{const i=PORD.indexOf(ptab)+d;if(i<0||i>=PORD.length)return false;ptab=PORD[i];pass();window.FWbook?.turn(d);if(foc)($('fw4ps').querySelector(`[data-pgo="${d}"]:not(:disabled)`)||$('fw4ps').querySelector('[data-pgo]:not(:disabled)')).focus({preventScroll:true});return true};
   window.FWpass=()=>pass();window.FWpsay=t=>psay(t);
   document.addEventListener('click',e=>{const t=e.target.closest('[data-ptab]'),c=e.target.closest('[data-cvp]');
-    if(t){ptab=+t.dataset.ptab;pass();$('fw4ps').querySelector(`[data-ptab="${ptab}"]`)?.focus({preventScroll:true})}
+    if(t){const d=PORD.indexOf(+t.dataset.ptab)-PORD.indexOf(ptab);ptab=+t.dataset.ptab;pass();window.FWbook?.turn(d);$('fw4ps').querySelector(`[data-ptab="${ptab}"]`)?.focus({preventScroll:true})}
+    const g=e.target.closest('[data-pgo]');if(g)window.FWpgo(+g.dataset.pgo,1)
     if(c){const ok=FW.pass.cover(+c.dataset.cvp);pass();$('fw4ps').querySelector(`[data-cvp="${c.dataset.cvp}"]`)?.focus({preventScroll:true});psay(ok?'換好封面了':'沒有存成功，這台瀏覽器現在存不了東西')}});
   const psay=t=>{const m=$('fw4ps')?.querySelector('.fw-psm');if(m)m.textContent=t};
   // 匯入：貼代碼或選備份檔 → 先看兩邊差多少、選要用哪個號碼 → 確定才寫入
@@ -959,16 +961,23 @@ FW.picks.fix(typeof SG!=='undefined'&&Array.isArray(SG)?SG:[]);FW.picks.bar();
     f.addEventListener('submit',e=>{e.preventDefault();if(f.website.value)return;const n=f.elements.g.value.trim(),c=f.elements.c.value.trim();
       if(!n||!c){msg.textContent='請填遊戲名稱和聯絡方式';(n?f.elements.c:f.elements.g).focus();return}
       const u=f.elements.u.value.trim();if(u&&!/^https?:\/\//.test(u)){msg.textContent='連結要是 http:// 或 https:// 開頭';return}
-      if(okF){const nm='fw5if';let ifr=document.querySelector(`iframe[name=${nm}]`);if(!ifr){ifr=document.createElement('iframe');ifr.name=nm;ifr.hidden=true;ifr.title='送出';document.body.append(ifr)}
+      // 補充欄位：沒填的寫「還沒決定」；像序號的字串先擋下來
+      const X=[['平台',[...f.querySelectorAll('[name=pf]:checked')].map(i=>i.value).join('、')],...[['支援語言','lg'],['遊玩人數','pp'],['發售日','rd'],['試玩版','dm'],['合作預算','bg'],['公開時間限制','em'],['可以直播','ls'],['可以剪精華','ed']].map(([t,k])=>[t,f.elements[k].value.trim()])];
+      const all=[n,c,f.elements.m.value,...X.map(x=>x[1])].join('\n');if(/\b[A-Z0-9]{5}(-[A-Z0-9]{5}){2,4}\b/i.test(all)){msg.textContent='內容裡好像有遊戲序號，請先刪掉。序號等我們回信後再給。';return}
+      const ex=X.map(([t,v])=>`${t}：${v||'還沒決定'}`).join('\n'),full=`遊戲名稱：${n}\n連結：${u||'沒有填'}\n聯絡方式：${c}\n${ex}${f.elements.m.value.trim()?`\n\n${f.elements.m.value.trim()}`:''}`;
+      const send=()=>{if(okF){const nm='fw5if';let ifr=document.querySelector(`iframe[name=${nm}]`);if(!ifr){ifr=document.createElement('iframe');ifr.name=nm;ifr.hidden=true;ifr.title='送出';document.body.append(ifr)}
         if(f.dataset.busy)return;
         const o=document.createElement('form');o.method='POST';o.action=cfg.a;o.target=nm;o.hidden=true;
-        Object.entries(cfg.f||{}).forEach(([k,en])=>{const s=f.elements[k];if(!s||!/^entry\.\d+$/.test(en))return;const i=document.createElement('input');i.type='hidden';i.name=en;i.value=s.value.trim();o.append(i)});
+        Object.entries(cfg.f||{}).forEach(([k,en])=>{const s=f.elements[k];if(!s||!/^entry\.\d+$/.test(en))return;const i=document.createElement('input');i.type='hidden';i.name=en;i.value=k==='m'?(ex+'\n\n'+s.value.trim()).slice(0,1900):s.value.trim();o.append(i)});
         // 等 Google 表單真的有回應才說收到；15 秒沒回應就請對方再試，內容留著（跟推薦糞作、點歌同一套做法）
         const btn=f.querySelector('button[type=submit]');f.dataset.busy='1';if(btn)btn.disabled=true;msg.textContent='送出中…';
         const end=t=>{if(!f.dataset.busy)return;delete f.dataset.busy;clearTimeout(tm);if(btn)btn.disabled=false;ifr.onload=null;o.remove();msg.textContent=t};
         const tm=setTimeout(()=>end('好像沒有送出去，請稍後再試一次'),15000);
         document.body.append(o);ifr.onload=()=>{try{if(ifr.contentDocument?.URL==='about:blank')return}catch(e){}f.reset();end('收到了！我們看過會用你留的方式聯絡你 🎮')};o.submit();return}
-      location.href=`mailto:${mail}?subject=${encodeURIComponent('【獨立遊戲投遞】'+n)}&body=${encodeURIComponent(`遊戲名稱：${n}\n連結：${u}\n聯絡方式：${c}\n\n${f.elements.m.value.trim()}`)}`;msg.textContent='已經幫你打開 Email，按送出就完成了！'})}
+      location.href=`mailto:${mail}?subject=${encodeURIComponent('【獨立遊戲投遞】'+n)}&body=${encodeURIComponent(full)}`;msg.textContent='已經幫你打開 Email，按送出就完成了！沒有打開的話，按「預覽內容」再按「複製內容」，自己貼到信裡。'};
+      let d=$('fw5pv');if(!d){d=document.createElement('dialog');d.id='fw5pv';d.className='fw-dlg in-pv';d.setAttribute('aria-labelledby','fw5pvt');document.body.append(d)}
+      d.innerHTML=`<h3 id="fw5pvt">送出之前看一次</h3><pre data-noi18n></pre><p class="fw-act"><button class="btn p" type="button" data-in="go">${okF?'確認送出':'打開 Email 寄出'}</button><button class="btn" type="button" data-in="cp">複製內容</button><button class="btn" type="button" data-in="no">回去修改</button></p>${okF?'':'<p class="small">寄件的是你自己的信箱，按下去之後還要在 Email 裡按送出。</p>'}`;
+      d.querySelector('pre').textContent=full;d.onclick=ev=>{const k=ev.target.dataset?.in;if(k==='go'){d.close();send()}else if(k==='no')d.close();else if(k==='cp'){const b=ev.target;navigator.clipboard?.writeText(`寄到：${mail||''}\n主旨：【獨立遊戲投遞】${n}\n\n${full}`).then(()=>{b.textContent='已複製'},()=>{b.textContent='複製失敗，請自己選取文字'})}};d.showModal()})}
 
   /* ---------- 5.1 設備與好物（成員頁） ---------- */
   {const G=arr(B.gear).filter(x=>x&&x.t);const w=document.querySelector('#crew>.wrap');

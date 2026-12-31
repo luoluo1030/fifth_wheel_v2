@@ -48,16 +48,23 @@
     f.addEventListener('submit',e=>{e.preventDefault();if(f.website.value)return;const n=f.elements.g.value.trim(),c=f.elements.c.value.trim();
       if(!n||!c){msg.textContent='請填遊戲名稱和聯絡方式';(n?f.elements.c:f.elements.g).focus();return}
       const u=f.elements.u.value.trim();if(u&&!/^https?:\/\//.test(u)){msg.textContent='連結要是 http:// 或 https:// 開頭';return}
-      if(okF){const nm='fw5if';let ifr=document.querySelector(`iframe[name=${nm}]`);if(!ifr){ifr=document.createElement('iframe');ifr.name=nm;ifr.hidden=true;ifr.title='送出';document.body.append(ifr)}
+      // 補充欄位：沒填的寫「還沒決定」；像序號的字串先擋下來
+      const X=[['平台',[...f.querySelectorAll('[name=pf]:checked')].map(i=>i.value).join('、')],...[['支援語言','lg'],['遊玩人數','pp'],['發售日','rd'],['試玩版','dm'],['合作預算','bg'],['公開時間限制','em'],['可以直播','ls'],['可以剪精華','ed']].map(([t,k])=>[t,f.elements[k].value.trim()])];
+      const all=[n,c,f.elements.m.value,...X.map(x=>x[1])].join('\n');if(/\b[A-Z0-9]{5}(-[A-Z0-9]{5}){2,4}\b/i.test(all)){msg.textContent='內容裡好像有遊戲序號，請先刪掉。序號等我們回信後再給。';return}
+      const ex=X.map(([t,v])=>`${t}：${v||'還沒決定'}`).join('\n'),full=`遊戲名稱：${n}\n連結：${u||'沒有填'}\n聯絡方式：${c}\n${ex}${f.elements.m.value.trim()?`\n\n${f.elements.m.value.trim()}`:''}`;
+      const send=()=>{if(okF){const nm='fw5if';let ifr=document.querySelector(`iframe[name=${nm}]`);if(!ifr){ifr=document.createElement('iframe');ifr.name=nm;ifr.hidden=true;ifr.title='送出';document.body.append(ifr)}
         if(f.dataset.busy)return;
         const o=document.createElement('form');o.method='POST';o.action=cfg.a;o.target=nm;o.hidden=true;
-        Object.entries(cfg.f||{}).forEach(([k,en])=>{const s=f.elements[k];if(!s||!/^entry\.\d+$/.test(en))return;const i=document.createElement('input');i.type='hidden';i.name=en;i.value=s.value.trim();o.append(i)});
+        Object.entries(cfg.f||{}).forEach(([k,en])=>{const s=f.elements[k];if(!s||!/^entry\.\d+$/.test(en))return;const i=document.createElement('input');i.type='hidden';i.name=en;i.value=k==='m'?(ex+'\n\n'+s.value.trim()).slice(0,1900):s.value.trim();o.append(i)});
         // 等 Google 表單真的有回應才說收到；15 秒沒回應就請對方再試，內容留著（跟推薦糞作、點歌同一套做法）
         const btn=f.querySelector('button[type=submit]');f.dataset.busy='1';if(btn)btn.disabled=true;msg.textContent='送出中…';
         const end=t=>{if(!f.dataset.busy)return;delete f.dataset.busy;clearTimeout(tm);if(btn)btn.disabled=false;ifr.onload=null;o.remove();msg.textContent=t};
         const tm=setTimeout(()=>end('好像沒有送出去，請稍後再試一次'),15000);
         document.body.append(o);ifr.onload=()=>{try{if(ifr.contentDocument?.URL==='about:blank')return}catch(e){}f.reset();end('收到了！我們看過會用你留的方式聯絡你 🎮')};o.submit();return}
-      location.href=`mailto:${mail}?subject=${encodeURIComponent('【獨立遊戲投遞】'+n)}&body=${encodeURIComponent(`遊戲名稱：${n}\n連結：${u}\n聯絡方式：${c}\n\n${f.elements.m.value.trim()}`)}`;msg.textContent='已經幫你打開 Email，按送出就完成了！'})}
+      location.href=`mailto:${mail}?subject=${encodeURIComponent('【獨立遊戲投遞】'+n)}&body=${encodeURIComponent(full)}`;msg.textContent='已經幫你打開 Email，按送出就完成了！沒有打開的話，按「預覽內容」再按「複製內容」，自己貼到信裡。'};
+      let d=$('fw5pv');if(!d){d=document.createElement('dialog');d.id='fw5pv';d.className='fw-dlg in-pv';d.setAttribute('aria-labelledby','fw5pvt');document.body.append(d)}
+      d.innerHTML=`<h3 id="fw5pvt">送出之前看一次</h3><pre data-noi18n></pre><p class="fw-act"><button class="btn p" type="button" data-in="go">${okF?'確認送出':'打開 Email 寄出'}</button><button class="btn" type="button" data-in="cp">複製內容</button><button class="btn" type="button" data-in="no">回去修改</button></p>${okF?'':'<p class="small">寄件的是你自己的信箱，按下去之後還要在 Email 裡按送出。</p>'}`;
+      d.querySelector('pre').textContent=full;d.onclick=ev=>{const k=ev.target.dataset?.in;if(k==='go'){d.close();send()}else if(k==='no')d.close();else if(k==='cp'){const b=ev.target;navigator.clipboard?.writeText(`寄到：${mail||''}\n主旨：【獨立遊戲投遞】${n}\n\n${full}`).then(()=>{b.textContent='已複製'},()=>{b.textContent='複製失敗，請自己選取文字'})}};d.showModal()})}
 
   /* ---------- 5.1 設備與好物（成員頁） ---------- */
   {const G=arr(B.gear).filter(x=>x&&x.t);const w=document.querySelector('#crew>.wrap');

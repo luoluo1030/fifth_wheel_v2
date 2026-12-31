@@ -909,8 +909,8 @@ rep("${on&&others(r).length?`<span class=\"pp\">👥", "${on&&wf&&r.who!==wf&&r.
 rep('集滿 10 章可以打開大廳的寶箱。</p>\n', '集滿 10 章可以打開大廳的寶箱。</p>\n  <p class="lb-way"><button class="btn p" type="button" data-lb="tour">第一次來，跟我逛 5 站</button><button class="btn" type="button" data-lb="halls">直接挑展間</button></p>\n')
 # 粉絲護照：還沒拿到的徽章寫還差多少，點了帶去能拿到的地方（彩蛋不說在哪）
 rep("""bs.map(b=>`<span class="${b.on?'on':''}" title="${esc(b.d)}"><i>${b.on?b.i:'🔒'}</i>${esc(b.t)}<small>${esc(b.d)}</small></span>`)""",
-    """bs.map(b=>{const g=b.on?null:GO(b.k,p,b),h=`<i${b.on?` class="${b.lim?'m3':b.need?'m2':'m1'}" style="--m:${b.m}"`:''}>${b.on?b.i:'🔒'}</i>${esc(b.t)}<small>${esc(b.d)}</small>${g?`<small class="fw-bgn">${g[0]}</small>`:b.on?`<small class="fw-bgn">${b.at?b.at.replace(/-/g,'/')+' 拿到':'日期未記錄'}</small>`:''}`;
-        return `<span class="${b.on?'on':''}" title="${esc(b.d)}">${g&&g[1]?g[1][0]==='#'?`<a class="fw-bgo" href="${g[1]}">${h}</a>`:`<button class="fw-bgo" type="button" data-pg="${g[1]}">${h}</button>`:h}</span>`})""")
+    """bs.map(b=>{const g=b.on?null:GO(b.k,p,b),h=`<i${b.on?` class="${b.hid?'m4':b.lim?'m3':b.need?'m2':'m1'}" style="--m:${b.m}"`:''}>${b.on?b.i:'🔒'}</i>${b.hid&&!b.on?'還沒發現':esc(b.t)}<small>${esc(b.d)}</small>${g?`<small class="fw-bgn">${g[0]}</small>`:b.on?`<small class="fw-bgn">${b.at?b.at.replace(/-/g,'/')+' 拿到':'日期未記錄'}</small>`:''}`;
+        return `<span class="${b.on?'on':''}" title="${esc(b.d)}">${g&&g[1]?g[1][0]==='#'?`<a class="fw-bgo" href="${g[1]}">${h}</a>`:`<button class="fw-bgo" type="button" data-pg="${g[1]}">${h}</button>`:b.on?`<button class="fw-bgo" type="button" data-bdk="${b.k}">${h}</button>`:h}</span>`})""")
 rep("  const pass=()=>{const box=$('fw4ps');", """  const GO=(k,p,c)=>{if(c?.need){const a=c.need()-FW.pass.count(c.c,p);return [`還差 ${a} 件，去看看`,'#'+c.h]}const m=k.match(/^(day|vin|wish|quiz)(\\\\d+)$/);if(k==='grid')return ['去做九宮格','grid'];if(!m)return null;
     if(m[1]==='quiz')return [p.quiz?`最高 ${p.quiz} 分，再挑戰`:'去測驗','quiz'];const a=m[2]-{day:p.days.length,vin:p.vinyl.length,wish:p.wish}[m[1]];
     return m[1]==='day'?[`還差 ${a} 天`]:m[1]==='vin'?[`還差 ${a} 張，去看唱片`,'#vinyl']:[`還差 ${a} 次，去許願`,'#wishform']};
@@ -1047,4 +1047,8 @@ rep('</body>', '<script id="fw-schedlogjs">\n' + open(os.path.join(here, 'fw-sch
 rep('<div class="fw-mtools">', '<div class="fw-mtools"><button class="fw-snd" type="button" data-prefs>⚙ 參觀設定</button>')
 rep('<div class="fw-tools">', '<div class="fw-tools"><button class="fw-snd" type="button" data-prefs title="參觀設定" aria-label="參觀設定">⚙</button>')
 rep('<a class="ftadm" href="privacy/">', '<button type="button" class="ftadm" data-prefs>⚙ 參觀設定</button><a class="ftadm" href="privacy/">')
+# ---- 2026-12-31 部分執行補完第二批：展品視窗的麵包屑、館藏編號、其他館的同作品
+for f in ['fw-item', 'fw-book', 'fw-tour', 'fw-weather']:
+    rep('</head>', f'<style id="{f}css">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read() + '</style>\n</head>')
+    rep('</body>', f'<script id="{f}js">\n' + open(os.path.join(here, f + '.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
