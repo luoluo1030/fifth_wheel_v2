@@ -283,6 +283,14 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     await pg.goto(url('index.html','?v='+await pg.evaluate(()=>document.documentElement.innerHTML.match(/const VN=\[\{"id":"([\w-]+)"/)[1])+'#vinyl'));await pg.waitForTimeout(1200);
     if(await n('iframe.vsp')||await n('[data-spplay]')!==1)throw new Error('黑膠頁的 Spotify 按鈕不對');
     await pg.click('[data-spplay]');if(await n('iframe.vsp')!==1)throw new Error('點了沒有 Spotify 播放器')},{viewport:{width:1300,height:900}});
+  // 主選單：滑鼠或手指停在「目前這一頁」上時，字和底色仍要分得清楚（iPad 點過會停在 hover）；下拉選單和語言選單也一樣
+  await page('選單目前頁停留時看得清','index.html','#spotify',async pg=>{const bad=[],cur=async(sel,n)=>{await pg.hover(sel);await pg.waitForTimeout(300);
+      const c=await pg.evaluate(sel=>{const e=document.querySelector(sel),x=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),L=()=>{const f=[...x.getImageData(0,0,1,1).data].slice(0,3).map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*f[0]+.7152*f[1]+.0722*f[2]},put=c=>{x.fillStyle=c;x.fillRect(0,0,1,1)};
+        if(!e.matches(':hover'))return 0;put('#3b2112');const P=[];for(let p=e;!p.matches('header.nav');p=p.parentElement)P.unshift(getComputedStyle(p).backgroundColor);P.forEach(put);const a=L();put(getComputedStyle(e).color);const b=L();return(Math.max(a,b)+.05)/(Math.min(a,b)+.05)},sel);if(c<4.5)bad.push(n+' '+c.toFixed(2))};
+    await cur('#mainnav>a[href="#spotify"]','音樂動態');
+    await pg.evaluate(()=>{location.hash='#games'});await pg.waitForSelector('#games.on');await pg.click('#mainnav [aria-controls=ddm3]');await cur('#ddm3 a[href="#games"]','遊戲收藏館');
+    await pg.click('.fw-tools .fw-langdd>button');await cur('.fw-tools .fw-langdd .sub [aria-current=true]','中文');
+    if(bad.length)throw new Error('看不清楚：'+bad)},{viewport:{width:1194,height:834}});
   // 展廳上一間／下一間：一路按下一間能走完每一間再繞回來；籌備中的展間也要有導覽；3D 載不到要換成照片
   await page('展廳上一間下一間','index.html','#games',async pg=>{const seen=[];for(let i=0;i<20;i++){const h=await pg.evaluate(()=>location.hash.slice(1));if(seen.includes(h))break;seen.push(h);
       await pg.click(`#${h} .hallnav a:last-child`);await pg.waitForFunction(h=>!document.getElementById(h).classList.contains('on'),h);await pg.waitForTimeout(500)}
