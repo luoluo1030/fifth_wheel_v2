@@ -17,19 +17,19 @@
     {id:'s3',k:'goods',n:'示範帆布袋',amt:480,ph:[M+'shopbag.webp'],url:'https://example.com/3',mk:'7-11 賣貨便'},
     {id:'s4',k:'goods',n:'示範福袋',amt:1280,ph:[M+'giftboxes.webp']},
     {id:'s5',k:'goods',n:'示範扭蛋',amt:60,ph:[M+'capsules.webp'],url:'https://example.com/5'},
-    {id:'s6',k:'goods',n:'示範貼紙',amt:50,url:'https://example.com/6'},
+    {id:'s6',k:'goods',n:'示範貼紙',amt:50,ph:['after-hours/og.jpg'],url:'https://example.com/6'},
     {id:'s7',k:'goods',n:'示範吊飾',amt:200,ph:[M+'goldrec.webp'],url:'https://example.com/7'},
     {id:'u1',k:'used',n:'示範復古電視',amt:900,cond:'九成新',flaw:'右下角有小刮痕，看照片 2',ph:[M+'tv.webp',M+'tv.webp'],url:'https://example.com/8',mk:'7-11 賣貨便',x:'陪我開了兩年台，功能都正常。'},
     {id:'u2',k:'used',n:'示範書堆',amt:450,cond:'書況良好',ph:[M+'bk_stack.webp'],url:'https://example.com/9',mk:'7-11 賣貨便'},
     {id:'u3',k:'used',n:'示範耳機',amt:1500,st:'sold',cond:'八成新',ph:[M+'headphones.webp'],url:'https://example.com/10'},
-    {id:'u4',k:'used',n:'示範收納箱',amt:120,ph:[M+'crate.webp'],url:'https://example.com/11'},
+    {id:'u4',k:'used',n:'示範收納箱',amt:120,url:'https://example.com/11'},
     {id:'d1',k:'dl',n:'示範桌布包',amt:90,fmt:'PNG，24 MB',use:'限個人使用',ph:[M+'clapper.webp'],url:'https://example.com/12',mk:'數位賣場'},
-    {id:'d2',k:'dl',n:'示範音效包',amt:0,fmt:'WAV',ph:[M+'goldrec.webp'],url:'https://example.com/13',mk:'數位賣場'}];
+    {id:'d2',k:'dl',n:'示範音效包',amt:0,fmt:'WAV',ph:['after-hours/og.jpg'],url:'https://example.com/13',mk:'數位賣場'}];
   const SRC=/[?&]storedemo=1\b/.test(location.search)?demo():typeof MT!=='undefined'&&Array.isArray(MT)?MT:[];
   const ALL=SRC.filter(x=>x&&x.n&&KN[x.k]).map(x=>({...x,st:/^(pre|sold)$/.test(x.st)?x.st:'on',ph:Array.isArray(x.ph)?x.ph:[],url:/^https:\/\//.test(x.url||'')?x.url:''}));
   const price=x=>+x.amt>0?'NT$ '+(+x.amt).toLocaleString('en-US'):'售價看賣場';
   const cut=u=>/\.(png|webp)$/i.test(u); // 去背照片直接站在層板上，一般照片放進立框
-  const FALL={goods:M+'giftboxes.webp',used:M+'crate.webp',dl:M+'goldrec.webp'};
+  const FALL={goods:'assets/store/bag.webp',used:'assets/store/case.webp',dl:'assets/store/box.webp'};
   const pic=(x,s)=>{const u=x.ph[0];return `<span class="mt-pic${u&&!cut(u)?' fr':''}" aria-hidden="true"><img ${IMGA(u||FALL[x.k],s)} alt="" loading="lazy" decoding="async"></span>`};
   const N=6;let flt='',car=(K.find(([k])=>ALL.some(x=>x.k===k))||K[0])[0];const pg={goods:0,used:0,dl:0};
   const list=k=>ALL.filter(x=>x.k===k&&(!flt||(flt==='sold')===(x.st==='sold')));
@@ -37,9 +37,8 @@
   const cell=x=>`<li><button type="button" class="mt-it${x.st==='sold'?' sold':''}" data-mt="${E(x.id)}" aria-haspopup="dialog">${pic(x,'160px')}<span class="mt-n" data-noi18n>${E(x.n)}</span><span class="mt-tag">${price(x)}</span>${x.st==='sold'?'<em class="mt-st">已售出</em>':x.st==='pre'?'<em class="mt-pre">預購</em>':''}</button></li>`;
   const row=x=>`<li><button type="button" class="mt-row" data-mt="${E(x.id)}" aria-haspopup="dialog">${pic(x,'96px')}<span class="mt-ri"><b data-noi18n>${E(x.n)}</b><span>${price(x)}</span>${x.st==='on'?'':`<small>${x.st==='sold'?'已售出':'預購中'}</small>`}</span><i>看商品</i></button></li>`;
   box.innerHTML=`<div class="mt-tabs" role="group" aria-label="選車廂">${K.map(([k,n])=>`<button type="button" data-mcar="${k}">${n}</button>`).join('')}</div>
-    <div class="mt-train">${K.map(([k,n,c])=>`<section class="mt-car" data-car="${k}" aria-labelledby="mth-${k}"><i class="mt-roof" aria-hidden="true"></i><div class="mt-body"><div class="mt-win"><ul class="mt-sh" aria-label="${n}"></ul><p class="mt-none" hidden></p></div><i class="mt-awn" aria-hidden="true"></i>
-      <div class="mt-ft"><button type="button" class="mt-ar" data-mpg="-1" aria-label="${n}上一頁">‹</button><h3 id="mth-${k}"><span>${c}</span> <span>${n}</span></h3><button type="button" class="mt-ar" data-mpg="1" aria-label="${n}下一頁">›</button></div></div>
-      <i class="mt-wh" aria-hidden="true"><b></b><b></b><b></b><b></b></i></section>`).join('')}</div>
+    <div class="mt-train">${K.map(([k,n,c])=>`<section class="mt-car" data-car="${k}" aria-labelledby="mth-${k}"><ul class="mt-sh" aria-label="${n}"></ul><p class="mt-none" hidden></p>
+      <div class="mt-ft"><button type="button" class="mt-ar" data-mpg="-1" aria-label="${n}上一頁">‹</button><h3 id="mth-${k}"><span>${c}</span> <span>${n}</span></h3><button type="button" class="mt-ar" data-mpg="1" aria-label="${n}下一頁">›</button></div></section>`).join('')}</div>
     <div class="mt-flr"><i class="mt-bench" aria-hidden="true"></i><div class="mt-chips" role="group" aria-label="篩選商品">${[['','全部'],['on','還買得到'],['sold','已售出']].map(([v,n])=>`<button type="button" data-mf="${v}">${n}</button>`).join('')}</div><i class="mt-lug" aria-hidden="true"></i></div>
     <ul class="mt-rows" aria-label="這節車廂的商品"></ul>
     <dialog class="mt-dlg" aria-labelledby="mtdt"><div class="mt-card"></div><form method="dialog"><button class="mt-x" aria-label="關閉">✕</button></form></dialog>`;
