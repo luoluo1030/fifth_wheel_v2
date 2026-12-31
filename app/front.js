@@ -49,7 +49,7 @@
   FW.picks={list:()=>{const L=LS.get(PK,[]);return (Array.isArray(L)?L:[]).map(x=>typeof x==='string'?{i:'',t:x}:x).filter(x=>x&&x.t)},
     has:i=>FW.picks.list().some(x=>x.i===i),
     fix(S){const L=FW.picks.list();let c=0;L.forEach(x=>{if(x.i)return;const s=S.find(s=>s.t===x.t);if(s){x.i=s.id;c=1}});if(c)LS.set(PK,L)},
-    toggle(i,t){const L=FW.picks.list(),k=L.findIndex(x=>x.i===i);undo=null;msg='';
+    toggle(i,t){const L=FW.picks.list(),k=L.findIndex(x=>x.i===i);if(!undo)msg='';
       if(k<0&&L.length>=MAX){say(`清單最多 ${MAX} 首，先移除一首才能再加`);open=true;FW.picks.bar();return}
       k<0?L.push({i,t}):L.splice(k,1);LS.set(PK,L);FW.picks.bar()},
     remove(k){const L=FW.picks.list();L.splice(k,1);LS.set(PK,L);FW.picks.bar()},
@@ -65,7 +65,8 @@
     const p=e.target.closest('[data-pick]');if(p){e.preventDefault();FW.picks.toggle(p.dataset.pick,p.dataset.pt);FW.sfx('tick');return}
     const a=e.target.closest('#fw-picks [data-pk]');if(!a)return;const k=a.dataset.pk;
     if(k==='clear'){FW.picks.clear();return}
-    if(k==='undo'){LS.set(PK,undo||[]);undo=null;msg='';FW.picks.bar();return}
+    // 清空後又加了新歌才按復原：新加的留著，原本的照順序放回去，放不下的才捨掉
+    if(k==='undo'){const U=undo||[],N=FW.picks.list().filter(x=>!U.some(y=>y.i?y.i===x.i:y.t===x.t)),R=[...U.slice(0,MAX-N.length),...N];LS.set(PK,R);undo=null;msg='';if(R.length<U.length+N.length)say(`清單最多 ${MAX} 首，有 ${U.length+N.length-R.length} 首放不回來`);FW.picks.bar();return}
     if(k==='open'){open=!open;FW.picks.bar();document.querySelector('#fw-picks [data-pk=open]')?.focus();return}
     if(k==='rm'){FW.picks.remove(+a.dataset.n);return}
     try{await navigator.clipboard.writeText(FW.picks.cmd());a.textContent='✅ 已複製，貼到聊天室'}catch(x){prompt('複製這段到聊天室：',FW.picks.cmd())}

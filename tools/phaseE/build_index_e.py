@@ -197,8 +197,9 @@ rep("${on?`<a class=\"cal\" href=\"${calUrl(r,x)}\">加到日曆</a>`:'<span></s
 rep("`<span class=\"sl\"><span class=\"t lat\">${r.who?r.t:'休'}</span><b>${r.who?whoTag(r.who):''}${esc(r.g)}</b></span>`",
     "`<span class=\"sl${r.who&&r.st==='cancel'?' cxl':''}\"><span class=\"t lat\">${r.who?stT(r):'休'}</span><b>${r.who?whoTag(r.who):''}${r.who?stB(r):''}${esc(r.g)}</b></span>`")
 rep("const rs=SCH.filter(s=>s.d===d&&s.who).sort((a,b)=>tmin(a.t)-tmin(b.t));const r=k===0?rs.find(s=>mins<tmin(s.t)+180):rs[0];if(r)nx={r,k}}",
-    "const rs=SCH.filter(s=>s.d===d&&s.who&&s.st!=='cancel').sort((a,b)=>tmin(a.t)-tmin(b.t));const r=k===0?rs.find(s=>mins<tmin(s.t)+180):rs[0];if(r)nx={r,k}}")
+    "const rs=SCH.filter(s=>s.d===d&&s.who&&s.st!=='cancel').sort((a,b)=>tmin(a.t)-tmin(b.t));const r=k===0?rs.find(s=>mins<tmin(s.t)+(+s.dur||180)):rs[0];if(r)nx={r,k}}")
 rep("const rs=SCH.filter(s=>s.d===d&&s.who&&f(s))", "const rs=SCH.filter(s=>s.d===d&&s.who&&s.st!=='cancel'&&f(s))")
+rep("const r=k===0?rs.find(s=>mins<tmin(s.t)+180):rs[0];if(r)return {r,k}", "const r=k===0?rs.find(s=>mins<tmin(s.t)+(+s.dur||180)):rs[0];if(r)return {r,k}")
 rep("const live=n.k===0&&mins>=tmin(n.r.t);A.textContent=live?'現在應該在開台':(n.k===0?'今晚 ':n.k===1?'明天 ':'週'+DN[n.r.d]+' ')+n.r.t+' 開台';",
     "const tb=n.r.st==='tbd';const live=!tb&&n.k===0&&mins>=tmin(n.r.t);A.textContent=live?'現在應該在開台':(n.k===0?(tb?'今天 ':'今晚 '):n.k===1?'明天 ':'週'+DN[n.r.d]+' ')+(tb?'開台（時間未定）':n.r.t+' 開台');")
 rep("SCH.filter(r=>r.d===d&&r.who).sort((a,b)=>tmin(a.t)-tmin(b.t)).forEach(r=>items.push(`${i===0?'今天':i===1?'明天':'週'+DN[r.d]} ${r.t}・",
@@ -969,8 +970,8 @@ const calUrl=(r,x)=>{const [h,mi]=r.t.split(':').map(Number),n=+r.dur||180,u='ht
 # 倒數到了：對照 Twitch 實際狀態，不再停在「開台時間到了」；提早開台就收起倒數
 rep("const live=!tb&&n.k===0&&mins>=tmin(n.r.t);A.textContent=live?'現在應該在開台':(n.k===0?", "A.textContent=(n.k===0?")
 rep("if(tb||live){c&&c.remove();return}", "if(tb){c&&c.remove();return}")
-rep("c.dataset.at=Date.now()+((n.k*1440+tmin(n.r.t))-mins)*60000;nxcd()};", "c.dataset.at=Date.now()+((n.k*1440+tmin(n.r.t))-mins)*60000;c.dataset.ch=CHN[n.r.who]||'';nxcd()};")
-rep("c.textContent=(m<=0?'⏱ 開台時間到了！':'⏱ 還有 '+", "const tw=window.__tw,st=tw&&tw.st||{},on=c.dataset.ch?st[c.dataset.ch]:st[CHN.l]||st[CHN.n];if(on){c.textContent='';return}c.textContent=(m<=-180?'⏱ 這場的時間已經過了，之後的開台請看週表':m<=0?(!tw?'⏱ 時間到了，正在確認有沒有開台':tw.ok?'⏱ 時間到了，等待開台中':'⏱ 時間到了，暫時無法確認開台狀態'):'⏱ 還有 '+")
+rep("c.dataset.at=Date.now()+((n.k*1440+tmin(n.r.t))-mins)*60000;nxcd()};", "c.dataset.at=Date.now()+((n.k*1440+tmin(n.r.t))-mins)*60000;c.dataset.ch=CHN[n.r.who]||'';c.dataset.dur=n.r.dur||'';nxcd()};")
+rep("c.textContent=(m<=0?'⏱ 開台時間到了！':'⏱ 還有 '+", "const tw=window.__tw,st=tw&&tw.st||{},on=c.dataset.ch?st[c.dataset.ch]:st[CHN.l]||st[CHN.n];if(on){c.textContent='';return}c.textContent=(m<=-(+c.dataset.dur||180)?'⏱ 這場的時間已經過了，之後的開台請看週表':m<=0?(!tw?'⏱ 時間到了，正在確認有沒有開台':tw.ok?'⏱ 時間到了，等待開台中':'⏱ 時間到了，暫時無法確認開台狀態'):'⏱ 還有 '+")
 rep("setInterval(nxcd,30000);", "setInterval(nxcd,30000);document.addEventListener('twitch',nxcd);")
 # 訂閱網址複製不了：把網址攤開、選好，手動也複製得到
 rep("catch(e){b.textContent='請手動複製下面的網址'}", "catch(e){const c=document.getElementById('icsu'),p=c.closest('p');p.hidden=false;getSelection().selectAllChildren(c);b.textContent='請複製下面選好的網址';return}")
@@ -1002,8 +1003,8 @@ rep('</head>', """<style id="fw-r9">
 </head>""")
 # ---- 鑑定所（十輪 04～07、11～13）：全部鑑定、滿分標示、等級稱號、證書
 rep("let km='kuso',kyr='';", "let km='kuso',kyr='';\n  const LV=[[10,'伍輪國家級指定糞作'],[8,'人類文明的考驗'],[6,'精神耐力測試'],[4,'開始不對勁'],[2,'略有異味'],[0,'意外地正常']],lvOf=v=>v==null?'':LV.find(([n])=>v>=n)?.[1]||'';\n  document.querySelector('#kuso .ks-tools').insertAdjacentHTML('afterbegin','<button class=\"chip\" type=\"button\" data-km=\"all\" aria-pressed=\"false\">全部鑑定（新到舊）</button>');")
-rep(".map(r=>({r,v:val(r,km)}))/* 糞作榜只列有分數的 */.filter(x=>x.v!=null&&(km!=='kuso'||x.v>0)).sort((a,b)=>b.v-a.v||String(b.r.d).localeCompare(a.r.d)).slice(0,20);", ".map(r=>({r,v:val(r,km)}))/* 糞作榜只列有分數的；全部鑑定（all）每一份都列，依日期 */.filter(x=>km==='all'||x.v!=null&&(km!=='kuso'||x.v>0)).sort((a,b)=>km==='all'?String(b.r.d||'').localeCompare(a.r.d||''):b.v-a.v||String(b.r.d||'').localeCompare(a.r.d||''));const cnt=l.length;if(km!=='all')l.length=Math.min(20,cnt);document.querySelector('#kuso .ks-tools [data-km]').setAttribute('aria-pressed',km==='all');")
-rep("document.getElementById('kn').textContent=l.length?`共 ${l.length} 款`:'';", "document.getElementById('kn').textContent=cnt?`${new Set(l.map(x=>x.r.id)).size} 款遊戲、${cnt} 份鑑定${cnt>l.length?`，列出前 ${l.length} 名`:''}。每項滿分 10 分`:'';")
+rep(".map(r=>({r,v:val(r,km)}))/* 糞作榜只列有分數的 */.filter(x=>x.v!=null&&(km!=='kuso'||x.v>0)).sort((a,b)=>b.v-a.v||String(b.r.d).localeCompare(a.r.d)).slice(0,20);", ".map(r=>({r,v:val(r,km)}))/* 糞作榜只列有分數的；全部鑑定（all）每一份都列，依日期 */.filter(x=>km==='all'||x.v!=null&&(km!=='kuso'||x.v>0)).sort((a,b)=>km==='all'?String(b.r.d||'').localeCompare(a.r.d||''):b.v-a.v||String(b.r.d||'').localeCompare(a.r.d||''));const cnt=l.length,gn=new Set(l.map(x=>x.r.id)).size;if(km!=='all')l.length=Math.min(20,cnt);document.querySelector('#kuso .ks-tools [data-km]').setAttribute('aria-pressed',km==='all');")
+rep("document.getElementById('kn').textContent=l.length?`共 ${l.length} 款`:'';", "document.getElementById('kn').textContent=cnt?`${gn} 款遊戲、${cnt} 份鑑定${cnt>l.length?`，列出前 ${l.length} 名`:''}。每項滿分 10 分`:'';")
 rep("const txt=(r,i)=>`<small class=\"rk\">第 ${i} 名</small>", "const txt=(r,i)=>`<small class=\"rk\">${km==='all'?i===1?'最新鑑定':`第 ${i} 份`:`第 ${i} 名`}</small>")
 rep("const say=r=>`${r.s?`<q>${esc(r.s)}</q>`:''}", "const say=r=>`${lvOf(val(r,'kuso'))?`<span class=\"ks-lv\">鑑定等級：${lvOf(val(r,'kuso'))}</span>`:''}${r.s?`<q>${esc(r.s)}</q>`:''}<button class=\"ks-ct\" type=\"button\" data-kcert=\"${RR.indexOf(r)}\">看鑑定證書</button>")
 rep("if(b){km=b.dataset.km;drawK()}});ky.addEventListener", "if(b){km=b.dataset.km;drawK()}});document.querySelector('#kuso .ks-tools [data-km]').addEventListener('click',()=>{km=km==='all'?'kuso':'all';drawK()});ky.addEventListener")
@@ -1033,4 +1034,6 @@ rep('</body>', '<script id="fw-stagejs">\n' + open(os.path.join(here, 'fw-stage.
 # ---- 2026-12-31 用 13 張素材做的：實況桌、主題游標、限定章、徽章展示框、包裝動畫、失物招領處
 rep('</head>', '<style id="fw-propscss">\n' + open(os.path.join(here, 'fw-props.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-propsjs">\n' + open(os.path.join(here, 'fw-props.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 展品視窗、點歌清單的英文標籤
+rep('</body>', '<script id="fw-endlgjs">\n' + open(os.path.join(here, 'fw-endlg.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

@@ -41,7 +41,7 @@ window.FWper=(d=new Date())=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400..900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400..900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="app/site.css?v=d023b0ce85">
+<link rel="stylesheet" href="app/site.css?v=2759649b18">
 <script id="fw-errjs">
 /* fw-err：前台錯誤回報。觀眾的瀏覽器出現 JavaScript 錯誤時，把「錯誤訊息、檔名、行號、頁面、裝置類型」送到 fw-live Worker 計數。
    不送網址參數、不送個人資料；同一個錯誤一次瀏覽只送一次，每台裝置每天最多 5 筆；外掛、跨網域、網路斷線這類跟網站無關的錯誤不送。
@@ -623,7 +623,7 @@ window.FWper=(d=new Date())=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-
 <footer><nav class="ftnav" aria-label="各頁網址"><a href="about/">關於伍輪</a><a href="schedule/">開台週表</a><a href="games/">遊戲收藏</a><a href="kuso/">糞作鑑定</a><a href="vinyl/">黑膠收藏</a><a href="cards/">卡牌收藏</a><a href="songs/">歌回典藏</a><a href="mediakit/">Media Kit</a><button type="button" id="ftshare" hidden>🔗 分享這一頁</button></nav><span>© 珞珞・伍輪 Fifth Wheel　遊戲很爛不是我的錯</span> <a class="ftadm" href="privacy/">隱私說明</a><a class="ftadm" href="privacy/#credits">素材聲明與下架</a><a class="ftadm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></footer>
 
 <script id="fw-core" src="app/core.js?v=c8363ccd1f"></script>
-<script id="fw-front" src="app/front.js?v=56a1f55f2c"></script>
+<script id="fw-front" src="app/front.js?v=15d71b7451"></script>
 <script id="fw-live" src="app/live.js?v=41bc434470"></script>
 <script id="fw-p4js" src="app/p4.js?v=0bf39ea9ff"></script>
 <script id="fw-p5js" src="app/p5.js?v=d2000dc1d7"></script>
@@ -662,7 +662,7 @@ const CV=new Set([240720, 287980, 359840, 391540, 405640, 510420, 524220, 553420
 const MK={date:'2026-12-28',x:34051,xShown:'3.4萬',ig:5175,twitch:1373,dcard:1305,yt:154};
 const MK2={date:'2026-12-28',twitch:507,yt:193,x:423};
 </script>
-<script id="fw-main" src="app/main.js?v=136be0a871"></script>
+<script id="fw-main" src="app/main.js?v=3fd952c5de"></script>
 <script>{const h=document.querySelector('header.nav'),b=document.getElementById('navt');const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.textContent=o?'✕ 收起':'☰ 選單'};b.addEventListener('click',()=>set(!h.classList.contains('open')));addEventListener('hashchange',()=>set(false));
   // 點到目前這一頁時網址不會變，也要收起；Esc 收起後把焦點放回按鈕
   h.addEventListener('click',e=>{if(e.target.closest('#mainnav a'))set(false)});
@@ -800,7 +800,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-spplay]');
 <script id="fw-aboutroomjs" src="app/aboutroom.js?v=4daceb929e"></script>
 <script id="fw-shopjs" src="app/shop.js?v=e45a013bac"></script>
 <script id="fw-fans5js" src="app/fans5.js?v=18980d2df2"></script>
-<script id="fw-seenjs" src="app/seen.js?v=70e4810b85"></script>
+<script id="fw-seenjs" src="app/seen.js?v=b3597112ab"></script>
 <script id="fw-walkjs" src="app/walk.js?v=af10780855"></script>
 <script id="fw-certjs" src="app/cert.js?v=b5b66474da"></script>
 <script id="fw-obstjs" src="app/obst.js?v=a421935be8"></script>
@@ -818,5 +818,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-spplay]');
 <script id="fw-keepjs" src="app/keep.js?v=9149b7e80b"></script>
 <script id="fw-stagejs" src="app/stage.js?v=7bdd7b0720"></script>
 <script id="fw-propsjs" src="app/props.js?v=c3b065322a"></script>
+<script id="fw-endlgjs" src="app/endlg.js?v=7aca07a0aa"></script>
 </body>
 </html>
