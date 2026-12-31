@@ -33,6 +33,9 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
   await page('輸入法選字','index.html','',async pg=>{const r=await pg.evaluate(()=>{FW.palette.open();const i=document.getElementById('fwkq'),d=document.getElementById('fwk'),k=o=>i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true,...o})),out=[];
       i.value='黑膠';i.dispatchEvent(new Event('input'));k({isComposing:true});out.push(d.open);k({keyCode:229});out.push(d.open);k({});out.push(d.open);return out.join()});
     if(r!=='true,true,false')throw new Error('輸入法的 Enter 處理不對：'+r)});
+  // 只有大梅或 CC 開台：首頁主視覺（珞珞、諾琳兩張）還是要剛好露出一張，不能整片空白
+  for(const c of ['plumulq','kitoseshiria'])await page('夥伴開台首頁 '+c,'index.html','',async pg=>{await pg.route(/decapi\.me\/twitch\/uptime\//,r=>r.fulfill({body:r.request().url().endsWith(c)?'2 hours, 3 minutes':'offline',headers:{'access-control-allow-origin':'*'}}));
+    await pg.reload();await pg.waitForFunction(c=>window.__tw?.st[c],c,{timeout:9000});const n=await pg.evaluate(()=>document.querySelectorAll('#home .slide.on').length);if(n!==1)throw Error('主視覺露出 '+n+' 張')});
   // 開台狀態：連續三次查不到就收起「正在直播」，查到還在開就留著；查詢服務回錯誤文字也算查不到
   await page('開台查詢失敗','index.html','',async pg=>{let m='live';await pg.route(/decapi\.me\/twitch\/uptime\/luoluo1030/,r=>m==='live'?r.fulfill({body:'2 hours, 3 minutes',headers:{'access-control-allow-origin':'*'}}):m==='err'?r.fulfill({body:'Error from Twitch API: 503',headers:{'access-control-allow-origin':'*'}}):r.abort());
     await pg.clock.install();await pg.reload();await pg.waitForTimeout(800);const on=()=>pg.evaluate(()=>!!window.__tw?.st.luoluo1030&&!!document.querySelector('#sl0 .is-live')),out=[await on()];

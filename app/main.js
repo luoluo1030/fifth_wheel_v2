@@ -68,7 +68,7 @@ const showNext=(n,a,b)=>{const A=document.getElementById(a),B=document.getElemen
   const zh=t=>t.replace(/(\d+) hours?/,'$1 小時').replace(/(\d+) minutes?/,'$1 分').replace(/,?\s*\d+ seconds?/,'').replace(/,\s*/g,' ').trim()||'剛開台';
   const check=async()=>{let ok=false;const was=Object.keys(on).length;
     for(const L of LV){try{const r=await fetch('https://decapi.me/twitch/uptime/'+L.c,{cache:'no-store'});const t=r.ok?(await r.text()).trim():'',live=/^\d+ (year|month|week|day|hour|minute|second)/i.test(t);if(!live&&!/offline/i.test(t))throw 0;ok=true;L.miss=0;
-      const up=live;const was1=!!on[L.c];set(L,up?zh(t):'');if(up&&!was1&&hero.goTo)hero.goTo(L.s)}catch(e){L.miss=(L.miss||0)+1;if(L.miss>=3)set(L,'')}}
+      const up=live;const was1=!!on[L.c];set(L,up?zh(t):'');if(up&&!was1&&L.s!=null&&hero.goTo)hero.goTo(L.s)}catch(e){L.miss=(L.miss||0)+1;if(L.miss>=3)set(L,'')}}
     const n=Object.keys(on).length;hero.dataset.live=n===1?'1':'';first=false;window.__tw={st:{...ST},ok};document.dispatchEvent(new CustomEvent('twitch',{detail:window.__tw}));return ok};
   check();setInterval(()=>{if(!document.hidden)check()},60000)}
 {/* 直播中心 */

@@ -1093,4 +1093,6 @@ rep('  <div id="vroom"></div>\n', '  <div id="vroom"></div>\n  <div id="hfroom">
 rep('伍輪開台、唱歌、聽黑膠用的器材', '伍輪開台、唱歌用的器材')
 rep('</head>', '<style id="fw-hificss">\n' + open(os.path.join(here, 'fw-hifi.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-hfdata">\nconst HF=[];\n</script>\n<script id="fw-hifijs">\n' + open(os.path.join(here, 'fw-hifi.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 只有大梅或 CC 開台時，不切換首頁主視覺：主視覺只有珞珞、諾琳兩張，切到不存在的那張會整片空白（2027-01-01）
+rep("if(up&&!was1&&hero.goTo)hero.goTo(L.s)", "if(up&&!was1&&L.s!=null&&hero.goTo)hero.goTo(L.s)")
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
