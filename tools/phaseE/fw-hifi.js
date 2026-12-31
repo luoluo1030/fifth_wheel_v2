@@ -29,8 +29,9 @@
     <span class="hf-tx"><i>${CAT[g.cat]}</i><b>${nm(g.mdl||g.n)}</b>${ST[g.st]?`<em>${ST[g.st]}</em>`:''}${g.tag?`<span>${E(g.tag)}</span>`:''}</span></button></li>`;
   const shelf=w=>{const L=ALL.filter(g=>g.who===w).sort((a,b)=>CO.indexOf(a.cat)-CO.indexOf(b.cat));if(!L.length)return '';
     const live=g=>!!g&&g.st==='on'&&!OFF.includes(g.cat),rk=g=>live(g)?0:g.st==='on'?1:g.st==='save'?2:3;L.sort((a,b)=>rk(a)-rk(b));  // 配件、存錢中、退役依序排在後面，線才接得起來
-    return `<section class="hf-sh"><h4>${WT[w]}</h4><ul style="--n:${Math.min(5,Math.max(4,L.length))}">${L.map((g,i)=>item(g,i%5&&live(g)&&live(L[i-1]))).join('')}</ul></section>`};
-  box.innerHTML=`<h3 class="rm-s" id="hfh" tabindex="-1">我們的聆聽設備</h3><p class="hf-ld">放唱片時用的器材，照聲音走的順序擺。點一件看使用心得。${ALL.some(g=>g.st==='save')?'<br>我們還在努力存錢升級，目前卡在一直買唱片。':''}</p>
+    const n=L.length>5?Math.min(5,Math.ceil(L.length/2)):Math.max(4,L.length);  // 超過 5 件分兩排，兩排件數接近
+    return `<section class="hf-sh"><h4>${WT[w]}</h4><ul style="--n:${n}">${L.map((g,i)=>item(g,i%n&&live(g)&&live(L[i-1]))).join('')}</ul></section>`};
+  box.innerHTML=`<h3 class="rm-s" id="hfh" tabindex="-1">我們的聆聽設備</h3><p class="hf-ld">放唱片時用的器材，照聲音走的順序擺。點一件看使用心得。${ALL.some(g=>g.st==='save')?'<br>夢想是發燒音響，目前只有錢包在發燒。':''}</p>
     <div class="rm-cq"><div class="rm-cab hf-cab"><div class="hf-in">${['l','n','b'].map(shelf).join('')}</div></div></div>
     <dialog class="hf-dlg" id="hfdlg" aria-labelledby="hfdt"><div></div></dialog>`;
   const dlg=box.querySelector('#hfdlg'),view=dlg.firstElementChild;
