@@ -1088,4 +1088,6 @@ rep('<script id="fw-askjs">', '<script id="fw-morejs">\n' + open(os.path.join(he
 for f in ['fw-first', 'fw-show', 'fw-bday', 'fw-lab']:
     rep('</head>', f'<style id="{f}css">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read() + '</style>\n</head>')
     rep('</body>', f'<script id="{f}js">\n' + open(os.path.join(here, f + '.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 只有大梅或 CC 開台時，不切換首頁主視覺：主視覺只有珞珞、諾琳兩張，切到不存在的那張會整片空白（2027-01-01）
+rep("if(up&&!was1&&hero.goTo)hero.goTo(L.s)", "if(up&&!was1&&L.s!=null&&hero.goTo)hero.goTo(L.s)")
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
