@@ -31,9 +31,10 @@
     .map(x=>({...x,k:K[x.k]?x.k:'site',who:WN[x.who]?x.who:'',img:fx(x.img)}));
   if(!ALL.length){box.innerHTML='<p class="small">標本還在清理中，很快就會展出！</p>';return}
 
-  // 依日期由舊到新排，給每個標本一個固定編號：FW-年份-流水號
+  // 標本編號 FW-年份-流水號：用後台存好的 no，之後補登更早的事也不會讓舊編號跳號；還沒編號的接在那一年最大號後面
   ALL.sort((a,b)=>a.d.localeCompare(b.d)||(+a.order||0)-(+b.order||0));
-  const seq={};ALL.forEach(x=>{const y=x.d.slice(0,4);seq[y]=(seq[y]||0)+1;x.no=`FW-${y}-${String(seq[y]).padStart(3,'0')}`});
+  const NRE=/^FW-(\d{4})-(\d{3,})$/,seq={};ALL.forEach(x=>{const m=NRE.exec(x.no||'');if(m)seq[m[1]]=Math.max(seq[m[1]]||0,+m[2]);else x.no=''});
+  ALL.forEach(x=>{if(x.no)return;const y=x.d.slice(0,4);seq[y]=(seq[y]||0)+1;x.no=`FW-${y}-${String(seq[y]).padStart(3,'0')}`});
   const dTxt=d=>{const m=DRE.exec(d||'');if(!m)return '';return m[1]+' 年'+(m[2]?` ${+m[2]} 月`:'')+(m[3]?` ${+m[3]} 日`:'')};
   const tagD=d=>{const m=DRE.exec(d);return m[3]?`${+m[2]}.${+m[3]}`:m[2]?`${+m[2]} 月`:'這一年'};
   const icon=x=>x.e||K[x.k][0];

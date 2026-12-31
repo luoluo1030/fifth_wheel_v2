@@ -86,9 +86,10 @@ const CAT={top:'上衣',outer:'外套',bottom:'下身',dress:'洋裝／連身',s
     <h3 class="ofh rm-s">衣櫃裡的每一天 <small>共 ${L.length} 套</small></h3>
     <div class="ofbar">${occs.length>1?`<div class="ofchips" role="group" aria-label="場合"><button type="button" class="chip" data-oc="" aria-pressed="true">全部場合</button>${occs.map(o=>`<button type="button" class="chip" data-oc="${E(o)}" aria-pressed="false">${E(o)}</button>`).join('')}</div>`:''}
       <div class="ofsels">${months.length>1?`<label class="ofsel"><span>月份</span><select data-of="m"><option value="">全部</option>${months.map(m=>`<option value="${m}">${m.slice(0,4)} 年 ${+m.slice(5)} 月</option>`).join('')}</select></label>`:''}
-      <label class="ofsel"><span>找單品</span><input type="search" data-of="q" placeholder="例如：毛衣、靴子" maxlength="30"></label></div></div>
+      <label class="ofsel"><span>找單品</span><input type="search" data-of="q" placeholder="例如：毛衣、靴子" maxlength="30"></label>${L.length>1?'<button type="button" class="btn ofcmp" data-cmp>穿搭比較</button>':''}</div></div>
     <div class="ofrail"><div class="ofrack"><div class="ofgrid" id="ofgrid"></div></div></div>
-    <dialog class="ofdlg" id="ofdlg" aria-label="穿搭檢視"><div id="ofview"></div></dialog>`;
+    <dialog class="ofdlg" id="ofdlg" aria-label="穿搭檢視"><div id="ofview"></div></dialog>
+    <dialog class="ofdlg ofcdlg" id="ofcdlg" aria-label="穿搭比較"><div id="ofcview"></div></dialog>`;
   const grid=box.querySelector('#ofgrid'),dlg=box.querySelector('#ofdlg'),view=box.querySelector('#ofview');
   let shown=[];
   const render=()=>{const q=F.q.trim().toLowerCase();
@@ -96,21 +97,38 @@ const CAT={top:'上衣',outer:'外套',bottom:'下身',dress:'洋裝／連身',s
     grid.innerHTML=shown.length?shown.map((o,i)=>`<button type="button" class="ofcell${o.d===T?' now':''}" data-i="${i}" aria-label="${E(md(o.d))}${o.t?'，'+E(o.t):''}"><i class="ofhook" aria-hidden="true"></i><span class="ofpic">${pic(o,0)}</span><span class="ofcap"><b>${E(md(o.d))}</b><span>${o.no?'LOOK '+E(o.no)+' ':''}${E(o.t||o.occ||'')}</span></span></button>`).join('')
       :'<p class="small ofnone">沒有符合條件的穿搭，換個篩選試試看。</p>'};
   const bar=box.querySelector('.ofbar');
-  bar.addEventListener('change',e=>{const s=e.target.closest('[data-of]');if(s){F[s.dataset.of]=s.value;render()}});
+  bar.addEventListener('change',e=>{const s=e.target.closest('select[data-of]');/* 搜尋框離開時也會觸發 change，重畫會吃掉剛點的那一下 */if(s){F[s.dataset.of]=s.value;render()}});
   bar.addEventListener('input',e=>{const s=e.target.closest('[data-of="q"]');if(s){F.q=s.value;render()}});
-  bar.addEventListener('click',e=>{const b=e.target.closest('[data-oc]');if(!b)return;F.occ=b.dataset.oc;bar.querySelectorAll('[data-oc]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+  bar.addEventListener('click',e=>{if(e.target.closest('[data-cmp]')){cmp();return}const b=e.target.closest('[data-oc]');if(!b)return;F.occ=b.dataset.oc;bar.querySelectorAll('[data-oc]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
   render();
 
   // ---------- 檢視窗 ----------
-  let cur=0;
-  const open=i=>{cur=(i+shown.length)%shown.length;const o=shown[cur];
-    view.innerHTML=detail(o,1,o.d===T?'今日穿搭':'')+`<div class="ofctl"><button class="btn" type="button" data-ov="prev" aria-label="前一天">‹ 前一天</button><button class="btn" type="button" data-ov="x">關閉</button><button class="btn" type="button" data-ov="next" aria-label="後一天">後一天 ›</button></div>`;
+  // V＝這次可以翻的清單（新到舊）：從衣桿點開就是篩選後的那幾套，按鈕直接寫會翻到哪一天，到頭就不能再按
+  let cur=0,V=[];
+  const nav=(k,o)=>`<button class="btn" type="button" data-ov="${k}"${o?` aria-label="${k==='prev'?'上一套':'下一套'}，${E(md(o.d))}${o.t?' '+E(o.t):''}"`:' disabled'}>${k==='prev'?'‹ 上一套':'下一套'}${o?` ${E(md(o.d))}`:''}${k==='next'?' ›':''}</button>`;
+  const open=(i,list)=>{V=list||V;if(!V[i])return;cur=i;const o=V[cur];
+    view.innerHTML=detail(o,1,o.d===T?'今日穿搭':'')+`<div class="ofctl">${V.length>1?nav('prev',V[cur+1]):''}${L.length>1?'<button class="btn" type="button" data-ov="cmp">跟別套比較</button>':''}<button class="btn" type="button" data-ov="x">關閉</button>${V.length>1?nav('next',V[cur-1]):''}</div>`;
     if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}dlg.tabIndex=-1;dlg.focus({preventScroll:true});dlg.scrollTop=0;window.FW?.sfx?.('slide')};
-  // shown 是新到舊：「前一天」= 下一個
-  view.addEventListener('click',e=>{const b=e.target.closest('[data-ov]');if(!b)return;const k=b.dataset.ov;if(k==='prev')open(cur+1);else if(k==='next')open(cur-1);else dlg.close()});
+  view.addEventListener('click',e=>{const b=e.target.closest('[data-ov]');if(!b)return;const k=b.dataset.ov;if(k==='prev')open(cur+1);else if(k==='next')open(cur-1);else if(k==='cmp'){const o=V[cur];dlg.close();cmp(o)}else dlg.close()});
   dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
   dlg.addEventListener('close',()=>{view.innerHTML=''});
   dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){open(cur+1);e.preventDefault()}else if(e.key==='ArrowRight'){open(cur-1);e.preventDefault()}});
-  grid.addEventListener('click',e=>{const c=e.target.closest('.ofcell');if(c)open(+c.dataset.i)});
-  window.FWcloset={list:()=>L.slice(),open:id=>{const i=shown.findIndex(o=>o.id===id);if(i>=0)open(i)}};
+  grid.addEventListener('click',e=>{const c=e.target.closest('.ofcell');if(c)open(+c.dataset.i,shown)});
+
+  // ---------- 穿搭比較：兩套並排，換其中一套時另一套和衣桿的篩選都不動 ----------
+  const cd=box.querySelector('#ofcdlg'),cv=box.querySelector('#ofcview');let C=[];
+  const cell={
+    '主色':o=>(o.colors||[]).filter(c=>c&&c.n).map(c=>`<span class="ofcc">${HX(c.h)?`<i style="background:${HX(c.h)}" aria-hidden="true"></i>`:''}${E(c.n)}</span>`).join(''),
+    ...Object.fromEntries(CO.map(k=>[CAT[k],o=>o.items.filter(i=>i.c===k).map(i=>`<span>${E(i.n)}</span>`).join('')])),
+    '場合':o=>E(o.occ||'未標註'),'情境':o=>E(o.sub||'')};
+  const cdraw=()=>{const sel=n=>`<label class="ofsel"><span>${n?'右邊':'左邊'}</span><select data-cs="${n}">${L.map((o,i)=>`<option value="${i}"${o===C[n]?' selected':''}>${E(md(o.d))} ${E(o.t||'')}</option>`).join('')}</select></label>`;
+    const rows=Object.entries(cell).map(([k,f])=>[k,...C.map(f)]).filter(r=>r[1]||r[2]);
+    cv.innerHTML=`<h3 class="ofct">穿搭比較</h3><div class="ofcs">${sel(0)}${sel(1)}</div>
+      <div class="ofch">${C.map((o,n)=>`<button type="button" data-co="${n}" aria-label="打開 ${E(md(o.d))} 的穿搭"><span class="ofpic">${pic(o,0)}</span><b>${E(o.t||md(o.d))}</b></button>`).join('')}</div>
+      <dl class="ofcr">${rows.map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]||'<em>沒有</em>'}</dd><dd>${r[2]||'<em>沒有</em>'}</dd></div>`).join('')}</dl>
+      <div class="ofctl"><button class="btn" type="button" data-cx>關閉</button></div>`};
+  const cmp=o=>{C=[o||C[0]||L[0]];const b=L.find(x=>x!==C[0]);C[1]=b;cdraw();try{cd.showModal()}catch(e){cd.setAttribute('open','')}cd.scrollTop=0;window.FW?.sfx?.('slide')};
+  cd.addEventListener('change',e=>{const s=e.target.closest('[data-cs]');if(!s)return;const n=+s.dataset.cs,o=L[+s.value];if(o===C[1-n])C[1-n]=C[n];/* 選到同一套就左右對調 */C[n]=o;const y=cd.scrollTop;cdraw();cd.scrollTop=y;cv.querySelector(`[data-cs="${n}"]`).focus({preventScroll:true})});
+  cd.addEventListener('click',e=>{if(e.target===cd||e.target.closest('[data-cx]')){cd.close();return}const b=e.target.closest('[data-co]');if(b){const o=C[+b.dataset.co];cd.close();open(L.indexOf(o),L)}});
+  window.FWcloset={list:()=>L.slice(),open:id=>open(L.findIndex(o=>o.id===id),L)};
 })();

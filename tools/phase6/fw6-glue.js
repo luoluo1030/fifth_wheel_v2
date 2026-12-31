@@ -6,11 +6,11 @@
   const setQ=(id,v)=>{const e=$(id);if(!e)return;e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))};
   const after=(h,fn)=>{if(location.hash!==h)location.hash=h;setTimeout(fn,120)};
   let IDX=null;
-  const build=()=>{const L=[];const add=(k,t,sub,go)=>{if(t)L.push({k,t:String(t),sub:String(sub||''),go})};
+  const build=()=>{const L=[];const add=(k,t,sub,go,ex)=>{if(t)L.push({k,t:String(t),sub:String(sub||''),go,ex})};/* ex＝另外能搜的字（黑膠曲目），對到才顯示 */
     document.querySelectorAll('header.nav nav a[href^="#"]').forEach(a=>{const h=a.getAttribute('href');if(h.length>1)add('頁面',a.textContent.trim(),h,()=>{location.hash=h})});
     [['#fans','粉絲專區・默契測驗・粉絲護照'],['#wrapped','年度回顧 Wrapped'],['#kuso','糞作鑑定所・推坑糞作'],['#wishform','推薦一款糞作'],['#songform','我想聽這首（點歌）']].forEach(([h,t])=>add('頁面',t,h,()=>{location.hash=h}));
     const seen=new Set();[...arr(typeof G2!=='undefined'?G2:[]),...arr(G)].forEach(g=>{if(!g||!g.n||seen.has(g.id))return;seen.add(g.id);add('遊戲',g.n,arr(g.t).slice(0,3).join('・'),()=>after('#games',()=>window.FWG.find(g.id)))});
-    arr(VN).forEach(v=>v&&add('黑膠',v.t,v.a,()=>after('#vinyl',()=>{const b=[...document.querySelectorAll('#vinyl [data-i][aria-label]')].find(x=>x.getAttribute('aria-label').includes(v.t));b?b.click():0})));
+    arr(VN).forEach(v=>v&&add('黑膠',v.t,v.a,()=>window.FWvinylAt?.(v),arr(v.tr)));
     arr(SG).forEach(s=>s&&add('歌回',s.t,s.a,()=>after('#songs',()=>setQ('sgq2',s.t))));
     arr(HL).forEach(c=>c&&c.title&&add('精華',c.title,c.ch||c.who||'',()=>after('#clips',()=>{const b=[...document.querySelectorAll('[data-cl]')].find(x=>(x.getAttribute('aria-label')||'').includes(c.title));b?b.click():0})));
     arr(PETS).forEach(p=>p&&add('動物',p.name,[p.title,p.kd,p.sp].filter(Boolean).join('・'),()=>{location.hash='#pet/'+encodeURIComponent(p.id)}));
@@ -21,7 +21,7 @@
   dlg.innerHTML='<input id="fwkq" type="search" placeholder="搜尋遊戲、黑膠、歌、精華、動物、頁面…" aria-label="全站搜尋" autocomplete="off" role="combobox" aria-controls="fwkl" aria-expanded="true"><ul id="fwkl" role="listbox"></ul><p class="small" style="margin:8px 0 0;color:var(--soft)">↑↓ 選擇・Enter 前往・Esc 關閉　｜　快捷鍵 Ctrl+K／⌘K</p>';
   document.body.append(dlg);let res=[],sel=0;
   const draw=()=>{const q=norm($('fwkq').value.trim());IDX=IDX||build();
-    res=q?IDX.map(x=>({x,s:Math.max(score(q,x.t),score(q,x.sub)-50)})).filter(r=>r.s>=0).sort((a,b)=>b.s-a.s).slice(0,30).map(r=>r.x):IDX.filter(x=>x.k==='頁面').slice(0,12);sel=0;
+    res=q?IDX.map(x=>{const m=x.ex&&q.length>1?x.ex.filter(t=>norm(t).includes(q)):[],s=Math.max(score(q,x.t),score(q,x.sub)-50);return m.length?{x:{...x,sub:`${x.sub}・♪ ${m.slice(0,3).join('、')}${m.length>3?` 等 ${m.length} 首`:''}`},s:Math.max(s,900)}:{x,s}}).filter(r=>r.s>=0).sort((a,b)=>b.s-a.s).slice(0,30).map(r=>r.x):IDX.filter(x=>x.k==='頁面').slice(0,12);sel=0;
     $('fwkl').innerHTML=res.length?res.map((r,i)=>`<li role="option" id="fwko${i}" aria-selected="${i===sel}" data-k="${i}"><span class="fwkt">${esc(r.k)}</span><b>${esc(r.t.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D＋]+\s*/u,''))}</b>${r.sub&&!r.sub.startsWith('#')?`<small>${esc(r.sub)}</small>`:''}</li>`).join(''):'<li class="fwk0">找不到，換個關鍵字試試</li>';
     $('fwkq').setAttribute('aria-activedescendant',res.length?'fwko0':'')};
   const mark=()=>{$('fwkl').querySelectorAll('[data-k]').forEach(li=>li.setAttribute('aria-selected',+li.dataset.k===sel));$('fwkq').setAttribute('aria-activedescendant','fwko'+sel);$('fwko'+sel)?.scrollIntoView({block:'nearest'})};

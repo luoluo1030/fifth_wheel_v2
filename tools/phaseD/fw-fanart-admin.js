@@ -9,7 +9,8 @@ const FAKN=Object.fromEntries(FAK);
 const FAF=[{k:'n',label:'作品名稱（選填，沒填顯示「無題」）',max:80,ph:'例如：雪夜裡的伍輪'},
   {k:'ar',label:'作者署名（必填，會燒進浮水印）',max:60,ph:'例如：繪師小明'},
   {k:'al',label:'作者連結（https 開頭，選填）',max:300,ph:'例如作者的 X、IG 或作品集網址'},
-  {k:'k',label:'類型',list:FAK},{k:'who',label:'畫的是誰',list:[['','不填'],['l','珞珞'],['n','諾琳'],['b','兩個人']]},
+  {k:'k',label:'類型',list:FAK},{k:'who',label:'畫的是誰',list:[['','請選擇'],['l','珞珞'],['n','諾琳'],['b','兩個人'],['x','沒有畫到我們']]},
+  {k:'aid',label:'這位作者',list:[]},
   {k:'dt',label:'收到／完成日期',type:'date'},
   {k:'tags',label:'標籤（用「、」或空格隔開）',max:120,ph:'例如：生日、Q版、聖誕'},
   {k:'one',label:'作者的話（說明牌上會顯示）',type:'textarea',full:1,max:300,ph:'作者想說的話，或這張圖的故事'},
@@ -55,13 +56,17 @@ function faStamp(file,ar){return new Promise(async(res,rej)=>{let bmp;try{bmp=aw
   d.querySelector('[value="0"]').onclick=()=>end(false);d.querySelector('[value="1"]').onclick=()=>end(true);
   d.addEventListener('cancel',e=>{e.preventDefault();end(false)});
   document.body.append(d);d.showModal();draw();if(!who)wn.focus()})}
+/* 作者識別碼 aid：同一位作者的作品共用一個，改名也認得；同名的不同作者各有一個。選「新作者」存檔時才產生 */
+function faWho(){const M=new Map();Object.values(FANART).sort((a,b)=>String(a.dt||'').localeCompare(String(b.dt||''))).forEach(f=>{if(!f.aid)return;const o=M.get(f.aid)||{n:new Set(),c:0};o.n.delete(f.ar);o.n.add(f.ar);o.c++;M.set(f.aid,o)});
+  return [['','新作者'],...[...M].map(([k,o])=>{const N=[...o.n].reverse();return [k,`${N[0]}${N.length>1?`（曾用 ${N.slice(1).join('、')}）`:''}・${o.c} 件`]})]}
 function renderFanart(){const A=Object.values(FANART).sort(faSort);
-  const tile=f=>`<button class="card petc" type="button" data-fa="${esc(f.id)}"><div class="ph" ${bg(f.img)} style="aspect-ratio:${f.w&&f.h?f.w+'/'+f.h:'4/5'};background-size:contain">${f.img?'':'🎨'}</div><b>${esc(f.n||'無題')}</b><span>${esc([f.ar&&'© '+f.ar,(FAKN[f.k]||'').replace(/^\S+ /,''),f.dt||''].filter(Boolean).join('・'))}${f.ok!==true?'・⚠️ 未勾作者同意':''}${f.pub===false?'・不公開':''}</span></button>`;
+  const tile=f=>`<button class="card petc" type="button" data-fa="${esc(f.id)}"><div class="ph" ${bg(f.img)} style="aspect-ratio:${f.w&&f.h?f.w+'/'+f.h:'4/5'};background-size:contain">${f.img?'':'🎨'}</div><b>${esc(f.n||'無題')}</b><span>${esc([f.ar&&'© '+f.ar,(FAKN[f.k]||'').replace(/^\S+ /,''),f.dt||''].filter(Boolean).join('・'))}${f.ok!==true?'・⚠️ 未勾作者同意':''}${f.pub===false?'・不公開':''}${f.who?'':'・⚠️ 沒填主角'}</span></button>`;
   $('faList').innerHTML=FAK.map(([k,n])=>{const L=A.filter(f=>(FAKN[f.k]?f.k:'fan')===k);return `<h3 style="margin:16px 0 8px">${n} <small class="note">${L.length} 件</small></h3><div class="pphg">${L.map(tile).join('')||'<p class="note">還沒有作品，按「＋ 新增作品」開始。</p>'}</div>`}).join('')}
 function fanartForm(f){f=f||{id:'',pub:true,k:'fan',ok:false};
   const fld=x=>{let val=f[x.k]??'';if(x.k==='tags'&&Array.isArray(val))val=val.join('、');const lab=`<span>${esc(x.label)}</span>`;
     if(x.type==='check'){const on=x.def===false?val===true:val!==false;return `<label class="ck"><input type="checkbox" name="${x.k}"${on?' checked':''}> ${esc(x.label)}</label>`}
     if(x.type==='textarea')return `<label class="full">${lab}<textarea name="${x.k}" maxlength="${x.max}"${x.ph?` placeholder="${esc(x.ph)}"`:''}>${esc(val)}</textarea></label>`;
+    if(x.k==='aid')return `<label>${lab}<select name="aid">${faWho().map(([k,n])=>`<option value="${esc(k)}"${k===(f.aid||'')?' selected':''}>${esc(n)}</option>`).join('')}</select><small class="note">作者改名後，選原本那位，舊作才會掛在同一面牆</small></label>`;
     if(x.list)return `<label>${lab}<select name="${x.k}">${x.list.map(([k,n])=>`<option value="${k}"${String(val)===k?' selected':''}>${n}</option>`).join('')}</select></label>`;
     return `<label${x.full?' class="full"':''}>${lab}<input name="${x.k}" type="${x.type||'text'}"${x.max?` maxlength="${x.max}"`:''}${x.ph?` placeholder="${esc(x.ph)}"`:''} value="${esc(val)}"></label>`};
   $('faEdit').innerHTML=`<form class="card" id="faF" data-id="${esc(f.id)}" style="margin-bottom:14px"><h3 style="margin:0 0 10px">${f.id?'編輯':'新增'}作品</h3>
@@ -94,6 +99,8 @@ function startFanart(){if(!$('faList'))return;db.collection('fanart').onSnapshot
     d.img=String(F.get('img')||'');d.w=Math.round(+F.get('w')||0);d.h=Math.round(+F.get('h')||0);d.tags=d.tags.split(/[、，,#\s]+/).map(t=>t.trim()).filter(Boolean).slice(0,8);
     if(!d.ar){$('faMsg').textContent='請填作者署名';return}
     if(!d.img){$('faMsg').textContent='請上傳作品圖';return}
+    if(!d.who){$('faMsg').textContent='請選畫的是誰（沒有畫到你們就選「沒有畫到我們」）';return}
+    if(!d.aid){const same=Object.values(FANART).find(f=>f.id!==d.id&&f.aid&&f.ar===d.ar);if(same&&e.target.dataset.nw!==d.ar){e.target.dataset.nw=d.ar;$('faMsg').textContent=`已經有一位叫「${d.ar}」的作者。是同一位就在「這位作者」選他；確定是不同人，再按一次存檔`;return}d.aid=newId('ar')}
     if(d.al&&!/^https:\/\//.test(d.al)){$('faMsg').textContent='作者連結請用 https:// 開頭';return}
     const old=FANART[d.id],stale=old&&old.img===d.img&&old.ar&&old.ar!==d.ar;
     if(await save(db.doc('fanart/'+d.id),d,stale?'已存檔，但圖上的浮水印還是舊的作者名字，請重新上傳圖':d.ok?'作品已存檔，約 3 分鐘後會更新到網站':'已存檔；還沒勾作者同意，所以不會上網站'))$('faEdit').innerHTML=''})}

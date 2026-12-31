@@ -24,7 +24,7 @@ rep('<header class="nav">','''<style id="fw-p2">
 .fw-relg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .fw-relg a{display:grid;gap:4px;padding:8px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
 .fw-relg img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;background:var(--ban)}
-.fw-relg img.wide{aspect-ratio:300/140}
+.fw-relg img.wide{aspect-ratio:300/140}.fw-relg img.poster{aspect-ratio:2/3}
 /* 2.2 彩膠：疊在唱片紋路上，避開中間標籤 */
 .disc .fw-ds{position:absolute;inset:0;border-radius:50%;pointer-events:none;-webkit-mask:radial-gradient(circle,transparent 0 33%,#000 34%);mask:radial-gradient(circle,transparent 0 33%,#000 34%)}
 .ds-blue_translucent .fw-ds{background:radial-gradient(circle,rgb(70 150 255 / .55),rgb(30 90 220 / .45));mix-blend-mode:screen}
@@ -107,10 +107,16 @@ window.FWrel=(()=>{const ALL=[...G,...G2];const seen=new Set();const games=ALL.f
   const vCard=v=>{const i=VN.indexOf(v);return `<a href="#vinyl" data-fwv="${i}"><img src="${esc(v.f||'')}" alt="" loading="lazy" decoding="async">${esc(v.t)}<small>${esc(v.a||'')}</small></a>`};
   const gCard=g=>`<a href="#games" data-fwg="${esc(g.n)}">${CV.has(g.id)?`<img class="wide" src="covers/${g.id}_thumb_400w.webp" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='covers/${g.id}.jpg'">`:''}${esc(g.n)}</a>`;
   document.addEventListener('click',e=>{const a=e.target.closest('[data-fwg]');if(a){const q=document.getElementById('q');q.value=a.dataset.fwg;q.dispatchEvent(new Event('input'));document.getElementById('rvd')?.close?.()}
-    const b=e.target.closest('[data-fwv]');if(b){document.getElementById('rvd')?.close?.();setTimeout(()=>document.querySelectorAll('#vinyl [data-i][aria-label]')[+b.dataset.fwv]?.click(),80)}});
+    const b=e.target.closest('[data-fwv]');if(b){document.getElementById('rvd')?.close?.();window.FWvinylAt?.(VN[+b.dataset.fwv])}});
+  // 動畫 ↔ 原聲帶：片名（中文或原文，4 個字以上）整段出現在唱片名或副標才算，不猜
+  const nz=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/\s+/g,'');const same=(f,v)=>{const t=nz([v.t,v.sub].join('|'));return [f.n,f.on].map(nz).some(n=>n.length>=4&&t.includes(n))};
+  const flms=()=>typeof FM!=='undefined'&&Array.isArray(FM)?FM.filter(f=>f&&f.n):[];
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-fwf]');if(b){e.preventDefault();location.hash='#films';setTimeout(()=>window.FWfilms?.open(b.dataset.fwf),150)}});
   return{
+    forFilm(f){const L=VN.filter(v=>v&&v.t&&same(f,v)).slice(0,4);return L.length?`<div class="fw-rel"><h4>💿 館裡的原聲帶</h4><div class="fw-relg">${L.map(vCard).join('')}</div></div>`:''},
     forGame(g){const L=top(VN,v=>FW.relScore(gText(g),vText(v)));return L.length?`<div class="fw-rel"><h4>💿 相關黑膠原聲帶</h4><div class="fw-relg">${L.map(vCard).join('')}</div></div>`:''},
-    afterVinyl(v,det){const L=top(games,g=>FW.relScore(vText(v),gText(g)));const box=det.querySelector('.vdet');if(!box)return;
+    afterVinyl(v,det){const L=top(games,g=>FW.relScore(vText(v),gText(g)));const box=det.querySelector('.vdet');if(!box)return;const fl=flms().filter(f=>same(f,v)).slice(0,4);
+      if(fl.length)box.insertAdjacentHTML('beforeend',`<div class="fw-rel"><h4>🎞 相關動畫與影集</h4><div class="fw-relg">${fl.map(f=>`<a href="#films" data-fwf="${esc(f.id)}">${f.img?`<img class="poster" ${fwImgA(esc(f.img),'120px')} alt="" loading="lazy" decoding="async">`:''}${esc(f.n)}<small>${esc(f.sea||'')}</small></a>`).join('')}</div></div>`);
       // 黑膠底噪開關放在翻面按鈕旁
       const tab=det.querySelector('.vdtab');if(tab&&!tab.querySelector('.fw-crk'))tab.insertAdjacentHTML('beforeend',`<button class="btn fw-crk" type="button" aria-pressed="${FW.crackle.on()}">🎧 黑膠底噪</button>`);
       if(L.length)box.insertAdjacentHTML('beforeend',`<div class="fw-rel"><h4>🎮 相關遊戲</h4><div class="fw-relg">${L.map(gCard).join('')}</div></div>`)}}})();

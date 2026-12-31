@@ -27,6 +27,8 @@ rep('<style id="fw-p3">','''<style id="fw-p4">
 .fw-act{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
 .fw-qn{font-weight:700;color:var(--soft);margin:0 0 6px}.fw-qq{font-size:20px;font-weight:900;margin:0 0 12px}
 .fw-qo{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.fw-qo .btn{justify-content:flex-start;text-align:left;white-space:normal;min-height:48px}
+.fw-qr{min-height:1px}.fw-qr p{margin:12px 0 10px;font-weight:700}.fw-qr .btn{min-height:44px}.fw-qa{display:flex;gap:8px;align-items:center;margin-top:12px;min-height:44px;font-size:15px}.fw-qa input{width:20px;height:20px}
+.fw-qh{margin:20px 0 8px;font-size:18px}.fw-ql{margin:0;padding:0;list-style:none;display:grid;gap:10px}.fw-ql li{display:grid;gap:4px;justify-items:start;padding:12px;border:2px solid var(--line);text-align:left}.fw-ql .btn{min-height:44px}
 .fw-qo .fw-ok{background:#9fe3b0;color:#1b1410}.fw-qo .fw-ng{background:#ffb0b0;color:#1b1410}
 .fw-qs{text-align:center;margin:0}.fw-qs b{font-size:72px;line-height:1}
 .fw-pp{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:12px}

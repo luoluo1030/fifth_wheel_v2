@@ -32,7 +32,7 @@ def catch_up(hist, c, vids, now, days=3):
     return out
 
 
-def merge(hist, rows, cap=60):
+def merge(hist, rows, cap=500):
     keys = {(r['c'], r['start']) for r in rows}
     return sorted(rows + [h for h in hist if (h.get('c'), h.get('start')) not in keys], key=lambda h: iso(h['start']), reverse=True)[:cap]
 

@@ -656,7 +656,8 @@ rep("if(d.fw==='museum-h'&&d.h>200)f.style.height=Math.ceil(d.h)+'px';", "if(d.f
 rep("cards=[...sh.children];let cur=0,raf=0;", "cards=[...sh.children];let cur=0,raf=0;{const n=L.length,k=n>>1;cards.forEach((c,i)=>{c.style.order=i>=n-k?i-n:i})}")
 rep("const go=i=>{i=Math.max(0,Math.min(L.length-1,i));const el=cards[i];", "const go=(i,now)=>{i=(i+L.length)%L.length;const el=cards[i];")
 rep("behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};\n  // 滑鼠拖曳", "behavior:now||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})};\n  // 滑鼠拖曳")
-rep("setTimeout(()=>{tilt();go(0)},60)", "setTimeout(()=>{go(0,1);tilt()},60)")
+# 從別的展館、搜尋、測驗打開指定唱片（2026-12-31）：以前是模擬點擊，唱片不在正中間時只會捲過去、開到別張
+rep("const once=()=>{if(location.hash==='#vinyl'){setTimeout(()=>{tilt();go(0)},60)}}", "let want=-1;const show=()=>{const i=want;want=-1;if(i>=0)open(i);go(Math.max(0,i),1);if(i<0||sh.clientWidth)tilt()};\n  window.FWvinylAt=v=>{want=L.indexOf(v);if(want<0)return;if(location.hash==='#vinyl')show();else location.hash='#vinyl'};\n  const once=()=>{if(location.hash==='#vinyl'){setTimeout(show,60)}}")
 # 黑膠的九宮格按鈕：整顆都能點
 rep("${it.k==='g'?'<span class=\"a\">", "${it.k==='g'||it.k==='v'?'<span class=\"a\">")
 rep("img:v.f||''})+' 收進我的九宮格';", "img:v.f||''});")
@@ -703,7 +704,7 @@ rep("""${sleeve(slvOf(v,0),1)}</div>\n""", """${sleeve(slvOf(v,0),1)}</div><div 
 rep('<div class="vinfo"><div><h3 style="margin:0 0 4px;font-size:clamp(22px,3vw,30px)">', '<div class="rm-paper"><div class="vinfo"><div><h3 style="margin:0 0 4px;font-size:clamp(24px,3vw,32px)">')
 rep("""<small>點了才會連到 Spotify</small></span></button>`:''}</div>`;""", """<small>點了才會連到 Spotify</small></span></button>`:''}</div></div>`;""")
 # 視窗寬度變了，捲動位置會跑掉，把正在看的那張放回正中間
-rep("sh.addEventListener('click',e=>{const c=e.target.closest('.vc');", "{let w=0;new ResizeObserver(()=>{const n=sh.clientWidth;if(n===w||!n)return;w=n;if(shown>=0)go(shown,1)}).observe(sh)}\n  sh.addEventListener('click',e=>{const c=e.target.closest('.vc');")
+rep("sh.addEventListener('click',e=>{const c=e.target.closest('.vc');", "{let w=0;new ResizeObserver(()=>{const n=sh.clientWidth;if(n===w||!n)return;w=n;if(shown>=0){go(shown,1);tilt()}}).observe(sh)}\n  sh.addEventListener('click',e=>{const c=e.target.closest('.vc');")
 # 站在頁尾地板上的擺設：卡牌的鑑卡桌等
 for h, c, k, n in (('cards', 'rm-props', 'c', 5), ('closet', 'rm-props', 'w', 5), ('toys', 'rm-props', 't', 5), ('films', 'rm-props', 'f', 6), ('books', 'rm-props', 'b', 4), ('fanart', 'rm-props', 'a', 4), ('museum', 'rm-props', 'l', 6), ('kuso', 'rm-props', 'k', 5), ('treasure', 'rm-props', 'e', 5)):
     i = s.index(f'<section class="band page rm-room" id="{h}">'); a = '<div class="rm-floor" aria-hidden="true">'; j = s.index(a, i) + len(a); assert j < s.index('</section>', i)
