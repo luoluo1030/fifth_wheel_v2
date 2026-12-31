@@ -500,6 +500,13 @@ rep("...(vu?{v:vu}:{}),", "...(vu?{v:vu}:{}),...(v.ver?{ver:v.ver}:{}),...(v.vd?
 rep('wn:whoName,openRv};', "wn:whoName,openRv:id=>gmOpen(id,undefined,'rv')};")
 rep('function startPets(){', open(os.path.join(here, 'fw-games-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startTreasure();', 'startTreasure();startGames();')
+# 46. 🎧 聆聽設備（2027-01-01，fw-hifi-admin.js；hifi 集合 → 黑膠收藏間最下面的音響櫃，和 gear 分開）
+rep('<div id="vinEdit"></div><div class="pphg" id="vinList"></div>', '''<div id="vinEdit"></div><div class="pphg" id="vinList"></div>
+    <div class="bar" style="margin-top:28px"><h2>聆聽設備</h2><span class="note" style="margin:0">網站「黑膠收藏間」最下面的音響櫃，只放聽唱片用的器材；實況用的音響請放「🎙 實況裝備」。還沒買的可以選「存錢中」先占位子，買到再改成「使用中」。</span></div>
+    <div style="margin-bottom:12px"><button class="btn p" type="button" id="hfNew">＋ 新增聆聽設備</button></div>
+    <div id="hfEdit"></div><div class="pphg" id="hfList"></div>''')
+rep('function startPets(){', open(os.path.join(here, 'fw-hifi-admin.js'), encoding='utf-8').read() + 'function startPets(){')
+rep('startTreasure();startGames();', 'startHifi();startTreasure();startGames();')
 # 45. 補充內容（2026-12-31，fw-more-admin.js）：兩人心得、練歌筆記、情緒標籤、到訪紀錄、成長紀錄、黑膠推薦曲、合作規格
 rep('function startPets(){', open(os.path.join(here, 'fw-more-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep("{k:'story',label:'收藏小故事',type:'textarea',full:1,max:800},{k:'col'", "{k:'story',label:'收藏小故事（網站會做成署名便條）',type:'textarea',full:1,max:800},{k:'tk',label:'私心推薦哪一首（要跟曲目裡的歌名一樣）',max:120},{k:'tm',label:'適合什麼時候聽',list:[['','不填'],['早上','早上'],['下午','下午'],['傍晚','傍晚'],['晚上','晚上'],['凌晨','凌晨'],['什麼時候都可以','什麼時候都可以']]},{k:'dk',label:'搭配的飲品或情境',max:60,ph:'例如：熱紅茶、下雨天'},{k:'first',label:'第一次聽的回憶',type:'textarea',full:1,max:400},{k:'col'")
