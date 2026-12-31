@@ -318,6 +318,14 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
   await page('萬象藏書閣書封比例','index.html','?bdemo=1#books',async pg=>{const r=await pg.evaluate(async()=>{const L=[...document.querySelectorAll('#books .bk-book .bk-cv')].slice(0,2),out=[];
       for(const[i,[w,h]]of[[400,400],[300,620]].entries()){const c=document.createElement('canvas');c.width=w;c.height=h;const im=new Image();L[i].replaceChildren(im);im.src=c.toDataURL();await im.decode();await new Promise(f=>setTimeout(f,100));
         const e=L[i],p=e.parentElement;out.push(Math.abs(e.offsetWidth/e.offsetHeight-w/h)<.02&&e.offsetWidth<=p.offsetWidth&&e.offsetHeight<=p.offsetHeight+1)}return out});if(r.length!==2||r.includes(false))throw new Error('書封沒有照原圖比例：'+JSON.stringify(r))});
+  // 長書名：每個寬度書名欄都要放得下最長的英文字，不能被家具擠成直條（iPad 直放、橫放都中過）；一本和兩本在讀都測
+  await page('萬象藏書閣長書名','index.html','?bdemo=1#books',async pg=>{const bad=[];
+    await pg.evaluate(()=>{document.querySelector('#books .bk-ri b').textContent='New Playful Data: Graphic Design and Illustration for Infographics'});
+    for(const many of[0,1]){if(many)await pg.evaluate(()=>{const r=document.querySelector('#books .bk-r');r.after(r.cloneNode(true));document.querySelector('#books .bk-scene').classList.add('many')});
+      for(const w of[375,641,744,834,1024,1081,1194,1280,1440]){await pg.setViewportSize({width:w,height:834});
+        const r=await pg.evaluate(()=>{const b=document.querySelector('#books .bk-ri b'),c=document.createElement('canvas').getContext('2d');c.font=getComputedStyle(b).font;
+          return[b.parentElement.clientWidth,Math.ceil(c.measureText('Infographics').width),document.documentElement.scrollWidth-innerWidth]});if(r[0]<r[1]||r[2]>0)bad.push([many+1+' 本',w,...r])}}
+    if(bad.length)throw new Error('書名欄太窄或頁面超寬：'+JSON.stringify(bad))});
   await page('萬象藏書閣還沒有書','index.html','#books',async pg=>{const r=await pg.evaluate(()=>FWbooks.list().length||(/整理中/.test(document.querySelector('.bk-sign')?.textContent)&&document.querySelector('.bk-wall').offsetHeight>200&&document.documentElement.scrollWidth<=innerWidth));if(!r)throw new Error('沒有書時佈景不見了')},devices['iPhone 13']);
   // 異想創意館：最新一件在畫架上、其他都掛在牆上，二創木框、委託金框；點畫架打開說明牌；還沒有作品時畫室照樣在
   for(const[n,o]of[['桌機',{viewport:{width:1400,height:900}}],['iPhone',devices['iPhone 13']]])await page(`異想創意館（${n}）`,'index.html','?adem=1#fanart',async pg=>{const r=await pg.evaluate(()=>{const N=q=>document.querySelectorAll('#fanart '+q).length,L=FWart.list(),c=k=>L.filter(a=>a.k===k).length,e=[];

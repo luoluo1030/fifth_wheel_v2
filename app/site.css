@@ -2048,10 +2048,11 @@ html:lang(en) #songs .scm{grid-template-columns:minmax(0,1fr)}html:lang(en) #son
    封面、檢視窗在 fw-books.css，共用佈景在 fw-room.css。--k 是圖的 1 像素在畫面上多寬 */
 #books .bk-bar{display:flex;flex-wrap:wrap;gap:10px 22px;margin:18px 0 0}#books .bk-bar .cdchips{margin:0}
 #books h4{margin:0 0 12px;font:900 26px/1.4 var(--px);color:var(--ink)}#books h4 small{margin-left:4px;color:var(--soft);font:700 16px/1 "Noto Sans TC",sans-serif}
-/* 上半部：閱讀角落和推車站在同一片木地板上 */
-#books .bk-scene{position:relative;z-index:0;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:0 40px;align-items:end;margin-top:26px;padding-bottom:34px}
+/* 上半部：閱讀角落和推車站在同一片木地板上。
+   --s 是整組家具的縮放（1px＝原大小）：畫面不夠寬時家具一起等比縮小，書名那欄固定留 220px 以上，不會被擠成直條 */
+#books .bk-scene{--s:min(1px,(90vw - 305px)/919);position:relative;z-index:0;display:grid;grid-template-columns:minmax(0,1fr) calc(var(--s)*350);gap:0 40px;align-items:end;margin-top:26px;padding-bottom:34px}
 #books .bk-scene::after{content:"";position:absolute;z-index:-1;left:50%;bottom:0;width:100vw;height:64px;translate:-50%;box-sizing:border-box;border:solid #6b3a20;border-width:12px 0 8px;background:linear-gradient(var(--mul),var(--mul)),url(../assets/museum/floor.webp) 50% 0/420px;background-blend-mode:multiply;box-shadow:inset 0 8px 8px -2px rgba(43,20,16,.5),0 10px 12px rgba(43,20,16,.4)}
-#books .bk-seat{--k:.94px;display:flex;align-items:flex-end;min-width:0}
+#books .bk-seat{--k:calc(var(--s)*.94);display:flex;align-items:flex-end;min-width:0}
 #books :is(.bk-lamp,.bk-chair,.bk-pile){flex:none;background:0 0/100% 100% no-repeat;filter:var(--sp) drop-shadow(0 7px 5px rgba(43,20,16,.45))}
 #books .bk-chair{width:calc(var(--k)*311);height:calc(var(--k)*421);background-image:url(../assets/museum/bk_chair.webp)}
 #books .bk-lamp{position:relative;z-index:-1;width:calc(var(--k)*144);height:calc(var(--k)*434);margin:0 calc(var(--k)*-46) calc(var(--k)*24) 0;background-image:url(../assets/museum/bk_lamp.webp);filter:drop-shadow(0 7px 5px rgba(43,20,16,.45))}
@@ -2071,16 +2072,16 @@ html:lang(en) #songs .scm{grid-template-columns:minmax(0,1fr)}html:lang(en) #son
 #books .bk-sign{font:900 21px/1.7 var(--px)}
 #books .bk-swipe{display:none;margin:-8px 0 10px;color:var(--soft);font-size:15px;font-weight:700}#books .bk-swipe.on{display:block}
 /* 推車：上層的書站在托盤上，超過三本才用到下層 */
-#books .bk-later{--c:.95px;min-width:0}
-#books :is(.bk-top,.bk-low){position:relative;z-index:1;display:flex;align-items:flex-end;gap:9px;overflow-x:auto;scrollbar-width:none;padding:8px 4px 0}
+#books .bk-later{--c:calc(var(--s)*.95);min-width:0}
+#books :is(.bk-top,.bk-low){position:relative;z-index:1;display:flex;align-items:flex-end;gap:calc(var(--s)*9);overflow-x:auto;scrollbar-width:none;padding:8px 4px 0}
 #books .bk-top{min-height:calc(var(--c)*51 + 10px);box-sizing:border-box;margin:0 calc(var(--c)*34) calc(var(--c)*-51)}
 #books .bk-cart{position:relative;box-sizing:border-box;min-height:calc(var(--c)*313);padding:calc(var(--c)*100) calc(var(--c)*36) calc(var(--c)*80);display:grid;align-items:end}
 #books .bk-cart::before{content:"";position:absolute;inset:0;border:solid transparent;border-width:calc(var(--c)*91) calc(var(--c)*42) calc(var(--c)*122);border-image:url(../assets/museum/bk_cart.webp) 91 42 122;filter:var(--sp) drop-shadow(0 7px 5px rgba(43,20,16,.45))}
-#books .bk-w{all:unset;flex:none;width:86px}
+#books .bk-w{all:unset;flex:none;width:calc(var(--s)*86)}
 #books .bk-w .bk-blank{padding:8px 5px}#books .bk-w .bk-blank b{font-size:13px}#books .bk-w .bk-blank small{display:none}
-#books .bk-pile{position:relative;justify-self:center;width:118px;aspect-ratio:230/231;background-image:url(../assets/museum/bk_stack.webp)}
+#books .bk-pile{position:relative;justify-self:center;width:calc(var(--s)*118);aspect-ratio:230/231;background-image:url(../assets/museum/bk_stack.webp)}
 /* 有好幾本在讀：閱讀角落用整排，推車移到下一排 */
-#books .bk-scene.many{grid-template-columns:minmax(0,1fr)}
+#books .bk-scene.many{--s:1px;grid-template-columns:minmax(0,1fr)}
 #books .bk-scene.many .bk-nook{position:relative;padding-bottom:34px;margin-bottom:26px}
 #books .bk-scene.many .bk-nook::after{content:"";position:absolute;z-index:-1;left:50%;bottom:0;width:100vw;height:64px;translate:-50%;box-sizing:border-box;border:solid #6b3a20;border-width:12px 0 8px;background:linear-gradient(var(--mul),var(--mul)),url(../assets/museum/floor.webp) 50% 0/420px;background-blend-mode:multiply;box-shadow:inset 0 8px 8px -2px rgba(43,20,16,.5),0 10px 12px rgba(43,20,16,.4)}
 #books .bk-scene.many .bk-later{width:min(100%,620px);margin-inline:auto}
@@ -2111,6 +2112,8 @@ html:lang(en) #songs .scm{grid-template-columns:minmax(0,1fr)}html:lang(en) #son
 #books .rm-props .b3{right:22%;--h:.17;aspect-ratio:218/298;background-image:url(../assets/museum/bk_table.webp)}
 #books .rm-props .b4{right:4%;--h:.2;aspect-ratio:200/177;background-image:url(../assets/museum/fern.webp)}
 @media(max-width:1080px){#books .bk-swipe{display:block}
+/* 推車移到下一排，只有閱讀角落要縮 */
+#books .bk-scene:not(#_){--s:1px}#books .bk-seat{--s:min(1px,(90vw - 270px)/569)}
 #books .bk-scene:not(#_){display:block}
 #books .bk-nook:not(#_){position:relative;padding-bottom:34px;margin-bottom:26px}
 #books .bk-nook::after{content:"";position:absolute;z-index:-1;left:50%;bottom:0;width:100vw;height:64px;translate:-50%;box-sizing:border-box;border:solid #6b3a20;border-width:12px 0 8px;background:linear-gradient(var(--mul),var(--mul)),url(../assets/museum/floor.webp) 50% 0/420px;background-blend-mode:multiply;box-shadow:inset 0 8px 8px -2px rgba(43,20,16,.5),0 10px 12px rgba(43,20,16,.4)}
