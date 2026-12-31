@@ -1,5 +1,6 @@
 /* 館長公告欄（2026-12-31）：墨綠絨布上釘著便條，在週表和「來伍輪玩」之間 */
 #nwblk{--ink:#3a221d;padding-block:48px;border-bottom:6px solid #b98a42;background:linear-gradient(#0003,#0000 40px),url(../assets/about/felt.webp);color:#fff3dc}
+#nwblk[hidden]{display:none} /* .page-home.on 會蓋掉 hidden，沒有新東西時要真的收起來 */
 #nwblk h2{color:#f8dc93;margin:0}
 #nwblk .nw-h{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin-bottom:22px}
 #nwblk .nw-h p{margin:0;color:#e4dcc0}

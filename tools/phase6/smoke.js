@@ -148,6 +148,7 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('fw-nw'));sessionStorage.x=1;addEventListener('pagehide',()=>localStorage.setItem('fw-nw',JSON.stringify({...s,v:Date.now()-30*864e5})))});await pg.reload();await pg.waitForTimeout(1200);const b=await at();
     await pg.click('#nwblk [data-nw="0"]');await pg.waitForTimeout(600);const h=new URL(pg.url()).hash;await pg.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='#home'});await pg.waitForTimeout(400);const c=await at();
     if(a!=='true,wkblk,fanblk,3,0,0,true'||b!=='true,wkblk,fanblk,3,3,0,true'||c!=='true,wkblk,fanblk,3,2,1,true'||h!=='#songs')throw new Error('公告欄不對：'+[a,b,c,h].join(' / '))},o);
+  await page('館長公告欄（沒有新東西）','index.html','',async pg=>{const r=await pg.evaluate(()=>{const e=document.getElementById('nwblk');return[e.hidden,e.querySelectorAll('li').length,e.offsetHeight]});if(r[0]?r[2]:!r[1]||!r[2])throw new Error('空的公告欄露出來了：'+r)});
   // 投稿完成後直達：有影片就連影片，沒有就打開那首歌；鑑定跳到那一份；後台沒選的照舊
   await page('投稿直達','index.html','#fans',async pg=>{const r=await pg.evaluate(async()=>{const W=n=>new Promise(k=>setTimeout(k,n)),h=async c=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fw|'+c)))].slice(0,6).map(x=>x.toString(16).padStart(2,'0')).join('');
       SG.push({id:'t1',t:'測試歌',a:'',l:'中文',g:[],who:'諾琳',p:[{d:'2026-01-02',c:'https://youtu.be/aaaaaaaaaaa'},{d:'2026-01-01'}]});const v=RV[0].id;
