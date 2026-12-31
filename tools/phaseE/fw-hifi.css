@@ -19,13 +19,15 @@
 #vinyl .hf-tx{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:46px 9px 0;text-align:center;border-top:9px solid #a86414;box-shadow:inset 0 3px 0 #5a3410;font-size:14px;line-height:1.5}
 #vinyl .hf-tx i{font-style:normal;font-weight:700;color:#ffd98a}
 #vinyl .hf-tx b{font-size:17px;line-height:1.35;overflow-wrap:anywhere}
-#vinyl .hf-tx span{color:#ecd9bd}
+#vinyl .hf-tx>span{color:#ecd9bd}#vinyl .hf-tx b,#vinyl .hf-tx>span,#hfdt{text-wrap:balance}#vinyl .hf-tx>span{word-break:keep-all;overflow-wrap:anywhere}#vinyl .nw{white-space:nowrap}
 #vinyl .hf-tx em{font-style:normal;font-size:13px;padding:0 8px;border:1px solid #c79f6c;color:#ecd9bd}
 /* 沒照片：線條圖直接站在層板上，不加底紙 */
 #vinyl .hf-ph.no{background:none;border-color:transparent;padding:14px 8px 0}
 #vinyl .hf-ph.no .hf-art{stroke:#f3d39a}#vinyl .hf-ph.no .hf-art .f{fill:#c98a2e}
 #vinyl .hf-sh ul{position:relative}
 #vinyl .hf-sh ul::before{content:"";position:absolute;inset:170px 0 auto;height:12px;background:#a86414;box-shadow:inset 0 -3px 0 #5a3410}
+/* 存錢中的預留位：虛線 */
+#vinyl .sv .hf-ph.no .hf-art{stroke-dasharray:5 6;opacity:.75}#vinyl .sv .hf-ph.no .hf-art .f{fill:none}#vinyl .hf-tx em{order:-1}#vinyl .sv .hf-tx em{color:#3f231b;background:#ffd98a;border-color:#ffd98a;font-weight:700}
 /* 線：每一件（第一件除外）往左拉一條到前一件，兩端各有一個插頭 */
 #vinyl .hf-sh li.on::before{content:"";position:absolute;z-index:1;pointer-events:none;top:179px;left:calc(-50% + 9px);width:calc(100% - 18px);height:32px;box-sizing:border-box;border:solid #d98b3a;border-width:0 3px 3px;border-radius:0 0 50% 50%/0 0 100% 100%;filter:drop-shadow(0 3px 1px rgba(10,3,1,.7))}
 #vinyl .hf-sh li.on::after{content:"";position:absolute;z-index:2;pointer-events:none;top:177px;left:calc(-50% + 5px);width:calc(100% - 10px);height:12px;background:linear-gradient(#ffe39a,#a86414) 0 0/11px 12px no-repeat,linear-gradient(#ffe39a,#a86414) 100% 0/11px 12px no-repeat}
@@ -34,6 +36,7 @@
 #vinyl .hf-it{grid-template:auto/112px minmax(0,1fr);align-items:stretch}
 #vinyl .hf-sh ul::before{display:none}
 #vinyl .hf-ph,#vinyl .hf-ph.no{height:100px;margin:0;padding:9px;border-bottom:1px solid #c79f6c}#vinyl .hf-ph.no{border-color:#8a5a35}#vinyl .hf-it:hover .hf-ph{translate:none}
+#vinyl .hf-tx>span{word-break:normal}
 #vinyl .hf-tx{align-items:flex-start;justify-content:center;text-align:left;border:0;box-shadow:none;padding:0 0 0 14px;gap:2px}
 #vinyl .hf-sh li.on::before{top:-18px;left:55px;width:0;height:22px;border-width:0 0 0 3px;border-radius:0}
 #vinyl .hf-sh li.on::after{top:-17px;left:51px;width:11px;height:20px;background:linear-gradient(#a86414,#ffe39a) 0 0/11px 6px no-repeat,linear-gradient(#ffe39a,#a86414) 0 100%/11px 6px no-repeat}}

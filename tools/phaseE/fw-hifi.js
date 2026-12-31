@@ -1,12 +1,12 @@
 /* fw-hifi：黑膠收藏間裡的「我們的聆聽設備」（#vinyl 最下面，2027-01-01）
    - 只放聽唱片用的器材。實況、唱歌、打電動用的音響在實況裝備庫（#gear），兩邊資料分開，不互相讀取（珞珞：使用性質不同）
-   - 資料：const HF=[...]：id n(名稱) mdl(品牌型號) cat(分類) who(l/n/b) yr(入手 YYYY 或 YYYY-MM) st(on 使用中／off 退役) tag(一句話) note img
+   - 資料：const HF=[...]：id n(名稱) mdl(品牌型號) cat(分類) who(l/n/b) yr(入手 YYYY 或 YYYY-MM) st(on 使用中／off 退役／save 存錢中，還沒買的預留位) tag(一句話) note img
    - 每個人一層架子，照聲音走的順序排（唱盤→唱頭→唱放→擴大機→喇叭→耳機），中間用一條線接起來；保養工具和其他配件不接線
    - 有照片放照片，沒有照片放線條示意圖。沒有資料時整區不出現；?hfdemo=1 一律用內建示範資料 */
 (()=>{
   const box=document.getElementById('hfroom');if(!box)return;
   const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const CAT={tt:'唱盤',cart:'唱頭',phono:'唱頭放大器',amp:'擴大機',spk:'喇叭',hp:'耳機',care:'保養工具',other:'其他配件'},CO=Object.keys(CAT),OFF=['care','other'];
+  const CAT={tt:'唱盤',cart:'唱頭',phono:'唱頭放大器',amp:'擴大機',spk:'喇叭',hp:'耳機',care:'保養工具',other:'其他配件'},CO=Object.keys(CAT),OFF=['care','other'],ST={off:'退役',save:'存錢中'};
   const WT={l:'珞珞在用的',n:'諾琳在用的',b:'兩個人一起用的'},WN={l:'珞珞',n:'諾琳',b:'共用'};
   const ART={
     tt:'<rect x="8" y="46" width="144" height="52" rx="4"/><path d="M8 84h144M24 98v8h14v-8M122 98v8h14v-8"/><ellipse cx="66" cy="46" rx="50" ry="13"/><ellipse cx="66" cy="44" rx="50" ry="13"/><ellipse cx="66" cy="44" rx="34" ry="8.5"/><ellipse class="f" cx="66" cy="44" rx="16" ry="4.5"/><path d="M66 44v-7M132 48V26M125 26h14M132 30 92 40l-10 3"/><circle class="f" cx="136" cy="70" r="6"/><path d="M20 70h34"/>',
@@ -18,18 +18,19 @@
     care:'<g transform="translate(0 15)"><rect x="20" y="50" width="120" height="22" rx="8"/><path d="M28 72v18h104V72M40 74v14M52 74v14M64 74v14M76 74v14M88 74v14M100 74v14M112 74v14M122 74v14"/><path class="f" d="M62 36h36v14H62z"/></g>',
     other:'<rect x="30" y="36" width="100" height="68" rx="4"/><path d="M30 56h100M68 36v20h24V36"/>'};
   const art=c=>`<svg class="hf-art" viewBox="0 0 160 108" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${ART[c]}</svg>`;
-  const demo=()=>[['l','tt','示範唱盤','轉速很穩，放唱片的人不一定'],['l','cart','示範唱頭',''],['l','amp','示範擴大機','暖機比本人起床快'],['l','spk','示範喇叭','鄰居也聽過整張專輯'],['n','tt','示範唱盤',''],['n','amp','示範擴大機',''],['n','hp','示範耳機','半夜聽唱片靠這副'],['b','care','示範唱片刷','聽之前先刷一圈']]
-    .map(([who,cat,n,tag],i)=>({id:'hfd'+i,who,cat,n,mdl:'品牌型號待補',tag,yr:'2026',st:'on',note:i?'':'這裡會放使用心得：為什麼選它、聽起來怎麼樣、搭配哪張唱片最喜歡。'}));
+  const demo=()=>[['l','tt','示範唱盤','轉速很穩，放唱片的人不一定'],['l','cart','示範唱頭',''],['l','amp','示範擴大機','暖機比本人起床快'],['l','spk','示範喇叭','鄰居也聽過整張專輯'],['n','tt','示範唱盤',''],['n','amp','示範擴大機',''],['n','hp','示範耳機','半夜聽唱片靠這副'],['b','care','示範唱片刷','聽之前先刷一圈'],['b','spk','示範預留位','目前的預算只夠左聲道','save']]
+    .map(([who,cat,n,tag,st],i)=>({id:'hfd'+i,who,cat,n,mdl:'品牌型號待補',tag,yr:st?'':'2026',st:st||'on',note:i?'':'這裡會放使用心得：為什麼選它、聽起來怎麼樣、搭配哪張唱片最喜歡。'}));
   const ALL=(/[?&]hfdemo=1\b/.test(location.search)?demo():typeof HF!=='undefined'&&Array.isArray(HF)?HF:[]).filter(g=>g&&g.n)
-    .map(g=>({...g,cat:CAT[g.cat]?g.cat:'other',who:WT[g.who]?g.who:'b'}));
+    .map(g=>({...g,cat:CAT[g.cat]?g.cat:'other',who:WT[g.who]?g.who:'b',st:ST[g.st]?g.st:'on'}));
   if(!ALL.length)return;
   const ph=(g,sz)=>g.img?`<img ${window.fwImgA?window.fwImgA(E(g.img),sz):`src="${E(g.img)}"`} alt="" loading="lazy" decoding="async">`:art(g.cat);
-  const item=(g,wire)=>`<li${wire?' class="on"':''}><button type="button" class="hf-it" data-hf="${E(g.id)}"><span class="hf-ph${g.img?'':' no'}">${ph(g,'240px')}</span>
-    <span class="hf-tx"><i>${CAT[g.cat]}</i><b>${E(g.mdl||g.n)}</b>${g.st==='off'?'<em>退役</em>':''}${g.tag?`<span>${E(g.tag)}</span>`:''}</span></button></li>`;
+  const nm=t=>E(t).replace(/[A-Za-z]+-[A-Za-z]*\d[\w-]*/g,'<span class="nw">$&</span>');  // 型號（AT-LP70XBT）不從連字號斷行
+  const item=(g,wire)=>`<li class="${wire?'on ':''}${g.st==='save'?'sv':''}"><button type="button" class="hf-it" data-hf="${E(g.id)}"><span class="hf-ph${g.img?'':' no'}">${ph(g,'240px')}</span>
+    <span class="hf-tx"><i>${CAT[g.cat]}</i><b>${nm(g.mdl||g.n)}</b>${ST[g.st]?`<em>${ST[g.st]}</em>`:''}${g.tag?`<span>${E(g.tag)}</span>`:''}</span></button></li>`;
   const shelf=w=>{const L=ALL.filter(g=>g.who===w).sort((a,b)=>CO.indexOf(a.cat)-CO.indexOf(b.cat));if(!L.length)return '';
-    const live=g=>!!g&&g.st!=='off'&&!OFF.includes(g.cat);L.sort((a,b)=>live(b)-live(a));  // 退役和配件排在最後面，線才接得起來
+    const live=g=>!!g&&g.st==='on'&&!OFF.includes(g.cat),rk=g=>live(g)?0:g.st==='on'?1:g.st==='save'?2:3;L.sort((a,b)=>rk(a)-rk(b));  // 配件、存錢中、退役依序排在後面，線才接得起來
     return `<section class="hf-sh"><h4>${WT[w]}</h4><ul style="--n:${Math.min(5,Math.max(4,L.length))}">${L.map((g,i)=>item(g,i%5&&live(g)&&live(L[i-1]))).join('')}</ul></section>`};
-  box.innerHTML=`<h3 class="rm-s" id="hfh" tabindex="-1">我們的聆聽設備</h3><p class="hf-ld">放唱片時用的器材，照聲音走的順序擺。點一件看使用心得。</p>
+  box.innerHTML=`<h3 class="rm-s" id="hfh" tabindex="-1">我們的聆聽設備</h3><p class="hf-ld">放唱片時用的器材，照聲音走的順序擺。點一件看使用心得。${ALL.some(g=>g.st==='save')?'<br>我們還在努力存錢升級，目前卡在一直買唱片。':''}</p>
     <div class="rm-cq"><div class="rm-cab hf-cab"><div class="hf-in">${['l','n','b'].map(shelf).join('')}</div></div></div>
     <dialog class="hf-dlg" id="hfdlg" aria-labelledby="hfdt"><div></div></dialog>`;
   const dlg=box.querySelector('#hfdlg'),view=dlg.firstElementChild;
@@ -38,8 +39,8 @@
   go.firstChild.addEventListener('click',()=>{const h=box.querySelector('#hfh');h.focus({preventScroll:true});h.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
   const yr=y=>{const m=/^(\d{4})(?:-(\d{2}))?$/.exec(y||'');return m?m[1]+' 年'+(m[2]?` ${+m[2]} 月`:''):''};
   const open=id=>{const g=ALL.find(x=>x.id===id);if(!g)return;
-    view.innerHTML=`<div class="hf-big">${g.img?`<img src="${E(window.fwImg?window.fwImg(g.img,'f'):g.img)}" alt="${E(g.n)}" decoding="async">`:art(g.cat)}</div><div><h3 id="hfdt">${E(g.mdl||g.n)}</h3>
-      <dl>${[['名稱',g.mdl&&g.n],['分類',CAT[g.cat]],['使用人',WN[g.who]],['入手',yr(g.yr)],['狀態',g.st==='off'?'退役':'使用中']].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>
+    view.innerHTML=`<div class="hf-big">${g.img?`<img src="${E(window.fwImg?window.fwImg(g.img,'f'):g.img)}" alt="${E(g.n)}" decoding="async">`:art(g.cat)}</div><div><h3 id="hfdt">${nm(g.mdl||g.n)}</h3>
+      <dl>${[['名稱',g.mdl&&g.n],['分類',CAT[g.cat]],['使用人',WN[g.who]],['入手',yr(g.yr)],['狀態',ST[g.st]||'使用中']].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>
       ${g.tag?`<p class="hf-q">${E(g.tag)}</p>`:''}${g.note?`<p class="hf-n">${E(g.note)}</p>`:''}</div>`;
     if(!dlg.open)dlg.showModal();window.FW?.sfx?.('slide')};
   box.addEventListener('click',e=>{const b=e.target.closest('[data-hf]');if(b)open(b.dataset.hf);else if(e.target===dlg)dlg.close()});
