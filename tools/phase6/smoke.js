@@ -111,7 +111,8 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       return {bad,air:on&&!off,n,cmp,ov,l:by('l').some(g=>g.who==='n'),nn:by('n').some(g=>g.who==='l')}});
     if(r.bad||!r.air||r.cmp!==r.n||r.ov>0||r.l||r.nn)throw new Error('裝備庫比較不對：'+JSON.stringify(r))},devices['iPhone 13']);
   // 深色模式：每一頁的字和背景對比：一般字 4.5、大字（24px 以上，或 18.66px 以上的粗體）3 以上（只算底色是純色的字；2026-12-22 離線標籤、時光標本室篩選曾經是黑底黑字）
-  await page('深色模式文字對比','index.html','',async pg=>{const bad=[];
+  // 早上和晚上的展間配色不同，要各測一次：時間固定，不受跑測試的時段影響（2026-12-31 晚上才發現按鈕看不到字）
+  for(const [cs,tn,at] of [['dark','早上','2026-12-31T02:00:00Z'],['light','早上','2026-12-31T02:00:00Z'],['dark','晚上','2026-12-31T12:00:00Z'],['light','晚上','2026-12-31T12:00:00Z']])await page(`文字對比（${cs==='dark'?'深色':'淺色'}模式，${tn}）`,'index.html','',async pg=>{const bad=[];await pg.clock.setFixedTime(new Date(at));await pg.reload({waitUntil:'load'});await pg.waitForTimeout(600);
     for(const h of await pg.evaluate(()=>FWG.PG)){await pg.evaluate(h=>{location.hash='#'+h},h);await pg.waitForTimeout(250);
       bad.push(...(await pg.evaluate(()=>{const cv=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
         const px=c=>{cv.clearRect(0,0,1,1);cv.fillStyle=c;cv.fillRect(0,0,1,1);return [...cv.getImageData(0,0,1,1).data]};
@@ -121,7 +122,7 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
           let n=e,bg=null;while(n&&!bg){const s=getComputedStyle(n);if(s.backgroundImage!=='none')return;const c=px(s.backgroundColor);if(c[3]>250)bg=c;else if(c[3]>5)return;n=n.parentElement}
           if(!bg)return;const a=lum(px(getComputedStyle(e).color)),b=lum(bg),r=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
           const S=getComputedStyle(e),z=parseFloat(S.fontSize),need=z>=24||(z>=18.66&&+S.fontWeight>=700)?3:4.5;if(r<need-.005)out.add(`${e.tagName.toLowerCase()}.${e.className}「${e.textContent.trim().slice(0,12)}」對比 ${r.toFixed(1)}`)});return [...out]})).map(x=>`#${h} ${x}`))}
-    if(bad.length)throw new Error('深色模式看不清楚的字：\n      '+bad.slice(0,40).join('\n      '))},{viewport:{width:1300,height:900},colorScheme:'dark'});
+    if(bad.length)throw new Error('看不清楚的字：\n      '+bad.slice(0,40).join('\n      '))},{viewport:{width:1300,height:900},colorScheme:cs});
   // 導覽列在小手機要維持一行，不能蓋住標題；歌回小唱片不能蓋到歌名
   // 一定要用真的網路字型量：2026-12-23 發現沒載入字型時 375px 永遠是一行，實際手機卻折成兩行
   const nav=async pg=>{const f=()=>pg.evaluate(async()=>{const e=[document.querySelector('.nav .logo'),document.querySelector('.nav .navt')];
@@ -608,9 +609,6 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
   for(const [n,o] of [['桌機',{}],['iPhone',devices['iPhone 13']]])await page(`通知不蓋住底部的列（${n}）`,'index.html','#museum',async pg=>{const r=await pg.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),hit=s=>{const a=document.querySelector('.lm-t').getBoundingClientRect(),b=document.querySelector(s)?.getBoundingClientRect();return!b||!b.width?s+' 沒出現':Math.min(a.right,b.right)>Math.max(a.left,b.left)&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)?s+' 被蓋住':''};
     if(!document.querySelector('.lm-t')){const d=document.createElement('div');d.className='lm-t';d.innerHTML='<p><b>測試</b><span>通知</span></p><button class="btn">關閉</button>';document.body.append(d)}
     const e=[];document.querySelector('[data-tr=open]').click();await w(300);document.querySelector('[data-tr=start]').click();await w(300);e.push(hit('#fw-tour'));document.querySelector('[data-tr=bye]').click();location.hash='songs';await w(400);FW.picks.toggle('s1','歌','x');await w(300);e.push(hit('#fw-picks'));return e.filter(Boolean).join('、')});if(r)throw new Error(r)},o);
-  // 每一頁的實色按鈕：字和底色要分得開（12/31 有四頁是米白字配米白底）
-  await page('按鈕看得到字','index.html','#home',async pg=>{const bad=await pg.evaluate(async()=>{const c=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),P=s=>{c.clearRect(0,0,1,1);c.fillStyle=s;c.fillRect(0,0,1,1);return[...c.getImageData(0,0,1,1).data]},L=v=>{const f=v.slice(0,3).map(x=>(x/=255)<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*f[0]+.7152*f[1]+.0722*f[2]},o=[];
-    for(const h of ['museum','games','songs','vinyl','cards','closet','gear','books','films','fanart','timeline','toys','want','treasure','pets','fans','keep','myshow','biz','crew','schedule','games-roll','kuso']){location.hash=h;await new Promise(r=>setTimeout(r,350));for(const b of document.querySelectorAll('.btn')){if(!b.getClientRects().length)continue;const s=getComputedStyle(b),g=P(s.backgroundColor);if(g[3]<250||s.backgroundImage!=='none'||+s.opacity<1)continue;const x=L(g),y=L(P(s.color));if((Math.max(x,y)+.05)/(Math.min(x,y)+.05)<3)o.push(h+'「'+b.textContent.trim().slice(0,14)+'」')}}return[...new Set(o)].join('、')});if(bad)throw new Error('看不清楚：'+bad)});
   // OBS 資訊卡（R10-24）：每種單獨打開都要有內容；沒資料就是空的
   for(const [k,x,w] of [['hours','&g=550','Left 4 Dead 2'],['kuso','&mock=true','糞作指數'],['cast','&who=l,c&guest=小明','小明'],['count','&t=跨年&to=2099-01-01T00:00','跨年'],['goal','&i=甲|乙','完成 0／2'],['goal','','']])await page('OBS 資訊卡 '+k+(x?'':' 空'),'obs/card/index.html?kind='+k+x,'',async pg=>{await pg.waitForSelector('#fwobs',{state:'attached'});const t=await pg.evaluate(()=>document.querySelector('#fwobs').textContent);if(w?!t.includes(w):t)throw new Error('內容不對：'+t)});
   for(const o of ['ask','bingo','control','counter','doodle','now-playing','roll','schedule-ticker','vote'])await page('OBS '+o,`obs/${o}/index.html`);

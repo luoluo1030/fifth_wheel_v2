@@ -66,3 +66,5 @@
 @ROOM .rm-halls{--n:3}
 @ROOM .rm-halls a{font-size:14px}}
 @media(prefers-reduced-motion:reduce){@ROOM *{transition:none!important}}
+/* 晚上和凌晨 --ink 會變米白，但按鈕底色（--card）不變：沒有自己指定字色的按鈕一律用深色字 */
+:where(@ROOM) .btn{color:#4a2b26}
