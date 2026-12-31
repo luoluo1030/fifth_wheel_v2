@@ -124,3 +124,9 @@ p.gr-tag{margin:12px 0 0;font-size:16px}
 .gr-pi .gr-ic{font-size:30px}
 @media(max-width:760px){.gr-ci{grid-template-columns:minmax(0,1fr);gap:6px;align-content:start}.gr-ci .gr-pi{width:min(100%,120px)}
   .gr-item.np{grid-template-columns:96px minmax(0,1fr)}.gr-pr .gr-pi{width:60px}}
+/* 兩人共用的裝備（2027-01-01 投影機）：分類標題置中，裝備在下面並排，圖文靠左 */
+.gr-cmp tbody tr:has(>th+.gr-cb)>th{grid-column:1/-1;padding-bottom:0}
+.gr-cmp .gr-cb{flex-flow:row wrap;justify-content:center;gap:4px 24px}
+.gr-cb .gr-nil{flex:1 0 100%;padding-block:0 4px}
+.gr-cb .gr-ci{flex:0 1 380px;text-align:left}
+@media(max-width:760px){.gr-cmp .gr-cb{gap:4px 0}.gr-cb .gr-ci{flex:0 0 50%}}
