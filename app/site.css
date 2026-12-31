@@ -3220,7 +3220,7 @@ html[lang=en] #kuso .kb5 div{grid-template-columns:7.4em 1fr 1.6em}html[lang=en]
 #links .gt .ll a:hover{background:#f8dc93;border-color:#fff #8f6420 #8f6420 #fff}
 /* 門洞在石門圖的 x 97–308、y 113–403；漩渦的中心在 (203,270)，直徑要大於門洞對角線，轉到任何角度才不會露出邊角 */
 #links .gt-g img{position:absolute;inset:0;width:100%;height:100%}
-#links .gt-v{position:absolute;left:22%;top:23%;width:55.6%;height:65%;overflow:hidden}
+#links .gt-v{position:absolute;left:22%;top:23%;width:55.6%;height:65%;overflow:hidden;visibility:hidden}#links .gt-g.ok .gt-v{visibility:visible}
 #links .gt-w{position:absolute;left:50.2%;top:53.8%;width:158%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:url(../assets/guild/swirl_y.webp) 50%/100%;animation:gtspin 26s linear infinite}
 #links .gt-w.gt-2{width:215%;opacity:.32;mix-blend-mode:screen;animation-duration:41s}
 #links .gt-b .gt-w{background-image:url(../assets/guild/swirl_b.webp)}#links .gt-r .gt-w{background-image:url(../assets/guild/swirl_r.webp)}
