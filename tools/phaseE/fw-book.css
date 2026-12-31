@@ -1,0 +1,29 @@
+/* 護照翻頁、徽章說明、大廳的老照片和電梯（fw-book.js） */
+#fans .fw-ptb{display:grid;grid-template-columns:repeat(4,1fr);gap:0 4px;justify-content:stretch}
+#fans #fw4ps>.fw-ptb{font-size:16px;margin:6px 0 0}
+#fans .fw-ptb button{display:grid;justify-items:center;align-content:center;min-height:48px;padding:3px 2px;text-align:center;line-height:1.25}
+#fans .fw-ptb small{font-size:13px;font-weight:500;color:#7a5638;min-height:1.25em}
+#fans #fw4ps>.fw-pgr{grid-column:2;grid-row:1;align-self:start;position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:112px 0 0;font-size:15px;color:#5a3a20}
+#fans .fw-pgr .btn{min-height:40px;padding:4px 12px;font-size:15px}#fans .fw-pgr .btn:disabled{opacity:.4}
+#fans #fw4ps>.pb-p{grid-column:2;grid-row:1/5;align-self:start}
+@media(min-width:641px){#fans #fw4ps>:is(.fw-bdg,.fw-cvs,.bdf,.pb-p){margin-top:172px}}
+.pb-p{color:#3a1d10;font-size:16px;line-height:1.6}.pb-p h4{margin:0 0 6px;font-size:20px;color:inherit}.pb-p p{margin:0 0 10px}
+.pb-p ul,.pb-p ol{margin:0 0 12px;padding:0;list-style:none}
+.pb-h{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}.pb-h li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted #b88f55}.pb-h a{color:#7a1f2b;font-weight:700}
+.pb-d li{display:grid;grid-template-columns:6.4em 1fr;gap:8px;padding:5px 0;border-bottom:1px dotted #b88f55}.pb-d time{font-weight:700;font-variant-numeric:tabular-nums}
+.pb-p blockquote{margin:0 0 14px;padding:10px 14px;background:#fff8e6;border:1px solid #cfa669}.pb-p blockquote p{margin:0 0 6px}.pb-p footer,.pb-b footer{padding:0;margin:0;background:none;border:0;text-align:left;font-size:14px;color:#6b4526}
+#fans .ps .fw-bdg i.m4,.kp-sm i.m4,.pb-m.m4{background:url(../assets/keep/marks4.webp) calc(var(--m)*100%/5) 0/600% 100% no-repeat}
+#fans .ps .fw-bdg button.fw-bgo{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer}#fans .ps .fw-bdg button.fw-bgo:focus-visible{outline:3px solid #2f7da0;outline-offset:3px}
+.pb-m{display:block;flex:none;width:76px;height:76px}.pb-m.m1{background:url(../assets/shop/marks.webp) calc(var(--m)*100%/11) 0/1200% 100%}.pb-m.m2{background:url(../assets/shop/marks2.webp) calc(var(--m)*100%/7) 0/800% 100%}.pb-m.m3{background:url(../assets/keep/marks3.webp) calc(var(--m)*100%/7) 0/800% 100%}
+.pb-b{width:min(430px,calc(100vw - 32px));text-align:center}.pb-b .pb-m{width:128px;height:128px;margin:4px auto 8px;display:grid;place-items:end center;box-sizing:border-box;padding-bottom:16px}.pb-b .pb-m em{font:900 15px/1 "Noto Sans TC",sans-serif;color:#4a2b1c}
+.pb-b h3{margin:0 0 12px}.pb-b dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 14px;text-align:left}.pb-b dt{font-weight:700}.pb-b dd{margin:0}.pb-b blockquote{margin:0;padding:12px 14px;background:#fff3dc;color:#4a2b26;text-align:left}.pb-b blockquote footer{margin-top:6px}
+.hd-w{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:28px 56px;margin-top:46px}
+.hd-ph{margin:0;padding:14px 14px 8px;background:#efe0c0;border:8px solid #6a3b22;box-shadow:inset 0 0 0 2px #c69c5e,0 8px 12px #2b141066;filter:var(--sp)}
+.hd-ph>div{display:flex;align-items:flex-end;justify-content:center;height:150px;padding:14px 12px 0;background:linear-gradient(#cdb48a 70%,#a68a5e 70%);filter:sepia(.85) contrast(.95) brightness(1.02)}
+.hd-ph img{display:block;height:128px;width:auto;margin:0 -7px}.hd-ph button{all:unset;cursor:pointer;align-self:flex-start;opacity:.72;margin:0 -10px}.hd-ph button img{height:104px}.hd-ph button:focus-visible{outline:3px solid #ffd23f}
+.hd-ph figcaption{padding-top:8px;text-align:center;font:700 15px/1.4 "Noto Serif TC",serif;color:#4a2b26}
+.hd-el{display:grid;grid-template-columns:repeat(3,52px);justify-content:center;gap:12px;width:236px;box-sizing:border-box;padding:16px;background:linear-gradient(160deg,#e6c077,#b98a3e);border:4px solid #7a4e1d;box-shadow:inset 0 0 0 2px #f6dea0,0 8px 12px #2b141066;color:#3a1d10;text-align:center;filter:var(--sp)}
+.hd-el b{grid-column:1/-1;font:900 18px/1.2 "Noto Serif TC",serif}.hd-el p{grid-column:1/-1;margin:0;min-height:3em;font-size:15px;line-height:1.5}
+.hd-el button{width:52px;height:52px;padding:0;border:3px solid #7a4e1d;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff6dc,#e9cf97);color:#3a1d10;font:900 17px/1 "Noto Sans TC",sans-serif;cursor:pointer}.hd-el button:active{transform:translateY(2px)}
+.hd-tk{display:inline-flex;align-items:center;gap:14px;margin:16px 0 0;padding:10px 18px;border:0;background:radial-gradient(circle at 0 50%,#0000 7px,#f5dfae 8px) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 7px,#f5dfae 8px) 100% 0/51% 100% no-repeat;color:#3a1d10;font:700 16px/1.5 "Noto Sans TC",sans-serif;rotate:-1.5deg;cursor:pointer;filter:drop-shadow(0 3px 3px #2b141066)}.hd-tk b{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:640px){#fans #fw4ps>.fw-pgr{margin:0 0 14px!important}#fans .fw-ptb button{font-size:15px}.pb-h{grid-template-columns:1fr}.hd-ph{padding:8px 8px 6px;border-width:6px}.hd-ph>div{height:128px;padding-inline:4px}.hd-ph img{height:108px}.hd-ph button img{height:88px}}

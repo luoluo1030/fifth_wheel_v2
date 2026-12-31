@@ -86,7 +86,7 @@
 
   // ---------- 展品說明牌（檢視窗） ----------
   let at=-1;
-  const open=id=>{let i=cur.findIndex(x=>x.id===id),L=cur;if(i<0){L=ALL;i=ALL.findIndex(x=>x.id===id)}if(i<0)return;cur=L;at=i;const a=L[i];
+  const open=id=>{let i=cur.findIndex(x=>x.id===id),L=cur;if(i<0){L=ALL;i=ALL.findIndex(x=>x.id===id)}if(i<0)return;cur=L;at=i;const a=L[i];window.FWitem?.('fanart',a.id,a.n);
     const dl=[['類型',K[a.k][0]+' '+K[a.k][1]],['主角',WN[a.who]],['日期',dTxt(a.dt)]].filter(x=>x[1]);
     view.innerHTML=`<div class="fa-v"><div class="fa-stage"><div class="fa-big fa-f-${look(a).fr==='oval'?'gold':look(a).fr}" style="--ar:${a.ar_}"><img src="${E(IMG(a.img,'f'))}" alt="${E(a.n+'，作者 '+a.ar)}" decoding="async" draggable="false"></div>
       ${L.length>1?`<button type="button" class="fa-nv fa-prev" data-an="-1" aria-label="上一件">‹</button><button type="button" class="fa-nv fa-next" data-an="1" aria-label="下一件">›</button>`:''}</div>

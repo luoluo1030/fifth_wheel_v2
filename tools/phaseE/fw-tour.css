@@ -1,0 +1,16 @@
+/* 參觀路線、合作流程說明、投遞表（fw-tour.js） */
+.tr-d{width:min(720px,calc(100vw - 24px));max-width:none!important}.tr-d h3,.stp-d h3{margin:0 56px 14px 0;font-size:25px}.tr-d p{margin:14px 0 8px}
+.tr-m,.tr-h{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.tr-h{grid-template-columns:repeat(3,1fr)}
+.tr-d :is(.tr-m,.tr-h) button{min-height:48px;padding:8px 10px;border:2px solid #a8714b;background:#fffaf0;color:#3a1d10;font:700 16px/1.4 "Noto Sans TC",sans-serif;text-align:left;cursor:pointer}.tr-d .tr-m button{text-align:center;padding-inline:4px}
+.tr-d :is(.tr-m,.tr-h) button[aria-pressed=true]{background:#6a3b22;border-color:#3f231b;color:#fff3dc}.tr-d :is(b,small){display:block}.tr-d small{font-weight:500;font-size:14px}
+.tr-l ol{display:grid;grid-template-columns:repeat(2,1fr);gap:0 24px;margin:0;padding:0 0 0 1.6em}.tr-l li{padding:5px 0;border-bottom:1px dotted #b88f55}.tr-l li b{display:inline;margin-right:8px}.tr-l li small{display:inline;opacity:.8}
+.stp-d{width:min(540px,calc(100vw - 24px))}.stp-d h4{margin:16px 0 6px;font-size:18px}.stp-d ul{margin:0 0 10px;padding-left:1.3em;line-height:1.75}.stp-d p{margin:0 0 8px}.stp-d .fw-act{margin-top:18px}.stp-d h3:focus{outline:none}
+.steps li{position:relative}.stp-b{position:absolute;inset:0;z-index:1;padding:0;border:0;background:none;cursor:pointer}.stp-b::after{content:"＋";position:absolute;right:8px;top:50%;translate:0 -50%;display:grid;place-items:center;width:26px;height:26px;border:2px solid #7a4e1d;border-radius:50%;background:#fff3dc;color:#5b2f18;font:900 16px/1 "Noto Sans TC",sans-serif}
+.stp-b:hover::after{background:#6a3b22;color:#fff3dc}.stp-b:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}.steps li>div{padding-right:40px}
+@media print{.stp-b{display:none}}
+.in-f{margin:0 0 14px;padding:6px 14px 8px;border:2px solid var(--line);border-radius:10px;min-width:0}.in-f legend{padding:0 6px;font-weight:700}.in-f>div{display:flex;flex-wrap:wrap;gap:4px 18px}#fw5indie .in-f label{display:inline-flex;align-items:center;gap:8px;width:auto;min-height:40px;margin:0;font-weight:500}#fw5indie .in-f input{width:20px;height:20px;min-height:0;margin:0}
+.in-g{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.in-pv{width:min(620px,calc(100vw - 24px));max-width:none!important}.in-pv h3{margin:0 56px 12px 0;font-size:23px}.in-pv pre{margin:0 0 14px;padding:14px;max-height:50vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fffaf0;color:#3a1d10;border:1px solid #b98a55;font:500 16px/1.7 "Noto Sans TC",sans-serif}
+.rl-two{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:14px 0 4px}
+@media(max-width:640px){.tr-m{grid-template-columns:repeat(3,1fr)}.tr-h{grid-template-columns:1fr 1fr}.tr-l ol,.in-g{grid-template-columns:minmax(0,1fr)}}
+#fw5indie .in-g select{display:block;width:100%;margin-top:4px;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);color:var(--ink);font:inherit}#fw5indie label{margin-bottom:12px}
