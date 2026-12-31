@@ -16,6 +16,7 @@
     A('FA').forEach(a=>a&&add('二創',a.n,a.ar?'作者 '+a.ar:'',go('#fanart',()=>window.FWart?.open(a.id))));
     A('WT').forEach(w=>w&&add('想入手',w.n,w.why||'',go('#want',()=>window.FWwant?.open(w.id))));
     (window.FWtreasure?.list()||[]).forEach(x=>add('藏寶庫',x.n,J(x.s!==x.n&&x.s,x.city),go('#treasure',()=>window.FWtreasure.open(x.id))));
+    (window.FWstore?.list()||[]).forEach(x=>add('商品',x.n,x.st==='sold'?'已售出':'移動商店',go('#store',()=>window.FWstore.open(x.id))));
     A('TL').forEach(x=>x&&add('年表',x.t,x.d,go('#timeline',()=>window.FWtl?.open(x.id))));
   });
   /* 同一個字（例如「伊布」）可能對到幾十張卡：卡牌只列前 6 張，後面放一列「到卡牌櫃看全部」，其他分類才不會被擠掉 */

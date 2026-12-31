@@ -8,7 +8,7 @@
   // 館：[館名, 還在不在, 打開]
   let vc=0;const vinyl=id=>{const v=A(()=>VN).find(v=>(v.id||v.t)===id);if(v){vc=Date.now();window.FWvinylAt?.(v)}};
   const mod=(n,w)=>[n,id=>{const L=window[w]?.list?.();return !L||!L.length||L.some(x=>String(x.id)===id)},id=>wait(()=>window[w]?.list?.().length&&window[w],m=>m.open(id))];
-  const H={cards:mod('卡牌收藏櫃','FWcards'),books:mod('萬象藏書閣','FWbooks'),films:mod('光影放映室','FWfilms'),gear:mod('實況裝備庫','FWgear'),toys:mod('微奢收藏櫃','FWtoys'),treasure:mod('私房藏寶庫','FWtreasure'),
+  const H={cards:mod('卡牌收藏櫃','FWcards'),books:mod('萬象藏書閣','FWbooks'),films:mod('光影放映室','FWfilms'),gear:mod('實況裝備庫','FWgear'),toys:mod('微奢收藏櫃','FWtoys'),treasure:mod('私房藏寶庫','FWtreasure'),store:mod('移動商店','FWstore'),
     vinyl:['黑膠收藏間',id=>A(()=>VN).some(v=>(v.id||v.t)===id),vinyl],pets:['小夥伴起居室',id=>A(()=>PETS).some(p=>p.id===id),null]};
   const go=x=>{const h=H[x.h];if(!h)return;if(!h[1](x.id)){location.hash='#'+x.h;return}
     if(x.h==='pets'){location.hash='#pet/'+encodeURIComponent(x.id);return}location.hash='#'+x.h;setTimeout(()=>h[2](x.id),150)};
