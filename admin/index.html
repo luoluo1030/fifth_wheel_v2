@@ -4360,7 +4360,7 @@ const POF=[{k:'n',label:'海報名稱（必填）',max:80,ph:'例如：某某遊
   {k:'who',label:'收藏者',list:[['','不顯示'],['l','珞珞'],['n','諾琳'],['b','兩個人']]},{k:'dt',label:'入手日期（可以只填年或年月）',max:10,ph:'2026-11-08、2026-11 或 2026'},
   {k:'size',label:'尺寸（選填）',max:30,ph:'例如：B2、A3、51×73 公分'},{k:'order',label:'排序（數字小的在前）',type:'number'},
   {k:'shop',label:'🔒 店家（不會上網站）',max:80},{k:'pr',label:'🔒 價格（不會上網站）',max:30},
-  {k:'story',label:'入手故事（會公開）',type:'textarea',full:1,max:1500,ph:'在哪裡遇到它、為什麼喜歡…'},{k:'pub',label:'公開到網站',type:'check'},{k:'fold',label:'三折摺頁，可以開合（正面放外側攤開、背面放內側攤開）',type:'check'},{k:'holo',label:'雷射海報，轉動時會變色',type:'check'}];
+  {k:'story',label:'入手故事（會公開）',type:'textarea',full:1,max:1500,ph:'在哪裡遇到它、為什麼喜歡…'},{k:'bt',label:'沒有背面照時，翻過去看到的一段話（選填）',type:'textarea',full:1,max:200,ph:'例如：捨不得拆，所以背面長怎樣還不知道'},{k:'pub',label:'公開到網站',type:'check'},{k:'fold',label:'三折摺頁，可以開合（正面放外側攤開、背面放內側攤開）',type:'check'},{k:'holo',label:'雷射海報，轉動時會變色',type:'check'}];
 const poSort=(a,b)=>(+a.order||0)-(+b.order||0)||String(b.dt||'').localeCompare(String(a.dt||''))||String(a.id).localeCompare(String(b.id));
 function renderPosters(){const A=Object.values(POSTERS).sort(poSort);
   $('poList').innerHTML=A.length?`<div class="pphg">${A.map(p=>`<button class="card petc" type="button" data-poe="${esc(p.id)}"><div class="ph" ${bg(p.img)} style="aspect-ratio:3/4;background-size:contain;background-repeat:no-repeat">${p.img?'':'📌'}</div><b>${esc(p.n||'未命名')}</b><span>${esc([POKN[p.k],p.dt].filter(Boolean).join('・'))}${p.img2?'・正反兩面':''}${p.img?'':'・⚠️ 還沒有正面照'}${p.pub===true?'':'・不公開'}</span></button>`).join('')}</div>`
