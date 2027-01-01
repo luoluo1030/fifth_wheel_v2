@@ -669,10 +669,15 @@ rep("id==='kuso'?'games':id)", "id==='kuso'||id==='games-roll'||id==='games-tomb
 rep("scrollIntoView();else window.scrollTo(0,0)};", "scrollIntoView();else if(h==='games-done')document.getElementById('chips').scrollIntoView({behavior:'instant'});else window.scrollTo(0,0)};")
 # 博物館大廳：遊戲框一有畫面就收掉「載入中」（原本要等所有圖片都下載完）
 rep("if(d.fw==='museum-h'&&d.h>200)f.style.height=Math.ceil(d.h)+'px';", "if(d.fw==='museum-h'&&d.h>200){f.style.height=Math.ceil(d.h)+'px';document.getElementById('musw')?.remove()}")
-# 黑膠輪播：第一張（最新的）放中間，左邊接最後面的幾張；左右按鈕頭尾相接
-rep("cards=[...sh.children];let cur=0,raf=0;", "cards=[...sh.children];let cur=0,raf=0;{const n=L.length,k=n>>1;cards.forEach((c,i)=>{c.style.order=i>=n-k?i-n:i})}")
-rep("const go=i=>{i=Math.max(0,Math.min(L.length-1,i));const el=cards[i];", "const go=(i,now)=>{i=(i+L.length)%L.length;const el=cards[i];")
-rep("behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};\n  // 滑鼠拖曳", "behavior:now||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})};\n  // 滑鼠拖曳")
+# 黑膠輪播：頭尾相連（2027-01-02）。第一張（最新的）放中間；軌道很長，離中間最遠的封套會換到另一邊接上，往哪邊轉兩側都有唱片。
+# 位置 p（可以有小數）＝第 p 格在正中間，捲動距離就是 p×step；ZERO 是中央那一圈的起點，停下來後偏太遠就移回中央（畫面不變）。
+# 吸附點放在不會動的 .vtk 格子上；放在封套上的話，封套換邊時瀏覽器會跟著跳過去
+rep("cards=[...sh.children];let cur=0,raf=0;", """cards=[...sh.children],N=L.length,ZERO=N*3,tk=sh.appendChild(document.createElement('div'));let cur=0,raf=0,step=0,cw=1,vw=0,touch=0;tk.className='vtk';tk.setAttribute('aria-hidden','true');tk.innerHTML='<i></i>'.repeat(ZERO*2+1);
+  const meas=()=>{if(sh.clientWidth===vw)return;vw=sh.clientWidth;if(!vw){step=0;return}cw=parseFloat(getComputedStyle(cards[0]).width);step=cw+(parseFloat(getComputedStyle(sh).columnGap)||0);tk.style.cssText=`--cw:${cw}px;gap:${step-cw}px;padding:0 ${(vw-cw)/2}px`};
+  for(const[t,v]of[['touchstart',1],['touchend',0],['touchcancel',0]])sh.addEventListener(t,()=>{touch=v},{passive:true});""")
+rep("const tilt=()=>{raf=0;const c=sh.scrollLeft+sh.clientWidth/2;let best=0,bd=1e9;cards.forEach((el,i)=>{const m=el.offsetLeft+el.offsetWidth/2,d=(m-c)/el.offsetWidth;", "const tilt=()=>{raf=0;meas();if(!step)return;const p=sh.scrollLeft/step;let best=0,bd=1e9;cards.forEach((el,i)=>{const t=Math.round((p-i)/N)*N,d=(i+t-p)*step/cw;el.style.left=t*step+'px';")
+rep("tilt.t=setTimeout(()=>{if(cur!==shown&&dx===null)open(cur)},260)", "tilt.t=setTimeout(()=>{if(dx!==null)return;if(!touch&&Math.abs(sh.scrollLeft/step-ZERO)>N)go(cur,1);if(cur!==shown)open(cur)},260)")
+rep("const go=i=>{i=Math.max(0,Math.min(L.length-1,i));const el=cards[i];sh.scrollTo({left:el.offsetLeft+el.offsetWidth/2-sh.clientWidth/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};", "const go=(i,now)=>{meas();i=(i+N)%N;const p=now?ZERO+i:i+Math.round((sh.scrollLeft/step-i)/N)*N;sh.scrollTo({left:p*step,behavior:now||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})};")
 # 從別的展館、搜尋、測驗打開指定唱片（2026-12-31）：以前是模擬點擊，唱片不在正中間時只會捲過去、開到別張
 rep("const once=()=>{if(location.hash==='#vinyl'){setTimeout(()=>{tilt();go(0)},60)}}", "let want=-1;const show=()=>{const i=want;want=-1;if(i>=0)open(i);go(Math.max(0,i),1);if(i<0||sh.clientWidth)tilt()};\n  window.FWvinylAt=v=>{want=L.indexOf(v);if(want<0)return;if(location.hash==='#vinyl')show();else location.hash='#vinyl'};\n  const once=()=>{if(location.hash==='#vinyl'){setTimeout(show,60)}}")
 # 黑膠的九宮格按鈕：整顆都能點
