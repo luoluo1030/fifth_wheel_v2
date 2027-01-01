@@ -796,6 +796,7 @@ rep('</body>', '<script id="fw-roomjs">\n' + open(os.path.join(here, 'fw-room.js
 rep('</body>', '<script id="fw-petsroomjs">\n' + open(os.path.join(here, 'fw-petsroom.js'), encoding='utf-8').read() + '</script>\n</body>')
 rep('</body>', '<script id="fw-lobbyjs">\n' + open(os.path.join(here, 'fw-lobby.js'), encoding='utf-8').read() + '</script>\n</body>')
 rep('</head>', '<style id="fw-gamesroom">\n' + open(os.path.join(here, 'fw-gamesroom.css'), encoding='utf-8').read() + '</style>\n</head>')
+rep('const DONE=FL.length-1;', 'const DONE=FL.length-1;FWG.isDone=FL[DONE][1];')   # 分頁按鈕上的「通關神作」數量用
 rep('</body>', '<script id="fw-gamesroomjs">\n' + open(os.path.join(here, 'fw-gamesroom.js'), encoding='utf-8').read() + '</script>\n</body>')
 # 2026-12-26：音樂動態（#spotify）改成傍晚的復古歐式電車：牆上兩面螢幕放兩人正在聽的歌，窗外風景會動（fw-music.js／.css）
 i = s.index('<section class="band page" id="spotify">'); j = s.index('</section>', i)
