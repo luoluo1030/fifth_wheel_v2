@@ -37,19 +37,19 @@
     const HZ=548,soft=(c,col,bl,dy,f)=>{c.save();c.shadowColor=col;c.shadowBlur=bl;c.shadowOffsetX=3000;c.shadowOffsetY=dy;c.translate(-3000,0);c.fillStyle='#000';f(c);c.restore()};
     const L2=document.createElement('canvas'),l2=L2.getContext('2d');L2.width=W;L2.height=H;
     const lay=f=>{l2.clearRect(0,0,W,H);const m=f(l2);l2.globalCompositeOperation='destination-in';l2.fillStyle=m;l2.fillRect(0,0,W,H);l2.globalCompositeOperation='source-over';x.drawImage(L2,0,0)};
-    const draw=()=>{const[,b1,b2]=BG[S.bg],dir=LI[S.li][1];let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,b2);g.addColorStop(.7,b1);g.addColorStop(1,b2);x.fillStyle=g;x.fillRect(0,0,W,H);
-      // 牆和地板的交界要在腳的後面，選「不放」時才不會像貼在牆上
-      g=x.createLinearGradient(0,HZ,0,H);g.addColorStop(0,'rgba(0,0,0,.34)');g.addColorStop(1,'rgba(0,0,0,.16)');x.fillStyle=g;x.fillRect(0,HZ,W,H);
-      if(S.st!=='none')soft(x,'rgba(0,0,0,.5)',26,10,c=>c.fillRect(90,FL+150,1020,36));
-      if(S.st!=='none'){const[,c1,c2]=ST[S.st];x.fillStyle=c1;x.beginPath();x.moveTo(170,FL-50);x.lineTo(1030,FL-50);x.lineTo(1120,FL+90);x.lineTo(80,FL+90);x.closePath();x.fill();x.fillStyle=c2;x.fillRect(80,FL+90,1040,90);
-        if(S.st==='stone'){x.strokeStyle='rgba(120,110,100,.35)';x.lineWidth=3;for(const[a,b,c,d]of[[260,-40,420,80],[640,-45,560,85],[900,-30,980,70]]){x.beginPath();x.moveTo(a,FL+b);x.bezierCurveTo(a+50,FL+b+40,c-60,FL+d-50,c,FL+d);x.stroke()}}
-        if(S.st==='wood'){x.strokeStyle='rgba(50,25,10,.25)';x.lineWidth=3;for(let i=1;i<5;i++){x.beginPath();x.moveTo(170-i*18,FL-50+i*28);x.lineTo(1030+i*18,FL-50+i*28);x.stroke()}}}
+    // 載好回傳圖，載不到回傳空物件（用素色），還在載回傳 null
+    const PIC=new Map(),pic=n=>{if(!PIC.has(n)){PIC.set(n,null);FW.loadImg(`assets/museum/${n}.webp`).catch(()=>0).then(i=>{PIC.set(n,i||{});draw()})}return PIC.get(n)};
+    const draw=()=>{const[,b1,b2]=BG[S.bg],dir=LI[S.li][1];let g;const bi=pic('sb_bg_'+S.bg),si=S.st==='none'||pic('sb_st_'+S.st);ready=!!(bi&&si);
+      // 背景和展示台是圖（assets/museum/sb_*.webp）；還沒載到或載不到時先用素色墊著
+      if(bi?.width)x.drawImage(bi,0,0,W,H);else{g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,b2);g.addColorStop(.7,b1);g.addColorStop(1,b2);x.fillStyle=g;x.fillRect(0,0,W,H);x.fillStyle='rgba(0,0,0,.3)';x.fillRect(0,HZ,W,H)}
+      if(S.st!=='none'){soft(x,'rgba(0,0,0,.6)',26,12,c=>c.fillRect(90,FL+150,1020,34));
+        if(si?.width)x.drawImage(si,73.9,584.4,1052.1,241.2);else{const[,c1,c2]=ST[S.st];x.fillStyle=c1;x.beginPath();x.moveTo(170,FL-50);x.lineTo(1030,FL-50);x.lineTo(1120,FL+90);x.lineTo(80,FL+90);x.closePath();x.fill();x.fillStyle=c2;x.fillRect(80,FL+90,1040,90)}}
       // 聚光燈：光束畫在另一張畫布，邊緣暈開、往下變淡，檯面上再疊一圈光
       const lx=600+dir*430,tx=600+dir*40,ell=(X,Y,a,k,C)=>{x.save();x.translate(X,Y);x.scale(1,k);const g=x.createRadialGradient(0,0,0,0,0,a);C.forEach((c,i)=>g.addColorStop(i/(C.length-1),c));x.fillStyle=g;x.fillRect(-a,-a,a*2,a*2);x.restore()};
       ell(600,520,980,.8,['rgba(8,6,16,0)','rgba(8,6,16,.06)','rgba(8,6,16,.5)']);ell(tx,FL-190,560,.85,['rgba(255,232,184,.34)','rgba(255,232,184,.12)','rgba(255,232,184,0)']);
       lay(c=>{soft(c,'rgba(255,240,208,.34)',44,0,c=>{c.beginPath();c.moveTo(lx-34,-60);c.lineTo(lx+34,-60);c.lineTo(tx+380,FL+40);c.lineTo(tx-380,FL+40);c.fill()});const g=c.createLinearGradient(0,0,0,FL+40);g.addColorStop(0,'#000');g.addColorStop(.55,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');return g});
       ell(tx,FL+14,500,.2,['rgba(255,238,200,.42)','rgba(255,238,200,.2)','rgba(255,238,200,0)']);
-      ready=true;for(const o of[...S.a].sort((a,b)=>a.y-b.y)){const{r,h}=obj(o);if(!r){ready=false;continue}const w=h*r.w/r.h;
+      for(const o of[...S.a].sort((a,b)=>a.y-b.y)){const{r,h}=obj(o);if(!r){ready=false;continue}const w=h*r.w/r.h;
         // 影子從腳底長出來：腳下一圈淡影、往燈的另一邊倒的身影、貼著腳的深色接觸影；不超出檯面
         const put=c=>{c.translate(0,-h/2);c.rotate(o.r*Math.PI/180);c.drawImage(r.im,r.x,r.y,r.w,r.h,-w/2,-h/2,w,h)};
         x.save();if(S.st!=='none'){x.beginPath();x.moveTo(170,FL-50);x.lineTo(1030,FL-50);x.lineTo(1120,FL+90);x.lineTo(80,FL+90);x.clip()}
