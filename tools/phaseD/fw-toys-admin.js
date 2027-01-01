@@ -15,6 +15,7 @@ const TSKN=Object.fromEntries(TSK);
 const TSF=[{k:'n',label:'名稱',max:80,ph:'例如：獨角獸、機甲 01'},{k:'k',label:'類型',list:TSK},
   {k:'ser',label:'系列（同系列會放同一層櫃子）',max:80,ph:'例如：森林小動物'},{k:'br',label:'品牌',max:60,ph:'例如：POP MART、BANDAI'},
   {k:'no',label:'款號（選填）',max:30,ph:'例如：No.3、隱藏款、稀有色'},{k:'sec',label:'★ 隱藏款／稀有款（網站會發金光）',type:'check',def:false},
+  {k:'tot',label:'這個系列全部幾款（同系列填一件就好）',type:'number'},{k:'hid',label:'其中隱藏款幾款',type:'number'},{k:'qty',label:'這一款共有幾件（重複入手才填）',type:'number'},
   {k:'sc',label:'比例（模型才需要）',max:20,ph:'例如：1/7、1/100、Q 版'},{k:'sz',label:'尺寸（選填）',max:30,ph:'例如：約 8 cm'},
   {k:'who',label:'收藏人',list:[['','不填'],['l','珞珞'],['n','諾琳'],['b','兩人一起']]},{k:'got',label:'入手（YYYY-MM 或 YYYY-MM-DD）',max:10,ph:'例如：2026-11'},
   {k:'shop',label:'🔒 購入店家（不會上網站）',max:80},{k:'pr',label:'🔒 入手價格（不會上網站）',max:30,ph:'例如：NT$350'},

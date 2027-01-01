@@ -1099,9 +1099,12 @@ rep("const l=L.filter(c=>!cw||chn(c)===cw||pps(c).includes(cw));document.getElem
 css = open(os.path.join(here, 'fw-more.css'), encoding='utf-8').read()
 rep('</head>', '<style id="fw-morecss">\n' + css + '</style>\n</head>')
 rep('<script id="fw-askjs">', '<script id="fw-morejs">\n' + open(os.path.join(here, 'fw-more.js'), encoding='utf-8').read() + '</script>\n<script id="fw-askjs">')
-for f in ['fw-first', 'fw-show', 'fw-bday', 'fw-lab']:
+for f in ['fw-first', 'fw-show', 'fw-bday', 'fw-lab', 'fw-quad', 'fw-toyset', 'fw-gazette']:
     rep('</head>', f'<style id="{f}css">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read() + '</style>\n</head>')
     rep('</body>', f'<script id="{f}js">\n' + open(os.path.join(here, f + '.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2027-01-02：館刊 #gazette 的資料行（資料 repo 的 gazette 集合匯出）；鑑定短評後面簽上本人的簽名（fw-more.js 的 sign）
+rep('<script id="fw-gazettejs">', '<script id="fw-gzdata">\nconst GZ=[];\n</script>\n<script id="fw-gazettejs">')
+rep("${r.s?`<q>${esc(r.s)}</q>`:''}<button class=\"ks-ct\"", "${r.s?`<q>${esc(r.s)}</q>${window.FWmo?.sign(R.who,'ks-sg')||''}`:''}<button class=\"ks-ct\"")
 # 2027-01-01：黑膠收藏間的「我們的聆聽設備」（fw-hifi.js／.css，資料 HF）。和實況裝備庫（GR）分開，裝備庫的說明和分類不再提聽黑膠
 rep('  <div id="vroom"></div>\n', '  <div id="vroom"></div>\n  <div id="hfroom"></div>\n')
 rep('伍輪開台、唱歌、聽黑膠用的器材', '伍輪開台、唱歌用的器材')

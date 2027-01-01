@@ -361,6 +361,17 @@ rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="pan
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-posters-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startTreasure();', 'startTreasure();startPosters();')
+# 47. 伍輪館刊＋遊戲四象限分界（2027-01-02，fw-gazette-admin.js；gazette 集合 → 網站 #gazette，cfg/quad → THEME.quad）
+rep(TYBTN, '<button role="tab" aria-selected="false" data-p="gz">伍輪館刊<small>每個月一期的博物館小報</small></button>' + TYBTN)
+rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-gz" role="tabpanel">
+    <style>.gzs{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:14px 0 0;min-width:0}.gzs legend{font-weight:700;padding:0 6px}.gzr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}.gzr>label{flex:1 1 180px;min-width:0;margin:0}.gzr>label.ck{flex:0 0 auto;display:flex;gap:6px;align-items:center}.gzr input[type=checkbox]{width:22px;height:22px;margin:0}</style>
+    <div class="bar"><h2>伍輪館刊</h2><span class="note" style="margin:0">網站「博物館 → 看館刊」。勾「公開」的才會刊出，以前的期數都還看得到；沒填的欄目會整塊省略。</span></div>
+    <div style="margin-bottom:12px"><button class="btn p" type="button" id="gzNew">＋ 新增一期</button></div>
+    <div id="gzEdit"></div><div class="pphg" id="gzList"></div>
+  </section>
+  <section class="panel" id="p-pet" role="tabpanel">''')
+rep('function startPets(){', open(os.path.join(here, 'fw-gazette-admin.js'), encoding='utf-8').read() + 'function startPets(){')
+rep('startTreasure();startPosters();', 'startTreasure();startGazette();startPosters();')
 # 42. 館員證（2026-12-25，fw-crew-admin.js；crew 集合 → 「關於伍輪」介紹卡、成員頁和博物館的工作證）
 rep(TYBTN, '<button role="tab" aria-selected="false" data-p="cw">館員證<small>成員介紹與工作證</small></button>' + TYBTN)
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-cw" role="tabpanel">
@@ -447,6 +458,7 @@ s = s[:i] + '''<section class="panel" id="p-gp" role="tabpanel">
       <div class="days" id="gmF" role="group" aria-label="篩選" style="margin-bottom:12px"></div>
       <div class="gmg" id="gmGrid"></div>
       <p style="text-align:center"><button class="btn" type="button" id="gmMore" hidden></button></p>
+      <details class="card"><summary>四象限分界</summary><form id="gmQuad" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end"><label><span>好玩幾分以上算高</span><select name="f" data-nodraft></select></label><label><span>節目效果幾分以上算高</span><select name="s" data-nodraft></select></label><button class="btn p" type="submit">存檔</button></form><p class="note" style="margin:8px 0 0">網站「糞作鑑定所」的四象限圖用這兩個數字分格，剛好等於分界的算高。</p></details>
       <details class="card"><summary>找不到遊戲？用 Steam 代碼新增</summary><label>貼上 Steam 代碼（到網站控制頁 /obs/control/ 抓）<input id="fw6St" placeholder="FWS1.…" autocomplete="off"><span class="note" id="fw6StI" style="margin:0"></span></label></details>
     </div>
     <div id="gmEd" hidden>

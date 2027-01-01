@@ -1,0 +1,9 @@
+/* 收藏完成度（fw-toyset.js）：名牌裡的進度條、還沒收到的剪影 */
+#toys .ts-set{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:center;width:100%;color:#6b3018;font-weight:700}
+#toys .ts-set i{display:block;width:96px;height:8px;border:1px solid #8f6222;background:#fff8e8}
+#toys .ts-set u{display:block;height:100%;background:#1f5560}
+#toys .ts-set.full u{background:#c8902c}
+#toys .ts-gh{display:flex;flex-direction:column;align-items:center;flex:none}
+#toys .ts-gh .ts-ic{filter:brightness(0) opacity(.62);font-size:clamp(52px,6.4cqw,76px);line-height:1;align-self:end}
+#toys .ts-gh.q .ts-ic{filter:none;color:#ffd86b;font-weight:900}
+#toys .ts-gh .ts-pl{background:#e6d6b8;color:#4a2b26;border:1px dashed #7d4d1b;box-shadow:none}
