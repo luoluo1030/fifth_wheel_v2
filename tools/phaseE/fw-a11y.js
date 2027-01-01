@@ -11,7 +11,7 @@
   function head(){const p=page();if(!p)return null;const h=[...p.querySelectorAll('h1,h2')].find(shown);if(!h)return null;
     if(p.id!=='home'&&h.tagName==='H2'){p.querySelectorAll('[data-fwh]').forEach(x=>{if(x!==h){x.removeAttribute('data-fwh');x.removeAttribute('role');x.removeAttribute('aria-level')}});h.setAttribute('role','heading');h.setAttribute('aria-level','1')}
     // 好幾頁的大標都是「博物館」「實況中心」，朗讀時加上目前的分頁名稱才分得出來
-    const tab=p.querySelector('.ptabs a[aria-current="page"]')?.textContent.replace(/^[^\p{L}\p{N}]+/u,'').trim();if(tab&&tab!==h.textContent.trim())h.setAttribute('aria-label',h.textContent.trim()+'・'+tab);
+    const tab=p.querySelector('.ptabs a[aria-current="page"] b,.ptabs a[aria-current="page"]:not(:has(b))')?.textContent.replace(/^[^\p{L}\p{N}]+/u,'').trim();if(tab&&tab!==h.textContent.trim())h.setAttribute('aria-label',h.textContent.trim()+'・'+tab);
     h.dataset.fwh='';if(!h.hasAttribute('tabindex'))h.tabIndex=-1;return h}
   let cur=page()?.id,hash=location.hash;
   // 換頁有轉場動畫（startViewTransition），新頁面要等動畫準備好才出現，等多久不一定，所以直接看哪一頁變成 .on，不靠計時器
