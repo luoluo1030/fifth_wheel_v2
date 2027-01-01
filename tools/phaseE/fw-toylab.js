@@ -28,22 +28,36 @@
     const faces=t=>t.spin.length>1?t.spin.map((u,i)=>[u,t.sf[i]]):[[t.img,'正面']],P0=()=>({a:[0,1].map(i=>({id:ALL[i].id,f:0,x:i?800:400,y:FL,s:100,r:0})),st:'wood',bg:'wall',li:'l'});
     let S=P0(),on=0,ready=false;const IM=new Map(),get=u=>{if(!IM.has(u)){IM.set(u,null);load(u).then(r=>{IM.set(u,r);draw()})}return IM.get(u)};
     const obj=o=>{const t=ALL.find(t=>t.id===o.id),F=faces(t);return{t,F,r:get(F[o.f%F.length][0]),h:(cm(t)?Math.max(.45,cm(t)/(max-.5)):.7)*430*o.s/100}};
-    const draw=()=>{const[,b1,b2]=BG[S.bg],dir=LI[S.li][1];let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,b2);g.addColorStop(.7,b1);g.addColorStop(1,b2);x.fillStyle=g;x.fillRect(0,0,W,H);
-      x.fillStyle='rgba(0,0,0,.22)';x.fillRect(0,FL+40,W,H);
-      if(S.st!=='none'){const[,c1,c2]=ST[S.st];x.fillStyle=c1;x.beginPath();x.moveTo(170,FL-50);x.lineTo(1030,FL-50);x.lineTo(1120,FL+90);x.lineTo(80,FL+90);x.closePath();x.fill();x.fillStyle=c2;x.fillRect(80,FL+90,1040,90);
-        if(S.st==='stone'){x.strokeStyle='rgba(120,110,100,.35)';x.lineWidth=3;for(const[a,b,c,d]of[[260,-40,420,80],[640,-45,560,85],[900,-30,980,70]]){x.beginPath();x.moveTo(a,FL+b);x.bezierCurveTo(a+50,FL+b+40,c-60,FL+d-50,c,FL+d);x.stroke()}}
-        if(S.st==='wood'){x.strokeStyle='rgba(50,25,10,.25)';x.lineWidth=3;for(let i=1;i<5;i++){x.beginPath();x.moveTo(170-i*18,FL-50+i*28);x.lineTo(1030+i*18,FL-50+i*28);x.stroke()}}}
-      const lx=600+dir*480;g=x.createRadialGradient(600+dir*120,FL-160,40,600+dir*120,FL-120,620);g.addColorStop(0,'rgba(255,236,190,.5)');g.addColorStop(1,'rgba(255,236,190,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
-      x.fillStyle='rgba(255,244,214,.1)';x.beginPath();x.moveTo(lx-30,0);x.lineTo(lx+30,0);x.lineTo(1010,FL+60);x.lineTo(190,FL+60);x.closePath();x.fill();
-      ready=true;for(const o of[...S.a].sort((a,b)=>a.y-b.y)){const{r,h}=obj(o);if(!r){ready=false;continue}const w=h*r.w/r.h;
-        x.save();x.translate(o.x-dir*w*.28,o.y+4);x.scale(1,.2);g=x.createRadialGradient(0,0,0,0,0,w*.62);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,w*.62,0,7);x.fill();x.restore();
+    // 柔邊：把形狀畫在畫面外，只留下它的模糊影子（Safari 沒有 ctx.filter，所以用 shadowBlur）
+    const HZ=548,soft=(c,col,bl,dy,f)=>{c.save();c.shadowColor=col;c.shadowBlur=bl;c.shadowOffsetX=3000;c.shadowOffsetY=dy;c.translate(-3000,0);c.fillStyle='#000';f(c);c.restore()};
+    const L2=document.createElement('canvas'),l2=L2.getContext('2d');L2.width=W;L2.height=H;
+    const lay=f=>{l2.clearRect(0,0,W,H);const m=f(l2);l2.globalCompositeOperation='destination-in';l2.fillStyle=m;l2.fillRect(0,0,W,H);l2.globalCompositeOperation='source-over';x.drawImage(L2,0,0)};
+    // 載好回傳圖，載不到回傳空物件（用素色），還在載回傳 null
+    const PIC=new Map(),pic=n=>{if(!PIC.has(n)){PIC.set(n,null);FW.loadImg(`assets/museum/${n}.webp`).catch(()=>0).then(i=>{PIC.set(n,i||{});draw()})}return PIC.get(n)};
+    const draw=()=>{const[,b1,b2]=BG[S.bg],dir=LI[S.li][1];let g;const bi=pic('sb_bg_'+S.bg),si=S.st==='none'||pic('sb_st_'+S.st);ready=!!(bi&&si);
+      // 背景和展示台是圖（assets/museum/sb_*.webp）；還沒載到或載不到時先用素色墊著
+      if(bi?.width)x.drawImage(bi,0,0,W,H);else{g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,b2);g.addColorStop(.7,b1);g.addColorStop(1,b2);x.fillStyle=g;x.fillRect(0,0,W,H);x.fillStyle='rgba(0,0,0,.3)';x.fillRect(0,HZ,W,H)}
+      if(S.st!=='none'){soft(x,'rgba(0,0,0,.6)',26,12,c=>c.fillRect(90,FL+150,1020,34));
+        if(si?.width)x.drawImage(si,73.9,584.4,1052.1,241.2);else{const[,c1,c2]=ST[S.st];x.fillStyle=c1;x.beginPath();x.moveTo(170,FL-50);x.lineTo(1030,FL-50);x.lineTo(1120,FL+90);x.lineTo(80,FL+90);x.closePath();x.fill();x.fillStyle=c2;x.fillRect(80,FL+90,1040,90)}}
+      // 聚光燈：光束畫在另一張畫布，邊緣暈開、往下變淡，檯面上再疊一圈光
+      const lx=600+dir*430,tx=600+dir*40,ell=(X,Y,a,k,C)=>{x.save();x.translate(X,Y);x.scale(1,k);const g=x.createRadialGradient(0,0,0,0,0,a);C.forEach((c,i)=>g.addColorStop(i/(C.length-1),c));x.fillStyle=g;x.fillRect(-a,-a,a*2,a*2);x.restore()};
+      ell(600,520,980,.8,['rgba(8,6,16,0)','rgba(8,6,16,.06)','rgba(8,6,16,.5)']);ell(tx,FL-190,560,.85,['rgba(255,232,184,.34)','rgba(255,232,184,.12)','rgba(255,232,184,0)']);
+      lay(c=>{soft(c,'rgba(255,240,208,.34)',44,0,c=>{c.beginPath();c.moveTo(lx-34,-60);c.lineTo(lx+34,-60);c.lineTo(tx+380,FL+40);c.lineTo(tx-380,FL+40);c.fill()});const g=c.createLinearGradient(0,0,0,FL+40);g.addColorStop(0,'#000');g.addColorStop(.55,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');return g});
+      ell(tx,FL+14,500,.2,['rgba(255,238,200,.42)','rgba(255,238,200,.2)','rgba(255,238,200,0)']);
+      for(const o of[...S.a].sort((a,b)=>a.y-b.y)){const{r,h}=obj(o);if(!r){ready=false;continue}const w=h*r.w/r.h;
+        // 影子從腳底長出來：腳下一圈淡影、往燈的另一邊倒的身影、貼著腳的深色接觸影；不超出檯面
+        const put=c=>{c.translate(0,-h/2);c.rotate(o.r*Math.PI/180);c.drawImage(r.im,r.x,r.y,r.w,r.h,-w/2,-h/2,w,h)};
+        x.save();if(S.st!=='none'){x.beginPath();x.moveTo(170,FL-50);x.lineTo(1030,FL-50);x.lineTo(1120,FL+90);x.lineTo(80,FL+90);x.clip()}
+        ell(o.x-dir*w*.06,o.y-h*.03,w*.72,.24,['rgba(20,8,4,.5)','rgba(20,8,4,.24)','rgba(20,8,4,0)']);
+        lay(c=>{soft(c,'rgba(20,8,4,.62)',12,0,c=>{c.transform(1,0,dir*.62,.2,o.x,o.y-h*.02);put(c)});const g=c.createLinearGradient(0,o.y,0,o.y-h*.2);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,.12)');return g});
+        soft(x,'rgba(20,8,4,.75)',9,4,c=>{c.beginPath();c.rect(-9e3,o.y-h*.12,18e3,h);c.clip();c.translate(o.x,o.y);put(c)});x.restore();
         x.save();x.translate(o.x,o.y-h/2);x.rotate(o.r*Math.PI/180);x.drawImage(r.im,r.x,r.y,r.w,r.h,-w/2,-h/2,w,h);x.restore()}};
     const sel=(k,n,o,v)=>`<label>${n}<select class="chip" data-tls="${k}">${Object.entries(o).map(([a,b])=>`<option value="${a}"${a===v?' selected':''}>${b[0]}</option>`).join('')}</select></label>`;
     const rg=(k,n,a,b,v)=>`<label>${n}<input type="range" data-tlr="${k}" min="${a}" max="${b}" value="${v}"></label>`;
     const panel=()=>{const o=S.a[on],{F}=obj(o);ct.innerHTML=`<div class="cdchips" role="group" aria-label="調整哪一件">${S.a.map((o,i)=>`<button type="button" class="chip" data-tli="${i}" aria-pressed="${i===on}">第 ${i+1} 件</button>`).join('')}</div>
         <label>展品<select class="chip" data-tls="id">${ALL.map(t=>`<option value="${E(t.id)}"${t.id===o.id?' selected':''}>${E(t.n)}</option>`).join('')}</select></label>
         ${F.length>1?`<div class="cdchips" role="group" aria-label="轉到哪一面">${F.map((f,i)=>`<button type="button" class="chip" data-tlf="${i}" aria-pressed="${i===o.f}">${f[1]}</button>`).join('')}</div>`:''}
-        ${rg('x','左右',100,1100,o.x)}${rg('y','前後',FL-60,FL+100,o.y)}${rg('s','大小',50,160,o.s)}${rg('r','傾斜',-45,45,o.r)}
+        ${rg('x','左右',100,1100,o.x)}${rg('y','前後',FL-40,FL+84,o.y)}${rg('s','大小',50,160,o.s)}${rg('r','傾斜',-45,45,o.r)}
         <div class="tl-c2">${sel('st','展示台',ST,S.st)}${sel('bg','背景',BG,S.bg)}${sel('li','聚光燈',LI,S.li)}</div><p class="fw-act"><button type="button" class="btn p" data-tlk="save">下載照片</button><button type="button" class="btn" data-tlk="reset">重設</button></p>`};
     ct.addEventListener('input',e=>{const k=e.target.dataset.tlr;if(k){S.a[on][k]=+e.target.value;draw()}});
     ct.addEventListener('change',e=>{const k=e.target.dataset.tls;if(!k)return;if(k==='id'){Object.assign(S.a[on],{id:e.target.value,f:0});panel();ct.querySelector('[data-tls=id]').focus()}else S[k]=e.target.value;draw()});
@@ -53,9 +67,9 @@
     FW.ren.photo=[async p=>{if(!Array.isArray(p?.a)||p.a.length!==2||p.a.some(o=>!ALL.some(t=>t.id===o.id))||!ST[p.st]||!BG[p.bg]||!LI[p.li])return null;const was=S;S=p;draw();for(let i=0;i<60&&!ready;i++)await new Promise(r=>setTimeout(r,100));draw();const c=document.createElement('canvas');c.width=W;c.height=H;const ok=ready;if(ok)c.getContext('2d').drawImage(cv,0,0);S=was;draw();return ok?c:null}];
     let dr=null;const pos=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]};
     cv.addEventListener('pointerdown',e=>{const[a,b]=pos(e),h=[1,0].find(i=>{const o=S.a[i],{r,h}=obj(o);if(!r)return;const w=Math.max(h*r.w/r.h,120);return Math.abs(a-o.x)<w/2&&b<o.y+20&&b>o.y-h-20});if(h==null)return;e.preventDefault();on=h;dr=[a-S.a[h].x,b-S.a[h].y];cv.setPointerCapture(e.pointerId);panel()});
-    cv.addEventListener('pointermove',e=>{if(!dr)return;const[a,b]=pos(e),o=S.a[on],c=(v,l,h)=>Math.round(Math.max(l,Math.min(h,v)));o.x=c(a-dr[0],100,1100);o.y=c(b-dr[1],FL-60,FL+100);draw();for(const k of'xy')ct.querySelector(`[data-tlr=${k}]`).value=o[k]});
+    cv.addEventListener('pointermove',e=>{if(!dr)return;const[a,b]=pos(e),o=S.a[on],c=(v,l,h)=>Math.round(Math.max(l,Math.min(h,v)));o.x=c(a-dr[0],100,1100);o.y=c(b-dr[1],FL-40,FL+84);draw();for(const k of'xy')ct.querySelector(`[data-tlr=${k}]`).value=o[k]});
     for(const t of['pointerup','pointercancel'])cv.addEventListener(t,()=>{dr=null});
     let up=0;const go=()=>{if(up||location.hash!=='#toys')return;up=1;panel();draw();K.length>1&&K.forEach(async t=>{const s=sec.querySelector(`[data-tlp="${CSS.escape(t.id)}"]`),r=await load(t.img);if(r){const c=document.createElement('canvas');crop(r,c);s.append(c);fit()}else s.textContent='照片整理中'})};
-    addEventListener('hashchange',go);go();window.__fwlab={get S(){return S},cv,ready:()=>ready}}
+    addEventListener('hashchange',go);go();window.__fwlab={get S(){return S},cv,pic,ready:()=>ready}}
   FWK.en({'擺在一起看多大':'How big are they?','公分':'cm','← 左右拖動 →':'← Drag sideways →','攝影棚':'Photo studio','攝影棚預覽':'Photo studio preview','挑兩件擺在一起拍照。在畫面上拖著走，或用下面的拉桿。':'Pick two and take a photo. Drag them on the picture or use the sliders.','用標示的尺寸當高度排的，實際可能差一點。':'Listed size is used as height, so it may be slightly off.','調整哪一件':'Which one','轉到哪一面':'Which side','展品':'Item','正面':'Front','右側':'Right','背面':'Back','左側':'Left','左右':'Left and right','前後':'Near and far','大小':'Size','傾斜':'Tilt','展示台':'Stand','背景':'Background','聚光燈':'Spotlight','胡桃木':'Walnut','大理石':'Marble','紅絨布':'Red velvet','不放':'None','石牆藍':'Stone blue','酒紅':'Wine','奶油':'Cream','墨綠':'Dark green','左邊':'Left','正上方':'Above','右邊':'Right','下載照片':'Save photo','重設':'Reset','照片整理中':'Photo coming soon'},[[/^第 ([12]) 件$/,(m,a)=>`Item ${a}`],[/^尺寸未知：(.+)$/,(m,a)=>`Size not listed: ${a}`]]);
 }
