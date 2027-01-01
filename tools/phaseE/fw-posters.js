@@ -38,8 +38,10 @@
   box.innerHTML=`${KS.length>1?`<div class="po-tabs" role="group" aria-label="海報類別"><button type="button" class="chip" data-pk="" aria-pressed="true">全部 ${ALL.length}</button>${KS.map(k=>`<button type="button" class="chip" data-pk="${k}" aria-pressed="false">${K[k]} ${ALL.filter(p=>p.k===k).length}</button>`).join('')}</div>`:''}${street('<div class="po-wall" id="powall"></div>')}
     <dialog class="po-dlg" id="podlg" aria-label="海報介紹"><div id="poview"></div></dialog>`;
   const wall=box.querySelector('#powall'),dlg=box.querySelector('#podlg'),view=box.querySelector('#poview');
-  const item=p=>{const h=HASH(p.id);
-    return `<button type="button" class="po-it${p.ar>1.1?' po-w':''}" data-po="${E(p.id)}" style="--ar:${p.ar};--r:${[-1.6,1.2,-.8,1.8,-1.2,.7][h%6]}deg;--s:${[1,.9,1,.94][(h>>4)%4]}" aria-label="${E(`${p.n}，${K[p.k]}海報${p.img2?'，正反兩面':p.bt?'，背面有一段話':''}`)}" aria-haspopup="dialog"><img ${IMGA(E(p.img),'(max-width:760px) 90vw, 560px')} alt="" loading="lazy" decoding="async">${p.img2?'<span class="po-two" aria-hidden="true">'+(p.fold?'可以打開':'正反兩面')+'</span>':p.bt?'<span class="po-two" aria-hidden="true">翻過來看</span>':p.holo?'<span class="po-two" aria-hidden="true">雷射變色</span>':''}</button>`};
+  const FOLD=p=>p.fold&&p.img2?p.fold===2?2:3:0;   // 分成幾折，0 不是摺頁
+  // 摺頁在牆上只露出封面：外側圖的最右邊那一折
+  const item=p=>{const h=HASH(p.id),N=FOLD(p)||1,ar=p.ar/N;
+    return `<button type="button" class="po-it${ar>1.1?' po-w':''}" data-po="${E(p.id)}" style="--ar:${ar};--r:${[-1.6,1.2,-.8,1.8,-1.2,.7][h%6]}deg;--s:${[1,.9,1,.94][(h>>>4)%4]}" aria-label="${E(`${p.n}，${K[p.k]}海報${p.img2?'，正反兩面':p.bt?'，背面有一段話':''}`)}" aria-haspopup="dialog"><img ${IMGA(E(p.img),`(max-width:760px) ${90*N}vw, ${560*N}px`)}${N>1?' style="object-position:100%"':''} alt="" loading="lazy" decoding="async">${p.img2?'<span class="po-two" aria-hidden="true">'+(p.fold?'可以打開':'正反兩面')+'</span>':p.bt?'<span class="po-two" aria-hidden="true">翻過來看</span>':p.holo?'<span class="po-two" aria-hidden="true">雷射變色</span>':''}</button>`};
   const render=()=>{cur=ALL.filter(p=>!kind||p.k===kind);const n=cur.length;
     wall.style.setProperty('--h',(n<4?470:n<7?390:330)+'px');wall.innerHTML=cur.map(item).join('');
     box.querySelectorAll('[data-pk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pk===kind))};
@@ -50,7 +52,7 @@
   // leaf 0 合起來只看到封面、1 打開封面、2 全部攤開；中間那折不動，左右兩折繞著摺線往前蓋。
   // 對折一次（fold:2）：外側攤開是「封底｜封面」、內側是「左頁｜右頁」，右頁不動、只有左邊那折會翻，leaf 只有 0、1
   // 停著的時候每折是一整片；翻的時候換成 NS 條直條接起來，才彎得像紙
-  const FOLD=p=>p.fold&&p.img2?p.fold===2?2:3:0,NS=14,RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const NS=14,RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
   const foldHTML=p=>{const N=FOLD(p),bg=(u,x,n)=>`background-image:url('${E(u)}'),url('${E(IMG(u,'f'))}');background-size:${n*100}% 100%;background-position:${x/(n-1)*100}% 0`;
     const pg=(k,u,x,n)=>`<i class="po-pg ${k}" style="${bg(u,x,n)}"><b></b></i>`;
     const lf=(s,a,b)=>{let h='';for(let i=NS-1;i>=0;i--){const c=s==='l'?NS-1-i:i;h=`<div class="po-st">${pg('a',p.img2,a*NS+c,N*NS)}${pg('b',p.img,b*NS+NS-1-c,N*NS)}${h}</div>`}
@@ -70,9 +72,13 @@
       h.style.setProperty('--x',x.toFixed(4));h.style.setProperty('--y',y.toFixed(4));h.style.setProperty('--a',Math.min(1,Math.hypot(x,y)*1.5).toFixed(3));requestAnimationFrame(tick)};requestAnimationFrame(tick)};
   view.addEventListener('pointermove',e=>{const s=e.target.closest('.po-stage'),h=s?.querySelector('.po-holo');if(!h)return;const r=h.getBoundingClientRect();aim=[clamp((e.clientX-r.left)/r.width*2-1),clamp((e.clientY-r.top)/r.height*2-1)]});
   view.addEventListener('pointerout',e=>{if(e.target.closest('.po-stage')&&!e.relatedTarget?.closest?.('.po-stage'))aim=null});
-  const fit=()=>{const f=view.querySelector('.po-fold');if(!f)return;const a=cur[at].ar,w=f.clientWidth,h=f.clientHeight,W=Math.min(w,h*a),n=leaf+1;
-    f.style.setProperty('--w',W+'px');f.style.setProperty('--k',Math.min(w/(W*n/FOLD(cur[at])),h/(W/a)).toFixed(4))};
-  addEventListener('resize',fit);
+  // iPhone 會照排版的尺寸先畫好每一折，再用 transform 放大，放大幾倍就糊幾倍。
+  // 所以停著的時候直接用看到的大小排版（M＝排版放大幾倍，transform 剛好 1 倍）；翻的途中先不重排，停好才換，位置完全一樣看不出來
+  let M=1;
+  const fit=snap=>{const f=view.querySelector('.po-fold');if(!f)return;const a=cur[at].ar,w=f.clientWidth,h=f.clientHeight,W=Math.min(w,h*a),K=Math.min(w/(W*(leaf+1)/FOLD(cur[at])),h/(W/a)),s=f.firstElementChild,set=(k,v)=>f.style.setProperty(k,v);
+    if(snap){M=K;s.style.transition='none'}
+    set('--w',W*M+'px');set('--m',M);set('--k',K/M);set('--d',Math.min(1,M/K));if(snap){s.offsetWidth;s.style.transition=''}};
+  addEventListener('resize',()=>fit(true));
   // 翻一折：手捏著外緣掀過頂點（外緣先走、摺線跟上，紙往前彎），放手後靠重力落下，
   // 空氣阻力讓外緣落後、快貼到桌面時氣墊減速，最後外緣慢一點貼平。a 是摺線的角度，q 是外緣多彎的角度
   // 合起來時兩折不能互相穿過：內折快貼平了封面才跟上，封面立起來的同時把內折壓平（A 記兩折現在的角度）
@@ -81,7 +87,7 @@
     let a=0,v=0,q=0,w=0,t=0,last=0,held=true;A[s]=0;
     const draw=()=>{let pre=0;st.forEach((e,i)=>{let x=Math.max(0,Math.min(P,a+q*i/(NS-1)));if(close&&s==='r'){const k=Math.max(0,Math.min(1,(A.l/P-.02)/.13));x=P-(P-x)*(1-k*k*(3-2*k))}const r=dir*(close?x:P-x);e.style.transform=`rotateY(${r-pre}rad)`;pre=r;
         const d=.94*Math.cos(r)-.34*Math.sin(r);[d,-d].forEach((d,j)=>{const k=d-.94;e.children[j].style.filter=`brightness(${(k>0?1+k*1.6:1-Math.min(.62,-k*.5)).toFixed(3)})`})});
-      sh.style.opacity=.55*Math.sin(a)*(wait?Math.max(0,Math.min(1,(a/P-.15)/.15)):1);sh.style.transform=`translateZ(1.5px) scaleX(${.25+.75*Math.abs(Math.cos(a))})`};
+      sh.style.opacity=.55*Math.sin(a)*(wait?Math.max(0,Math.min(1,(a/P-.15)/.15)):1);sh.style.transform=`translateZ(calc(1.5px*var(--m,1))) scaleX(${.25+.75*Math.abs(Math.cos(a))})`};
     return new Promise(ok=>{draw();L.classList.add('mv');
       const tick=now=>{if(id!==run||!L.isConnected)return ok(false);let dt=last?Math.min(.05,(now-last)/1000):0;last=now;if(wait&&A.r<P*.85)dt=0;
         for(;dt>0;dt-=.004){t+=.004;let acc,bend;const u=Math.min(1,t/.7),hand=P*.75*(u*u*(3-2*u));if(a>P*.56)held=false;
@@ -90,12 +96,13 @@
           w+=(120*(bend-q)-24*w)*.004;q+=w*.004}
         A[s]=a;draw();if(t>2.6||(a>P-.004&&Math.abs(q)<.015&&Math.abs(w)<.3)){L.classList.remove('mv');sh.style.opacity=0;return ok(true)}
         requestAnimationFrame(tick)};requestAnimationFrame(tick)})};
-  const fold=was=>{const p=cur[at],two=FOLD(p)===2,f=view.querySelector('.po-fold'),t=back?'背面':(two?['封面','內側攤開']:['封面','打開封面','內側攤開'])[leaf],b=view.querySelector('[data-pleaf]'),id=++run;A={l:0,r:0};
+  const fold=(was,first)=>{const mv=[],p=cur[at],two=FOLD(p)===2,f=view.querySelector('.po-fold'),t=back?'背面':(two?['封面','內側攤開']:['封面','打開封面','內側攤開'])[leaf],b=view.querySelector('[data-pleaf]'),id=++run;A={l:0,r:0};
     f.querySelectorAll('.mv').forEach(x=>x.classList.remove('mv'));f.querySelectorAll('.po-sh').forEach(x=>x.style.opacity=0);
-    if(was!=null&&was!==leaf&&!RM()){if(leaf===1)swing('l',false,false,id);else if(leaf===2)swing('r',false,false,id);else{if(!two)swing('r',true,false,id);swing('l',true,!two,id)}}
+    if(was!=null&&was!==leaf&&!RM()){if(leaf===1)mv.push(swing('l',false,false,id));else if(leaf===2)mv.push(swing('r',false,false,id));else{if(!two)mv.push(swing('r',true,false,id));mv.push(swing('l',true,!two,id))}}
     f.dataset.leaf=leaf;f.classList.toggle('bk',back);f.setAttribute('aria-label',`${p.n}，${t}`);view.querySelector('.po-side').textContent=t;
     b.hidden=back;b.textContent=(two?['打開','合起來']:['打開封面','全部攤開','合起來'])[leaf];view.querySelector('[data-pflip]').textContent=back?'翻回正面':'翻到背面';
-    view.querySelector('.po-full').href=back||!leaf?p.img:p.img2;fit()};
+    view.querySelector('.po-full').href=back||!leaf?p.img:p.img2;fit(first);
+    if(!first)Promise.all([...mv,...f.firstElementChild.getAnimations().map(x=>x.finished.catch(()=>{}))]).then(()=>{if(id===run&&f.isConnected)fit(true)})};
   const turn=()=>{if(FOLD(cur[at]))return fold();const f=view.querySelector('.po-flip'),b=view.querySelector('[data-pflip]'),a=view.querySelector('.po-full'),p=cur[at];if(!b)return;
     f.classList.toggle('bk',back);[...f.children].forEach((x,i)=>x.setAttribute('aria-hidden',(i===1)!==back));
     b.textContent=back?'翻回正面':'翻到背面';a.href=back&&p.img2||p.img;view.querySelector('.po-side').textContent=back?'背面':'正面'};
@@ -106,7 +113,7 @@
       <div class="po-card"><p class="po-no">第 ${i+1} 張，共 ${cur.length} 張</p><h3 data-noi18n>${E(p.n)}</h3><dl>${dl.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${p.story?`<h4>入手故事</h4><p class="po-story">${E(p.story)}</p>`:''}
         <div class="po-act">${FOLD(p)?'<button type="button" class="btn p" data-pleaf>打開</button>':''}${p.img2||p.bt?'<button type="button" class="btn p" data-pflip>翻到背面</button>':''}${p.holo&&IOS()?'<button type="button" class="btn p" data-ptilt>轉動手機看變色</button>':''}<a class="btn po-full" href="${E(p.img)}" target="_blank" rel="noopener">看大圖</a></div>
         <div class="po-act po-end">${cur.length>1?'<button type="button" class="btn" data-pn="-1">上一張</button><button type="button" class="btn" data-pn="1">下一張</button>':''}<button type="button" class="btn" data-px>關閉</button></div></div></div>`;
-    dlg.scrollTop=0;if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}window.FW?.sfx?.('slide')}if(FOLD(p))fold();if(p.holo)holo()};
+    dlg.scrollTop=0;if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}window.FW?.sfx?.('slide')}if(FOLD(p))fold(null,true);if(p.holo)holo()};
   const flip=()=>{if(!cur[at]?.img2&&!cur[at]?.bt)return;back=!back;turn();dlg.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});window.FW?.sfx?.('slide')};
   const unfold=()=>{if(back)return flip();const was=leaf;leaf=(leaf+1)%FOLD(cur[at]);fold(was);dlg.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});window.FW?.sfx?.('slide')};
   const step=d=>{if(cur.length<2)return;open(cur[(at+d+cur.length)%cur.length].id);view.querySelector(`[data-pn="${d}"]`)?.focus({preventScroll:true})};
