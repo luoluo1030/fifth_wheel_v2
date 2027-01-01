@@ -1,4 +1,4 @@
-/* 後台「💌 提問箱」分頁（GitHub 版後台）
+/* 後台「提問箱」分頁（GitHub 版後台）
    資料在 fw-live Worker（不是私人 repo）：箱子設定、收件匣、回覆、上直播、DeepL 翻譯。
    權限：用 GitHub 登入後台就自動有權限；備用的小工具密碼和場控 HUD、網站場控遙控器共用 localStorage「fw-live-token」。
    管理員密碼：全部都能做；Mod 密碼：看收件匣、標星號／已讀、上直播。 */

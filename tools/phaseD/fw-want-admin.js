@@ -3,7 +3,8 @@
    n 名稱 k 類別 why 想要的理由 lv 想要程度 1～3 st(want 想要／save 存錢中／got 已入手) link 商品連結 img 照片（不裁切）order pub
    pr 價格、shop 店家只留在後台，資料匯出不會放到網站。價格欄不要放範例金額：剛好填一樣的數字時，資料 repo 的 leak_check 會當成外洩、擋下整次匯出。 */
 let WANTS={};
-const WTK=[['game','🎮 遊戲'],['vinyl','💿 黑膠'],['card','🃏 卡牌'],['toy','🧸 盒玩模型'],['book','📚 書'],['gear','🎙 裝備'],['wear','👗 穿搭'],['other','🎁 其他']];
+const WTK=[['game','遊戲'],['vinyl','黑膠'],['card','卡牌'],['toy','盒玩模型'],['book','書'],['gear','裝備'],['wear','穿搭'],['other','其他']];
+const WTKI={game:'🎮',vinyl:'💿',card:'🃏',toy:'🧸',book:'📚',gear:'🎙',wear:'👗',other:'🎁'}; // 沒有照片時的圖示
 const WTKN=Object.fromEntries(WTK),WTS=[['want','想要'],['save','存錢中'],['got','已入手'],['drop','撤回申請']],WTSN=Object.fromEntries(WTS);
 const WTF=[{k:'n',label:'名稱',max:80,ph:'例如：想收的那台掌機'},{k:'k',label:'類別',list:WTK},
   {k:'st',label:'狀態（已入手排最後，撤回的收進抽屜）',list:WTS},{k:'lv',label:'想要程度',list:[['1','★ 有緣再說'],['2','★★ 很想要'],['3','★★★ 非要不可']]},
@@ -20,7 +21,7 @@ const wtcList=k=>{try{return (WTC[k]?.()||[]).filter(x=>x[0])}catch(e){return[]}
 const wtcId=v=>{const m=/（([\w-]+)）\s*$/.exec(v);return m?m[1]:v.trim()};
 const wtSort=(a,b)=>({got:1,drop:2}[a.st]||0)-({got:1,drop:2}[b.st]||0)||(+a.order||0)-(+b.order||0)||(+b.lv||1)-(+a.lv||1)||String(a.n).localeCompare(String(b.n));
 function renderWants(){const A=Object.values(WANTS).sort(wtSort);
-  $('wtList').innerHTML=A.length?`<div class="pphg">${A.map(t=>`<button class="card petc" type="button" data-wt="${esc(t.id)}"><div class="ph" ${bg(t.img)} style="aspect-ratio:1">${t.img?'':(WTKN[t.k]||'🎁').split(' ')[0]}</div><b>${esc(t.n||'未命名')}</b><span>${'★'.repeat(+t.lv||1)}・${WTSN[t.st]||'想要'}${t.pub===true?'':'・不公開'}</span></button>`).join('')}</div>`
+  $('wtList').innerHTML=A.length?`<div class="pphg">${A.map(t=>`<button class="card petc" type="button" data-wt="${esc(t.id)}"><div class="ph" ${bg(t.img)} style="aspect-ratio:1">${t.img?'':(WTKI[t.k]||'🎁')}</div><b>${esc(t.n||'未命名')}</b><span>${'★'.repeat(+t.lv||1)}・${WTSN[t.st]||'想要'}${t.pub===true?'':'・不公開'}</span></button>`).join('')}</div>`
     :'<p class="note">清單還是空的，按「＋ 新增想入手的東西」開始。</p>'}
 function wantForm(t){t=t||{id:'',pub:true,k:'game',st:'want',lv:2,ask:tpeDay(),order:Object.values(WANTS).reduce((m,x)=>Math.max(m,+x.order||0),0)+1};
   const cols=wtcList(t.k),cn=cols.find(x=>String(x[0])===String(t.col));

@@ -47,17 +47,17 @@ rep('<div class="card lkst" id="lkSt"></div>', '''<div class="card lkst" id="lkS
       <p class="note" id="fwCfaSt"></p>
       <label>統計代碼<input name="t" autocomplete="off" spellcheck="false" placeholder="32 個英文數字，或整段 &lt;script …&gt;"></label>
       <button class="btn p">存檔</button></form>''')
-rep('<button role="tab" aria-selected="false" data-p="gp">遊戲進度<small>誰在玩什麼、玩到哪</small></button>', '<button role="tab" aria-selected="false" data-p="game">🎮 遊戲中控台<small>一款遊戲的所有資料</small></button>\n      <button role="tab" aria-selected="false" data-p="gp">遊戲進度<small>誰在玩什麼、玩到哪</small></button>')
+rep('<button role="tab" aria-selected="false" data-p="gp">遊戲進度<small>誰在玩什麼、玩到哪</small></button>', '<button role="tab" aria-selected="false" data-p="game">遊戲中控台<small>一款遊戲的所有資料</small></button>\n      <button role="tab" aria-selected="false" data-p="gp">遊戲進度<small>誰在玩什麼、玩到哪</small></button>')
 rep('<section class="panel" id="p-gp" role="tabpanel">', '''<section class="panel" id="p-game" role="tabpanel">
-    <div class="bar"><h2>🎮 遊戲中控台</h2><span class="note" style="margin:0">選一款遊戲，進度、評論、信件、序號、許願、合作案都在這裡。</span></div>
+    <div class="bar"><h2>遊戲中控台</h2><span class="note" style="margin:0">選一款遊戲，進度、評論、信件、序號、許願、合作案都在這裡。</span></div>
     <div class="card"><label>找遊戲<input id="fwHubQ" list="fwHubL" placeholder="輸入遊戲名稱或 Steam 代碼，按 Enter" autocomplete="off"></label><datalist id="fwHubL"></datalist></div>
     <div id="fwHub"></div>
   </section>
   <section class="panel" id="p-gp" role="tabpanel">''')
-# 11. 💌 提問箱分頁（2026-12-16，tools/phaseE/ask-admin.js；資料在 fw-live Worker）
-rep('<button role="tab" aria-selected="false" data-p="wish">', '<button role="tab" aria-selected="false" data-p="ask">💌 提問箱<small>匿名投稿、回覆、上直播</small></button><button role="tab" aria-selected="false" data-p="wish">')
+# 11. 提問箱分頁（2026-12-16，tools/phaseE/ask-admin.js；資料在 fw-live Worker）
+rep('<button role="tab" aria-selected="false" data-p="wish">', '<button role="tab" aria-selected="false" data-p="ask">提問箱<small>匿名投稿、回覆、上直播</small></button><button role="tab" aria-selected="false" data-p="wish">')
 rep('<section class="panel" id="p-wish" role="tabpanel">', '''<section class="panel" id="p-ask" role="tabpanel">
-    <div class="bar"><h2>💌 提問箱</h2><span class="note" style="margin:0" id="askCnt"></span></div>
+    <div class="bar"><h2>提問箱</h2><span class="note" style="margin:0" id="askCnt"></span></div>
     <form class="card" id="askTok" hidden style="margin-bottom:12px"><label>GitHub 登入沒有權限時才需要：小工具密碼（和場控 HUD 同一組）<input name="t" type="password" autocomplete="off" required></label> <button class="btn p">存在這台裝置</button></form>
     <div class="card fwakb" style="margin-bottom:12px"><label>箱子<select id="askSel"></select></label><label>顯示<select id="askFl"></select></label>
       <button class="btn" type="button" id="askRe">↻ 重新整理</button><button class="btn p" type="button" id="askLive">📺 開直播視窗</button><button class="btn" type="button" id="askOff">撤下直播畫面</button><button class="btn" type="button" id="askObs">複製 OBS 網址</button></div>
@@ -137,10 +137,10 @@ rep("<label>開台時間<input data-f=\"t\" type=\"time\" value=\"${esc(sl.t||'2
 rep("  return `<div class=\"slot\">", "  return `<div class=\"slot${sl.st==='cancel'?' cx':''}\">")
 rep("guests:r.querySelector('[data-f=guests]').value.trim()})).sort((a,b)=>tm(a.t)-tm(b.t));\n  const dup",
     "guests:r.querySelector('[data-f=guests]').value.trim(),st:r.querySelector('[data-f=st]')?.value||'',dur:+r.querySelector('[data-f=dur]')?.value||0})).sort((a,b)=>tm(a.t)-tm(b.t));\n  const dup")
-# 20. 🗳 每月投票分頁（2026-12-17，tools/phaseE/vote-admin.js；資料在 fw-live Worker，權限和提問箱共用）
-rep('<button role="tab" aria-selected="false" data-p="wish">', '<button role="tab" aria-selected="false" data-p="vote">🗳 每月投票<small>從許願池挑遊戲讓觀眾投</small></button><button role="tab" aria-selected="false" data-p="wish">')
+# 20. 每月投票分頁（2026-12-17，tools/phaseE/vote-admin.js；資料在 fw-live Worker，權限和提問箱共用）
+rep('<button role="tab" aria-selected="false" data-p="wish">', '<button role="tab" aria-selected="false" data-p="vote">每月投票<small>從許願池挑遊戲讓觀眾投</small></button><button role="tab" aria-selected="false" data-p="wish">')
 rep('<section class="panel" id="p-wish" role="tabpanel">', '''<section class="panel" id="p-vote" role="tabpanel">
-    <div class="bar"><h2>🗳 每月投票</h2><span class="note" style="margin:0">觀眾在網站「粉絲互動 → 每月投票」投票，一人一票、可以改票。</span></div>
+    <div class="bar"><h2>每月投票</h2><span class="note" style="margin:0">觀眾在網站「粉絲互動 → 每月投票」投票，一人一票、可以改票。</span></div>
     <div id="voteBox"></div>
   </section>
   <section class="panel" id="p-wish" role="tabpanel">''')
@@ -199,16 +199,16 @@ i = s.rindex('</body>'); s = s[:i] + '<script id="fw-sch30a">\n' + s30 + '</scri
 # 8. 場控 HUD 改成獨立頁 admin/hud/（PRD 3.3）：後台分頁只留一個「打開」按鈕
 i = s.index('<section class="panel fw-hud" id="p-hud" role="tabpanel">'); j = s.index('</section>', i) + len('</section>')
 s = s[:i] + '''<section class="panel" id="p-hud" role="tabpanel">
-    <div class="bar"><h2>🎛 場控 HUD</h2></div>
+    <div class="bar"><h2>場控 HUD</h2></div>
     <div class="card"><p>開台時把場控 HUD 開在手機或第二螢幕：工商必念、抽獎序號池、點歌排隊、休假模式都在同一頁，深色大按鈕，單手就能按。</p>
       <p>登入和後台共用；序號和工商內容只在登入後從私人 repo 讀取，不會同步到網站或 OBS。</p>
       <p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn p" href="./hud/" target="_blank" rel="noopener">🎛 打開場控 HUD</a><a class="btn" href="https://luoluo1030.github.io/fifth_wheel/obs/control/" target="_blank" rel="noopener">網站上的場控遙控器</a></p></div>
   </section>''' + s[j:]
-# 22. 🃏 卡牌收藏（2026-12-19，fw-cards-admin.js；cards 集合 → 網站 #cards）
+# 22. 卡牌收藏（2026-12-19，fw-cards-admin.js；cards 集合 → 網站 #cards）
 rep('<button role="tab" aria-selected="false" data-p="vin">黑膠收藏<small>博物館的黑膠收藏室</small></button>',
-    '<button role="tab" aria-selected="false" data-p="vin">黑膠收藏<small>博物館的黑膠收藏室</small></button><button role="tab" aria-selected="false" data-p="card">🃏 卡牌收藏<small>博物館的卡牌收藏櫃</small></button>')
+    '<button role="tab" aria-selected="false" data-p="vin">黑膠收藏<small>博物館的黑膠收藏室</small></button><button role="tab" aria-selected="false" data-p="card">卡牌收藏<small>博物館的卡牌收藏櫃</small></button>')
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-card" role="tabpanel">
-    <div class="bar"><h2>🃏 卡牌收藏</h2><span class="note" style="margin:0">網站「博物館 → 卡牌收藏櫃」。存檔後約 3 分鐘自動更新網站；🔒 價格、店家不會上網站。</span></div>
+    <div class="bar"><h2>卡牌收藏</h2><span class="note" style="margin:0">網站「博物館 → 卡牌收藏櫃」。存檔後約 3 分鐘自動更新網站；🔒 價格、店家不會上網站。</span></div>
     <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" type="button" id="cdNew">＋ 新增卡牌</button><button class="btn" type="button" data-cdtool="imp">⬆ 批量匯入</button><button class="btn" type="button" data-cdtool="exp">⬇ 匯出</button><button class="btn" type="button" data-cdtool="img">🖼 批量上傳照片</button><button class="btn" type="button" data-cdtool="dup">🔍 檢查重複</button><button class="btn" type="button" data-cdtool="mgr" data-cdowner hidden>🔐 卡牌管理權限</button><button class="btn" type="button" data-cbw aria-pressed="false">📒 卡冊整理</button></div>
     <div id="cbBox"></div><div id="cdTool"></div><div id="cdEdit"></div>
     <div class="cdfind"><input type="search" id="cdQ" placeholder="搜尋卡名、卡號、系列、稀有度…" aria-label="搜尋卡牌" autocomplete="off"><select id="cdKd" aria-label="類型"><option value="">全部類型</option><option value="raw">一般</option><option value="slab">鑑定卡</option><option value="promo">特典卡</option><option value="pack">未開封卡包</option><option value="frame">卡框展示組</option></select><select id="cdMs" aria-label="狀態"><option value="">全部狀態</option><option value="f">沒有正面照</option><option value="b">沒有背面照</option><option value="info">沒寫卡片資訊</option><option value="off">不公開</option></select><span class="note" id="cdCnt" role="status" style="margin:0"></span></div>
@@ -217,77 +217,77 @@ rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="pan
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-cards-admin.js'), encoding='utf-8').read() + open(os.path.join(here, 'fw-cards-bulk.js'), encoding='utf-8').read() + open(os.path.join(here, 'fw-binders-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startPets();startVinyl();', 'startPets();startVinyl();startCards();startBinders();')
-# 23. 👗 穿搭大衣櫃（2026-12-19，fw-closet-admin.js；outfits 集合 → 網站 #closet）
-rep('<button role="tab" aria-selected="false" data-p="card">🃏 卡牌收藏<small>博物館的卡牌收藏櫃</small></button>',
-    '<button role="tab" aria-selected="false" data-p="card">🃏 卡牌收藏<small>博物館的卡牌收藏櫃</small></button><button role="tab" aria-selected="false" data-p="outfit">👗 穿搭大衣櫃<small>ChatGPT 每日穿搭</small></button>')
+# 23. 穿搭大衣櫃（2026-12-19，fw-closet-admin.js；outfits 集合 → 網站 #closet）
+rep('<button role="tab" aria-selected="false" data-p="card">卡牌收藏<small>博物館的卡牌收藏櫃</small></button>',
+    '<button role="tab" aria-selected="false" data-p="card">卡牌收藏<small>博物館的卡牌收藏櫃</small></button><button role="tab" aria-selected="false" data-p="outfit">穿搭大衣櫃<small>ChatGPT 每日穿搭</small></button>')
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-outfit" role="tabpanel">
-    <div class="bar"><h2>👗 穿搭大衣櫃</h2><span class="note" style="margin:0">網站「博物館 → 穿搭大衣櫃」。一天一套，存檔後約 3 分鐘自動更新網站。</span></div>
+    <div class="bar"><h2>穿搭大衣櫃</h2><span class="note" style="margin:0">網站「博物館 → 穿搭大衣櫃」。一天一套，存檔後約 3 分鐘自動更新網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="ofNew">＋ 新增今天的穿搭</button></div>
     <div id="ofEdit"></div><div class="pphg" id="ofList"></div>
   </section>
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-ofpdf.js'), encoding='utf-8').read() + '\n' + open(os.path.join(here, 'fw-closet-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startCards();', 'startCards();startOutfits();')
-# 24. 🎙 實況裝備庫（2026-12-19，fw-gear-admin.js；gear 集合 → 網站 #gear）
-rep('<button role="tab" aria-selected="false" data-p="outfit">👗 穿搭大衣櫃<small>ChatGPT 每日穿搭</small></button>',
-    '<button role="tab" aria-selected="false" data-p="outfit">👗 穿搭大衣櫃<small>ChatGPT 每日穿搭</small></button><button role="tab" aria-selected="false" data-p="gear">🎙 實況裝備<small>器材與電腦配備</small></button>')
+# 24. 實況裝備庫（2026-12-19，fw-gear-admin.js；gear 集合 → 網站 #gear）
+rep('<button role="tab" aria-selected="false" data-p="outfit">穿搭大衣櫃<small>ChatGPT 每日穿搭</small></button>',
+    '<button role="tab" aria-selected="false" data-p="outfit">穿搭大衣櫃<small>ChatGPT 每日穿搭</small></button><button role="tab" aria-selected="false" data-p="gear">實況裝備<small>器材與電腦配備</small></button>')
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-gear" role="tabpanel">
-    <div class="bar"><h2>🎙 實況裝備庫</h2><span class="note" style="margin:0">網站「博物館 → 實況裝備庫」。存檔後約 3 分鐘自動更新網站；🔒 價格、店家不會上網站。</span></div>
+    <div class="bar"><h2>實況裝備庫</h2><span class="note" style="margin:0">網站「博物館 → 實況裝備庫」。存檔後約 3 分鐘自動更新網站；🔒 價格、店家不會上網站。</span></div>
     <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" type="button" id="grNew">＋ 新增裝備</button><button class="btn" type="button" id="grNewPc">＋ 新增主機</button></div>
     <div id="grEdit"></div><div id="grList"></div>
   </section>
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-gear-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startOutfits();', 'startOutfits();startGear();')
-# 25. 📚 萬象藏書閣（2026-12-19，fw-books-admin.js；books 集合 → 網站 #books、博物館遊戲藏書閣）
-rep('<button role="tab" aria-selected="false" data-p="gear">🎙 實況裝備<small>器材與電腦配備</small></button>',
-    '<button role="tab" aria-selected="false" data-p="gear">🎙 實況裝備<small>器材與電腦配備</small></button><button role="tab" aria-selected="false" data-p="book">📚 藏書閣<small>近期閱讀的書</small></button>')
+# 25. 萬象藏書閣（2026-12-19，fw-books-admin.js；books 集合 → 網站 #books、博物館遊戲藏書閣）
+rep('<button role="tab" aria-selected="false" data-p="gear">實況裝備<small>器材與電腦配備</small></button>',
+    '<button role="tab" aria-selected="false" data-p="gear">實況裝備<small>器材與電腦配備</small></button><button role="tab" aria-selected="false" data-p="book">藏書閣<small>近期閱讀的書</small></button>')
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-book" role="tabpanel">
-    <div class="bar"><h2>📚 萬象藏書閣</h2><span class="note" style="margin:0">網站「博物館 → 萬象藏書閣」和博物館遊戲 2F 藏書閣。存檔後約 3 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
+    <div class="bar"><h2>萬象藏書閣</h2><span class="note" style="margin:0">網站「博物館 → 萬象藏書閣」和博物館遊戲 2F 藏書閣。存檔後約 3 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="bkNew">＋ 新增書</button></div>
     <div id="bkEdit"></div><div id="bkList"></div>
   </section>
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-books-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startGear();', 'startGear();startBooks();')
-# 25. 🎬 光影放映室（2026-12-19，fw-films-admin.js；films 集合 → 網站 #films、博物館遊戲 1F 影音館）
-GEARBTN = '<button role="tab" aria-selected="false" data-p="gear">🎙 實況裝備<small>器材與電腦配備</small></button>'
-rep(GEARBTN, GEARBTN + '<button role="tab" aria-selected="false" data-p="film">🎬 光影放映室<small>動畫、電影、影集、綜藝</small></button>')
+# 25. 光影放映室（2026-12-19，fw-films-admin.js；films 集合 → 網站 #films、博物館遊戲 1F 影音館）
+GEARBTN = '<button role="tab" aria-selected="false" data-p="gear">實況裝備<small>器材與電腦配備</small></button>'
+rep(GEARBTN, GEARBTN + '<button role="tab" aria-selected="false" data-p="film">光影放映室<small>動畫、電影、影集、綜藝</small></button>')
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-film" role="tabpanel">
-    <div class="bar"><h2>🎬 光影放映室</h2><span class="note" style="margin:0">網站「博物館 → 光影放映室」，博物館遊戲 1F 影音館的電視也會播最近看的片。存檔後約 3 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
+    <div class="bar"><h2>光影放映室</h2><span class="note" style="margin:0">網站「博物館 → 光影放映室」，博物館遊戲 1F 影音館的電視也會播最近看的片。存檔後約 3 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="fmNew">＋ 新增影片</button></div>
     <div id="fmEdit"></div><div id="fmList"></div>
   </section>
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-films-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startGear();', 'startGear();startFilms();')
-# 26. 🎨 異想創意館（2026-12-19，fw-fanart-admin.js；fanart 集合 → 網站 #fanart）。上傳時縮圖＋燒進浮水印
-BKBTN = '<button role="tab" aria-selected="false" data-p="book">📚 藏書閣<small>近期閱讀的書</small></button>'
-rep(BKBTN, BKBTN + '<button role="tab" aria-selected="false" data-p="art">🎨 創意館<small>二創、委託、贈圖</small></button>')
+# 26. 異想創意館（2026-12-19，fw-fanart-admin.js；fanart 集合 → 網站 #fanart）。上傳時縮圖＋燒進浮水印
+BKBTN = '<button role="tab" aria-selected="false" data-p="book">藏書閣<small>近期閱讀的書</small></button>'
+rep(BKBTN, BKBTN + '<button role="tab" aria-selected="false" data-p="art">創意館<small>二創、委託、贈圖</small></button>')
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-art" role="tabpanel">
-    <div class="bar"><h2>🎨 異想創意館</h2><span class="note" style="margin:0">網站「博物館 → 異想創意館」。上傳時圖會縮小並燒進淺浮水印；要勾「已取得作者同意展出」才會上網站。存檔後約 3 分鐘自動更新；🔒 私人筆記不會上網站。</span></div>
+    <div class="bar"><h2>異想創意館</h2><span class="note" style="margin:0">網站「博物館 → 異想創意館」。上傳時圖會縮小並燒進淺浮水印；要勾「已取得作者同意展出」才會上網站。存檔後約 3 分鐘自動更新；🔒 私人筆記不會上網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="faNew">＋ 新增作品</button></div>
     <div id="faEdit"></div><div id="faList"></div>
   </section>
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-fanart-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startBooks();', 'startBooks();startFanart();')
-# 27. ⏳ 時光標本室（2026-12-19，fw-timeline-admin.js；timeline 集合 → 網站 #timeline 年表）
-ARTBTN = '<button role="tab" aria-selected="false" data-p="art">🎨 創意館<small>二創、委託、贈圖</small></button>'
-rep(ARTBTN, ARTBTN + '<button role="tab" aria-selected="false" data-p="tl">⏳ 時光標本室<small>網站與頻道年表</small></button>')
+# 27. 時光標本室（2026-12-19，fw-timeline-admin.js；timeline 集合 → 網站 #timeline 年表）
+ARTBTN = '<button role="tab" aria-selected="false" data-p="art">創意館<small>二創、委託、贈圖</small></button>'
+rep(ARTBTN, ARTBTN + '<button role="tab" aria-selected="false" data-p="tl">時光標本室<small>網站與頻道年表</small></button>')
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-tl" role="tabpanel">
-    <div class="bar"><h2>⏳ 時光標本室</h2><span class="note" style="margin:0">網站「博物館 → 時光標本室」的年表。每個里程碑是一個標本瓶，依年份埋進地層。存檔後約 3 分鐘自動更新網站。</span></div>
+    <div class="bar"><h2>時光標本室</h2><span class="note" style="margin:0">網站「博物館 → 時光標本室」的年表。每個里程碑是一個標本瓶，依年份埋進地層。存檔後約 3 分鐘自動更新網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="tlNew">＋ 新增里程碑</button></div>
     <div id="tlEdit"></div><div id="tlList"></div>
   </section>
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-timeline-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startFanart();', 'startFanart();startTimeline();')
-# 28. 💝 特別感謝（2026-12-19，fw-thanks-admin.js；thanks 集合 → 網站 #thanks 片尾名單；Twitch 訂閱者狀態與不公開名單在 fw-live Worker）
-TLBTN = '<button role="tab" aria-selected="false" data-p="tl">⏳ 時光標本室<small>網站與頻道年表</small></button>'
-rep(TLBTN, TLBTN + '<button role="tab" aria-selected="false" data-p="ty">💝 特別感謝<small>片尾名單與訂閱者</small></button>')
+# 28. 特別感謝（2026-12-19，fw-thanks-admin.js；thanks 集合 → 網站 #thanks 片尾名單；Twitch 訂閱者狀態與不公開名單在 fw-live Worker）
+TLBTN = '<button role="tab" aria-selected="false" data-p="tl">時光標本室<small>網站與頻道年表</small></button>'
+rep(TLBTN, TLBTN + '<button role="tab" aria-selected="false" data-p="ty">特別感謝<small>片尾名單與訂閱者</small></button>')
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-ty" role="tabpanel">
-    <div class="bar"><h2>💝 特別感謝</h2><span class="note" style="margin:0">網站「粉絲互動 → 特別感謝」的片尾名單：上面是 Twitch 訂閱者（自動更新），下面是手動新增的感謝名單。</span></div>
+    <div class="bar"><h2>特別感謝</h2><span class="note" style="margin:0">網站「粉絲互動 → 特別感謝」的片尾名單：上面是 Twitch 訂閱者（自動更新），下面是手動新增的感謝名單。</span></div>
     <h3 style="margin:6px 0 8px">📺 Twitch 訂閱者</h3><div id="tySub" style="margin-bottom:18px"><p class="note">讀取中…</p></div>
     <h3 style="margin:6px 0 8px">✍️ 手動感謝名單</h3>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="tyNew">＋ 新增感謝</button></div>
@@ -299,31 +299,31 @@ rep('startTimeline();', 'startTimeline();startThanks();')
 # 2026-12-19：歌回每場加精華連結＋Twitch 自動帶入的剪輯候選（fw_sglink_admin.py）
 sys.path.insert(0, here); from fw_sglink_admin import ADMIN as _SGL
 for a, b in _SGL: rep(a, b)
-# 29. 🎨 塗鴉審核（2026-12-19，tools/phaseE/doodle-admin.js；博物館遊戲 2F 像素塗鴉板的投稿，資料在 fw-live Worker，權限和提問箱共用）
-VTBTN = '<button role="tab" aria-selected="false" data-p="vote">🗳 每月投票<small>從許願池挑遊戲讓觀眾投</small></button>'
-rep(VTBTN, VTBTN + '<button role="tab" aria-selected="false" data-p="dd">🎨 塗鴉審核<small>博物館像素塗鴉板投稿</small></button>')
+# 29. 塗鴉審核（2026-12-19，tools/phaseE/doodle-admin.js；博物館遊戲 2F 像素塗鴉板的投稿，資料在 fw-live Worker，權限和提問箱共用）
+VTBTN = '<button role="tab" aria-selected="false" data-p="vote">每月投票<small>從許願池挑遊戲讓觀眾投</small></button>'
+rep(VTBTN, VTBTN + '<button role="tab" aria-selected="false" data-p="dd">塗鴉審核<small>博物館像素塗鴉板投稿</small></button>')
 rep('<section class="panel" id="p-wish" role="tabpanel">', '''<section class="panel" id="p-dd" role="tabpanel">
-    <div class="bar"><h2>🎨 塗鴉審核</h2><span class="note" style="margin:0" id="ddCnt">觀眾在博物館遊戲 2F 創作工坊的畫架投稿，核准後才會掛上「觀眾創作牆」。</span></div>
+    <div class="bar"><h2>塗鴉審核</h2><span class="note" style="margin:0" id="ddCnt">觀眾在博物館遊戲 2F 創作工坊的畫架投稿，核准後才會掛上「觀眾創作牆」。</span></div>
     <div id="ddBox"></div>
   </section>
   <section class="panel" id="p-wish" role="tabpanel">''')
 dd = open(os.path.join(here, '..', 'phaseE', 'doodle-admin.js'), encoding='utf-8').read()
 i = s.rindex('</body>'); s = s[:i] + '<script id="fw-ddadm">\n' + dd + '</script>\n' + s[i:]
-# 30. 🧸 微奢收藏櫃（2026-12-19，fw-toys-admin.js；toys 集合 → 網站 #toys 精品櫥窗＋展示台；3D 模型 .glb 上傳上限在 fw-gh.js）
-TYBTN = '<button role="tab" aria-selected="false" data-p="ty">💝 特別感謝<small>片尾名單與訂閱者</small></button>'
-rep(TYBTN, '<button role="tab" aria-selected="false" data-p="ts">🧸 微奢收藏櫃<small>盒玩、模型、扭蛋</small></button>' + TYBTN)
+# 30. 微奢收藏櫃（2026-12-19，fw-toys-admin.js；toys 集合 → 網站 #toys 精品櫥窗＋展示台；3D 模型 .glb 上傳上限在 fw-gh.js）
+TYBTN = '<button role="tab" aria-selected="false" data-p="ty">特別感謝<small>片尾名單與訂閱者</small></button>'
+rep(TYBTN, '<button role="tab" aria-selected="false" data-p="ts">微奢收藏櫃<small>盒玩、模型、扭蛋</small></button>' + TYBTN)
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-ts" role="tabpanel">
-    <div class="bar"><h2>🧸 微奢收藏櫃</h2><span class="note" style="margin:0">網站「博物館 → 微奢收藏櫃」。同系列的展品會放在同一層櫃子；可以加多角度照片（正面、右側、背面、左側）或 3D 模型，網站上就能轉著看。存檔後約 3 分鐘自動更新；🔒 價格、店家不會上網站。</span></div>
+    <div class="bar"><h2>微奢收藏櫃</h2><span class="note" style="margin:0">網站「博物館 → 微奢收藏櫃」。同系列的展品會放在同一層櫃子；可以加多角度照片（正面、右側、背面、左側）或 3D 模型，網站上就能轉著看。存檔後約 3 分鐘自動更新；🔒 價格、店家不會上網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="tsNew">＋ 新增展品</button></div>
     <div id="tsEdit"></div><div id="tsList"></div>
   </section>
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-toys-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startThanks();', 'startThanks();startToys();')
-# 40. 🛒 館長想入手（2026-12-23，fw-want-admin.js；want 集合 → 網站 #want 和博物館珍品館的許願櫃）
-rep(TYBTN, '<button role="tab" aria-selected="false" data-p="wt">🛒 館長想入手<small>博物館許願櫃的清單</small></button>' + TYBTN)
+# 40. 館長想入手（2026-12-23，fw-want-admin.js；want 集合 → 網站 #want 和博物館珍品館的許願櫃）
+rep(TYBTN, '<button role="tab" aria-selected="false" data-p="wt">館長想入手<small>博物館許願櫃的清單</small></button>' + TYBTN)
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-wt" role="tabpanel">
-    <div class="bar"><h2>🛒 館長想入手</h2><span class="note" style="margin:0">博物館珍品館的「許願櫃」和網站「博物館 → 館長想入手」共用這份清單。存檔後約 3 分鐘自動更新；🔒 價格、店家不會上網站。</span></div>
+    <div class="bar"><h2>館長想入手</h2><span class="note" style="margin:0">博物館珍品館的「許願櫃」和網站「博物館 → 館長想入手」共用這份清單。存檔後約 3 分鐘自動更新；🔒 價格、店家不會上網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="wtNew">＋ 新增想入手的東西</button></div>
     <div id="wtEdit"></div><div id="wtList"></div>
   </section>
@@ -331,50 +331,50 @@ rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="pan
 rep('function startPets(){', open(os.path.join(here, 'fw-want-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startToys();', 'startToys();startWants();')
 
-# 41. 🧪 基因彩蛋（2026-12-24，fw-gene-admin.js；gene 集合 → 博物館 2F 實驗室鍊金台的手寫組合）
-rep(TYBTN, '<button role="tab" aria-selected="false" data-p="gn">🧪 基因彩蛋<small>博物館鍊金台的組合</small></button>' + TYBTN)
+# 41. 基因彩蛋（2026-12-24，fw-gene-admin.js；gene 集合 → 博物館 2F 實驗室鍊金台的手寫組合）
+rep(TYBTN, '<button role="tab" aria-selected="false" data-p="gn">基因彩蛋<small>博物館鍊金台的組合</small></button>' + TYBTN)
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-gn" role="tabpanel">
-    <div class="bar"><h2>🧪 基因彩蛋</h2><span class="note" style="margin:0">博物館 2F 實驗室的「鍊金台」：訪客挑兩個元素合成時，會先看到你在這裡寫的彩蛋。同一種組合可以寫好幾則，存檔後約 3 分鐘更新。</span></div>
+    <div class="bar"><h2>基因彩蛋</h2><span class="note" style="margin:0">博物館 2F 實驗室的「鍊金台」：訪客挑兩個元素合成時，會先看到你在這裡寫的彩蛋。同一種組合可以寫好幾則，存檔後約 3 分鐘更新。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="gnNew">＋ 新增彩蛋</button></div>
     <div id="gnEdit"></div><div id="gnGap"></div><div id="gnList"></div>
   </section>
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-gene-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startWants();', 'startWants();startGenes();')
-# 43. 🧁 私房藏寶庫（2026-12-19 寫好、2026-12-26 上線，fw-treasure-admin.js；eats 集合 → 網站 #treasure 甜點櫃）
-rep(TYBTN, '<button role="tab" aria-selected="false" data-p="ea">🧁 私房藏寶庫<small>飲料、美食、餐廳推薦</small></button>' + TYBTN)
+# 43. 私房藏寶庫（2026-12-19 寫好、2026-12-26 上線，fw-treasure-admin.js；eats 集合 → 網站 #treasure 甜點櫃）
+rep(TYBTN, '<button role="tab" aria-selected="false" data-p="ea">私房藏寶庫<small>飲料、美食、餐廳推薦</small></button>' + TYBTN)
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-ea" role="tabpanel">
-    <div class="bar"><h2>🧁 私房藏寶庫</h2><span class="note" style="margin:0">網站「博物館 → 私房藏寶庫」的甜點櫃：飲料放上層、美食放下層、餐廳是櫃台下的菜單卡。只寫店家本身的所在地，不寫住家附近。存檔後約 3 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
+    <div class="bar"><h2>私房藏寶庫</h2><span class="note" style="margin:0">網站「博物館 → 私房藏寶庫」的甜點櫃：飲料放上層、美食放下層、餐廳是櫃台下的菜單卡。只寫店家本身的所在地，不寫住家附近。存檔後約 3 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="eaNew">＋ 新增推薦</button></div>
     <div id="eaEdit"></div><div id="eaList"></div>
   </section>
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-treasure-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startGenes();', 'startGenes();startTreasure();')
-# 44. 📌 定格海報牆（2027-01-01，fw-posters-admin.js；posters 集合 → 網站 #posters）
-rep(TYBTN, '<button role="tab" aria-selected="false" data-p="po">📌 定格海報牆<small>海報收藏，可放正反面</small></button>' + TYBTN)
+# 44. 定格海報牆（2027-01-01，fw-posters-admin.js；posters 集合 → 網站 #posters）
+rep(TYBTN, '<button role="tab" aria-selected="false" data-p="po">定格海報牆<small>海報收藏，可放正反面</small></button>' + TYBTN)
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-po" role="tabpanel">
-    <div class="bar"><h2>📌 定格海報牆</h2><span class="note" style="margin:0">網站「博物館 → 定格海報牆」。有上傳背面的海報，網站上會出現翻面按鈕。存檔後約 3 分鐘自動更新網站；🔒 價格、店家不會上網站。</span></div>
+    <div class="bar"><h2>定格海報牆</h2><span class="note" style="margin:0">網站「博物館 → 定格海報牆」。有上傳背面的海報，網站上會出現翻面按鈕。存檔後約 3 分鐘自動更新網站；🔒 價格、店家不會上網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="poNew">＋ 新增海報</button></div>
     <div id="poEdit"></div><div id="poList"></div>
   </section>
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-posters-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startTreasure();', 'startTreasure();startPosters();')
-# 42. 🪪 館員證（2026-12-25，fw-crew-admin.js；crew 集合 → 「關於伍輪」介紹卡、成員頁和博物館的工作證）
-rep(TYBTN, '<button role="tab" aria-selected="false" data-p="cw">🪪 館員證<small>成員介紹與工作證</small></button>' + TYBTN)
+# 42. 館員證（2026-12-25，fw-crew-admin.js；crew 集合 → 「關於伍輪」介紹卡、成員頁和博物館的工作證）
+rep(TYBTN, '<button role="tab" aria-selected="false" data-p="cw">館員證<small>成員介紹與工作證</small></button>' + TYBTN)
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-cw" role="tabpanel">
-    <div class="bar"><h2>🪪 館員證</h2><span class="note" style="margin:0">「關於伍輪」介紹卡、成員頁和博物館的工作證共用這一份，填的內容都會公開。等級、常玩類型和收藏數會自動算。存檔後約 3 分鐘更新。</span></div>
+    <div class="bar"><h2>館員證</h2><span class="note" style="margin:0">「關於伍輪」介紹卡、成員頁和博物館的工作證共用這一份，填的內容都會公開。等級、常玩類型和收藏數會自動算。存檔後約 3 分鐘更新。</span></div>
     <div id="cwEdit"></div><div id="cwList"></div>
   </section>
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-crew-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startGenes();', 'startGenes();startCrews();')
-# 31. 🏛 博物館編輯器（2026-12-22，tools/phaseE/museum-admin.js；嵌入 fifth_wheel_museum 的 /editor/，存檔直接寫進博物館 repo）
-DDBTN = '<button role="tab" aria-selected="false" data-p="dd">🎨 塗鴉審核<small>博物館像素塗鴉板投稿</small></button>'
-rep(DDBTN, DDBTN + '<button role="tab" aria-selected="false" data-p="mus">🏛 博物館編輯器<small>房間、人物、音樂、文字</small></button>')
+# 31. 博物館編輯器（2026-12-22，tools/phaseE/museum-admin.js；嵌入 fifth_wheel_museum 的 /editor/，存檔直接寫進博物館 repo）
+DDBTN = '<button role="tab" aria-selected="false" data-p="dd">塗鴉審核<small>博物館像素塗鴉板投稿</small></button>'
+rep(DDBTN, DDBTN + '<button role="tab" aria-selected="false" data-p="mus">博物館編輯器<small>房間、人物、音樂、文字</small></button>')
 rep('<section class="panel" id="p-wish" role="tabpanel">', '''<section class="panel" id="p-mus" role="tabpanel">
-    <div class="bar"><h2>🏛 博物館編輯器</h2><span class="note" style="margin:0">改完按右上角「💾 存到網站」就會直接更新博物館，大約 2～3 分鐘後生效。草稿會自動存在這台瀏覽器。</span><a class="btn" style="margin-left:auto" href="https://luoluo1030.github.io/fifth_wheel_museum/editor/" target="_blank" rel="noopener">在新分頁開啟</a></div>
+    <div class="bar"><h2>博物館編輯器</h2><span class="note" style="margin:0">改完按右上角「💾 存到網站」就會直接更新博物館，大約 2～3 分鐘後生效。草稿會自動存在這台瀏覽器。</span><a class="btn" style="margin-left:auto" href="https://luoluo1030.github.io/fifth_wheel_museum/editor/" target="_blank" rel="noopener">在新分頁開啟</a></div>
     <details id="muSt" class="card" style="margin-bottom:12px"><summary><b>📊 使用統計</b> <span class="note" style="margin:0">最近 90 天，匿名加總，分不出是誰</span></summary><div id="muStB"><p class="note">載入中…</p></div></details>
     <div id="musBox"><p class="note">載入中…</p></div>
   </section>
@@ -435,13 +435,13 @@ rep("const dt=f.dataset.date,data={", "FW.gh.editing(f);const dt=f.dataset.date,
 rep("  const ok=await save(db.doc('projects/'+f.dataset.id),{name:", "  FW.gh.editing(f);const ok=await save(db.doc('projects/'+f.dataset.id),{name:")
 rep("唱片已存檔，今晚 00:30 會同步到網站", "唱片已存檔，約 3 分鐘後會更新到網站")
 rep('<style id="fw-rm">', '<style id="fw-cdno">.petc .cdno{font-size:13px;font-weight:700;overflow-wrap:anywhere}</style>\n<style id="fw-rm">')
-# 44. 🎮 遊戲進度與評論合成一頁（2026-12-27，fw-games-admin.js）：封面牆，點一款同時填進度和評論，一次存檔
+# 44. 遊戲進度與評論合成一頁（2026-12-27，fw-games-admin.js）：封面牆，點一款同時填進度和評論，一次存檔
 rep('data-p="gp">遊戲進度<small>誰在玩什麼、玩到哪</small></button>', 'data-p="gp">遊戲進度與評論<small>點封面就能填，一次存檔</small></button>')
 s, k = re.subn(r'\n\s*<button role="tab" aria-selected="false" data-p="rv">遊戲評論<small>[^<]*</small></button>', '', s); assert k == 1, k
 i = s.index('<section class="panel" id="p-gp" role="tabpanel">'); j = s.index('<section class="panel" id="p-rv" role="tabpanel">'); j = s.index('</section>', j) + 10
 s = s[:i] + '''<section class="panel" id="p-gp" role="tabpanel">
     <div id="gmWall">
-      <div class="bar"><h2>🎮 遊戲進度與評論</h2><span class="note" style="margin:0">跟網站的遊戲收藏館一樣，一款遊戲一格。點封面就能一起填進度和評論，勾「公開」的才會出現在網站上。</span></div>
+      <div class="bar"><h2>遊戲進度與評論</h2><span class="note" style="margin:0">跟網站的遊戲收藏館一樣，一款遊戲一格。點封面就能一起填進度和評論，勾「公開」的才會出現在網站上。</span></div>
       <div class="days gmw" id="gmWho" role="group" aria-label="切換誰的遊戲庫"></div>
       <div class="cdfind"><input id="gmQ" type="search" placeholder="搜尋遊戲名稱或標籤" aria-label="搜尋遊戲" autocomplete="off" data-nodraft><select id="gmSo" aria-label="排序" data-nodraft><option value="last">最近遊玩</option><option value="h">遊玩時數</option><option value="at">最近填寫</option><option value="n">名稱</option></select><b id="gmN"></b></div>
       <div class="days" id="gmF" role="group" aria-label="篩選" style="margin-bottom:12px"></div>
@@ -512,7 +512,7 @@ rep('function startPets(){', open(os.path.join(here, 'fw-games-admin.js'), encod
 rep('startTreasure();', 'startTreasure();startGames();')
 # 46. 🎧 聆聽設備（2027-01-01，fw-hifi-admin.js；hifi 集合 → 黑膠收藏間最下面的音響櫃，和 gear 分開）
 rep('<div id="vinEdit"></div><div class="pphg" id="vinList"></div>', '''<div id="vinEdit"></div><div class="pphg" id="vinList"></div>
-    <div class="bar" style="margin-top:28px"><h2>聆聽設備</h2><span class="note" style="margin:0">網站「黑膠收藏間」最下面的音響櫃，只放聽唱片用的器材；實況用的音響請放「🎙 實況裝備」。還沒買的可以選「存錢中」先占位子，買到再改成「使用中」。</span></div>
+    <div class="bar" style="margin-top:28px"><h2>聆聽設備</h2><span class="note" style="margin:0">網站「黑膠收藏間」最下面的音響櫃，只放聽唱片用的器材；實況用的音響請放「實況裝備」。還沒買的可以選「存錢中」先占位子，買到再改成「使用中」。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="hfNew">＋ 新增聆聽設備</button></div>
     <div id="hfEdit"></div><div class="pphg" id="hfList"></div>''')
 rep('function startPets(){', open(os.path.join(here, 'fw-hifi-admin.js'), encoding='utf-8').read() + 'function startPets(){')
@@ -533,17 +533,29 @@ SPEC = [('tw', 'Twitch 遊戲實況', '時長、參與人數、回放保留多�
 rep('''      <label class="full">設備與好物（誰｜名稱''', '''      <fieldset class="full" style="grid-column:1/-1;min-width:0;padding:12px;border:2px dashed var(--line);border-radius:10px;display:grid;gap:10px"><legend>合作規格表（有填的才會出現在網站；報價不要寫在這裡）</legend>''' + ''.join(f'<label>{n}<input name="sp_{k}" maxlength="200" data-nodraft value="${{esc((BIZ.spec||{{}}).{k}||\'\')}}" placeholder="例如：{h}"></label>' for k, n, h in SPEC) + '''</fieldset>
       <label class="full">設備與好物（誰｜名稱''')
 rep("if(bad.length)return T(bad[0]);\n    try{await db().doc('cfg/biz').set({", "if(bad.length)return T(bad[0]);\n    const spec=Object.fromEntries(Object.keys(v).filter(k=>k.startsWith('sp_')&&v[k].trim()).map(k=>[k.slice(3),v[k].trim()]));\n    try{await db().doc('cfg/biz').set({...(Object.keys(spec).length?{spec}:{}),")
-# 44. 🚃 移動商店（2026-12-31，fw-store-admin.js；store 集合 → 網站「粉絲互動 → 移動商店」#store）
+# 44. 移動商店（2026-12-31，fw-store-admin.js；store 集合 → 網站「粉絲互動 → 移動商店」#store）
 BZBTN = '<button role="tab" aria-selected="false" data-p="biz">合作頁<small>公開的實績與受眾數據</small></button>'
-rep(BZBTN, '<button role="tab" aria-selected="false" data-p="mt">🚃 移動商店<small>商品上架、標成已售出</small></button>' + BZBTN)
+rep(BZBTN, '<button role="tab" aria-selected="false" data-p="mt">移動商店<small>商品上架、標成已售出</small></button>' + BZBTN)
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-mt" role="tabpanel">
-    <div class="bar"><h2>🚃 移動商店</h2><span class="note" style="margin:0">網站「粉絲互動 → 移動商店」的三節車廂。先在外部賣場（例如 7-11 賣貨便）上架，再把商品連結貼到這裡；付款、寄送、個資都在賣場處理。網站看不到賣場庫存，賣掉了要自己按「標成已售出」。存檔後約 3 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
+    <div class="bar"><h2>移動商店</h2><span class="note" style="margin:0">網站「粉絲互動 → 移動商店」的三節車廂。先在外部賣場（例如 7-11 賣貨便）上架，再把商品連結貼到這裡；付款、寄送、個資都在賣場處理。網站看不到賣場庫存，賣掉了要自己按「標成已售出」。存檔後約 3 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="mtNew">＋ 新增商品</button></div>
     <div id="mtEdit"></div><div id="mtList"></div>
   </section>
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-store-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startTreasure();startGames();', 'startTreasure();startGames();startStore();')
+# 分頁、按鈕、小標題都只放文字（2027-01-01，珞珞）：拿掉文字開頭的「emoji＋空格」，之後新增的也會自動處理
+# 不動：單獨當圖示的（沒照片時的圖、✕）、評分的 ⭐💩★、⚠️ 警告、欄位和說明裡代表「不會上網站」的 🔒，還有會送出去給觀眾看的字
+EMO = r'(?:[\U0001F000-\U0001FAFF\u231A-\u23FF\u2139\u21A9\u21AA\u2600-\u2604\u2607-\u2712\u2714\u2716-\u2725\u2727-\u27BF\u2B00-\u2BFF]\uFE0F?)'
+KEEP = ("title:'🧳 伍輪充電旅行中'", "title:'🎂 新活動'", 'out.push(`📅 伍輪', "label:'🔒 ", '「💾 存到網站」')
+for n, k in enumerate(KEEP):
+    assert k in s, k; s = s.replace(k, f'\x00{n}\x00')
+s = re.sub(r'(<h[1-6][^>]*>|h\(\'h3\',\')⚠️ ', r'\1', s)
+s = re.sub(r'(?<=[>\'"`「}])(?!⚠)' + EMO + r'+ (?![\'"`])', '', s)
+for a, b in (('🦍＋🐺 共同遊戲', '共同遊戲'), ('☆ 標星', '標星'), ('→ 🙈 隱藏', '→ 隱藏')): rep(a, b)
+for n, k in enumerate(KEEP): s = s.replace(f'\x00{n}\x00', k)
+bad = re.findall(EMO + r'[^<]*', s[s.index('<nav'):s.index('</nav>')]) + re.findall(r'<(?:button|summary|h[1-6])\b[^>]*>(?:<b>)?' + EMO + ' [^<]*', s)
+assert not bad, ('後台的分頁、按鈕、小標題不放 emoji', bad)
 # 34. 後台只能連到必要的服務（CSP，2026-12-22）：就算混進惡意內容，也不能把登入憑證送到別的網站
 def csp(connect, script='', img='', frame=''):
     return ('<meta http-equiv="Content-Security-Policy" content="' + "; ".join([
