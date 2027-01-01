@@ -18,9 +18,9 @@ const base=new Date(Date.UTC(y,m-1,dd));const mon=new Date(base);mon.setUTCDate(
 const dateOf=d=>{const x=new Date(mon);x.setUTCDate(mon.getUTCDate()+((d+6)%7));return x};
 const ymd=x=>`${x.getUTCFullYear()}${String(x.getUTCMonth()+1).padStart(2,'0')}${String(x.getUTCDate()).padStart(2,'0')}`;
 const CHN={l:'luoluo1030',n:'noreen_cani'};
-const calUrl=(r,x)=>{const [h,mi]=r.t.split(':').map(Number),n=+r.dur||180,u='https://www.twitch.tv/'+(CHN[r.who]||CHN.l),f=m=>new Date(+x+m*6e4).toISOString().replace(/[-:]/g,'').slice(0,15),s=h*60+(mi||0);
-  const d=[r.s,others(r).length?'參與：'+others(r).join('、'):'',r.dur?'':'下播時間是預估的（以 3 小時計算）','看直播：'+u,'週表：https://luoluo1030.github.io/fifth_wheel_v2/#schedule'].filter(Boolean).join('\n');
-  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('【'+whoName(r.who)+'】'+(r.g||'開台'))+'&dates='+f(s)+'/'+f(s+n)+'&ctz='+TZ+'&details='+encodeURIComponent(d)+'&location='+encodeURIComponent(u)};
+const calUrl=(r,x)=>{const [h,mi]=r.t.split(':').map(Number),n=+r.dur||180,tv='https://www.twitch.tv/',W='https://luoluo1030.github.io/fifth_wheel_v2/#schedule',u=CHN[r.who]?tv+CHN[r.who]:'',f=m=>new Date(+x+m*6e4).toISOString().replace(/[-:]/g,'').slice(0,15),s=h*60+(mi||0);
+  const d=[r.s,others(r).length?'參與：'+others(r).join('、'):'',r.dur?'':'下播時間是預估的（以 3 小時計算）',u?'看直播：'+u:'直播頻道待確認，以週表為準',r.who==='w'?'珞珞：'+tv+CHN.l+'\n諾琳：'+tv+CHN.n:'','週表：'+W].filter(Boolean).join('\n');
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('【'+whoName(r.who)+'】'+(r.g||'開台'))+'&dates='+f(s)+'/'+f(s+n)+'&ctz='+TZ+'&details='+encodeURIComponent(d)+'&location='+encodeURIComponent(u||'直播頻道待確認')};
 const others=r=>{const host=r.who==='w'?MEMS.map(m=>whoName(m.k)):[whoName(r.who)];return (r.p||[]).filter(n=>!host.includes(n))};
 const stT=r=>r.st==='tbd'?'未定':/^\d{1,2}:\d\d$/.test(r.t||'')?`<time data-tz="${dateOf(r.d).toISOString().slice(0,10)}T${r.t.padStart(5,'0')}">${r.t}</time>`:esc(r.t||'');const stB=r=>r.st==='cancel'?'<span class="sst cx">取消</span>':r.st==='tbd'?'<span class="sst">時間未定</span>':'';
 const rowHTML=(r,same)=>{const x=dateOf(r.d);const on=!!r.who;const today=r.d===wd;return `<li class="${on?'':'off'} ${today?'today':''}${same?' cont':''}${on&&r.st==='cancel'?' cxl':''}"${on?` data-sd="${x.toISOString().slice(0,10)}|${r.who}|${r.st==='tbd'?'':esc(r.t||'')}"`:''}>${same?'<div class="d"></div>':`<div class="d">週${DN[r.d]}<small>${x.getUTCMonth()+1}/${x.getUTCDate()}${today?' 今天':''}</small></div>`}<div class="t lat">${on?stT(r):SCHST.st==='unpub'?'未定':'停駛'}</div><div class="w"><b>${on?`${whoTag(r.who)}`:''}${on?stB(r):''}${esc(r.g)}</b>${r.s?`<span>${esc(r.s)}</span>`:''}${on&&wf&&r.who!==wf&&r.who!=='w'?`<span class="pp">${esc(whoName(wf)+'作客'+whoName(r.who)+'台')}</span>`:''}${on&&others(r).some(n=>!String(r.s||'').includes(n))?`<span class="pp">👥 ${others(r).map(esc).join('、')}</span>`:''}</div>${on&&!r.st?`<a class="cal" href="${calUrl(r,x)}">加到日曆</a>`:'<span></span>'}</li>`};
@@ -855,19 +855,22 @@ FW.picks.fix(typeof SG!=='undefined'&&Array.isArray(SG)?SG:[]);FW.picks.bar();
     const b=e.target.closest('[data-gd]');if(!b)return;if(b.dataset.gd==='clear'){if(confirm('清空九宮格？'))FW.gpick.clear();return}
     const l=FW.gpick.list();if(l.length<3)return;b.disabled=true;b.textContent='製作中…';let h=0;for(const c of l.map(i=>i.n).join())h=(h*31+c.codePointAt(0))>>>0;
     const res=await FW.give(null,'grid',h.toString(36),`推坑九宮格 ${l.length} 格`,{l:l.map(({k,n,img})=>({k,n,img}))},FW.fname('推坑九宮格',l.length+'格')).catch(()=>'');if(res)FW.pass.badge('grid');grid();pass();FW.shareSay(document.querySelector('#fw4gd [data-gd=make]'),res)});
-  FW.ren.grid=[async({l})=>{
+  // 圖上的名字最多兩行：英文在空格換行，第二行還放不下才用「…」
+  const two=(x,t,w)=>{t=String(t);if(x.measureText(t).width<=w)return[t];let n=1;while(n<t.length&&x.measureText(t.slice(0,n+1)).width<=w)n++;const k=t.lastIndexOf(' ',n);if(k>n*.4)n=k;return[t.slice(0,n).trim(),FW.fitText(x,t.slice(n).trim(),w)]};
+  const gridArt=long=>async({l})=>{
     const cols=l.length===4?2:3,rows=Math.ceil(l.length/cols),S=cols===2?480:320,G=12,W=1080,top=140;const H=top+rows*S+(rows-1)*G+120;
     const ox=(W-(cols*S+(cols-1)*G))/2;
     const draw=async useImg=>{const[c,x]=FW.cardBase(W,H,'我的伍輪推坑九宮格');const imgs=useImg?await Promise.all(l.map(it=>FW.loadImg(okImg(it.img)?it.img:''))):l.map(()=>null);
     l.forEach((it,i)=>{const n=Math.min(cols,l.length-Math.floor(i/cols)*cols),X=(W-(n*S+(n-1)*G))/2+(i%cols)*(S+G),/* 最後一排依實際件數置中 */Y=top+Math.floor(i/cols)*(S+G),im=imgs[i];
       x.save();x.beginPath();x.rect(X,Y,S,S);x.clip();
-      if(im){const k=Math.max(S/im.width,S/im.height);x.drawImage(im,X+(S-im.width*k)/2,Y+(S-im.height*k)/2,im.width*k,im.height*k);x.fillStyle='rgba(27,20,16,.72)';x.fillRect(X,Y+S-56,S,56);x.fillStyle='#fff';x.font='700 26px "Noto Sans TC",sans-serif';x.textBaseline='middle';x.fillText(FW.fitText(x,it.n,S-24),X+12,Y+S-28)}
+      if(im){const k=Math.max(S/im.width,S/im.height);x.drawImage(im,X+(S-im.width*k)/2,Y+(S-im.height*k)/2,im.width*k,im.height*k);x.font='700 26px "Noto Sans TC",sans-serif';x.textBaseline='middle';const nm=long?two(x,it.n,S-24):[FW.fitText(x,it.n,S-24)],bh=nm.length>1?90:56;x.fillStyle='rgba(27,20,16,.72)';x.fillRect(X,Y+S-bh,S,bh);x.fillStyle='#fff';nm.forEach((t,j)=>x.fillText(t,X+12,Y+S-28-(nm.length-1-j)*34))}
       else{x.fillStyle=['#ffd23f','#b7b8ff','#ffb0b0','#9fe3b0'][i%4];x.fillRect(X,Y,S,S);x.fillStyle='#1b1410';x.font=`900 ${S>400?48:36}px "Noto Sans TC",sans-serif`;x.textAlign='center';x.textBaseline='middle';const ls=wrap(x,it.n,S-40);ls.forEach((t,j)=>x.fillText(t,X+S/2,Y+S/2+(j-(ls.length-1)/2)*(S>400?58:44)));x.textAlign='left'}
       x.restore();x.strokeStyle='#1b1410';x.lineWidth=5;x.strokeRect(X,Y,S,S)});
     x.fillStyle='#1b1410';x.font='700 30px "Noto Sans TC",sans-serif';x.textBaseline='middle';x.fillText('#伍輪推坑九宮格　luoluo1030.github.io/fifth_wheel_v2',ox,H-64);
     x.getImageData(0,0,1,1);return c};
     // 圖片跨網域無法輸出時改用文字格
-    return draw(true).catch(()=>draw(false))}];
+    return draw(true).catch(()=>draw(false))};
+  FW.ren.grid=[gridArt(false),gridArt(true)];  // 第 2 版（2027-01-01）：長名字改兩行；之前下載過的照第 1 版重畫
 
   /* ---------- 4.2 企劃登機證（活動前 48 小時開放領取） ---------- */
   const evAt=e=>Date.parse(String(e.at||'').replace(' ','T')+':00+08:00');
@@ -881,14 +884,15 @@ FW.picks.fix(typeof SG!=='undefined'&&Array.isArray(SG)?SG:[]);FW.picks.bar();
       x.font='700 24px "Noto Sans TC",sans-serif';x.fillText('FIFTH WHEEL',920,420);x.fillText('伍輪',920,460);return c}];
   const ticket=()=>{const box=$('fw4tk');if(!box)return;const now=Date.now();
     const ev=arr(F4.events).filter(e=>e&&e.t&&evAt(e)>now-6*36e5).sort((a,b)=>evAt(a)-evAt(b))[0];
-    if(!ev||evAt(ev)-now>30*864e5){box.hidden=true;return}box.hidden=false;const open=evAt(ev)-now<=48*36e5;
+    if(!ev||evAt(ev)-now>30*864e5){box.hidden=true;$('fw4tkb').textContent='';return}box.hidden=false;const open=evAt(ev)-now<=48*36e5,end=evAt(ev)+6*36e5;
     $('fw4tkb').innerHTML=`<p><b>${esc(ev.t)}</b>・${esc(ev.at)}（台北時間）</p>${ev.d?`<p>${esc(ev.d)}</p>`:''}
       ${open?`<form class="fw-tkf"><label>你的暱稱<input name="nick" maxlength="20" required autocomplete="nickname"></label><button class="btn p">🎟 領取登機證</button><small>紀念座號由暱稱算出來，可能和別人一樣，不是真的劃位</small></form>`:`<p class="lvo">活動前 48 小時開放領取（${new Date(evAt(ev)-48*36e5).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 起）</p>`}`;
     box.querySelector('form')?.addEventListener('submit',async e=>{e.preventDefault();const nick=e.target.nick.value.trim().slice(0,20);if(!nick)return;
+      if(Date.now()>=end){e.target.outerHTML='<p class="lvo" role="status">領取時間已經結束了，下次活動再來！</p>';return}   // 分頁放著沒關，送出前再確認一次
       let h=0;for(const ch of nick+ev.t)h=(h*31+ch.codePointAt(0))>>>0;const seat=String(h%999+1).padStart(3,'0');
       FW.give(e.target.querySelector('button'),'bp',String(ev.at).slice(0,10)+'-'+h.toString(36),`登機證：${ev.t}`,{nick,t:ev.t,at:ev.at,seat},FW.fname('登機證',ev.t,nick))});
-    // 到了開放時間自己換成領取表單，不用重新整理
-    clearTimeout(ticket.t);if(!open)ticket.t=setTimeout(ticket,Math.min(evAt(ev)-48*36e5-now+500,36e5))};
+    // 到了開放時間自己換成領取表單、活動開始 6 小時後自己收起來，不用重新整理
+    clearTimeout(ticket.t);ticket.t=setTimeout(ticket,open?end-now+500:Math.min(evAt(ev)-48*36e5-now+500,36e5))};
 
   /* ---------- 4.3 二創藝廊、數位周邊 ---------- */
   const tags=arr((F4.ugc||{}).tags).filter(x=>typeof x==='string');

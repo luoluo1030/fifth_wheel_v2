@@ -15,7 +15,7 @@ HTML = ROOT / 'index.html'
 OUT = ROOT / 'schedule.ics'
 TZ = dt.timezone(dt.timedelta(hours=8))
 SITE = 'https://luoluo1030.github.io/fifth_wheel_v2/'
-TWITCH = {'l': 'luoluo1030', 'n': 'noreen_cani', 'w': 'luoluo1030'}
+TWITCH = {'l': 'luoluo1030', 'n': 'noreen_cani'}  # 伍輪全員（w）或其他主台：不猜頻道，寫「待確認」
 KEEP_WEEKS = 8
 
 
@@ -132,8 +132,13 @@ def main():
         dur = r.get('dur') if isinstance(r.get('dur'), int) and 0 < r['dur'] <= 720 else 0  # 後台填的預計時長（分鐘），沒填先算 3 小時
         if not dur and not tbd:
             desc.append('下播時間是預估的（以 3 小時計算）')
-        ch = TWITCH.get(who, 'luoluo1030')
-        desc.append(f'https://www.twitch.tv/{ch}')
+        ch = TWITCH.get(who)
+        if ch:
+            desc.append(f'https://www.twitch.tv/{ch}')
+        else:
+            desc.append('直播頻道待確認，以週表為準')
+            if who == 'w':
+                desc += [f'{n}：https://www.twitch.tv/{TWITCH[k]}' for k, n in (('l', '珞珞'), ('n', '諾琳'))]
         desc.append('週表：' + SITE + '#schedule')
         events.append({
             'date': key,
@@ -145,8 +150,8 @@ def main():
                 *([f'DTSTART;VALUE=DATE:{day:%Y%m%d}'] if tbd else [f'DTSTART:{start:%Y%m%dT%H%M%SZ}', f'DURATION:PT{dur or 180}M']),
                 'SUMMARY:' + esc(f'【{name}】{title}' + ('（時間未定）' if tbd else '')),
                 'DESCRIPTION:' + esc('\n'.join(desc)),
-                f'URL:https://www.twitch.tv/{ch}',
-                'LOCATION:' + esc(f'Twitch @{ch}'),
+                'URL:' + (f'https://www.twitch.tv/{ch}' if ch else SITE + '#schedule'),
+                'LOCATION:' + esc(f'Twitch @{ch}' if ch else '直播頻道待確認'),
                 'END:VEVENT',
             ],
         })
