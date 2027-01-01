@@ -4,11 +4,13 @@
    - 同名的算同一款，重複入手（qty）只加件數；款名查得到的寫出名字，查不到的寫「還沒收到」；隱藏款還沒有的一律是問號，不爆雷
    - 篩選收藏人時不算完成度（那不是整套）。?tsdemo=1 搭配 ?tdemo=1 給示範系列一個總款數（自動測試用） */
 {const T=window.FWtoys,body=document.getElementById('tsbody'),{E,q}=FWK;
-  /* 出處（2027-01-02 查）：toy-people.com ?p=31188（全套一共五款）、?p=32145（全套一共五種，含款名）、?p=32468（六款動物，含款名）。
+  /* 出處（2027-01-02 查）：toy-people.com ?p=31188（全套一共五款）、?p=32145（全套一共五種，含款名）、?p=32468（第 4 彈六款動物，含款名）、?p=28414（第 3 彈六種）、?p=40247（第 5 彈六款）。
      d：[款名, 剪影, 認得出這一款的字] */
   const SETS=[
     {m:/^アフター5の動物たち 2軒目/,n:5},
     {m:/^動物会社員の1日/,n:5,d:[['8 點的金吉拉','🐈','金吉拉|チンチラ'],['11 點的兔子','🐇','兔|ウサ'],['11 點的烏龜','🐢','龜|カメ'],['17 點的馬來熊','🐻','熊|グマ'],['23 點的吉娃娃','🐕','吉娃娃|チワワ']]},
+    {m:/^ZooZooZoo 第 3 彈/,n:6,d:[['拳師狗','🐕','拳師|ボクサー'],['刺蝟','🦔','刺蝟|ハリネズミ'],['貓','🐈','貓|ネコ'],['紅毛猩猩','🦧','猩猩|オランウータン'],['棕熊','🐻','棕熊|ヒグマ'],['大象','🐘','象|ゾウ']]},
+    {m:/^ZooZooZoo 第 5 彈/,n:6,d:[['狗','🐕','狗|犬|イヌ'],['獼猴','🐒','猴|サル'],['貓','🐈','貓(?!熊)|ネコ'],['熊貓','🐼','熊貓|貓熊|パンダ'],['無尾熊','🐨','無尾熊|コアラ'],['樹懶','🦥','樹懶|ナマケモノ']]},
     {m:/^ZooZooZoo 第 4 彈/,n:6,d:[['貓','🐈','貓|ネコ'],['兔子','🐇','兔|ウサギ'],['柴犬','🐕','柴犬|シバ'],['袋鼠','🦘','袋鼠|カンガルー'],['老虎','🐅','老虎|トラ'],['犀牛','🦏','犀牛|サイ']]}];
   if(q.get('tsdemo')==='1')SETS.push({m:/^森林小動物$/,n:6,h:2},{m:/^迷你食物$/,n:3});
   if(T&&body){
@@ -32,6 +34,6 @@
     paint();new MutationObserver(paint).observe(body,{childList:true});
     window.FWtoyset={stat};
   }
-  FWK.en({'還沒收到':'Not yet','還沒收到的一款':'One we do not have yet','還沒收到的隱藏款':'A secret figure we do not have yet','隱藏款':'Secret','8 點的金吉拉':"8 o'clock Chinchilla cat",'11 點的兔子':"11 o'clock rabbit",'11 點的烏龜':"11 o'clock turtle",'17 點的馬來熊':"5 pm sun bear",'23 點的吉娃娃':'11 pm Chihuahua','兔子':'Rabbit','袋鼠':'Kangaroo','老虎':'Tiger','犀牛':'Rhino'},
+  FWK.en({'還沒收到':'Not yet','還沒收到的一款':'One we do not have yet','還沒收到的隱藏款':'A secret figure we do not have yet','隱藏款':'Secret','8 點的金吉拉':"8 o'clock Chinchilla cat",'11 點的兔子':"11 o'clock rabbit",'11 點的烏龜':"11 o'clock turtle",'17 點的馬來熊':"5 pm sun bear",'23 點的吉娃娃':'11 pm Chihuahua','兔子':'Rabbit','袋鼠':'Kangaroo','老虎':'Tiger','犀牛':'Rhino','拳師狗':'Boxer dog','刺蝟':'Hedgehog','紅毛猩猩':'Orangutan','棕熊':'Brown bear','大象':'Elephant','獼猴':'Macaque','熊貓':'Panda','無尾熊':'Koala','樹懶':'Sloth'},
     [[/^(\d+)／(\d+) 款、共 (\d+) 件、完成度 (\d+)%$/,'$1 of $2 designs, $3 pieces, $4% complete'],[/^(\d+) 款、共 (\d+) 件$/,'$1 designs, $2 pieces']]);
 }
