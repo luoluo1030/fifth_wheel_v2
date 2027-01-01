@@ -2221,11 +2221,11 @@ html:lang(en) #songs .scm{grid-template-columns:minmax(0,1fr)}html:lang(en) #son
 @media(max-width:760px){#fanart .fa-aw{padding:18px 14px}#fanart .fa-ag{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
 /* fw-postersroom */
 /* 定格海報牆（2027-01-01）：老街轉角的紅磚牆，海報用紙膠帶貼著，下面是石板路。
-   清單和檢視窗在 fw-posters.js，共用佈景在 fw-room.css，磚牆和石板是 assets/museum/ps_*.webp（1 格＝畫面 2px）。
+   清單和檢視窗在 fw-posters.js，共用佈景在 fw-room.css，磚牆 assets/museum/ps_brick.webp 是珞珞請 ChatGPT 畫的（上下左右可以接）。
    --h 是一排海報的基本高度（張數少就大一點），--ar 是每張的寬高比，--r 歪的角度，--s 大小 */
 #posters .po-tabs{display:flex;flex-wrap:wrap;gap:10px 8px;margin-top:20px}
-#posters .po-street{position:relative;left:50%;width:100vw;translate:-50%;box-sizing:border-box;margin-top:30px;padding:36px max(5vw,16px) 178px;border-top:14px solid #4a2b26;background:linear-gradient(#0000 60%,rgba(27,13,10,.4) calc(100% - 96px)),linear-gradient(var(--mul),var(--mul)),url(../assets/museum/ps_brick.webp) 50% 0/480px;background-blend-mode:normal,multiply,normal;box-shadow:inset 0 16px 12px -2px rgba(20,8,4,.55);image-rendering:pixelated}
-#posters .po-street::after{content:"";position:absolute;inset:auto 0 0;height:84px;border-top:12px solid #8c8075;background:linear-gradient(var(--mul),var(--mul)),url(../assets/museum/ps_cobble.webp) 50% 0/400px;background-blend-mode:multiply}
+#posters .po-street{position:relative;left:50%;width:100vw;translate:-50%;box-sizing:border-box;margin-top:30px;padding:36px max(5vw,16px) 178px;border-top:14px solid #4a2b26;background:linear-gradient(#0000 60%,rgba(27,13,10,.4) calc(100% - 96px)),linear-gradient(var(--mul),var(--mul)),url(../assets/museum/ps_brick.webp) 50% 0/600px;background-blend-mode:normal,multiply,normal;box-shadow:inset 0 16px 12px -2px rgba(20,8,4,.55)}
+#posters .po-street::after{content:"";position:absolute;inset:auto 0 0;height:84px;border-top:12px solid #8c8075;background:linear-gradient(var(--mul),var(--mul)),url(../assets/museum/ps_cobble.webp) 50% 0/400px;background-blend-mode:multiply;image-rendering:pixelated}
 #posters .po-sign{position:relative;z-index:1;width:max-content;max-width:100%;box-sizing:border-box;margin:0 auto;padding:14px 34px 16px;border:5px solid #d6a447;outline:4px solid #17383a;background:#1f4e49;color:#fff3dc;font:900 clamp(26px,3.2vw,40px)/1.2 var(--px);letter-spacing:.16em;text-indent:.16em;box-shadow:0 9px 8px rgba(20,8,4,.5)}
 #posters .po-lamp{position:absolute;top:26px;width:130px;aspect-ratio:227/182;background:url(../assets/museum/lamp_off.webp) 0 0/100% 100%}
 #posters .po-lamp.l{left:max(5vw,50% - 560px)}#posters .po-lamp.r{right:max(5vw,50% - 560px);scale:-1 1}
@@ -2247,7 +2247,7 @@ html:lang(en) #songs .scm{grid-template-columns:minmax(0,1fr)}html:lang(en) #son
 /* 看大圖：左邊磚牆上的海報（雙面的可以翻），右邊紀錄卡 */
 #posters .po-dlg{width:min(1120px,96vw);max-width:none;max-height:94dvh;padding:0;overflow:auto}
 #posters .po-v{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr)}
-#posters .po-stage{position:relative;padding:26px;background:linear-gradient(rgba(27,13,10,.25),rgba(27,13,10,.25)),url(../assets/museum/ps_brick.webp) 0 0/480px;perspective:1800px}
+#posters .po-stage{position:relative;padding:26px;background:linear-gradient(rgba(27,13,10,.25),rgba(27,13,10,.25)),url(../assets/museum/ps_brick.webp) 0 0/600px;perspective:1800px}
 #posters .po-flip{display:grid;height:min(74dvh,760px);transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.3,1)}
 #posters .po-flip:has(figure+figure){cursor:pointer}#posters .po-flip.bk{transform:rotateY(180deg)}
 #posters .po-flip figure{grid-area:1/1;display:grid;place-items:center;min-width:0;min-height:0;margin:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
