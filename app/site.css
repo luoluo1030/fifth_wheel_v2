@@ -1851,6 +1851,10 @@ html:lang(en) #songs .scm a{grid-area:auto;justify-self:start;margin-top:6px}
 #toys :is(.ts-modes button,.ts-ctl .btn){min-height:44px;padding:6px 14px;border:2px solid #d6a447;border-radius:0;background:#1f5560;color:#fff3dc;font-size:14px;font-weight:700;box-shadow:none}
 #toys .ts-modes [aria-pressed=true]{background:#d6a447;color:#2b1710}
 #toys .ts-ctl .btn:disabled{opacity:.45}
+#toys .ts-rotbar:has(.ts-bot){gap:8px}
+#toys .ts-bot{min-height:44px;padding:6px 11px;white-space:nowrap;border:2px solid #d6a447;background:#1f5560;color:#fff3dc;font:700 14px/1.3 "Noto Sans TC",sans-serif;cursor:pointer}
+#toys .ts-bot[aria-pressed=true]{background:#d6a447;color:#2b1710}
+#toys .ts-bot:disabled{opacity:.45}
 #toys .ts-rot{border:2px solid #d6a447;background:#1f5560;color:#fff3dc}
 #toys .ts-card{background:linear-gradient(#2b1710,#22110c);border-color:#d6a447}
 #toys .ts-card h3{font-family:var(--px)}

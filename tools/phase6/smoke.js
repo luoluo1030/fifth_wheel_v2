@@ -231,6 +231,11 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     const id=await pg.evaluate(()=>FWtoys.list().find(t=>t.glb)?.id);if(!id)return;
     await pg.evaluate(id=>{location.hash='#toys';FWtoys.open(id);document.querySelector('[data-tm="3d"]').click();document.querySelector('[data-tm="spin"],[data-tm="ph"]').click()},id);go();await pg.waitForTimeout(600);
     if(await pg.evaluate(()=>!!document.querySelector('.ts-in model-viewer')||document.querySelector('[data-tm="spin"],[data-tm="ph"]').getAttribute('aria-pressed')!=='true'))throw new Error('切到照片後又被 3D 蓋掉')});
+  // 3D 要能轉到公仔底部：拖曳上限放到正下方，並有「看底部」按鈕（手機上下滑是捲頁面）
+  await page('3D 看底部','index.html','#toys',async pg=>{await pg.route('**/model-viewer.min.js',r=>r.fulfill({contentType:'text/javascript',body:"customElements.define('model-viewer',class extends HTMLElement{getCameraOrbit(){return{theta:0,phi:1.36}}})"}));
+    const r=await pg.evaluate(async()=>{const t=FWtoys.list().find(t=>t.glb);if(!t)return null;FWtoys.open(t.id);document.querySelector('[data-tm="3d"]').click();for(let i=0;i<40&&!document.querySelector('model-viewer');i++)await new Promise(r=>setTimeout(r,50));
+      const m=document.querySelector('model-viewer'),b=document.querySelector('.ts-bot'),o=[parseInt(m.getAttribute('max-camera-orbit').split(' ')[1])>=165,b.disabled];m.dispatchEvent(new Event('load'));b.click();o.push(m.cameraOrbit,b.textContent);b.click();o.push(m.cameraOrbit,b.textContent);return o.join('|')});
+    if(r&&r!=='true|true|0deg 165deg auto|回正面|0deg 78deg auto|看底部')throw new Error(r)});
   // 跨年（2026-12-25 健檢）：一月的年度回顧先顯示去年，不要一打開全部是 0；「今年玩過」跟著年份走
   await page('跨年','index.html','#wrapped',async pg=>{await pg.clock.setFixedTime(new Date('2027-01-01T04:00:00Z'));await pg.reload({waitUntil:'load'});await pg.waitForTimeout(800);
     const r=await pg.evaluate(()=>{const y=document.getElementById('fw5wy');[...document.querySelectorAll('#chips .chip')].find(b=>b.textContent==='今年玩過').click();
