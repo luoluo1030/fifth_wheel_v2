@@ -642,7 +642,7 @@ rep('<section class="band page" id="spotify">', '''<section class="band page" id
 <section class="band page" id="spotify">''')
 rep('<a href="#fanart">🎨 異想創意館</a>', '<a href="#fanart">🎨 異想創意館</a><a href="#posters">📌 定格海報牆</a>', 2)
 rep("'fanart','timeline',", "'fanart','posters','timeline',")
-rep('<script id="fw-tidyjs">', '<script id="fw-podata">\nconst PO=[];\n</script>\n<script id="fw-postersjs">\n' + open(os.path.join(here, 'fw-posters.js'), encoding='utf-8').read() + '</script>\n<script id="fw-tidyjs">')
+rep('<script id="fw-tidyjs">', '<script id="fw-podata">\nconst PO=[];\n</script>\n<script id="fw-paperenginejs">\n' + open(os.path.join(here, 'fw-paper-engine.js'), encoding='utf-8').read() + '</script>\n<script id="fw-postersjs">\n' + open(os.path.join(here, 'fw-posters.js'), encoding='utf-8').read() + '</script>\n<script id="fw-tidyjs">')
 rep("const IC={'想入手':'🛒',", "const IC={'想入手':'🛒','海報':'📌',")
 # ===== 2026-12-25：推出前健檢 =====
 # Discord 邀請連結只寫在這裡，換連結改這一行就好（週表、社群連結、粉絲專區三處一起換）
