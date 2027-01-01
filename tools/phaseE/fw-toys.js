@@ -119,6 +119,8 @@
     const loop=now=>{ob.style.transform=`rotateY(${Math.sin((now-t0)/1600)*8}deg)`;raf=requestAnimationFrame(loop)};
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)raf=requestAnimationFrame(loop);
     stop=()=>cancelAnimationFrame(raf)};
+  // 底座名牌只放主名稱，括號裡的原文名留給右邊的標題
+  const plate=n=>n.replace(/\s*[（(][^（）()]*[）)]/g,'').trim()||n;
   // 省流量時不自動載入 3D，要自己按「🧊 3D」
   // 記住訪客自己按過的展示方式，下一件沿用（那件沒有就照預設順序）；3D 載入失敗退回照片時不改記錄
   const TM='fw-toys-mode',mGet=()=>{try{return localStorage.getItem(TM)}catch(e){return ''}},mSet=m=>{try{localStorage.setItem(TM,m)}catch(e){}};
@@ -126,7 +128,7 @@
     const M=modes(t),L=SHOWN.includes(t)?SHOWN:ALL,ix=L.indexOf(t);
     const dl=[['類型',KIND[t.k][1]],['系列',t.ser],['款號',t.no],['品牌',t.br],['比例',t.sc],['尺寸',t.sz],['收藏人',WN[t.who]],['入手',gotTxt(t.got)]].filter(x=>x[1]);
     view.innerHTML=`<div class="ts-v${t.sec?' sec':''}">
-      <div class="ts-stage"><div class="ts-dome"><div class="ts-in"></div><i class="ts-glass" aria-hidden="true"></i></div><div class="ts-ped" aria-hidden="true"></div>
+      <div class="ts-stage"><div class="ts-dome"><div class="ts-in"></div><i class="ts-glass" aria-hidden="true"></i></div><div class="ts-ped" aria-hidden="true"><span class="ts-np">${E(plate(t.n))}</span></div>
         <p class="ts-hint"></p>${M.length>1||M.length&&window.FWP?.save()?`<div class="ts-modes" role="group" aria-label="展示方式">${M.map(([k,n])=>`<button type="button" data-tm="${k}" aria-pressed="false">${n}</button>`).join('')}</div>`:''}</div>
       <div class="ts-card"><p class="ts-cat">${KIND[t.k][0]} ${KIND[t.k][1]}${t.ser?`・${E(t.ser)}`:''}</p><h3>${E(t.n)}</h3>${t.sec?'<p class="ts-secb">★ 隱藏款</p>':''}
         <dl>${dl.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${window.FWmo?.note(t.story,t.who,'ts-story')||''}
