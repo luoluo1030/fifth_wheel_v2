@@ -20,3 +20,4 @@ html.fw-obs-x .dl-v{width:100%}#fwobs.fw-obs-stage:has(.dl-v.thm){padding:10px m
 .dl-c .dl-md{flex-wrap:wrap;overflow:visible}
 /* OBS 1280×720 一個畫面放得下：封面矮一點，對戰表只留目前這一輪 */
 .fw-obs-stage .dl-vs .dl-cv{max-height:190px}.fw-obs-stage .dl-win .dl-cv{max-width:400px}.fw-obs-stage .dl-tr li:not(.cur){display:none}.fw-obs-stage .dl-ph{text-shadow:none}
+.dl-c .rr-k label:not(.dl-k){display:flex;align-items:center;gap:8px;min-height:44px}.dl-c .rr-k input{width:20px;height:20px;margin:0;flex:none;accent-color:#8f2430}

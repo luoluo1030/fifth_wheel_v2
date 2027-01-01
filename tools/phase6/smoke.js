@@ -348,6 +348,13 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
         const r=await pg.evaluate(()=>{const b=document.querySelector('#books .bk-ri b'),c=document.createElement('canvas').getContext('2d');c.font=getComputedStyle(b).font;
           return[b.parentElement.clientWidth,Math.ceil(c.measureText('Infographics').width),document.documentElement.scrollWidth-innerWidth]});if(r[0]<r[1]||r[2]>0)bad.push([many+1+' 本',w,...r])}}
     if(bad.length)throw new Error('書名欄太窄或頁面超寬：'+JSON.stringify(bad))});
+  // iPad 版面：歌名不擠成直條、書牆一排三本以上、短頁面的地板貼到頁尾、勾選框和字在同一行
+  for(const[n,w,h]of[['直放',744,1133],['橫放',1133,744]])await page(`iPad 版面（${n}）`,'index.html','#songs',async pg=>{const go=async k=>{await pg.evaluate(k=>{location.hash=k},k);await pg.waitForTimeout(600)},e=[];
+      const t=await pg.evaluate(()=>[...document.querySelectorAll('#songs .sc h4')].filter(x=>x.getBoundingClientRect().height>parseFloat(getComputedStyle(x).lineHeight)*2.2).map(x=>x.textContent));if(t.length)e.push('歌名被擠：'+t);
+      await go('books');const c=await pg.evaluate(()=>getComputedStyle(document.querySelector('#books .bk-case')).gridTemplateColumns.split(' ').length);if(c<3)e.push('書牆一排只有 '+c+' 本');
+      for(const k of['awards','gazette','lexicon']){await go(k);const g=await pg.evaluate(k=>document.querySelector('main').getBoundingClientRect().bottom-document.querySelector(`#${k} .rm-floor`).getBoundingClientRect().bottom,k);if(Math.abs(g)>2)e.push(`${k} 下面露白 ${g}`)}
+      await go('draw-live');const d=await pg.evaluate(()=>[...document.querySelectorAll('#draw-live .rr-k label')].map(l=>{const i=l.querySelector('input').getBoundingClientRect(),r=l.getBoundingClientRect();return Math.abs(i.y+i.height/2-r.y-r.height/2)}));if(!d.length||Math.max(...d)>3)e.push('勾選框和字不同行');
+      if(e.length)throw new Error(e.join('；'))},{viewport:{width:w,height:h}});
   await page('萬象藏書閣還沒有書','index.html','#books',async pg=>{const r=await pg.evaluate(()=>FWbooks.list().length||(/整理中/.test(document.querySelector('.bk-sign')?.textContent)&&document.querySelector('.bk-wall').offsetHeight>200&&document.documentElement.scrollWidth<=innerWidth));if(!r)throw new Error('沒有書時佈景不見了')},devices['iPhone 13']);
   // 異想創意館：最新一件在畫架上、其他都掛在牆上，二創木框、委託金框；點畫架打開說明牌；還沒有作品時畫室照樣在
   for(const[n,o]of[['桌機',{viewport:{width:1400,height:900}}],['iPhone',devices['iPhone 13']]])await page(`異想創意館（${n}）`,'index.html','?adem=1#fanart',async pg=>{const r=await pg.evaluate(()=>{const N=q=>document.querySelectorAll('#fanart '+q).length,L=FWart.list(),c=k=>L.filter(a=>a.k===k).length,e=[];
