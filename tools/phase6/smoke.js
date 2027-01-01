@@ -672,6 +672,11 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
   // 卡牌收藏櫃：資料載入前後版面不能大幅跳動（Google 建議 0.1 以下）
   await page('卡牌頁載入不跳版','index.html','',async pg=>{const v=await pg.evaluate(async()=>{const b=document.getElementById('cdroom'),h=b.innerHTML;location.hash='#cards';b.innerHTML='<p class="small">載入中</p>';await new Promise(r=>setTimeout(r,100));const a=b.offsetHeight;b.innerHTML=h;return a/innerHeight});
     if(v<.99)throw new Error('載入中沒有先留高度：'+v.toFixed(2))},devices['iPhone 13']);
+  // 卡牌收藏櫃：橫式卡在櫃子裡轉成直放、跟一般卡一樣高，點開的檢視窗是橫的
+  await page('橫式卡直放','index.html','?mock=true#cards',async pg=>{await pg.waitForSelector('#cdgrid .cdk.land');
+    const r=await pg.evaluate(async()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),a=q('#cdgrid .cdk.land .cdwin'),b=q('#cdgrid .cdk:not(.land,.slim,.slab) .cdwin');document.querySelector('#cdgrid .cdcell:has(.land)').click();
+      await new Promise(r=>setTimeout(r,800));const c=document.querySelector('#cdt .cdk.land');return [Math.abs(a.width-b.width)<2,Math.abs(a.height-b.height)<2,!!c&&c.offsetWidth>c.offsetHeight].join()});
+    if(r!=='true,true,true')throw new Error('橫式卡方向不對：'+r)});
   // 無障礙：每一頁用 axe-core 檢查 WCAG 2.2 AA 的自動規則（圖片背景上的字量不出對比，要人看；label-content-name-mismatch 還是實驗規則，先不擋）
   let axe;try{axe=require('fs').readFileSync(require.resolve('axe-core/axe.min.js'),'utf8')}catch(e){if(process.env.CI)throw e;console.log('⏭ 沒裝 axe-core，跳過無障礙檢查')}
   if(axe)for(const [n,o] of [['桌機',{viewport:{width:1366,height:850}}],['iPhone',devices['iPhone 13']]])await page(`無障礙（${n}）`,'index.html','',async pg=>{await pg.evaluate(axe);const bad=[];
