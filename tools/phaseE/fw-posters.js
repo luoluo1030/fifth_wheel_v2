@@ -38,8 +38,10 @@
   box.innerHTML=`${KS.length>1?`<div class="po-tabs" role="group" aria-label="海報類別"><button type="button" class="chip" data-pk="" aria-pressed="true">全部 ${ALL.length}</button>${KS.map(k=>`<button type="button" class="chip" data-pk="${k}" aria-pressed="false">${K[k]} ${ALL.filter(p=>p.k===k).length}</button>`).join('')}</div>`:''}${street('<div class="po-wall" id="powall"></div>')}
     <dialog class="po-dlg" id="podlg" aria-label="海報介紹"><div id="poview"></div></dialog>`;
   const wall=box.querySelector('#powall'),dlg=box.querySelector('#podlg'),view=box.querySelector('#poview');
-  const item=p=>{const h=HASH(p.id);
-    return `<button type="button" class="po-it${p.ar>1.1?' po-w':''}" data-po="${E(p.id)}" style="--ar:${p.ar};--r:${[-1.6,1.2,-.8,1.8,-1.2,.7][h%6]}deg;--s:${[1,.9,1,.94][(h>>4)%4]}" aria-label="${E(`${p.n}，${K[p.k]}海報${p.img2?'，正反兩面':p.bt?'，背面有一段話':''}`)}" aria-haspopup="dialog"><img ${IMGA(E(p.img),'(max-width:760px) 90vw, 560px')} alt="" loading="lazy" decoding="async">${p.img2?'<span class="po-two" aria-hidden="true">'+(p.fold?'可以打開':'正反兩面')+'</span>':p.bt?'<span class="po-two" aria-hidden="true">翻過來看</span>':p.holo?'<span class="po-two" aria-hidden="true">雷射變色</span>':''}</button>`};
+  const FOLD=p=>p.fold&&p.img2?p.fold===2?2:3:0;   // 分成幾折，0 不是摺頁
+  // 摺頁在牆上只露出封面：外側圖的最右邊那一折
+  const item=p=>{const h=HASH(p.id),N=FOLD(p)||1,ar=p.ar/N;
+    return `<button type="button" class="po-it${ar>1.1?' po-w':''}" data-po="${E(p.id)}" style="--ar:${ar};--r:${[-1.6,1.2,-.8,1.8,-1.2,.7][h%6]}deg;--s:${[1,.9,1,.94][(h>>>4)%4]}" aria-label="${E(`${p.n}，${K[p.k]}海報${p.img2?'，正反兩面':p.bt?'，背面有一段話':''}`)}" aria-haspopup="dialog"><img ${IMGA(E(p.img),`(max-width:760px) ${90*N}vw, ${560*N}px`)}${N>1?' style="object-position:100%"':''} alt="" loading="lazy" decoding="async">${p.img2?'<span class="po-two" aria-hidden="true">'+(p.fold?'可以打開':'正反兩面')+'</span>':p.bt?'<span class="po-two" aria-hidden="true">翻過來看</span>':p.holo?'<span class="po-two" aria-hidden="true">雷射變色</span>':''}</button>`};
   const render=()=>{cur=ALL.filter(p=>!kind||p.k===kind);const n=cur.length;
     wall.style.setProperty('--h',(n<4?470:n<7?390:330)+'px');wall.innerHTML=cur.map(item).join('');
     box.querySelectorAll('[data-pk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pk===kind))};
@@ -50,7 +52,7 @@
   // leaf 0 合起來只看到封面、1 打開封面、2 全部攤開；中間那折不動，左右兩折繞著摺線往前蓋。
   // 對折一次（fold:2）：外側攤開是「封底｜封面」、內側是「左頁｜右頁」，右頁不動、只有左邊那折會翻，leaf 只有 0、1
   // 停著的時候每折是一整片；翻的時候換成 NS 條直條接起來，才彎得像紙
-  const FOLD=p=>p.fold&&p.img2?p.fold===2?2:3:0,NS=14,RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const NS=14,RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
   const foldHTML=p=>{const N=FOLD(p),bg=(u,x,n)=>`background-image:url('${E(u)}'),url('${E(IMG(u,'f'))}');background-size:${n*100}% 100%;background-position:${x/(n-1)*100}% 0`;
     const pg=(k,u,x,n)=>`<i class="po-pg ${k}" style="${bg(u,x,n)}"><b></b></i>`;
     const lf=(s,a,b)=>{let h='';for(let i=NS-1;i>=0;i--){const c=s==='l'?NS-1-i:i;h=`<div class="po-st">${pg('a',p.img2,a*NS+c,N*NS)}${pg('b',p.img,b*NS+NS-1-c,N*NS)}${h}</div>`}
