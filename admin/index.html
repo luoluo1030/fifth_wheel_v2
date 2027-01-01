@@ -4430,7 +4430,7 @@ async function gzLoad(){const t=await (await fetch('../index.html',{cache:'no-st
   for(const k of Object.keys(GZK)){const l=t.split('\n').find(l=>l.startsWith('const '+k+'=['));P[k]=l?JSON.parse(l.slice(k.length+7).replace(/;\s*$/,'')):[]}
   try{P.CD=await (await fetch('../cards/cd.json',{cache:'no-store'})).json()}catch(e){}
   GZP=P;P.pick={};P.lab={};
-  for(const k of Object.keys(GZK)){if(k==='CD')continue;for(const x of P[k]){const r=k+':'+gzId(k,x),d=x.d||x.got||x.ed||'';let n=`${GZK[k]}｜${gzName(k,x)||'未命名'}${d?'（'+d+'）':''}`;if(P.pick[n])n+=' #'+gzId(k,x);P.pick[n]=r;P.lab[r]=n}}
+  for(const k of Object.keys(GZK)){if(k==='CD')continue;for(const x of P[k]){const r=k+':'+gzId(k,x),d=[x.d,x.got,x.ed].find(v=>/^\d{4}-\d\d/.test(v))||'';let n=`${GZK[k]}｜${gzName(k,x)||'未命名'}${d?'（'+d+'）':''}`;if(P.pick[n])n+=' #'+gzId(k,x);P.pick[n]=r;P.lab[r]=n}}
   return P}
 const gzYm=s=>{const m=/^(\d{4})-(\d\d)$/.exec(s||'');return m?`${m[1]} 年 ${+m[2]} 月`:s};
 function renderGz(){const A=Object.values(GZS).sort((a,b)=>String(b.id).localeCompare(String(a.id)));
