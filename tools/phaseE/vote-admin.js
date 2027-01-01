@@ -1,5 +1,5 @@
-/* 後台「🗳 每月投票」分頁（GitHub 版後台）
-   資料在 fw-live Worker（KV「vote」「votehist」），權限和 💌 提問箱共用（GitHub 登入或小工具密碼）。
+/* 後台「每月投票」分頁（GitHub 版後台）
+   資料在 fw-live Worker（KV「vote」「votehist」），權限和 提問箱共用（GitHub 登入或小工具密碼）。
    從許願池挑 2～8 款（也可以手動加），設定截止日，按「儲存並開放」前台就會出現；「結算並封存」會留下最後結果。 */
 (()=>{
   const FW=window.FW;if(!FW||!document.getElementById('p-vote'))return;
@@ -10,7 +10,7 @@
   const A=()=>FW.askAdm;
   async function call(body){
     const a=A();if(!a||!a.base())throw new Error('還沒設定直播小工具 Worker');
-    const tk=await a.atok();if(!tk)throw new Error('請先用 GitHub 登入，或在 💌 提問箱分頁輸入小工具密碼');
+    const tk=await a.atok();if(!tk)throw new Error('請先用 GitHub 登入，或在 提問箱分頁輸入小工具密碼');
     const r=await fetch(a.base()+'/api/vote/admin',{method:'POST',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify(body)});
     const d=await r.json().catch(()=>({}));
     if(r.status===401)throw new Error(a.bad401());

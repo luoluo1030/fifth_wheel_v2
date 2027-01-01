@@ -1,8 +1,8 @@
 # Phase 3 後台改動：由 tools/phase0/build_admin.py 以 exec 載入（共用 s 與 rep）
 # 3.3 場控 HUD：導覽按鈕、分頁
-rep('<button role="tab" aria-selected="false" data-p="sch">週表<small>每週直播時間</small></button>','<button role="tab" aria-selected="false" data-p="sch">週表<small>每週直播時間</small></button>\n      <button role="tab" aria-selected="false" data-p="hud">🎛 場控 HUD<small>開台時放第二螢幕</small></button>')
+rep('<button role="tab" aria-selected="false" data-p="sch">週表<small>每週直播時間</small></button>','<button role="tab" aria-selected="false" data-p="sch">週表<small>每週直播時間</small></button>\n      <button role="tab" aria-selected="false" data-p="hud">場控 HUD<small>開台時放第二螢幕</small></button>')
 rep('<section class="panel" id="p-deal" role="tabpanel">','''<section class="panel fw-hud" id="p-hud" role="tabpanel">
-    <div class="bar"><h2>🎛 場控 HUD</h2><span class="note" style="margin:0">開台時放在第二螢幕。序號和工商內容只在這裡顯示，不會同步到網站或 OBS。</span><span class="fw-hclk" id="fwHudClock"></span><button class="btn" type="button" id="fwHudFs">⛶ 全螢幕</button></div>
+    <div class="bar"><h2>場控 HUD</h2><span class="note" style="margin:0">開台時放在第二螢幕。序號和工商內容只在這裡顯示，不會同步到網站或 OBS。</span><span class="fw-hclk" id="fwHudClock"></span><button class="btn" type="button" id="fwHudFs">⛶ 全螢幕</button></div>
     <form id="fwHudTok" class="card" hidden><label>直播小工具密碼（Worker 的 ADMIN_TOKEN 或 MOD_TOKEN，只存在這台裝置）<input name="tok" type="password" autocomplete="off" required></label><button class="btn p">存在這台裝置</button></form>
     <div class="fw-hg">
       <div class="card"><h3>📣 本場工商必念</h3><div id="fwHudDeal"></div></div>

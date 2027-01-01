@@ -1,6 +1,6 @@
-/* 💝 特別感謝（2026-12-19）：網站「粉絲互動 → 特別感謝」（#thanks）的片尾名單
+/* 特別感謝（2026-12-19）：網站「粉絲互動 → 特別感謝」（#thanks）的片尾名單
    build_admin_gh.py 把這段放進後台主程式（跟年表同一層），所以可以直接用 db、save、esc、toast、twoStep、newId。
-   上半部：Twitch 訂閱者（資料在 fw-live Worker，權限和 💌 提問箱共用）：連結狀態、連結網址、不公開名單、立即更新。
+   上半部：Twitch 訂閱者（資料在 fw-live Worker，權限和 提問箱共用）：連結狀態、連結網址、不公開名單、立即更新。
    下半部：手動感謝名單，thanks 集合，一筆一個人：n 名字 r 分類 x 一句感謝 who link order pub（沒有私人欄位，全部會上網站）。 */
 let TYS={};
 const TYR=['合作夥伴','Mod','繪師','剪輯','技術協力','贊助','特別感謝'];
@@ -30,7 +30,7 @@ function tyForm(x){x=x||{id:'',pub:true,r:'特別感謝'};
   $('tyF').scrollIntoView({block:'start',behavior:'smooth'})}
 /* Twitch 訂閱者：呼叫 fw-live Worker /api/subs/admin（GitHub 登入就是管理員） */
 async function tyCall(body){const a=FW.askAdm;if(!a||!a.base())throw new Error('還沒設定直播小工具 Worker');
-  const tk=await a.atok();if(!tk)throw new Error('請先用 GitHub 登入，或在 💌 提問箱分頁輸入小工具密碼');
+  const tk=await a.atok();if(!tk)throw new Error('請先用 GitHub 登入，或在 提問箱分頁輸入小工具密碼');
   const r=await fetch(a.base()+'/api/subs/admin',{method:'POST',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify(body)});
   const d=await r.json().catch(()=>({}));
   if(r.status===401)throw new Error(a.bad401());
