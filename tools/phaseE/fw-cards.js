@@ -222,7 +222,8 @@ const FWcardsInit=()=>{
       {id:'cd5',n:'示範全圖卡',f:svg('#83fff7','#7894ff','示範全圖卡'),set:'示範系列 第 2 彈',no:'095/090',lang:'日文',rar:'AR',kind:'raw',holo:'full',who:'n',got:'2026-12-01'},
       {id:'cd6',n:'示範鑑定卡 B',f:svg('#f6eedd','#bfb29d','示範鑑定卡 B'),set:'示範系列 第 2 彈',no:'001/090',lang:'英文',rar:'R',kind:'slab',holo:'holo',gco:'BGS',gr:'9.5',who:'l',got:'2026-07-20'},
       {id:'cd7',n:'示範擴充包',f:svg('#ffd6f0','#a33ea1','示範擴充包'),set:'示範系列 第 3 彈',lang:'日文',kind:'pack',qty:3,who:'b',got:'2026-12-10'},
-      {id:'cd8',n:'示範特典包',f:svg('#d8f5ff','#2f7ac0','示範特典包'),set:'活動特典',lang:'中文',kind:'pack',who:'l',got:'2026-11-20'}]};
+      {id:'cd8',n:'示範特典包',f:svg('#d8f5ff','#2f7ac0','示範特典包'),set:'活動特典',lang:'中文',kind:'pack',who:'l',got:'2026-11-20'},
+      {id:'cd9',n:'示範橫式卡',f:svg('#ffe9a8','#3f8a5c','示範橫式卡'),set:'示範系列 第 3 彈',no:'050/090',lang:'英文',rar:'R',kind:'raw',land:'1',holo:'none',who:'l',got:'2026-12-05'}]};
   const SRC=(typeof CD!=='undefined'&&Array.isArray(CD))?CD:[];
   const L=(SRC.length?SRC:(/[?&](mock=true|cdemo=1)\b/.test(location.search)?demo():[])).filter(c=>c&&c.n).map(c=>({...c,f:fx(c.f),b:fx(c.b),x:fx(c.x),kind:KN[c.kind]?c.kind:'raw',holo:c.kind!=='pack'&&c.kind!=='frame'&&c.holo in HN?c.holo:'none'}));
   if(!L.length){box.innerHTML='<p class="small">卡牌櫃整理中，第一批收藏很快就會上架！</p>';return}
