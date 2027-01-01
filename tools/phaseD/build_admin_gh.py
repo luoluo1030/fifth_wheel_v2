@@ -372,6 +372,23 @@ rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="pan
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-gazette-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startTreasure();startPosters();', 'startTreasure();startGazette();startPosters();')
+# 48. 語錄辭典、年度大賞（2027-01-02，fw-lexi-admin.js、fw-awards-admin.js；lexi、awards 集合 → 網站 #lexicon、#awards）；評論表單加成員短評和受害者名單
+rep(TYBTN, '<button role="tab" aria-selected="false" data-p="lx">語錄辭典<small>口頭禪、暗號、團內梗</small></button><button role="tab" aria-selected="false" data-p="aw">年度大賞<small>人氣大賞和金馬桶獎</small></button>' + TYBTN)
+rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-lx" role="tabpanel">
+    <div class="bar"><h2>語錄辭典</h2><span class="note" style="margin:0">網站「語錄辭典」，從紀念品店的台內梗詞典或全站搜尋進去。「粉絲專區」原本填的台內梗也會一起列，這裡填了同一個詞就以這裡為準。</span></div>
+    <div style="margin-bottom:12px"><button class="btn p" type="button" id="lxNew">＋ 新增一條</button></div>
+    <div id="lxEdit"></div><div class="pphg" id="lxList"></div>
+  </section>
+  <section class="panel" id="p-aw" role="tabpanel">
+    <div class="bar"><h2>年度大賞</h2><span class="note" style="margin:0">網站「歷屆大賞展牆」。入圍名單填好、狀態改成「開放投票」才會出現在網站；截止隔天按「結算」，結果就永久留在展牆上。</span></div>
+    <div style="margin-bottom:12px"><button class="btn p" type="button" data-awnew="pop">＋ 新增人氣大賞</button> <button class="btn p" type="button" data-awnew="gold">＋ 新增金馬桶獎</button></div>
+    <div id="awEdit"></div><div class="pphg" id="awList"></div>
+  </section>
+  <section class="panel" id="p-pet" role="tabpanel">''')
+rep('function startPets(){', open(os.path.join(here, 'fw-lexi-admin.js'), encoding='utf-8').read() + open(os.path.join(here, 'fw-awards-admin.js'), encoding='utf-8').read() + 'function startPets(){')
+rep('startTreasure();startGazette();', 'startTreasure();startGazette();startLexi();startAwards();')
+rep('placeholder="想說什麼都寫，換行會保留">${esc(r.t)}</textarea></label>', 'placeholder="想說什麼都寫，換行會保留">${esc(r.t)}</textarea></label>\n      ${moHtml(\'quip\',r)}${moHtml(\'vic\',r)}')
+rep("await save(db.doc('reviews/'+rvCur),{id:+rvGame,", "await save(db.doc('reviews/'+rvCur),{...moClean(moRead(f)),id:+rvGame,")
 # 42. 館員證（2026-12-25，fw-crew-admin.js；crew 集合 → 「關於伍輪」介紹卡、成員頁和博物館的工作證）
 rep(TYBTN, '<button role="tab" aria-selected="false" data-p="cw">館員證<small>成員介紹與工作證</small></button>' + TYBTN)
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-cw" role="tabpanel">
@@ -535,8 +552,8 @@ rep("{k:'story',label:'收藏小故事',type:'textarea',full:1,max:800},{k:'col'
 rep("    if(await save(db.doc('vinyl/'+d.id),d,", "    if(d.tk&&d.tr.length){const z=t=>String(t).toLowerCase().replace(/^[a-f]\\d+[.、\\s]+/i,'').replace(/\\s/g,'');if(!d.tr.some(t=>z(t)===z(d.tk)||z(t).includes(z(d.tk)))){$('vinMsg').textContent='「私心推薦」的歌名在曲目裡找不到，請照曲目的寫法填';return}}\n    if(await save(db.doc('vinyl/'+d.id),d,")
 rep("${C.fields.map(f=>field(f,f.type==='parts'?r:r[f.k])).join('')}", "${C.fields.map(f=>field(f,f.type==='parts'?r:r[f.k])).join('')}${moHtml(C.coll,r)}")
 rep("{...(C.keep?C.keep(old):{}),...v,id}", "moClean({...(C.keep?C.keep(old):{}),...v,...moRead(e.target),id})")
-rep('      <label class="full">備註（只在後台看得到）<textarea name="note" maxlength="600" style="min-height:70px" placeholder="例如：要降兩個 key">', '      ${moHtml(\'songs\',r)}\n      <label class="full">備註（只在後台看得到）<textarea name="note" maxlength="600" style="min-height:70px" placeholder="例如：要降兩個 key">')
-rep("const ok=await save(db.doc('songs/'+id),{id,t,", "const nt=moRead(e.target).nt;const ok=await save(db.doc('songs/'+id),{...(nt?{nt}:{}),id,t,")
+rep('      <label class="full">備註（只在後台看得到）<textarea name="note" maxlength="600" style="min-height:70px" placeholder="例如：要降兩個 key">', '      ${moHtml(\'songs\',r)}${moHtml(\'songmood\',r)}\n      <label class="full">備註（只在後台看得到）<textarea name="note" maxlength="600" style="min-height:70px" placeholder="例如：要降兩個 key">')
+rep("const ok=await save(db.doc('songs/'+id),{id,t,", "const{nt,jm}=moRead(e.target);const ok=await save(db.doc('songs/'+id),{...(nt?{nt}:{}),...(jm?{jm}:{}),id,t,")
 rep("""  <div class="full" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn p">存檔</button><button class="btn" type="button" data-pclose>""", """  ${moHtml('pets',p)}<div class="full" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn p">存檔</button><button class="btn" type="button" data-pclose>""")
 rep("save(db.doc('pets/'+id),{...old,...v,id},", "save(db.doc('pets/'+id),moClean({...old,...v,...moRead(f),id}),")
 rep('data-set="hover">設為滑過照片</button>', 'data-set="hover">設為滑過照片</button><button class="btn" type="button" data-set="hph">${p.hph===x.id?\'✓ \':\'\'}第一次到家</button><button class="btn" type="button" data-set="bph">${p.bph===x.id?\'✓ \':\'\'}小時候</button>')

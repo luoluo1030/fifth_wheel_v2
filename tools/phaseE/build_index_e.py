@@ -784,7 +784,7 @@ rep('''<div class="pttags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</
 rep('<h3 style="font-size:26px;margin:40px 0 0">📷 相片牆 <small style="font-size:15px;color:var(--soft)">', '<h3 class="rm-s">相片牆 <small>')
 rep('<h3 style="font-size:26px;margin:40px 0 0">📔 ${esc(p.name)}的日記</h3>', '<h3 class="rm-s">${esc(p.name)}的日記</h3>')
 rep("window.__petShow=show;", "window.__petShow=id=>{show(id);window.FWpetnow?.()};")
-ONROOM = ':is(' + ','.join('#' + h for h in ROOMS + ['games-roll', 'games-tomb', 'm-l', 'm-n', 'vote', 'obs-tools', 'myshow', 'keep', 'draw-live', 'lost', 'gazette', 'show']) + ')'   # 後四頁是 fw-roll.js、fw-member.js、fw-vote.js 做出來的，佈景寫在那三支裡
+ONROOM = ':is(' + ','.join('#' + h for h in ROOMS + ['games-roll', 'games-tomb', 'm-l', 'm-n', 'vote', 'obs-tools', 'myshow', 'keep', 'draw-live', 'lost', 'gazette', 'lexicon', 'awards', 'show']) + ')'   # 後四頁是 fw-roll.js、fw-member.js、fw-vote.js 做出來的，佈景寫在那三支裡
 for f in ['fw-room', 'fw-vinylroom', 'fw-songsroom', 'fw-cardsroom', 'fw-closetroom', 'fw-gearroom', 'fw-timelineroom', 'fw-toysroom', 'fw-wantroom', 'fw-treasureroom', 'fw-filmsroom', 'fw-booksroom', 'fw-fanartroom', 'fw-postersroom', 'fw-lobby', 'fw-kusoroom', 'fw-petsroom', 'fw-rollroom', 'fw-tombroom', 'fw-memberroom', 'fw-voteroom']:
     rep('</head>', f'<style id="{f}">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read().replace('@ROOM 由', 'ROOM 由').replace('@ROOM', ONROOM) + '</style>\n</head>')
 rep('</body>', '<script id="fw-roomjs">\n' + open(os.path.join(here, 'fw-room.js'), encoding='utf-8').read() + '</script>\n</body>')
@@ -1099,12 +1099,16 @@ rep("const l=L.filter(c=>!cw||chn(c)===cw||pps(c).includes(cw));document.getElem
 css = open(os.path.join(here, 'fw-more.css'), encoding='utf-8').read()
 rep('</head>', '<style id="fw-morecss">\n' + css + '</style>\n</head>')
 rep('<script id="fw-askjs">', '<script id="fw-morejs">\n' + open(os.path.join(here, 'fw-more.js'), encoding='utf-8').read() + '</script>\n<script id="fw-askjs">')
-for f in ['fw-first', 'fw-show', 'fw-bday', 'fw-lab', 'fw-quad', 'fw-toyset', 'fw-gazette']:
+for f in ['fw-first', 'fw-show', 'fw-bday', 'fw-lab', 'fw-quad', 'fw-toyset', 'fw-gazette', 'fw-juke', 'fw-lexicon', 'fw-awards']:
     rep('</head>', f'<style id="{f}css">\n' + open(os.path.join(here, f + '.css'), encoding='utf-8').read() + '</style>\n</head>')
     rep('</body>', f'<script id="{f}js">\n' + open(os.path.join(here, f + '.js'), encoding='utf-8').read() + '</script>\n</body>')
 # 2027-01-02：館刊 #gazette 的資料行（資料 repo 的 gazette 集合匯出）；鑑定短評後面簽上本人的簽名（fw-more.js 的 sign）
-rep('<script id="fw-gazettejs">', '<script id="fw-gzdata">\nconst GZ=[];\n</script>\n<script id="fw-gazettejs">')
+rep('<script id="fw-gazettejs">', '<script id="fw-gzdata">\nconst GZ=[];\nconst LX=[];\nconst AW=[];\n</script>\n<script id="fw-gazettejs">')
 rep("${r.s?`<q>${esc(r.s)}</q>`:''}<button class=\"ks-ct\"", "${r.s?`<q>${esc(r.s)}</q>${window.FWmo?.sign(R.who,'ks-sg')||''}`:''}<button class=\"ks-ct\"")
+# 2027-01-02：成員短評和受害者名單放在鑑定報告下面，精華卡片下面放前因後果（fw-more.js）
+rep('${say(top)}</div>', "${say(top)}${window.FWmo?.rv(top)||''}</div>")
+rep('${say(r)}${seal(r)}</article>', "${say(r)}${seal(r)}${window.FWmo?.rv(r)||''}</article>")
+rep("${mds(c).length?`<p class=\"mo-md\">", "${window.FWmo?.clip(c)||''}${mds(c).length?`<p class=\"mo-md\">")
 # 2027-01-01：黑膠收藏間的「我們的聆聽設備」（fw-hifi.js／.css，資料 HF）。和實況裝備庫（GR）分開，裝備庫的說明和分類不再提聽黑膠
 rep('  <div id="vroom"></div>\n', '  <div id="vroom"></div>\n  <div id="hfroom"></div>\n')
 rep('伍輪開台、唱歌、聽黑膠用的器材', '伍輪開台、唱歌用的器材')

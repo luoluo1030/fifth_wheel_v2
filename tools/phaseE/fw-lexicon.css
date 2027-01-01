@@ -1,0 +1,7 @@
+/* 語錄辭典（fw-lexicon.js）：一條一張索引卡 */
+.lx-q{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}.lx-q label{flex:1 1 260px;display:flex;gap:10px;align-items:center}.lx-q input{flex:1;min-width:0;min-height:44px;padding:0 12px;border:2px solid #805035;background:#fffaf0;color:#3f231b;font:inherit}
+#lxl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px;margin-top:18px}
+.lx-i{padding:18px 20px;border:1px solid #c79f6c;border-top:10px solid #a0502c;background:#fff8e8;color:#3f231b;box-shadow:0 5px 10px rgba(43,20,16,.35)}
+.lx-i h3{margin:0;font-size:24px;color:#6b2a14;overflow-wrap:anywhere}.lx-i p{margin:8px 0 0;color:#3f231b}.lx-al{font-size:15px}.lx-d{font-size:18px}
+.lx-i dl{margin:10px 0 0}.lx-i dl div{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px dashed #c79f6c}.lx-i dt{font-size:15px;color:#6b4a38}.lx-i dd{margin:0;overflow-wrap:anywhere}.lx-i .btn{margin-top:12px}
+#lxl>p{color:inherit}

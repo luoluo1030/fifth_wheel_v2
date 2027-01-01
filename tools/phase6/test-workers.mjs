@@ -66,6 +66,14 @@ const P=(b,t,x={})=>({method:'POST',headers:t?{Authorization:'Bearer '+t}:{},bod
   const st=[];for(let i=0;i<11;i++)st.push((await v('a1','wait','d','5.5.5.5')).status);ok(st.filter(x=>x===200).length===10&&st[10]===429,'想入手投票：10 分鐘最多 10 次');
   const j=await(await call(env,'/api/want')).json();ok(j.n.a1.buy===1&&j.n.a1.wait===1&&!env.LIVE.writes.length,'想入手投票：看得到票數、不寫 KV');
   ok((await call(mk(false),'/api/want')).status===503,'想入手投票：計數器不能用時老實說');globalThis.fetch=F}
+// ---- 年度大賞 /api/award：每個獎分開算、可以改票、截止後和沒列出來的選項都不收、不寫 KV（2027-01-02）
+{const env=mk(true),F=globalThis.fetch,C={live:['o1','o2'],pet:['o1']};globalThis.fetch=async()=>Response.json([{id:'2099-pop',from:'2020-01-01',to:'2099-12-31',c:C},{id:'2020-gold',to:'2020-12-31',c:{best:['o1','o2']}},{id:'2098-pop',from:'2098-01-01',to:'2098-12-31',c:C}]);
+  const v=async(id,c,k,d)=>(await call(env,'/api/award',{method:'POST',headers:{'CF-Connecting-IP':'5.2.0.'+Math.random()},body:JSON.stringify({id,c,k,v:d.repeat(16)})})).status;
+  ok(await v('2099-pop','live','o1','a')===200&&await v('2099-pop','live','o1','b')===200&&await v('2099-pop','live','o1','b')===200&&await v('2099-pop','live','o2','b')===200&&await v('2099-pop','pet','o1','a')===200,'年度大賞：投票、重複投、改票都收');
+  ok(await v('2020-gold','best','o1','a')===403&&await v('2098-pop','live','o1','a')===403&&await v('2097-pop','live','o1','a')===403,'年度大賞：截止、還沒開始、沒有這一屆都不收');
+  ok(await v('2099-pop','pet','o2','a')===400&&await v('2099-pop','toString','o1','a')===400&&await v('2099-pop','clip','o1','a')===400&&await v('x','live','o1','a')===400,'年度大賞：沒有的獎項和選項不收');
+  const j=await(await call(env,'/api/award?id=2099-pop')).json();ok(j.n.live.o1===1&&j.n.live.o2===1&&j.n.pet.o1===1&&!env.LIVE.writes.length,'年度大賞：各獎票數正確、不寫 KV '+JSON.stringify(j.n));
+  ok((await call(env,'/api/award?id=zz')).status===400&&(await call(mk(false),'/api/award?id=2099-pop')).status===503,'年度大賞：格式不對、計數器不能用時老實說');globalThis.fetch=F}
 // ---- 直播抽選台（2026-12-31）
 {const env=mk(true);env.MOD_TOKEN='mod';const G0=async()=>(await call(env,'/api/stage')).json(),po=(b,t='mod')=>call(env,'/api/stage',P(b,t));
   ok((await po({op:'put',rev:0,s:{a:1},p:null},'')).status===401&&(await po({op:'get'},'nope')).status===401,'抽選台：沒有密碼不能遙控');

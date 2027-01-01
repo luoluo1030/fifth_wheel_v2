@@ -14,6 +14,7 @@
     const pet=k==='PDI'&&A(()=>PETS).find(p=>p.id===x.pet);
     return{k,id,x,n:k==='RV'?window.FWkuso?.name(x):k==='PDI'?`${pet?.name||'小夥伴'}：${x.t}`:x.t&&['VN','OF','TL','SG'].includes(k)?x.t:x.n||x.name||x.title||x.t,img:k==='RV'?window.FWkuso?.pic(x):k==='PDI'?pet?.cover:x.f||x.img||x.cover||'',
       sub:k==='VN'?x.a:k==='OF'?x.d.replace(/-/g,'/'):k==='FA'?x.ar:k==='SG'?x.a:k==='PETS'?x.sp||x.kd:k==='BK'?x.au:k==='TL'?'':k==='PDI'?x.d.replace(/-/g,'/'):'',h:k==='PETS'?'pet/'+encodeURIComponent(id):KN[k][1]}};
+  const go=r=>{const o=find(r);if(!o)return;location.hash='#'+o.h;setTimeout(()=>{try{OPEN[o.k]?.(o.id,o.x)}catch(x){}},200)};
   const ym=s=>{const m=/^(\d{4})-(0[1-9]|1[0-2])$/.exec(s||'');return m?`${m[1]} 年 ${+m[2]} 月`:''},sl=d=>String(d||'').replace(/-/g,'/');
   const demo=[{id:'2027-01',no:'第二期',t:'示範：新年第一期',word:'這裡是示範文字。',by:'l',nxt:'示範預告'},{id:'2026-12',no:'創刊號',t:'示範：開館的那個月',word:'這裡是示範文字。',by:'l',live:[{d:'2026-12-11',t:'示範大事'}],arr:A(()=>VN).slice(0,1).map(v=>({r:'VN:'+v.id,x:'示範短評'})),st:[['VN',17]],wear:A(()=>OF).slice(0,1).map(v=>({r:'OF:'+v.id})),let:[{f:'示範讀者',x:'示範來信'}]}];
   let draft=null;if(q.get('gzdraft')==='1')try{draft=JSON.parse(localStorage.getItem('fw-gz-draft'))}catch(e){}
@@ -37,10 +38,10 @@
     draw();
     box.addEventListener('click',e=>{const i=e.target.closest('[data-gi]'),b=e.target.closest('[data-gz]');
       if(i){cur=D.find(p=>p.id===i.dataset.gi);draw();const u=new URL(location.href);u.searchParams.set('issue',cur.id);history.replaceState(history.state,'',u);box.querySelector(`[data-gi="${cur.id}"]`)?.focus();return}
-      if(b){const o=find(b.dataset.gz);if(!o)return;location.hash='#'+o.h;setTimeout(()=>{try{OPEN[o.k]?.(o.id,o.x)}catch(x){}},200)}});
+      if(b)go(b.dataset.gz)});
     if(D.length&&!draft){document.querySelector('#museum .lb-way')?.insertAdjacentHTML('beforeend',`<a class="btn" href="#gazette">看館刊</a>`);
       (window.FWSX=window.FWSX||[]).push(add=>D.forEach(p=>add('館刊',`${ym(p.id)}館刊`,p.t||p.no||'',()=>{location.hash='#gazette';const b=box.querySelector(`[data-gi="${p.id}"]`);b?.click()})))}
-    window.FWgazette={list:()=>D.slice(),find};
+    window.FWgazette={list:()=>D.slice(),find,go};
   }
   FWK.en({'伍輪館刊':'Museum gazette','伍輪博物館館刊':'Fifth Wheel Museum Gazette','博物館每個月一份的小報：這個月發生什麼事、誰搬進館裡、大家在聽什麼。':'A monthly paper from the museum: what happened, what moved in and what we have been playing.','館長的話':'From the curator','月底館藏盤點':'Collection at month end','本月大事':'This month','新進館藏':'New in the museum','大狼點唱室':"Wolf's jukebox",'小夥伴近況':'Pet news','本月穿搭':'Outfits','讀者來信':'Letters','下期預告':'Next issue','看館刊':'Read the gazette','創刊號':'First issue','創刊號還在編輯桌上，出刊後會放在這裡。':'The first issue is still on the desk. It will appear here once it is out.',
     '黑膠唱片':'Records','裝備':'Gear','穿搭':'Outfits','影集和動畫':'Shows and anime','二創作品':'Fan art','公仔':'Figures','口袋店家':'Food finds','小夥伴':'Pets','小夥伴日記':'Pet diary','鑑定報告':'Reviews'},

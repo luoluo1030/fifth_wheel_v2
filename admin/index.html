@@ -359,7 +359,7 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
     </div></div>
     <div class="grp" data-g="life"><button type="button" class="gt" aria-expanded="false" aria-haspopup="true">生活與收藏 <i>▾</i></button><div class="menu" role="group" aria-label="生活與收藏">
       <button role="tab" aria-selected="false" data-p="song">歌回圖鑑<small>唱過的歌與演唱紀錄</small></button>
-      <button role="tab" aria-selected="false" data-p="vin">黑膠收藏<small>博物館的黑膠收藏室</small></button><button role="tab" aria-selected="false" data-p="card">卡牌收藏<small>博物館的卡牌收藏櫃</small></button><button role="tab" aria-selected="false" data-p="outfit">穿搭大衣櫃<small>ChatGPT 每日穿搭</small></button><button role="tab" aria-selected="false" data-p="gear">實況裝備<small>器材與電腦配備</small></button><button role="tab" aria-selected="false" data-p="film">光影放映室<small>動畫、電影、影集、綜藝</small></button><button role="tab" aria-selected="false" data-p="book">藏書閣<small>近期閱讀的書</small></button><button role="tab" aria-selected="false" data-p="art">創意館<small>二創、委託、贈圖</small></button><button role="tab" aria-selected="false" data-p="tl">時光標本室<small>網站與頻道年表</small></button><button role="tab" aria-selected="false" data-p="ts">微奢收藏櫃<small>盒玩、模型、扭蛋</small></button><button role="tab" aria-selected="false" data-p="wt">館長想入手<small>博物館許願櫃的清單</small></button><button role="tab" aria-selected="false" data-p="gn">基因彩蛋<small>博物館鍊金台的組合</small></button><button role="tab" aria-selected="false" data-p="ea">私房藏寶庫<small>飲料、美食、餐廳推薦</small></button><button role="tab" aria-selected="false" data-p="po">定格海報牆<small>海報收藏，可放正反面</small></button><button role="tab" aria-selected="false" data-p="gz">伍輪館刊<small>每個月一期的博物館小報</small></button><button role="tab" aria-selected="false" data-p="cw">館員證<small>成員介紹與工作證</small></button><button role="tab" aria-selected="false" data-p="ty">特別感謝<small>片尾名單與訂閱者</small></button>
+      <button role="tab" aria-selected="false" data-p="vin">黑膠收藏<small>博物館的黑膠收藏室</small></button><button role="tab" aria-selected="false" data-p="card">卡牌收藏<small>博物館的卡牌收藏櫃</small></button><button role="tab" aria-selected="false" data-p="outfit">穿搭大衣櫃<small>ChatGPT 每日穿搭</small></button><button role="tab" aria-selected="false" data-p="gear">實況裝備<small>器材與電腦配備</small></button><button role="tab" aria-selected="false" data-p="film">光影放映室<small>動畫、電影、影集、綜藝</small></button><button role="tab" aria-selected="false" data-p="book">藏書閣<small>近期閱讀的書</small></button><button role="tab" aria-selected="false" data-p="art">創意館<small>二創、委託、贈圖</small></button><button role="tab" aria-selected="false" data-p="tl">時光標本室<small>網站與頻道年表</small></button><button role="tab" aria-selected="false" data-p="ts">微奢收藏櫃<small>盒玩、模型、扭蛋</small></button><button role="tab" aria-selected="false" data-p="wt">館長想入手<small>博物館許願櫃的清單</small></button><button role="tab" aria-selected="false" data-p="gn">基因彩蛋<small>博物館鍊金台的組合</small></button><button role="tab" aria-selected="false" data-p="ea">私房藏寶庫<small>飲料、美食、餐廳推薦</small></button><button role="tab" aria-selected="false" data-p="po">定格海報牆<small>海報收藏，可放正反面</small></button><button role="tab" aria-selected="false" data-p="gz">伍輪館刊<small>每個月一期的博物館小報</small></button><button role="tab" aria-selected="false" data-p="lx">語錄辭典<small>口頭禪、暗號、團內梗</small></button><button role="tab" aria-selected="false" data-p="aw">年度大賞<small>人氣大賞和金馬桶獎</small></button><button role="tab" aria-selected="false" data-p="cw">館員證<small>成員介紹與工作證</small></button><button role="tab" aria-selected="false" data-p="ty">特別感謝<small>片尾名單與訂閱者</small></button>
       <button role="tab" aria-selected="false" data-p="pet">動物夥伴<small>圖鑑、相片牆、日記</small></button>
     </div></div>
     <div class="grp" data-g="crm"><button type="button" class="gt" aria-expanded="false" aria-haspopup="true">粉絲與商務 <i>▾</i></button><div class="menu" role="group" aria-label="粉絲與商務">
@@ -639,6 +639,16 @@ label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
     <div class="bar"><h2>伍輪館刊</h2><span class="note" style="margin:0">網站「博物館 → 看館刊」。勾「公開」的才會刊出，以前的期數都還看得到；沒填的欄目會整塊省略。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="gzNew">＋ 新增一期</button></div>
     <div id="gzEdit"></div><div class="pphg" id="gzList"></div>
+  </section>
+  <section class="panel" id="p-lx" role="tabpanel">
+    <div class="bar"><h2>語錄辭典</h2><span class="note" style="margin:0">網站「語錄辭典」，從紀念品店的台內梗詞典或全站搜尋進去。「粉絲專區」原本填的台內梗也會一起列，這裡填了同一個詞就以這裡為準。</span></div>
+    <div style="margin-bottom:12px"><button class="btn p" type="button" id="lxNew">＋ 新增一條</button></div>
+    <div id="lxEdit"></div><div class="pphg" id="lxList"></div>
+  </section>
+  <section class="panel" id="p-aw" role="tabpanel">
+    <div class="bar"><h2>年度大賞</h2><span class="note" style="margin:0">網站「歷屆大賞展牆」。入圍名單填好、狀態改成「開放投票」才會出現在網站；截止隔天按「結算」，結果就永久留在展牆上。</span></div>
+    <div style="margin-bottom:12px"><button class="btn p" type="button" data-awnew="pop">＋ 新增人氣大賞</button> <button class="btn p" type="button" data-awnew="gold">＋ 新增金馬桶獎</button></div>
+    <div id="awEdit"></div><div class="pphg" id="awList"></div>
   </section>
   <section class="panel" id="p-cw" role="tabpanel">
     <div class="bar"><h2>館員證</h2><span class="note" style="margin:0">「關於伍輪」介紹卡、成員頁和博物館的工作證共用這一份，填的內容都會公開。等級、常玩類型和收藏數會自動算。存檔後約 3 分鐘更新。</span></div>
@@ -2414,7 +2424,7 @@ function startAll(){
   db.collection('sched').onSnapshot(s=>{SCH={};s.docs.forEach(d=>SCH[d.id]=d.data());FW.schw?.overlay(SCH);renderSch();queueAct()},err);
   db.collection('progress').onSnapshot(s=>{GPS={};s.docs.forEach(d=>GPS[d.id]=d.data());renderGp();queueAct()},err);
   db.doc('cfg/wish').onSnapshot(s=>{WCFG=s.exists?{...s.data()}:{};if(!$('wishCfg').contains(document.activeElement))renderWishCfg()},err);
-  startPets();startVinyl();startCards();startOutfits();startGear();startFilms();startBooks();startFanart();startTimeline();startThanks();startToys();startWants();startGenes();startCrews();startHifi();startTreasure();startGames();startStore();startGazette();startPosters();startBinders();
+  startPets();startVinyl();startCards();startOutfits();startGear();startFilms();startBooks();startFanart();startTimeline();startThanks();startToys();startWants();startGenes();startCrews();startHifi();startTreasure();startGames();startStore();startGazette();startLexi();startAwards();startPosters();startBinders();
   ['hl','ann','cases','wish','req'].forEach(c=>db.collection(c).onSnapshot(s=>{DATA[c]={};s.docs.forEach(d=>DATA[c][d.id]=d.data());renderList(c);queueAct()},err));
   if(ADMIN){document.querySelectorAll('nav [data-adm]').forEach(b=>b.hidden=false);
     ['keys','deals'].forEach(c=>db.collection(c).onSnapshot(s=>{DATA[c]={};s.docs.forEach(d=>DATA[c][d.id]=d.data());renderList(c)},e=>console.warn(e)));
@@ -2472,6 +2482,7 @@ function openRv(id,w){rvGame=String(id);const mine=(PEOPLE[myId]||{}).k||'';
       <label class="full">VOD 或精華連結（選填）<input name="v" maxlength="200" value="${esc(r.v||'')}" placeholder="https://"></label>
       <label class="full">一句話短評（卡片上會顯示）<input name="s" maxlength="40" value="${esc(r.s)}" placeholder="例如：物理引擎比我人生還穩定"></label>
       <label class="full">完整評論（點卡片後跳出來看）<textarea name="t" maxlength="1500" placeholder="想說什麼都寫，換行會保留">${esc(r.t)}</textarea></label>
+      ${moHtml('quip',r)}${moHtml('vic',r)}
       <div class="full" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" type="button" data-ai>AI 潤飾＋標籤建議</button><span class="note" style="margin:0">先寫草稿，AI 只給建議，按「套用」才會改。${(r.tg||[]).length?'目前標籤：'+esc(r.tg.join('、')):''}</span></div>
       <div class="full act" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <label class="chk"><input type="checkbox" name="pub"${r.pub?' checked':''}> 公開到網站</label>
@@ -2483,7 +2494,7 @@ function openRv(id,w){rvGame=String(id);const mine=(PEOPLE[myId]||{}).k||'';
 $('rvEdit').addEventListener('submit',e=>{e.preventDefault();gmSave()});
 async function rvSave(f){const v=Object.fromEntries(new FormData(f));
   const sc={};f.querySelectorAll('.scr input').forEach(x=>{if(x.dataset.set==='1')sc[x.name.slice(3)]=+x.value});const vu=(v.v||'').trim();if(vu&&!/^https:\/\//.test(vu)){toast('連結要是 https:// 開頭');return}
-  const ok=await save(db.doc('reviews/'+rvCur),{id:+rvGame,n:GN[rvGame]||'',r:+v.r,f:+v.f,who:v.who,s:v.s.trim(),t:v.t.trim(),pub:!!v.pub,...(Object.keys(sc).length?{sc}:{}),...(vu?{v:vu}:{}),...(v.ver?{ver:v.ver}:{}),...(v.vd?{vd:v.vd}:{}),...(v.vs&&v.vs!=='[]'?{vs:JSON.parse(v.vs)}:{}),...(f.dataset.tg?{tg:JSON.parse(f.dataset.tg)}:(RVS[rvCur]?.tg?{tg:RVS[rvCur].tg}:{}))},v.pub?'已存檔，約 3 分鐘後就會出現在網站':'已存成草稿（不公開）');
+  const ok=await save(db.doc('reviews/'+rvCur),{...moClean(moRead(f)),id:+rvGame,n:GN[rvGame]||'',r:+v.r,f:+v.f,who:v.who,s:v.s.trim(),t:v.t.trim(),pub:!!v.pub,...(Object.keys(sc).length?{sc}:{}),...(vu?{v:vu}:{}),...(v.ver?{ver:v.ver}:{}),...(v.vd?{vd:v.vd}:{}),...(v.vs&&v.vs!=='[]'?{vs:JSON.parse(v.vs)}:{}),...(f.dataset.tg?{tg:JSON.parse(f.dataset.tg)}:(RVS[rvCur]?.tg?{tg:RVS[rvCur].tg}:{}))},v.pub?'已存檔，約 3 分鐘後就會出現在網站':'已存成草稿（不公開）');
   return ok}
 $('rvEdit').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;if(!twoStep(b,'再按一次確定刪除'))return;
   try{await (async r=>{await FW.tm?.snap(r,'刪除');return r.delete()})(db.doc('reviews/'+rvCur));toast('已刪除');setTimeout(gmFill,0)}catch(x){toast('刪除失敗：你可能沒有權限')}});
@@ -2511,7 +2522,7 @@ function openSg(id,preset){sgCur=id||null;const r=(id&&SGS[id])||{t:preset||'',p
       <label class="full">標籤（用逗號分隔，例如：抒情, 動漫, 合唱）<input name="g" maxlength="120" value="${esc((r.g||[]).join(', '))}"></label>
       <div class="full"><b style="font-size:14px">演唱紀錄（${sgPerf.length} 次）</b><span class="note" style="margin:0 0 0 8px">VOD 和精華都選填，網站會優先放精華。Twitch VOD 會過期，想永久留的請補精華。每天早上 6 點會自動補 VOD、列出當天的 Twitch 剪輯。</span><div id="sgPerf" style="margin-top:6px">${sgPerfRows()}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" type="button" data-addp="today">今天又唱了一次</button><button class="btn" type="button" data-addp="">＋ 新增一次（自己填日期）</button></div></div>
-      ${moHtml('songs',r)}
+      ${moHtml('songs',r)}${moHtml('songmood',r)}
       <label class="full">備註（只在後台看得到）<textarea name="note" maxlength="600" style="min-height:70px" placeholder="例如：要降兩個 key">${esc(r.note||'')}</textarea></label>
       <div class="full act" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <label class="chk"><input type="checkbox" name="pub"${r.pub!==false?' checked':''}> 公開到網站</label>
@@ -2531,7 +2542,7 @@ $('sgEdit').addEventListener('submit',async e=>{e.preventDefault();sgSync();cons
   const bad=sgPerf.find(x=>(x.u&&!okUrl(x.u))||(x.c&&!okUrl(x.c)));if(bad){toast('連結要是 https:// 開頭');return}
   const perf=sgPerf.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.d)).map(({u,c,tm,...o})=>({...o,...(u?{u}:{}),...(c?{c}:{}),...(tm?{tm}:{})})).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,300);
   const id=sgCur||sgId();
-  const nt=moRead(e.target).nt;const ok=await save(db.doc('songs/'+id),{...(nt?{nt}:{}),id,t,a:v.a.trim(),l:v.l,who:v.who,g:v.g.split(/[,，、]/).map(x=>x.trim()).filter(Boolean).slice(0,8),perf,note:v.note.trim(),romaji:String(v.romaji||'').trim().slice(0,120),pub:!!v.pub},v.pub?'已存檔，約 3 分鐘後就會出現在網站':'已存成草稿（不公開）');
+  const{nt,jm}=moRead(e.target);const ok=await save(db.doc('songs/'+id),{...(nt?{nt}:{}),...(jm?{jm}:{}),id,t,a:v.a.trim(),l:v.l,who:v.who,g:v.g.split(/[,，、]/).map(x=>x.trim()).filter(Boolean).slice(0,8),perf,note:v.note.trim(),romaji:String(v.romaji||'').trim().slice(0,120),pub:!!v.pub},v.pub?'已存檔，約 3 分鐘後就會出現在網站':'已存成草稿（不公開）');
   if(ok)$('sgEdit').innerHTML=''});
 $('sgnew').addEventListener('click',()=>{const t=$('sgq').value.trim();const hit=t&&sgFind(t);if(hit){openSg(hit)}else openSg(null,t);$('sgq').value=''});
 $('sgq').addEventListener('change',()=>{const hit=sgFind($('sgq').value);if(hit){openSg(hit);$('sgq').value=''}});
@@ -4488,6 +4499,62 @@ function startGazette(){if(!$('gzList'))return;db.collection('gazette').onSnapsh
   const Q=$('gmQuad');if(Q){const o=Array.from({length:10},(_,i)=>`<option>${i+1}</option>`).join('');for(const k of['f','s'])Q.elements[k].innerHTML=o;Q.elements.f.value=Q.elements.s.value='6';
     db.doc('cfg/quad').onSnapshot(s=>{const d=s.exists?s.data():{};for(const k of['f','s'])Q.elements[k].value=String(d[k]>=1&&d[k]<=10?d[k]:6)},err);
     Q.addEventListener('submit',e=>{e.preventDefault();save(db.doc('cfg/quad'),{f:+Q.elements.f.value,s:+Q.elements.s.value},'分界已存檔，約 3 分鐘後會更新到網站')})}}
+/* 語錄辭典（2027-01-02，精修 R07-15）：lexi 集合 → 網站 #lexicon。build_admin_gh.py 放進後台主程式，直接用 db、save、esc、toast、twoStep、newId、moHtml、moRead */
+let LXS={};
+function renderLexi(){const A=Object.values(LXS).sort((a,b)=>String(a.w).localeCompare(String(b.w),'zh-Hant'));
+  $('lxList').innerHTML=A.length?A.map(x=>`<button class="card petc" type="button" data-lxe="${esc(x.id)}"><b>${esc(x.w||'未命名')}</b><span>${esc(String(x.d||'還沒寫意思').slice(0,40))}${x.pub===true?'':'・不公開'}</span></button>`).join(''):'<p class="note">還沒有詞條，按「＋ 新增一條」開始。</p>'}
+function lexiForm(x){x=x||{id:'',pub:true};$('lxEdit').innerHTML=`<form class="card" id="lxF" data-id="${esc(x.id)}" style="margin-bottom:14px"><h3 style="margin:0">${x.id?'編輯':'新增'}詞條</h3>${moHtml('lexi',{...x,al:(x.al||[]).join('、')})}
+    <label class="ck" style="display:flex;align-items:center;gap:8px;margin-top:12px"><input type="checkbox" name="pub" style="width:22px;height:22px;flex:none;margin:0"${x.pub===true?' checked':''}> 公開到網站</label>
+    <p class="note" id="lxMsg" role="status"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" type="submit">存檔</button><button class="btn" type="button" id="lxX">取消</button>${x.id?'<button class="btn" type="button" id="lxDel">刪除</button>':''}</div></form>`;$('lxF').scrollIntoView({block:'start',behavior:'smooth'})}
+function startLexi(){if(!$('lxList'))return;db.collection('lexi').onSnapshot(s=>{LXS={};s.docs.forEach(d=>LXS[d.id]=d.data());renderLexi()},err);
+  const box=$('lxEdit'),msg=t=>{$('lxMsg').textContent=t};$('lxNew').addEventListener('click',()=>lexiForm());
+  $('lxList').addEventListener('click',e=>{const b=e.target.closest('[data-lxe]');if(b)lexiForm(LXS[b.dataset.lxe])});
+  box.addEventListener('click',async e=>{if(e.target.id==='lxX'){box.innerHTML='';return}if(e.target.id!=='lxDel'||!twoStep(e.target,'確定刪除這一條？'))return;
+    try{const r=db.doc('lexi/'+$('lxF').dataset.id);await FW.tm?.snap(r,'刪除');await r.delete();box.innerHTML='';toast('已刪除')}catch(x){toast('刪除失敗')}});
+  box.addEventListener('submit',async e=>{e.preventDefault();const F=e.target,d=moClean({...moRead(F),id:F.dataset.id||newId('lx'),pub:F.elements.pub.checked}),z=s=>String(s).normalize('NFKC').toLowerCase().replace(/\s/g,'');
+    if(!d.w){msg('請填原本的說法');return}if(d.u&&!/^https:\/\//.test(d.u)){msg('影片連結要是 https:// 開頭');return}
+    d.al=String(d.al||'').split(/[、,，\n]/).map(x=>x.trim()).filter(Boolean).slice(0,12);
+    const K=[d.w,...d.al].map(z),o=Object.values(LXS).find(x=>x.id!==d.id&&[x.w,...(x.al||[])].some(s=>K.includes(z(s))));if(o){msg(`「${o.w}」已經有同樣的說法，請直接編輯那一條`);return}
+    if(await save(db.doc('lexi/'+d.id),d,d.pub?'詞條已存檔，約 3 分鐘後會更新到網站':'已存檔；沒勾公開，所以不會上網站'))box.innerHTML=''})}
+/* 年度大賞和金馬桶獎（2027-01-02，精修 R04-09、R10-17）：awards 集合（編號＝年份-pop／年份-gold）→ 網站 #awards
+   狀態 st：draft 草稿（不匯出）、open 開放投票、done 已結算。入圍名單 c[獎項].n 由成員決定；r 是「種類:編號」指到網站展品，也可以只寫名字。
+   投票期間不能換掉選項的代號 k，所以改名字會保留原本的票；移除入圍，那個選項的票就不算。
+   結算：截止隔天才能按，這時 Worker 已經不收票，把票數 v 和得獎者 w（同票並列）寫進資料，之後不再跟著變。挑展品共用 fw-gazette-admin.js 的清單 */
+let AWS={};
+const AWN={pop:['年度人氣大賞',[['live','年度最佳直播',['TL','HL']],['kuso','年度最糞遊戲',['RV']],['fit','年度最喜歡的穿搭',['OF']],['pet','年度最可愛小夥伴',['PETS']],['song','年度最佳歌回',['SG']],['clip','年度最佳名場面',['HL']]]],
+  gold:['金馬桶獎',[['best','年度最佳糞作',['RV']],['mind','最大精神污染',['RV']],['nobuy','最不值得購買',['RV']],['show','最佳節目效果',['RV']],['wow','最意外神作',['RV']],['victim','最佳受害者',[]],['refund','退款速度最快',['RV']],['again','最值得重新鑑定',['RV']]]]};
+const AWST={draft:'草稿，還沒上網站',open:'開放投票',done:'已結算'};
+function renderAwards(){const A=Object.values(AWS).sort((a,b)=>String(b.id).localeCompare(String(a.id)));
+  $('awList').innerHTML=A.length?A.map(a=>`<button class="card petc" type="button" data-awe="${esc(a.id)}"><b>${esc(a.y)} ${AWN[a.s]?.[0]||''}</b><span>${AWST[a.st]||''}${a.to?'・截止 '+esc(a.to):''}</span></button>`).join(''):'<p class="note">還沒有任何一屆。</p>'}
+const awRow=(c,o={},v)=>`<div class="gzr" data-awr="${esc(o.k||newId('o').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,24))}"><label><input name="n" maxlength="200" value="${esc(o.r?GZP.lab[o.r]||o.n||o.r:o.n||'')}" list="awl-${c}" placeholder="挑展品或自己寫名字" aria-label="入圍" autocomplete="off"></label><label><input name="x" maxlength="120" value="${esc(o.x||'')}" placeholder="入圍理由（可以不填）" aria-label="入圍理由"></label>${v!=null?`<span class="note">${+v||0} 票</span>`:''}<button class="btn" type="button" data-awrm>移除</button></div>`;
+async function awardForm(a){const box=$('awEdit');box.innerHTML='<p class="note">讀取網站目前的公開館藏…</p>';try{await gzLoad()}catch(x){console.warn(x);box.innerHTML='<p class="note">讀不到網站目前的資料，請重新整理後台再試一次。</p>';return}
+  const S=AWN[a.s],done=a.st==='done',C=a.c||{};
+  box.innerHTML=`<form class="card" id="awF" data-id="${esc(a.id||'')}" data-s="${a.s}" style="margin-bottom:14px"><h3 style="margin:0 0 10px">${a.id?esc(a.y)+' ':'新增'}${S[0]}</h3>
+    <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px"><label><span>年份（必填）</span><input name="y" maxlength="4" inputmode="numeric" value="${esc(a.y||todayTpe().slice(0,4))}"${a.id?' readonly':''}></label>
+      <label><span>狀態</span><select name="st"${done?' disabled':''}>${Object.entries(AWST).filter(([k])=>done||k!=='done').map(([k,n])=>`<option value="${k}"${k===(a.st||'draft')?' selected':''}>${n}</option>`).join('')}</select></label>
+      <label><span>開始投票</span><input name="from" type="date" value="${esc(a.from||'')}"></label><label><span>截止（當天還可以投，台北時間）</span><input name="to" type="date" value="${esc(a.to||'')}"></label></div>
+    ${S[1].map(([k,t,K])=>{const c=C[k]||{};return`<fieldset class="gzs" data-awc="${k}"><legend>${t}</legend>${done?`<p style="margin:0 0 8px"><b>${c.vac||!(c.w||[]).length?'從缺':(c.n||[]).filter(o=>c.w.includes(o.k)).map(o=>esc(o.n)).join('、')+(c.w.length>1?'（同票並列）':'')}</b></p>`:''}<div data-rows>${(c.n||[]).map(o=>awRow(k,o,done?(c.v||{})[o.k]||0:null)).join('')}</div>${done?'':`<button class="btn" type="button" data-awadd="${k}">＋ 加入圍</button> `}<label class="ck" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="vac" style="width:22px;height:22px;margin:0"${c.vac?' checked':''}> 這個獎從缺（沒有可靠紀錄）</label>
+      <datalist id="awl-${k}">${Object.entries(GZP.pick).filter(([,r])=>K.includes(r.slice(0,r.indexOf(':')))).map(([n])=>`<option value="${esc(n)}">`).join('')}</datalist></fieldset>`}).join('')}
+    <p class="note" id="awMsg" role="status"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" type="submit">存檔</button>${a.id&&a.st==='open'?'<button class="btn" type="button" id="awEnd">結算</button>':''}<button class="btn" type="button" id="awX">取消</button>${a.id?'<button class="btn" type="button" id="awDel">刪除</button>':''}</div></form>`;
+  $('awF').scrollIntoView({block:'start',behavior:'smooth'})}
+function awRead(){const F=$('awF'),old=AWS[F.dataset.id]||{},v=n=>String(F.elements[n].value||'').trim(),d={y:v('y'),s:F.dataset.s,st:old.st==='done'?'done':v('st'),from:v('from'),to:v('to'),c:{}};d.pub=d.st!=='draft';d.id=F.dataset.id||d.y+'-'+d.s;
+  let n=0,one='';F.querySelectorAll('[data-awc]').forEach(b=>{const k=b.dataset.awc,o0=old.c?.[k]||{},L=[...b.querySelectorAll('[data-awr]')].map(r=>{const t=r.querySelector('[name=n]').value.trim(),x=r.querySelector('[name=x]').value.trim(),p=GZP.pick[t],was=(o0.n||[]).find(o=>o.k===r.dataset.awr),ref=p||(was?.r&&(t===was.n||t===was.r)?was.r:'');
+      return t?{k:r.dataset.awr,n:p?t.replace(/^[^｜]*｜/,'').replace(/（\d{4}-[\d-]*）$/,''):t,...(ref?{r:ref}:{}),...(x?{x}:{})}:null}).filter(Boolean),vac=b.querySelector('[name=vac]').checked;
+    if(L.length===1&&!vac)one=b.querySelector('legend').textContent;n+=L.length;if(L.length||vac)d.c[k]={n:L,...(vac?{vac:true}:{}),...(o0.v?{v:o0.v,w:o0.w||[]}:{})}});
+  const e=!/^20\d\d$/.test(d.y)?'年份請寫四位數，例如 2026':!F.dataset.id&&AWS[d.id]?'這一年已經有了，請直接編輯那一屆':d.from&&d.to&&d.from>d.to?'開始日期要在截止日期之前':d.st==='open'&&!d.to?'開放投票要填截止日期':d.st==='open'&&!n?'還沒有任何入圍':d.st==='open'&&one?`「${one}」只有一個入圍，至少要兩個才能投票`:'';return{d,e}}
+function startAwards(){if(!$('awList'))return;db.collection('awards').onSnapshot(s=>{AWS={};s.docs.forEach(d=>AWS[d.id]=d.data());renderAwards()},err);
+  const box=$('awEdit'),msg=t=>{const m=$('awMsg');if(m)m.textContent=t};
+  document.querySelectorAll('[data-awnew]').forEach(b=>b.addEventListener('click',()=>awardForm({s:b.dataset.awnew})));
+  $('awList').addEventListener('click',e=>{const b=e.target.closest('[data-awe]');if(b)awardForm(AWS[b.dataset.awe])});
+  box.addEventListener('click',async e=>{const t=e.target;if(t.dataset.awadd){const g=t.closest('[data-awc]').querySelector('[data-rows]');g.insertAdjacentHTML('beforeend',awRow(t.dataset.awadd));g.lastElementChild.querySelector('input').focus();return}
+    if('awrm'in t.dataset){t.closest('.gzr').remove();return}if(t.id==='awX'){box.innerHTML='';return}
+    if(t.id==='awDel'){if(!twoStep(t,'確定刪除這一屆？'))return;try{const r=db.doc('awards/'+$('awF').dataset.id);await FW.tm?.snap(r,'刪除');await r.delete();box.innerHTML='';toast('已刪除')}catch(x){toast('刪除失敗')}return}
+    if(t.id==='awEnd'){const a=AWS[$('awF').dataset.id];if(!a.to||todayTpe()<=a.to){msg(`還在投票期間（到 ${a.to}），截止隔天才能結算。`);return}if(!twoStep(t,'結算後不能再投票，確定？'))return;
+      try{const b=FW.askAdm?.base?.();if(!b)throw new Error('還沒設定直播小工具 Worker');const r=await fetch(b+'/api/award?id='+encodeURIComponent(a.id),{cache:'no-store'});if(!r.ok)throw new Error('讀不到票數（'+r.status+'）');const N=(await r.json()).n||{},c={};
+        for(const[k]of AWN[a.s][1]){const o=a.c?.[k];if(!o)continue;const v={};for(const x of o.n)v[x.k]=+N[k]?.[x.k]||0;const m=Math.max(0,...Object.values(v));c[k]={...o,v,w:o.vac||!m?[]:o.n.filter(x=>v[x.k]===m).map(x=>x.k)}}
+        if(await save(db.doc('awards/'+a.id),{...a,st:'done',c},'已結算，約 3 分鐘後結果會掛上展牆'))box.innerHTML=''}catch(x){msg('沒有結算：'+x.message)}}});
+  box.addEventListener('submit',async e=>{e.preventDefault();const{d,e:x}=awRead();if(x){msg(x);return}
+    if(await save(db.doc('awards/'+d.id),d,d.st==='draft'?'草稿已存檔，還不會上網站':'已存檔，約 3 分鐘後會更新到網站'))box.innerHTML=''})}
 /* 🪪 館員證（2026-12-25）：crew 集合，文件 id 固定是 l（珞珞）和 n（諾琳）。
    網站「關於伍輪」介紹卡、成員頁（#m/l、#m/n）和博物館的工作證共用這一份；等級、常玩類型、收藏數由網站的 gen_crew.py 自動算。
    build_admin_gh.py 把這段放進後台主程式（跟基因彩蛋同一層），所以可以直接用 db、save、shrink、getAssets、blob、bg、esc、toast。
@@ -4668,11 +4735,15 @@ const MOD={
   films:{key:'mo',per:1,t:'兩個人的心得（只寫一個人也可以，另一欄會顯示「還沒寫」）',f:[{k:'rate',l:'個人評分',o:MO5},{k:'ch',l:'最喜歡的角色',m:60},{k:'re',l:'願意重看嗎',o:[['','不填'],['yes','願意'],['mood','看心情'],['no','一次就夠']]},{k:'x',l:'心得',a:800},{k:'spo',l:'心得有雷（網站先摺起來）',c:1}]},
   gear:{key:'mo',per:1,t:'使用心得（兩人各寫各的，填一欄就會顯示一欄）',f:[{k:'why',l:'入手理由',m:120},{k:'like',l:'最喜歡的地方',m:120},{k:'pain',l:'使用困擾',m:120},{k:'re',l:'會不會回購',o:[['','不填'],['yes','會'],['maybe','看價錢'],['no','不會']]},{k:'next',l:'下一步想升級',m:120}]},
   songs:{key:'nt',t:'練歌筆記（勾「公開」才會出現在網站，沒勾就是草稿）',f:[{k:'lv',l:'練習難度',o:[['','不填'],...[1,2,3,4,5].map(n=>[String(n),`${n}／5`])]},{k:'like',l:'最喜歡的段落',m:120},{k:'hard',l:'演唱難點',m:120},{k:'re',l:'重唱意願',o:[['','不填'],['yes','想再唱'],['mood','看心情'],['no','先放著']]},{k:'next',l:'下次想挑戰',m:120},{k:'on',l:'公開練歌筆記',c:1}]},
-  hl:{flat:1,t:'名場面標籤（可以選好幾個；網站可以照情緒找影片）',f:[{k:'md',l:'情緒',g:MOOD},{k:'d',l:'直播日期（會連到那一場的節目單）',d:1}]},
+  hl:{flat:1,t:'名場面標籤（可以選好幾個；網站可以照情緒找影片）',f:[{k:'md',l:'情緒',g:MOOD},{k:'d',l:'直播日期（會連到那一場的節目單）',d:1},{k:'gm',l:'當天遊戲',m:80},{k:'bg',l:'背景：大家為什麼突然笑了',a:400},{k:'af',l:'後續發展',a:400},{k:'fu',l:'完整回放連結（可以帶時間，例如 ?t=1h2m3s）',m:300,p:'https://'},{k:'fgone',l:'完整回放已經下架（網站會拿掉連結，背景和後續留著）',c:1}]},
+  songmood:{flat:1,t:'心情點唱機（網站會依心情挑歌，一首可以勾好幾個）',f:[{k:'jm',l:'心情',g:[['heal','今天想被療癒'],['sad','失戀了'],['up','需要一點精神'],['night','適合深夜']]}]},
+  lexi:{flat:1,t:'詞條內容',f:[{k:'w',l:'原本的說法（必填）',m:60},{k:'al',l:'別稱或錯字（用「、」分開，都搜尋得到）',m:200},{k:'d',l:'意思',a:400},{k:'who',l:'誰說的',g:['珞珞','諾琳','CC','大梅','聊天室']},{k:'fd',l:'最早找到的日期',d:1},{k:'fs',l:'確定這就是第一次出現（沒勾會寫「目前最早找到的紀錄」）',c:1},{k:'ctx',l:'什麼時候用',a:300},{k:'dv',l:'衍生版本',a:300},{k:'u',l:'原始影片連結',m:300,p:'https://'}]},
+  quip:{key:'qp',t:'成員一句短評（本人說過或確認過的才填，填幾位就顯示幾位）',f:[['l','珞珞'],['n','諾琳'],['c','CC'],['d','大梅']].map(([k,l])=>({k,l,m:80}))},
+  vic:{key:'vic',t:'受害者名單（沒有紀錄的留空，網站就不寫）',f:[{k:'rec',l:'推薦人',m:40},{k:'rok',l:'推薦人同意公開名字（沒勾就顯示「匿名」）',c:1},{k:'who',l:'參與的成員',g:['珞珞','諾琳','CC','大梅']},{k:'out',l:'最先退出',m:40},{k:'last',l:'堅持到最後',m:40},{k:'hr',l:'撐了多久',m:30,p:'例如：2 小時 15 分'},{k:'re',l:'再挑戰意願',o:[['','不填'],['yes','願意'],['mood','看心情'],['no','不要再來了']]}]},
   eats:{rows:[{key:'vis',t:'到訪紀錄（一列是去一次；同一次點兩樣餐寫在同一列）',f:[{k:'d',l:'日期',d:1,q:1},{k:'o',l:'點了什麼',m:80,p:'例如：芋頭鮮奶、鹽酥雞'},{k:'x',l:'心得',m:200},{k:'lim',l:'季節限定',c:1}]}]},
   pets:{rows:[{key:'grow',t:'成長紀錄（體重或體長填一個就可以）',f:[{k:'d',l:'量測日期',d:1,q:1},{k:'w',l:'體重',n:1},{k:'wu',l:'體重單位',o:[['g','公克'],['kg','公斤']]},{k:'l',l:'體長（公分）',n:1}]},{key:'fst',t:'第一次（例如第一次脫皮、第一次上直播）',f:[{k:'d',l:'日期',d:1,q:1},{k:'t',l:'發生什麼事',m:120,q:1}]}]}};
 const moIn=(f,v,at)=>{const A=`data-mf="${f.k}" data-nodraft ${at||''}`;
-  if(f.g)return`<div class="full" style="display:flex;flex-wrap:wrap;gap:6px 14px" role="group" aria-label="${f.l}">${f.g.map(x=>`<label class="chk"><input type="checkbox" data-mg="${f.k}" value="${esc(x)}"${(Array.isArray(v)?v:[]).includes(x)?' checked':''}> ${esc(x)}</label>`).join('')}</div>`;
+  if(f.g)return`<div class="full" style="display:flex;flex-wrap:wrap;gap:6px 14px" role="group" aria-label="${f.l}">${f.g.map(y=>{const[x,n]=Array.isArray(y)?y:[y,y];return`<label class="chk"><input type="checkbox" data-mg="${f.k}" value="${esc(x)}"${(Array.isArray(v)?v:[]).includes(x)?' checked':''}> ${esc(n)}</label>`}).join('')}</div>`;
   if(f.c)return`<label class="chk"><input type="checkbox" ${A}${v===true?' checked':''}> ${f.l}</label>`;
   if(f.o)return`<label>${f.l}<select ${A}>${f.o.map(([k,n])=>`<option value="${k}"${String(v??'')===k?' selected':''}>${n}</option>`).join('')}</select></label>`;
   if(f.a)return`<label class="full" style="grid-column:1/-1">${f.l}<textarea ${A} maxlength="${f.a}" rows="3">${esc(v??'')}</textarea></label>`;
