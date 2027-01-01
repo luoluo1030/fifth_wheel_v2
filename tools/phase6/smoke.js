@@ -243,8 +243,15 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     if(r.y!=='2026'||r.n!==r.want)throw new Error('跨年後不對：'+JSON.stringify(r))});
   // 手機：「珞珞／諾琳」這排按鈕的字不能折成直排
   await page('手機按鈕不直排','index.html','#games-roll',async pg=>{const bad=[];for(const h of ['games-roll','games']){await pg.evaluate(h=>{location.hash='#'+h},h);await pg.waitForTimeout(500);
-      bad.push(...await pg.evaluate(()=>[...document.querySelectorAll('.page.on .gwho .chip')].filter(b=>b.offsetHeight>56||b.getBoundingClientRect().right>innerWidth).map(b=>b.textContent+' '+b.offsetWidth+'x'+b.offsetHeight)))}
+      bad.push(...await pg.evaluate(()=>[...document.querySelectorAll('.page.on .gwho .chip')].filter(b=>(b.querySelector('b')||b).offsetHeight>56||(b.querySelector('b')&&b.querySelector('b').offsetHeight>30)||b.getBoundingClientRect().right>innerWidth).map(b=>b.textContent+' '+b.offsetWidth+'x'+b.offsetHeight)))}
     if(bad.length)throw new Error(bad.join('、'))},{viewport:{width:360,height:780}});
+  // 遊戲分頁按鈕（2027-01-02）：每顆都有圖示、名稱和數量，沒有表情符號；數量跟著選的遊戲庫換，和書架的數字一致
+  for(const [n,w] of [['桌機',1400],['iPad',820],['手機',360]])await page(`遊戲分頁按鈕（${n}）`,'index.html','?tombdemo=1#games',async pg=>{const bad=await pg.evaluate(async()=>{const W=t=>new Promise(k=>setTimeout(k,t)),q=s=>document.querySelector(s),o=[],c=()=>[...q('#count').textContent.matchAll(/\d+/g)].map(Number),tab=h=>parseInt(q(`#games .gm-tabs a[href="#${h}"] small`).textContent.replace(/,/g,''));
+      for(const s of ['[data-w="0"]','[data-w="1"]','[data-w="2"]']){q('#gwho '+s).click();await W(60);if(tab('games')!==c().at(-1))o.push(s+' 全部 '+tab('games')+'≠'+c())}
+      q('#gwho [data-w="0"]').click();location.hash='#games-done';await W(600);if(tab('games-done')!==c()[0])o.push('通關神作 '+tab('games-done')+'≠'+c());
+      for(const h of ['games','kuso','games-roll','games-tomb']){location.hash='#'+h;await W(600);const A=[...document.querySelectorAll('.page.on .gm-tabs a')];if(A.length!==5)o.push(h+' 分頁 '+A.length);
+        for(const a of A){const b=a.querySelector('b'),r=a.getBoundingClientRect(),t=b.getBoundingClientRect();if(!a.querySelector('.gm-i')||!a.querySelector('small').textContent||/\p{Extended_Pictographic}/u.test(a.textContent)||t.right>r.right||t.left<r.left||r.right>innerWidth)o.push(h+' '+a.textContent)}}
+      return o});if(bad.length)throw new Error(bad.join('、'))},{viewport:{width:w,height:800}});
   // 遊戲架：架上只有封面和名牌，點開的介紹卡要有原本的資料；卡上的標籤能篩選書架；共同遊戲庫也點得開
   await page('遊戲架介紹卡','index.html','#games',async pg=>{const n=()=>pg.evaluate(()=>parseInt(document.getElementById('count').textContent)),all=await n();
     await pg.click('#grid .g .cv');const r=await pg.evaluate(()=>{const d=document.querySelector('.rm-d'),q=s=>!!d.querySelector(s);return d.open&&q('h3')&&q('.hrs')&&q('.fw-gpb')&&q('a[href*="steampowered"]')&&!q('.rm-lab')});if(!r)throw new Error('介紹卡少了東西');
