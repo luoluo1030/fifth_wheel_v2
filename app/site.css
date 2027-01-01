@@ -76,6 +76,9 @@ html{scroll-behavior:auto}
 .cdk.clear .cdfoil{-webkit-mask:var(--cdm) center/cover no-repeat;mask:var(--cdm) center/cover no-repeat}
 .cdk.land{aspect-ratio:88/63}
 .cdk.land .cdwin{border-radius:3.3cqw}
+.cdcell .cdk.land{aspect-ratio:63/88;container-type:size}
+.cdcell .cdk.land .cdin{position:absolute;left:50%;top:50%;width:100cqh;height:100cqw;translate:-50% -50%;rotate:90deg}
+.cdcell .cdk.land .cdwin{border-radius:4.6cqw;box-shadow:8px 0 10px rgba(0,0,0,.45)}
 .cdk.slim{aspect-ratio:54/85}
 .cdcell .cdk.slim{width:88%;margin-inline:auto}
 .cdk.frame{aspect-ratio:auto}
