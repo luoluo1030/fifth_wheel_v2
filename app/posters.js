@@ -22,7 +22,7 @@
   const SRC=typeof PO!=='undefined'&&Array.isArray(PO)?PO:[],Q=location.search;
   const ALL=(/[?&]podemo=1\b/.test(Q)?demo():SRC.length?SRC:/[?&]mock=true\b/.test(Q)?demo():[]).filter(p=>p&&p.n&&p.img)
     .map(p=>({...p,k:K[p.k]?p.k:'other',ar:+p.w>0&&+p.h>0?Math.max(.4,Math.min(2.6,p.w/p.h)):.7}));
-  const street=h=>`<div class="po-street"><p class="po-sign" aria-hidden="true">定格海報牆</p><i class="po-lamp l" aria-hidden="true"></i><i class="po-lamp r" aria-hidden="true"></i>${h}<i class="po-fern" aria-hidden="true"></i><i class="po-tree" aria-hidden="true"></i></div>`;
+  const street=h=>`<div class="po-street"><i class="po-ivy l" aria-hidden="true"></i><i class="po-ivy r" aria-hidden="true"></i><i class="po-crack l" aria-hidden="true"></i><i class="po-crack r" aria-hidden="true"></i><p class="po-sign" aria-hidden="true">定格海報牆</p><i class="po-lamp l" aria-hidden="true"></i><i class="po-lamp r" aria-hidden="true"></i>${h}<i class="po-fern" aria-hidden="true"></i><i class="po-tree" aria-hidden="true"></i>${['mail','bench','pail','roll'].map(k=>`<i class="po-p po-${k}" aria-hidden="true"></i>`).join('')}</div>`;
   if(!ALL.length){box.innerHTML=street(`<p class="po-none">海報還在路上，貼好就看得到。</p><div class="po-wall" style="--h:260px" aria-hidden="true">${[.7,.7,1.5].map((a,i)=>`<span class="po-it po-gap" style="--ar:${a};--r:${[-1.5,1,-.8][i]}deg"></span>`).join('')}</div>`);return}
 
   const dTxt=d=>{const m=/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(d||'');return m?`${m[1]} 年${m[2]?` ${+m[2]} 月`:''}${m[3]?` ${+m[3]} 日`:''}`:''};
