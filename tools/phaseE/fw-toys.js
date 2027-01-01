@@ -86,16 +86,22 @@
   const no3d=(t,msg,my)=>{if(cur!==t||my!==seq)return;stage(t,t.spin.length>1?'spin':t.ph.length?'ph':'img');const h=view.querySelector('.ts-hint');if(h)h.insertAdjacentHTML('beforeend',`<small class="ts-no3d" role="status">${msg}</small>`)};
   const stage=(t,m)=>{const my=++seq;stop();stop=()=>{};rot=null;view.querySelector('.ts-dome').classList.toggle('photo',m==='ph');const st=view.querySelector('.ts-in'),hint=view.querySelector('.ts-hint');
     view.querySelectorAll('[data-tm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tm===m));
-    if(m==='3d'){window.FW?.pass?.seen('model',t.id);st.innerHTML=`<div class="ts-wait">${t.img?`<img src="${E(IMG(t.img,'f'))}" alt="" draggable="false" decoding="async">`:''}<p class="ts-load" role="status">3D 載入中…</p></div>`;hint.innerHTML=rotbar+'<small class="ts-ai">3D 模型由 ChatGPT 生成，僅供參考</small>';const face=hint.querySelector('.ts-face');face.textContent='拖著轉・兩指縮放';
+    if(m==='3d'){window.FW?.pass?.seen('model',t.id);st.innerHTML=`<div class="ts-wait">${t.img?`<img src="${E(IMG(t.img,'f'))}" alt="" draggable="false" decoding="async">`:''}<p class="ts-load" role="status">3D 載入中…</p></div>`;hint.innerHTML=rotbar.replace(/<\/span>$/,'<button type="button" class="ts-bot" aria-pressed="false" disabled>看底部</button></span>')+'<small class="ts-ai">3D 模型由 ChatGPT 生成，僅供參考</small>';const face=hint.querySelector('.ts-face');face.textContent='拖著轉・兩指縮放';
       loadMV().then(()=>{if(cur!==t||my!==seq)return;  // 等待時已切到照片／多角度，或關掉又重開：晚到的 3D 不再蓋上去
-        st.insertAdjacentHTML('beforeend',`<model-viewer src="${E(t.glb)}" alt="${E(t.n)} 的 3D 模型" camera-controls interaction-prompt="none" touch-action="pan-y" interpolation-decay="120" shadow-intensity="1.1" shadow-softness=".8" exposure="1.05" environment-image="neutral" camera-orbit="0deg 78deg auto" min-camera-orbit="auto 20deg auto" max-camera-orbit="auto 100deg auto"></model-viewer>`);
+        st.insertAdjacentHTML('beforeend',`<model-viewer src="${E(t.glb)}" alt="${E(t.n)} 的 3D 模型" camera-controls interaction-prompt="none" touch-action="pan-y" interpolation-decay="120" shadow-intensity="1.1" shadow-softness=".8" exposure="1.05" environment-image="neutral" camera-orbit="0deg 78deg auto" min-camera-orbit="auto 20deg auto" max-camera-orbit="auto 175deg auto"></model-viewer>`);
         const mv=st.querySelector('model-viewer');let th=0;
         // 下載期間先看照片和進度，載完才換成 3D（2026-12-25：大模型載入時展示台整片空白）
         const wait=st.querySelector('.ts-wait'),pct=wait.querySelector('p');
         mv.addEventListener('progress',e=>{const n=Math.round((e.detail?.totalProgress||0)*100);if(n>0&&n<100)pct.textContent=`3D 載入中 ${n}%`});
         mv.addEventListener('load',()=>wait.remove());
         mv.addEventListener('error',()=>no3d(t,'3D 模型載入失敗，先看照片。',my));
-        rot=d=>{try{th=mv.getCameraOrbit().theta*180/Math.PI}catch(x){}th-=d*90;mv.cameraOrbit=`${th}deg 78deg auto`}})
+        const now=()=>{try{th=mv.getCameraOrbit().theta*180/Math.PI}catch(x){}};
+        // 看底部（2027-01-01）：拖曳最低可轉到正下方；手機上下滑是捲頁面，所以另外放按鈕。再按一次或按 ◀ ▶ 回到平視
+        const bot=hint.querySelector('.ts-bot'),low=on=>{bot.setAttribute('aria-pressed',on);bot.textContent=on?'回正面':'看底部'};
+        mv.addEventListener('load',()=>{bot.disabled=false});
+        bot.onclick=()=>{const on=bot.getAttribute('aria-pressed')!=='true';now();if(!on)th=0;low(on);mv.cameraOrbit=`${th}deg ${on?165:78}deg auto`};
+        mv.addEventListener('camera-change',e=>{if(e.detail?.source!=='user-interaction')return;try{low(mv.getCameraOrbit().phi*180/Math.PI>120)}catch(x){}});
+        rot=d=>{now();th-=d*90;low(false);mv.cameraOrbit=`${th}deg 78deg auto`}})
       .catch(()=>no3d(t,'3D 展示台暫時打不開（可能是網路擋住了），先看照片。',my));return}
     if(m==='spin'||m==='ph'){const P=m==='ph',S=P?t.ph:t.spin,N=S.length;let i=0,busy=false;
       // 2026-12-20：◀ ▶ 換面，用轉台動畫。多視角固定前後左右 4 格，沒放的面跳過
