@@ -16,7 +16,7 @@
 .dl-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 12px}.dl-c label:not(.dl-k){display:grid;gap:4px;font-weight:700;min-width:0}.dl-w{margin:0 0 12px}.dl-c :is(select,textarea,input:not([type=checkbox])){font:inherit;font-weight:400;min-height:44px;width:100%;box-sizing:border-box;padding:8px 10px;border:2px solid #805035;background:#fffdf6;color:#3a1d10;border-radius:0}
 :is(.dl-k,.dl-lk label){display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700}:is(.dl-k,.dl-lk) input{width:20px;height:20px;margin:0;accent-color:#8f2430;flex:none}.dl-tk{display:grid;gap:10px;margin:0 0 12px;justify-items:start}.dl-tk label{width:100%}.dl-on{color:#2f5547}
 @media(max-width:900px){.dl-g{grid-template-columns:minmax(0,1fr)}.dl-pv{position:static}}@media(max-width:640px){.dl-v{padding:16px 14px;font-size:17px}.dl-sub{margin:14px -14px -16px;padding:8px 14px;font-size:20px}.dl-c{padding:16px 14px}}
-html.fw-obs-x .dl-v{width:100%}.fw-obs-stage{padding:12px;box-sizing:border-box}.fw-obs-stage .dl-v{max-width:1280px;margin:0 auto}.fw-obs-stage[hidden]{display:none}
+html.fw-obs-x .dl-v{width:100%}#fwobs.fw-obs-stage:has(.dl-v.thm){padding:10px max(10px,1.5vw)}.fw-obs-stage .dl-v{max-width:1280px;margin:0 auto}.fw-obs-stage[hidden]{display:none}
 .dl-c .dl-md{flex-wrap:wrap;overflow:visible}
 /* OBS 1280×720 一個畫面放得下：封面矮一點，對戰表只留目前這一輪 */
 .fw-obs-stage .dl-vs .dl-cv{max-height:190px}.fw-obs-stage .dl-win .dl-cv{max-width:400px}.fw-obs-stage .dl-tr li:not(.cur){display:none}.fw-obs-stage .dl-ph{text-shadow:none}

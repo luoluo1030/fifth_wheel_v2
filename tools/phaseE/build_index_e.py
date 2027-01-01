@@ -964,9 +964,9 @@ rep("{/* 動物夥伴圖鑑 */", "window.FWown=o=>{const m=/^(\\S+)\\s*[&＆、]
 # ---- 週表（八輪 01–07）：單場加到日曆寫對主播和頻道、跨夜換日、可填預計時長（後台 dur，分鐘）
 rep("const calUrl=(r,x)=>{const s=ymd(x)+'T'+r.t.replace(':','')+'00';const e=ymd(x)+'T'+String(+r.t.slice(0,2)+3).padStart(2,'0')+r.t.slice(3)+'00';return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('猩猩實況：'+r.g)+'&dates='+s+'/'+e+'&ctz='+TZ+'&details='+encodeURIComponent('https://www.twitch.tv/luoluo1030')};",
     """const CHN={l:'luoluo1030',n:'noreen_cani'};
-const calUrl=(r,x)=>{const [h,mi]=r.t.split(':').map(Number),n=+r.dur||180,u='https://www.twitch.tv/'+(CHN[r.who]||CHN.l),f=m=>new Date(+x+m*6e4).toISOString().replace(/[-:]/g,'').slice(0,15),s=h*60+(mi||0);
-  const d=[r.s,others(r).length?'參與：'+others(r).join('、'):'',r.dur?'':'下播時間是預估的（以 3 小時計算）','看直播：'+u,'週表：https://luoluo1030.github.io/fifth_wheel_v2/#schedule'].filter(Boolean).join('\\n');
-  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('【'+whoName(r.who)+'】'+(r.g||'開台'))+'&dates='+f(s)+'/'+f(s+n)+'&ctz='+TZ+'&details='+encodeURIComponent(d)+'&location='+encodeURIComponent(u)};""")
+const calUrl=(r,x)=>{const [h,mi]=r.t.split(':').map(Number),n=+r.dur||180,tv='https://www.twitch.tv/',W='https://luoluo1030.github.io/fifth_wheel_v2/#schedule',u=CHN[r.who]?tv+CHN[r.who]:'',f=m=>new Date(+x+m*6e4).toISOString().replace(/[-:]/g,'').slice(0,15),s=h*60+(mi||0);
+  const d=[r.s,others(r).length?'參與：'+others(r).join('、'):'',r.dur?'':'下播時間是預估的（以 3 小時計算）',u?'看直播：'+u:'直播頻道待確認，以週表為準',r.who==='w'?'珞珞：'+tv+CHN.l+'\\n諾琳：'+tv+CHN.n:'','週表：'+W].filter(Boolean).join('\\n');
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('【'+whoName(r.who)+'】'+(r.g||'開台'))+'&dates='+f(s)+'/'+f(s+n)+'&ctz='+TZ+'&details='+encodeURIComponent(d)+'&location='+encodeURIComponent(u||'直播頻道待確認')};""")
 # 倒數到了：對照 Twitch 實際狀態，不再停在「開台時間到了」；提早開台就收起倒數
 rep("const live=!tb&&n.k===0&&mins>=tmin(n.r.t);A.textContent=live?'現在應該在開台':(n.k===0?", "A.textContent=(n.k===0?")
 rep("if(tb||live){c&&c.remove();return}", "if(tb){c&&c.remove();return}")

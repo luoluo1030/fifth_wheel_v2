@@ -4004,13 +4004,13 @@ img.fw-imx{object-fit:contain!important;cursor:pointer}#fw-imr{position:fixed;z-
 .dl-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 12px}.dl-c label:not(.dl-k){display:grid;gap:4px;font-weight:700;min-width:0}.dl-w{margin:0 0 12px}.dl-c :is(select,textarea,input:not([type=checkbox])){font:inherit;font-weight:400;min-height:44px;width:100%;box-sizing:border-box;padding:8px 10px;border:2px solid #805035;background:#fffdf6;color:#3a1d10;border-radius:0}
 :is(.dl-k,.dl-lk label){display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700}:is(.dl-k,.dl-lk) input{width:20px;height:20px;margin:0;accent-color:#8f2430;flex:none}.dl-tk{display:grid;gap:10px;margin:0 0 12px;justify-items:start}.dl-tk label{width:100%}.dl-on{color:#2f5547}
 @media(max-width:900px){.dl-g{grid-template-columns:minmax(0,1fr)}.dl-pv{position:static}}@media(max-width:640px){.dl-v{padding:16px 14px;font-size:17px}.dl-sub{margin:14px -14px -16px;padding:8px 14px;font-size:20px}.dl-c{padding:16px 14px}}
-html.fw-obs-x .dl-v{width:100%}.fw-obs-stage{padding:12px;box-sizing:border-box}.fw-obs-stage .dl-v{max-width:1280px;margin:0 auto}.fw-obs-stage[hidden]{display:none}
+html.fw-obs-x .dl-v{width:100%}#fwobs.fw-obs-stage:has(.dl-v.thm){padding:10px max(10px,1.5vw)}.fw-obs-stage .dl-v{max-width:1280px;margin:0 auto}.fw-obs-stage[hidden]{display:none}
 .dl-c .dl-md{flex-wrap:wrap;overflow:visible}
 /* OBS 1280×720 一個畫面放得下：封面矮一點，對戰表只留目前這一輪 */
 .fw-obs-stage .dl-vs .dl-cv{max-height:190px}.fw-obs-stage .dl-win .dl-cv{max-width:400px}.fw-obs-stage .dl-tr li:not(.cur){display:none}.fw-obs-stage .dl-ph{text-shadow:none}
 /* fw-obscardcss */
 .fw-obs-card{position:fixed;inset:0;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-serif}
-.oc{position:absolute;top:56px;right:98px;text-shadow:none;box-sizing:border-box;width:460px;background:#fff6e0;color:#3a1d10;border:5px solid #805035;padding:18px 22px}.left>.oc{right:auto;left:98px}.center>.oc{right:auto;left:0;right:0;margin:0 auto}
+.oc{position:absolute;top:max(56px,5vh);right:max(98px,5vw);text-shadow:none;box-sizing:border-box;width:460px;background:#fff6e0;color:#3a1d10;border:5px solid #805035;padding:18px 22px}.left>.oc{right:auto;left:max(98px,5vw)}.center>.oc{right:auto;left:0;right:0;margin:0 auto}
 .oc h1{margin:0 0 8px;font:900 30px/1.3 inherit;font-family:inherit;font-size:30px;line-height:1.3;color:#3a1d10;text-align:left;overflow-wrap:anywhere}.oc h2{margin:0 0 8px;font-family:inherit;font-weight:900;font-size:22px;line-height:1.4;color:#8f2430;text-align:left;overflow-wrap:anywhere}.oc h2::before,.oc h2::after,.oc h1::before,.oc h1::after{content:none}
 .oc-cv{display:block;width:100%;height:auto;aspect-ratio:460/215;object-fit:cover;margin:0 0 12px}.oc-r{display:flex;justify-content:space-between;gap:12px;font-size:22px;margin-top:8px}.oc-r b{font-weight:900}.oc-r span{font-weight:700}
 .oc-a{position:relative;height:26px;background:#e9d3a6;border:2px solid #805035;margin-top:4px;overflow:hidden}.oc-a i{display:block;height:100%;background:#d9a441}.oc-a em{position:absolute;inset:0;font:900 15px/26px "Noto Sans TC",sans-serif;text-align:center;color:#3a1d10}
@@ -4521,7 +4521,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 #fwctl input,#fwctl textarea,#fwctl select{font:16px "Noto Sans TC",sans-serif;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 #fwctl .fw-ctlst{font-size:14px;color:var(--soft);margin:0}#fwctl .fw-ctlok{color:#1d7a3a}#fwctl .fw-ctlerr{color:#c0392b}
 #fwctl details{margin-top:12px}#fwctl .fw-chk{display:flex;gap:8px;align-items:center}
-#fwobs{font-family:"Noto Sans TC",sans-serif;color:#fff;padding:10px;text-shadow:0 2px 4px rgb(0 0 0/.8)}
+#fwobs{font-family:"Noto Sans TC",sans-serif;color:#fff;box-sizing:border-box;padding:max(10px,5vh) max(10px,5vw);text-shadow:0 2px 4px rgb(0 0 0/.8)}
 .fw-np{display:flex;gap:12px;align-items:center;background:rgb(0 0 0/.55);border-radius:14px;padding:10px 14px;margin-bottom:8px;max-width:520px}
 .fw-np img{width:64px;height:64px;border-radius:8px}.fw-np span{display:grid}.fw-np b{font-size:22px}.fw-np i{font-style:normal;opacity:.85}
 .fw-tk{display:flex;align-items:center;background:rgb(0 0 0/.6);border-radius:99px;overflow:hidden;font-size:22px;font-weight:700}

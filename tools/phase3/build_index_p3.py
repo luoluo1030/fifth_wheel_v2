@@ -50,7 +50,7 @@ html.fw-ctl body>*:not(#fwctl):not(.fw-mock){display:none!important}
 #fwctl input,#fwctl textarea,#fwctl select{font:16px "Noto Sans TC",sans-serif;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 #fwctl .fw-ctlst{font-size:14px;color:var(--soft);margin:0}#fwctl .fw-ctlok{color:#1d7a3a}#fwctl .fw-ctlerr{color:#c0392b}
 #fwctl details{margin-top:12px}#fwctl .fw-chk{display:flex;gap:8px;align-items:center}
-#fwobs{font-family:"Noto Sans TC",sans-serif;color:#fff;padding:10px;text-shadow:0 2px 4px rgb(0 0 0/.8)}
+#fwobs{font-family:"Noto Sans TC",sans-serif;color:#fff;box-sizing:border-box;padding:max(10px,5vh) max(10px,5vw);text-shadow:0 2px 4px rgb(0 0 0/.8)}
 .fw-np{display:flex;gap:12px;align-items:center;background:rgb(0 0 0/.55);border-radius:14px;padding:10px 14px;margin-bottom:8px;max-width:520px}
 .fw-np img{width:64px;height:64px;border-radius:8px}.fw-np span{display:grid}.fw-np b{font-size:22px}.fw-np i{font-style:normal;opacity:.85}
 .fw-tk{display:flex;align-items:center;background:rgb(0 0 0/.6);border-radius:99px;overflow:hidden;font-size:22px;font-weight:700}

@@ -4,8 +4,8 @@
      參數：?pos=right|left|center（預設 right）、?scale=1.2、?mock=true（範例內容）。沒有投票時畫面是空的。 -->
 <style>
 html,body{background:transparent;margin:0;height:100vh;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-serif}
-.wrap{position:absolute;top:60px;right:60px;width:640px}
-body.left .wrap{right:auto;left:60px}
+.wrap{position:absolute;top:max(60px,5vh);right:max(60px,5vw);width:640px}
+body.left .wrap{right:auto;left:max(60px,5vw)}
 body.center .wrap{left:50%;right:auto;transform:translateX(-50%)}
 .card{background:#fffaf0;color:#1b1410;border:6px solid #1b1410;border-radius:28px;box-shadow:10px 10px 0 #1b1410;padding:22px 28px;transform-origin:top right;transform:scale(var(--s,1));animation:in .5s cubic-bezier(.2,1.4,.4,1)}
 h1{margin:0 0 4px;font-size:34px;font-weight:900}

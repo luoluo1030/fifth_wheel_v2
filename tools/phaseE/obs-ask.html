@@ -4,7 +4,7 @@
      參數：?pos=bottom|center（預設 bottom）、?mock=true（範例內容）、?scale=1.2 -->
 <style>
 html,body{background:transparent;margin:0;height:100vh;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-serif}
-.wrap{position:absolute;left:0;right:0;bottom:60px;display:flex;justify-content:center;padding:0 60px}
+.wrap{position:absolute;left:0;right:0;bottom:max(60px,calc(5vh + 10px));display:flex;justify-content:center;padding:0 max(60px,5vw)}
 body.center .wrap{top:0;bottom:0;align-items:center}
 .card{max-width:1400px;background:#fffaf0;color:#1b1410;border:6px solid #1b1410;border-radius:32px;box-shadow:10px 10px 0 #1b1410;padding:28px 40px;transform-origin:center bottom;transform:scale(var(--s,1));animation:in .5s cubic-bezier(.2,1.4,.4,1)}
 .card.out{animation:out .35s ease-in forwards}
