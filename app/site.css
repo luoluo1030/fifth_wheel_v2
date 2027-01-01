@@ -1294,7 +1294,9 @@ html.fwpg #fwtab{view-transition-name:fwtab}
 #vinyl .rm-rack::before{content:"";position:absolute;inset:calc(var(--p) + var(--s)) 0 auto;height:14px;background:linear-gradient(#5a3410,#a86414 10%,#f0b54a 24%,#ffe39a 38%,#dd9a33 60%,#96560f 88%,#3a1f06);box-shadow:0 10px 12px rgba(10,3,1,.6)}
 #vinyl .rm-rack::after{content:"";position:absolute;inset:0;z-index:20;pointer-events:none;background:linear-gradient(112deg,transparent 12%,rgba(255,246,220,.07) 12.2% 21%,transparent 21.2% 24%,rgba(255,246,220,.05) 24.2% 27%,transparent 27.2%);box-shadow:inset 0 16px 20px -8px rgba(15,5,2,.8),inset 40px 0 34px -22px rgba(15,5,2,.85),inset -40px 0 34px -22px rgba(15,5,2,.85)}
 #vinyl .vshelf{position:relative;height:100%;box-sizing:border-box;margin:0;padding:var(--p) calc(50% - var(--s)/2) 0}
-#vinyl .vc{flex-basis:var(--s);align-self:flex-start;font:inherit;transform-origin:50% var(--s)}
+#vinyl .vtk{position:absolute;left:0;top:0;display:flex;height:1px;pointer-events:none}
+#vinyl .vtk i{flex:0 0 var(--cw);scroll-snap-align:center}
+#vinyl .vc{position:relative;scroll-snap-align:none;flex-basis:var(--s);align-self:flex-start;font:inherit;transform-origin:50% var(--s)}
 #vinyl .vc .fc{border-radius:2px;box-shadow:0 0 0 1px rgba(20,8,4,.6),0 4px 14px rgba(10,3,1,.7)}
 #vinyl .vcap{position:relative;width:fit-content;min-width:150px;max-width:calc(100% - 12px);margin:9px auto 0;border:solid transparent;border-width:8px 14px;border-image:url(../assets/museum/plate.webp) 46 46 fill/12px;color:#3f231b;line-height:1.35;filter:drop-shadow(0 3px 2px rgba(20,8,4,.5))}
 #vinyl .vcap b{font-size:15px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
