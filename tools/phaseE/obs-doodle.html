@@ -4,8 +4,8 @@
      參數：?pos=right|left|center（預設 right）、?sec=8（每張幾秒，3～60）、?scale=1.2、?mock=true（範例內容）。牆上沒有作品時畫面是空的。 -->
 <style>
 html,body{background:transparent;margin:0;height:100vh;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-serif}
-.wrap{position:absolute;bottom:60px;right:60px}
-body.left .wrap{right:auto;left:60px}
+.wrap{position:absolute;bottom:max(60px,calc(5vh + 10px));right:max(60px,calc(5vw + 10px))}
+body.left .wrap{right:auto;left:max(60px,5vw)}
 body.center .wrap{inset:0;display:grid;place-items:center}
 .card{width:400px;box-sizing:border-box;background:#fffaf0;color:#1b1410;border:6px solid #1b1410;border-radius:28px;box-shadow:10px 10px 0 #1b1410;padding:22px;text-align:center;transform-origin:bottom right;transform:scale(var(--s,1));animation:in .5s cubic-bezier(.2,1.4,.4,1)}
 body.left .card{transform-origin:bottom left}body.center .card{transform-origin:center}
