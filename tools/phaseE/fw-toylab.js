@@ -1,18 +1,34 @@
 /* fw-toylab（2026-12-31）：微奢收藏櫃的「擺在一起看多大」和「攝影棚」。
    - 尺寸：讀後台的「尺寸」欄第一個 cm／mm 數字，當成高度，同一把尺排好；沒寫尺寸的另外列，不猜
+   - 一排放不下就換排，每排各有一把尺、比例都一樣；寬度一定照照片原本的長寬比，不壓扁（2027-01-01）
    - 圖四周的透明空白會先裁掉（讀不到像素就用整張）
    - 攝影棚：預覽和下載是同一張畫布（1200×900），不會有按鈕入鏡 */
 {const {E,img,cut}=FWK,box=document.getElementById('toyroom'),ALL=(window.FWtoys?.list()||[]).filter(t=>t.img);
   const cm=t=>{const m=/(\d+(?:\.\d+)?)\s*(cm|公分|mm|毫米)/i.exec(t.sz||'');return m?+m[1]/(/mm|毫米/i.test(m[2])?10:1):0};
   const load=async u=>await cut(img(u,'f'))||await cut(u);
   if(box&&ALL.length>1){const K=ALL.filter(cm).sort((a,b)=>cm(a)-cm(b)),U=ALL.filter(t=>!cm(t)),sec=document.createElement('section');sec.className='tl-box';box.after(sec);
+    // 名稱後面括號裡的原文不放進來（點開展品看得到），免得一格被撐寬；滑鼠停著看得到全名
+    const sn=t=>(t.n.replace(/[（(][^（）()]*[）)]\s*$/,'').trim()||t.n).replace(/^(\d+) /,'$1\u00a0');
+    const ruler=m=>`<div class="tl-ru" aria-hidden="true">${Array.from({length:m+1},(_,i)=>`<i style="--n:${i}">${i%(m>15?5:m>6?2:1)?'':`<span>${i}</span>`}</i>`).join('')}<b>公分</b></div>`;
     const max=Math.ceil(Math.max(...K.map(cm),1)+.5);
-    sec.innerHTML=`${K.length>1?`<h3 class="rm-s">擺在一起看多大</h3><div class="tl-size" style="--m:${max}"><div class="tl-ru" aria-hidden="true">${Array.from({length:max+1},(_,i)=>`<i style="--n:${i}">${i%(max>15?5:max>6?2:1)?'':i}</i>`).join('')}<b>公分</b></div><ul>${K.map(t=>`<li><button type="button" data-tlo="${E(t.id)}"><span class="tl-p" style="--c:${cm(t)}" data-tlp="${E(t.id)}"></span><b>${E(t.n)}</b><small>${E(t.sz)}</small></button></li>`).join('')}</ul></div>
+    sec.innerHTML=`${K.length>1?`<h3 class="rm-s">擺在一起看多大</h3><div class="tl-size"><div class="tl-row"><ul>${K.map(t=>`<li><button type="button" data-tlo="${E(t.id)}" title="${E(t.n)}"><span class="tl-p" style="--c:${cm(t)}" data-tlp="${E(t.id)}"></span><b>${E(sn(t))}</b><small>${E(t.sz)}</small></button></li>`).join('')}</ul></div></div>
       <p class="tl-n">用標示的尺寸當高度排的，實際可能差一點。${U.length?`<span>尺寸未知：${U.map(t=>E(t.n)).join('、')}</span>`:''}</p>`:''}
       <h3 class="rm-s">攝影棚</h3><p class="tl-n">挑兩件擺在一起拍照。在畫面上拖著走，或用下面的拉桿。</p><div class="tl-st"><canvas width="1200" height="900" tabindex="-1" role="img" aria-label="攝影棚預覽"></canvas><div class="tl-ct"></div></div>`;
     sec.addEventListener('click',e=>{const b=e.target.closest('[data-tlo]');if(b)FWtoys.open(b.dataset.tlo)});
     const crop=(r,c)=>{const g=c.getContext('2d');c.width=Math.min(600,r.w);c.height=c.width*r.h/r.w;g.drawImage(r.im,r.x,r.y,r.w,r.h,0,0,c.width,c.height)};
-    const cv=sec.querySelector('canvas'),x=cv.getContext('2d'),ct=sec.querySelector('.tl-ct'),W=1200,H=900,FL=640;
+    // 排版：先試著縮一點塞進一排，還是放不下才分排（每排寬度盡量平均）
+    const box2=sec.querySelector('.tl-size'),LI0=box2?[...box2.querySelectorAll('li')]:[];let lastW=0;
+    const fit=()=>{const ul=box2?.querySelector('ul');if(!ul||!ul.clientWidth)return;lastW=box2.clientWidth;const A=ul.clientWidth,G=10,sm=A<500,top=Math.min(30,300/max);
+      const I=LI0.map((li,i)=>{const c=li.querySelector('canvas'),b=li.querySelector('b');b.style.width='min-content';const l=b.getBoundingClientRect().width;b.style.width='';return{li,c:cm(K[i]),r:c?c.width/c.height:.75,l:Math.ceil(Math.max(l,sm?76:84))}});
+      const w=(o,u)=>Math.max(o.l,o.c*o.r*u),sum=(R,u)=>R.reduce((s,o)=>s+w(o,u)+G,-G);
+      let u=top;while(u>top*.7&&sum(I,u)>A)u-=.25;let R=[I];
+      if(sum(I,u)>A){u=Math.min(sm?top*.62:top*.87,...I.map(o=>A/(o.c*o.r)));const cut=W=>{const R=[[]];for(const o of I){if(R.at(-1).length&&sum([...R.at(-1),o],u)>W)R.push([]);R.at(-1).push(o)}return R};
+        const n=cut(A).length;let W=A;while(W>80&&cut(W-8).length===n)W-=8;R=cut(W)}
+      box2.style.setProperty('--u',u+'px');const act=document.activeElement;
+      box2.replaceChildren(...R.map(r=>{const m=Math.ceil(Math.max(...r.map(o=>o.c))+.5),d=document.createElement('div'),l=document.createElement('ul');d.className='tl-row';d.style.setProperty('--m',m);d.innerHTML=ruler(m);for(const o of r){o.li.style.flexBasis=w(o,u)+'px';l.append(o.li)}d.append(l);return d}));
+      if(box2.contains(act))act.focus({preventScroll:true})};
+    if(box2)new ResizeObserver(()=>{if(box2.clientWidth&&box2.clientWidth!==lastW)fit()}).observe(box2);
+    const cv=sec.querySelector('.tl-st canvas'),x=cv.getContext('2d'),ct=sec.querySelector('.tl-ct'),W=1200,H=900,FL=640;
     const ST={wood:['胡桃木','#8a5632','#5c351d'],stone:['大理石','#efe9e0','#b9b0a4'],velvet:['紅絨布','#9c2437','#5e1120'],none:['不放','','']},BG={wall:['石牆藍','#33496b','#1c2a42'],wine:['酒紅','#6d2230','#371018'],cream:['奶油','#f6e8c8','#d9bf8c'],green:['墨綠','#2f5547','#16302a']},LI={l:['左邊',-1],c:['正上方',0],r:['右邊',1]};
     const faces=t=>t.spin.length>1?t.spin.map((u,i)=>[u,t.sf[i]]):[[t.img,'正面']],P0=()=>({a:[0,1].map(i=>({id:ALL[i].id,f:0,x:i?800:400,y:FL,s:100,r:0})),st:'wood',bg:'wall',li:'l'});
     let S=P0(),on=0,ready=false;const IM=new Map(),get=u=>{if(!IM.has(u)){IM.set(u,null);load(u).then(r=>{IM.set(u,r);draw()})}return IM.get(u)};
@@ -44,7 +60,7 @@
     cv.addEventListener('pointerdown',e=>{const[a,b]=pos(e),h=[1,0].find(i=>{const o=S.a[i],{r,h}=obj(o);if(!r)return;const w=Math.max(h*r.w/r.h,120);return Math.abs(a-o.x)<w/2&&b<o.y+20&&b>o.y-h-20});if(h==null)return;e.preventDefault();on=h;dr=[a-S.a[h].x,b-S.a[h].y];cv.setPointerCapture(e.pointerId);panel()});
     cv.addEventListener('pointermove',e=>{if(!dr)return;const[a,b]=pos(e),o=S.a[on],c=(v,l,h)=>Math.round(Math.max(l,Math.min(h,v)));o.x=c(a-dr[0],100,1100);o.y=c(b-dr[1],FL-60,FL+100);draw();for(const k of'xy')ct.querySelector(`[data-tlr=${k}]`).value=o[k]});
     for(const t of['pointerup','pointercancel'])cv.addEventListener(t,()=>{dr=null});
-    let up=0;const go=()=>{if(up||location.hash!=='#toys')return;up=1;panel();draw();K.length>1&&K.forEach(async t=>{const s=sec.querySelector(`[data-tlp="${CSS.escape(t.id)}"]`),r=await load(t.img);if(r){const c=document.createElement('canvas');crop(r,c);s.append(c)}else s.textContent='照片整理中'})};
+    let up=0;const go=()=>{if(up||location.hash!=='#toys')return;up=1;panel();draw();K.length>1&&K.forEach(async t=>{const s=sec.querySelector(`[data-tlp="${CSS.escape(t.id)}"]`),r=await load(t.img);if(r){const c=document.createElement('canvas');crop(r,c);s.append(c);fit()}else s.textContent='照片整理中'})};
     addEventListener('hashchange',go);go();window.__fwlab={get S(){return S},cv,ready:()=>ready}}
   FWK.en({'擺在一起看多大':'How big are they?','公分':'cm','攝影棚':'Photo studio','攝影棚預覽':'Photo studio preview','挑兩件擺在一起拍照。在畫面上拖著走，或用下面的拉桿。':'Pick two and take a photo. Drag them on the picture or use the sliders.','用標示的尺寸當高度排的，實際可能差一點。':'Listed size is used as height, so it may be slightly off.','調整哪一件':'Which one','轉到哪一面':'Which side','展品':'Item','正面':'Front','右側':'Right','背面':'Back','左側':'Left','左右':'Left and right','前後':'Near and far','大小':'Size','傾斜':'Tilt','展示台':'Stand','背景':'Background','聚光燈':'Spotlight','胡桃木':'Walnut','大理石':'Marble','紅絨布':'Red velvet','不放':'None','石牆藍':'Stone blue','酒紅':'Wine','奶油':'Cream','墨綠':'Dark green','左邊':'Left','正上方':'Above','右邊':'Right','下載照片':'Save photo','重設':'Reset','照片整理中':'Photo coming soon'},[[/^第 ([12]) 件$/,(m,a)=>`Item ${a}`],[/^尺寸未知：(.+)$/,(m,a)=>`Size not listed: ${a}`]]);
 }
