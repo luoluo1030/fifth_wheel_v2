@@ -1,24 +1,27 @@
-/* fw-eatmap（2026-12-31）：私房藏寶庫的「美食地圖」。22 縣市排成格子地圖，篩類型、價位、推薦人。
+/* fw-eatmap（2026-12-31）：私房藏寶庫的「美食地圖」。22 縣市疊在手繪台灣地圖上，篩類型、價位、推薦人。
    - 一樣東西在好幾個縣市都有，每個縣市都找得到；切回全台只列一次。「全台都有」的在每個縣市都算
    - 只有縣市（和有填的行政區）；沒有分店地址，所以不標店的位置
+   - 底圖 em_map.webp（1024×1536）和縣市外框 em_shape.json 用同一組座標；外框捲到附近才抓，抓不到時名牌照樣能點。台北、基隆、新竹市、嘉義市太小，名牌拉到海上用線連回去
    - 小圖示跟甜點櫃同一張（ea_food.webp） */
 {const {E}=FWK,at=document.getElementById('trroom'),T=window.FWtreasure,ALL=T?.list()||[];
-  // 縣市：[名稱, 欄, 列]，照地圖上的相對位置排
-  const M=[['連江縣',1,1],['金門縣',1,4],['澎湖縣',1,6],['基隆市',6,1],['台北市',5,1],['新北市',5,2],['桃園市',4,2],['新竹市',3,3],['新竹縣',4,3],['苗栗縣',3,4],['台中市',3,5],['彰化縣',2,6],['南投縣',4,6],['雲林縣',2,7],['嘉義市',3,8],['嘉義縣',2,8],['台南市',2,9],['高雄市',3,10],['屏東縣',4,11],['宜蘭縣',6,3],['花蓮縣',5,6],['台東縣',5,9]];
+  // 縣市：[名稱, 名牌中心 x, y, 線要連到的 x, y]，座標是底圖的像素
+  const M=[['連江縣',156,386],['金門縣',156,678],['澎湖縣',156,1148],['基隆市',884,128,856,254],['台北市',650,118,800,266],['新北市',838,350],['桃園市',694,292],['新竹市',430,300,607,372],['新竹縣',680,408],['苗栗縣',592,482],['台中市',589,568],['彰化縣',452,664],['南投縣',610,700],['雲林縣',424,762],['嘉義市',172,790,445,834],['嘉義縣',512,880],['台南市',400,950],['高雄市',518,1024],['屏東縣',520,1185],['宜蘭縣',830,442],['花蓮縣',766,745],['台東縣',658,1090]];
   if(at&&ALL.length){const KN={drink:'飲料',food:'美食',rest:'餐廳'},WN={l:'珞珞',n:'諾琳',b:'珞珞＆諾琳'};
     const cs=x=>String(x.city||'').replace(/臺/g,'台').split(/[、，,\s]+/).filter(Boolean),inC=(x,c)=>{const L=cs(x);return !c||L.includes(c)||L.includes('全台')};
     const F={c:'',k:'',lv:'',who:''},sec=document.createElement('section');sec.className='em-box';sec.setAttribute('aria-label','美食地圖');at.after(sec);
     const has=(k,v)=>ALL.some(x=>String(x[k]||'')===String(v)||k==='who'&&x.who==='b');
     const pick=(x,no)=>(no==='k'||!F.k||x.k===F.k)&&(!F.lv||+x.lv===+F.lv)&&(!F.who||x.who===F.who||x.who==='b');
     const sel=(k,n,o)=>`<label>${n}<select class="chip" data-em="${k}"><option value="">全部</option>${o.filter(([v])=>has(k,v)).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>`;
-    sec.innerHTML=`<h3 class="rm-s">美食地圖</h3><div class="em-bar">${sel('k','類型',Object.entries(KN))}${sel('lv','價位',[[1,'$'],[2,'$$'],[3,'$$$']])}${sel('who','誰推薦',[['l','珞珞'],['n','諾琳']])}<button type="button" class="chip" data-emc="" aria-pressed="true">全台</button></div>
-      <div class="em-g"><div class="em-map" role="group" aria-label="選一個縣市">${M.map(([c,x,y])=>`<button type="button" data-emc="${c}" style="grid-area:${y}/${x}"><b>${c.replace(/[縣市]$/,/嘉義|新竹/.test(c)?'$&':'')}</b><small></small></button>`).join('')}</div><div class="em-ls" aria-live="polite"></div></div>`;
+    sec.innerHTML=`<h3 class="rm-s"><i class="em-fk" aria-hidden="true"></i><span>美食地圖</span></h3><div class="em-bar">${sel('k','類型',Object.entries(KN))}${sel('lv','價位',[[1,'$'],[2,'$$'],[3,'$$$']])}${sel('who','誰推薦',[['l','珞珞'],['n','諾琳']])}<button type="button" class="chip" data-emc="" aria-pressed="true">全台</button></div>
+      <div class="em-g"><div class="em-map" role="group" aria-label="選一個縣市"><img src="assets/museum/em_map.webp" srcset="assets/museum/em_map_s.webp 720w,assets/museum/em_map.webp 1024w" sizes="(max-width:620px) 92vw,540px" width="1024" height="1536" loading="lazy" decoding="async" alt=""><svg viewBox="0 0 1024 1536" aria-hidden="true"><g class="em-sh"></g>${M.filter(m=>m[3]).map(([,x,y,u,v])=>`<path class="em-ln" d="M${x} ${y}L${u} ${v}"/><circle cx="${u}" cy="${v}" r="8"/>`).join('')}</svg>${M.filter(m=>m[3]).map(([c,,,u,v])=>`<i class="em-pin" data-emp="${c}" aria-hidden="true" style="left:${u/10.24}%;top:${v/15.36}%"></i>`).join('')}${M.map(([c,x,y])=>`<button type="button" data-emc="${c}" style="left:${x/10.24}%;top:${y/15.36}%"><b>${c.replace(/[縣市]$/,/嘉義|新竹/.test(c)?'$&':'')}</b><small></small></button>`).join('')}</div><div class="em-ls" aria-live="polite"></div></div>`;
     const ls=sec.querySelector('.em-ls');
     const draw=()=>{const P=ALL.filter(x=>pick(x)),L=P.filter(x=>inC(x,F.c));
-      sec.querySelectorAll('[data-emc]').forEach(b=>{const c=b.dataset.emc;b.setAttribute('aria-pressed',c===F.c);if(!c)return;const n=P.filter(x=>inC(x,c)).length;b.classList.toggle('z',!n);b.querySelector('small').textContent=n||'';b.setAttribute('aria-label',`${c}，${n} 樣`)});
+      sec.querySelectorAll('button[data-emc]').forEach(b=>{const c=b.dataset.emc;b.setAttribute('aria-pressed',c===F.c);if(!c)return;const n=P.filter(x=>inC(x,c)).length;b.classList.toggle('z',!n);b.querySelector('small').textContent=n||'';const i=sec.querySelector(`[data-emp="${c}"]`);if(i)i.hidden=!n;b.setAttribute('aria-label',`${c}，${n} 樣`)});
+      sec.querySelectorAll('.em-sh path,.em-pin').forEach(p=>p.classList.toggle('on',(p.dataset.emc||p.dataset.emp)===F.c));
       ls.innerHTML=`<p class="em-n"><b>${F.c||'全台'}</b><span>${L.length} 樣推薦</span></p>${L.length?`<ul>${L.map(x=>`<li><button type="button" data-emo="${E(x.id)}"><i class="em-i ${x.k}" aria-hidden="true"></i><span><b data-noi18n>${E(x.n)}</b><small>${KN[x.k]}${x.s&&x.s!==x.n?`・<span data-noi18n>${E(x.s)}</span>`:''}${+x.lv?'・'+'$'.repeat(x.lv):''}</small><small>${E(cs(x).join('、')||'縣市還沒登記')}${x.who?`・${WN[x.who]}推薦`:''}</small></span></button></li>`).join('')}</ul>`:'<p class="em-0">這裡還沒有推薦，換個縣市或條件看看。</p>'}<p class="small">地圖只標到縣市，沒有登記分店地址。</p>`};
     sec.addEventListener('click',e=>{const b=e.target.closest('[data-emc]'),o=e.target.closest('[data-emo]');if(b){F.c=F.c===b.dataset.emc?'':b.dataset.emc;draw()}if(o)T.open(o.dataset.emo)});
-    sec.addEventListener('change',e=>{const k=e.target.dataset.em;if(k){F[k]=e.target.value;draw()}});draw()}
+    sec.addEventListener('change',e=>{const k=e.target.dataset.em;if(k){F[k]=e.target.value;draw()}});draw();
+    const io=new IntersectionObserver(R=>{if(!R.some(r=>r.isIntersecting))return;io.disconnect();fetch('assets/museum/em_shape.json').then(r=>r.ok?r.json():{}).then(S=>{sec.querySelector('.em-sh').innerHTML=M.map(([c])=>S[c]?`<path data-emc="${c}" d="${S[c]}"/>`:'').join('');draw()}).catch(()=>{})},{rootMargin:'400px'});io.observe(sec)}
   const C={'連江':'Lienchiang','金門':'Kinmen','澎湖':'Penghu','基隆':'Keelung','台北':'Taipei','新北':'New Taipei','桃園':'Taoyuan','新竹市':'Hsinchu City','新竹縣':'Hsinchu Co.','苗栗':'Miaoli','台中':'Taichung','彰化':'Changhua','南投':'Nantou','雲林':'Yunlin','嘉義市':'Chiayi City','嘉義縣':'Chiayi Co.','台南':'Tainan','高雄':'Kaohsiung','屏東':'Pingtung','宜蘭':'Yilan','花蓮':'Hualien','台東':'Taitung'};
   const cn=c=>C[c]||C[c.replace(/[縣市]$/,'')]||(c==='全台'?'All Taiwan':c),cl=s=>s.split('、').map(cn).join(', ');
   FWK.en({...C,...Object.fromEntries(M.map(([c])=>[c,cn(c)])),'美食地圖':'Food map','誰推薦':'Picked by','價位':'Price','全台':'All Taiwan','飲料':'Drinks','美食':'Food','餐廳':'Restaurants','選一個縣市':'Pick a city','這裡還沒有推薦，換個縣市或條件看看。':'Nothing here yet. Try another city or filter.','地圖只標到縣市，沒有登記分店地址。':'The map only shows cities. Branch addresses are not listed.','縣市還沒登記':'City not listed'},
