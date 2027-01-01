@@ -1278,6 +1278,10 @@ html.fwpg #fwtab{view-transition-name:fwtab}
 @media(max-width:640px){:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .rm-halls{column-gap:0}
 :is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .rm-halls a{width:calc(100%/var(--n));font-size:min(14px,3.6vw)}
 }
+:is(#awards,#gazette,#lexicon,#petp,#show).on{display:flex;flex-direction:column;min-height:calc(100svh - 140px);box-sizing:border-box}
+:is(#awards,#gazette,#lexicon,#petp,#show)>.rm-floor{margin-top:auto}
+:is(#awards,#gazette,#lexicon,#petp,#show)>*{flex:none}
+:is(#awards,#gazette,#lexicon,#petp,#show)>.wrap{padding-bottom:34px}
 #vinyl .jk{--h:32.7cqw;--win:16.35% 14.75% 33.45% 15%;position:relative;isolation:isolate;container-type:inline-size;aspect-ratio:1472/960;margin-top:22px}
 #vinyl .jk::before{content:"";position:absolute;inset:0;z-index:-1;background:url(../assets/museum/jukebox.webp) 0 0/100% 100%;filter:drop-shadow(0 16px 10px rgba(43,20,16,.45))}
 #vinyl[data-t="1"] .jk::before{filter:drop-shadow(0 0 16px rgba(255,140,40,.35)) drop-shadow(0 16px 10px rgba(43,20,16,.45))}
@@ -1423,6 +1427,8 @@ html.fwpg #fwtab{view-transition-name:fwtab}
 html:lang(en) #songs .sc .sgrec+*{padding:34px 0 0}
 html:lang(en) #songs .scm{grid-template-columns:minmax(0,1fr)}
 html:lang(en) #songs .scm a{grid-area:auto;justify-self:start;margin-top:6px}
+@media(min-width:1101px) and (max-width:1399px){#songs .sgg{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 #cards{background-image:url(../assets/museum/wall.webp);background-size:560px;background-blend-mode:normal}
 #cards[data-t="1"]{background-image:url(../assets/museum/wall_1.webp)}
 #cards[data-t="2"]{background-image:url(../assets/museum/wall_2.webp)}
@@ -2258,6 +2264,10 @@ html:lang(en) #songs .scm a{grid-area:auto;justify-self:start;margin-top:6px}
 #books .rm-props{bottom:48px}
 }
 @media(prefers-reduced-motion:reduce){#books .bk-cv{transition:none}
+}
+@media(min-width:641px) and (max-width:960px){#books .bk-case{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));padding-right:112px}
+#books .bk-ladder{width:92px}
+#books .bk-book{padding-inline:8px}
 }
 #fanart .fa-ctl{display:grid;gap:12px;margin-top:18px}
 #fanart .fa-tabs,#fanart .fa-bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
@@ -5393,6 +5403,8 @@ html.fw-obs-x .dl-v{width:100%}
 .fw-obs-stage .dl-win .dl-cv{max-width:400px}
 .fw-obs-stage .dl-tr li:not(.cur){display:none}
 .fw-obs-stage .dl-ph{text-shadow:none}
+.dl-c .rr-k label:not(.dl-k){display:flex;align-items:center;gap:8px;min-height:44px}
+.dl-c .rr-k input{width:20px;height:20px;margin:0;flex:none;accent-color:#8f2430}
 .fw-obs-card{position:fixed;inset:0;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-serif}
 .oc{position:absolute;top:max(56px,5vh);right:max(98px,5vw);text-shadow:none;box-sizing:border-box;width:460px;background:#fff6e0;color:#3a1d10;border:5px solid #805035;padding:18px 22px}
 .left>.oc{right:auto;left:max(98px,5vw)}
