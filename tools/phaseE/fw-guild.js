@@ -71,12 +71,15 @@
 
   /* ---- 社群連結：三座傳送門 ---- */
   // 一道門：後面是一直轉的漩渦和閃爍的星星，前面是挖空門洞的石門
-  // 石門還沒載到時漩渦先藏著（.ok 才露出），不然畫面上只剩一塊方形的漩渦；快捲到時就先載石門，不等捲到才載
-  const near='IntersectionObserver' in window&&new IntersectionObserver(L=>L.forEach(({target:i,isIntersecting:on})=>{if(on){near.unobserve(i);i.loading='eager'}}),{rootMargin:'1600px 0px'});
+  // 石門和漩渦都到了才換上會動的門（.ok）；在那之前先看到內嵌在樣式裡的小張模糊圖，不會空白，也不會只剩方形漩渦。快捲到時就優先下載石門
+  const near='IntersectionObserver' in window&&new IntersectionObserver(L=>L.forEach(({target:i,isIntersecting:on})=>{if(on){near.unobserve(i);i.fetchPriority='high';i.loading='eager'}}),{rootMargin:'1600px 0px'});
   const door=(c,n)=>{const g=mk('div','gt-g gt-'+c),v=mk('div','gt-v');v.append(mk('i','gt-w'),mk('i','gt-w gt-2'));
     // 左、上（%）、大小（門寬的 %）、第幾種圖案、延遲秒數
     [[26,16,30,0,0],[74,24,22,1,1.7],[80,62,26,0,3.1],[20,74,28,1,2.3],[60,86,20,0,4.2],[36,42,16,1,3.7],[50,55,90,3,1.2]].forEach(([x,y,w,k,t])=>{const s=mk('i','gt-s');s.style.cssText=`left:${x}%;top:${y}%;width:${w}%;--k:${k};animation-delay:${-t-n*1.3}s`;v.append(s)});
-    const im=mk('img','');im.addEventListener('load',()=>g.classList.toggle('ok',!im.classList.contains('fw-imx')));
+    const im=mk('img','');sw=new Image();
+    // fw-imx＝石門載不到、換成「暫時維修中」；漩渦載不到就一直用模糊圖
+    const see=()=>{const bad=im.classList.contains('fw-imx');g.classList.toggle('bad',bad);g.classList.toggle('ok',!bad&&im.complete&&im.naturalWidth>0&&!!sw.done)};
+    sw.onload=()=>{sw.done=1;see()};sw.src=`assets/guild/swirl_${c}.webp`;im.addEventListener('load',see);
     g.append(v,Object.assign(im,{loading:'lazy',width:407,height:465,src:`assets/guild/portal_${c}.webp`,alt:''}));if(near)near.observe(im);g.setAttribute('aria-hidden','true');return g};
   // 由左到右：珞珞（金）、伍輪（藍）、諾琳（紅）；頁面原本的順序是伍輪、珞珞、諾琳
   const lk=document.querySelector('#links .wrap');if(lk){const g=mk('div','gt'),hs=[...lk.querySelectorAll('h3.llh')];if(hs.length>1)hs.splice(0,2,hs[1],hs[0]);hs.forEach((h,i)=>{const l=h.nextElementSibling;if(!l?.matches('.ll'))return;

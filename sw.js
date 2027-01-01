@@ -6,8 +6,14 @@ const APP=/\/app\/[\w.-]+\.(js|css)$/;
 const appList=async c=>{const r=await c.match('index.html');const L=r?[...new Set((await r.text()).match(/app\/[\w.-]+\?v=\w+/g)||[])]:[];await c.addAll(L)};
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE).then(()=>appList(c))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>/^fw-v\d/.test(k)&&k!==V&&k!==V+'-img').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-// 圖片：先給快取、背景再抓一次更新（同檔名換照片時，下次打開就是新圖）
+// 圖片：先給快取、晚一點再抓一次更新（同檔名換照片時，下次打開就是新圖）
 const IMG=/\/(vinyl|covers|pets|assets|cards|outfits|toys|gear|books|films|fanart|timeline|want|crew|eats|store|posters)\/[^?]+\.(jpe?g|png|webp|gif)$/i;
+const keep=(r,res)=>quiet(caches.open(V+'-img').then(async c=>{await c.put(r,res);const k=await c.keys();if(k.length>600)await c.delete(k[0])}));
+// 圖片更新：等 6 秒沒有新的圖要載，再一次抓兩張
+const Q=new Map(),lanes=[0,0];let last=0;
+const nap=ms=>new Promise(r=>setTimeout(r,ms));
+const lane=async i=>{for(;;){const w=last+6000-Date.now();if(w>0){await nap(w);continue}const x=Q.entries().next().value;if(!x)break;Q.delete(x[0]);await quiet(fetch(x[1]).then(res=>res.ok&&keep(x[1],res)))}lanes[i]=0};
+const later=r=>{last=Date.now();Q.set(r.url,r);return Promise.all(lanes.map((l,i)=>lanes[i]=l||lane(i)))};
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin)return;
   // 直播狀態、OBS、控制頁不快取
   if(u.searchParams.has('obs')||u.searchParams.has('ctl')||u.pathname.includes('/obs/')||u.pathname.includes('/admin/'))return; // 後台另外處理，不能被當成首頁快取
@@ -21,6 +27,8 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;c
     try{const res=await fetch(r);if(res.ok){const keep=res.clone();await quiet((async()=>{await c.put(r,keep);for(const k of await c.keys(r,{ignoreSearch:true}))if(k.url!==r.url)await c.delete(k)})())}return res}
     catch(x){return (await c.match(r,{ignoreSearch:true}))||Response.error()}}));return}
   if(IMG.test(u.pathname)){
-    const net=caches.open(V+'-img').then(async c=>{const res=await fetch(r);if(res.ok){const keep=res.clone();await quiet(c.put(r,keep));quiet(c.keys().then(k=>{if(k.length>600)return c.delete(k[0])}))}return res});
-    e.respondWith(caches.open(V+'-img').then(c=>c.match(r)).then(m=>{if(m){e.waitUntil(net.catch(()=>{}));return m}return net}));return}
+    // 沒有快取：下載多少就先給多少，不等存完。有快取：馬上給，更新排到後面慢慢抓（GitHub 每次部署都會讓整站圖片「看起來變了」，
+    // 一打開就全部重抓會把慢的網路塞滿，害還沒看過的圖一直出不來）
+    e.respondWith(caches.open(V+'-img').then(c=>c.match(r)).then(m=>{if(m){e.waitUntil(later(r));return m}
+      return fetch(r).then(res=>{if(res.ok)e.waitUntil(keep(r,res.clone()));return res})}));return}
   e.respondWith(caches.match(r).then(m=>m||fetch(r)))});
