@@ -277,6 +277,8 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     await c.route(u=>!u.href.startsWith(B),r=>r.abort());
     try{await pg.goto(B);await pg.evaluate(()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>navigator.serviceWorker.controller||new Promise(k=>navigator.serviceWorker.addEventListener('controllerchange',k,{once:true}))));
       hit.length=0;await pg.reload();await pg.waitForTimeout(500);const re=hit.filter(x=>x.startsWith('/app/'));if(re.length)errs.push('回訪又下載了 '+re.length+' 個程式：'+re[0]);
+      // 看過的圖：再打開時直接用快取，不能一開頁就全部重抓（會把慢的網路塞滿）；過一會才在背景更新
+      await pg.waitForTimeout(1500);hit.length=0;await pg.reload();await pg.waitForTimeout(1500);const im=()=>hit.filter(x=>/^\/assets\/.*webp$/.test(x)).length,i0=im();await pg.waitForTimeout(7500);if(i0>3||im()<10)errs.push(`圖片更新的時機不對：一開頁抓 ${i0} 張，之後 ${im()} 張`);
       down=true;await pg.reload();await pg.waitForTimeout(500);const n=await pg.evaluate(()=>[window.FWG&&FWG.PG.length>20,getComputedStyle(document.querySelector('.nav .logo')).fontSize,typeof FW.i18n]);if(!n[0]||n[2]==='undefined')errs.push('離線打不開：'+n)}
     catch(e){errs.push('測試本身失敗：'+e.message)}
     checked++;if(errs.length){bad.push(['離線與快取',errs]);console.log('❌ 離線與快取');errs.slice(0,5).forEach(e=>console.log('   ',e))}else console.log('✅ 離線與快取');await c.close();srv.close()}
@@ -619,11 +621,11 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
   // 首頁只能載首頁自己的圖：別頁場景裡的 <img> 忘了加 loading="lazy" 時，藏著也會下載（2026-12-27 多載了約 1.1 MB）
   await page('首頁不載別頁的圖','index.html','',async pg=>{const L=await pg.evaluate(()=>[...new Set([...document.querySelectorAll('.page:not(.on) img')].filter(i=>i.currentSrc&&i.naturalWidth&&i.loading!=='lazy'&&/assets\/(about|fans|guild|music|shop|station)\//.test(i.currentSrc)).map(i=>i.currentSrc.split('assets/')[1]))]);
     if(L.length)throw new Error('首頁多載了別頁的圖：'+L.join('、'))},devices['iPhone 13']);
-  // 首頁傳送門：石門圖還沒到時不能只露出方形的漩渦，圖到了三道門都要完整
+  // 首頁傳送門：石門圖還沒到時先看到模糊的整座門（不能空白，也不能只露出方形的漩渦），圖到了三道門都要完整
   await page('傳送門等石門到齊','index.html','',async pg=>{let go;const gate=new Promise(r=>go=r);await pg.route(/guild\/portal_/,async r=>{await gate;r.continue()});await pg.reload();
     await pg.evaluate(()=>document.getElementById('links').scrollIntoView());await pg.waitForTimeout(500);
-    const see=()=>pg.evaluate(()=>[...document.querySelectorAll('#links .gt-g')].map(g=>getComputedStyle(g.querySelector('.gt-v')).visibility+(g.querySelector('img').naturalWidth?1:0)).join()),a=await see();go();await pg.waitForTimeout(1200);const b=await see();
-    if(a!=='hidden0,hidden0,hidden0'||b!=='visible1,visible1,visible1')throw new Error('傳送門不對：'+a+' → '+b)},devices['iPhone 13']);
+    const see=()=>pg.evaluate(()=>[...document.querySelectorAll('#links .gt-g')].map(g=>getComputedStyle(g.querySelector('.gt-v')).visibility+(g.querySelector('img').naturalWidth?1:0)+(/data:image/.test(getComputedStyle(g).backgroundImage)?'模糊圖':'')).join()),a=await see();go();await pg.waitForTimeout(1200);const b=await see();
+    if(a!=='hidden0模糊圖,hidden0模糊圖,hidden0模糊圖'||b!=='visible1,visible1,visible1')throw new Error('傳送門不對：'+a+' → '+b)},devices['iPhone 13']);
   // 卡牌收藏櫃：資料載入前後版面不能大幅跳動（Google 建議 0.1 以下）
   await page('卡牌頁載入不跳版','index.html','',async pg=>{const v=await pg.evaluate(async()=>{const b=document.getElementById('cdroom'),h=b.innerHTML;location.hash='#cards';b.innerHTML='<p class="small">載入中</p>';await new Promise(r=>setTimeout(r,100));const a=b.offsetHeight;b.innerHTML=h;return a/innerHeight});
     if(v<.99)throw new Error('載入中沒有先留高度：'+v.toFixed(2))},devices['iPhone 13']);
