@@ -36,10 +36,12 @@
   {const HN={games:'遊戲收藏館','games-tomb':'棄坑墓園',kuso:'糞作鑑定所',songs:'歌回典藏廳',vinyl:'黑膠收藏間',cards:'卡牌收藏櫃',closet:'穿搭大衣櫃',gear:'實況裝備庫',books:'萬象藏書閣',films:'光影放映室',fanart:'異想創意館',posters:'定格海報牆',timeline:'時光標本室',toys:'微奢收藏櫃',want:'館長想入手',pets:'小夥伴起居室',treasure:'私房藏寶庫',store:'移動商店'};
     const KEY='fw-last',OKB=['w','i','l','sec','cc','dk','gc','ft','ak','aw','pk','tc','tf','km','emc','tag'],skip='.ts-lab,.tl-lab,form,dialog,[hidden]',ls=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
     const F=s=>[...s.querySelectorAll('input[type=search],select')].filter(i=>!i.closest(skip)&&!Object.keys(i.dataset).some(k=>/^tl[a-z]/.test(k))),
-      B=s=>[...s.querySelectorAll('button')].filter(b=>!b.closest(skip)&&Object.keys(b.dataset).some(k=>OKB.includes(k))),on=b=>(b.getAttribute('aria-pressed')??b.getAttribute('aria-selected'))==='true',sig=b=>JSON.stringify({...b.dataset});
+      B=s=>[...s.querySelectorAll('button')].filter(b=>!b.closest(skip)&&Object.keys(b.dataset).some(k=>OKB.includes(k))),on=b=>(b.getAttribute('aria-pressed')??b.getAttribute('aria-selected'))==='true',sig=b=>JSON.stringify({...b.dataset}),
+      // 欄位用名字記，不用順序：館裡的資料變多時會多出選單（例如跨年後衣櫃多了「月份」），照順序還原會填錯格
+      FK=s=>{const n={};return F(s).map(i=>{const k=i.tagName[0]+(i.id||i.name||JSON.stringify({...i.dataset}));n[k]=(n[k]||0)+1;return[n[k]>1?k+n[k]:k,i]})};
     let y=0,h='';const here=()=>{let k=location.hash.slice(1);if(k.startsWith('pet/'))k='pets';return HN[k]?k:''};
     const snap=()=>{const o=FW.seen.get();if(o.off||!h)return;const s=document.getElementById(h);if(!s)return;const x=o.L[0];
-      try{localStorage.setItem(KEY,JSON.stringify({h,y,at:Date.now(),f:F(s).map(i=>i.value),b:B(s).filter(on).map(sig),q:F(s).find(i=>i.type==='search'&&i.value)?.value.slice(0,40)||'',it:x?.h===h?{id:x.id,n:x.n}:null}))}catch(e){}};
+      try{localStorage.setItem(KEY,JSON.stringify({h,y,at:Date.now(),f:FK(s).map(([k,i])=>[k,i.value]),b:B(s).filter(on).map(sig),q:F(s).find(i=>i.type==='search'&&i.value)?.value.slice(0,40)||'',it:x?.h===h?{id:x.id,n:x.n}:null}))}catch(e){}};
     const L=ls(KEY),q=new URLSearchParams(location.search);let fresh=true;try{fresh=!sessionStorage.getItem('fw-ses');sessionStorage.setItem('fw-ses','1')}catch(e){}
     let t,mute=0;const later=()=>{if(mute||!h||h!==here())return;clearTimeout(t);t=setTimeout(()=>{if(h===here()){y=Math.round(scrollY);snap()}},600)};
     const enter=()=>{const k=here();if(k!==h&&h)snap();if(k){h=k;y=0;later()}};
@@ -48,10 +50,11 @@
     const say=m=>{const b=document.createElement('div');b.className='fw-404';b.setAttribute('role','status');b.textContent=m;document.body.append(b);setTimeout(()=>b.remove(),7000)};
     const back=x=>{mute=1;location.hash='#'+x.h;const s=document.getElementById(x.h);let n=0;const mk=JSON.stringify;
       const go=()=>{n++;let miss=0;
+        // 舊紀錄只有值、沒有欄位名字：欄位數一樣才照順序放，不一樣就只放回搜尋的字
+        const K=FK(s),f=typeof x.f?.[0]!=='string'?x.f||[]:x.f.length===K.length?K.map(([k],n)=>[k,x.f[n]]):K.filter(a=>x.q&&a[1].type==='search').slice(0,1).map(a=>[a[0],x.q]);
         // 按鈕按了整排會重畫，所以一次按一顆、每次重新找
         for(const g of x.b||[]){const b=B(s).find(b=>sig(b)===g);if(!b)miss++;else if(!on(b))b.click()}
-        F(s).forEach((i,k)=>{const v=x.f?.[k];if(v==null||i.value===v)return;if(i.tagName==='SELECT'&&![...i.options].some(o=>o.value===v)){miss++;return}i.value=v;for(const e of['input','change'])i.dispatchEvent(new Event(e,{bubbles:true}))});
-        if(F(s).length<(x.f?.length||0))miss++;
+        for(const[k,v]of f){const i=FK(s).find(a=>a[0]===k)?.[1];if(!i){miss++;continue}if(i.value===v)continue;if(i.tagName==='SELECT'&&![...i.options].some(o=>o.value===v)){miss++;continue}i.value=v;for(const e of['input','change'])i.dispatchEvent(new Event(e,{bubbles:true}))}
         if(miss&&n<30){setTimeout(go,150);return}
         const it=x.it,H1=it&&H[x.h];let gone=H1&&!H1[1](it.id);if(H1&&!gone&&x.h==='vinyl')window.FWvinylAt?.(A(()=>VN).find(v=>(v.id||v.t)===it.id));
         let m=0;const sc=()=>{scrollTo({top:x.y||0,behavior:'instant'});if(++m<8&&Math.abs(scrollY-(x.y||0))>4)setTimeout(sc,200);else{mute=0;later()}};setTimeout(sc,250);
