@@ -1,6 +1,6 @@
 /* 📌 定格海報牆（2027-01-01）：資料在 posters 集合，網站「博物館 → 定格海報牆」（#posters）
    build_admin_gh.py 把這段放進後台主程式（跟卡牌同一層），所以可以直接用 db、save、shrink、getAssets、blob、bg、esc、toast、twoStep、newId、err。
-   img 正面、img2 背面（選填，有才有翻面按鈕），都不裁切；w h 是正面的寬高，網站排版用。
+   img 正面、img2 背面（選填，有才有翻面按鈕），都不裁切；fold 三折摺頁（網站可以一折一折打開）；w h 是正面的寬高，網站排版用。
    pr 價格、shop 店家只留在後台，資料匯出不會放到網站。價格欄不要放範例金額：剛好填一樣的數字時，資料 repo 的 leak_check 會當成外洩、擋下整次匯出。 */
 let POSTERS={};
 const POK=[['game','遊戲'],['anime','動畫'],['movie','電影'],['live','演唱會'],['illust','插畫'],['other','其他']],POKN=Object.fromEntries(POK);
@@ -8,7 +8,7 @@ const POF=[{k:'n',label:'海報名稱（必填）',max:80,ph:'例如：某某遊
   {k:'who',label:'收藏者',list:[['','不顯示'],['l','珞珞'],['n','諾琳'],['b','兩個人']]},{k:'dt',label:'入手日期（可以只填年或年月）',max:10,ph:'2026-11-08、2026-11 或 2026'},
   {k:'size',label:'尺寸（選填）',max:30,ph:'例如：B2、A3、51×73 公分'},{k:'order',label:'排序（數字小的在前）',type:'number'},
   {k:'shop',label:'🔒 店家（不會上網站）',max:80},{k:'pr',label:'🔒 價格（不會上網站）',max:30},
-  {k:'story',label:'入手故事（會公開）',type:'textarea',full:1,max:1500,ph:'在哪裡遇到它、為什麼喜歡…'},{k:'pub',label:'公開到網站',type:'check'}];
+  {k:'story',label:'入手故事（會公開）',type:'textarea',full:1,max:1500,ph:'在哪裡遇到它、為什麼喜歡…'},{k:'pub',label:'公開到網站',type:'check'},{k:'fold',label:'三折摺頁，可以開合（正面放外側攤開、背面放內側攤開）',type:'check'}];
 const poSort=(a,b)=>(+a.order||0)-(+b.order||0)||String(b.dt||'').localeCompare(String(a.dt||''))||String(a.id).localeCompare(String(b.id));
 function renderPosters(){const A=Object.values(POSTERS).sort(poSort);
   $('poList').innerHTML=A.length?`<div class="pphg">${A.map(p=>`<button class="card petc" type="button" data-poe="${esc(p.id)}"><div class="ph" ${bg(p.img)} style="aspect-ratio:3/4;background-size:contain;background-repeat:no-repeat">${p.img?'':'📌'}</div><b>${esc(p.n||'未命名')}</b><span>${esc([POKN[p.k],p.dt].filter(Boolean).join('・'))}${p.img2?'・正反兩面':''}${p.img?'':'・⚠️ 還沒有正面照'}${p.pub===true?'':'・不公開'}</span></button>`).join('')}</div>`
