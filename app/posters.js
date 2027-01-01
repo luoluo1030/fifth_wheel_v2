@@ -1,6 +1,6 @@
 /* fw-posters：博物館「📌 定格海報牆」（#posters，2027-01-01）
    - 資料：資料 repo 的 posters 集合 → 匯出成 const PO=[...]（圖在網站 posters/<id>.jpg，旁邊有 _thumb_400w／_full_1200w.webp）
-     id n(海報名稱) k(類別) ser(作品或活動) who(l/n/b 誰的) dt(入手日，可以只填年或年月) size(尺寸) story(入手故事) img w h(正面和寬高) img2(背面，有才有翻面按鈕) fold(三折摺頁：img 外側攤開、img2 內側攤開，可以一折一折打開)
+     id n(海報名稱) k(類別) ser(作品或活動) who(l/n/b 誰的) dt(入手日，可以只填年或年月) size(尺寸) story(入手故事) img w h(正面和寬高) img2(背面，有才有翻面按鈕) fold(true 三折摺頁、2 對折一次：img 外側攤開、img2 內側攤開，可以一折一折打開)
      bt(沒有背面照時，翻過去看到的一段話，寫在牛皮紙上；有 img2 就不用)
      holo(雷射紙，轉動時變色) keep(雷射海報上用一般油墨印、不會變色的範圍，「x,y x,y …」百分比)
      價格 pr、店家 shop 本來就不匯出
@@ -22,6 +22,7 @@
     {id:'p5',n:'示範：森林信箱',k:'anime',who:'n',w:700,h:1000,img:svg(700,1000,'#4d7a3f','#f3d36b','森林信箱')},
     {id:'p6',n:'示範：古堡之夜',k:'game',who:'l',w:800,h:1000,img:svg(800,1000,'#7a2e2a','#e2a24c','古堡之夜')},
     {id:'p7',n:'示範：三折摺頁',k:'movie',who:'l',w:1500,h:700,fold:true,img:svg(1500,700,'#35618a','#f0b64a','摺頁外側'),img2:svg(1500,700,'#2f6b57','#fff3dc','摺頁內側')},
+    {id:'p10',n:'示範：對折宣傳單',k:'movie',who:'l',w:1416,h:1000,fold:2,img:svg(1416,1000,'#3f5f8f','#f4c95d','對折外側'),img2:svg(1416,1000,'#7a4b6b','#fff3dc','對折內側')},
     {id:'p8',n:'示範：雷射海報',k:'illust',who:'l',w:700,h:1000,holo:true,keep:'20,30 80,30 80,66 20,66',img:svg(700,1000,'#5a8fd0','#f0b64a','雷射海報')},
     {id:'p9',n:'示範：還沒拆的海報',k:'illust',who:'n',w:700,h:1000,img:svg(700,1000,'#2b2b2b','#6fa0d8','還沒拆'),bt:'背面長怎樣？\n館長也不知道。'}];
   const SRC=typeof PO!=='undefined'&&Array.isArray(PO)?PO:[],Q=location.search;
@@ -47,13 +48,14 @@
   // ---------- 看大圖、入手故事、翻面 ----------
   // 三折摺頁：外側攤開是「折進去的那折｜封底｜封面」，內側攤開是「封面背後｜中間｜折進去那折的背後」。
   // leaf 0 合起來只看到封面、1 打開封面、2 全部攤開；中間那折不動，左右兩折繞著摺線往前蓋。
+  // 對折一次（fold:2）：外側攤開是「封底｜封面」、內側是「左頁｜右頁」，右頁不動、只有左邊那折會翻，leaf 只有 0、1
   // 停著的時候每折是一整片；翻的時候換成 NS 條直條接起來，才彎得像紙
-  const FOLD=p=>p.fold&&p.img2,NS=14,RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const foldHTML=p=>{const bg=(u,x,n)=>`background-image:url('${E(u)}'),url('${E(IMG(u,'f'))}');background-size:${n*100}% 100%;background-position:${x/(n-1)*100}% 0`;
+  const FOLD=p=>p.fold&&p.img2?p.fold===2?2:3:0,NS=14,RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const foldHTML=p=>{const N=FOLD(p),bg=(u,x,n)=>`background-image:url('${E(u)}'),url('${E(IMG(u,'f'))}');background-size:${n*100}% 100%;background-position:${x/(n-1)*100}% 0`;
     const pg=(k,u,x,n)=>`<i class="po-pg ${k}" style="${bg(u,x,n)}"><b></b></i>`;
-    const lf=(s,a,b)=>{let h='';for(let i=NS-1;i>=0;i--){const c=s==='l'?NS-1-i:i;h=`<div class="po-st">${pg('a',p.img2,a*NS+c,3*NS)}${pg('b',p.img,b*NS+NS-1-c,3*NS)}${h}</div>`}
-      return `<div class="po-lf ${s}"><div class="po-fl">${pg('a',p.img2,a,3)}${pg('b',p.img,b,3)}</div>${h}</div>`};
-    return `<div class="po-flip po-fold" role="img" style="--ar:${p.ar}"><div class="po-sheet"><div class="po-lf m">${pg('a',p.img2,1,3)}${pg('b',p.img,1,3)}</div>${lf('r',2,0)}${lf('l',0,2)}<i class="po-sh l"></i><i class="po-sh r"></i></div></div>`};
+    const lf=(s,a,b)=>{let h='';for(let i=NS-1;i>=0;i--){const c=s==='l'?NS-1-i:i;h=`<div class="po-st">${pg('a',p.img2,a*NS+c,N*NS)}${pg('b',p.img,b*NS+NS-1-c,N*NS)}${h}</div>`}
+      return `<div class="po-lf ${s}"><div class="po-fl">${pg('a',p.img2,a,N)}${pg('b',p.img,b,N)}</div>${h}</div>`};
+    return `<div class="po-flip po-fold${N===2?' po-f2':''}" role="img" style="--ar:${p.ar}"><div class="po-sheet"><div class="po-lf m">${pg('a',p.img2,1,N)}${pg('b',p.img,N-2,N)}</div>${N===3?lf('r',2,0):''}${lf('l',0,N-1)}<i class="po-sh l"></i>${N===3?'<i class="po-sh r"></i>':''}</div></div>`};
   // 雷射海報：彩虹層只換底圖的色相（黑線、白底不動），keep 圈起來的地方疊回原圖。
   // 看滑鼠、手指或手機的角度決定顏色，沒人動的時候慢慢晃；系統設定減少動態時只跟著手動
   const pic=p=>{const im=`<img src="${E(IMG(p.img,'f'))}" alt="${E(p.n)}${p.img2?'，正面':''}" decoding="async">`;if(!p.holo)return im;
@@ -69,7 +71,7 @@
   view.addEventListener('pointermove',e=>{const s=e.target.closest('.po-stage'),h=s?.querySelector('.po-holo');if(!h)return;const r=h.getBoundingClientRect();aim=[clamp((e.clientX-r.left)/r.width*2-1),clamp((e.clientY-r.top)/r.height*2-1)]});
   view.addEventListener('pointerout',e=>{if(e.target.closest('.po-stage')&&!e.relatedTarget?.closest?.('.po-stage'))aim=null});
   const fit=()=>{const f=view.querySelector('.po-fold');if(!f)return;const a=cur[at].ar,w=f.clientWidth,h=f.clientHeight,W=Math.min(w,h*a),n=leaf+1;
-    f.style.setProperty('--w',W+'px');f.style.setProperty('--k',Math.min(w/(W*n/3),h/(W/a)).toFixed(4))};
+    f.style.setProperty('--w',W+'px');f.style.setProperty('--k',Math.min(w/(W*n/FOLD(cur[at])),h/(W/a)).toFixed(4))};
   addEventListener('resize',fit);
   // 翻一折：手捏著外緣掀過頂點（外緣先走、摺線跟上，紙往前彎），放手後靠重力落下，
   // 空氣阻力讓外緣落後、快貼到桌面時氣墊減速，最後外緣慢一點貼平。a 是摺線的角度，q 是外緣多彎的角度
@@ -88,11 +90,11 @@
           w+=(120*(bend-q)-24*w)*.004;q+=w*.004}
         A[s]=a;draw();if(t>2.6||(a>P-.004&&Math.abs(q)<.015&&Math.abs(w)<.3)){L.classList.remove('mv');sh.style.opacity=0;return ok(true)}
         requestAnimationFrame(tick)};requestAnimationFrame(tick)})};
-  const fold=was=>{const p=cur[at],f=view.querySelector('.po-fold'),t=back?'背面':['封面','打開封面','內側攤開'][leaf],b=view.querySelector('[data-pleaf]'),id=++run;A={l:0,r:0};
+  const fold=was=>{const p=cur[at],two=FOLD(p)===2,f=view.querySelector('.po-fold'),t=back?'背面':(two?['封面','內側攤開']:['封面','打開封面','內側攤開'])[leaf],b=view.querySelector('[data-pleaf]'),id=++run;A={l:0,r:0};
     f.querySelectorAll('.mv').forEach(x=>x.classList.remove('mv'));f.querySelectorAll('.po-sh').forEach(x=>x.style.opacity=0);
-    if(was!=null&&was!==leaf&&!RM()){if(leaf===1)swing('l',false,false,id);else if(leaf===2)swing('r',false,false,id);else{swing('r',true,false,id);swing('l',true,true,id)}}
+    if(was!=null&&was!==leaf&&!RM()){if(leaf===1)swing('l',false,false,id);else if(leaf===2)swing('r',false,false,id);else{if(!two)swing('r',true,false,id);swing('l',true,!two,id)}}
     f.dataset.leaf=leaf;f.classList.toggle('bk',back);f.setAttribute('aria-label',`${p.n}，${t}`);view.querySelector('.po-side').textContent=t;
-    b.hidden=back;b.textContent=['打開封面','全部攤開','合起來'][leaf];view.querySelector('[data-pflip]').textContent=back?'翻回正面':'翻到背面';
+    b.hidden=back;b.textContent=(two?['打開','合起來']:['打開封面','全部攤開','合起來'])[leaf];view.querySelector('[data-pflip]').textContent=back?'翻回正面':'翻到背面';
     view.querySelector('.po-full').href=back||!leaf?p.img:p.img2;fit()};
   const turn=()=>{if(FOLD(cur[at]))return fold();const f=view.querySelector('.po-flip'),b=view.querySelector('[data-pflip]'),a=view.querySelector('.po-full'),p=cur[at];if(!b)return;
     f.classList.toggle('bk',back);[...f.children].forEach((x,i)=>x.setAttribute('aria-hidden',(i===1)!==back));
@@ -102,11 +104,11 @@
     const dl=[['類別',K[p.k]],['作品',p.ser],['收藏者',WN[p.who]],['入手',dTxt(p.dt)],['尺寸',p.size]].filter(x=>x[1]);
     view.innerHTML=`<div class="po-v"><div class="po-stage">${FOLD(p)?foldHTML(p):`<div class="po-flip"><figure${p.holo?' class="po-hf"':''}>${pic(p)}</figure>${p.img2?`<figure aria-hidden="true"><img src="${E(IMG(p.img2,'f'))}" alt="${E(p.n)}，背面" decoding="async"></figure>`:p.bt?`<figure class="po-bt" aria-hidden="true"><div style="--ar:${p.ar}"><p>${E(p.bt)}</p></div></figure>`:''}</div>`}${p.img2||p.bt?'<span class="po-side" role="status">正面</span>':''}</div>
       <div class="po-card"><p class="po-no">第 ${i+1} 張，共 ${cur.length} 張</p><h3 data-noi18n>${E(p.n)}</h3><dl>${dl.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${p.story?`<h4>入手故事</h4><p class="po-story">${E(p.story)}</p>`:''}
-        <div class="po-act">${FOLD(p)?'<button type="button" class="btn p" data-pleaf>打開封面</button>':''}${p.img2||p.bt?'<button type="button" class="btn p" data-pflip>翻到背面</button>':''}${p.holo&&IOS()?'<button type="button" class="btn p" data-ptilt>轉動手機看變色</button>':''}<a class="btn po-full" href="${E(p.img)}" target="_blank" rel="noopener">看大圖</a></div>
+        <div class="po-act">${FOLD(p)?'<button type="button" class="btn p" data-pleaf>打開</button>':''}${p.img2||p.bt?'<button type="button" class="btn p" data-pflip>翻到背面</button>':''}${p.holo&&IOS()?'<button type="button" class="btn p" data-ptilt>轉動手機看變色</button>':''}<a class="btn po-full" href="${E(p.img)}" target="_blank" rel="noopener">看大圖</a></div>
         <div class="po-act po-end">${cur.length>1?'<button type="button" class="btn" data-pn="-1">上一張</button><button type="button" class="btn" data-pn="1">下一張</button>':''}<button type="button" class="btn" data-px>關閉</button></div></div></div>`;
     dlg.scrollTop=0;if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}window.FW?.sfx?.('slide')}if(FOLD(p))fold();if(p.holo)holo()};
   const flip=()=>{if(!cur[at]?.img2&&!cur[at]?.bt)return;back=!back;turn();dlg.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});window.FW?.sfx?.('slide')};
-  const unfold=()=>{if(back)return flip();const was=leaf;leaf=(leaf+1)%3;fold(was);dlg.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});window.FW?.sfx?.('slide')};
+  const unfold=()=>{if(back)return flip();const was=leaf;leaf=(leaf+1)%FOLD(cur[at]);fold(was);dlg.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});window.FW?.sfx?.('slide')};
   const step=d=>{if(cur.length<2)return;open(cur[(at+d+cur.length)%cur.length].id);view.querySelector(`[data-pn="${d}"]`)?.focus({preventScroll:true})};
   box.addEventListener('click',e=>{const k=e.target.closest('[data-pk]'),p=e.target.closest('[data-po]');if(k){kind=k.dataset.pk;render()}else if(p)open(p.dataset.po)});
   view.addEventListener('click',e=>{const n=e.target.closest('[data-pn]');if(e.target.closest('[data-px]'))dlg.close();else if(e.target.closest('[data-ptilt]'))DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted'){gyroOn();e.target.closest('[data-ptilt]').hidden=true}}).catch(()=>{});else if(n)step(+n.dataset.pn);else if(e.target.closest('[data-pleaf],.po-fold'))unfold();else if(e.target.closest('[data-pflip],.po-flip'))flip()});
