@@ -9,7 +9,8 @@ let TOYS={};
 const TSFACE=['正面','右側','背面','左側'];  // 多視角固定 4 格（2026-12-20），spin=[正面,右側,背面,左側]，空格存 ''
 const TSPH=6;  // 實拍照張數上限，跟資料 repo export_public.py 的 ts() 一致
 const tsPh=a=>(Array.isArray(a)?a:[]).filter(x=>typeof x==='string'&&x).slice(0,TSPH);
-const TSK=[['blind','🎁 盒玩'],['fig','🗿 模型'],['gacha','🥚 扭蛋']];
+const TSK=[['blind','盒玩'],['fig','模型'],['gacha','扭蛋']];
+const TSKI={blind:'🎁',fig:'🗿',gacha:'🥚'}; // 沒有照片時的圖示
 const TSKN=Object.fromEntries(TSK);
 const TSF=[{k:'n',label:'名稱',max:80,ph:'例如：獨角獸、機甲 01'},{k:'k',label:'類型',list:TSK},
   {k:'ser',label:'系列（同系列會放同一層櫃子）',max:80,ph:'例如：森林小動物'},{k:'br',label:'品牌',max:60,ph:'例如：POP MART、BANDAI'},
@@ -21,7 +22,7 @@ const TSF=[{k:'n',label:'名稱',max:80,ph:'例如：獨角獸、機甲 01'},{k:
 const tsSort=(a,b)=>(+a.order||0)-(+b.order||0)||String(a.n).localeCompare(String(b.n));
 function renderToys(){const A=Object.values(TOYS),G=new Map();
   for(const [k] of TSK)A.filter(t=>(t.k||'blind')===k).sort((a,b)=>String(a.ser||'').localeCompare(String(b.ser||''))||tsSort(a,b)).forEach(t=>{const key=k+'|'+(t.ser||'');if(!G.has(key))G.set(key,[]);G.get(key).push(t)});
-  const tile=t=>`<button class="card petc" type="button" data-ts="${esc(t.id)}"><div class="ph" ${bg(t.img)} style="aspect-ratio:1">${t.img?'':(TSKN[t.k]||'🎁').split(' ')[0]}</div><b>${t.sec?'★ ':''}${esc(t.n||'未命名')}</b><span>${esc([t.no,t.glb?'3D':'',tsSpin4(t.spin).filter(Boolean).length>1?`多視角 ${tsSpin4(t.spin).filter(Boolean).length} 面`:'',tsPh(t.ph).length?`照片 ${tsPh(t.ph).length} 張`:''].filter(Boolean).join('・'))}${t.pub===false?'・不公開':''}</span></button>`;
+  const tile=t=>`<button class="card petc" type="button" data-ts="${esc(t.id)}"><div class="ph" ${bg(t.img)} style="aspect-ratio:1">${t.img?'':(TSKI[t.k]||'🎁')}</div><b>${t.sec?'★ ':''}${esc(t.n||'未命名')}</b><span>${esc([t.no,t.glb?'3D':'',tsSpin4(t.spin).filter(Boolean).length>1?`多視角 ${tsSpin4(t.spin).filter(Boolean).length} 面`:'',tsPh(t.ph).length?`照片 ${tsPh(t.ph).length} 張`:''].filter(Boolean).join('・'))}${t.pub===false?'・不公開':''}</span></button>`;
   $('tsList').innerHTML=G.size?[...G.entries()].map(([key,T])=>{const k=key.split('|')[0],ser=key.slice(k.length+1);
     return `<h3 style="margin:16px 0 8px">${TSKN[k]}・${esc(ser||'未分系列')} <small class="note">${T.length} 件</small></h3><div class="pphg">${T.map(tile).join('')}</div>`}).join('')
     :'<p class="note">還沒有展品，按「＋ 新增展品」開始。</p>'}

@@ -60,7 +60,7 @@
     const deals=Object.entries(col('deals')).filter(([,r])=>has(g,[r.title,r.brand,r.note,r.deliver].join(' ')));
     const mail=[];Object.entries(col('mail')).forEach(([d,r])=>(r.items||[]).forEach(it=>{if(has(g,[it.subject,it.gist].join(' ')))mail.push({d:r.date||d,...it})}));mail.sort((a,b)=>String(b.d).localeCompare(String(a.d)));
     return{gp,rv,mail,keys,wish,deals}}
-  const TABS=[['gp','🎮 進度'],['rv','✍️ 評論'],['mail','✉️ 信件'],['keys','🎁 序號'],['wish','🙏 許願'],['deals','🤝 合作案']];
+  const TABS=[['gp','進度'],['rv','評論'],['mail','信件'],['keys','序號'],['wish','許願'],['deals','合作案']];
   function drawHub(){const box=$('fwHub');if(!box)return;const L=games().sort((a,b)=>a.n.localeCompare(b.n,'zh-Hant'));
     const dl=$('fwHubL');if(dl)dl.innerHTML=L.map(g=>`<option value="${esc(g.n)}">${g.id?'Steam '+esc(g.id):''}</option>`).join('');
     if(cur&&!L.some(g=>g.k===cur.k))cur=L.find(g=>g.n===cur.n)||cur;

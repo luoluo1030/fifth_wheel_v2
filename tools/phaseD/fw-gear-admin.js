@@ -3,8 +3,9 @@
    t='pc' 一台主機；t='item' 一件裝備，pc 填主機 id 就是那台主機的零件（網站放在「電腦配備」規格單），沒填就放「實況裝備」器材架。
    照片 img 裁成 1:1。pr 入手價格、shop 購入店家只留在後台，資料匯出不會放到網站（資料 repo 的 leak_check 也會擋）。 */
 let GEAR={};
-const GRC=[['mic','🎙 麥克風'],['arm','🦾 麥克風支架'],['cable','🔗 線材'],['iface','🎚 錄音介面／混音器'],['hp','🎧 耳機／監聽'],['cam','📷 攝影機'],['light','💡 燈光'],['cap','📼 擷取卡'],['ctrl','🎛 控制器／Stream Deck'],['audio','💿 音響'],
-  ['console','👾 遊戲主機'],['gamepad','🕹 搖桿'],['proj','📽 投影機'],['cpu','🧠 CPU'],['gpu','🎮 顯示卡'],['ram','🧩 記憶體'],['mb','🔌 主機板'],['ssd','💾 儲存裝置'],['psu','⚡ 電源'],['case','🗄 機殼'],['cool','❄️ 散熱'],['mon','🖥 螢幕'],['kb','⌨️ 鍵盤'],['mouse','🖱 滑鼠'],['pad','🔋 滑鼠墊'],['desk','🪵 桌子'],['chair','🪑 椅子'],['other','📦 其他']];
+const GRC=[['mic','麥克風'],['arm','麥克風支架'],['cable','線材'],['iface','錄音介面／混音器'],['hp','耳機／監聽'],['cam','攝影機'],['light','燈光'],['cap','擷取卡'],['ctrl','控制器／Stream Deck'],['audio','音響'],
+  ['console','遊戲主機'],['gamepad','搖桿'],['proj','投影機'],['cpu','CPU'],['gpu','顯示卡'],['ram','記憶體'],['mb','主機板'],['ssd','儲存裝置'],['psu','電源'],['case','機殼'],['cool','散熱'],['mon','螢幕'],['kb','鍵盤'],['mouse','滑鼠'],['pad','滑鼠墊'],['desk','桌子'],['chair','椅子'],['other','其他']];
+const GRCI={mic:'🎙',arm:'🦾',cable:'🔗',iface:'🎚',hp:'🎧',cam:'📷',light:'💡',cap:'📼',ctrl:'🎛',audio:'💿',console:'👾',gamepad:'🕹',proj:'📽',cpu:'🧠',gpu:'🎮',ram:'🧩',mb:'🔌',ssd:'💾',psu:'⚡',case:'🗄',cool:'❄️',mon:'🖥',kb:'⌨️',mouse:'🖱',pad:'🔋',desk:'🪵',chair:'🪑',other:'📦'}; // 沒有照片時的圖示
 const GRCN=Object.fromEntries(GRC);
 const GRF=[{k:'n',label:'名稱',max:80,ph:'例如：主麥克風、珞珞的實況主機'},{k:'mdl',label:'品牌型號',max:80,ph:'例如：Shure SM7B、RTX 4070'},
   {k:'cat',label:'分類',list:GRC,item:1},{k:'pc',label:'屬於哪台主機（電腦零件才選）',pcs:1,item:1},
@@ -17,7 +18,7 @@ const GRF=[{k:'n',label:'名稱',max:80,ph:'例如：主麥克風、珞珞的實
 const grSort=(a,b)=>(+a.order||0)-(+b.order||0)||String(a.n).localeCompare(String(b.n));
 function renderGear(){const A=Object.values(GEAR),P=A.filter(g=>g.t==='pc').sort(grSort),pcIds=new Set(P.map(p=>p.id));
   const I=A.filter(g=>g.t!=='pc'),ci=Object.keys(GRCN);
-  const tile=g=>`<button class="card petc" type="button" data-gr="${esc(g.id)}"><div class="ph" ${bg(g.img)} style="aspect-ratio:1">${g.img?'':(g.t==='pc'?'🖥':(GRCN[g.cat]||'📦').split(' ')[0])}</div><b>${esc(g.n||'未命名')}</b><span>${esc([g.t==='pc'?'主機':(GRCN[g.cat]||'').replace(/^\S+ /,''),g.mdl,g.st==='off'?'退役':''].filter(Boolean).join('・'))}${g.pub===false?'・不公開':''}</span></button>`;
+  const tile=g=>`<button class="card petc" type="button" data-gr="${esc(g.id)}"><div class="ph" ${bg(g.img)} style="aspect-ratio:1">${g.img?'':(g.t==='pc'?'🖥':(GRCI[g.cat]||'📦'))}</div><b>${esc(g.n||'未命名')}</b><span>${esc([g.t==='pc'?'主機':(GRCN[g.cat]||''),g.mdl,g.st==='off'?'退役':''].filter(Boolean).join('・'))}${g.pub===false?'・不公開':''}</span></button>`;
   const parts=id=>I.filter(g=>g.pc===id).sort((a,b)=>ci.indexOf(a.cat)-ci.indexOf(b.cat)||grSort(a,b));
   $('grList').innerHTML=(P.length?P.map(p=>`<div class="card" style="margin-bottom:14px"><div class="bar" style="margin:0 0 10px"><h3 style="margin:0">🖥 ${esc(p.n)}</h3><button class="btn" type="button" data-grpart="${esc(p.id)}">＋ 加零件</button></div>
       <div class="pphg">${tile(p)}${parts(p.id).map(tile).join('')}</div></div>`).join(''):'')+

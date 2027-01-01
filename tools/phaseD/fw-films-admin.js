@@ -3,7 +3,8 @@
    k：anime 動畫／movie 電影／drama 影集／variety 綜藝；st：done 看完／watching 追劇中。海報 img 裁成 2:3。
    spo 勾起來代表長心得有雷，網站會先摺起來。priv 私人筆記只留在後台，資料匯出不會放到網站（資料 repo 的 leak_check 也會擋）。 */
 let FILMS={};
-const FMK=[['anime','🌸 動畫'],['movie','🎬 電影'],['drama','📺 影集'],['variety','🎤 綜藝']];
+const FMK=[['anime','動畫'],['movie','電影'],['drama','影集'],['variety','綜藝']];
+const FMKI={anime:'🌸',movie:'🎬',drama:'📺',variety:'🎤'}; // 沒有照片時的圖示
 const FMKN=Object.fromEntries(FMK);
 const FMF=[{k:'n',label:'片名',max:120,ph:'例如：葬送的芙莉蓮'},{k:'on',label:'原文名（選填）',max:120,ph:'例如：葬送のフリーレン'},
   {k:'k',label:'類型',list:FMK},{k:'st',label:'狀態',list:[['done','✅ 看完'],['watching','⏯ 追劇中']]},
@@ -20,7 +21,7 @@ const FMF=[{k:'n',label:'片名',max:120,ph:'例如：葬送的芙莉蓮'},{k:'o
   {k:'order',label:'排序（數字小的在前，0 就照日期）',type:'number'},{k:'pub',label:'公開到網站',type:'check'}];
 const fmSort=(a,b)=>(+a.order||0)-(+b.order||0)||String(b.ed||'').localeCompare(String(a.ed||''))||String(a.n).localeCompare(String(b.n));
 function renderFilms(){const A=Object.values(FILMS);
-  const tile=f=>`<button class="card petc" type="button" data-fm="${esc(f.id)}"><div class="ph" ${bg(f.img)} style="aspect-ratio:2/3">${f.img?'':(FMKN[f.k]||'🎬').split(' ')[0]}</div><b>${esc(f.n||'未命名')}</b><span>${esc([(FMKN[f.k]||'').replace(/^\S+ /,''),f.rate?'★'+f.rate:'',f.ed||''].filter(Boolean).join('・'))}${f.pub===false?'・不公開':''}</span></button>`;
+  const tile=f=>`<button class="card petc" type="button" data-fm="${esc(f.id)}"><div class="ph" ${bg(f.img)} style="aspect-ratio:2/3">${f.img?'':(FMKI[f.k]||'🎬')}</div><b>${esc(f.n||'未命名')}</b><span>${esc([(FMKN[f.k]||''),f.rate?'★'+f.rate:'',f.ed||''].filter(Boolean).join('・'))}${f.pub===false?'・不公開':''}</span></button>`;
   const W=A.filter(f=>f.st==='watching').sort(fmSort),D=A.filter(f=>f.st!=='watching').sort(fmSort);
   $('fmList').innerHTML=(W.length?`<h3 style="margin:16px 0 8px">⏯ 追劇中 <small class="note">${W.length} 部</small></h3><div class="pphg">${W.map(tile).join('')}</div>`:'')+
     `<h3 style="margin:16px 0 8px">✅ 看完 <small class="note">${D.length} 部</small></h3><div class="pphg">${D.map(tile).join('')||'<p class="note">還沒有片，按「＋ 新增影片」開始。</p>'}</div>`}

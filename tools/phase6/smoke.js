@@ -354,23 +354,29 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
   await page('異想創意館還沒有作品','index.html','#fanart',async pg=>{const r=await pg.evaluate(()=>window.FWart||(/佈展中/.test(document.querySelector('.fa-canvas')?.textContent)&&document.querySelector('.fa-window').offsetHeight>150&&document.documentElement.scrollWidth<=innerWidth));if(!r)throw new Error('沒有作品時佈景不見了')},devices['iPhone 13']);
   // 定格海報牆：全部貼上牆、不超出畫面；雙面的能翻面、單面的沒有翻面按鈕；上一張下一張、分類、分享連結都能用；沒有海報時磚牆照樣在
   for(const[n,o]of[['桌機',{viewport:{width:1400,height:900}}],['iPad',{viewport:{width:820,height:1180}}],['iPhone',devices['iPhone 13']]])await page(`定格海報牆（${n}）`,'index.html','?podemo=1&poster=p2#posters',async pg=>{const r=await pg.evaluate(async()=>{const e=[],$=q=>document.querySelector('#posters '+q),N=q=>document.querySelectorAll('#posters '+q).length,W=n=>new Promise(k=>setTimeout(k,n)),L=FWposters.list();
+      // 動畫進行時鎖住同一張的翻頁鈕，每一幀的紙面都留在檢視框中；結束時才切換標示。
+      const planes=()=>[...document.querySelectorAll('#posters .paper-panel,#posters .paper-strip')].filter(x=>x.style.display==='block');
+      const bounds=t=>{const s=$('.po-stage').getBoundingClientRect();if(planes().some(x=>{const r=x.getBoundingClientRect();return r.left<s.left-2||r.right>s.right+2||r.top<s.top-2||r.bottom>s.bottom+2}))e.push(t+'超出外框')};
+      const go=async(b,t)=>{b.click();let moving=false,mesh=false;for(let i=0;i<120&&b.disabled;i++){if($('.paper-view')?.dataset.motion==='moving'){moving=true;mesh||=planes().some(x=>x.classList.contains('paper-strip'));bounds(t)}await W(35)}
+        if(b.disabled||$('.po-side').textContent!==t)e.push('沒有完成：'+t);if(!moving||!mesh)e.push('沒有紙張彎曲動態：'+t);if($('.paper-view')?.dataset.motion!=='rest')e.push('沒有停止：'+t)};
+      const check=(n,total,t)=>{const q=planes(),r=q.map(x=>x.getBoundingClientRect()),w=(Math.max(...r.map(x=>x.right))-Math.min(...r.map(x=>x.left)))/r[0]?.width;
+        if(q.length!==total||Math.abs(w-n)>.15||q.some(x=>!x.classList.contains('paper-panel')))e.push(t+'紙面寬度或張數不對 '+w.toFixed(2));
+        if(q.some(x=>Math.abs(x.getBoundingClientRect().width/x.offsetWidth-1)>.025))e.push(t+'紙面停止後仍被縮放');bounds(t);if($('.po-side').textContent!==t)e.push('摺頁標示不對：'+t)};
       if(!$('#podlg').open||!$('.po-card h3').textContent.includes('星空列車'))e.push('分享連結沒有打開那一張');if($('[data-pflip]'))e.push('只有正面卻有翻面按鈕');
-      $('[data-pn="-1"]').click();if(!$('[data-pflip]'))e.push('雙面的沒有翻面按鈕');$('[data-pflip]').click();await W(700);
-      if($('.po-side').textContent!=='背面'||$('.po-flip figure').getAttribute('aria-hidden')!=='true'||$('.po-flip figure+figure').getAttribute('aria-hidden')!=='false')e.push('沒有翻到背面');
-      for(const i of document.querySelectorAll('#posters .po-flip img')){const a=i.getBoundingClientRect(),b=$('.po-stage').getBoundingClientRect();if(a.width<80||a.left<b.left-1||a.right>b.right+1||a.bottom>b.bottom+1)e.push('大圖超出外框')}
-      $('[data-pflip]').click();if($('.po-side').textContent!=='正面')e.push('翻不回正面');$('[data-px]').click();if($('#podlg').open)e.push('關不掉');
+      $('[data-pn="-1"]').click();if(!$('[data-pflip]'))e.push('雙面的沒有翻面按鈕');await W(300);check(1,1,'正面');await go($('[data-pflip]'),'背面');check(1,1,'背面');
+      if($('.paper-view').dataset.side!=='back'||!$('.paper-view').getAttribute('aria-label').includes('背面'))e.push('沒有翻到背面');
+      await go($('[data-pflip]'),'正面');check(1,1,'正面');$('[data-px]').click();if($('#podlg').open)e.push('關不掉');
       // 背面只有一段話：翻過去看得到字，不超出牛皮紙
       {await W(60);FWposters.open('p9');$('[data-pflip]').click();await W(750);const q=$('.po-bt p'),d=$('.po-bt>div');if(!q||$('.po-side').textContent!=='背面'||$('.po-bt').getAttribute('aria-hidden')!=='false'||q.scrollHeight>q.clientHeight+1||d.getBoundingClientRect().width<80)e.push('背面的一段話不對');$('#podlg').close()}
-      // 雷射海報：傾斜的角度會動，圈起來的地方疊著原圖，不超出外框
+      // 雷射海報：保留原有的指標、陀螺儀與保護圖層。
       {await W(60);FWposters.open('p8');const h=$('.po-holo'),S=$('.po-stage').getBoundingClientRect();await W(300);const r=h.getBoundingClientRect();h.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,clientX:r.right-4,clientY:r.top+r.height/2}));await W(900);
         if(!(+h.style.getPropertyValue('--x')>.3)||!$('.po-keep')||getComputedStyle($('.po-foil')).mixBlendMode!=='hue')e.push('雷射海報沒有跟著轉');const b=h.getBoundingClientRect();if(b.width<80||b.left<S.left-1||b.right>S.right+1||b.bottom>S.bottom+1)e.push('雷射海報超出外框');$('#podlg').close()}
-      // 停著的時候每一折要用看到的大小排版，不能靠 transform 放大，不然 iPhone 上會糊
-      const sharp=async t=>{const m=$('.po-lf.m');let r=0;for(let i=0;i<30;i++){r=m.getBoundingClientRect().width/m.offsetWidth;if(Math.abs(r-1)<.02)return;await W(100)}e.push(t+'是放大的，iPhone 會糊 '+r.toFixed(2))};
-      {await W(60);FWposters.open('p7');const S=$('.po-stage'),b=$('[data-pleaf]'),V=()=>[...document.querySelectorAll('#posters :is(.po-lf.m,.po-fl)>.po-pg.a')].map(x=>x.getBoundingClientRect()),chk=(n,t)=>{const r=V(),w=(Math.max(...r.map(x=>x.right))-Math.min(...r.map(x=>x.left)))/r[0].width,s=S.getBoundingClientRect();if(Math.abs(w-n)>.15)e.push('摺頁'+t+'寬度不對 '+w.toFixed(2));if(r.some(x=>x.left<s.left-1||x.right>s.right+1||x.bottom>s.bottom+1))e.push('摺頁'+t+'超出外框');if($('.po-side').textContent!==t)e.push('摺頁標示不對：'+t)};
-        await W(1300);chk(1,'封面');await sharp('摺頁封面');b.click();await W(2800);chk(2,'打開封面');await sharp('摺頁打開封面');b.click();await W(2800);chk(3,'內側攤開');await sharp('摺頁內側攤開');if(N('.po-lf.mv'))e.push('摺頁翻完沒有停好');$('[data-pflip]').click();await W(1300);chk(3,'背面');await sharp('摺頁背面');if(!b.hidden)e.push('背面不該有打開按鈕');$('[data-pflip]').click();b.click();await W(3300);chk(1,'封面');await sharp('摺頁封面');if(!$('.po-full').href.includes(encodeURIComponent('外側')))e.push('看大圖不是封面那一面');$('[data-px]').click();
-        // 對折一次的宣傳單：合起來只有封面，打開變兩頁，翻背面是整張外側，合起來回到封面
-        await W(60);FWposters.open('p10');const S2=$('.po-stage'),b2=$('[data-pleaf]'),chk2=(n,t)=>{const r=V(),w=(Math.max(...r.map(x=>x.right))-Math.min(...r.map(x=>x.left)))/r[0].width,s=S2.getBoundingClientRect();if(r.length!==2||Math.abs(w-n)>.1)e.push('對折'+t+'寬度不對 '+w.toFixed(2));if(r.some(x=>x.left<s.left-1||x.right>s.right+1||x.bottom>s.bottom+1))e.push('對折'+t+'超出外框');if($('.po-side').textContent!==t)e.push('對折標示不對：'+t)};
-        await W(1300);chk2(1,'封面');await sharp('對折封面');b2.click();await W(2800);chk2(2,'內側攤開');await sharp('對折內側攤開');if(b2.textContent!=='合起來'||N('.po-lf.mv'))e.push('對折打開後沒有停好');$('[data-pflip]').click();await W(1300);chk2(2,'背面');await sharp('對折背面');$('[data-pflip]').click();b2.click();await W(3300);chk2(1,'封面');await sharp('對折封面');$('[data-px]').click()}
+      // 三折：兩次依序展開，再翻到完整外側、翻回來、依序收合。
+      {await W(60);FWposters.open('p7');const b=$('[data-pleaf]');await W(400);check(1,3,'封面');await go(b,'打開封面');check(2,3,'打開封面');await go(b,'內側攤開');check(3,3,'內側攤開');
+        await go($('[data-pflip]'),'背面');check(3,3,'背面');if(!b.hidden)e.push('背面不該有打開按鈕');await go($('[data-pflip]'),'內側攤開');await go(b,'封面');check(1,3,'封面');if(!$('.po-full').href.includes(encodeURIComponent('外側')))e.push('看大圖不是封面那一面');$('[data-px]').click()}
+      // 對折：封面、兩頁內側、兩頁外側、收回封面。
+      {await W(60);FWposters.open('p10');const b=$('[data-pleaf]');await W(400);check(1,2,'封面');await go(b,'內側攤開');check(2,2,'內側攤開');if(b.textContent!=='合起來')e.push('對折打開後沒有停好');
+        await go($('[data-pflip]'),'背面');check(2,2,'背面');await go($('[data-pflip]'),'內側攤開');await go(b,'封面');check(1,2,'封面');$('[data-px]').click()}
       if(N('.po-it')!==L.length||N('.po-two')!==L.filter(p=>p.img2||p.holo||p.bt).length)e.push('牆上張數不對');
       for(const id of['p7','p10']){const i=$(`[data-po=${id}]`),m=i.querySelector('img');if(i.offsetWidth>=i.offsetHeight||!getComputedStyle(m).objectPosition.startsWith('100%'))e.push('摺頁在牆上沒有只露出封面 '+id)}
       for(const i of document.querySelectorAll('#posters .po-it')){const b=i.getBoundingClientRect();if(b.left<0||b.right>innerWidth)e.push('海報超出畫面');if(!(+i.style.getPropertyValue('--s')>0))e.push('海報大小算錯 '+i.dataset.po)}

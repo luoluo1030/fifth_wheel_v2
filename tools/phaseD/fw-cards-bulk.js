@@ -192,7 +192,7 @@ function cdMgrApply(){const on=cdMgrOn();document.body.classList.toggle('fw-card
   if(on){const b=document.querySelector('nav button[role=tab][data-p="card"]');if(b&&b.getAttribute('aria-selected')!=='true')b.click();
     const s=$('me')?.querySelector('span');if(s&&!/卡牌管理員/.test(s.textContent))s.textContent=s.textContent.replace(/管理員$|成員$/,'')+'卡牌管理員'}}
 addEventListener('keydown',e=>{if(document.body.classList.contains('fw-cardonly')&&(e.ctrlKey||e.metaKey)&&/^k$/i.test(e.key)){e.preventDefault();e.stopImmediatePropagation()}},true);
-function cdMgrDraw(){return `<p class="note">名單上的 GitHub 帳號登入後台時，<b>只會看到 🃏 卡牌收藏這一頁</b>（看得到、也能改 🔒 價格和店家）。</p>
+function cdMgrDraw(){return `<p class="note">名單上的 GitHub 帳號登入後台時，<b>只會看到 卡牌收藏這一頁</b>（看得到、也能改 🔒 價格和店家）。</p>
   <ol class="note"><li>先到 fifth_wheel_data 的 Settings → Collaborators 把他加成協作者（Write）。</li><li>再把他的 GitHub 帳號填到下面。</li></ol>
   <p class="note">⚠️ 這是後台畫面上的限制：GitHub 沒辦法只開放卡牌這一個檔案，懂技術的人還是能直接改私人 repo 的其他資料。所以每天 09:00 通知中心會檢查他前一天的存檔，改到卡牌以外的資料就發到 Discord 提醒你。</p>
   <ul style="margin:6px 0">${CDMGR.length?CDMGR.map(l=>`<li><b>${esc(l)}</b> <button class="btn" type="button" data-cdmgrdel="${esc(l)}" style="padding:2px 8px">移除</button></li>`).join(''):'<li class="note">目前沒有人。</li>'}</ul>

@@ -3,7 +3,8 @@
    一筆＝一個里程碑標本：d 日期（YYYY、YYYY-MM 或 YYYY-MM-DD）t 標題 x 說明 k 分類 who e 圖示 star 重要 img 照片（4:3） link 連結 order pub。
    k：site 網站／channel 頻道／life 生活紀念／event 聯動活動。這個集合沒有私人欄位，全部會上網站（pub=false 的不會）。 */
 let TLS={};
-const TLK=[['site','🌐 網站'],['channel','📺 頻道'],['event','🎉 聯動活動'],['life','💞 生活紀念']];
+const TLK=[['site','網站'],['channel','頻道'],['event','聯動活動'],['life','生活紀念']];
+const TLKI={site:'🌐',channel:'📺',event:'🎉',life:'💞'}; // 沒有照片時的圖示
 const TLKN=Object.fromEntries(TLK);
 const TLF=[{k:'d',label:'日期（YYYY、YYYY-MM 或 YYYY-MM-DD）',max:10,ph:'例如：2020-11-08，只知道年份就填 2022'},
   {k:'t',label:'標題',max:60,ph:'例如：珞珞初次開台'},
@@ -18,8 +19,8 @@ const tlSort=(a,b)=>String(b.d||'').localeCompare(String(a.d||''))||(+a.order||0
 function renderTimeline(){const A=Object.values(TLS).sort(tlSort),Y={};
   A.forEach(x=>{const y=String(x.d||'').slice(0,4)||'未填日期';(Y[y]=Y[y]||[]).push(x)});
   const row=x=>`<button class="card" type="button" data-tl="${esc(x.id)}" style="display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center;text-align:left;width:100%;cursor:pointer;margin:0 0 6px">
-    <span style="font-size:28px;text-align:center">${esc(x.e||(TLKN[x.k]||'🌐').split(' ')[0])}</span>
-    <span><b>${x.star?'⭐ ':''}${esc(x.t||'未命名')}</b><br><small class="note" style="margin:0">${esc([x.no,x.d,(TLKN[x.k]||'').replace(/^\S+ /,''),{l:'珞珞',n:'諾琳',b:'兩人'}[x.who]].filter(Boolean).join('・'))}${x.pub===false?'・不公開':''}</small></span></button>`;
+    <span style="font-size:28px;text-align:center">${esc(x.e||(TLKI[x.k]||'🌐'))}</span>
+    <span><b>${x.star?'⭐ ':''}${esc(x.t||'未命名')}</b><br><small class="note" style="margin:0">${esc([x.no,x.d,(TLKN[x.k]||''),{l:'珞珞',n:'諾琳',b:'兩人'}[x.who]].filter(Boolean).join('・'))}${x.pub===false?'・不公開':''}</small></span></button>`;
   const ys=Object.keys(Y).sort().reverse();
   $('tlList').innerHTML=ys.length?ys.map(y=>`<h3 style="margin:16px 0 8px">${esc(y)} <small class="note">${Y[y].length} 件</small></h3>${Y[y].map(row).join('')}`).join('')
     :'<p class="note">還沒有標本，按「＋ 新增里程碑」開始。</p>'}

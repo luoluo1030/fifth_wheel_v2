@@ -1,6 +1,6 @@
-/* 後台「🎨 塗鴉審核」分頁（GitHub 版後台，2026-12-19）
+/* 後台「塗鴉審核」分頁（GitHub 版後台，2026-12-19）
    博物館遊戲 2F 創作工坊的像素塗鴉板：觀眾投稿先進「待審」，這裡核准後才會掛上遊戲裡的「觀眾創作牆」。
-   資料在 fw-live Worker（KV ddp:<id> 待審、ddwall 創作牆），權限和 💌 提問箱共用（GitHub 登入或小工具密碼）。 */
+   資料在 fw-live Worker（KV ddp:<id> 待審、ddwall 創作牆），權限和 提問箱共用（GitHub 登入或小工具密碼）。 */
 (()=>{
   const FW=window.FW;if(!FW||!document.getElementById('p-dd'))return;
   const $=id=>document.getElementById(id);
@@ -9,7 +9,7 @@
   const A=()=>FW.askAdm;
   async function call(body){
     const a=A();if(!a||!a.base())throw new Error('還沒設定直播小工具 Worker');
-    const tk=await a.atok();if(!tk)throw new Error('請先用 GitHub 登入，或在 💌 提問箱分頁輸入小工具密碼');
+    const tk=await a.atok();if(!tk)throw new Error('請先用 GitHub 登入，或在 提問箱分頁輸入小工具密碼');
     const r=await fetch(a.base()+'/api/doodle/admin',{method:'POST',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify(body)});
     const d=await r.json().catch(()=>({}));
     if(r.status===401)throw new Error(a.bad401());
