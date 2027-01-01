@@ -252,6 +252,17 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       for(const h of ['games','kuso','games-roll','games-tomb']){location.hash='#'+h;await W(600);const A=[...document.querySelectorAll('.page.on .gm-tabs a')];if(A.length!==5)o.push(h+' 分頁 '+A.length);
         for(const a of A){const b=a.querySelector('b'),r=a.getBoundingClientRect(),t=b.getBoundingClientRect();if(!a.querySelector('.gm-i')||!a.querySelector('small').textContent||/\p{Extended_Pictographic}/u.test(a.textContent)||t.right>r.right||t.left<r.left||r.right>innerWidth)o.push(h+' '+a.textContent)}}
       return o});if(bad.length)throw new Error(bad.join('、'))},{viewport:{width:w,height:800}});
+  // 其他展間的名牌按鈕（2027-01-02）：每顆有圖示、沒有表情符號、字不超出；分類的數量和按下去看到的清單一致；會重畫的兩排切換後還是名牌；每一館的館名有圖示
+  for(const [n,w] of [['桌機',1400],['iPad',820],['手機',360]])await page(`展間名牌按鈕（${n}）`,'index.html','#toys',async pg=>{const bad=await pg.evaluate(async()=>{const W=t=>new Promise(k=>setTimeout(k,t)),$=s=>[...document.querySelectorAll(s)],o=[];
+      const look=h=>{const A=$('.page.on :is(.gm-tabs,.gm-who)>button').filter(x=>x.offsetWidth);if(!A.length)o.push(h+' 沒有名牌');for(const a of A){const r=a.getBoundingClientRect(),t=a.querySelector('b')?.getBoundingClientRect();
+        if(!a.querySelector('.gm-i')||!t||/\p{Extended_Pictographic}/u.test(a.textContent)||t.right>r.right||t.left<r.left||r.right>innerWidth)o.push(h+' '+a.textContent)}};
+      const go=async h=>{location.hash='#'+h;await W(600)};
+      for(const [h,k,q,L] of [['toys','v','[data-tf=k]','FWtoys'],['posters','pk','[data-pk]','FWposters'],['fanart','ak','[data-ak]','FWart'],['timeline','v','[data-tc=k]','FWtl'],['films','ft','[data-ft]','FWfilms']]){await go(h);const B=$(`#${h} ${q}`);if(!B.length)continue;look(h);
+        for(const b of B){const v=b.dataset[k],c=window[L].list().filter(x=>!v||x.k===v).length;if(parseInt(b.querySelector('small').textContent)!==c)o.push(h+' 數量不對 '+b.textContent)}
+        const b=B.at(-1);b.click();await W(60);if(!b.matches('[aria-pressed=true],[aria-selected=true]')||!b.querySelector('.gm-i'))o.push(h+' 按了沒反應');look(h+' 切換後')}
+      await go('gear');look('gear');$('#gear [data-dk]').at(-1)?.click();await W(60);look('gear 換桌子');await go('keep');look('keep');$('#keep [data-kt="2"]')[0].click();await W(60);look('keep 換分頁');
+      for(const h of 'museum,songs,vinyl,closet,gear,books,films,fanart,timeline,toys,want,pets,treasure,posters,keep,games,kuso'.split(','))if(!document.querySelector(`#${h} .rm-t>.gm-i`))o.push(h+' 館名沒有圖示');
+      return o});if(bad.length)throw new Error([...new Set(bad)].join('、'))},{viewport:{width:w,height:800}});
   // 遊戲架：架上只有封面和名牌，點開的介紹卡要有原本的資料；卡上的標籤能篩選書架；共同遊戲庫也點得開
   await page('遊戲架介紹卡','index.html','#games',async pg=>{const n=()=>pg.evaluate(()=>parseInt(document.getElementById('count').textContent)),all=await n();
     await pg.click('#grid .g .cv');const r=await pg.evaluate(()=>{const d=document.querySelector('.rm-d'),q=s=>!!d.querySelector(s);return d.open&&q('h3')&&q('.hrs')&&q('.fw-gpb')&&q('a[href*="steampowered"]')&&!q('.rm-lab')});if(!r)throw new Error('介紹卡少了東西');

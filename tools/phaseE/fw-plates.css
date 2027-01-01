@@ -1,0 +1,33 @@
+/* 博物館各館的大名牌按鈕和館名圖示（2027-01-02，fw-plates.js）：和卡牌收藏櫃同一種。@ROOM 由 build_index_e.py 換成有套用的頁面清單。
+   選擇器寫兩次 class，是為了蓋過各館自己的按鈕樣式 */
+.gm-i{flex:none;display:block;width:var(--z,64px);height:var(--z,64px);background:url(../assets/museum/gm_icons.webp) calc(var(--i)*100%/33) 0/3400% 100%;transition:transform .18s ease}
+.gm-i.r{background:url(../assets/museum/icons16b.webp) calc(var(--i)*100%/15) 0/1600% 100%}
+@ROOM .rm-t:has(>.gm-i){--z:clamp(64px,6.4vw,88px);display:flex;align-items:center;gap:12px;margin:10px 0 14px}
+@ROOM .rm-t>.gm-i.r{--z:clamp(60px,5.4vw,76px)}
+@ROOM .gm-tabs.gm-tabs{flex:1 0 100%;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;margin:0 0 14px}
+#posters .gm-tabs.gm-tabs,#keep .gm-tabs.gm-tabs,#gear .dk{margin-top:16px}
+@ROOM .gm-tabs.gm-tabs.few{grid-template-columns:repeat(var(--n),minmax(0,300px))}
+@ROOM :is(.gm-tabs.gm-tabs>:is(a,button),.gm-who.gm-who>button){display:flex;align-items:center;justify-content:center;gap:12px;min-width:0;border:solid transparent;border-width:12px 14px;border-image:url(../assets/museum/plate.webp) 46 46 fill/13px;border-radius:0;background:none;color:#4a2b26;padding:2px 0;text-align:left;line-height:1.28;box-shadow:none;filter:drop-shadow(0 3px 2px rgba(43,20,16,.35));cursor:pointer;transition:transform .18s}
+@ROOM .gm-tabs.gm-tabs>*{font-size:clamp(17px,1.5vw,21px)}
+@ROOM :is(.gm-tabs,.gm-who)>* span>b{display:block;font-weight:900;white-space:nowrap}
+@ROOM :is(.gm-tabs,.gm-who)>* span>small{display:block;margin-top:3px;font-size:13px;font-weight:700;color:#5b3727;opacity:1;white-space:nowrap}
+@ROOM :is(.gm-tabs.gm-tabs,.gm-who.gm-who)>:is([aria-current=page],[aria-selected=true],[aria-pressed=true]){color:#fff3dc;background:linear-gradient(var(--c,#6a3b22),var(--c,#6a3b22)) border-box;border-image:url(../assets/museum/plate.webp) 15/5px}
+@ROOM :is(.gm-tabs.gm-tabs,.gm-who.gm-who)>:is([aria-current=page],[aria-selected=true],[aria-pressed=true]) span>small{color:#ffe3ae}
+#games .gm-who.gm-who>[data-w="2"][aria-pressed=true]{background:linear-gradient(90deg,var(--luo) 50%,var(--nor) 50%) border-box}
+@ROOM .gm-who.gm-who{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+@ROOM .gm-who.gm-who>button{--z:48px;min-width:150px;min-height:70px;border-width:9px 14px;font-size:17px}
+@ROOM :is(.gm-tabs,.gm-who) .tl-lb{display:none}
+#keep .gm-tabs>button{position:relative}#keep .gm-tabs .kp-n{position:absolute;right:0;top:0;margin:0}
+@media(hover:hover){@ROOM :is(.gm-tabs.gm-tabs>:is(a,button),.gm-who.gm-who>button):hover{transform:translateY(-2px)}@ROOM :is(.gm-tabs.gm-tabs>:is(a,button),.gm-who.gm-who>button):hover .gm-i{transform:translateY(-2px) rotate(-4deg) scale(1.06)}}
+@media(max-width:1000px){@ROOM .gm-tabs.gm-tabs{gap:8px}@ROOM .gm-tabs.gm-tabs>*{--z:52px;gap:8px;border-width:10px 8px;border-image-width:11px}@ROOM :is(.gm-tabs.gm-tabs,.gm-who.gm-who)>:is([aria-current=page],[aria-selected=true],[aria-pressed=true]){border-image-width:5px}}
+@media(max-width:640px){@ROOM .rm-t:has(>.gm-i){--z:56px;gap:8px;font-size:38px;margin:6px 0 10px}@ROOM .rm-t>.gm-i.r{--z:52px}
+@ROOM .gm-tabs.gm-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+@ROOM .gm-tabs.gm-tabs>*{--z:46px;font-size:16px;border-width:8px 6px;border-image-width:9px}
+@ROOM .gm-tabs.gm-tabs.odd{grid-template-columns:repeat(6,minmax(0,1fr))}@ROOM .gm-tabs.gm-tabs.odd>*{grid-column:span 2;flex-direction:column;gap:2px;text-align:center;font-size:15px}@ROOM .gm-tabs.gm-tabs.odd.two>:nth-last-child(-n+2){grid-column:span 3}
+@ROOM .gm-who.gm-who{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;flex:1 0 100%}
+@ROOM .gm-who.gm-who>button{--z:42px;min-width:0;flex-direction:column;gap:2px;text-align:center;font-size:15px;padding:0;border-width:7px 5px;border-image-width:9px}
+@ROOM .gm-who.gm-who>button span>small{font-size:12px;margin-top:1px}
+@ROOM :is(.gm-tabs.gm-tabs,.gm-who.gm-who)>:is([aria-current=page],[aria-selected=true],[aria-pressed=true]){border-image-width:5px}}
+@media(max-width:380px){@ROOM .gm-tabs.gm-tabs:not(.odd)>*{--z:38px;gap:5px;border-width:8px 4px}}
+/* 英文名稱比較長，讓它換行 */
+html:lang(en) @ROOM :is(.gm-tabs,.gm-who)>* span>:is(b,small){white-space:normal}html:lang(en) @ROOM .gm-tabs.gm-tabs>* b{font-size:max(14px,.85em);line-height:1.15}html:lang(en) @ROOM .gm-who.gm-who>* b{font-size:14px;line-height:1.15}

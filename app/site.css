@@ -3294,40 +3294,6 @@ html[lang=en] #kuso .ks-t span{max-width:none}
 #games #grid .rm-lab b{font-size:13px}
 #games .rm-fl{top:16px;left:5px}
 }
-.gm-i{flex:none;display:block;width:var(--z,64px);height:var(--z,64px);background:url(../assets/museum/gm_icons.webp) calc(var(--i)*10%) 0/1100% 100%;transition:transform .18s ease}
-:is(#games,#kuso,#games-roll,#games-tomb) .rm-t{--z:clamp(64px,6.4vw,88px);display:flex;align-items:center;gap:12px;margin:10px 0 14px}
-:is(#games,#kuso,#games-roll,#games-tomb) .gm-tabs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;margin:0 0 14px}
-:is(#games,#kuso,#games-roll,#games-tomb) :is(.gm-tabs a,.gm-who .chip){display:flex;align-items:center;justify-content:center;gap:12px;border-width:12px 14px;border-image-width:13px;padding:2px 0;text-align:left;line-height:1.28;transition:transform .18s}
-:is(#games,#kuso,#games-roll,#games-tomb) .gm-tabs a{font-size:clamp(17px,1.5vw,21px)}
-:is(#games,#kuso,#games-roll,#games-tomb) :is(.gm-tabs,.gm-who) b{display:block;font-weight:900;white-space:nowrap}
-:is(#games,#kuso,#games-roll,#games-tomb) :is(.gm-tabs,.gm-who) small{display:block;margin-top:3px;font-size:13px;font-weight:700;color:#5b3727;white-space:nowrap}
-:is(#games,#kuso,#games-roll,#games-tomb) :is(.gm-tabs [aria-current=page],.gm-who [aria-pressed=true]){border-image-width:5px}
-:is(#games,#kuso,#games-roll,#games-tomb) :is(.gm-tabs [aria-current=page],.gm-who [aria-pressed=true]) small{color:#ffe3ae}
-:is(#games,#kuso,#games-roll,#games-tomb) .gm-who{display:flex;flex-wrap:wrap;gap:12px}
-:is(#games,#kuso,#games-roll,#games-tomb) .gm-who .chip{--z:48px;min-width:168px;border-width:9px 14px;font-size:17px}
-@media(hover:hover){:is(#games,#kuso,#games-roll,#games-tomb) :is(.gm-tabs a,.gm-who .chip):hover{transform:translateY(-2px)}
-:is(#games,#kuso,#games-roll,#games-tomb) :is(.gm-tabs a,.gm-who .chip):hover .gm-i{transform:translateY(-2px) rotate(-4deg) scale(1.06)}
-}
-@media(max-width:1000px){:is(#games,#kuso,#games-roll,#games-tomb) .gm-tabs{gap:8px}
-:is(#games,#kuso,#games-roll,#games-tomb) .gm-tabs a{--z:52px;gap:8px;border-width:10px 8px;border-image-width:11px}
-}
-@media(max-width:640px){:is(#games,#kuso,#games-roll,#games-tomb) .rm-t{--z:56px;gap:8px;font-size:38px;margin:6px 0 10px}
-:is(#games,#kuso,#games-roll,#games-tomb) .gm-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
-:is(#games,#kuso,#games-roll,#games-tomb) .gm-tabs a{--z:46px;font-size:16px;border-width:8px 6px;border-image-width:9px}
-:is(#games,#kuso,#games-roll,#games-tomb) .gm-tabs.odd{grid-template-columns:repeat(6,minmax(0,1fr))}
-:is(#games,#kuso,#games-roll,#games-tomb) .gm-tabs.odd a{grid-column:span 2;flex-direction:column;gap:2px;text-align:center;font-size:15px}
-:is(#games,#kuso,#games-roll,#games-tomb) .gm-tabs.odd a:nth-child(n+4){grid-column:span 3}
-:is(#games,#kuso,#games-roll,#games-tomb) .gm-who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#games-roll .gm-who{grid-template-columns:repeat(4,minmax(0,1fr))}
-:is(#games,#kuso,#games-roll,#games-tomb) .gm-who .chip{--z:42px;min-width:0;flex-direction:column;gap:2px;text-align:center;font-size:15px;padding:0;border-width:7px 5px;border-image-width:9px}
-:is(#games,#kuso,#games-roll,#games-tomb) .gm-who .chip small{font-size:12px;margin-top:1px}
-:is(#games,#kuso,#games-roll,#games-tomb) :is(.gm-tabs [aria-current=page],.gm-who [aria-pressed=true]){border-image-width:5px}
-}
-@media(max-width:380px){:is(#games,#kuso,#games-roll,#games-tomb) .gm-tabs:not(.odd) a{--z:38px;gap:5px;border-width:8px 4px}
-}
-html:lang(en) :is(#games,#kuso,#games-roll,#games-tomb) :is(.gm-tabs,.gm-who) :is(b,small){white-space:normal}
-html:lang(en) :is(#games,#kuso,#games-roll,#games-tomb) .gm-tabs b{font-size:max(14px,.85em);line-height:1.15}
-html:lang(en) :is(#games,#kuso,#games-roll,#games-tomb) .gm-who b{font-size:14px;line-height:1.15}
 #spotify{--ink:light-dark(#2b322c,#efe6d2);--soft:light-dark(#5f6158,#b9b3a3);--bg:light-dark(#f6f0e2,#171d1a);--wall:light-dark(#28453a,#1d322a);--ceil:light-dark(#e9dcc2,#8f8570);--rule:light-dark(#ddd2ba,#33403a);--brass:light-dark(#a87a35,#8b6a35);--on:#1ed760;--w:100vw;padding:0;background:var(--bg);color:var(--ink)}
 #spotify.on{display:flow-root;overflow:clip}
 #spotify .wrap{position:relative;max-width:none;width:min(1500px,100% - 2*max(5vw,16px))}
@@ -6285,6 +6251,49 @@ body:has(#fw-res) :is(.fw-snr,#fw-picks,#fw-gpt){display:none!important}
 @media(max-width:600px){#hfdlg>div{grid-template-columns:1fr;gap:16px}
 #hfdlg .hf-big{aspect-ratio:16/10}
 }
+.gm-i{flex:none;display:block;width:var(--z,64px);height:var(--z,64px);background:url(../assets/museum/gm_icons.webp) calc(var(--i)*100%/33) 0/3400% 100%;transition:transform .18s ease}
+.gm-i.r{background:url(../assets/museum/icons16b.webp) calc(var(--i)*100%/15) 0/1600% 100%}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .rm-t:has(>.gm-i){--z:clamp(64px,6.4vw,88px);display:flex;align-items:center;gap:12px;margin:10px 0 14px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .rm-t>.gm-i.r{--z:clamp(60px,5.4vw,76px)}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .gm-tabs.gm-tabs{flex:1 0 100%;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;margin:0 0 14px}
+#posters .gm-tabs.gm-tabs,#keep .gm-tabs.gm-tabs,#gear .dk{margin-top:16px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .gm-tabs.gm-tabs.few{grid-template-columns:repeat(var(--n),minmax(0,300px))}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) :is(.gm-tabs.gm-tabs>:is(a,button),.gm-who.gm-who>button){display:flex;align-items:center;justify-content:center;gap:12px;min-width:0;border:solid transparent;border-width:12px 14px;border-image:url(../assets/museum/plate.webp) 46 46 fill/13px;border-radius:0;background:none;color:#4a2b26;padding:2px 0;text-align:left;line-height:1.28;box-shadow:none;filter:drop-shadow(0 3px 2px rgba(43,20,16,.35));cursor:pointer;transition:transform .18s}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .gm-tabs.gm-tabs>*{font-size:clamp(17px,1.5vw,21px)}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) :is(.gm-tabs,.gm-who)>* span>b{display:block;font-weight:900;white-space:nowrap}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) :is(.gm-tabs,.gm-who)>* span>small{display:block;margin-top:3px;font-size:13px;font-weight:700;color:#5b3727;opacity:1;white-space:nowrap}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) :is(.gm-tabs.gm-tabs,.gm-who.gm-who)>:is([aria-current=page],[aria-selected=true],[aria-pressed=true]){color:#fff3dc;background:linear-gradient(var(--c,#6a3b22),var(--c,#6a3b22)) border-box;border-image:url(../assets/museum/plate.webp) 15/5px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) :is(.gm-tabs.gm-tabs,.gm-who.gm-who)>:is([aria-current=page],[aria-selected=true],[aria-pressed=true]) span>small{color:#ffe3ae}
+#games .gm-who.gm-who>[data-w="2"][aria-pressed=true]{background:linear-gradient(90deg,var(--luo) 50%,var(--nor) 50%) border-box}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .gm-who.gm-who{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .gm-who.gm-who>button{--z:48px;min-width:150px;min-height:70px;border-width:9px 14px;font-size:17px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) :is(.gm-tabs,.gm-who) .tl-lb{display:none}
+#keep .gm-tabs>button{position:relative}
+#keep .gm-tabs .kp-n{position:absolute;right:0;top:0;margin:0}
+@media(hover:hover){:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) :is(.gm-tabs.gm-tabs>:is(a,button),.gm-who.gm-who>button):hover{transform:translateY(-2px)}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) :is(.gm-tabs.gm-tabs>:is(a,button),.gm-who.gm-who>button):hover .gm-i{transform:translateY(-2px) rotate(-4deg) scale(1.06)}
+}
+@media(max-width:1000px){:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .gm-tabs.gm-tabs{gap:8px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .gm-tabs.gm-tabs>*{--z:52px;gap:8px;border-width:10px 8px;border-image-width:11px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) :is(.gm-tabs.gm-tabs,.gm-who.gm-who)>:is([aria-current=page],[aria-selected=true],[aria-pressed=true]){border-image-width:5px}
+}
+@media(max-width:640px){:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .rm-t:has(>.gm-i){--z:56px;gap:8px;font-size:38px;margin:6px 0 10px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .rm-t>.gm-i.r{--z:52px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .gm-tabs.gm-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .gm-tabs.gm-tabs>*{--z:46px;font-size:16px;border-width:8px 6px;border-image-width:9px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .gm-tabs.gm-tabs.odd{grid-template-columns:repeat(6,minmax(0,1fr))}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .gm-tabs.gm-tabs.odd>*{grid-column:span 2;flex-direction:column;gap:2px;text-align:center;font-size:15px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .gm-tabs.gm-tabs.odd.two>:nth-last-child(-n+2){grid-column:span 3}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .gm-who.gm-who{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;flex:1 0 100%}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .gm-who.gm-who>button{--z:42px;min-width:0;flex-direction:column;gap:2px;text-align:center;font-size:15px;padding:0;border-width:7px 5px;border-image-width:9px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .gm-who.gm-who>button span>small{font-size:12px;margin-top:1px}
+:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) :is(.gm-tabs.gm-tabs,.gm-who.gm-who)>:is([aria-current=page],[aria-selected=true],[aria-pressed=true]){border-image-width:5px}
+}
+@media(max-width:380px){:is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .gm-tabs.gm-tabs:not(.odd)>*{--z:38px;gap:5px;border-width:8px 4px}
+}
+html:lang(en) :is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) :is(.gm-tabs,.gm-who)>* span>:is(b,small){white-space:normal}
+html:lang(en) :is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .gm-tabs.gm-tabs>* b{font-size:max(14px,.85em);line-height:1.15}
+html:lang(en) :is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .gm-who.gm-who>* b{font-size:14px;line-height:1.15}
 .nav{position:sticky;top:0;z-index:5;background:var(--ban);border-bottom:2px solid var(--line)}
 .navt{display:none}
 .nav .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);flex-wrap:wrap}

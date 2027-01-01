@@ -1122,4 +1122,7 @@ rep('</head>', '<style id="fw-hificss">\n' + open(os.path.join(here, 'fw-hifi.cs
 rep('</body>', '<script id="fw-hfdata">\nconst HF=[];\n</script>\n<script id="fw-hifijs">\n' + open(os.path.join(here, 'fw-hifi.js'), encoding='utf-8').read() + '</script>\n</body>')
 # 只有大梅或 CC 開台時，不切換首頁主視覺：主視覺只有珞珞、諾琳兩張，切到不存在的那張會整片空白（2027-01-01）
 rep("if(up&&!was1&&hero.goTo)hero.goTo(L.s)", "if(up&&!was1&&L.s!=null&&hero.goTo)hero.goTo(L.s)")
+# 2027-01-02：各館的大名牌按鈕和館名圖示（fw-plates.js／.css），要在每一館的按鈕都畫好之後
+rep('</head>', '<style id="fw-platescss">\n' + open(os.path.join(here, 'fw-plates.css'), encoding='utf-8').read().replace('@ROOM 由', '＠ROOM 由').replace('@ROOM', ONROOM) + '</style>\n</head>')
+rep('</body>', '<script id="fw-platesjs">\n' + open(os.path.join(here, 'fw-plates.js'), encoding='utf-8').read() + '</script>\n</body>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
