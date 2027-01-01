@@ -1,0 +1,9 @@
+/* 心情點唱機（fw-juke.js） */
+#jkbox{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:center;margin:0 0 26px}
+.jb-m{position:relative;aspect-ratio:940/1220;background:url(../assets/museum/jukebox_s.webp) 0 0/100% 100%;filter:drop-shadow(0 10px 8px rgba(43,20,16,.4))}
+.jb-w{position:absolute;inset:12.87% 23.1% 26.33% 23.5%;display:flex;flex-direction:column;justify-content:center;gap:8px;overflow:auto;padding:8px;text-align:center;color:#fff3dc;background:radial-gradient(ellipse 80% 70% at 50% 40%,#7a3a26,#3a1416)}
+.jb-w p{margin:0;line-height:1.45}.jb-w .jb-t{font-weight:900;font-size:18px;color:#ffd98a;overflow-wrap:anywhere}.jb-w small{font-size:13px;line-height:1.45;color:#f3dcb4}.jb-w .btn{justify-content:center;min-height:44px;padding:0 6px;font-size:14px}
+.jb-b{padding:20px 22px;border:4px solid #6a3b22;background:#f8ead0;color:#3f231b}
+.jb-b h3{margin:0 0 6px;color:#3f231b}.jb-b p{margin:0 0 14px;color:#3f231b}
+.jb-b>div{display:flex;flex-wrap:wrap;gap:10px}.jb-b .btn[aria-pressed=true]{outline:3px solid #b3471f;outline-offset:2px}
+@media(max-width:640px){#jkbox{grid-template-columns:1fr;gap:16px}.jb-m{width:min(100%,330px);margin:0 auto}}

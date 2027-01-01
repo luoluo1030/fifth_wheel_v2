@@ -1,0 +1,13 @@
+/* 年度大賞和金馬桶獎（fw-awards.js） */
+#awards .rm-s{margin:24px 0 6px}#awards details summary::before{content:"▸";margin-right:8px}#awards details[open] summary::before{content:"▾"}
+.aw-f{margin-top:16px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}.aw-f nav{display:flex;flex-wrap:wrap;gap:8px}.aw-f select{min-height:44px;max-width:100%;padding:0 10px;border:2px solid #805035;background:#fffaf0;color:#3f231b;font:inherit}
+.aw-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:22px;margin-top:18px}
+.aw-c{min-width:0;padding:18px 20px;border:5px solid #6a3b22;background:#f8ead0;color:#3f231b;box-shadow:0 8px 14px rgba(43,20,16,.4)}
+.aw-c.done{border-color:#c8902c;background:#fff6df}.aw-c h4{margin:0 0 8px;font-size:22px;color:#6b2a14}.aw-c h4 small{margin-right:8px;font-size:16px}.aw-c p{margin:6px 0 0;color:#3f231b}.aw-c ul{list-style:none;margin:10px 0 0;padding:0}.aw-who{font-size:15px}
+.aw-n{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}.aw-n li,.aw-w li{display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px;border:1px solid #c79f6c;background:#fffaf0}.aw-n li.me{outline:3px solid #b3471f}.aw-n b,.aw-w b{overflow-wrap:anywhere;line-height:1.4}.aw-n .btn{justify-content:center;margin-top:auto;min-height:44px;padding:0 8px}
+.aw-c img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#efe0c2}
+.aw-w{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}.aw-w li{align-items:center;text-align:center;border:0;background:none}.aw-w img{max-width:240px}.aw-w b{font-size:20px}
+.aw-cup{font-style:normal;font-size:64px;line-height:1}.aw-c.gold .aw-cup{filter:sepia(1) saturate(3.2) hue-rotate(-6deg) brightness(.86)}
+.aw-t{text-align:center;font-weight:700}.aw-c .aw-v{padding:26px 0;text-align:center;font-size:22px;font-weight:700;color:#7a5236}
+.aw-go{min-height:44px;padding:0 10px;border:0;background:none;color:#7a2f12;font:inherit;text-decoration:underline;cursor:pointer}
+.aw-c summary{min-height:44px;display:flex;align-items:center;cursor:pointer}.aw-c details li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px dashed #c79f6c}

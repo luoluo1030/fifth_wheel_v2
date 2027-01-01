@@ -107,6 +107,17 @@ export class Guard {
       });
       return Response.json({ n });
     }
+    if (b.op === 'award') { // 年度大賞：一個獎一筆票數 a:<屆>:<獎>，一台裝置一筆 av:<屆>:<獎>:<雜湊>（再投就改票）
+      let n;
+      await this.line(async () => {
+        const k = 'a:' + b.id + ':' + b.c, vk = 'av:' + b.id + ':' + b.c + ':' + b.v, old = await this.s.get(vk); n = (await this.s.get(k)) || {};
+        if (old === b.k) return;
+        if (old) n[old] = Math.max(0, (n[old] || 0) - 1);
+        n[b.k] = (n[b.k] || 0) + 1; await this.s.put(vk, b.k); await this.s.put(k, n);
+      });
+      return Response.json({ n });
+    }
+    if (b.op === 'awards') { const p = 'a:' + b.id + ':'; return Response.json(Object.fromEntries([...(await this.s.list({ prefix: p }))].map(([k, v]) => [k.slice(p.length), v]))); }
     if (b.op === 'stage') { // 直播抽選台：一份目前的場次 {rev, s 公開畫面, p 遙控端才看得到}；版本對不上就不收，回目前的
       let out;
       await this.line(async () => {
@@ -517,6 +528,33 @@ async function want(req, env) {
   const r = await guard(env, 'want', { op: 'want', id: b.id, k: b.k, v: await sha(b.v + '|' + b.id + '|' + salt(env)) });
   return r ? json({ ok: true, k: b.k, n: r.n }) : json({ error: '投票暫時不能用，等一下再試' }, 503);
 }
+// ---------- 2027-01-02 年度大賞和金馬桶獎：GET /api/award?id=2026-pop 看票數、POST {id,c 獎項,k 選項,v} 投票 ----------
+// 選項和投票日期看網站的 awards/aw.json（只列開放投票的屆別），截止日過了（台北時間）就不收。票數在 Guard（不寫 KV），結算由後台寫回資料。
+let AWARDS = { at: 0, l: null };
+async function awardList() {
+  if (AWARDS.l && Date.now() - AWARDS.at < 300e3) return AWARDS.l;
+  const r = await fetch('https://luoluo1030.github.io/fifth_wheel_v2/awards/aw.json', { signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error('aw.json ' + r.status);
+  const l = await r.json(); if (!Array.isArray(l)) throw new Error('aw.json 格式不對');
+  AWARDS = { at: Date.now(), l }; return l;
+}
+const AWID = /^20\d\d-(pop|gold)$/;
+async function award(req, env, u) {
+  if (req.method === 'GET') {
+    const id = u.searchParams.get('id') || ''; if (!AWID.test(id)) return json({ error: '格式不對' }, 400);
+    const n = await guard(env, 'award', { op: 'awards', id }); return n ? json({ n }, 200, { 'Cache-Control': 'max-age=10' }) : json({ error: '投票暫時不能用' }, 503);
+  }
+  if (req.method !== 'POST') return json({ error: 'not found' }, 404);
+  let b; try { b = await req.json(); } catch (e) { return json({ error: '格式不對' }, 400); }
+  if (!AWID.test(b?.id || '') || !/^[a-z]{1,12}$/.test(b.c || '') || !/^[a-z0-9]{1,24}$/.test(b.k || '') || !/^[a-z0-9]{16,40}$/.test(b.v || '')) return json({ error: '格式不對' }, 400);
+  if (await limited(req, env, 'award', 30)) return json({ error: '投太快了，10 分鐘後再試' }, 429); // 一屆最多 8 個獎，留改票的空間
+  let l; try { l = await awardList(); } catch (e) { return json({ error: '投票暫時不能用，等一下再試' }, 503); }
+  const a = l.find(x => x && x.id === b.id), d = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+  if (!a || (a.from && d < a.from) || !a.to || d > a.to) return json({ error: '現在不在投票期間' }, 403);
+  if (!Object.hasOwn(a.c || {}, b.c) || !a.c[b.c].includes(b.k)) return json({ error: '沒有這個選項，重新整理再試' }, 400);
+  const r = await guard(env, 'award', { op: 'award', id: b.id, c: b.c, k: b.k, v: await sha(b.v + '|' + b.id + '|' + b.c + '|' + salt(env)) });
+  return r ? json({ ok: true, k: b.k, n: r.n }) : json({ error: '投票暫時不能用，等一下再試' }, 503);
+}
 // ---------- 2026-12-31 直播抽選台：遙控端寫、直播畫面讀 ----------
 // 公開只給 s（盲抽還沒揭曉時，網頁不會把答案放進 s）；p 是遙控端接手用的完整場次，要有密碼才拿得到。
 async function stage(req, env) {
@@ -881,6 +919,7 @@ export default {
     }
     if (u.pathname.startsWith('/api/ask')) return ask(req, env, u);
     if (u.pathname === '/api/want') return want(req, env);
+    if (u.pathname === '/api/award') return award(req, env, u);
     if (u.pathname === '/api/stage') return stage(req, env);
     if (u.pathname.startsWith('/api/vote')) return vote(req, env, u);
     if (u.pathname.startsWith('/api/doodle')) return doodle(req, env, u);

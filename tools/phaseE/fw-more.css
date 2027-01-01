@@ -31,3 +31,8 @@
 .mo-sg.c{height:64px;aspect-ratio:640/332;-webkit-mask-image:url(../assets/sign/c.webp);mask-image:url(../assets/sign/c.webp)}
 .mo-sg.in{display:block;margin:8px 0 4px auto}
 @media(forced-colors:active){.mo-sg{forced-color-adjust:none;background:CanvasText}}
+/* 前因後果、成員短評、受害者名單（2027-01-02）：點標題就能收起來，排在按鈕下面不會蓋住 */
+.mo-cx,.mo-qp,.mo-vc{margin:10px 0 0;padding:4px 14px;border:1px solid #c79f6c;background:#fff8e8;color:#3f231b;text-align:left}
+:is(.mo-cx,.mo-qp,.mo-vc)>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:#6b2a14}:is(.mo-cx,.mo-qp,.mo-vc)>summary::before{content:"▸";margin-right:8px}:is(.mo-cx,.mo-qp,.mo-vc)[open]>summary::before{content:"▾"}
+:is(.mo-cx,.mo-qp,.mo-vc) h5{margin:6px 0 2px;font-size:15px;color:#6b4a38}:is(.mo-cx,.mo-qp,.mo-vc) p{margin:0 0 8px;color:#3f231b;font-size:16px;line-height:1.7}.mo-cx a{color:#7a2f12;text-decoration:underline;display:inline-flex;min-height:44px;align-items:center}
+.mo-qp ul{list-style:none;margin:0 0 8px;padding:0}.mo-qp li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:8px 0;border-top:1px dashed #c79f6c}.mo-qp q{flex:1 1 180px;min-width:0;font-size:16px;color:#3f231b;background:none;border:0;padding:0;margin:0}
