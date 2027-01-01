@@ -2454,6 +2454,10 @@ html:lang(en) #songs .scm a{grid-area:auto;justify-self:start;margin-top:6px}
 #posters :is(.po-fl,.po-lf.m)>.po-pg>b{opacity:1;background:linear-gradient(90deg,rgba(20,8,4,.18),transparent 4% 96%,rgba(20,8,4,.18))}
 #posters .po-sh{position:absolute;top:0;left:33.333%;width:33.334%;height:100%;opacity:0;transform:translateZ(1.5px);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(90deg,#140804,transparent);transform-origin:0 50%}
 #posters .po-sh.r{background:linear-gradient(270deg,#140804,transparent);transform-origin:100% 50%}
+#posters .po-fold.po-f2 :is(.po-lf,.po-sh){left:50%;width:50%}
+#posters .po-fold.po-f2 .po-lf.l{left:0}
+#posters .po-fold.po-f2[data-leaf="0"] .po-sheet{transform:scale3d(var(--k,1),var(--k,1),1) translateX(-25%);transition-delay:.35s}
+#posters .po-fold.po-f2[data-leaf="1"] .po-sheet{transform:scale3d(var(--k,1),var(--k,1),1)}
 #posters .po-side{position:absolute;left:18px;top:18px;padding:3px 12px 4px;background:#1f4e49;border:2px solid #d6a447;color:#fff3dc;font-weight:700;font-size:15px}
 #posters .po-card{display:flex;flex-direction:column;gap:10px;padding:28px 28px 24px;color:#4a2b26}
 #posters .po-no{align-self:start;margin:0;padding:3px 12px 4px;background:#6a3b22;color:#fff3dc;font-weight:700;font-size:14px}
