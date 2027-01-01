@@ -41,6 +41,13 @@
 #posters .po-flip figure+figure{transform:rotateY(180deg)}
 #posters .po-flip img{display:block;max-width:100%;max-height:100%;min-width:0;min-height:0;box-sizing:border-box;border:6px solid #f6eedb;box-shadow:0 10px 16px rgba(20,8,4,.6)}
 /* 三折摺頁：中間那折固定，左右兩折繞著摺線轉；合起來時放大到看得清楚（--k 由 js 算）。翻的時候換成直條（.mv），角度和光影由 js 算 */
+/* 雷射海報：--x --y 是轉動的角度（-1 到 1），--a 是離正面多遠：正對著看就是海報原本的顏色 */
+#posters .po-hf{container-type:size}
+#posters .po-holo{position:relative;display:block;width:min(100cqw,100cqh*var(--ar));aspect-ratio:var(--ar);isolation:isolate;touch-action:pan-y;box-shadow:0 10px 16px rgba(20,8,4,.6);transform:perspective(1300px) rotateY(calc(var(--x,0)*9deg)) rotateX(calc(var(--y,0)*-6deg))}
+#posters .po-holo>*{position:absolute;inset:0;width:100%;height:100%;box-shadow:none}
+#posters .po-holo>i{inset:6px;width:auto;height:auto;pointer-events:none}
+#posters .po-foil{mix-blend-mode:hue;opacity:calc(.1 + var(--a,0)*.8);background:linear-gradient(118deg,#ff6fae,#ffd86b 14%,#6fe3a0 28%,#4fb8ff 43%,#a78bff 57%,#ff6fae 71%,#ffd86b 85%,#6fe3a0);background-size:320% 320%;background-position:calc(50% + var(--x,0)*50%) calc(50% + var(--y,0)*50%)}
+#posters .po-shine{mix-blend-mode:soft-light;background:linear-gradient(112deg,transparent 38%,#fff 50%,transparent 62%);background-size:300% 100%;background-position:calc(50% - var(--x,0)*50%) 0}
 #posters .po-fold{place-items:center;cursor:pointer;transition-duration:.9s;transition-timing-function:cubic-bezier(.45,.05,.25,1)}#posters .po-sheet,#posters .po-sheet *{pointer-events:none}
 #posters .po-sheet{position:relative;width:var(--w,100%);aspect-ratio:var(--ar);transform-style:preserve-3d;transform:scale3d(var(--k,1),var(--k,1),1);transition:transform 1s cubic-bezier(.45,.05,.25,1)}
 #posters .po-fold[data-leaf="0"] .po-sheet{transition-delay:1.5s}
