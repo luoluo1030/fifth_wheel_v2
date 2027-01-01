@@ -51,3 +51,5 @@
 /* 英文的「想聽」比較長：歌名讓到按鈕下面，精華連結換到下一行 */
 html:lang(en) #songs .sc .sgrec+*{padding:34px 0 0}
 html:lang(en) #songs .scm{grid-template-columns:minmax(0,1fr)}html:lang(en) #songs .scm a{grid-area:auto;justify-self:start;margin-top:6px}
+/* iPad 橫放、小筆電：三張一排太窄，歌名會被擠成直條，改成兩張 */
+@media(min-width:1101px) and (max-width:1399px){#songs .sgg{grid-template-columns:repeat(2,minmax(0,1fr))}}
