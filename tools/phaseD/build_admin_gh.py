@@ -544,9 +544,18 @@ rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="pan
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-store-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startTreasure();startGames();', 'startTreasure();startGames();startStore();')
-# 分頁標示不放 emoji（2027-01-01，珞珞）：選單和各分頁標題都只留文字
-bad = re.findall(r'[\U0001F000-\U0001FAFF\u2600-\u27BF\u231A-\u23FF][^<]*', s[s.index('<nav'):s.index('</nav>')] + ''.join(re.findall(r'<div class="bar"><h2>[^<]*', s)))
-assert not bad, ('後台分頁標示不放 emoji', bad)
+# 分頁、按鈕、小標題都只放文字（2027-01-01，珞珞）：拿掉文字開頭的「emoji＋空格」，之後新增的也會自動處理
+# 不動：單獨當圖示的（沒照片時的圖、✕）、評分的 ⭐💩★、⚠️ 警告、欄位和說明裡代表「不會上網站」的 🔒，還有會送出去給觀眾看的字
+EMO = r'(?:[\U0001F000-\U0001FAFF\u231A-\u23FF\u2139\u21A9\u21AA\u2600-\u2604\u2607-\u2712\u2714\u2716-\u2725\u2727-\u27BF\u2B00-\u2BFF]\uFE0F?)'
+KEEP = ("title:'🧳 伍輪充電旅行中'", "title:'🎂 新活動'", 'out.push(`📅 伍輪', "label:'🔒 ", '「💾 存到網站」')
+for n, k in enumerate(KEEP):
+    assert k in s, k; s = s.replace(k, f'\x00{n}\x00')
+s = re.sub(r'(<h[1-6][^>]*>|h\(\'h3\',\')⚠️ ', r'\1', s)
+s = re.sub(r'(?<=[>\'"`「}])(?!⚠)' + EMO + r'+ (?![\'"`])', '', s)
+for a, b in (('🦍＋🐺 共同遊戲', '共同遊戲'), ('☆ 標星', '標星'), ('→ 🙈 隱藏', '→ 隱藏')): rep(a, b)
+for n, k in enumerate(KEEP): s = s.replace(f'\x00{n}\x00', k)
+bad = re.findall(EMO + r'[^<]*', s[s.index('<nav'):s.index('</nav>')]) + re.findall(r'<(?:button|summary|h[1-6])\b[^>]*>(?:<b>)?' + EMO + ' [^<]*', s)
+assert not bad, ('後台的分頁、按鈕、小標題不放 emoji', bad)
 # 34. 後台只能連到必要的服務（CSP，2026-12-22）：就算混進惡意內容，也不能把登入憑證送到別的網站
 def csp(connect, script='', img='', frame=''):
     return ('<meta http-equiv="Content-Security-Policy" content="' + "; ".join([

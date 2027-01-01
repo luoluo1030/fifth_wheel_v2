@@ -4,7 +4,8 @@
    who rate 評分 lv 價位 how 怎麼點 x 短評 tags hot 本日推薦 img 照片（1:1）order pub；🔒 priv 私人筆記不會上網站。
    隱私：只填店家本身的所在地，不要寫住家附近、常去時段這類個人位置資訊。 */
 let EATS={};
-const EAK=[['drink','🧋 飲料'],['food','🍙 美食'],['rest','🍽 餐廳']];
+const EAK=[['drink','飲料'],['food','美食'],['rest','餐廳']];
+const EAKI={drink:'🧋',food:'🍙',rest:'🍽'}; // 沒有照片時的圖示
 const EAKN=Object.fromEntries(EAK);
 const EAF=[{k:'k',label:'分類',list:EAK},
   {k:'n',label:'品項（餐廳就填店名）',max:60,ph:'例如：黑糖珍珠鮮奶、炸雞排、某某拉麵'},
@@ -28,7 +29,7 @@ const eaCitySum=L=>L.includes('全台')?'全台都有':L.length?L.join('、'):'�
 const eaSort=(a,b)=>(+a.order||0)-(+b.order||0)||String(a.n).localeCompare(String(b.n));
 function renderEats(){const A=Object.values(EATS).sort(eaSort);
   const row=x=>`<button class="card" type="button" data-ea="${esc(x.id)}" style="display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center;text-align:left;width:100%;cursor:pointer;margin:0 0 6px">
-    <span class="ph" ${bg(x.img)} style="width:48px;height:48px;border-radius:8px;display:grid;place-items:center;font-size:24px">${x.img?'':esc((EAKN[x.k]||'🍙').split(' ')[0])}</span>
+    <span class="ph" ${bg(x.img)} style="width:48px;height:48px;border-radius:8px;display:grid;place-items:center;font-size:24px">${x.img?'':esc((EAKI[x.k]||'🍙'))}</span>
     <span><b>${x.hot?'✦ ':''}${esc(x.n||'未命名')}</b>${x.rate?` <small>${'★'.repeat(Math.floor(x.rate))}${x.rate%1?'½':''}</small>`:''}<br><small class="note" style="margin:0">${esc([x.k==='rest'?'':x.s,[eaCities(x.city).length>1?eaCities(x.city).join('、'):x.city,eaCities(x.city).length>1?'':x.area].filter(Boolean).join(' '),{l:'珞珞',n:'諾琳',b:'兩人'}[x.who]].filter(Boolean).join('・'))}${x.pub===false?'・不公開':''}</small></span></button>`;
   $('eaList').innerHTML=A.length?EAK.map(([k,n])=>{const L=A.filter(x=>(x.k||'food')===k);return L.length?`<h3 style="margin:16px 0 8px">${esc(n)} <small class="note">${L.length} 道</small></h3>${L.map(row).join('')}`:''}).join('')
     :'<p class="note">甜點櫃還是空的，按「＋ 新增推薦」放上第一樣。</p>'}
