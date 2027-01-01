@@ -175,7 +175,7 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       const w=G.filter(g=>g.w>0).length;ok(document.querySelectorAll('#recent .rc').length===(w?Math.min(3,w):3),'近兩週款數');
       $('#gwho [data-w="2"]').click();ok(chip('10 小時以下').hidden&&n()===FWG.GC.filter(g=>g.own==='b').length,'換到共同庫沒有回到全部');
       const B=FWG.GC.filter(g=>g.own==='b'),f=a=>a&&a[1]&&a[0]===a[1];chip('任一人滿 100 小時').click();ok(n()===B.filter(g=>g.hl>=6000||g.hn>=6000).length,'任一人滿 100');chip('兩人合計滿 100 小時').click();ok(n()===B.filter(g=>g.hl+g.hn>=6000).length,'合計滿 100');
-      chip('兩人都全成就 💯').click();ok(n()===B.filter(g=>f(g.al)&&f(g.an)).length,'兩人都全成就');
+      chip('兩人都全成就').click();ok(n()===B.filter(g=>f(g.al)&&f(g.an)).length,'兩人都全成就');
       ok(!/[?？]{3}/.test($('#ptg').textContent),'小夥伴還有問號');ok(FWown('珞珞 & 諾琳')==='珞珞與諾琳共同飼養'&&FWown('珞珞')==='珞珞','共同飼養');
       location.hash='#treasure';await W(100);const H=FWtreasure.list().filter(x=>x.hot&&x.k==='drink').length;ok($('.ea-chalk').textContent.includes(H+' 杯飲料'),'今日推薦');
       location.hash='#gear';await W(100);let cp=null;Object.defineProperty(navigator,'clipboard',{value:{writeText:t=>{cp=t;return Promise.resolve()}},configurable:true});
