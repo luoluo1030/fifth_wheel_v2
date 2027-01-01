@@ -351,6 +351,16 @@ rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="pan
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-treasure-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startGenes();', 'startGenes();startTreasure();')
+# 44. 📌 定格海報牆（2027-01-01，fw-posters-admin.js；posters 集合 → 網站 #posters）
+rep(TYBTN, '<button role="tab" aria-selected="false" data-p="po">📌 定格海報牆<small>海報收藏，可放正反面</small></button>' + TYBTN)
+rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-po" role="tabpanel">
+    <div class="bar"><h2>📌 定格海報牆</h2><span class="note" style="margin:0">網站「博物館 → 定格海報牆」。有上傳背面的海報，網站上會出現翻面按鈕。存檔後約 3 分鐘自動更新網站；🔒 價格、店家不會上網站。</span></div>
+    <div style="margin-bottom:12px"><button class="btn p" type="button" id="poNew">＋ 新增海報</button></div>
+    <div id="poEdit"></div><div id="poList"></div>
+  </section>
+  <section class="panel" id="p-pet" role="tabpanel">''')
+rep('function startPets(){', open(os.path.join(here, 'fw-posters-admin.js'), encoding='utf-8').read() + 'function startPets(){')
+rep('startTreasure();', 'startTreasure();startPosters();')
 # 42. 🪪 館員證（2026-12-25，fw-crew-admin.js；crew 集合 → 「關於伍輪」介紹卡、成員頁和博物館的工作證）
 rep(TYBTN, '<button role="tab" aria-selected="false" data-p="cw">🪪 館員證<small>成員介紹與工作證</small></button>' + TYBTN)
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-cw" role="tabpanel">

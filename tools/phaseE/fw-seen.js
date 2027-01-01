@@ -9,7 +9,7 @@
   // 館：[館名, 還在不在, 打開]
   let vc=0;const vinyl=id=>{const v=A(()=>VN).find(v=>(v.id||v.t)===id);if(v){vc=Date.now();window.FWvinylAt?.(v)}};
   const mod=(n,w)=>[n,id=>{const L=window[w]?.list?.();return !L||!L.length||L.some(x=>String(x.id)===id)},id=>wait(()=>window[w]?.list?.().length&&window[w],m=>m.open(id))];
-  const H={cards:mod('卡牌收藏櫃','FWcards'),books:mod('萬象藏書閣','FWbooks'),films:mod('光影放映室','FWfilms'),gear:mod('實況裝備庫','FWgear'),toys:mod('微奢收藏櫃','FWtoys'),treasure:mod('私房藏寶庫','FWtreasure'),store:mod('移動商店','FWstore'),
+  const H={cards:mod('卡牌收藏櫃','FWcards'),books:mod('萬象藏書閣','FWbooks'),films:mod('光影放映室','FWfilms'),gear:mod('實況裝備庫','FWgear'),toys:mod('微奢收藏櫃','FWtoys'),treasure:mod('私房藏寶庫','FWtreasure'),posters:mod('定格海報牆','FWposters'),store:mod('移動商店','FWstore'),
     vinyl:['黑膠收藏間',id=>A(()=>VN).some(v=>(v.id||v.t)===id),vinyl],pets:['小夥伴起居室',id=>A(()=>PETS).some(p=>p.id===id),null]};
   const go=x=>{const h=H[x.h];if(!h)return;if(!h[1](x.id)){location.hash='#'+x.h;return}
     if(x.h==='pets'){location.hash='#pet/'+encodeURIComponent(x.id);return}location.hash='#'+x.h;setTimeout(()=>h[2](x.id),150)};
@@ -33,8 +33,8 @@
     document.addEventListener('fw-seen',draw);draw()}
 
   /* ---- 續逛（R08-16）：記住最後逛的展館、關鍵字、篩選、排序和位置；下次回站由訪客決定要不要接著逛。從展品連結進來的不問 ---- */
-  {const HN={games:'遊戲收藏館','games-tomb':'棄坑墓園',kuso:'糞作鑑定所',songs:'歌回典藏廳',vinyl:'黑膠收藏間',cards:'卡牌收藏櫃',closet:'穿搭大衣櫃',gear:'實況裝備庫',books:'萬象藏書閣',films:'光影放映室',fanart:'異想創意館',timeline:'時光標本室',toys:'微奢收藏櫃',want:'館長想入手',pets:'小夥伴起居室',treasure:'私房藏寶庫',store:'移動商店'};
-    const KEY='fw-last',OKB=['w','i','l','sec','cc','dk','gc','ft','ak','aw','tc','tf','km','emc','tag'],skip='.ts-lab,.tl-lab,form,dialog,[hidden]',ls=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+  {const HN={games:'遊戲收藏館','games-tomb':'棄坑墓園',kuso:'糞作鑑定所',songs:'歌回典藏廳',vinyl:'黑膠收藏間',cards:'卡牌收藏櫃',closet:'穿搭大衣櫃',gear:'實況裝備庫',books:'萬象藏書閣',films:'光影放映室',fanart:'異想創意館',posters:'定格海報牆',timeline:'時光標本室',toys:'微奢收藏櫃',want:'館長想入手',pets:'小夥伴起居室',treasure:'私房藏寶庫',store:'移動商店'};
+    const KEY='fw-last',OKB=['w','i','l','sec','cc','dk','gc','ft','ak','aw','pk','tc','tf','km','emc','tag'],skip='.ts-lab,.tl-lab,form,dialog,[hidden]',ls=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
     const F=s=>[...s.querySelectorAll('input[type=search],select')].filter(i=>!i.closest(skip)&&!Object.keys(i.dataset).some(k=>/^tl[a-z]/.test(k))),
       B=s=>[...s.querySelectorAll('button')].filter(b=>!b.closest(skip)&&Object.keys(b.dataset).some(k=>OKB.includes(k))),on=b=>(b.getAttribute('aria-pressed')??b.getAttribute('aria-selected'))==='true',sig=b=>JSON.stringify({...b.dataset}),
       // 欄位用名字記，不用順序：館裡的資料變多時會多出選單（例如跨年後衣櫃多了「月份」），照順序還原會填錯格
