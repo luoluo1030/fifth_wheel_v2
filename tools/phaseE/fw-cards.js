@@ -295,7 +295,7 @@ const FWcardsInit=()=>{
   // 卡冊數（資料行 CB 在 CD 前面；示範模式有三本示範卡冊）
   const NB=(typeof CB!=='undefined'&&Array.isArray(CB)?CB.filter(b=>b&&b.n).length:0)||(!SRC.length&&L.length?3:0);
   // 六幅透明小圖共用一張圖檔，從前台腳本位置解析，兼容子目錄部署。
-  const assets=new URL('../assets/',document.getElementById('fw-cardsjs')?.src||GHV+'app/cards.js');
+  const assets=new URL('../assets/',document.querySelector('script[src*="app/"]')?.src||GHV+'app/cards.js');
   const texture=(key,file)=>box.style.setProperty('--cd-'+key,`url("${new URL(file,assets).href}")`);
   texture('icons','card-cabinet-stars-v1.png');
   texture('panel','cabinet/panel.jpg');

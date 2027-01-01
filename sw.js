@@ -3,7 +3,7 @@ const V='fw-v9';const quiet=p=>p.catch(()=>{}); // 手機空間滿了存不進�
 const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 // 首頁的程式和樣式在 app/（網址帶內容雜湊 ?v=）：安裝時照首頁上寫的清單先存一份，離線也能開
 const APP=/\/app\/[\w.-]+\.(js|css)$/;
-const appList=async c=>{const r=await c.match('index.html');const L=r?[...new Set((await r.text()).match(/app\/[\w.-]+\?v=\w+/g)||[])]:[];await c.addAll(L)};
+const appList=async c=>{const r=await c.match('index.html');const L=r?[...new Set((await r.text()).match(/app\/[\w.-]+\?v=\w+/g)||[])]:[];await c.addAll(L);for(const k of L.length?await c.keys():[])if(/\/app\/[^/]+$/.test(new URL(k.url).pathname)&&!L.some(x=>k.url.endsWith(x)))await c.delete(k)}; // 首頁不再用到的舊程式一起清掉
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE).then(()=>appList(c))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>/^fw-v\d/.test(k)&&k!==V&&k!==V+'-img').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 // 圖片：先給快取、晚一點再抓一次更新（同檔名換照片時，下次打開就是新圖）
