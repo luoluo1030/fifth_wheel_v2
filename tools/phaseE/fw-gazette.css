@@ -1,5 +1,5 @@
 /* 伍輪館刊（fw-gazette.js）：報紙版面，紙底固定深字 */
-.gz-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.gz-nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 14px}
 .gz-dr{max-width:1040px;margin:0 auto 14px;padding:10px 14px;background:#ffe08a;color:#3a2018;border:2px dashed #8a3a1c;font-weight:700}
 .gz-p{max-width:1040px;margin:0 auto;padding:clamp(18px,3.4vw,44px);background:#f7eed8;color:#33201a;color-scheme:light;box-shadow:0 14px 22px rgba(43,20,16,.45),inset 0 0 60px rgba(150,100,50,.18);font-size:17px;line-height:1.75}
 .gz-p :is(h3,h4,h5,p,ul,ol,dl,dd,figure,blockquote){margin:0;padding:0}.gz-p :is(ul,ol){list-style:none}
