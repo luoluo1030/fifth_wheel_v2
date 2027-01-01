@@ -42,13 +42,13 @@
   // ---------- 看大圖、入手故事、翻面 ----------
   const turn=()=>{const f=view.querySelector('.po-flip'),b=view.querySelector('[data-pflip]'),a=view.querySelector('.po-full'),p=cur[at];if(!b)return;
     f.classList.toggle('bk',back);[...f.children].forEach((x,i)=>x.setAttribute('aria-hidden',(i===1)!==back));
-    b.textContent=back?'翻回正面':'翻到背面';a.href=IMG(back?p.img2:p.img,'f');view.querySelector('.po-side').textContent=back?'背面':'正面'};
+    b.textContent=back?'翻回正面':'翻到背面';a.href=back?p.img2:p.img;view.querySelector('.po-side').textContent=back?'背面':'正面'};
   const open=id=>{let i=cur.findIndex(p=>String(p.id)===String(id));if(i<0){i=ALL.findIndex(p=>String(p.id)===String(id));if(i<0)return;cur=ALL}
     at=i;back=false;const p=cur[i];window.FWseen?.('posters',p.id,p.n,p.img);
     const dl=[['類別',K[p.k]],['作品',p.ser],['收藏者',WN[p.who]],['入手',dTxt(p.dt)],['尺寸',p.size]].filter(x=>x[1]);
     view.innerHTML=`<div class="po-v"><div class="po-stage"><div class="po-flip"><figure><img src="${E(IMG(p.img,'f'))}" alt="${E(p.n)}${p.img2?'，正面':''}" decoding="async"></figure>${p.img2?`<figure aria-hidden="true"><img src="${E(IMG(p.img2,'f'))}" alt="${E(p.n)}，背面" decoding="async"></figure>`:''}</div>${p.img2?'<span class="po-side" role="status">正面</span>':''}</div>
       <div class="po-card"><p class="po-no">第 ${i+1} 張，共 ${cur.length} 張</p><h3 data-noi18n>${E(p.n)}</h3><dl>${dl.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${p.story?`<h4>入手故事</h4><p class="po-story">${E(p.story)}</p>`:''}
-        <div class="po-act">${p.img2?'<button type="button" class="btn p" data-pflip>翻到背面</button>':''}<a class="btn po-full" href="${E(IMG(p.img,'f'))}" target="_blank" rel="noopener">看大圖</a></div>
+        <div class="po-act">${p.img2?'<button type="button" class="btn p" data-pflip>翻到背面</button>':''}<a class="btn po-full" href="${E(p.img)}" target="_blank" rel="noopener">看大圖</a></div>
         <div class="po-act po-end">${cur.length>1?'<button type="button" class="btn" data-pn="-1">上一張</button><button type="button" class="btn" data-pn="1">下一張</button>':''}<button type="button" class="btn" data-px>關閉</button></div></div></div>`;
     dlg.scrollTop=0;if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}window.FW?.sfx?.('slide')}};
   const flip=()=>{if(!cur[at]?.img2)return;back=!back;turn();dlg.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});window.FW?.sfx?.('slide')};
