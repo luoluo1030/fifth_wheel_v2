@@ -643,10 +643,16 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     await pg.evaluate(()=>FWP.open());if(!await pg.$('#fw-prefs[open]'))bad.push('設定打不開');await pg.evaluate(()=>FWP.set({fs:2,mo:2,hq:1}));await pg.reload({waitUntil:'load'});await pg.waitForTimeout(900);const [b,m,w]=await sz();
     if(b<=a)bad.push('字級沒有記住');if(!m)bad.push('動畫沒有關');if(w>1)bad.push('特大字超出畫面 '+w);await pg.evaluate(()=>FWP.set({...FWP.DEF}));await pg.reload({waitUntil:'load'});await pg.waitForTimeout(600);const [c,n]=await sz();if(c!==a||n)bad.push('恢復預設沒有回來');if(bad.length)throw new Error(bad.join('、'))},devices['iPhone 13']);
   // 續逛（R08-16）：回站問一次，按繼續就回到那一館和關鍵字；從展品連結進來不問
-  for(const [n,u,want] of [['','',1],['（分享連結）','?show=x#myshow',0]])await page('續逛'+n,'index.html',u,async pg=>{await pg.evaluate(()=>{sessionStorage.clear();localStorage.setItem('fw-last',JSON.stringify({h:'closet',y:0,at:Date.now(),f:['毛衣'],b:[],q:'毛衣',it:null}))});await pg.addInitScript(()=>{if(!window.name){sessionStorage.removeItem('fw-ses');window.name='1'}});
+  // 新紀錄：欄位記名字；舊紀錄：只有值。兩種都要在衣櫃多出一個選單（資料變多時會這樣）之後，還能把字放回搜尋框
+  for(const [n,u,want,f] of [['','',1,[['I{"of":"q"}','毛衣']]],['（舊紀錄）','',1,['毛衣']],['（分享連結）','?show=x#myshow',0,['毛衣']]])await page('續逛'+n,'index.html',u,async pg=>{const last=JSON.stringify({h:'closet',y:0,f,b:[],q:'毛衣',it:null});
+    await pg.evaluate(()=>sessionStorage.clear());await pg.addInitScript(()=>{if(!window.name){sessionStorage.removeItem('fw-ses');window.name='1'}});
     // 離開頁面時會把目前的館寫回去，所以在新頁面開始前再放一次
-    await pg.addInitScript(()=>{if(window.name==='1'){localStorage.setItem('fw-last',JSON.stringify({h:'closet',y:0,at:Date.now(),f:['毛衣'],b:[],q:'毛衣',it:null}));window.name='2'}});await pg.reload({waitUntil:'load'});await pg.waitForTimeout(900);
-    const b=await pg.$('#fw-res');if(!!b!==!!want)throw new Error(want?'沒有問要不要繼續':'從分享連結進來不該問');if(want){await pg.click('#fw-res [data-r="1"]');await pg.waitForTimeout(1200);const r=await pg.evaluate(()=>[location.hash,document.querySelector('#closet input[type=search]').value]);if(r.join()!=='#closet,毛衣')throw new Error('沒有回到原來的地方：'+r)}});
+    await pg.addInitScript(l=>{if(window.name==='1'){localStorage.setItem('fw-last',JSON.stringify({...JSON.parse(l),at:Date.now()}));window.name='2'}},last);await pg.reload({waitUntil:'load'});await pg.waitForTimeout(900);
+    const b=await pg.$('#fw-res');if(!!b!==!!want)throw new Error(want?'沒有問要不要繼續':'從分享連結進來不該問');if(!want)return;
+    await pg.evaluate(()=>document.querySelector('#closet input[type=search]').closest('label').insertAdjacentHTML('beforebegin','<label><select data-test="1"><option value="">全部</option></select></label>'));
+    await pg.click('#fw-res [data-r="1"]');await pg.waitForTimeout(1200);const r=await pg.evaluate(()=>[location.hash,document.querySelector('#closet input[type=search]').value]);if(r.join()!=='#closet,毛衣')throw new Error('沒有回到原來的地方：'+r);
+    // 現在存下來的紀錄要帶欄位名字
+    const sv=await pg.evaluate(()=>{window.__fwres.snap();return JSON.parse(localStorage.getItem('fw-last')).f});if(!sv.some(x=>x[0]==='I{"of":"q"}'&&x[1]==='毛衣'))throw new Error('紀錄沒有帶欄位名字：'+JSON.stringify(sv))});
   // 週表行車異動公告：示範資料要列出來；沒有異動時整塊不出現
   await page('行車異動公告','index.html','?sldemo=1#schedule',async pg=>{const n=await pg.evaluate(()=>[...document.querySelectorAll('#schedule .sl-t')].filter(e=>e.getClientRects().length).length);if(!n)throw new Error('示範資料沒有列出來')});
   // 默契測驗分享：同一個網址打開，題目和選項順序一樣
