@@ -258,6 +258,13 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     const pr=await pg.evaluate(()=>{const s=document.querySelector('#vdet .vstage').getBoundingClientRect();return[...document.querySelectorAll('#vdet .rm-ledge i')].filter(e=>{const r=e.getBoundingClientRect();return r.width>40&&(r.right<=s.left||r.left>=s.right)}).length});if(pr!==4)throw new Error('層板擺設應有 4 樣且不擋到唱片，現在 '+pr);
     const jk=await pg.evaluate(()=>{const R=q=>document.querySelector(q).getBoundingClientRect(),j=R('#vinyl .jk'),w=R('#vinyl .jk .rm-rack'),c=R('#vinyl .jk .vctl'),v=R('.vc .fc');return c.top>w.bottom&&c.bottom<j.bottom&&v.top>w.top&&v.bottom<w.bottom});if(!jk)throw new Error('封套要在點唱機的玻璃窗裡、按鈕要在窗下的木面板上');
     await pg.click('[data-v=flip]');await pg.click('[data-side]');await pg.waitForTimeout(1900);if(!await pg.evaluate(()=>document.querySelectorAll('.slv.flip').length===1&&!!document.querySelector('.dsk.fl')))throw new Error('翻面沒有作用')},{viewport:{width:1300,height:900}});
+  // 黑膠頭尾相連：往回轉超過一圈，每一站都要轉到正確那張、左右兩側都有唱片
+  for(const[nm,o]of[['電腦',{viewport:{width:1300,height:900}}],['手機',{viewport:{width:390,height:844},isMobile:true,hasTouch:true}]])await page('黑膠頭尾相連 '+nm,'index.html','#vinyl',async pg=>{await pg.waitForTimeout(1200);
+    const e=await pg.evaluate(async()=>{const s=document.getElementById('vsh'),C=[...document.querySelectorAll('#vinyl .vc')],n=C.length,w=t=>new Promise(r=>setTimeout(r,t)),o=[];let at=0;
+      const ck=()=>{const b=s.getBoundingClientRect(),m=b.x+b.width/2,x=C.map((c,i)=>{const r=c.getBoundingClientRect();return[i,r.x+r.width/2-m]}).sort((a,b)=>Math.abs(a[1])-Math.abs(b[1]));
+        if(x[0][0]!==at||Math.abs(x[0][1])>6)o.push(`應該是第 ${at} 張，現在第 ${x[0][0]} 張偏 ${Math.round(x[0][1])}`);for(const d of[-1,1])if(!x.slice(1,3).some(y=>y[0]===(at+d+n)%n&&y[1]*d>0))o.push(`第 ${at} 張的${d<0?'左':'右'}邊是空的`)};
+      ck();for(let k=0;k<n+2;k++){s.parentNode.parentNode.querySelector('[data-v=prev]').click();at=(at-1+n)%n;const c=C[at],b=s.getBoundingClientRect();for(let t=0;t<66;t++){await w(60);const r=c.getBoundingClientRect();if(Math.abs(r.x+r.width/2-b.x-b.width/2)<1.5)break}ck()}return o});
+    if(e.length)throw new Error(e.slice(0,4).join('；'))},o);
   // 手機：黑膠唱片轉動時，頁面不能被撐寬（2026-12-25 會左右晃 7px）
   await page('黑膠間聆聽設備','index.html','?hfdemo=1#vinyl',async pg=>{const e=await pg.evaluate(()=>{const o=[],q=s=>document.querySelector(s),D=FWhifi.list();
     if(document.querySelectorAll('#hfroom [data-hf]').length!==D.length)o.push('件數不對');if(!q('#vinyl .hf-go .btn'))o.push('上面沒有前往按鈕');

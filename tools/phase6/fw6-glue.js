@@ -44,7 +44,7 @@
     if(e.key===' '){const m=(dl||document).querySelector(dl?'audio,video':'.page.on audio, .page.on video');if(m){e.preventDefault();m.paused?m.play().catch(()=>{}):m.pause()}return}
     if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const nx=e.key==='ArrowRight';
     if(dl){if(dl.id==='plb')return;/* 相片燈箱原本就支援 */const b=dl.querySelector(nx?'[aria-label^="下一"],[data-next]':'[aria-label^="上一"],[data-prev]');if(b){b.click();e.preventDefault()}return}
-    if(location.hash==='#vinyl'&&curV&&$('vdet')?.innerHTML.trim()){const L=[...document.querySelectorAll('#vinyl [data-i][aria-label]')];const i=L.findIndex(x=>x.getAttribute('aria-label').includes(curV));const t=L[i+(nx?1:-1)];if(t){e.preventDefault();t.click()}}});
+    if(location.hash==='#vinyl'&&curV&&$('vdet')?.innerHTML.trim()){const L=[...document.querySelectorAll('#vinyl [data-i][aria-label]')];const i=L.findIndex(x=>x.getAttribute('aria-label').includes(curV));const t=i<0?0:L[(i+(nx?1:-1)+L.length)%L.length];if(t){e.preventDefault();t.click()}}});
 
   /* 分享預覽頁導回來時直接打開那張黑膠／那款遊戲 */
   {const sp=new URLSearchParams(location.search);const v=sp.get('v'),g=sp.get('g');
