@@ -60,14 +60,14 @@
 #timeline .tl-rock{background:url(../assets/museum/soil.webp) 0 0/443px,#4d322c;background-blend-mode:multiply;color:#fff3dc}
 #timeline .tl-rock::before{display:none}
 @media(max-width:760px){#timeline .tl-dig{background:none}#timeline .tl-gauge{padding:6px;border-bottom:3px solid #d6a447;background:#3f231b}
-#timeline .tl-gauge a{padding:4px 7px}#timeline .tl-gauge{gap:0;justify-content:space-between}
+/* 手機：年份排成四欄（兩排），一排塞不下時字會黏在一起 */#timeline .tl-gauge{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 4px}#timeline .tl-gauge a{padding:4px 2px;text-align:center}
 #timeline .tl-surface{padding-inline:60px;background:url(../assets/museum/fern.webp) 3% calc(100% - 4px)/70px no-repeat,url(../assets/museum/fern.webp) 97% calc(100% - 4px)/70px no-repeat,var(--sky)}
 #timeline .tl-tag{max-width:94%}
 #timeline .tl-layer{padding:22px 10px 26px}#timeline .tl-jars{gap:16px 8px}#timeline .tl-jar,#timeline .tl-jar.big{width:calc(50% - 4px)}#timeline .tl-fs{width:calc(50% - 4px);margin:0;align-self:center}#timeline .tl-fs.ev{display:none}#timeline .empty .tl-fs{display:block;width:86px;margin-left:auto}}
 @media(max-width:640px){#timeline .tl-cq{margin-inline:-8px}
 #timeline .tl-case{--k:calc(100cqw/860);border-width:calc(var(--k)*286) calc(var(--k)*82) calc(var(--k)*229);border-image:url(../assets/museum/clockcase_s.webp) 286 82 229}
 #timeline .tl-surface{padding:14px 8px 26px;background:var(--sky)}#timeline .tl-surface>div{padding-inline:10px}#timeline .tl-surface p{font-size:14px}}
-@media(max-width:379px){#timeline .tl-gauge a{padding:4px 3px}#timeline .tl-gauge a span{font-size:13px}#timeline .tl-surface>div{padding-inline:4px}#timeline .tl-surface p+p b{font-size:16px}}
+@media(max-width:379px){#timeline .tl-surface>div{padding-inline:4px}#timeline .tl-surface p+p b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){#timeline .tl-jar,#timeline .tl-jar:is(:hover,:focus-visible){transform:none}}
 /* 標本：後台填的表情符號染成舊黃銅色，像收在瓶子裡的老物件 */
 #timeline .tl-in{filter:grayscale(1) sepia(.95) saturate(2.1) hue-rotate(-12deg) brightness(.86) contrast(1.15)}#timeline .tl-in:has(img){filter:none}#timeline .tl-st{color:#c58a1c}

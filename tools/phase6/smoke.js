@@ -296,8 +296,12 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     await pg.keyboard.press('Enter');if(!await pg.evaluate(()=>!!document.activeElement.closest('main')&&!location.hash))throw new Error('跳到主要內容沒有作用');
     const bad=[];for(const h of await pg.evaluate(()=>FWG.PG)){if(h==='petp')continue;await pg.evaluate(h=>{document.activeElement.blur();location.hash='#'+h},h);await pg.waitForFunction(h=>document.querySelector('.page.on').id===h&&document.activeElement!==document.body,h,{timeout:8000}).catch(()=>{});
       const r=await pg.evaluate(h=>{const v=e=>e.getClientRects().length>0,H=[...document.querySelectorAll('main h1,main [role=heading][aria-level="1"]')].filter(e=>v(e)&&!(e.tagName==='H1'&&e.hasAttribute('aria-level'))),a=document.activeElement;
-        return{n:H.length,f:h==='home'||(H[0]===a&&!!a.closest('#'+CSS.escape(h))),a:a.tagName+' '+a.textContent.trim().slice(0,12)}},h);if(r.n!==1||!r.f)bad.push(`#${h}：第一層標題 ${r.n} 個，焦點在 ${r.a}`)}
+        return{n:H.length,f:h==='home'||(H[0]===a&&!!a.closest('#'+CSS.escape(h))),m:(H[0]?.getAttribute('aria-label')||H[0]?.textContent||'').trim()==='博物館',a:a.tagName+' '+a.textContent.trim().slice(0,12)}},h);if(r.m)bad.push(`#${h}：大標念成「博物館」，不是館名`);if(r.n!==1||!r.f)bad.push(`#${h}：第一層標題 ${r.n} 個，焦點在 ${r.a}`)}
     if(bad.length)throw new Error(bad.join('\n      '))},{viewport:{width:1300,height:900}});
+  // 慢的網路：程式還沒跑完時，整頁不能先內縮再彈回（載入標記和元件樣式撞名過）；手機的年份不能黏在一起
+  await page('載入時不跳動','index.html','#timeline',async pg=>{const r=await pg.evaluate(()=>{const c=document.documentElement.classList;c.add('fw-boot');const b=document.body.getBoundingClientRect(),o=[b.x,b.y];c.remove('fw-boot');
+      const g=[...document.querySelectorAll('#timeline .tl-gauge a')].map(e=>{const k=document.createRange();k.selectNodeContents(e.querySelector('span'));return k.getBoundingClientRect()});return{o,boot:document.documentElement.outerHTML.includes('c.add("fw-boot")'),hit:g.filter((x,i)=>i&&Math.abs(x.top-g[i-1].top)<4&&x.left-g[i-1].right<4).length,n:g.length}});
+    if(r.o.some(x=>x)||!r.boot||r.hit||r.n<2)throw new Error('載入時跳動或年份黏在一起：'+JSON.stringify(r))},devices['iPhone 13']);
   // 首頁瘦身：離線也能開（Service Worker 要連 app/ 的程式一起存）；程式沒換版時直接用快取，不再下載
   if(!process.argv[2]||'離線與快取'.includes(process.argv[2])){const http=require('http'),fs=require('fs');const hit=[];let down=false;
     const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.webmanifest':'application/json'};

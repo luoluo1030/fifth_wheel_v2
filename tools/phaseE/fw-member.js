@@ -62,7 +62,7 @@
       ${hl.length?`<div class="fbox"><h3>精華</h3><div class="mbt">${hl.map(h=>`<a href="${E(h.url)}" target="_blank" rel="noopener">${yt(h.url)?`<img src="https://i.ytimg.com/vi/${yt(h.url)}/hqdefault.jpg" alt="" loading="lazy">`:''}<b>${E(h.title)}</b></a>`).join('')}</div><p style="margin:10px 0 0"><a href="#clips">更多精華 →</a></p></div>`:''}
     </div></div>`;
     const id=CL.find(x=>x&&x.k===k&&x.n);if(id&&window.FWBadge){const b=box.querySelector('.mbid');b.append(FWBadge.make(id));b.hidden=false}}
-  const show=()=>{const h=location.hash.slice(1);const k=h==='m/l'||h==='m-l'?'l':h==='m/n'||h==='m-n'?'n':'';if(k)draw(k).catch(()=>{}).then(()=>document.documentElement.classList.remove('fw-wait'))};
+  const show=()=>{const h=location.hash.slice(1);const k=h==='m/l'||h==='m-l'?'l':h==='m/n'||h==='m-n'?'n':'';if(k)draw(k).catch(()=>{}).then(()=>document.documentElement.classList.remove('fw-boot'))};
   addEventListener('hashchange',show);
   if(/^#m[\/-][ln]$/.test(location.hash)){dispatchEvent(new HashChangeEvent('hashchange'))}
 })();
