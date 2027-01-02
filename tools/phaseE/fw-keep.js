@@ -25,8 +25,8 @@
   const mk=k=>k.startsWith('day:')?null:k.split(':')[0],mailOf=(k,p)=>k.startsWith('day:')?MAIL['d'+(p.kp.s[k]?.p?.k??4)]:MAIL[mk(k)],say=(M,w)=>M[1][w]??Object.values(M[1])[0],pick=(M,s)=>{const L=Object.keys(M[1]);return +L[hash(s)%L.length]};
   // 護照的「館長留言」頁：收到過的信，新到舊
   window.FWmail=p=>Object.entries(p.kp.l).map(([k,v])=>{const M=mailOf(k,p);return M&&{at:v.at,t:M[0],x:say(M,v.w),who:WHO[v.w]||WHO[4]}}).filter(Boolean).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
-  const night=()=>{const g=(k,d)=>FWK.get(k,d);return[g('fifth-wheel.after-hours.episode01.v1.return',{})?.endings,g('fifthwheel.platform-zero.v1.case',{})?.endings].some(a=>Array.isArray(a)&&a.some(Boolean))||A(()=>g('fw.leaveaseat.v1',{})?.parts).some((x,i)=>i>1&&x.done)},A=FWK.A;
-  const deliver=()=>{const p=P.get(),t=tpe(),K=p.kp,N=[],D=[],add=(k,M)=>{if(!K.l[k])N.push([k,pick(M,p.id+k)])};
+  const night=()=>{const g=(k,d)=>FWK.get(k,d);return[g('fifth-wheel.after-hours.episode01.v1.return',{})?.endings,g('fifthwheel.platform-zero.v1.case',{})?.endings].some(a=>Array.isArray(a)&&a.some(Boolean))||Object.entries(g('fw.leaveaseat.v1',{})?.parts||{}).some(([i,x])=>+i>1&&x?.done)},A=FWK.A;
+  const deliver=()=>{hunt();const p=P.get(),t=tpe(),K=p.kp,N=[],D=[],add=(k,M)=>{if(!K.l[k])N.push([k,pick(M,p.id+k)])};
     if(p.days.length)add('first',MAIL.first);if(p.days.length>=7)add('seven',MAIL.seven);if(p.b.includes('egg'))add('egg',MAIL.egg);if(night())add('night',MAIL.night);
     const was=new Set(Object.values(K.h).flat());if(open().every(([h])=>was.has(h)))add('all',MAIL.all);
     if(p.days[0]){const f=p.days[0],n=+t.slice(0,4)-+f.slice(0,4);for(const y of[n,n-1])if(y>0&&on(+f.slice(0,4)+y,f.slice(5))<=t){add('year:'+y,MAIL.year);break}}
@@ -40,12 +40,14 @@
   const old=window.FWseen;window.FWseen=(h,id,n,img)=>{old?.(h,id,n,img);const T=task();if(T.h!==h||id==null||!n)return;const q=P.get().kp.q[T.id];if(q?.at||q?.v.some(v=>v[0]===String(id)))return;P.keep(k=>{const q=k.q[T.id]??={v:[]};q.v.push([String(id),String(n)]);if(q.v.length>12)q.v.shift()})};
   const PIC=[['夜裡的博物館','assets/museum/lb_night.webp'],['紀念品店的午後','assets/shop/hall.webp'],['黃昏的博物館','assets/shop/front.webp'],['珞珞的夜晚','assets/home/luoluo-night-banner-1080w.webp'],['鐘塔齒輪室','assets/keep/hunt-clock.webp'],['深夜的音樂室','assets/keep/hunt-music.webp'],['老照片牆','assets/keep/hunt-photos.webp']];
   const mon=()=>tpe().slice(0,7),pic=m=>{const[y,a]=m.split('-').map(Number);return(y*12+a)%PIC.length},places=m=>open().filter(([h])=>CLUE[h]).map(([h])=>[hash(m+h),h]).sort((a,b)=>a[0]-b[0]).slice(0,5).map(x=>x[1]);
-  const got=i=>{const m=mon();let full=false;P.keep(k=>{const f=k.f[m];if(!f||f.g.includes(i))return;f.g.push(i);full=f.g.length===f.h.length});
-    if(full){FW.keep('hunt',m,PIC[pic(m)][0],{m,i:pic(m)});FW.confetti?.(2500)}return full};
+  const got=i=>{const m=mon();let full=false;if(!P.keep(k=>{const f=k.f[m];if(!f||f.g.includes(i))return;f.g.push(i);full=f.g.length===f.h.length}))return null;
+    if(full){hunt();FW.confetti?.(2500)}return full};
+  // 五片齊了但還沒拿到完成的拼圖（例如兩台裝置的護照合併之後）就補發，只會有一張
+  const hunt=()=>{const K=P.get().kp;for(const[m,f]of Object.entries(K.f))if(/^\d{4}-\d\d$/.test(m)&&f.h?.length&&f.g.length>=f.h.length&&!K.s['hunt:'+m])FW.keep('hunt',m,PIC[pic(m)][0],{m,i:pic(m)})};
   const slice=(i,m)=>`<span class="kp-sl" style="--i:${i}"><img src="${PIC[pic(m)][1]}" alt="" loading="lazy"></span>`;
   // 逛到有碎片的展館就放在標題下面
   const hide=()=>{document.querySelectorAll('.kp-pc').forEach(x=>x.remove());const h=location.hash.slice(1),m=mon(),f=P.get().kp.f[m];if(!f)return;const i=f.h.indexOf(h);if(i<0||f.g.includes(i))return;const s=document.getElementById(h),t=$q('.rm-t',s)||$q('h2',s);if(!t)return;
-    const b=document.createElement('button');b.type='button';b.className='kp-pc';b.innerHTML=slice(i,m)+'<b>撿起拼圖碎片</b>';t.after(b);b.onclick=()=>{const full=got(i),a=document.createElement('p');a.className='kp-pc';a.setAttribute('role','status');const n=P.get().kp.f[m].g.length;a.innerHTML=`<b>${full?'五片都找到了，拼圖完成':`撿到了，現在有 ${n} 片`}</b><a class="btn" href="#keep" data-kgo="2">${full?'看完成的拼圖':'看下一條線索'}</a>`;b.replaceWith(a)}};
+    const b=document.createElement('button');b.type='button';b.className='kp-pc';b.innerHTML=slice(i,m)+'<b>撿起拼圖碎片</b>';t.after(b);b.onclick=()=>{const full=got(i);if(full===null){b.innerHTML=slice(i,m)+'<b>沒有存到，再按一次試試</b>';return}const a=document.createElement('p');a.className='kp-pc';a.setAttribute('role','status');const n=P.get().kp.f[m].g.length;a.innerHTML=`<b>${full?'五片都找到了，拼圖完成':`撿到了，現在有 ${n} 片`}</b><a class="btn" href="#keep" data-kgo="2">${full?'看完成的拼圖':'看下一條線索'}</a>`;b.replaceWith(a)}};
   /* ---------- 統計 ---------- */
   const stat=(y,p=P.get())=>{const t=tpe(),f=p.days[0]||t,K=p.kp,inY=d=>!y||String(d||'').startsWith(y),s=y?(f>y+'-01-01'?f:y+'-01-01'):f,e=y&&t>y+'-12-31'?y+'-12-31':t;
     const ex=y?K.y[y]||{}:{...p.ex,vinyl:p.vinyl},cnt=Object.entries(ex).filter(([k])=>k!=='model'&&k!=='store').reduce((n,[,v])=>n+v.length,0),H={};for(const[d,v]of Object.entries(K.h))if(inY(d))for(const h of v)H[h]=(H[h]||0)+1;
@@ -144,7 +146,7 @@
       else if(d.kml){const k=d.kml,on=ro!==k;ro=on?k:'';if(on)P.keep(x=>{if(k.startsWith('cap:')){const c=x.c[k.slice(4)];if(c&&!c.r){c.r=1;c.u=Date.now()}}else if(x.l[k])x.l[k].r=1});re(`[data-kml="${CSS.escape(k)}"]`)}
       else if(d.kcd){if(sure(b,'確定刪除？刪了就找不回來')){save(k=>{k.c[d.kcd]={x:1,u:Date.now()}},'信刪掉了。');ro='';draw()}}
       else if('khs' in d){save(k=>{const m=mon();k.f[m]??={h:places(m),g:[]}},'開始了。照線索去找，碎片會在展館標題下面。');draw()}
-      else if(d.khg){got(+d.khg);draw()}
+      else if(d.khg){if(got(+d.khg)===null){b.textContent='沒有存到，再按一次';return}draw()}
       else if(d.kit){const x=items().find(x=>x.id===d.kit);if(x)show(x)}else if(d.kdm)show({k:d.kdm,t:T[d.kdm][0],v:1,p:DEMO[d.kdm]},true)
       else if(d.kd!=null){dr=+d.kd;re(`[data-kd="${dr}"]`)}
       else if('kms' in d){const o=opt(p),t=SZ[M.z][0];if(M.z==='card'){let r='';try{FW.saveBlob(await pdf(await me(o)),FW.fname('明信片',p.id).replace(/png$/,'pdf'));r='saved'}catch(x){}if(r)FW.keep('me',M.z,t,o,true);FW.shareSay(b,r)}else await FW.give(b,'me',M.z,t,o,FW.fname('館友紀念圖',t),{upd:true})}});

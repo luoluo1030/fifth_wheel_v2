@@ -14,6 +14,9 @@
     var t=fwImg(u,'t'),f=fwImg(u,'f');
     return 'src="'+t+(f===t?'':'" srcset="'+t+' 400w, '+f+' 1200w" sizes="'+(sizes||'400px'))+'" onerror="this.onerror=null;this.removeAttribute(\'srcset\');this.src=\''+u+'\'"';
   };
+  /* 網站只放 webp、不放原圖（2027-01-02）：還有地方直接用原圖網址而載不到時，換成大張 webp 再試一次 */
+  addEventListener('error',function(e){var i=e.target;if(!(i instanceof HTMLImageElement)||i._fwW)return;var u=i.getAttribute('src')||'',w=fwImg(u,'f');
+    if(w===u||i.srcset)return;i._fwW=1;e.stopImmediatePropagation();i.src=w},true);
   /* 背景圖（黑膠封套、圓標）沒有 onerror：webp 載不到時換回原圖 */
   var OK={},BG=/url\(['"]?([^'")]*_(?:thumb_400w|full_1200w)\.webp)['"]?\)/;
   function fix(el){var m=BG.exec(el.getAttribute('style')||'');if(!m)return;var w=m[1];

@@ -21,9 +21,12 @@
     return o};
   let S=now30(),LIVE=window.__tw?.st||{},ST=[],got=0;
   const load=async()=>{if(got)return;got=1;const j=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);const [a,b]=await Promise.all([j('shows.json'),j('streams.json')]);
-    const old=Object.fromEntries((Array.isArray(a?.list)?a.list:[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&x.id).map(x=>[x.id,x]));S={...old,...S};ST=(Array.isArray(b?.list)?b.list:Array.isArray(b)?b:[]).filter(x=>x&&x.c&&x.start);if(!a)got=0;draw()};
-  const rec=x=>{const s=start(x);return ST.filter(r=>chs(x).includes(r.c)&&(s?Math.abs(Date.parse(r.start)-s)<4*36e5:tpe(new Date(r.start))===x.d))};
-  const on=x=>chs(x).filter(c=>LIVE[c]);
+    const old=Object.fromEntries((Array.isArray(a?.list)?a.list:[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&x.id).map(x=>[x.id,x]));S={...old,...S};ST=(Array.isArray(b?.list)?b.list:Array.isArray(b)?b:[]).filter(x=>x&&x.c&&x.start);if(!a||!b)got=0;draw()};
+  // 同一台同一天排兩場時，一段直播只算離開播時間最近的那一場
+  const near=(x,c,t)=>{const s=start(x);if(!s)return true;const g=Math.abs(t-s);return!Object.values(S).some(y=>{const z=y.id!==x.id&&y.st!=='cancel'&&!y.gone&&chs(y).includes(c)?start(y):null;if(!z)return false;const h=Math.abs(t-z);return h<g||h===g&&z<s})};
+  const rec=x=>{const s=start(x);return ST.filter(r=>chs(x).includes(r.c)&&(s?Math.abs(Date.parse(r.start)-s)<4*36e5&&near(x,r.c,Date.parse(r.start)):tpe(new Date(r.start))===x.d))};
+  const now2=(x,c)=>{const s=start(x),t=Date.now();if(!s)return true;const Z=Object.values(S).filter(y=>y.st!=='cancel'&&!y.gone&&chs(y).includes(c)).map(start).filter(z=>z&&t>z-54e5&&t<z+(x.dur||180)*6e4+216e5),past=Z.filter(z=>z<=t);return s===(past.length?Math.max(...past):Math.min(...Z))};
+  const on=x=>chs(x).filter(c=>LIVE[c]&&now2(x,c));
   // 這一場現在是哪個階段
   const phase=x=>{if(x.st==='cancel')return'cancel';if(x.gone)return'gone';const s=start(x),t=Date.now(),R=rec(x);
     if(R.length)return'after';if(on(x).length&&(s?t>s-54e5&&t<s+(x.dur||180)*6e4+216e5:x.d===tpe()))return'live';return s?t<s+18e5?'before':'after':x.d>=tpe()?'before':'after'};
