@@ -65,7 +65,7 @@ rep('<button class="fw-snd" type="button" data-sfx','<button class="fw-snd" type
 # ---------- 粉絲專區新區塊 ----------
 rep('<div class="fg" id="fg"></div>','''<div class="fg" id="fg"></div>
   <div class="fg fw4" id="fw4">
-    <div class="fbox" id="fw4quiz"><h3>🧠 伍輪默契大考驗</h3><div id="fw4qz"></div></div>
+    <div class="fbox" id="fw4quiz"><h3>🧠 伍輪隨機小問答</h3><div id="fw4qz"></div></div>
     <div class="fbox" id="fw4pass"><h3>🎫 粉絲護照</h3><div id="fw4ps"></div></div>
     <div class="fbox" id="fw4grid"><h3>🧩 我的伍輪推坑九宮格</h3><div id="fw4gd"></div></div>
     <div class="fbox" id="fw4tk" hidden><h3>🎟 企劃登機證</h3><div id="fw4tkb"></div></div>

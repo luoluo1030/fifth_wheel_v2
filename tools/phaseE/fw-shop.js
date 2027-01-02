@@ -1,5 +1,5 @@
 /* fw-shop（2026-12-26）：粉絲專區（#fans）改成博物館紀念品店。樣式在 fw-shop.css，圖在 assets/shop/。
-   - 不改原本的內容和 id，只把節點搬進場景：公約＝牆上的告示板，許願和點歌＝明信片，護照＝攤開的護照本，默契測驗＝扭蛋紙條，
+   - 不改原本的內容和 id，只把節點搬進場景：公約＝牆上的告示板，許願和點歌＝明信片，護照＝攤開的護照本，隨機小問答＝扭蛋紙條，
      九宮格＝金框，梗詞典＝旅遊指南，投稿進度＝包裹單；店裡的東西點下去，對應的那一張直接在店裡攤開（.sh-pan），瓷盤直接換頁
    - 沒有固定位置的格子（支持、規範、登機證…）留在店面下方
    - 櫃台店員 assets/shop/clerk.webp 是 8 格動作橫排（見 P），滑過或點東西會換動作和台詞，答題時也會跟著反應
@@ -48,7 +48,7 @@
   const gf=ob('grid',hot('grid','#fw4grid','推坑九宮格','gf'),1212,148,304,284);gf.prepend(mk('div','sh-nine'));
   ob('song',hot('song','#shsong','點歌敲碗'),40,556,240,338);
   ob('ask',hot('ask','#shask','匿名提問箱'),281,584,134,316);
-  ob('quiz',hot('quiz','#fw4quiz','默契大考驗'),1264,440,180,236);
+  ob('quiz',hot('quiz','#fw4quiz','隨機小問答'),1264,440,180,236);
   ob('year',hot('year','#>wrapped','年度回顧','yr'),98,394,156,156);
   ob('wq',hot('wq','#wq','投稿進度'),1102,644,180,244);
   const tb=ob('pass',hot('pass','#fw4pass','粉絲護照','tb'),1290,664,224,276);tb.prepend(Object.assign(new Image(),{loading:'lazy',src:'assets/shop/stamper.webp',alt:'',className:'s'}),Object.assign(new Image(),{loading:'lazy',src:`assets/shop/pc${window.FW?.pass?.coverAt?.()||0}.webp`,alt:'',className:'p'}));

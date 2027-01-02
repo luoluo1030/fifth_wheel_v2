@@ -58,7 +58,7 @@
     const td=tpe();o.days=o.days.filter(d=>d<=td);const old=!isO(o.kp)||!o.kp.y;o.kp=kclean(o.kp);if(old&&o.days[0]&&(o.vinyl.length||Object.keys(o.ex).length))o.kp.y[o.days[0].slice(0,4)]={...o.ex,...(o.vinyl.length?{vinyl:[...o.vinyl]}:{})};return o};
   const load=()=>clean(ls.get(PK,null));
   const BADGES=[['day1','👋','初來乍到','第一次來伍輪',p=>p.days.length>=1],['day7','📅','常客','來訪 7 天',p=>p.days.length>=7],['day30','🏠','住在這裡','來訪 30 天',p=>p.days.length>=30],
-    ['quiz6','🧠','默契及格','測驗 6 分以上',p=>p.quiz>=6],['quiz10','💯','靈魂伴侶','測驗滿分',p=>p.quiz>=10],
+    ['quiz6','🧠','小問答及格','小問答 6 分以上',p=>p.quiz>=6],['quiz10','💯','靈魂伴侶','小問答滿分',p=>p.quiz>=10],
     ['vin3','💿','唱片迷','看過 3 張唱片',p=>p.vinyl.length>=3],['vin10','🎧','黑膠收藏家','看過 10 張唱片',p=>p.vinyl.length>=10],
     ['wish1','📮','推坑新手','送出 1 次許願',p=>p.wish>=1],['wish5','🔥','推坑大師','送出 5 次許願',p=>p.wish>=5],
     ['egg','🥚','彩蛋獵人','找到隱藏彩蛋',p=>p.b.includes('egg')],['grid','🧩','推坑設計師','做過九宮格',p=>p.b.includes('grid')],
