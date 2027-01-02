@@ -132,7 +132,7 @@
     if(op.del){if(clash&&cur!==undefined&&!op.ok&&!same(strip(cur),strip(op.from)))clash.push({op,gone:'mine',cur});return undefined}
     if(cur===undefined){if(clash&&!op.isNew&&!op.ok)clash.push({op,gone:'theirs'});return clone(op.full)}
     const d=clone(cur);
-    for(const l of op.leaves){const c=getAt(cur,l.path);if(clash&&!l.meta&&!loose(c,l.from)&&!loose(c,l.to))clash.push({op,leaf:l,cur:c});setAt(d,l.path,clone(l.to))}
+    for(const l of op.leaves){const c=getAt(cur,l.path);if(clash&&!l.meta&&!loose(c,l.from)&&(op.grp||!loose(c,l.to)))clash.push({op,leaf:l,cur:c});setAt(d,l.path,clone(l.to))}
     return d}
   const applyOp=op=>{const d=patch(store.get(op.path),op);if(d===undefined)store.delete(op.path);else store.set(op.path,d)};
   // 目前送出的是哪張表單：比對用「表單打開時看到的版本」，不是現在的版本
@@ -147,6 +147,8 @@
      表單上還有照片在傳時不能存檔（不然會存到沒有照片的版本）。用完一定要 G.end()。 */
   FW.up=(form,k)=>{const n=form._upn=form._upn||{},my=n[k]=(n[k]||0)+1;form._up=(form._up||0)+1;let done=false;
     return{ok:()=>form.isConnected&&n[k]===my,end:()=>{if(!done){done=true;form._up--}}}};
+  // 按了「移除照片」：還在傳的那張作廢，傳完也不會填回來
+  FW.upOff=(form,k)=>{if(form?._upn?.[k])form._upn[k]++};
   addEventListener('submit',e=>{if(e.target._up){e.preventDefault();e.stopImmediatePropagation();(window.toast||alert)('照片還在上傳，等「已上傳」出現再按存檔')}},true);
   function seenBy(f,path){if(!f||!f.isConnected||!born.has(f))return;const s=sent.get(f);if(s&&s.has(path))return s.get(path);
     const h=(HIST.get(path)||[]).find(x=>x.s>born.get(f));return h?h.prev:undefined}
@@ -176,12 +178,14 @@
     box.append(p);d.append(box);document.body.append(d);d.addEventListener('close',()=>{const v=d.returnValue==='mine';d.remove();res(v)});d.showModal()})}
   // 把這一輪的修改套到最新的 base，有衝突就問；回傳要寫入的集合內容
   /* 要一起成立的修改（合併卡牌）：這幾個路徑接下來各送出一筆，只要有一筆和別人撞到，整組都不寫，回報 msg */
-  const GRPS=new Set();FW.gh.group=async(msg,paths,fn)=>{const g={msg,paths:new Set(paths)};GRPS.add(g);try{return await fn()}finally{GRPS.delete(g)}};
+  // check(讀某一筆, 全部)：套到最新版本之後再看一次，回傳 false 就整組不寫
+  const GRPS=new Set();FW.gh.grouped=p=>[...GRPS].some(g=>g.paths.has(p));FW.gh.group=async(msg,paths,fn,check)=>{const g={msg,check,paths:new Set(paths)};GRPS.add(g);try{return await fn()}finally{GRPS.delete(g)}};
   async function merge(ops){
     for(;;){const work=new Map(base),clash=[];
       for(const op of ops){if(op.skip)continue;const d=patch(work.get(op.path),op,clash);if(d===undefined)work.delete(op.path);else work.set(op.path,d)}
+      const bad=clash.find(x=>x.op.grp)?.op.grp||ops.find(o=>!o.skip&&o.grp?.check&&!o.grp.check(work))?.grp;
+      if(bad){for(const o of ops)if(o.grp===bad)o.skip=true;bad.bad=true;continue}
       if(!clash.length)return work;
-      const hit=clash.find(x=>x.op.grp);if(hit){for(const o of ops)if(o.grp===hit.op.grp)o.skip=true;hit.op.grp.bad=true;continue}
       const op=clash[0].op,L=clash.filter(x=>x.op===op),mine=await askClash(L);
       if(L[0].gone){if(mine)op.ok=true;else op.skip=true}
       else if(mine)L.forEach(x=>{x.leaf.from=clone(x.cur)});

@@ -38,7 +38,7 @@ function startPosters(){if(!$('poList'))return;db.collection('posters').onSnapsh
       setImg(F,k,up.id,URL.createObjectURL(b));if(k==='img'){F.elements.w.value=m.width;F.elements.h.value=m.height}msg((k==='img'?'正面':'背面')+'已上傳，記得按存檔')}
     catch(x){if(!G.ok())return;console.warn(x);const t=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'');msg(t);toast(t)}finally{G.end()}});
   $('poEdit').addEventListener('click',async e=>{const x=e.target.dataset.pox;
-    if(x){setImg($('poF'),x,'','');msg('已移除，記得按存檔');return}
+    if(x){FW.upOff($('poF'),x);setImg($('poF'),x,'','');msg('已移除，記得按存檔');return}
     if(e.target.id==='poX'){$('poEdit').innerHTML='';return}
     if(e.target.id==='poDel'){if(!twoStep(e.target,'確定刪除這張海報？'))return;
       try{const r=db.doc('posters/'+$('poF').dataset.id);await FW.tm?.snap(r,'刪除');await r.delete();$('poEdit').innerHTML='';toast('已刪除')}catch(x){toast('刪除失敗')}}});

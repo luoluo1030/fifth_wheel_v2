@@ -17,6 +17,8 @@
 /* 全站搜尋：關閉鈕在自己的標題列 */
 .fwk-h{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;font-size:18px}.fwk-h .fw-dx{position:static;float:none;margin:0}
 /* 電腦版下拉選單比畫面高時，在選單裡面捲 */
+/* 博物館選單有 17 項，排成兩欄，筆電上一眼看得完 */
+@media(min-width:1181px){.nav nav #ddm3.on{grid-template-columns:max-content max-content;grid-auto-flow:column;grid-template-rows:repeat(9,auto);column-gap:6px}}
 @media(min-width:1181px){.nav .sub{max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain}}
 .rvd>.fw-dx{margin:-4px -4px 6px 10px}
 .btn.fw-mob{border:3px solid;border-color:#f8dc93 #8f6420 #8f6420 #f8dc93;border-radius:0;background:#e9c274;color:#2c1713;box-shadow:0 4px 5px #2b141066;padding:6px 24px}

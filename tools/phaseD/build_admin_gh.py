@@ -508,7 +508,7 @@ rep("$('rvgl').innerHTML=GL.map(([id,n])=>`<option value=\"${esc(n)}\"></option>
 for k in ('rv', 'gp'):
     s, c = re.subn(r"\$\('%sq'\)\.addEventListener\('change'.*\n" % k, '', s); assert c == 1, (k, c)
     rep("\n  $('%sEdit').scrollIntoView({behavior:'smooth',block:'start'});}" % k, '}')
-    rep("toast('已刪除');$('%sEdit').innerHTML=''}" % k, "toast('已刪除');setTimeout(gmFill,0)}")
+    rep("toast('已刪除');$('%sEdit').innerHTML=''}" % k, "toast('已刪除');setTimeout(()=>gmAfterDel('%s'),0)}" % k)
     rep("if(e.target.closest('[data-cancel]')){$('%sEdit').innerHTML='';return}\n  " % k, '')
     a, b = {'rv': ("renderRv(){const box=$('rvList')", "$('rvList').addEventListener("), 'gp': ("renderGp(){const all=", "$('gpf').addEventListener(")}[k]
     i = s.index('async function ' + a); j = s.index(b, i); s = s[:i] + s[j:]
