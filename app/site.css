@@ -4826,6 +4826,8 @@ header.nav :focus-visible,.fw-tabbar :focus-visible{outline:3px solid #fff;outli
 }
 .fwk-h{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;font-size:18px}
 .fwk-h .fw-dx{position:static;float:none;margin:0}
+@media(min-width:1181px){.nav nav #ddm3.on{grid-template-columns:max-content max-content;grid-auto-flow:column;grid-template-rows:repeat(9,auto);column-gap:6px}
+}
 @media(min-width:1181px){.nav .sub{max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain}
 }
 .rvd>.fw-dx{margin:-4px -4px 6px 10px}

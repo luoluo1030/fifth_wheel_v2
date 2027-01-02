@@ -1131,4 +1131,6 @@ rep('這個網址看不到即時狀態，請到 Twitch 看看有沒有開台', '
 s, n = re.subn(r"note\.innerHTML='這個版本的網站不能(?:連到|播放) Twitch[^']*'", "note.textContent='暫時查不到開台狀態，請直接到 Twitch 看看。'", s); assert n == 2, n
 # 2027-01-02：晚上展館頁是深色模式，淺色卡片裡沒勾的方框會變成實心深灰，看起來像已經勾了；勾選框一律用淺色的
 rep('</head>', '<style id="fw-checkcss">input:is([type=checkbox],[type=radio]){color-scheme:light}</style>\n</head>')
+# 2027-01-02：選單開著時點上方的大項（例如「粉絲互動」），換頁後選單也要收起來
+rep("if(!e.target.closest('.dd'))dset(null,false)", "if(!e.target.closest('.dd')||e.target.closest('.nav .dd>a'))dset(null,false)")
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

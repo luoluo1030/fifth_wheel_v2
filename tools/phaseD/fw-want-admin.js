@@ -48,7 +48,7 @@ function startWants(){if(!$('wtList'))return;db.collection('want').onSnapshot(s=
     const G=FW.up(form,'img');try{msg('上傳中…');const b=await shrink(e.target.files[0],{max:1200});const up=await A.upload(FW.fileOf(b,'want'));if(!G.ok())return;setImg(up.id);msg('已上傳，記得按存檔')}
     catch(x){if(!G.ok())return;console.warn(x);msg(x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||''))}finally{G.end()}e.target.value=''});
   $('wtEdit').addEventListener('click',async e=>{if(e.target.id==='wtX'){$('wtEdit').innerHTML='';return}
-    if(e.target.id==='wtImgX'){setImg('');msg('已移除，記得按存檔');return}
+    if(e.target.id==='wtImgX'){FW.upOff($('wtF'),'img');setImg('');msg('已移除，記得按存檔');return}
     if(e.target.id==='wtDel'){if(!twoStep(e.target,'確定刪除？'))return;
       try{const r=db.doc('want/'+$('wtF').dataset.id);await FW.tm?.snap(r,'刪除');await r.delete();$('wtEdit').innerHTML='';toast('已刪除')}catch(x){toast('刪除失敗')}}});
   $('wtEdit').addEventListener('submit',async e=>{e.preventDefault();const F=new FormData(e.target),d={id:e.target.dataset.id||newId('wt'),img:String(F.get('img')||'')};
