@@ -138,7 +138,7 @@
   document.addEventListener('click',async e=>{const r=e.target.closest('[data-gr]');if(r){FW.gpick.remove(+r.dataset.gr);return}
     const b=e.target.closest('[data-gd]');if(!b)return;if(b.dataset.gd==='clear'){if(confirm('清空九宮格？'))FW.gpick.clear();return}
     const l=FW.gpick.list();if(l.length<3)return;b.disabled=true;b.textContent='製作中…';let h=0;for(const c of l.map(i=>i.n).join())h=(h*31+c.codePointAt(0))>>>0;
-    const res=await FW.give(null,'grid',h.toString(36),`推坑九宮格 ${l.length} 格`,{l:l.map(({k,n,img})=>({k,n,img}))},FW.fname('推坑九宮格',l.length+'格')).catch(()=>'');if(res)FW.pass.badge('grid');grid();pass();FW.shareSay(document.querySelector('#fw4gd [data-gd=make]'),res)});
+    const res=await FW.give(null,'grid',h.toString(36),`推坑九宮格 ${l.length} 格`,{l:l.map(({k,n,img})=>({k,n,img}))},FW.fname('推坑九宮格',l.length+'格')).catch(()=>'');if(res==='shared'||res==='saved')FW.pass.badge('grid');grid();pass();FW.shareSay(document.querySelector('#fw4gd [data-gd=make]'),res)});
   // 圖上的名字最多兩行：英文在空格換行，第二行還放不下才用「…」
   const two=(x,t,w)=>{t=String(t);if(x.measureText(t).width<=w)return[t];let n=1;while(n<t.length&&x.measureText(t.slice(0,n+1)).width<=w)n++;const k=t.lastIndexOf(' ',n);if(k>n*.4)n=k;return[t.slice(0,n).trim(),FW.fitText(x,t.slice(n).trim(),w)]};
   const gridArt=long=>async({l})=>{

@@ -131,9 +131,14 @@
 
   /* ---------- 圖卡：下載／分享 ---------- */
   // 回傳 'shared' 分享出去了、'saved' 已下載、'cancel' 自己取消、'' 圖片做不出來
+  // 手機的分享選單打不開（不是自己取消）時不偷偷下載：先給看做好的圖，按「下載圖片」才存，關掉算取消（右上角的 ✕ 由 fw-back 加）
   FW.shareCanvas=async(cv,name)=>{let blob=null;try{blob=await new Promise(r=>cv.toBlob(r,'image/png'))}catch(e){return ''}if(!blob)return '';const file=new File([blob],name,{type:'image/png'});
-    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'FIFTH WHEEL 伍輪'});return 'shared'}catch(e){if(e.name==='AbortError')return 'cancel'}}
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'FIFTH WHEEL 伍輪'});return 'shared'}catch(e){return e?.name==='AbortError'?'cancel':preview(blob,name)}}
     FW.saveBlob(blob,name);return 'saved'};
+  const preview=(blob,name)=>new Promise(r=>{const u=URL.createObjectURL(blob),d=document.createElement('dialog');d.className='cld fw-sv';d.setAttribute('aria-label','圖片做好了');
+    d.innerHTML='<b>圖片做好了</b><p role="status">分享選單打不開，可以直接把圖片存下來。</p><img alt="做好的圖片"><p class="fw-act"><button class="btn p" type="button" data-sv="1">下載圖片</button></p>';
+    d.querySelector('img').src=u;let res='cancel';d.addEventListener('click',e=>{if(e.target.closest('[data-sv]')){FW.saveBlob(blob,name);res='saved';d.close()}});
+    d.addEventListener('close',()=>{URL.revokeObjectURL(u);d.remove();r(res)});document.body.append(d);d.showModal()});
   FW.saveBlob=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};
   /* 紀念品：下載過的圖卡記下「畫的時候要的資料」，之後能照當時的版本重畫。
      FW.ren[種類]＝[第 1 版, 第 2 版…]，改版面時往後加，舊的不要動；重複領同一張（id 相同）不會多一筆 */
@@ -142,8 +147,8 @@
   FW.keep=(k,id,t,p={},upd)=>{id=(k+':'+id).replace(/[^\w:.\-]/g,'').slice(0,90);const ok=pass.keep(K=>{const s=K.s[id];if(!s)K.s[id]={k,at:tpe(),t,v:FW.ren[k]?.length||1,p};else if(upd)Object.assign(s,{t,p,v:FW.ren[k]?.length||1})});document.dispatchEvent(new CustomEvent('fw-keep'));return ok};
   // 按鈕上短暫顯示結果
   FW.shareSay=(b,r)=>{if(!b)return;b.dataset.t??=b.textContent;b.textContent={shared:'✅ 已分享',saved:'✅ 已下載',cancel:'已取消，圖片沒有存下來'}[r]||'⚠️ 圖片做不出來，請再試一次';clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=b.dataset.t;delete b.dataset.t},2600)};
-  // 檔名：伍輪_種類_細節_日期.png，去掉不能當檔名的字
-  FW.fname=(...a)=>'伍輪_'+[...a.map(x=>String(x??'').replace(/[\\/:*?"<>|\s]+/g,' ').trim().slice(0,24)).filter(Boolean),tpe()].join('_')+'.png';
+  // 檔名：伍輪_種類_細節_日期_時分秒.png，去掉不能當檔名的字；加時間是為了同一天做兩張也不會同名
+  FW.fname=(...a)=>'伍輪_'+[...a.map(x=>String(x??'').replace(/[\\/:*?"<>|\s]+/g,' ').trim().slice(0,24)).filter(Boolean),tpe(),new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Taipei'}).replace(/:/g,'')].join('_')+'.png';
   FW.loadImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.decoding='async';if(/^https:/.test(src))i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
   // 圖卡共用底：伍輪黃底＋粗框
   FW.cardBase=(w,h,title)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');

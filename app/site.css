@@ -4879,6 +4879,12 @@ html[data-hn] #links .gt-g{filter:drop-shadow(0 0 18px #ffd99a55) drop-shadow(0 
 @media(prefers-reduced-motion:reduce){#nwblk a{transition:none}
 }
 .fw-hit{outline:4px solid #d6a447!important;outline-offset:4px}
+.cld:not(.v,.fw-sv) .fr{width:min(100%,calc((100dvh - 150px)*1.7778));margin:0 auto}
+#cldt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.cld.fw-sv{width:min(420px,94vw)}
+.fw-sv img{display:block;max-width:100%;max-height:calc(100dvh - 260px);margin:0 auto}
+.fw-sv p{margin:10px 0}
+.fw-sv .fw-act{margin:10px 0 0}
 .cld.v{width:min(94vw,calc((100dvh - 150px)*.5625 + 28px));min-width:min(94vw,300px)}
 .cld.v .fr{aspect-ratio:9/16;max-height:calc(100dvh - 150px);margin:0 auto}
 .fw-picks .fw-pl{white-space:normal;max-height:4.6em;overflow:auto}
