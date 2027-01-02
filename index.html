@@ -107,6 +107,9 @@ window.FWper=(d=new Date())=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-
     var t=fwImg(u,'t'),f=fwImg(u,'f');
     return 'src="'+t+(f===t?'':'" srcset="'+t+' 400w, '+f+' 1200w" sizes="'+(sizes||'400px'))+'" onerror="this.onerror=null;this.removeAttribute(\'srcset\');this.src=\''+u+'\'"';
   };
+  /* 網站只放 webp、不放原圖（2027-01-02）：還有地方直接用原圖網址而載不到時，換成大張 webp 再試一次 */
+  addEventListener('error',function(e){var i=e.target;if(!(i instanceof HTMLImageElement)||i._fwW)return;var u=i.getAttribute('src')||'',w=fwImg(u,'f');
+    if(w===u||i.srcset)return;i._fwW=1;e.stopImmediatePropagation();i.src=w},true);
   /* 背景圖（黑膠封套、圓標）沒有 onerror：webp 載不到時換回原圖 */
   var OK={},BG=/url\(['"]?([^'")]*_(?:thumb_400w|full_1200w)\.webp)['"]?\)/;
   function fix(el){var m=BG.exec(el.getAttribute('style')||'');if(!m)return;var w=m[1];
@@ -665,7 +668,7 @@ window.FWper=(d=new Date())=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-
 </main>
 <footer><nav class="ftnav" aria-label="各頁網址"><a href="about/">關於伍輪</a><a href="schedule/">開台週表</a><a href="games/">遊戲收藏</a><a href="kuso/">糞作鑑定</a><a href="vinyl/">黑膠收藏</a><a href="cards/">卡牌收藏</a><a href="songs/">歌回典藏</a><a href="mediakit/">Media Kit</a><button type="button" id="ftshare" hidden>🔗 分享這一頁</button></nav><span>© 珞珞・伍輪 Fifth Wheel　遊戲很爛不是我的錯</span> <button type="button" class="ftadm" data-prefs>⚙ 參觀設定</button><a class="ftadm" href="privacy/">隱私說明</a><a class="ftadm" href="privacy/#credits">素材聲明與下架</a><a class="ftadm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></footer>
 
-<script id="fw-app-base" src="app/base.js?v=dc6ef7acb2"></script>
+<script id="fw-app-base" src="app/base.js?v=e7823ea36e"></script>
 <script id="fw-data">
 const SCH=[{"d":1,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":2,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":3,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":4,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":5,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":6,"who":"","t":"","g":"猩猩與大狼的補眠時間"},{"d":0,"who":"l","t":"20:00","g":"週日麻吉之夜","s":"CC、大梅","p":["珞珞","諾琳"]}];
 const SCHST={"st":""};
@@ -752,18 +755,18 @@ const MT=[];
 const NW=[{"k":"OF","id":"of1a2d3b6e350","at":1798848373,"d":"2027-01-02","n":1,"t":"花店裡的玫瑰格紋"},{"k":"TS","id":"tsmy3zhedg","at":1798819976,"d":"2027-01-02","n":2,"t":"刺蝟（ハリネズミ）"},{"k":"RV","id":"3417410","at":1798811169,"d":"2027-01-01","n":4}];
 </script>
 <script id="fw-gzdata">
-const GZ=[];
+const GZ=[{"id":"2026-12","no":"創刊號","t":"開館的那個月","word":"嗨嗨！歡迎光臨伍輪博物館，這裡是任性無比的館長珞珞。\n網站 12 月 10 日才上線，隔天我們就有了一間博物館。再過一個多禮拜，一天之內又開了六間展館。別人蓋博物館要好幾年，我們大概是靠任性在施工。\n搬進來的東西也很任性：一千兩百多張卡牌、四十幾本書、十七張黑膠，還有一位晚上七點的柴犬先生。館裡最多的是卡牌，最少的應該是館長的自制力。\n順帶一提，館裡收的遊戲不一定好玩。我是糞作鑑定士，遊戲很爛的時候，通常我比遊戲更爛，所以大家互相包容一下。\n謝謝諾琳、CC 和大梅陪我一起胡鬧，也謝謝翻到這一頁的你。這一本是創刊號，至於下一期會不會準時，就看館長的良心了。\n門票免費，慢慢逛。迷路了也沒關係，就當作多逛一圈。","nxt":"2027/1/3（日）20:00，週日麻吉之夜，珞珞、諾琳和 CC、大梅一起開台。","by":"l","cov":"OF:of1a2c96a48fa","arr":[{"r":"VN:vn73dfd780hzqc"},{"r":"VN:vnmxn0ca4yz0dx"},{"r":"VN:vnmignonne335x"},{"r":"TS:tsmxuo1682q7za"},{"r":"TS:tsmy2shiba19"},{"r":"TS:tsmy2huxi5cat4"},{"r":"TS:tsmy2codf0cat1"},{"r":"FM:fmmy84nse5zbky"},{"r":"FM:fmmy84u856k5pl"},{"r":"FA:famy7e22l2ens5"},{"r":"FA:famy7e3vuhss59"},{"r":"FA:famy7duv9snkfy"}],"juk":[{"r":"SG:smxukccwtk2y6"},{"r":"SG:smxzi94b67rt2"},{"r":"SG:smxziagz6shbw"}],"pal":[{"r":"PDI:petmxj7a0abm4x0|2026-12-12"},{"r":"PETS:petmy39onticbm9"},{"r":"PETS:petmy3a4yjqqe1e"},{"r":"PETS:petmy3ak2cg6vbi"},{"r":"PETS:petmy3b2p21xgby"},{"r":"PETS:petmyfishbarb01"}],"wear":[{"r":"OF:of1a2a55d89b7"},{"r":"OF:of1a2aa834e56"},{"r":"OF:of1a2b4d0593e"},{"r":"OF:of1a2c96a48fa"}],"live":[{"r":"TL:tlseed11"},{"r":"TL:tlseed12"},{"r":"TL:tlseed13"},{"r":"TL:tlseed14"},{"r":"TL:tlseed15"},{"r":"TL:tlseed16"},{"r":"TL:tlseed17"},{"r":"TL:tlseed18"},{"r":"TL:tlseed19"},{"r":"TL:tlseed20"}],"st":[["CD",1225],["GR",55],["BK",42],["VN",17],["OF",13],["PETS",10],["TS",4],["FM",3],["FA",3]]}];
 const LX=[];
 const AW=[];
 </script>
 <script id="fw-hfdata">
 const HF=[{"id":"hflp70","n":"黑膠唱盤","mdl":"Audio-Technica AT-LP70XBT（黑銅色）","tag":"會自己放、自己收，比我們兩個都自律","note":"全自動皮帶唱盤，按一下就開始播，播完唱臂會自己回家。\n我們負責的部分只有翻面，還有在旁邊點頭。","cat":"tt","who":"b","st":"on","img":"vinyl/hifilp70xbt20270101.jpg"},{"id":"hfcart1","n":"原廠唱頭","mdl":"Audio-Technica AT-VM95C","tag":"唱盤附的，目前最划算的一次升級","note":"跟著唱盤一起來的原廠唱頭，固定在唱臂上拆不下來。\n好消息是唱針可以換同系列更好的，所以它也在排隊等我們存錢。","cat":"cart","who":"b","st":"on","img":"vinyl/hifiatvm95c20270101.jpg"},{"id":"hfsolo2","n":"電視音響","mdl":"Bose Solo Soundbar II","tag":"本職是電視音響，兼差放黑膠","note":"請它來播黑膠算是跨部門支援，目前沒有加班費。\n等我們存到一對真正的喇叭，就讓它回去專心顧電視。","cat":"spk","who":"b","st":"on","img":"vinyl/hifisolo220270101.jpg"},{"id":"hfsave1","n":"擴大機","mdl":"擴大機預留位","tag":"目前存到一顆旋鈕","note":"先把位子占好，錢再慢慢存。\n進度落後的主要原因是一直買唱片。","cat":"amp","who":"b","st":"save"},{"id":"hfsave2","n":"喇叭","mdl":"一對喇叭預留位","tag":"目前的預算只夠左聲道","note":"右聲道預計要等下一次、下下次，或下下下次發薪日。","cat":"spk","who":"b","st":"save"},{"id":"hfcare1","n":"唱片清潔立架組","mdl":"Audio-Technica AT6028","tag":"唱片洗香香的地方，人可以晚點再洗","note":"清潔組打開可以當立架，讓唱片站著等人伺候。\n升級設備要存錢，擦灰塵只要出力，所以我們先從這裡升級。","cat":"care","who":"b","st":"on","img":"vinyl/hifiat602820270101.jpg"}];
 </script>
-<script id="fw-app-main" src="app/main.js?v=c1c740e3dc"></script>
+<script id="fw-app-main" src="app/main.js?v=8587d5490a"></script>
 <script id="fw-app-halls" src="app/halls.js?v=21d12b8a4e"></script>
-<script id="fw-app-halls2" src="app/halls2.js?v=34c29eea9f"></script>
+<script id="fw-app-halls2" src="app/halls2.js?v=88472e3dfc"></script>
 <script id="fw-app-rooms" src="app/rooms.js?v=09906c7386"></script>
 <script id="fw-app-extra" src="app/extra.js?v=222f9ebdda"></script>
-<script id="fw-app-extra2" src="app/extra2.js?v=3468d5376c"></script>
+<script id="fw-app-extra2" src="app/extra2.js?v=9d40eba4fd"></script>
 </body>
 </html>

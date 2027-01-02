@@ -23,12 +23,13 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;c
     // 博物館頁每次都向網站確認是不是最新版：剛存完檔重新整理就要看得到
     e.respondWith((u.pathname.includes('/museum/')?fetch(r,{cache:'no-cache'}):fetch(r)).then(res=>{if(res.ok){const c=res.clone();quiet(caches.open(V).then(x=>x.put(key,c)))}return res}).catch(()=>caches.open(V).then(x=>x.match(key)).then(m=>m||(key===new URL('./',location).href?caches.match('./'):undefined)).then(m=>m||Response.error())));return}
   // app/：雜湊一樣就直接用快取；換版才下載，存好後刪掉同一支的舊版。斷線又沒有新版時，先用舊版頂著
-  if(APP.test(u.pathname)){e.respondWith(caches.open(V).then(async c=>{const m=await c.match(r);if(m)return m;
+  if(APP.test(u.pathname)){e.respondWith((async()=>{let c,m;try{c=await caches.open(V);m=await c.match(r)}catch(x){return fetch(r)} // 快取壞掉就直接走網路
+    if(m)return m;
     try{const res=await fetch(r);if(res.ok){const keep=res.clone();await quiet((async()=>{await c.put(r,keep);for(const k of await c.keys(r,{ignoreSearch:true}))if(k.url!==r.url)await c.delete(k)})())}return res}
-    catch(x){return (await c.match(r,{ignoreSearch:true}))||Response.error()}}));return}
+    catch(x){return (await c.match(r,{ignoreSearch:true}))||Response.error()}})());return}
   if(IMG.test(u.pathname)){
     // 沒有快取：下載多少就先給多少，不等存完。有快取：馬上給，更新排到後面慢慢抓（GitHub 每次部署都會讓整站圖片「看起來變了」，
     // 一打開就全部重抓會把慢的網路塞滿，害還沒看過的圖一直出不來）
-    e.respondWith(caches.open(V+'-img').then(c=>c.match(r)).then(m=>{if(m){e.waitUntil(later(r));return m}
+    e.respondWith(caches.open(V+'-img').then(c=>c.match(r)).catch(()=>null).then(m=>{if(m){e.waitUntil(later(r));return m}
       return fetch(r).then(res=>{if(res.ok)e.waitUntil(keep(r,res.clone()));return res})}));return}
-  e.respondWith(caches.match(r).then(m=>m||fetch(r)))});
+  e.respondWith(caches.match(r).catch(()=>null).then(m=>m||fetch(r)))});
