@@ -1207,7 +1207,7 @@ function renderOv(){if(!$('kpis'))return;const t=todayTpe();$('ovd').textContent
   const todayMail=(MAILS.find(m=>m.id===t)||{}).items||[];const urgent=MAILS.slice(0,3).flatMap(m=>(m.items||[]).filter(it=>it.urgent&&!['已完成','略過'].includes((MST[`${m.id}_${it.id}`]||{}).status)).map(it=>({...it,day:m.id})));
   const deals=Object.values(DATA.deals||{}),keys=Object.values(DATA.keys||{});
   const active=deals.filter(r=>!['已完成','婉拒或取消'].includes(r.st));const unk=keys.filter(r=>['已取得','待分配'].includes(r.st||'已取得'));
-  const last=SYNC&&SYNC.at||0;const pend=[...Object.values(RVS||{}),...Object.values(GPS||{}),...Object.values(SGS||{}),...Object.values(DATA.hl||{}),...Object.values(DATA.ann||{}),...Object.values(DATA.cases||{}),...Object.values(DATA.wish||{}),...Object.values(DATA.req||{}),...Object.values(PETS||{}),...Object.values(PDI||{}),...Object.values(PPH||{}),...Object.values(SCH||{}),...(PJ||[])].filter(r=>r&&r.at>last&&r.pub!==false).length;
+  const last=SYNC&&SYNC.at||0;const pend=[...Object.values(RVS||{}),...Object.values(GPS||{}),...Object.values(SGS||{}),...Object.values(DATA.hl||{}),...Object.values(DATA.ann||{}),...Object.values(DATA.cases||{}),...Object.values(DATA.wish||{}),...Object.values(DATA.req||{}),...Object.values(PETS||{}),...Object.values(PDI||{}),...Object.values(SCH||{}),...(PJ||[]),...hallDocs().map(x=>x[1])].filter(r=>r&&r.at>last&&r.pub!==false).length;
   const K=[['mail',todayMail.length,'今天的遊戲信件',''],['mail',urgent.length,'急件還沒處理',urgent.length?'warn':'']];
   if(ADMIN)K.push(['deal',active.length,'進行中的合作',''],['key',unk.length,'還沒分配的序號',unk.length?'hl':'']);
   K.push(['',pend,'待同步到網站',pend?'hl':'']);
@@ -1348,6 +1348,10 @@ function startPets(){db.collection('pets').onSnapshot(s=>{PETS={};s.docs.forEach
   db.collection('petdiary').onSnapshot(s=>{PDI={};s.docs.forEach(d=>PDI[d.id]=d.data());renderPets();queueAct()},err)}
 
 /* ---------- 最近更新 ---------- */
+// 各館的收藏資料（卡牌、海報…）也算在「待同步」和最近更新裡
+const HALL_C={vinyl:'黑膠',hifi:'聆聽設備',cards:'卡牌',binders:'卡冊',outfits:'穿搭',gear:'裝備',books:'藏書',films:'放映室',fanart:'二創',timeline:'編年表',toys:'盒玩',want:'想入手',eats:'美食藏寶櫃',store:'移動商店',posters:'海報',crew:'館員證',thanks:'特別感謝',gazette:'館刊',lexi:'語錄辭典',awards:'年度大賞',petph:'動物照片',schd:'未來週表'};
+const hallDocs=()=>{const o=[];window.FW?.gh?.store?.forEach((r,k)=>{const c=k.split('/')[0];if(HALL_C[c]&&r&&r.at)o.push([c,r])});return o};
+addEventListener('fw-publish',()=>queueAct());
 const DAYN=['日','一','二','三','四','五','六'];
 const queueAct=()=>{clearTimeout(queueAct.t);queueAct.t=setTimeout(renderAct,250)};
 async function renderAct(){try{renderSum()}catch(e){console.warn(e)}const box=$('actBox');const items=[];
@@ -1357,6 +1361,7 @@ async function renderAct(){try{renderSum()}catch(e){console.warn(e)}const box=$(
   Object.values(GPS||{}).forEach(r=>{if(r.at)items.push({at:r.at,by:r.by,kind:'遊戲進度',name:(GN[r.id]||r.n||'Steam '+r.id),pub:r.pub!==false})});
   Object.values(SGS||{}).forEach(r=>{if(r.at)items.push({at:r.at,by:r.by,kind:'歌回圖鑑',name:r.t||'未命名',pub:r.pub!==false})});
   [['__pets','動物夥伴',r=>r.name],['__pdi','動物夥伴日記',r=>r.t||r.d],['hl','精華',r=>r.title],['ann','公告',r=>r.text],['cases','合作實績',r=>r.title],['wish','遊戲許願池',r=>r.n],['req','點歌池',r=>r.t]].forEach(([c,kind,nm])=>Object.values(c==='__pets'?PETS:c==='__pdi'?PDI:DATA[c]||{}).forEach(r=>{if(r&&r.at)items.push({at:r.at,by:r.by,kind,name:nm(r)||'未命名',pub:r.pub!==false})}));
+  hallDocs().forEach(([c,r])=>items.push({at:r.at,by:r.by,kind:HALL_C[c],name:r.n||r.t||r.d||'未命名',pub:r.pub!==false}));
   if(!items.length){box.hidden=true;renderOv();return}box.hidden=false;
   items.sort((a,b)=>b.at-a.at);const top=items.slice(0,12);const last=SYNC&&SYNC.at||0;
   const pend=items.filter(x=>x.at>last&&x.pub!==false).length;

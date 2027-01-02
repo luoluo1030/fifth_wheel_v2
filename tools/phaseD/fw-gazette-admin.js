@@ -29,10 +29,10 @@ async function gzForm(p){const box=$('gzEdit');box.innerHTML='<p class="note">�
     <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
       <label><span>月份（必填，例如 2026-12）</span><input name="id" required pattern="\\d{4}-(0[1-9]|1[0-2])" maxlength="7" value="${esc(p.id||now)}"${p.id?' readonly':''}></label>${gzIn('no',p.no,'期號',20,'placeholder="例如：創刊號、第二期"')}${gzIn('t',p.t,'這一期的標題',60)}${gzIn('cov',p.cov?GZP.lab[p.cov]||p.cov:'','封面展品（打字找）',400,'list="gzl-cov" autocomplete="off"')}
       <label style="grid-column:1/-1"><span>館長的話（沒寫就不出現）</span><textarea name="word" maxlength="1500" rows="5">${esc(p.word||'')}</textarea></label>
-      <label><span>館長的話署名</span><select name="by"><option value="l">珞珞</option><option value="n"${p.by==='n'?' selected':''}>諾琳</option></select></label></div>
+      <label><span>館長的話署名</span><select name="by"><option value="l">珞珞</option><option value="n"${(p.sg||p.by)==='n'?' selected':''}>諾琳</option></select></label></div>
     <p style="margin:14px 0 0"><button class="btn" type="button" id="gzAuto">帶入這個月的公開資料</button> <span class="note">把有寫日期、剛好在這個月的年表、黑膠、影集動畫、小夥伴日記和穿搭加進來，已經有的不會重複。</span></p>
     ${GZG.map(([g,t,,h])=>`<fieldset class="gzs"><legend>${t}</legend>${h?`<p class="note" style="margin:0 0 6px">${h}</p>`:''}<div data-gzg="${g}">${(p[g]||[]).map(r=>gzRow(g,r)).join('')}</div><button class="btn" type="button" data-gzadd="${g}">＋ 加一列</button></fieldset>`).join('')}
-    <fieldset class="gzs"><legend>月底館藏盤點</legend><p id="gzSt" style="margin:0 0 8px">${gzSt(p.st)}</p><button class="btn" type="button" id="gzCnt">數一下目前館藏</button> <button class="btn" type="button" id="gzCnt0">清掉</button> <span class="note">數的是按下去當時網站上公開的數量，存檔後就固定，之後新增的不會改到這一期。</span></fieldset>
+    <fieldset class="gzs"><legend>月底館藏盤點</legend><p id="gzSt" style="margin:0 0 8px">${gzSt(p.st)}</p><button class="btn" type="button" id="gzCnt">數一下目前館藏</button> <button class="btn" type="button" id="gzCnt0">清掉</button> <span class="note">數的是按下去當時網站上公開的數量，入手日在這個月之後的不算；存檔後就固定，之後新增的不會改到這一期。</span></fieldset>
     <fieldset class="gzs"><legend>讀者來信</legend><p class="note" style="margin:0 0 6px">沒勾「對方同意刊登」的只留在後台，不會上網站。</p><div id="gzLet">${(p.let||[]).map(gzLet).join('')}</div><button class="btn" type="button" id="gzLadd">＋ 加一封</button></fieldset>
     <label style="display:block;margin-top:12px"><span>下期預告（沒寫就不出現）</span><textarea name="nxt" maxlength="600" rows="2">${esc(p.nxt||'')}</textarea></label>
     <label class="ck" style="display:flex;align-items:center;gap:8px;margin-top:12px"><input type="checkbox" name="pub" style="width:22px;height:22px;flex:none;margin:0"${p.pub===true?' checked':''}> 公開到網站</label>
@@ -42,7 +42,7 @@ async function gzForm(p){const box=$('gzEdit');box.innerHTML='<p class="note">�
 /* 讀表單；挑的展品如果不在清單裡就回報哪一格，不會默默不見 */
 function gzRead(){const F=$('gzF'),bad=[],v=(e,n)=>String(e.querySelector(`[name="${n}"]`)?.value||'').trim();
   const ref=t=>{if(!t)return'';const r=GZP.pick[t]||(/^[A-Z]{2,4}:/.test(t)?t:'');if(!r)bad.push(t);return r};
-  const d={id:v(F,'id'),no:v(F,'no'),t:v(F,'t'),cov:ref(v(F,'cov')),word:v(F,'word'),by:v(F,'by'),nxt:v(F,'nxt'),st:F._st,pub:F.querySelector('[name="pub"]').checked};
+  const d={id:v(F,'id'),no:v(F,'no'),t:v(F,'t'),cov:ref(v(F,'cov')),word:v(F,'word'),by:v(F,'by'),sg:v(F,'by'),nxt:v(F,'nxt'),st:F._st,pub:F.querySelector('[name="pub"]').checked};
   for(const[g]of GZG)d[g]=[...F.querySelectorAll(`[data-gzr="${g}"]`)].map(e=>{const r=ref(v(e,'r')),o=r?{r}:g==='live'&&v(e,'t')?{d:v(e,'d').replace(/[/.]/g,'-'),t:v(e,'t')}:null;if(o&&v(e,'x'))o.x=v(e,'x');return o}).filter(Boolean);
   d.let=[...F.querySelectorAll('[data-gzl]')].map(e=>({f:v(e,'f'),x:v(e,'x'),ok:e.querySelector('[name="ok"]').checked})).filter(l=>l.x);
   const e=!/^\d{4}-(0[1-9]|1[0-2])$/.test(d.id)?'月份請寫成 2026-12 這種格式':bad.length?`找不到這個展品，請從清單裡挑：${bad[0]}`:d.live.some(x=>x.d&&!/^\d{4}-\d\d-\d\d$/.test(x.d))?'本月大事的日期請寫成 2026-12-11':!F.dataset.id&&GZS[d.id]?'這個月已經有一期了，請直接編輯那一期':'';
@@ -55,7 +55,7 @@ function startGazette(){if(!$('gzList'))return;db.collection('gazette').onSnapsh
     if(t.dataset.gzadd){const g=F.querySelector(`[data-gzg="${t.dataset.gzadd}"]`);g.insertAdjacentHTML('beforeend',gzRow(t.dataset.gzadd));g.lastElementChild.querySelector('input').focus();return}
     if('gzrm'in t.dataset){t.closest('.gzr').remove();return}
     if(t.id==='gzLadd'){$('gzLet').insertAdjacentHTML('beforeend',gzLet());$('gzLet').lastElementChild.querySelector('textarea').focus();return}
-    if(t.id==='gzCnt'||t.id==='gzCnt0'){F._st=t.id==='gzCnt0'?[]:['CD','GR','BK','PO','VN','OF','TS','PETS','FM','FA','EA'].map(k=>[k,GZP[k].length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);$('gzSt').innerHTML=gzSt(F._st);return}
+    if(t.id==='gzCnt'||t.id==='gzCnt0'){F._st=t.id==='gzCnt0'?[]:['CD','GR','BK','PO','VN','OF','TS','PETS','FM','FA','EA'].map(k=>[k,GZP[k].filter(x=>!/^\d{4}-\d\d/.test(x.got||'')||x.got.slice(0,7)<=(F.elements.id.value.trim()||'9999')).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);$('gzSt').innerHTML=gzSt(F._st);return}
     if(t.id==='gzAuto'){const m=F.elements.id.value.trim();if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)){msg('請先填月份');return}let n=0;
       const has=new Set([...F.querySelectorAll('.gzr [name="r"]')].map(i=>GZP.pick[i.value.trim()]||i.value.trim()));
       for(const[g,k,f]of[['live','TL','d'],['arr','VN','got'],['arr','FM','ed'],['pal','PDI','d'],['wear','OF','d']])GZP[k].filter(x=>String(x[f]||'').startsWith(m)).sort((a,b)=>String(a[f]).localeCompare(String(b[f]))).forEach(x=>{const r=k+':'+gzId(k,x);if(has.has(r))return;has.add(r);F.querySelector(`[data-gzg="${g}"]`).insertAdjacentHTML('beforeend',gzRow(g,{r}));n++});
