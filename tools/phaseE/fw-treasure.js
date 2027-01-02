@@ -1,4 +1,4 @@
-/* fw-treasure：博物館「🧁 私房藏寶庫」（#treasure，2026-12-26 照博物館展間重做）——飲料、美食、餐廳推薦
+/* fw-treasure：博物館「🧁 美食藏寶櫃」（#treasure，2026-12-26 照博物館展間重做）——飲料、美食、餐廳推薦
    - 資料：資料 repo 的 eats 集合 → 匯出成 const EA=[...]（照片在網站 eats/<id>.jpg，1:1，旁邊有 _thumb_400w／_full_1200w.webp）
      id k(drink 飲料／food 美食／rest 餐廳) n(品項；餐廳就是店名) s(店名) city area(店家所在縣市、行政區)
      map(店家地圖連結 https) who(l/n/b) rate(0.5～5) lv(價位 1～3) how(怎麼點) x(短評) hot(本日推薦) tags img
@@ -91,7 +91,7 @@
       if(h.sugar){const w=(W-P*2-30)/2;cell('甜度',h.sugar,P,w);cell('冰量',h.ice,P+w+30,w);y+=230}
       else if(h.how){txt(x.k==='rest'?'必點':'怎麼點','700 36px '+F,'#7a4a22',54,'center');txt(h.how,'900 72px '+F,'#2b1410',100,'center')}
       dash();txt((x.who?WN[x.who]:'伍輪')+'推薦'+(x.rate?`　${x.rate}／5`:''),'700 42px '+F,'#b3261e',62);
-      if(x.x)txt('「'+x.x+'」','500 42px '+F,'#3b2417',66);y+=20;txt('FIFTH WHEEL 伍輪・私房藏寶庫','500 30px '+F,'#7a4a22',46);y+=60};
+      if(x.x)txt('「'+x.x+'」','500 42px '+F,'#3b2417',66);y+=20;txt('FIFTH WHEEL 伍輪・美食藏寶櫃','500 30px '+F,'#7a4a22',46);y+=60};
     cv.width=W;paint();cv.height=y;draw=true;c.fillStyle='#fdf3dd';c.fillRect(0,0,W,y);
     c.save();c.globalCompositeOperation='destination-out';for(let i=0;i<W;i+=40){for(const b of [0,y]){c.beginPath();c.moveTo(i,b);c.lineTo(i+20,b?b-20:20);c.lineTo(i+40,b);c.fill()}}c.restore();
     c.globalCompositeOperation='source-over';paint();

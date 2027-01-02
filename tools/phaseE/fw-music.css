@@ -1,5 +1,5 @@
 /* 音樂動態（#spotify，2026-12-26）：傍晚的復古歐式電車。牆上兩面黃銅框螢幕放正在聽的歌，窗外風景往後跑、吊環輕輕晃。
-   車廂、風景、小物是 ChatGPT 畫的圖（原檔和處理程式在專案檔案 music-page/）；窗外照台北時間換（data-t：3 清晨、0 白天、1 傍晚、2 晚上，和小夥伴起居室一樣），深色主題只把車廂調暗。
+   車廂、風景、小物是 ChatGPT 畫的圖（原檔和處理程式在專案檔案 music-page/）；窗外照台北時間換（data-t：3 清晨、0 白天、1 傍晚、2 晚上，和小夥伴之家一樣），深色主題只把車廂調暗。
    .mu-scene 是整張 3:2 的車廂，裡面的位置都用原圖 1536×1024 的百分比；--w 是它顯示的寬度。 */
 #spotify{--ink:light-dark(#2b322c,#efe6d2);--soft:light-dark(#5f6158,#b9b3a3);--bg:light-dark(#f6f0e2,#171d1a);--wall:light-dark(#28453a,#1d322a);--ceil:light-dark(#e9dcc2,#8f8570);--rule:light-dark(#ddd2ba,#33403a);--brass:light-dark(#a87a35,#8b6a35);--on:#1ed760;--w:100vw;
   padding:0;background:var(--bg);color:var(--ink)}

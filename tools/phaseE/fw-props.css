@@ -13,6 +13,6 @@
 /* 底部已經有清單或路線列時，通知改到上面，不要蓋住按鈕 */
 body:has(#fw-picks,#fw-walk,#fw-tour,#fw-res,#fw-day) .lm-t{bottom:auto;top:calc(84px + env(safe-area-inset-top))}
 @media(min-width:641px){#fans #fw4ps>:is(.fw-bdg,.fw-cvs,.bdf){margin-top:102px}#fans #fw4ps>.bdf{grid-column:2;grid-row:1/5;align-self:start}}
-/* 時光標本室：照片依年代換框（沒有日期用沒有年代感的淺木框） */
+/* 伍輪編年表：照片依年代換框（沒有日期用沒有年代感的淺木框） */
 .tl-ph.yf{display:block;border:26px solid transparent;background:none;padding:0;box-shadow:none;border-radius:0}.tl-ph.yf img{display:block;width:100%;border-radius:0;border:0}
 .yf-photo{border-image:url(../assets/keep/fr-photo.webp) 60 60 60 60/38px stretch}.yf-tape{border-image:url(../assets/keep/fr-tape.webp) 97 60 55 20/58px 34px 32px 14px stretch;border-width:58px 34px 32px 14px!important}.yf-plaque{border-image:url(../assets/keep/fr-plaque.webp) 43 46 58 47/28px 30px 38px 30px stretch;border-width:28px 30px 38px!important}.yf-plain{border-image:url(../assets/keep/fr-plain.webp) 44 44 45 43/28px stretch}

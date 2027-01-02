@@ -100,12 +100,12 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
   await page('投票平票','index.html','?mock=true#vote',async pg=>{const t=await pg.$eval('.vh',x=>x.textContent);if(!/I Am Bread.*Surgeon Simulator.*2 款並列/.test(t)||!/本期無人投票/.test(t))throw new Error('歷屆結果不對：'+t)});
   await page('過去直播分批','index.html','#live',async pg=>{const r=await pg.evaluate(async()=>{const o=window.fetch,L=[...Array(65)].map((_,i)=>({c:i%2?'noreen_cani':'luoluo1030',start:new Date(Date.UTC(2026,11,30)-i*864e5).toISOString(),title:'T'+i,min:60}));window.fetch=(u,x)=>/streams\.json/.test(u)?Promise.resolve(new Response(JSON.stringify({list:L}))):o(u,x);
       const w=()=>new Promise(r=>setTimeout(r,200)),s=document.getElementById('pastlive'),n=()=>s.querySelectorAll('li').length;s.querySelector('[data-plre]')?.click();await w();const a=[n()];s.querySelector('[data-plmore]').click();a.push(n());const m=s.querySelector('[data-plm]');m.value='2026-11';m.dispatchEvent(new Event('change',{bubbles:true}));a.push(n());s.querySelector('[data-pw=noreen_cani]').click();a.push(n(),m.value);return a.join()});if(r!=='30,60,30,15,2026-11')throw new Error('分批或月份不對：'+r)});
-  // 時光標本室：標本瓶都在時鐘櫃裡、指針是台北時間、點瓶子開標本卡，手機不能左右捲
-  await page('時光標本室','index.html','#timeline',async pg=>{const r=await pg.evaluate(()=>{const c=document.querySelector('#tlroom .tl-case'),J=[...c.querySelectorAll('.tl-jar')],f=c.querySelector('.tl-face').style,d=new Date(Date.now()+288e5),m=d.getUTCHours()*60+d.getUTCMinutes(),
+  // 伍輪編年表：標本瓶都在時鐘櫃裡、指針是台北時間、點瓶子開標本卡，手機不能左右捲
+  await page('伍輪編年表','index.html','#timeline',async pg=>{const r=await pg.evaluate(()=>{const c=document.querySelector('#tlroom .tl-case'),J=[...c.querySelectorAll('.tl-jar')],f=c.querySelector('.tl-face').style,d=new Date(Date.now()+288e5),m=d.getUTCHours()*60+d.getUTCMinutes(),
       off=(a,b,n)=>{const x=Math.abs(parseFloat(a)-b)%n;return Math.min(x,n-x)};J[0].click();const title=document.querySelector('#tldlg[open] h3')?.textContent||'';
       const o={n:J.length,all:FWtl.list().length,h:off(f.getPropertyValue('--h'),m%720/2,360),m:off(f.getPropertyValue('--m'),m%60*6,360),t:title.includes(J[0].querySelector('b').textContent),ov:document.documentElement.scrollWidth-innerWidth};
       document.querySelector('#tldlg [data-tx]').click();document.querySelector('#tlroom [data-tc=who][data-v=n]').click();o.f=document.querySelectorAll('#tlroom .tl-jar').length;return o});
-    if(!r.n||r.n!==r.all||r.h>1||r.m>6||!r.t||r.ov>0||!(r.f<r.n))throw new Error('時光標本室不對：'+JSON.stringify(r))},devices['iPhone 13']);
+    if(!r.n||r.n!==r.all||r.h>1||r.m>6||!r.t||r.ov>0||!(r.f<r.n))throw new Error('伍輪編年表不對：'+JSON.stringify(r))},devices['iPhone 13']);
   // 裝備庫：主機在電腦螢幕、零件在報表紙、實況裝備在控制台，有人開台 ON AIR 才亮
   await page('裝備庫比較','index.html','#gear',async pg=>{const r=await pg.evaluate(()=>{const q=s=>[...document.querySelectorAll('#gearroom '+s)],by=w=>{document.querySelector(`#gearroom [data-gc=who][data-v="${w}"]`).click();return q('#grbody [data-g]').map(e=>FWgear.list().find(g=>g.id===e.dataset.g))};
       const n=FWgear.list().filter(g=>g.st==='on').length,cmp=q('#grbody [data-g]').length,ov=document.documentElement.scrollWidth-innerWidth;
@@ -113,7 +113,7 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       const tw=window.__tw,air=st=>{window.__tw={st};document.dispatchEvent(new CustomEvent('twitch',{detail:window.__tw}));return document.getElementById('gearroom').classList.contains('air')},on=air({a:'',b:'x'}),off=air({a:'',b:''});window.__tw=tw;
       return {bad,air:on&&!off,n,cmp,ov,l:by('l').some(g=>g.who==='n'),nn:by('n').some(g=>g.who==='l')}});
     if(r.bad||!r.air||r.cmp!==r.n||r.ov>0||r.l||r.nn)throw new Error('裝備庫比較不對：'+JSON.stringify(r))},devices['iPhone 13']);
-  // 深色模式：每一頁的字和背景對比：一般字 4.5、大字（24px 以上，或 18.66px 以上的粗體）3 以上（只算底色是純色的字；2026-12-22 離線標籤、時光標本室篩選曾經是黑底黑字）
+  // 深色模式：每一頁的字和背景對比：一般字 4.5、大字（24px 以上，或 18.66px 以上的粗體）3 以上（只算底色是純色的字；2026-12-22 離線標籤、伍輪編年表篩選曾經是黑底黑字）
   // 早上和晚上的展間配色不同，要各測一次：時間固定，不受跑測試的時段影響（2026-12-31 晚上才發現按鈕看不到字）
   for(const [cs,tn,at] of [['dark','早上','2026-12-31T02:00:00Z'],['light','早上','2026-12-31T02:00:00Z'],['dark','晚上','2026-12-31T12:00:00Z'],['light','晚上','2026-12-31T12:00:00Z']])await page(`文字對比（${cs==='dark'?'深色':'淺色'}模式，${tn}）`,'index.html','',async pg=>{const bad=[];await pg.clock.setFixedTime(new Date(at));await pg.reload({waitUntil:'load'});await pg.waitForTimeout(600);
     for(const h of await pg.evaluate(()=>FWG.PG)){await pg.evaluate(h=>{location.hash='#'+h},h);await pg.waitForTimeout(250);
@@ -160,10 +160,10 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     await pg.click('#ofgrid .ofcell');const a=await pg.textContent('#ofview .oflab');if(n>1){await pg.click('[data-ov=prev]');if(await pg.textContent('#ofview .oflab')===a)throw new Error('前一天沒有換')}
     if(n>1){await pg.click('[data-ov=cmp]');const c=await pg.evaluate(()=>[document.querySelector('#ofcdlg').open,document.querySelectorAll('#ofcview .ofch button').length,/未標註|直播|外出|約會|日常/.test(document.querySelector('.ofcr').textContent)]);if(!c[0]||c[1]!==2||!c[2])throw new Error('穿搭比較不對：'+c);await pg.click('#ofcview [data-cx]');await pg.click('#ofgrid .ofcell')}
     await pg.click('[data-ov=x]');if(await pg.$eval('#ofdlg',d=>d.open))throw new Error('檢視窗關不掉')});
-  // 2026-12-30 精修提案：關閉鈕不蓋住搜尋文字、藏寶庫搜得到；「全部一起看」改關鍵字仍找全部；共同遊戲庫標題和成就；矮螢幕選單捲得到最後一項；護照徽章帶路
+  // 2026-12-30 精修提案：關閉鈕不蓋住搜尋文字、藏寶櫃搜得到；「全部一起看」改關鍵字仍找全部；共同遊戲庫標題和成就；矮螢幕選單捲得到最後一項；護照徽章帶路
   await page('精修提案','index.html','?eatdemo=1',async pg=>{const r=await pg.evaluate(async()=>{const W=n=>new Promise(k=>setTimeout(k,n)),out=[],$=q=>document.querySelector(q),type=(i,v)=>{i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))};
       FW.palette.open();const x=document.querySelectorAll('#fwk .fw-dx');if(x.length!==1||x[0].getBoundingClientRect().bottom>$('#fwkq').getBoundingClientRect().top)out.push('關閉鈕蓋住搜尋框');
-      const e=FWtreasure.list()[0];type($('#fwkq'),e.n);if(![...document.querySelectorAll('#fwkl li')].some(l=>l.textContent.includes('藏寶庫')))out.push('藏寶庫搜不到');x[0].click();if($('#fwk').open)out.push('搜尋關不掉');
+      const e=FWtreasure.list()[0];type($('#fwkq'),e.n);if(![...document.querySelectorAll('#fwkl li')].some(l=>l.textContent.includes('藏寶櫃')))out.push('藏寶櫃搜不到');x[0].click();if($('#fwk').open)out.push('搜尋關不掉');
       location.hash='#games';await W(100);$('#gwho [data-w="2"]').click();const T=['b','l','n'].map(k=>{$(`#gco [data-cm="${k}"]`).click();return $('#grt').textContent});if(new Set(T).size!==3)out.push('遊戲庫標題沒有換：'+T);if(!FWG.GC.some(g=>g.own==='b'&&g.al&&g.an))out.push('共同遊戲庫沒有成就');
       $('#ddm3').classList.add('on');const s=$('#ddm3');s.scrollTop=9999;if(s.lastElementChild.getBoundingClientRect().bottom>innerHeight)out.push('博物館選單最後一項被切掉');s.classList.remove('on');
       location.hash='#fans';await W(300);$('[data-k="pass"]').click();$('[data-pg="quiz"]').click();if($('.sh-st').dataset.p!=='quiz')out.push('徽章沒有帶到測驗');return out});if(r.length)throw new Error(r.join('；'))},{viewport:{width:1366,height:620}});
@@ -456,8 +456,8 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       const f=document.querySelector('#musif'),s=f.contentDocument.querySelector('#stage').getBoundingClientRect(),w=document.querySelector('#museum .wrap').clientWidth;if(s.width<w-10)e.push(`遊戲變小了：${s.width}/${w}`);if(innerWidth<760&&Math.abs(s.width-s.height)>4)e.push('手機的遊戲畫面不是方形');
       if(f.offsetHeight<f.contentDocument.documentElement.scrollHeight)e.push('展示箱被切掉');if(document.documentElement.scrollWidth>innerWidth)e.push('左右超出畫面');
       f.style.cssText='position:fixed;inset:0;width:100vw;height:100dvh;z-index:2147483000';scrollTo(0,0);if(document.elementFromPoint(innerWidth/2,20)!==f)e.push('全螢幕被導覽列蓋住');f.style.cssText='';return e});if(r.length)throw new Error(r.join('、'))},o);
-  // 小夥伴起居室：四個時段三隻貓都在客廳裡、位置和圖都不一樣（FWpetnow(t) 只給測試用，頁面照台北時間換）；點貓能進牠的頁面
-  for(const[n,o]of[['桌機',{viewport:{width:1400,height:900}}],['iPhone',devices['iPhone 13']]])await page(`小夥伴起居室（${n}）`,'index.html','#pets',async pg=>{
+  // 小夥伴之家：四個時段三隻貓都在客廳裡、位置和圖都不一樣（FWpetnow(t) 只給測試用，頁面照台北時間換）；點貓能進牠的頁面
+  for(const[n,o]of[['桌機',{viewport:{width:1400,height:900}}],['iPhone',devices['iPhone 13']]])await page(`小夥伴之家（${n}）`,'index.html','#pets',async pg=>{
     await pg.waitForSelector('#lrrm .lr-cat');const seen={},bad=[];
     for(const t of[3,0,1,2]){await pg.evaluate(t=>FWpetnow(t),t);
       const r=await pg.evaluate(()=>{const R=document.getElementById('lrrm').getBoundingClientRect();return[...document.querySelectorAll('#lrrm .lr-cat')].map(a=>{const b=a.getBoundingClientRect(),g=a.querySelector('span').getBoundingClientRect(),i=getComputedStyle(a.firstChild).backgroundImage;return{id:a.dataset.pet,k:i+Math.round(b.x)+','+Math.round(b.y),inn:b.left>=R.left-1&&b.right<=R.right+1&&b.top>=R.top&&b.bottom<=R.bottom&&g.left>=R.left&&g.right<=R.right,w:b.width}})});

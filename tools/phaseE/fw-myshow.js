@@ -5,10 +5,10 @@
 {const {E,A,get,store,imgA}=FWK,LK='fw-myshow',MAX=12;
   const wait=(ok,fn,n=60)=>{const v=ok();if(v)fn(v);else if(n)setTimeout(()=>wait(ok,fn,n-1),120)},mod=(n,w,o={})=>({n,list:()=>A(()=>window[w].list()).map(x=>({id:x.id,n:x[o.n||'n'],img:x[o.img||'img']})),open:id=>wait(()=>window[w]?.list?.().length&&window[w],m=>m.open(id))});
   const gi=g=>/src="([^"]+)"/.exec(window.FWG.cover?.(g)||'')?.[1]||'';
-  const H={cards:{...mod('卡牌收藏櫃','FWcards',{img:'f'}),list:()=>A(()=>CD).map(c=>({id:c.id,n:c.n,img:c.f})),load:()=>window.FWcardsLoad?.()},books:mod('萬象藏書閣','FWbooks'),films:mod('光影放映室','FWfilms'),gear:mod('實況裝備庫','FWgear'),toys:mod('微奢收藏櫃','FWtoys'),treasure:mod('私房藏寶庫','FWtreasure'),
-    closet:mod('穿搭大衣櫃','FWcloset',{n:'t'}),fanart:mod('異想創意館','FWart'),posters:mod('定格海報牆','FWposters'),timeline:mod('時光標本室','FWtl',{n:'t'}),want:mod('館長想入手','FWwant'),
+  const H={cards:{...mod('卡牌收藏櫃','FWcards',{img:'f'}),list:()=>A(()=>CD).map(c=>({id:c.id,n:c.n,img:c.f})),load:()=>window.FWcardsLoad?.()},books:mod('萬象藏書閣','FWbooks'),films:mod('光影放映室','FWfilms'),gear:mod('實況裝備庫','FWgear'),toys:mod('微奢收藏櫃','FWtoys'),treasure:mod('美食藏寶櫃','FWtreasure'),
+    closet:mod('穿搭大衣櫃','FWcloset',{n:'t'}),fanart:mod('異想創意館','FWart'),posters:mod('定格海報牆','FWposters'),timeline:mod('伍輪編年表','FWtl',{n:'t'}),want:mod('館長想入手','FWwant'),
     vinyl:{n:'黑膠收藏間',list:()=>A(()=>VN).map(v=>({id:v.id||v.t,n:v.t,img:v.f})),open:id=>{const v=A(()=>VN).find(v=>(v.id||v.t)===id);if(v)window.FWvinylAt?.(v)}},
-    pets:{n:'小夥伴起居室',list:()=>A(()=>PETS).map(p=>({id:p.id,n:p.name,img:p.cover})),h:id=>'#pet/'+encodeURIComponent(id)},
+    pets:{n:'小夥伴之家',list:()=>A(()=>PETS).map(p=>({id:p.id,n:p.name,img:p.cover})),h:id=>'#pet/'+encodeURIComponent(id)},
     games:{n:'遊戲收藏館',list:()=>A(()=>window.FWG.GC).map(g=>({id:g.id,n:g.n,g})),open:id=>window.FWG.find(id)}};
   const find=([h,id])=>{const x=H[h]?.list().find(x=>String(x.id)===String(id));if(x?.g)x.img=gi(x.g);return x};
   const clean=o=>{const s=(v,n)=>typeof v==='string'?[...v.replace(/[\u0000-\u0009\u000b-\u001f\u202a-\u202e\u2066-\u2069]/g,'')].slice(0,n).join(''):'',seen=new Set();

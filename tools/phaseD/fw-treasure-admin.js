@@ -1,4 +1,4 @@
-/* 🧁 私房藏寶庫（2026-12-19，2026-12-26 網站改成甜點櫃）：資料在 eats 集合，網站「博物館 → 私房藏寶庫」（#treasure）
+/* 🧁 美食藏寶櫃（2026-12-19，2026-12-26 網站改成甜點櫃）：資料在 eats 集合，網站「博物館 → 美食藏寶櫃」（#treasure）
    build_admin_gh.py 把這段放進後台主程式（跟卡牌同一層），所以可以直接用 db、save、shrink、getAssets、blob、bg、esc、toast、twoStep、newId。
    一筆＝一道推薦：k 分類（drink 飲料／food 美食／rest 餐廳）n 品項（餐廳就填店名）s 店名 city 縣市 area 行政區 map 店家地圖連結
    who rate 評分 lv 價位 how 怎麼點 x 短評 tags hot 本日推薦 img 照片（1:1）order pub；🔒 priv 私人筆記不會上網站。

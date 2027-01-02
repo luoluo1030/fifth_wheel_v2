@@ -71,7 +71,7 @@
 @media(prefers-reduced-motion:reduce){@ROOM *{transition:none!important}}
 /* 晚上和凌晨 --ink 會變米白，但按鈕底色（--card）不變：沒有自己指定字色的按鈕一律用深色字 */
 :where(@ROOM) .btn{color:#4a2b26}
-/* 手機一排四間，六個字的館名（小夥伴起居室）也要排得進一行 */
+/* 手機一排四間，最長的館名也要排得進一行 */
 @media(max-width:640px){@ROOM .rm-halls{column-gap:0}@ROOM .rm-halls a{width:calc(100%/var(--n));font-size:min(14px,3.6vw)}}
 /* 內容很少的頁面：地板貼到頁尾，下面不露出一塊白底 */
 :is(#awards,#gazette,#lexicon,#petp,#show).on{display:flex;flex-direction:column;min-height:calc(100svh - 140px);box-sizing:border-box}

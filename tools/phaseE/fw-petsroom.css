@@ -1,4 +1,4 @@
-/* 小夥伴起居室（2026-12-25）：左邊客廳、右邊貓咪名冊；#petp 是每隻貓自己的頁面。客廳自己有一份時段（data-p），跟著台北時間換。
+/* 小夥伴之家（2026-12-25）：左邊客廳、右邊貓咪名冊；#petp 是每隻貓自己的頁面。客廳自己有一份時段（data-p），跟著台北時間換。
    疊的順序：天空 → 客廳（窗戶是洞）→ 爐火 → 貓 → 蓋在貓前面的沙發底邊／草盆／飯碗 → 燈光 → 名牌。共用佈景在 fw-room.css */
 #pets .lr{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:26px;align-items:stretch;margin-top:22px}
 #pets .lr-l{min-width:0}

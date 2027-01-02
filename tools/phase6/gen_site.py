@@ -49,7 +49,7 @@ W('museum-data.json',json.dumps({'games':[pick(g,('n','id','h')) for g in G if i
   'reviews':[pick(r,('id','f','s','who')) for r in RV if isinstance(r,dict) and r.get('id') is not None and isinstance(r.get('f'),(int,float)) and r.get('s') and r.get('who')],
   # 動物夥伴（2026-12-27）：博物館的造景箱、魚缸用名字和物種算「今日狀態」，和網站 FW.petToday 同一套
   'pets':[pick(p,('id','name','kd')) for p in PETS if isinstance(p,dict) and p.get('id') and p.get('name')],
-  # 頻道里程碑（2026-12-27）：時光標本室年表裡「頻道」和「聯動活動」的條目，給遊戲館的實況成就牆，新的在前
+  # 頻道里程碑（2026-12-27）：伍輪編年表年表裡「頻道」和「聯動活動」的條目，給遊戲館的實況成就牆，新的在前
   'ms':sorted([pick(t,('id','d','t','e','who','star')) for t in arr(const(s,'TL')) if isinstance(t,dict) and t.get('k') in ('channel','event') and t.get('t') and t.get('d')],key=lambda t:str(t['d']),reverse=True),
   # 年度之最（2026-12-27）：給博物館的年度獎盃架
   'yr':_yr()},ensure_ascii=False,separators=(',',':'))+'\n')

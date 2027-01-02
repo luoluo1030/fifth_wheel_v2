@@ -1,4 +1,4 @@
-/* fw-timeline：博物館「⏳ 時光標本室」（#timeline，2026-12-19）——網站與頻道年表
+/* fw-timeline：博物館「⏳ 伍輪編年表」（#timeline，2026-12-19）——網站與頻道年表
    - 資料：資料 repo 的 timeline 集合 → 匯出成 const TL=[...]（照片在網站 timeline/<id>.jpg，4:3，旁邊有 _thumb_400w／_full_1200w.webp）
      id d(日期 YYYY、YYYY-MM 或 YYYY-MM-DD) t(標題) x(說明) k(site 網站／channel 頻道／event 聯動活動／life 生活紀念)
      who(l/n/b，沒有＝伍輪) e(標本瓶裡的 emoji) star(true＝重要里程碑，瓶子比較大) img link(https)
@@ -86,7 +86,7 @@
   const yf=x=>{const y=+String(x.d||'').slice(0,4);return !y?'plain':y>2023?'plaque':x.k==='channel'?'tape':'photo'};
   const open=id=>{const x=ALL.find(v=>v.id===id);if(!x)return;window.FWitem?.('timeline',x.id,x.t);
     view.innerHTML=`<article class="tl-card tl-k-${x.k}"><span class="tl-pin" aria-hidden="true"></span><span class="tl-stamp" aria-hidden="true">已典藏</span>
-      <header><small>伍輪博物館・時光標本室</small><span class="tl-no">No. ${E(x.no)}</span></header>
+      <header><small>伍輪博物館・伍輪編年表</small><span class="tl-no">No. ${E(x.no)}</span></header>
       <div class="tl-cv">${x.img?`<a class="tl-ph yf yf-${yf(x)}" href="${E(IMG(x.img,'f'))}" target="_blank" rel="noopener"><img src="${E(IMG(x.img,'f'))}" alt="${E(x.t)} 的照片" decoding="async"></a>`:`<span class="tl-big" aria-hidden="true">${E(icon(x))}</span>`}
       <div><h3>${x.star?'<span class="tl-st" title="重要里程碑">★</span> ':''}${E(x.t)}</h3>
       <dl><dt>採集日期</dt><dd>${E(dTxt(x.d))}</dd><dt>分類</dt><dd>${K[x.k][0]} ${K[x.k][1]}</dd><dt>所屬</dt><dd>${E(x.who?WN[x.who]:'伍輪 FIFTH WHEEL')}</dd></dl></div></div>

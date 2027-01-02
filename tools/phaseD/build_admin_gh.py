@@ -272,11 +272,11 @@ rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="pan
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-fanart-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startBooks();', 'startBooks();startFanart();')
-# 27. 時光標本室（2026-12-19，fw-timeline-admin.js；timeline 集合 → 網站 #timeline 年表）
+# 27. 伍輪編年表（2026-12-19，fw-timeline-admin.js；timeline 集合 → 網站 #timeline 年表）
 ARTBTN = '<button role="tab" aria-selected="false" data-p="art">創意館<small>二創、委託、贈圖</small></button>'
-rep(ARTBTN, ARTBTN + '<button role="tab" aria-selected="false" data-p="tl">時光標本室<small>網站與頻道年表</small></button>')
+rep(ARTBTN, ARTBTN + '<button role="tab" aria-selected="false" data-p="tl">伍輪編年表<small>網站與頻道年表</small></button>')
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-tl" role="tabpanel">
-    <div class="bar"><h2>時光標本室</h2><span class="note" style="margin:0">網站「博物館 → 時光標本室」的年表。每個里程碑是一個標本瓶，依年份埋進地層。存檔後約 3 分鐘自動更新網站。</span></div>
+    <div class="bar"><h2>伍輪編年表</h2><span class="note" style="margin:0">網站「博物館 → 伍輪編年表」的年表。每個里程碑是一個標本瓶，依年份埋進地層。存檔後約 3 分鐘自動更新網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="tlNew">＋ 新增里程碑</button></div>
     <div id="tlEdit"></div><div id="tlList"></div>
   </section>
@@ -284,7 +284,7 @@ rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="pan
 rep('function startPets(){', open(os.path.join(here, 'fw-timeline-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startFanart();', 'startFanart();startTimeline();')
 # 28. 特別感謝（2026-12-19，fw-thanks-admin.js；thanks 集合 → 網站 #thanks 片尾名單；Twitch 訂閱者狀態與不公開名單在 fw-live Worker）
-TLBTN = '<button role="tab" aria-selected="false" data-p="tl">時光標本室<small>網站與頻道年表</small></button>'
+TLBTN = '<button role="tab" aria-selected="false" data-p="tl">伍輪編年表<small>網站與頻道年表</small></button>'
 rep(TLBTN, TLBTN + '<button role="tab" aria-selected="false" data-p="ty">特別感謝<small>片尾名單與訂閱者</small></button>')
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-ty" role="tabpanel">
     <div class="bar"><h2>特別感謝</h2><span class="note" style="margin:0">網站「粉絲互動 → 特別感謝」的片尾名單：上面是 Twitch 訂閱者（自動更新），下面是手動新增的感謝名單。</span></div>
@@ -341,10 +341,10 @@ rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="pan
   <section class="panel" id="p-pet" role="tabpanel">''')
 rep('function startPets(){', open(os.path.join(here, 'fw-gene-admin.js'), encoding='utf-8').read() + 'function startPets(){')
 rep('startWants();', 'startWants();startGenes();')
-# 43. 私房藏寶庫（2026-12-19 寫好、2026-12-26 上線，fw-treasure-admin.js；eats 集合 → 網站 #treasure 甜點櫃）
-rep(TYBTN, '<button role="tab" aria-selected="false" data-p="ea">私房藏寶庫<small>飲料、美食、餐廳推薦</small></button>' + TYBTN)
+# 43. 美食藏寶櫃（2026-12-19 寫好、2026-12-26 上線，fw-treasure-admin.js；eats 集合 → 網站 #treasure 甜點櫃）
+rep(TYBTN, '<button role="tab" aria-selected="false" data-p="ea">美食藏寶櫃<small>飲料、美食、餐廳推薦</small></button>' + TYBTN)
 rep('<section class="panel" id="p-pet" role="tabpanel">', '''<section class="panel" id="p-ea" role="tabpanel">
-    <div class="bar"><h2>私房藏寶庫</h2><span class="note" style="margin:0">網站「博物館 → 私房藏寶庫」的甜點櫃：飲料放上層、美食放下層、餐廳是櫃台下的菜單卡。只寫店家本身的所在地，不寫住家附近。存檔後約 3 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
+    <div class="bar"><h2>美食藏寶櫃</h2><span class="note" style="margin:0">網站「博物館 → 美食藏寶櫃」的甜點櫃：飲料放上層、美食放下層、餐廳是櫃台下的菜單卡。只寫店家本身的所在地，不寫住家附近。存檔後約 3 分鐘自動更新網站；🔒 私人筆記不會上網站。</span></div>
     <div style="margin-bottom:12px"><button class="btn p" type="button" id="eaNew">＋ 新增推薦</button></div>
     <div id="eaEdit"></div><div id="eaList"></div>
   </section>
