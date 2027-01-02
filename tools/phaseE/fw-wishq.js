@@ -18,8 +18,10 @@
   const KIND={w:'🎮 推薦糞作',s:'🎤 點歌'};
   /* ---- 還可以寫幾個字（2026-12-31）：後台只收 300 字，查詢碼標記佔 13 字，所以留言最多 280 字（糞作推坑還有坐牢時數，最多 260 字） ---- */
   document.querySelectorAll('form[data-form] textarea[maxlength]').forEach(t=>{if(!['why','why0'].includes(t.name))return;
-    const s=document.createElement('span');s.className='wq-n';const o=t.closest('label').querySelector('span');if(o)o.append('・',s);else t.before(s);const up=()=>{s.textContent=`還可以寫 ${Math.max(0,t.maxLength-t.value.length)} 字`};
-    t.addEventListener('input',up);t.form.addEventListener('reset',()=>setTimeout(up));up()});
+    const s=document.createElement('span');s.className='wq-n';const o=t.closest('label').querySelector('span');if(o)o.append('・',s);else t.before(s);let cut=0;const up=e=>{if(e&&e.inputType!=='insertFromPaste')cut=0;s.textContent=cut>0?`貼上的內容太長，最後 ${cut} 字沒有放進來`:`還可以寫 ${Math.max(0,t.maxLength-t.value.length)} 字`};
+    // 瀏覽器會把貼太長的字直接切掉、不出聲，所以先算好少了幾個字，寫在字數那一格
+    t.addEventListener('paste',e=>{const n=(e.clipboardData?.getData('text/plain')||'').replace(/\r\n?/g,'\n').length-(t.maxLength-t.value.length+t.selectionEnd-t.selectionStart);cut=Math.max(0,n);if(cut)setTimeout(()=>up({inputType:'insertFromPaste'}))});
+    t.addEventListener('input',up);t.form.addEventListener('reset',()=>setTimeout(()=>{cut=0;up()}));up()});
   /* ---- 送出表單時加上查詢碼 ---- */
   document.addEventListener('submit',e=>{const f=e.target;if(!f.matches?.('form[data-form]'))return;const k=f.dataset.form;if(!['wish','kuso','song'].includes(k))return;
     const w=f.elements.why;if(!w)return;const orig=w.value;const c=gen();

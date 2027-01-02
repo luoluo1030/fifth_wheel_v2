@@ -38,7 +38,8 @@
       <span class="wt-st">${inHall(x)?'核准入藏':ST[st]}</span></li>`};
   const left=L.filter(x=>x.st!=='got').length;
   box.innerHTML=`<div class="wt-cq"><div class="wt-desk"><div class="wt-in"><div class="wt-head"><h4>入藏申請單</h4>${L.length?`<p>還想要 ${left} 件・已入手 ${L.length-left} 件</p>`:''}</div>${L.length?`<ol class="wt-list">${L.map(row).join('')}</ol>`:'<p class="wt-none">館長還在想要什麼，過陣子再來看看。</p>'}${OUT.length?`<details class="wt-dr"><summary>撤回申請的抽屜（${OUT.length}）</summary><ul>${OUT.map(out).join('')}</ul></details>`:''}<div class="wt-tools" aria-hidden="true">${[1,2,3,4,5,6,7,8].map(n=>`<i class="d${n}"></i>`).join('')}</div></div></div></div>`;
-  const go=(h,fn)=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(location.hash!==h)location.hash=h;setTimeout(fn,250)};
+  // 換頁有轉場動畫，要多久不一定；等目的地那一頁真的出現（最多 5 秒）、館名拿過焦點（fw-a11y）之後再做，慢的手機也不會搶輸
+  const go=(h,fn)=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(location.hash!==h)location.hash=h;const t=Date.now(),p=document.querySelector(h),w=()=>!p||p.classList.contains('on')||Date.now()-t>5e3?setTimeout(fn,150):setTimeout(w,50);w()};
   box.addEventListener('click',e=>{const b=e.target.closest('[data-wcol]'),x=b&&ALL.find(y=>y.id===b.dataset.wcol);if(x)go(HALL[x.k][0],()=>HALL[x.k][2](x.col))});
   // 各館的詳細頁用：這件當初有申請單，就給一顆按鈕回來看
   window.FWask=(k,id)=>{const x=ALL.find(y=>y.k===k&&String(y.col)===String(id)&&inHall(y));return x?`<button type="button" class="btn" data-wask="${E(x.id)}">看當初的申請單</button>`:''};

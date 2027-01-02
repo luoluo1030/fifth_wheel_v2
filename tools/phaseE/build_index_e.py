@@ -1004,6 +1004,7 @@ rep("u.hash='cards';return u.href}", "if(window.FW?.i18n?.get()==='en')u.searchP
 # ---- 播放、搜尋、點歌（七輪 01–07）
 rep("    fr.innerHTML=`<iframe src=\"${esc(emb(c.url))}\"", "    d.classList.toggle('v',/\\/shorts\\//.test(c.url));\n    fr.innerHTML=`<iframe src=\"${esc(emb(c.url))}\"")
 rep('</head>', """<style id="fw-r7">
+.cld:not(.v,.fw-sv) .fr{width:min(100%,calc((100dvh - 150px)*1.7778));margin:0 auto}#cldt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.cld.fw-sv{width:min(420px,94vw)}.fw-sv img{display:block;max-width:100%;max-height:calc(100dvh - 260px);margin:0 auto}.fw-sv p{margin:10px 0}.fw-sv .fw-act{margin:10px 0 0}
 .cld.v{width:min(94vw,calc((100dvh - 150px)*.5625 + 28px));min-width:min(94vw,300px)}.cld.v .fr{aspect-ratio:9/16;max-height:calc(100dvh - 150px);margin:0 auto}
 .fw-picks .fw-pl{white-space:normal;max-height:4.6em;overflow:auto}.fw-picks b small{font-weight:700;color:var(--soft)}
 .fw-picks ul{flex:1 0 100%;order:9;list-style:none;margin:0;padding:0;max-height:min(46vh,340px);overflow:auto;display:grid;gap:4px}
