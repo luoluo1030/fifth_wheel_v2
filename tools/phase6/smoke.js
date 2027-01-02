@@ -771,7 +771,7 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
     const sv=await pg.evaluate(()=>{window.__fwres.snap();return JSON.parse(localStorage.getItem('fw-last')).f});if(!sv.some(x=>x[0]==='I{"of":"q"}'&&x[1]==='毛衣'))throw new Error('紀錄沒有帶欄位名字：'+JSON.stringify(sv))});
   // 週表行車異動公告：示範資料要列出來；沒有異動時整塊不出現
   await page('行車異動公告','index.html','?sldemo=1#schedule',async pg=>{const n=await pg.evaluate(()=>[...document.querySelectorAll('#schedule .sl-t')].filter(e=>e.getClientRects().length).length);if(!n)throw new Error('示範資料沒有列出來')});
-  // 默契測驗分享：同一個網址打開，題目和選項順序一樣
+  // 隨機小問答分享：同一個網址打開，題目和選項順序一樣
   await page('測驗分享','index.html','?quiz=abc123#fans',async pg=>{const r=await pg.evaluate(()=>{const Q=FW.qz;if(!Q)return'沒有 FW.qz';const {seed,L}=Q.bank(),c=Q.code(seed,L),x=Q.read(c),y=Q.read(c),k=o=>JSON.stringify(o.L.map(q=>[q.q,q.a,q.o]));if(L.length!==10||x.L.length!==10||k(x)!==k(y)||k(x)!==k({L}))return'題目不一樣';return Q.read('亂寫')||Q.read(seed+'~不存在:1').L.length?'壞掉的網址沒有擋':''});if(r)throw new Error(r)});
   // 參觀路線：站數跟著時間變；跳過的不算看過；離開後可以接著走；走完領得到紀念卡
   await page('參觀路線','index.html','#museum',async pg=>{await pg.click('[data-tr=open]');await pg.waitForSelector('.tr-l li');const L=async m=>{await pg.click(`[data-trm="${m}"]`);await pg.waitForTimeout(80);return pg.locator('.tr-l li').count()};const a=await L(3),b=await L(20);if(!a||b<=a)throw new Error(`站數不對 ${a}/${b}`);

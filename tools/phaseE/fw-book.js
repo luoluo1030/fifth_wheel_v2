@@ -23,7 +23,7 @@
     let s=null;box.addEventListener('touchstart',e=>{s=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY,Date.now()]:null},{passive:true});
     box.addEventListener('touchend',e=>{if(!s)return;const t=e.changedTouches[0],x=t.clientX-s[0],y=t.clientY-s[1],ok=Math.abs(x)>70&&Math.abs(x)>2*Math.abs(y)&&Date.now()-s[2]<700;s=null;if(ok)window.FWpgo(x<0?1:-1)},{passive:true})}
   /* ---------- 徽章說明 ---------- */
-  const AT={day1:['官網','#home'],day7:['官網','#home'],day30:['官網','#home'],quiz6:['默契大考驗','#fans'],quiz10:['默契大考驗','#fans'],vin3:['黑膠收藏間','#vinyl'],vin10:['黑膠收藏間','#vinyl'],wish1:['推薦糞作','#fans'],wish5:['推薦糞作','#fans'],egg:['藏在官網某個地方',''],grid:['推坑九宮格','#fans'],
+  const AT={day1:['官網','#home'],day7:['官網','#home'],day30:['官網','#home'],quiz6:['隨機小問答','#fans'],quiz10:['隨機小問答','#fans'],vin3:['黑膠收藏間','#vinyl'],vin10:['黑膠收藏間','#vinyl'],wish1:['推薦糞作','#fans'],wish5:['推薦糞作','#fans'],egg:['藏在官網某個地方',''],grid:['推坑九宮格','#fans'],
     'h-stay':['博物館','#museum'],'h-watch':['異想創意館','#fanart'],'h-floor':['博物館大廳','#museum'],'h-dawn':['小夥伴之家','#pets'],'h-fifth':['博物館大廳','#museum'],'h-ticket':['博物館大廳','#museum']};
   const SAY={day1:'門口的本子上有你的名字了。',day7:'櫃台已經認得你的腳步聲。',day30:'要不要幫你留一把鑰匙？',quiz6:'你有在認真看台。',quiz10:'這張考卷我們想裱起來。',vin3:'唱針很喜歡你。',vin10:'下次換你挑要放哪一張。',wish1:'你的推薦，我們收到了。',wish5:'願望清單有一半是你寫的吧。',egg:'那個地方，我們以為不會有人找到。',grid:'九格都填滿了，品味不錯。',
     'c-cards':'看卡的時候記得戴手套。','c-vinyl':'謝謝你每次都輕輕放下唱針。','c-books':'燈留給你，看完再關。','c-pets':'牠們也記得你了。','c-treasure':'看完是不是餓了？','c-gear':'螺絲起子借你，記得還。','c-model':'轉了這麼多圈，頭會暈嗎？','c-films':'散場燈亮了，別忘了隨身物品。',
