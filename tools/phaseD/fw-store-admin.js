@@ -1,5 +1,5 @@
 /* 🚃 移動商店（2026-12-31）：資料在 store 集合，網站「粉絲互動 → 移動商店」（#store）三節商店車廂
-   build_admin_gh.py 把這段放進後台主程式（跟藏寶庫同一層），所以可以直接用 db、save、shrink、getAssets、blob、bg、esc、toast、twoStep、newId。
+   build_admin_gh.py 把這段放進後台主程式（跟藏寶櫃同一層），所以可以直接用 db、save、shrink、getAssets、blob、bg、esc、toast、twoStep、newId。
    一筆＝一件商品：k 車廂（goods 自製周邊／used 二手收藏／dl 數位商品）n 名稱 amt 售價 st（on 販售中／pre 預購中／sold 已售出）url 賣場連結 mk 賣場名稱
    size mat 自製周邊用、cond flaw 二手用、fmt use 數位用；x 介紹 ph 照片（最多 6 張，第一張放車窗）order pub；🔒 priv 私人筆記不會上網站。
    網站不收款，也看不到外部賣場的庫存，賣掉了要在這裡改成「已售出」。 */

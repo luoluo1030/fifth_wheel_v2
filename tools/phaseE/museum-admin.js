@@ -15,7 +15,7 @@
 /* 📊 博物館使用統計（2026-12-22）：打開摺疊時從 fw-live Worker 的 GET /api/mu 讀，只有每天的加總 */
 (()=>{
   const FW=window.FW,d=document.getElementById('muSt'),box=document.getElementById('muStB');if(!FW||!d||!box)return;
-  const RN={lobby:'博物館大廳',atrium:'中庭天井',game:'遊戲館',music:'音樂館',curio:'珍品館',pets:'小夥伴起居室',cinema:'影音館',life:'生活館',travel:'旅途館',hall2:'電梯廊廳',studio:'創作工坊',lab:'實驗室',library:'藏書閣',arcade:'街機廳'};
+  const RN={lobby:'博物館大廳',atrium:'中庭天井',game:'遊戲館',music:'音樂館',curio:'珍品館',pets:'小夥伴之家',cinema:'影音館',life:'生活館',travel:'旅途館',hall2:'電梯廊廳',studio:'創作工坊',lab:'實驗室',library:'藏書閣',arcade:'街機廳'};
   const el=(t,x,c)=>{const n=document.createElement(t);if(x!=null)n.textContent=x;if(c)n.className=c;return n};
   const note=t=>box.replaceChildren(el('p',t,'note'));
   function draw(day){

@@ -10,6 +10,14 @@
   /* ---------- 館名 ---------- */
   ['museum',,'songs','vinyl',,'closet','gear','books','films','fanart','timeline','toys','want','pets','treasure','posters'].forEach((h,i)=>$(`#${h} .rm-t`)?.insertAdjacentHTML('afterbegin',`<i class="gm-i r" aria-hidden="true" style="--i:${i}"></i>`));
   $('#keep .rm-t')?.insertAdjacentHTML('afterbegin',ic(33));
+  /* ---------- 上方選單：表情符號換成和頁尾「去別間逛逛」同一套的小圖示（menu_icons.webp：前 16 格同 icons16b.webp，第 17 格是失物招領處的木箱） ---------- */
+  const menu=(id,L,o)=>L.forEach((h,i)=>{const a=$(`#${id} a[href="#${h}"]`);if(!a)return;const t=[...a.childNodes].find(x=>x.nodeType===3);t.data=bare(t.data)+(t.nextSibling?' ':'');a.insertAdjacentHTML('afterbegin',`<i class="gm-m${o==null?'':' o'}" aria-hidden="true" style="--i:${(o||0)+i}"></i>`)});
+  menu('ddm3',['museum','games','songs','vinyl','cards','closet','gear','books','films','fanart','timeline','toys','want','pets','treasure','posters','lost']);
+  // 其他四個選單用 menu_more.webp，每一項的圖都不重複；紀念品櫃後面的未讀數字要留著
+  menu('ddm5',['fans','keep','ask','vote','wishform','songform','wrapped','store','thanks'],0);menu('ddm2',['schedule','live','multi','clips'],9);menu('ddm4',['crew','projects'],13);menu('ddm',['biz','links'],15);
+  // 右上角工具列（手機在選單最上面）：menu_tools.webp 0 參觀設定 1 全站搜尋；2、3 是音效開關，由 fw-front.js 的 sfxSync 畫
+  $$('header.nav :is([data-prefs],[data-fwk])').forEach(b=>{b.innerHTML=`<i class="gm-m t" aria-hidden="true" style="--i:${b.dataset.prefs!=null?0:1}"></i>${bare(b.textContent)}`});
+  FWK.en({'伍輪編年表':'Fifth Wheel Timeline','美食藏寶櫃':'Food Treasure Cabinet','小夥伴之家':'Pets\' Home','粉絲專區':'Fan zone','連結':'Links'});
   /* ---------- 遊戲收藏館、糞作鑑定所、糞作輪盤、棄坑墓園：數量跟著目前選的遊戲庫換，和書架右上角的數字一致 ---------- */
   const T={'#games':0,'#games-done':1,'#kuso':2,'#games-roll':3,'#games-tomb':4},H={games:8,kuso:9,'games-roll':10,'games-tomb':4},W={0:5,1:6,2:7,l:5,n:6,b:7,a:0};
   for(const h in H){const P=document.getElementById(h);if(!P)continue;const t=P.querySelector('.rm-t'),n=P.querySelector('.ptabs');

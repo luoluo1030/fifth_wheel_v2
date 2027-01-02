@@ -1,4 +1,4 @@
-/* fw-tlday（2026-12-31）：時光標本室「那年的今天」。找出台北時間同月同日的里程碑，做成復古車票。
+/* fw-tlday（2026-12-31）：伍輪編年表「那年的今天」。找出台北時間同月同日的里程碑，做成復古車票。
    同一天有好幾年就可以切換；點日期回到那個標本；當天沒有紀錄整塊不出現。?tlday=MM-DD 可以預覽別天 */
 {const {E,q,tpe}=FWK,at=document.getElementById('tlroom');
   const md=/^\d{2}-\d{2}$/.test(q.get('tlday')||'')?q.get('tlday'):tpe().slice(5),yr=+tpe().slice(0,4);

@@ -1,4 +1,4 @@
-/* ⏳ 時光標本室（2026-12-19）：資料在 timeline 集合，網站「博物館 → 時光標本室」（#timeline）
+/* ⏳ 伍輪編年表（2026-12-19）：資料在 timeline 集合，網站「博物館 → 伍輪編年表」（#timeline）
    build_admin_gh.py 把這段放進後台主程式（跟卡牌同一層），所以可以直接用 db、save、shrink、getAssets、blob、bg、esc、toast、twoStep、newId。
    一筆＝一個里程碑標本：d 日期（YYYY、YYYY-MM 或 YYYY-MM-DD）t 標題 x 說明 k 分類 who e 圖示 star 重要 img 照片（4:3） link 連結 order pub。
    k：site 網站／channel 頻道／life 生活紀念／event 聯動活動。這個集合沒有私人欄位，全部會上網站（pub=false 的不會）。 */

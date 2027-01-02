@@ -1,4 +1,4 @@
-{/* 2026-12-21：全站搜尋（🔍／Ctrl+K）加入收藏庫：卡牌、盒玩、穿搭、藏書、放映室、裝備、二創、藏寶庫、年表。點了直接打開那一件。
+{/* 2026-12-21：全站搜尋（🔍／Ctrl+K）加入收藏庫：卡牌、盒玩、穿搭、藏書、放映室、裝備、二創、藏寶櫃、年表。點了直接打開那一件。
    各館的資料是頁面上的 const（CD、TS、OF…），打開的方法用各館掛在 window 上的 open。 */
   const A=n=>{try{const v=Function('return typeof '+n+'!=="undefined"?'+n+':[]')();return Array.isArray(v)?v:[]}catch(e){return []}};
   const go=(h,fn)=>()=>{if(location.hash!==h)location.hash=h;setTimeout(fn,150)};
@@ -16,7 +16,7 @@
     A('FA').forEach(a=>a&&add('二創',a.n,a.ar?'作者 '+a.ar:'',go('#fanart',()=>window.FWart?.open(a.id))));
     A('PO').forEach(p=>p&&add('海報',p.n,J(p.ser!==p.n&&p.ser,p.img2&&'正反兩面'),go('#posters',()=>window.FWposters?.open(p.id))));
     A('WT').forEach(w=>w&&add('想入手',w.n,w.why||'',go('#want',()=>window.FWwant?.open(w.id))));
-    (window.FWtreasure?.list()||[]).forEach(x=>add('藏寶庫',x.n,J(x.s!==x.n&&x.s,x.city),go('#treasure',()=>window.FWtreasure.open(x.id))));
+    (window.FWtreasure?.list()||[]).forEach(x=>add('藏寶櫃',x.n,J(x.s!==x.n&&x.s,x.city),go('#treasure',()=>window.FWtreasure.open(x.id))));
     (window.FWstore?.list()||[]).forEach(x=>add('商品',x.n,x.st==='sold'?'已售出':'移動商店',go('#store',()=>window.FWstore.open(x.id))));
     A('TL').forEach(x=>x&&add('年表',x.t,x.d,go('#timeline',()=>window.FWtl?.open(x.id))));
   });

@@ -1,4 +1,4 @@
-/* 時光標本室（2026-12-25）：一座古董時鐘櫃，櫃頂的指針走台北時間（fw-timeline.js 設 --h、--m），
+/* 伍輪編年表（2026-12-25）：一座古董時鐘櫃，櫃頂的指針走台北時間（fw-timeline.js 設 --h、--m），
    玻璃櫃門裡是一年一層的地層。篩選、深度尺、標本卡都照舊（fw-timeline.js／fw-timeline.css），共用佈景在 fw-room.css。
    --k 是圖的 1 像素在畫面上多寬；兩側立柱是直的，地層變長時直接拉長 */
 #timeline .tl-bar{margin:22px 0 24px;gap:10px 22px}

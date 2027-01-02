@@ -138,13 +138,13 @@ rep('<style id="fw-p4">', '<style id="fw-vcrk">.fw-crkrow{display:flex;flex-wrap
 rep('<a href="#museum">雙人圖鑑庫</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="雙人圖鑑庫子選單">',
     '<a href="#museum">博物館</a><button type="button" aria-expanded="false" aria-controls="ddm3" aria-label="博物館子選單">')
 rep('<div class="sub" id="ddm3"><a href="#games">🎮 遊戲圖鑑（含糞作）</a><a href="#songs">🎤 歌回圖鑑</a><a href="#vinyl">💿 黑膠收藏室</a><a href="#pets">🐾 動物夥伴圖鑑</a><a href="#museum">🏛 像素博物館</a></div>',
-    '<div class="sub" id="ddm3"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#pets">🐾 小夥伴起居室</a></div>')
+    '<div class="sub" id="ddm3"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#pets">🐾 小夥伴之家</a></div>')
 rep('<nav class="ptabs" aria-label="圖鑑庫分頁"><a href="#games">🎮 遊戲</a><a href="#songs">🎤 歌回</a><a href="#vinyl">💿 黑膠</a><a href="#pets">🐾 動物夥伴</a><a href="#museum">🏛 像素博物館</a></nav>',
-    '<nav class="ptabs" aria-label="博物館分頁"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#pets">🐾 小夥伴起居室</a></nav>')
-for a,b in [('margin:8px 0 10px">遊戲圖鑑</h3>','margin:8px 0 10px">遊戲收藏館</h3>'),('margin:8px 0 6px">歌回圖鑑</h3>','margin:8px 0 6px">歌回典藏廳</h3>'),('margin:8px 0 6px">黑膠收藏室</h3>','margin:8px 0 6px">黑膠收藏間</h3>'),('margin:8px 0 6px">動物夥伴圖鑑</h3>','margin:8px 0 6px">小夥伴起居室</h3>')]:
+    '<nav class="ptabs" aria-label="博物館分頁"><a href="#museum">🏛 博物館大廳</a><a href="#games">🎮 遊戲收藏館</a><a href="#songs">🎤 歌回典藏廳</a><a href="#vinyl">💿 黑膠收藏間</a><a href="#pets">🐾 小夥伴之家</a></nav>')
+for a,b in [('margin:8px 0 10px">遊戲圖鑑</h3>','margin:8px 0 10px">遊戲收藏館</h3>'),('margin:8px 0 6px">歌回圖鑑</h3>','margin:8px 0 6px">歌回典藏廳</h3>'),('margin:8px 0 6px">黑膠收藏室</h3>','margin:8px 0 6px">黑膠收藏間</h3>'),('margin:8px 0 6px">動物夥伴圖鑑</h3>','margin:8px 0 6px">小夥伴之家</h3>')]:
     rep(a,b)
 assert s.count('<h2>雙人圖鑑庫</h2>')>=1 and s.count('← 動物夥伴圖鑑</a>')==2
-s=s.replace('<h2>雙人圖鑑庫</h2>','<h2>博物館</h2>').replace('← 動物夥伴圖鑑</a>','← 小夥伴起居室</a>')
+s=s.replace('<h2>雙人圖鑑庫</h2>','<h2>博物館</h2>').replace('← 動物夥伴圖鑑</a>','← 小夥伴之家</a>')
 rep('</body>', '<script id="fw-foldjs">\n' + open(os.path.join(here, 'fw-fold.js'), encoding='utf-8').read() + '</script>\n<script id="fw-navjs">\n' + open(os.path.join(here, 'fw-nav.js'), encoding='utf-8').read() + '</script>\n<script id="fw-vcrkjs">\n' + open(os.path.join(here, 'fw-vcrk.js'), encoding='utf-8').read() + '</script>\n</body>')
 # 2026-12-17：舊架構的「每天自動同步」改成現在的存檔後自動更新
 rep('週表由伍輪成員在後台維護，每天自動同步。', '週表由伍輪成員在後台維護，存檔後約 1～2 分鐘自動更新。', 2)
@@ -268,8 +268,8 @@ rep('<section class="band page" id="spotify">', '''<section class="band page" id
   <div id="cdroom"></div>
 </div></section>
 <section class="band page" id="spotify">''')
-rep('<a href="#vinyl">💿 黑膠收藏間</a><a href="#pets">🐾 小夥伴起居室</a></nav>', '<a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#pets">🐾 小夥伴起居室</a></nav>')
-rep('<a href="#vinyl">💿 黑膠收藏間</a><a href="#pets">🐾 小夥伴起居室</a></div>', '<a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#pets">🐾 小夥伴起居室</a></div>')
+rep('<a href="#vinyl">💿 黑膠收藏間</a><a href="#pets">🐾 小夥伴之家</a></nav>', '<a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#pets">🐾 小夥伴之家</a></nav>')
+rep('<a href="#vinyl">💿 黑膠收藏間</a><a href="#pets">🐾 小夥伴之家</a></div>', '<a href="#vinyl">💿 黑膠收藏間</a><a href="#cards">🃏 卡牌收藏櫃</a><a href="#pets">🐾 小夥伴之家</a></div>')
 rep("'songs','vinyl','pets']};", "'songs','vinyl','cards','pets']};")
 rep('</head>', '<style id="fw-cards">\n' + open(os.path.join(here, 'fw-cards.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-cddata">\nconst CD=[];\n</script>\n<script id="fw-cardsjs">\n' + open(os.path.join(here, 'fw-cards.js'), encoding='utf-8').read() + '</script>\n</body>')
@@ -282,8 +282,8 @@ rep('<section class="band page" id="spotify">', '''<section class="band page" id
   <div id="ofroom"></div>
 </div></section>
 <section class="band page" id="spotify">''')
-rep('<a href="#cards">🃏 卡牌收藏櫃</a><a href="#pets">🐾 小夥伴起居室</a></nav>', '<a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#pets">🐾 小夥伴起居室</a></nav>')
-rep('<a href="#cards">🃏 卡牌收藏櫃</a><a href="#pets">🐾 小夥伴起居室</a></div>', '<a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#pets">🐾 小夥伴起居室</a></div>')
+rep('<a href="#cards">🃏 卡牌收藏櫃</a><a href="#pets">🐾 小夥伴之家</a></nav>', '<a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#pets">🐾 小夥伴之家</a></nav>')
+rep('<a href="#cards">🃏 卡牌收藏櫃</a><a href="#pets">🐾 小夥伴之家</a></div>', '<a href="#cards">🃏 卡牌收藏櫃</a><a href="#closet">👗 穿搭大衣櫃</a><a href="#pets">🐾 小夥伴之家</a></div>')
 rep("'songs','vinyl','cards','pets']};", "'songs','vinyl','cards','closet','pets']};")
 rep('</head>', '<style id="fw-closet">\n' + open(os.path.join(here, 'fw-closet.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-ofdata">\nconst OF=[];\n</script>\n<script id="fw-closetjs">\n' + open(os.path.join(here, 'fw-closet.js'), encoding='utf-8').read() + '</script>\n</body>')
@@ -296,8 +296,8 @@ rep('<section class="band page" id="spotify">', '''<section class="band page" id
   <div id="gearroom"></div>
 </div></section>
 <section class="band page" id="spotify">''')
-rep('<a href="#closet">👗 穿搭大衣櫃</a><a href="#pets">🐾 小夥伴起居室</a></nav>', '<a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#pets">🐾 小夥伴起居室</a></nav>')
-rep('<a href="#closet">👗 穿搭大衣櫃</a><a href="#pets">🐾 小夥伴起居室</a></div>', '<a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#pets">🐾 小夥伴起居室</a></div>')
+rep('<a href="#closet">👗 穿搭大衣櫃</a><a href="#pets">🐾 小夥伴之家</a></nav>', '<a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#pets">🐾 小夥伴之家</a></nav>')
+rep('<a href="#closet">👗 穿搭大衣櫃</a><a href="#pets">🐾 小夥伴之家</a></div>', '<a href="#closet">👗 穿搭大衣櫃</a><a href="#gear">🎙 實況裝備庫</a><a href="#pets">🐾 小夥伴之家</a></div>')
 rep("'songs','vinyl','cards','closet','pets']};", "'songs','vinyl','cards','closet','gear','pets']};")
 rep('</head>', '<style id="fw-gear">\n' + open(os.path.join(here, 'fw-gear.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-grdata">\nconst GR=[];\n</script>\n<script id="fw-gearjs">\n' + open(os.path.join(here, 'fw-gear.js'), encoding='utf-8').read() + '</script>\n</body>')
@@ -310,8 +310,8 @@ rep('<section class="band page" id="spotify">', '''<section class="band page" id
   <div id="bookroom"></div>
 </div></section>
 <section class="band page" id="spotify">''')
-rep('<a href="#gear">🎙 實況裝備庫</a><a href="#pets">🐾 小夥伴起居室</a></nav>', '<a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#pets">🐾 小夥伴起居室</a></nav>')
-rep('<a href="#gear">🎙 實況裝備庫</a><a href="#pets">🐾 小夥伴起居室</a></div>', '<a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#pets">🐾 小夥伴起居室</a></div>')
+rep('<a href="#gear">🎙 實況裝備庫</a><a href="#pets">🐾 小夥伴之家</a></nav>', '<a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#pets">🐾 小夥伴之家</a></nav>')
+rep('<a href="#gear">🎙 實況裝備庫</a><a href="#pets">🐾 小夥伴之家</a></div>', '<a href="#gear">🎙 實況裝備庫</a><a href="#books">📚 萬象藏書閣</a><a href="#pets">🐾 小夥伴之家</a></div>')
 rep("'songs','vinyl','cards','closet','gear','pets']};", "'songs','vinyl','cards','closet','gear','books','pets']};")
 rep('</head>', '<style id="fw-books">\n' + open(os.path.join(here, 'fw-books.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-bkdata">\nconst BK=[];\n</script>\n<script id="fw-booksjs">\n' + open(os.path.join(here, 'fw-books.js'), encoding='utf-8').read() + '</script>\n</body>')
@@ -324,8 +324,8 @@ rep('<section class="band page" id="spotify">', '''<section class="band page" id
   <div id="filmroom"></div>
 </div></section>
 <section class="band page" id="spotify">''')
-rep('<a href="#pets">🐾 小夥伴起居室</a></nav>', '<a href="#films">🎬 光影放映室</a><a href="#pets">🐾 小夥伴起居室</a></nav>')
-rep('<a href="#pets">🐾 小夥伴起居室</a></div>', '<a href="#films">🎬 光影放映室</a><a href="#pets">🐾 小夥伴起居室</a></div>')
+rep('<a href="#pets">🐾 小夥伴之家</a></nav>', '<a href="#films">🎬 光影放映室</a><a href="#pets">🐾 小夥伴之家</a></nav>')
+rep('<a href="#pets">🐾 小夥伴之家</a></div>', '<a href="#films">🎬 光影放映室</a><a href="#pets">🐾 小夥伴之家</a></div>')
 rep("'pets']};", "'films','pets']};")
 rep('</head>', '<style id="fw-films">\n' + open(os.path.join(here, 'fw-films.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-fmdata">\nconst FM=[];\n</script>\n<script id="fw-filmsjs">\n' + open(os.path.join(here, 'fw-films.js'), encoding='utf-8').read() + '</script>\n</body>')
@@ -340,22 +340,22 @@ rep('<section class="band page" id="spotify">', '''<section class="band page" id
   <div id="artroom"></div>
 </div></section>
 <section class="band page" id="spotify">''')
-rep('<a href="#films">🎬 光影放映室</a><a href="#pets">🐾 小夥伴起居室</a></nav>', '<a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#pets">🐾 小夥伴起居室</a></nav>')
-rep('<a href="#films">🎬 光影放映室</a><a href="#pets">🐾 小夥伴起居室</a></div>', '<a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#pets">🐾 小夥伴起居室</a></div>')
+rep('<a href="#films">🎬 光影放映室</a><a href="#pets">🐾 小夥伴之家</a></nav>', '<a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#pets">🐾 小夥伴之家</a></nav>')
+rep('<a href="#films">🎬 光影放映室</a><a href="#pets">🐾 小夥伴之家</a></div>', '<a href="#films">🎬 光影放映室</a><a href="#fanart">🎨 異想創意館</a><a href="#pets">🐾 小夥伴之家</a></div>')
 rep("'films','pets']};", "'films','fanart','pets']};")
 rep('</head>', '<style id="fw-fanart">\n' + open(os.path.join(here, 'fw-fanart.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-fadata">\nconst FA=[];\n</script>\n<script id="fw-fanartjs">\n' + open(os.path.join(here, 'fw-fanart.js'), encoding='utf-8').read() + '</script>\n</body>')
-# 2026-12-19：⏳ 時光標本室（#timeline，fw-timeline.js／fw-timeline.css）。資料 repo 匯出 TL（timeline 集合），照片在 timeline/<id>.jpg
+# 2026-12-19：⏳ 伍輪編年表（#timeline，fw-timeline.js／fw-timeline.css）。資料 repo 匯出 TL（timeline 集合），照片在 timeline/<id>.jpg
 rep('<section class="band page" id="spotify">', '''<section class="band page" id="timeline"><div class="wrap">
   <h2>博物館</h2>
   <hr class="mdiv">
-  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">時光標本室</h3>
+  <h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">伍輪編年表</h3>
   <p class="lede">伍輪的網站和頻道年表。每個里程碑都封進一個標本瓶，依年份埋在不同的地層裡；往下捲就是往過去挖，點瓶子看標本卡。</p>
   <div id="tlroom"></div>
 </div></section>
 <section class="band page" id="spotify">''')
-rep('<a href="#fanart">🎨 異想創意館</a><a href="#pets">🐾 小夥伴起居室</a></nav>', '<a href="#fanart">🎨 異想創意館</a><a href="#timeline">⏳ 時光標本室</a><a href="#pets">🐾 小夥伴起居室</a></nav>')
-rep('<a href="#fanart">🎨 異想創意館</a><a href="#pets">🐾 小夥伴起居室</a></div>', '<a href="#fanart">🎨 異想創意館</a><a href="#timeline">⏳ 時光標本室</a><a href="#pets">🐾 小夥伴起居室</a></div>')
+rep('<a href="#fanart">🎨 異想創意館</a><a href="#pets">🐾 小夥伴之家</a></nav>', '<a href="#fanart">🎨 異想創意館</a><a href="#timeline">⏳ 伍輪編年表</a><a href="#pets">🐾 小夥伴之家</a></nav>')
+rep('<a href="#fanart">🎨 異想創意館</a><a href="#pets">🐾 小夥伴之家</a></div>', '<a href="#fanart">🎨 異想創意館</a><a href="#timeline">⏳ 伍輪編年表</a><a href="#pets">🐾 小夥伴之家</a></div>')
 rep("'fanart','pets']};", "'fanart','timeline','pets']};")
 rep('</head>', '<style id="fw-timeline">\n' + open(os.path.join(here, 'fw-timeline.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-tldata">\nconst TL=[];\n</script>\n<script id="fw-timelinejs">\n' + open(os.path.join(here, 'fw-timeline.js'), encoding='utf-8').read() + '</script>\n</body>')
@@ -381,8 +381,8 @@ rep('<section class="band page" id="spotify">', '''<section class="band page" id
   <div id="toyroom"></div>
 </div></section>
 <section class="band page" id="spotify">''')
-rep('<a href="#timeline">⏳ 時光標本室</a><a href="#pets">🐾 小夥伴起居室</a></nav>', '<a href="#timeline">⏳ 時光標本室</a><a href="#toys">🧸 微奢收藏櫃</a><a href="#pets">🐾 小夥伴起居室</a></nav>')
-rep('<a href="#timeline">⏳ 時光標本室</a><a href="#pets">🐾 小夥伴起居室</a></div>', '<a href="#timeline">⏳ 時光標本室</a><a href="#toys">🧸 微奢收藏櫃</a><a href="#pets">🐾 小夥伴起居室</a></div>')
+rep('<a href="#timeline">⏳ 伍輪編年表</a><a href="#pets">🐾 小夥伴之家</a></nav>', '<a href="#timeline">⏳ 伍輪編年表</a><a href="#toys">🧸 微奢收藏櫃</a><a href="#pets">🐾 小夥伴之家</a></nav>')
+rep('<a href="#timeline">⏳ 伍輪編年表</a><a href="#pets">🐾 小夥伴之家</a></div>', '<a href="#timeline">⏳ 伍輪編年表</a><a href="#toys">🧸 微奢收藏櫃</a><a href="#pets">🐾 小夥伴之家</a></div>')
 rep("'timeline','pets']};", "'timeline','toys','pets']};")
 rep('</head>', '<style id="fw-toys">\n' + open(os.path.join(here, 'fw-toys.css'), encoding='utf-8').read() + '</style>\n</head>')
 rep('</body>', '<script id="fw-tsdata">\nconst TS=[];\n</script>\n<script id="fw-toysjs">\n' + open(os.path.join(here, 'fw-toys.js'), encoding='utf-8').read() + '</script>\n</body>')
@@ -617,17 +617,17 @@ rep("'timeline','toys','pets']};", "'timeline','toys','want','pets']};")
 # 要放在 fw-tidy.js 前面：空清單時它才知道要收進「籌備中」
 rep('<script id="fw-tidyjs">', '<script id="fw-wtdata">\nconst WT=[];\n</script>\n<script id="fw-wantjs">\n' + open(os.path.join(here, 'fw-want.js'), encoding='utf-8').read() + '</script>\n<script id="fw-tidyjs">')
 rep("const IC={'卡牌':'🃏',", "const IC={'想入手':'🛒','卡牌':'🃏',")
-# ===== 2026-12-26：🧁 私房藏寶庫（#treasure，fw-treasure.js／fw-treasureroom.css）=====
+# ===== 2026-12-26：🧁 美食藏寶櫃（#treasure，fw-treasure.js／fw-treasureroom.css）=====
 # 資料 repo 匯出 EA（eats 集合），照片 eats/<id>.jpg。造型是彎玻璃甜點櫃（珞珞給的參考圖）：上層飲料、下層美食、櫃台下開放架放餐廳菜單卡
 rep('<section class="band page" id="spotify">', '''<section class="band page" id="treasure"><div class="wrap">
   <h2>博物館</h2>
   <hr class="mdiv">
-  <h3 class="rm-t">私房藏寶庫</h3>
+  <h3 class="rm-t">美食藏寶櫃</h3>
   <p class="lede">珞珞和諾琳私心推薦的飲料、甜點和餐廳，全部擺進這座甜點櫃。點一樣東西看店家收據卡：怎麼點、好吃在哪、店在哪一區。</p>
   <div id="trroom"></div>
 </div></section>
 <section class="band page" id="spotify">''')
-rep('<a href="#want">🛒 館長想入手</a>', '<a href="#want">🛒 館長想入手</a><a href="#treasure">🧁 私房藏寶庫</a>', 2)
+rep('<a href="#want">🛒 館長想入手</a>', '<a href="#want">🛒 館長想入手</a><a href="#treasure">🧁 美食藏寶櫃</a>', 2)
 rep("'timeline','toys','want','pets']};", "'timeline','toys','want','treasure','pets']};")
 rep('<script id="fw-tidyjs">', '<script id="fw-eadata">\nconst EA=[];\n</script>\n<script id="fw-treasurejs">\n' + open(os.path.join(here, 'fw-treasure.js'), encoding='utf-8').read() + '</script>\n<script id="fw-tidyjs">')
 # ===== 2027-01-01：📌 定格海報牆（#posters，fw-posters.js／fw-postersroom.css）=====
@@ -736,7 +736,7 @@ rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">歌回典藏廳
 rep('  <div class="sgg" id="sgg"></div>\n', '  <div class="rm-cq"><div class="thea"><div class="sgg" id="sgg"></div><div class="rm-stage" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i></div></div></div>\n')
 rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">穿搭大衣櫃</h3>', '<h3 class="rm-t">穿搭大衣櫃</h3>')
 rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">實況裝備庫</h3>', '<h3 class="rm-t">實況裝備庫</h3>')
-rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">時光標本室</h3>', '<h3 class="rm-t">時光標本室</h3>')
+rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">伍輪編年表</h3>', '<h3 class="rm-t">伍輪編年表</h3>')
 rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">微奢收藏櫃</h3>', '<h3 class="rm-t">微奢收藏櫃</h3>')
 rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">館長想入手</h3>', '<h3 class="rm-t">館長想入手</h3>')
 rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">光影放映室</h3>', '<h3 class="rm-t">光影放映室</h3>')
@@ -776,8 +776,8 @@ s = s[:i] + r'''    const $=i=>document.getElementById(i),nm=r=>GM.get(r.id)?.n|
     for(const t of $('kst').children){const v=top?val(top,t.dataset.k):null;t.style.setProperty('--v',Math.max(0,Math.min(10,v||0)));t.classList.toggle('on',t.dataset.k===km);t.lastElementChild.textContent=v==null?'—':v}
     $('ksr').hidden=l.length<2;
     $('kl').innerHTML=l.slice(1).map(({r},i)=>`<article class="kc">${pic(r)}${txt(r,i+2)}<div class="kb5">${K5.map(([k,l])=>{const v=val(r,k);return `<div class="${k===km?'on':''}"><span>${l}</span><u><i style="width:${v==null?0:v*10}%"></i></u><b>${v==null?'—':v}</b></div>`}).join('')}</div>${say(r)}${seal(r)}</article>`).join('')};''' + s[j:]
-# 小夥伴起居室：左邊是會動的客廳（fw-petsroom.js），右邊是貓咪名冊；每隻貓自己的頁面（#petp）用同一套佈景，資料和相片牆的程式不變
-rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">小夥伴起居室</h3>', '<h3 class="rm-t">小夥伴起居室</h3>')
+# 小夥伴之家：左邊是會動的客廳（fw-petsroom.js），右邊是貓咪名冊；每隻貓自己的頁面（#petp）用同一套佈景，資料和相片牆的程式不變
+rep('<h3 style="font-size:clamp(24px,3vw,32px);margin:8px 0 6px">小夥伴之家</h3>', '<h3 class="rm-t">小夥伴之家</h3>')
 rep('伍輪家裡真正的主子們。滑過卡片看看另一面，點進去有相片牆和日記。', '伍輪家裡真正的主子們，跟著台北時間換地方、做不同的事。點牠們或卡片，看相片牆和日記。')
 rep('  <div class="ptg" id="ptg"></div>\n', '''  <h3 class="rm-s">溫暖貓房</h3>
   <div class="lr"><div class="lr-l"><div class="lr-fr"><div class="lr-rm" id="lrrm" role="group" aria-label="貓咪的客廳"><i class="lr-sky"></i><i class="lr-bg"></i><i class="lr-fire"></i><i class="lr-sofa"></i><i class="lr-pot"></i><i class="lr-bowl"></i><i class="lr-glow"></i></div></div></div>
@@ -907,11 +907,11 @@ for n in ('luoluo', 'noreen'):
     s = s[:i] + re.sub(r' src="[^"]*" srcset="[^"]*"', f' data-hero="{n}"', img) + '<script>FWhero()</script><noscript>' + img + '</noscript>' + s[j:]
 rep('珞珞坐在夕陽照進來的遊戲室裡，握著手把玩遊戲', '珞珞坐在遊戲室裡，握著手把玩遊戲')
 rep('諾琳在星空拱窗前的舞台上，對著復古麥克風唱歌', '諾琳在拱窗前的舞台上，對著復古麥克風唱歌')
-# 2026-12-30：外部精修提案第一批（搜尋框、遊戲庫標題與成就、聯動場次、矮螢幕選單；卡牌搜尋在 fw-cards.js、藏寶庫搜尋在 fw-sx.js）
+# 2026-12-30：外部精修提案第一批（搜尋框、遊戲庫標題與成就、聯動場次、矮螢幕選單；卡牌搜尋在 fw-cards.js、藏寶櫃搜尋在 fw-sx.js）
 # 搜尋框：關閉鈕放進自己的標題列，不再蓋住輸入的字（fw-back.js 不會再另外加一顆）
 rep("""dlg.innerHTML='<input id="fwkq" type="search\"""", """dlg.innerHTML='<div class="fwk-h"><b>全站搜尋</b><button type="button" class="fw-dx" aria-label="關閉">✕</button></div><input id="fwkq" type="search\"""")
 rep("  document.body.append(dlg);let res=[],sel=0;", "  document.body.append(dlg);dlg.querySelector('.fw-dx').addEventListener('click',()=>dlg.close());let res=[],sel=0;")
-rep("const IC={'想入手':'🛒',", "const IC={'想入手':'🛒','藏寶庫':'🧁','商品':'🚃',")
+rep("const IC={'想入手':'🛒',", "const IC={'想入手':'🛒','藏寶櫃':'🧁','商品':'🚃',")
 # 遊戲庫：標題跟著「兩人都有／只有珞珞有／只有諾琳有」換；共同遊戲庫帶入兩個人各自的成就，a＝完成度比較高的那位，全成就篩選和成就排序用它
 rep("'兩個人最近都在玩']];", "'兩人都有的遊戲']];const CT={b:'兩人都有的遊戲',l:'珞珞獨有收藏',n:'諾琳獨有收藏'};")
 rep("document.getElementById('grt').textContent=T[w][1];", "document.getElementById('grt').textContent=w===2?CT[CM]:T[w][1];")

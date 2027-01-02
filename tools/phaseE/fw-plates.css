@@ -1,6 +1,13 @@
 /* 博物館各館的大名牌按鈕和館名圖示（2027-01-02，fw-plates.js）：和卡牌收藏櫃同一種。@ROOM 由 build_index_e.py 換成有套用的頁面清單。
    選擇器寫兩次 class，是為了蓋過各館自己的按鈕樣式 */
 .gm-i{flex:none;display:block;width:var(--z,64px);height:var(--z,64px);background:url(../assets/museum/gm_icons.webp) calc(var(--i)*100%/33) 0/3400% 100%;transition:transform .18s ease}
+/* 淺色描邊：深色底（目前這一頁、手機選單）上腳印和唱片才看得清楚，淺色底上看不出來 */
+.gm-m{flex:none;width:26px;height:26px;background:url(../assets/museum/menu_icons.webp) calc(var(--i)*100%/16) 0/1700% 100%;filter:drop-shadow(0 0 1px #ffe6a6) drop-shadow(0 0 1px #ffe6a6)}
+.gm-m.o{background-image:url(../assets/museum/menu_more.webp)}
+.gm-m.t{background:url(../assets/museum/menu_tools.webp) calc(var(--i)*100%/3) 0/400% 100%;filter:none}
+/* :where 讓這條不會蓋過手機上「收起按鈕」的 display:none */
+:where(.fw-snd,.btn):where(:has(>.gm-m)){display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.nav nav .sub a:has(>.gm-m){display:flex;align-items:center;gap:10px}
 .gm-i.r{background:url(../assets/museum/icons16b.webp) calc(var(--i)*100%/15) 0/1600% 100%}
 @ROOM .rm-t:has(>.gm-i){--z:clamp(64px,6.4vw,88px);display:flex;align-items:center;gap:12px;margin:10px 0 14px}
 @ROOM .rm-t>.gm-i.r{--z:clamp(60px,5.4vw,76px)}

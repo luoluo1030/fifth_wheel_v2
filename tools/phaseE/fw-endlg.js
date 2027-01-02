@@ -12,7 +12,7 @@ FWK.en({'珞珞與諾琳':'LuoLuo & Noreen','關閉':'Close','類型':'Type','�
   '前往作者頁面 ↗':"Artist's page ↗",'💌 二創':'💌 Fan art','🖌 委託':'🖌 Commission','🎁 贈圖':'🎁 Gift art','主角':'Featuring','伍輪的感想':'Our thoughts','作者的話':'From the artist',
   '🔄 多角度':'🔄 All angles','扭蛋':'Capsule toy','盒玩':'Blind box','往左轉':'Turn left','往右轉':'Turn right','展示方式':'Display mode',
   '飲料・本日推薦':"Drink · Today's pick",'美食・本日推薦':"Food · Today's pick",'餐廳・本日推薦':"Restaurant · Today's pick",'評分':'Rating','價位':'Price','店在':'Found in','怎麼點':'How to order','存成點餐小票':'Save as order slip','推薦':'Picked by',
-  '已典藏':'Archived','伍輪博物館・時光標本室':'Fifth Wheel Museum · Timeline Archive','採集日期':'Collected on','所屬':'Belongs to','放回地層':'Return to strata','看修繕日誌這一筆':'See this entry in the restoration log','📺 頻道':'📺 Channel','🌐 網站':'🌐 Website','💞 生活紀念':'💞 Life moments',
+  '已典藏':'Archived','伍輪博物館・伍輪編年表':'Fifth Wheel Museum · Timeline','採集日期':'Collected on','所屬':'Belongs to','放回地層':'Return to strata','看修繕日誌這一筆':'See this entry in the restoration log','📺 頻道':'📺 Channel','🌐 網站':'🌐 Website','💞 生活紀念':'💞 Life moments',
   '看單品 ↗':'View item ↗','細節重點':'Details','珞珞的試穿筆記':"LuoLuo's fitting notes",'兩套造型對照':'Two looks compared','美感練習':'Style exercise','跟別套比較':'Compare with another look','配色':'Colors','← 我選這個':'← My pick','今日穿搭':"Today's look",'肩胸':'Shoulders & bust','腰臀':'Waist & hips','鞋襪':'Shoes & socks',
   '複製點歌指令':'Copy request command','✅ 已複製，貼到聊天室':'✅ Copied. Paste it in chat','整理清單':'Edit list','收起清單':'Hide list','清空':'Clear','已清空':'Cleared','復原':'Undo','清單最多 20 首，先移除一首才能再加':'The list holds 20 songs. Remove one to add another','今日想聽清單':'Songs I want today'},
  [[/^(\d+) 張$/,'$1'],[/^第 ?([\d一二三四五六七八九十]+) ?季$/,(m,a)=>`Season ${'一二三四五六七八九十'.indexOf(a)+1||a}`],[/^(\d{4}) 年$/,'$1'],

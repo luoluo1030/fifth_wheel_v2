@@ -1,4 +1,4 @@
-/* ⏳ 時光標本室（#timeline，fw-timeline.js）：地表＋深度尺＋一年一層的地層剖面＋玻璃標本瓶＋典藏標本卡 */
+/* ⏳ 伍輪編年表（#timeline，fw-timeline.js）：地表＋深度尺＋一年一層的地層剖面＋玻璃標本瓶＋典藏標本卡 */
 #timeline{--tl-top:#c99c62;--tl-deep:#33251d;--tl-paper:#f7f0de;--tl-ink:#2b2119;--tl-glass:#e9f6f8;--tl-cork:#a8743f;--tl-grass:#6fae4c}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tl-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
