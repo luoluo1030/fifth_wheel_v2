@@ -38,6 +38,8 @@ jobs:
       # 不然這一關失敗、generate 被跳過，編號永遠補不上，main 和所有 PR 都會一直卡住
       - run: python tools/phase6/gen_catno.py
       - run: python tools/phase6/test_catno.py
+      # 程式、樣式、後台、博物館和整站容量的上限，合併前就擋下來
+      - run: python tools/phase6/check_size.py
       # PR 不能帶著舊資料覆蓋網站資料行（資料只能從後台→資料 repo 匯出更新）
       - name: PR 沒有改到網站資料
         if: github.event_name == 'pull_request'

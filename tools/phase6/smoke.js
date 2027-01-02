@@ -167,6 +167,8 @@ const IGNORE=[/Failed to fetch/i,/NetworkError/i,/Load failed/i,/ERR_FAILED/i,/n
       location.hash='#games';await W(100);$('#gwho [data-w="2"]').click();const T=['b','l','n'].map(k=>{$(`#gco [data-cm="${k}"]`).click();return $('#grt').textContent});if(new Set(T).size!==3)out.push('遊戲庫標題沒有換：'+T);if(!FWG.GC.some(g=>g.own==='b'&&g.al&&g.an))out.push('共同遊戲庫沒有成就');
       $('#ddm3').classList.add('on');const s=$('#ddm3');s.scrollTop=9999;if(s.lastElementChild.getBoundingClientRect().bottom>innerHeight)out.push('博物館選單最後一項被切掉');s.classList.remove('on');
       const mb=$('#mainnav [aria-controls=ddm3]');mb.click();if(new Set([...s.children].map(a=>Math.round(a.getBoundingClientRect().left))).size!==2)out.push('博物館選單不是兩欄');if(s.scrollHeight>s.clientHeight+1&&innerHeight>=620)out.push('博物館選單還要捲');$('#mainnav a[href="#fans"]').click();if(s.classList.contains('on'))out.push('點上方大項，選單沒有收起');
+      // 網站只放 webp：直接用原圖網址的圖載不到時，自動換成 webp
+      {const i=new Image();document.body.append(i);i.src='cards/cb-pcg-collection-file-cover.jpg';const k=await FW.loadImg('cards/cb-pcg-collection-file-cover.jpg');for(let t=0;t<20&&!i.naturalWidth;t++)await W(100);if(!i.naturalWidth||!k?.naturalWidth)out.push('原圖載不到時沒有換成 webp');i.remove()}
       location.hash='#fans';await W(300);$('[data-k="pass"]').click();$('[data-pg="quiz"]').click();if($('.sh-st').dataset.p!=='quiz')out.push('徽章沒有帶到測驗');return out});if(r.length)throw new Error(r.join('；'))},{viewport:{width:1366,height:620}});
   // 2026-12-31 精修報告第五、六輪：時數門檻、共同庫合計和個人、近兩週有幾款列幾款、沒量過的體長、模型記住展示方式、裝備比較與複製、今日推薦只算有標記的
   await page('精修報告五六','index.html','?eatdemo=1',async pg=>{const r=await pg.evaluate(async()=>{const W=n=>new Promise(k=>setTimeout(k,n)),out=[],$=q=>document.querySelector(q),ok=(c,m)=>{if(!c)out.push(m)};

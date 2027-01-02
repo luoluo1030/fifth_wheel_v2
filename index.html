@@ -107,6 +107,9 @@ window.FWper=(d=new Date())=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-
     var t=fwImg(u,'t'),f=fwImg(u,'f');
     return 'src="'+t+(f===t?'':'" srcset="'+t+' 400w, '+f+' 1200w" sizes="'+(sizes||'400px'))+'" onerror="this.onerror=null;this.removeAttribute(\'srcset\');this.src=\''+u+'\'"';
   };
+  /* 網站只放 webp、不放原圖（2027-01-02）：還有地方直接用原圖網址而載不到時，換成大張 webp 再試一次 */
+  addEventListener('error',function(e){var i=e.target;if(!(i instanceof HTMLImageElement)||i._fwW)return;var u=i.getAttribute('src')||'',w=fwImg(u,'f');
+    if(w===u||i.srcset)return;i._fwW=1;e.stopImmediatePropagation();i.src=w},true);
   /* 背景圖（黑膠封套、圓標）沒有 onerror：webp 載不到時換回原圖 */
   var OK={},BG=/url\(['"]?([^'")]*_(?:thumb_400w|full_1200w)\.webp)['"]?\)/;
   function fix(el){var m=BG.exec(el.getAttribute('style')||'');if(!m)return;var w=m[1];
@@ -665,7 +668,7 @@ window.FWper=(d=new Date())=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-
 </main>
 <footer><nav class="ftnav" aria-label="各頁網址"><a href="about/">關於伍輪</a><a href="schedule/">開台週表</a><a href="games/">遊戲收藏</a><a href="kuso/">糞作鑑定</a><a href="vinyl/">黑膠收藏</a><a href="cards/">卡牌收藏</a><a href="songs/">歌回典藏</a><a href="mediakit/">Media Kit</a><button type="button" id="ftshare" hidden>🔗 分享這一頁</button></nav><span>© 珞珞・伍輪 Fifth Wheel　遊戲很爛不是我的錯</span> <button type="button" class="ftadm" data-prefs>⚙ 參觀設定</button><a class="ftadm" href="privacy/">隱私說明</a><a class="ftadm" href="privacy/#credits">素材聲明與下架</a><a class="ftadm" href="admin/" target="_blank" rel="noopener" title="伍輪成員專用，需要 GitHub 登入">🔒 後台</a></footer>
 
-<script id="fw-app-base" src="app/base.js?v=63abca8a9a"></script>
+<script id="fw-app-base" src="app/base.js?v=489a6ae7f4"></script>
 <script id="fw-data">
 const SCH=[{"d":1,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":2,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":3,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":4,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":5,"who":"","t":"","g":"猩猩正在沉迷 AI"},{"d":6,"who":"","t":"","g":"猩猩與大狼的補眠時間"},{"d":0,"who":"l","t":"20:00","g":"週日麻吉之夜","s":"CC、大梅","p":["珞珞","諾琳"]}];
 const SCHST={"st":""};

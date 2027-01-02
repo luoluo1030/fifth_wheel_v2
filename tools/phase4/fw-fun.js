@@ -144,7 +144,9 @@
   FW.shareSay=(b,r)=>{if(!b)return;b.dataset.t??=b.textContent;b.textContent={shared:'✅ 已分享',saved:'✅ 已下載',cancel:'已取消，圖片沒有存下來'}[r]||'⚠️ 圖片做不出來，請再試一次';clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=b.dataset.t;delete b.dataset.t},2600)};
   // 檔名：伍輪_種類_細節_日期.png，去掉不能當檔名的字
   FW.fname=(...a)=>'伍輪_'+[...a.map(x=>String(x??'').replace(/[\\/:*?"<>|\s]+/g,' ').trim().slice(0,24)).filter(Boolean),tpe()].join('_')+'.png';
-  FW.loadImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.decoding='async';if(/^https:/.test(src))i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+  const one=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.decoding='async';if(/^https:/.test(src))i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+  // 收藏照片先用 webp（網站不再放原圖），沒有才用原本的網址
+  FW.loadImg=async src=>{const w=typeof src==='string'&&window.fwImg?fwImg(src,'f'):src;return w!==src&&await one(w)||await one(src)};
   // 圖卡共用底：伍輪黃底＋粗框
   FW.cardBase=(w,h,title)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
     x.fillStyle='#fffaf0';x.fillRect(0,0,w,h);x.fillStyle='#ffd23f';x.fillRect(0,0,w,110);x.strokeStyle='#1b1410';x.lineWidth=10;x.strokeRect(5,5,w-10,h-10);
