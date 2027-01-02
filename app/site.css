@@ -6273,6 +6273,8 @@ body:has(#fw-res) :is(.fw-snr,#fw-picks,#fw-gpt){display:none!important}
 #hfdlg .hf-big{aspect-ratio:16/10}
 }
 .gm-i{flex:none;display:block;width:var(--z,64px);height:var(--z,64px);background:url(../assets/museum/gm_icons.webp) calc(var(--i)*100%/33) 0/3400% 100%;transition:transform .18s ease}
+.gm-m{flex:none;width:26px;height:26px;background:url(../assets/museum/menu_icons.webp) calc(var(--i)*100%/16) 0/1700% 100%;filter:drop-shadow(0 0 1px #ffe6a6) drop-shadow(0 0 1px #ffe6a6)}
+.nav nav #ddm3 a:has(>.gm-m){display:flex;align-items:center;gap:10px}
 .gm-i.r{background:url(../assets/museum/icons16b.webp) calc(var(--i)*100%/15) 0/1600% 100%}
 :is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .rm-t:has(>.gm-i){--z:clamp(64px,6.4vw,88px);display:flex;align-items:center;gap:12px;margin:10px 0 14px}
 :is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .rm-t>.gm-i.r{--z:clamp(60px,5.4vw,76px)}
