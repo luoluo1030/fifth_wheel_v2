@@ -482,7 +482,7 @@ FANB = """<section class="band page-home" id="fanblk" aria-labelledby="fanbt"><d
   <div class="fbg">""" + ''.join(f'<a href="#{h}"><span aria-hidden="true">{e}</span><b>{t}</b><small>{x}</small></a>' for h, e, t, x in (
     ('museum', '🏛', '逛博物館', '兩層樓的像素小遊戲，蓋章開寶箱'), ('ask', '💌', '匿名提問箱', '想問什麼都可以，開台時回答'),
     ('wishform', '🎮', '推薦糞作', '越爛越好，我們開台玩給你看'), ('songform', '🎤', '我想聽這首', '點一首歌給歌回'),
-    ('games-roll', '🎲', '糞作輪盤', '不知道玩什麼就轉一下'), ('fans', '🎟', '粉絲專區', '粉絲護照、默契測驗和小遊戲'))) + """</div>
+    ('games-roll', '🎲', '糞作輪盤', '不知道玩什麼就轉一下'), ('fans', '🎟', '粉絲專區', '粉絲護照、隨機小問答和小遊戲'))) + """</div>
 </div></section>"""
 i = s.index('<section class="band page-home" id="intro"'); s = s[:i] + WK + '\n\n' + FANB + '\n\n' + s[i:]
 rep('<section class="band page-home" id="biz">', '<section class="band page" id="biz">')
@@ -933,7 +933,7 @@ rep("""bs.map(b=>`<span class="${b.on?'on':''}" title="${esc(b.d)}"><i>${b.on?b.
     """bs.map(b=>{const g=b.on?null:GO(b.k,p,b),h=`<i${b.on?` class="${b.hid?'m4':b.lim?'m3':b.need?'m2':'m1'}" style="--m:${b.m}"`:''}>${b.on?b.i:'🔒'}</i>${b.hid&&!b.on?'還沒發現':esc(b.t)}<small>${esc(b.d)}</small>${g?`<small class="fw-bgn">${g[0]}</small>`:b.on?`<small class="fw-bgn">${b.at?b.at.replace(/-/g,'/')+' 拿到':'日期未記錄'}</small>`:''}`;
         return `<span class="${b.on?'on':''}" title="${esc(b.d)}">${g&&g[1]?g[1][0]==='#'?`<a class="fw-bgo" href="${g[1]}">${h}</a>`:`<button class="fw-bgo" type="button" data-pg="${g[1]}">${h}</button>`:b.on?`<button class="fw-bgo" type="button" data-bdk="${b.k}">${h}</button>`:h}</span>`})""")
 rep("  const pass=()=>{const box=$('fw4ps');", """  const GO=(k,p,c)=>{if(c?.need){const a=c.need()-FW.pass.count(c.c,p);return [`還差 ${a} 件，去看看`,'#'+c.h]}const m=k.match(/^(day|vin|wish|quiz)(\\\\d+)$/);if(k==='grid')return ['去做九宮格','grid'];if(!m)return null;
-    if(m[1]==='quiz')return [p.quiz?`最高 ${p.quiz} 分，再挑戰`:'去測驗','quiz'];const a=m[2]-{day:p.days.length,vin:p.vinyl.length,wish:p.wish}[m[1]];
+    if(m[1]==='quiz')return [p.quiz?`最高 ${p.quiz} 分，再挑戰`:'去作答','quiz'];const a=m[2]-{day:p.days.length,vin:p.vinyl.length,wish:p.wish}[m[1]];
     return m[1]==='day'?[`還差 ${a} 天`]:m[1]==='vin'?[`還差 ${a} 張，去看唱片`,'#vinyl']:[`還差 ${a} 次，去許願`,'#wishform']};
   const pass=()=>{const box=$('fw4ps');""".replace('\\\\d','\\d'))
 # 2026-12-31：外部精修報告第二輪。留言上限配合後台實際收的字數（剩餘字數在 fw-wishq.js）；卡牌頁尾的分享帶上現在的搜尋

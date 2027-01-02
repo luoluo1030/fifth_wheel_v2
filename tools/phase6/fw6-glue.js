@@ -10,7 +10,7 @@
   let IDX=null;
   const build=()=>{const L=[];const add=(k,t,sub,go,ex)=>{if(t)L.push({k,t:String(t),sub:String(sub||''),go,ex})};/* ex＝另外能搜的字（黑膠曲目），對到才顯示 */
     document.querySelectorAll('header.nav nav a[href^="#"]').forEach(a=>{const h=a.getAttribute('href');if(h.length>1)add('頁面',a.textContent.trim(),h,()=>{location.hash=h})});
-    [['#fans','粉絲專區・默契測驗・粉絲護照'],['#wrapped','年度回顧 Wrapped'],['#kuso','糞作鑑定所・推坑糞作'],['#wishform','推薦一款糞作'],['#songform','我想聽這首（點歌）']].forEach(([h,t])=>add('頁面',t,h,()=>{location.hash=h}));
+    [['#fans','粉絲專區・隨機小問答・粉絲護照'],['#wrapped','年度回顧 Wrapped'],['#kuso','糞作鑑定所・推坑糞作'],['#wishform','推薦一款糞作'],['#songform','我想聽這首（點歌）']].forEach(([h,t])=>add('頁面',t,h,()=>{location.hash=h}));
     const seen=new Set();[...arr(typeof G2!=='undefined'?G2:[]),...arr(G)].forEach(g=>{if(!g||!g.n||seen.has(g.id))return;seen.add(g.id);add('遊戲',g.n,arr(g.t).slice(0,3).join('・'),()=>after('#games',()=>window.FWG.find(g.id)))});
     arr(VN).forEach(v=>v&&add('黑膠',v.t,v.a,()=>window.FWvinylAt?.(v),arr(v.tr)));
     arr(SG).forEach(s=>s&&add('歌回',s.t,[s.a,...arr(s.g).map(g=>String(g).replace(/#/g,''))].filter(Boolean).join('・'),()=>after('#songs',()=>setQ('sgq2',s.t))));

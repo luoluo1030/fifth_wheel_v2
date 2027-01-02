@@ -19,7 +19,7 @@
   const word=String(eg.word||'').trim().toLowerCase();
   if(word)document.addEventListener('input',e=>{if(e.target.matches?.('input[type=search]')&&e.target.value.trim().toLowerCase()===word){e.target.value='';e.target.dispatchEvent(new Event('input',{bubbles:true}));FW.egg.show()}});
 
-  /* ---------- 4.2 默契大考驗 ---------- */
+  /* ---------- 4.2 隨機小問答 ---------- */
   /* 每一題都有代號（r），選項的順序由考卷的種子決定：同一個分享連結在每個人的裝置上都是同一組題目、同樣的順序（R04-08）。
      v 黑膠、s 歌、o／f／k／h 動物的主人／愛吃／特技／討厭、t 標籤＋遊戲、g 四款比時數 */
   const seeded=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.codePointAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/2**32}};
@@ -45,9 +45,9 @@
   const qCode=(seed,L)=>[seed,...L.map(q=>q.r)].join('~');
   const qRead=c=>{const [seed,...R]=String(c||'').slice(0,1500).split('~');if(!/^[a-z0-9]{3,8}$/.test(seed)||!R.length)return null;const L=R.slice(0,10).map(r=>qMake(r,seed));return{seed,L:L.filter(Boolean),lost:L.filter(x=>!x).length}};
   FW.qz={bank:qBank,code:qCode,read:qRead};
-  const RANK=[[10,'伍輪靈魂伴侶'],[8,'資深車手'],[6,'默契及格'],[3,'見習乘客'],[0,'剛上車的新朋友']];
+  const RANK=[[10,'伍輪靈魂伴侶'],[8,'資深車手'],[6,'小問答及格'],[3,'見習乘客'],[0,'剛上車的新朋友']];
   const rankOf=n=>RANK.find(r=>n>=r[0])[1];
-  FW.ren.quiz=[({n,d,id})=>{const[c,x]=FW.cardBase(1080,1080,'伍輪默契大考驗');
+  FW.ren.quiz=[({n,d,id})=>{const[c,x]=FW.cardBase(1080,1080,'伍輪隨機小問答');
         x.textAlign='center';x.fillStyle='#1b1410';x.font='900 260px "Noto Sans TC",sans-serif';x.fillText(String(n),540,430);x.font='900 60px "Noto Sans TC",sans-serif';x.fillText('/ 10 分',540,600);
         x.fillStyle='#ffd23f';x.fillRect(190,680,700,110);x.strokeStyle='#1b1410';x.lineWidth=6;x.strokeRect(190,680,700,110);x.fillStyle='#1b1410';x.font='900 54px "Noto Sans TC",sans-serif';x.fillText(rankOf(n),540,737);
         x.font='700 32px "Noto Sans TC",sans-serif';x.fillText('護照 '+id+'・'+d.replace(/-/g,'/'),540,880);x.fillText('來挑戰 → luoluo1030.github.io/fifth_wheel_v2',540,950);return c}];
@@ -71,15 +71,15 @@
       const b=e.target.closest('[data-q]');if(!b)return;
       if(b.dataset.q==='again'||b.dataset.q==='start')start();if(b.dataset.q==='from')start(from);if(b.dataset.q==='hclr'){hset([]);b.closest('.fw-qhis').remove();return}
       if(b.dataset.q==='share'){const u=new URL(document.baseURI.split(/[?#]/)[0]);u.searchParams.set('quiz',qCode(seed,Q));if(FW.i18n?.get()==='en')u.searchParams.set('lang','en');u.hash='fans';
-        if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'伍輪默契大考驗',url:u.href});return}catch(e){if(e?.name==='AbortError')return}}copy(u.href,b,'✅ 考卷連結已複製');return}
-      if(b.dataset.q==='card'){const n=+box.dataset.score||0;FW.give(b,'quiz',ymd+'-'+n,`默契大考驗 ${n} 分`,{n,d:ymd,id:FW.pass.get().id},FW.fname('默契測驗',n+'分'))}});
+        if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'伍輪隨機小問答',url:u.href});return}catch(e){if(e?.name==='AbortError')return}}copy(u.href,b,'✅ 考卷連結已複製');return}
+      if(b.dataset.q==='card'){const n=+box.dataset.score||0;FW.give(b,'quiz',ymd+'-'+n,`隨機小問答 ${n} 分`,{n,d:ymd,id:FW.pass.get().id},FW.fname('隨機小問答',n+'分'))}});
     box.addEventListener('change',e=>{if(e.target.matches('[data-qauto]'))auto=e.target.checked});
     // 去展館看答案時留一顆「回到考卷」，考卷還在原本那一頁
     const ret=()=>{document.getElementById('fw-qret')?.remove();const b=document.createElement('button');b.id='fw-qret';b.type='button';b.className='btn p';b.textContent='回到考卷';b.onclick=()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='#fans';setTimeout(()=>window.FWshop?.('quiz'),250);b.remove()};document.body.append(b);
       setTimeout(()=>addEventListener('hashchange',function f(){if(location.hash==='#fans'){b.remove();removeEventListener('hashchange',f)}}),600)};
     from=qRead(new URLSearchParams(location.search).get('quiz'));
     box.innerHTML=from?.L.length?`<p><b>朋友傳來一份考卷，共 ${from.L.length} 題。</b>你們的題目和順序一樣，考完再比分數。</p>${from.lost?`<p class="small">有 ${from.lost} 題的館藏已經撤下，所以少了幾題。</p>`:''}<p class="fw-act"><button class="btn p" type="button" data-q="from">開始作答</button><button class="btn" type="button" data-q="start">改考隨機題目</button></p>`:
-      `<p>10 題隨機出題，題目來自黑膠、遊戲圖鑑、歌回和動物夥伴。考完可以下載成績卡，也可以把同一份考卷傳給朋友。</p><p class="fw-act"><button class="btn p" type="button" data-q="start">開始測驗</button></p>${hisHTML()}`;
+      `<p>10 題隨機出題，題目來自黑膠、遊戲圖鑑、歌回和動物夥伴。考完可以下載成績卡，也可以把同一份考卷傳給朋友。</p><p class="fw-act"><button class="btn p" type="button" data-q="start">開始作答</button></p>${hisHTML()}`;
     if(from?.L.length&&location.hash==='#fans')addEventListener('load',()=>setTimeout(()=>window.FWshop?.('quiz'),300))};
 
   /* ---------- 4.2 粉絲護照 ---------- */
@@ -94,7 +94,7 @@
     const covers=()=>`<div class="fw-cvs" role="group" aria-label="護照封面">${FW.pass.covers.map(([t,d],i)=>{const ok=p.days.length>=d;return `<button type="button" data-cvp="${i}" aria-pressed="${i===cv}"${ok?'':' disabled'}><img src="assets/shop/pc${i}.webp" alt="" width="180" height="226" loading="lazy"><b>${t}</b><small>${ok?(i===cv?'使用中':'點一下換上'):`來訪滿 ${d} 天，還差 ${d-p.days.length} 天`}</small></button>`}).join('')}</div>`;
     const ti=(t,h)=>new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',...(h?{hour:'2-digit',minute:'2-digit',hour12:false}:{})}).format(t);
     const lims=()=>`<div class="lm-n"><p>在下面的時間打開網站就會蓋章，每年一枚（台灣時間）。</p><ul>${FW.pass.lims().filter(x=>x.y).sort((a,b)=>a.from-b.from).map(x=>{const h=x.k==='last',a=ti(x.from,h),b=ti(h?x.to:x.to-1,h);return `<li><b>${x.y} ${x.n}</b><span>${a===b?a:a+' 到 '+b}</span>${x.now?'<em>現在</em>':''}</li>`}).join('')}</ul></div>`;
-    box.innerHTML=`<div class="fw-pp"><div><small>護照號碼</small><b>${esc(p.id)}</b></div><div><small>來訪</small><b>${p.days.length} 天</b></div><div><small>測驗最高</small><b>${p.quiz} 分</b></div><div><small>看過唱片</small><b>${p.vinyl.length} 張</b></div><div><small>推坑</small><b>${p.wish} 次</b></div></div>${ptab===4?'':window.FWframe?.mini(p)||''}
+    box.innerHTML=`<div class="fw-pp"><div><small>護照號碼</small><b>${esc(p.id)}</b></div><div><small>來訪</small><b>${p.days.length} 天</b></div><div><small>小問答最高</small><b>${p.quiz} 分</b></div><div><small>看過唱片</small><b>${p.vinyl.length} 張</b></div><div><small>推坑</small><b>${p.wish} 次</b></div></div>${ptab===4?'':window.FWframe?.mini(p)||''}
       <div class="fw-qn fw-ptb" role="group" aria-label="護照右頁">${PORD.map(i=>`<button type="button" data-ptab="${i}" aria-pressed="${i===ptab}">${['徽章','收藏成就','換封面','限定章','展示框','入館紀錄','隱藏成就','館長留言','展館印章'][i]}<small>${[()=>n(b=>!b.need&&!b.lim&&!b.hid),()=>n(b=>b.need),()=>'',()=>all.filter(b=>b.lim).length+' 枚',()=>'',()=>p.days.length+' 天',()=>n(b=>b.hid),()=>'',()=>window.FWbook?.halls(p)||''][i]()}</small></button>`).join('')}</div><div class="fw-pgr"><button type="button" class="btn" data-pgo="-1"${ptab===PORD[0]?' disabled':''}>‹ 上一頁</button><span aria-live="polite">第 ${PORD.indexOf(ptab)+1} 頁，共 ${PORD.length} 頁</span><button type="button" class="btn" data-pgo="1"${ptab===PORD[PORD.length-1]?' disabled':''}>下一頁 ›</button></div>${ptab===2?covers():ptab===4?window.FWframe?.ui(p)||'':ptab===5||ptab>6?window.FWbook?.page(ptab,p)||'':''}<div class="fw-bdg"${[2,4,5,7,8].includes(ptab)?' hidden':''}>${bs.map(b=>`<span class="${b.on?'on':''}" title="${esc(b.d)}"><i>${b.on?b.i:'🔒'}</i>${esc(b.t)}<small>${esc(b.d)}</small></span>`).join('')}${ptab===3?lims():''}</div>
       <p class="fw-act"><button class="btn p" type="button" data-ps="card">📸 下載護照卡</button><a class="btn" href="#keep">打開紀念品櫃</a><button class="btn" type="button" data-ps="exp">匯出代碼</button><button class="btn" type="button" data-ps="imp">匯入代碼</button><button class="btn" type="button" data-ps="file">下載備份檔</button>${FW.pass.bak()?'<button class="btn" type="button" data-ps="undo">退回匯入前</button>':''}</p><p class="fw-psm" role="status"></p>
       <p class="small" style="color:var(--soft);margin:0">不用註冊，紀錄存在這台裝置的瀏覽器。換手機前先「匯出代碼」或下載備份檔，到新手機「匯入代碼」就能接續。清除瀏覽器資料會一起清掉。代碼和備份檔裡有你寫的時光膠囊和紀念日，不要貼給別人。</p>`;window.FWframe?.after(box)};
@@ -115,7 +115,7 @@
     d.innerHTML=`<h3>匯入護照</h3><label>貼上護照代碼（FW1. 開頭）<textarea rows="3" spellcheck="false" autocomplete="off"></textarea></label><label class="fw-ipf">或選備份檔 <input type="file" accept=".txt,text/plain"></label><div class="fw-ipv"></div><p class="fw-ipm" role="status"></p>`;d.showModal()};
   const look=d=>{const t=d.querySelector('textarea').value.trim(),v=d.querySelector('.fw-ipv'),m=d.querySelector('.fw-ipm');v.innerHTML=m.textContent='';if(!t)return;const r=FW.pass.peek(t);
     if(!r){m.textContent='代碼看起來不對，請確認有完整複製';return}const n=r.merge(r.cur.id),cnt=p=>FW.pass.badges(p).filter(b=>b.on).length;
-    v.innerHTML=`<table><tr><th></th><th>這台</th><th>匯入的</th><th>合併後</th></tr>${[['來訪天數',p=>p.days.length],['測驗最高',p=>p.quiz],['看過唱片',p=>p.vinyl.length],['推坑次數',p=>p.wish],['徽章',cnt],['紀念品',p=>Object.keys(p.kp.s).length],['時光膠囊',p=>Object.values(p.kp.c).filter(c=>!c.x).length]].map(([l,f])=>`<tr><th>${l}</th><td>${f(r.cur)}</td><td>${f(r.inc)}</td><td><b>${f(n)}</b></td></tr>`).join('')}</table>
+    v.innerHTML=`<table><tr><th></th><th>這台</th><th>匯入的</th><th>合併後</th></tr>${[['來訪天數',p=>p.days.length],['小問答最高',p=>p.quiz],['看過唱片',p=>p.vinyl.length],['推坑次數',p=>p.wish],['徽章',cnt],['紀念品',p=>Object.keys(p.kp.s).length],['時光膠囊',p=>Object.values(p.kp.c).filter(c=>!c.x).length]].map(([l,f])=>`<tr><th>${l}</th><td>${f(r.cur)}</td><td>${f(r.inc)}</td><td><b>${f(n)}</b></td></tr>`).join('')}</table>
       ${r.idok&&r.inc.id!==r.cur.id?`<fieldset><legend>合併後用哪個護照號碼</legend><label><input type="radio" name="ipid" value="cur" checked> 這台的 ${esc(r.cur.id)}</label><label><input type="radio" name="ipid" value="inc"> 匯入的 ${esc(r.inc.id)}</label></fieldset>`:''}<p class="fw-act"><button class="btn p" type="button" data-ipok>合併進這台</button></p>`};
   document.addEventListener('click',async e=>{const b=e.target.closest('[data-ps]');if(!b)return;const k=b.dataset.ps;
     if(k==='exp')copy(FW.pass.exp(),b,'✅ 代碼已複製');
@@ -124,7 +124,7 @@
     if(k==='undo'){const ok=FW.pass.undo();pass();psay(ok?'已經回到匯入前的紀錄':'沒有退回成功，這台瀏覽器現在存不了東西')}
     if(k==='card'){const p=FW.pass.get();const bs=FW.pass.badges(p).filter(x=>x.on);const[c,x]=FW.cardBase(1080,1350,'伍輪粉絲護照');
       x.font='900 72px "Noto Sans TC",sans-serif';x.fillText(p.id,60,230);x.font='700 36px "Noto Sans TC",sans-serif';
-      [['來訪',p.days.length+' 天'],['測驗最高',p.quiz+' 分'],['看過唱片',p.vinyl.length+' 張'],['推坑',p.wish+' 次']].forEach(([l,v],i)=>{const X=60+(i%2)*500,Y=330+Math.floor(i/2)*110;x.fillStyle='#5e5246';x.fillText(l,X,Y);x.fillStyle='#1b1410';x.font='900 48px "Noto Sans TC",sans-serif';x.fillText(v,X+200,Y);x.font='700 36px "Noto Sans TC",sans-serif'});
+      [['來訪',p.days.length+' 天'],['小問答最高',p.quiz+' 分'],['看過唱片',p.vinyl.length+' 張'],['推坑',p.wish+' 次']].forEach(([l,v],i)=>{const X=60+(i%2)*500,Y=330+Math.floor(i/2)*110;x.fillStyle='#5e5246';x.fillText(l,X,Y);x.fillStyle='#1b1410';x.font='900 48px "Noto Sans TC",sans-serif';x.fillText(v,X+200,Y);x.font='700 36px "Noto Sans TC",sans-serif'});
       x.fillText(`徽章 ${bs.length} 枚`,60,600);const fr=window.FWframe?.pick(p)||[];if(fr.length)x.drawImage(await FWframe.paint(fr.map(b=>b.k),FWK.tpe().slice(0,4)),60,640,960,599);else bs.filter(b=>!b.lim).slice(0,12).forEach((g,i)=>{const X=60+(i%4)*245,Y=650+Math.floor(i/4)*200;x.strokeStyle='#1b1410';x.lineWidth=4;x.strokeRect(X,Y,225,180);x.font='72px sans-serif';x.textAlign='center';x.fillText(g.i,X+112,Y+70);x.font='700 28px "Noto Sans TC",sans-serif';x.fillText(FW.fitText(x,g.t,210),X+112,Y+145);x.textAlign='left'});
       FW.shareSay(b,await FW.shareCanvas(c,FW.fname('護照',p.id)))}});
 

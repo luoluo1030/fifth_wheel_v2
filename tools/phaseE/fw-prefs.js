@@ -41,7 +41,7 @@
     const b=document.createElement('button');b.type='button';b.className='btn fw-hq';b.textContent='載入高畫質照片';b.onclick=()=>big(x);x.append(b)};
   const look=()=>{if(!P.p.hq)return;const L=[...document.querySelectorAll('dialog[open]')];if(!L.length)P.full=false;L.forEach(add)};
   let t;new MutationObserver(()=>{if(P.p.hq&&!t)t=setTimeout(()=>{t=0;look()},150)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
-  // 默契大考驗（fw4-glue.js）的英文，那支比翻譯先載入，所以放這裡
+  // 隨機小問答（fw4-glue.js）的英文，那支比翻譯先載入，所以放這裡
   FWK.en({'把這份考卷傳給朋友':'Send this quiz to a friend','換一份再考':'Take a new quiz','✅ 考卷連結已複製':'✅ Quiz link copied','連結只帶題目，朋友看不到你的作答和分數。':'The link holds only the questions. Friends cannot see your answers or score.','再考同一份':'Take this one again','清除成績紀錄':'Clear scores','回到考卷':'Back to the quiz','你們的題目和順序一樣，考完再比分數。':'You both get the same questions in the same order. Compare scores afterwards.','開始作答':'Start','改考隨機題目':'Take a random quiz instead',
     '10 題隨機出題，題目來自黑膠、遊戲圖鑑、歌回和動物夥伴。考完可以下載成績卡，也可以把同一份考卷傳給朋友。':'Ten random questions from the vinyl, game, karaoke and pet collections. Download a score card afterwards, or send the same quiz to a friend.'},[[/^歷次成績（(\d+) 次）$/,(m,n)=>`Past scores (${n})`],[/^朋友傳來一份考卷，共 (\d+) 題。$/,(m,n)=>`A friend sent you a quiz with ${n} questions.`],[/^有 (\d+) 題的館藏已經撤下，所以少了幾題。$/,(m,n)=>`${n} questions were dropped because the items are no longer on display.`],[/^(\d+) 分$/,(m,n)=>`${n} pts`]]);
   FWK.en({'參觀設定':'Visit settings','⚙ 參觀設定':'⚙ Visit settings','只存在這台裝置，換到別的展館或重新整理都會記得。':'Saved on this device only. They stay on in every room and after a reload.','文字大小':'Text size','標準':'Standard','放大':'Large','特大':'Extra large','動畫':'Animation','完整':'Full','簡化':'Reduced','關閉':'Off',
