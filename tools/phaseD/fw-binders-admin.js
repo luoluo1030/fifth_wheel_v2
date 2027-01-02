@@ -214,7 +214,7 @@ function startBinders(){if(!$('cbBox'))return;
     const bb=t.closest('[data-cbwb]');if(bb){cbwPick(bb.dataset.cbwb);return}
     if(t.id==='cbwNew'){cbwForm();return}if(t.id==='cbwEdit'){cbwForm(cbCur());return}
     if(t.closest('[data-cbwfx]')){$('cbwForm').innerHTML='';return}
-    const rm=t.closest('[data-cbwrm]');if(rm){const f=$('cbwF');f.querySelector(`[name="${rm.dataset.cbwrm}"]`).value='';const ph=f.querySelector(`[data-cbwimg="${rm.dataset.cbwrm}"]`).closest('label').querySelector('.ph');ph.style.backgroundImage='';ph.textContent='📷';rm.remove();return}
+    const rm=t.closest('[data-cbwrm]');if(rm){const f=$('cbwF');FW.upOff(f,rm.dataset.cbwrm);f.querySelector(`[name="${rm.dataset.cbwrm}"]`).value='';const ph=f.querySelector(`[data-cbwimg="${rm.dataset.cbwrm}"]`).closest('label').querySelector('.ph');ph.style.backgroundImage='';ph.textContent='📷';rm.remove();return}
     if(t.id==='cbwDel'){if(!twoStep(t,'確定刪除？卡片本身不會刪'))return;try{const r=db.doc('binders/'+$('cbwF').dataset.id);await FW.tm?.snap(r,'刪除');await r.delete();CBW.dirty=0;CBW.id='';$('cbwForm').innerHTML='';toast('已刪除卡冊')}catch(x){toast('刪除失敗')}return}
     if(t.id==='cbwSave'){const b=cbCur();if(!b)return;t.disabled=true;if(await save(db.doc('binders/'+b.id),{...b,sl:{...CBW.sl}},'卡冊已存檔，約 3 分鐘後會更新到網站',{base:{sl:CBW.base}})){CBW.dirty=0;CBW.sl={...(cbCur()?.sl||{})};CBW.base={...CBW.sl};cbwPool();cbwBook();cbwDirty()}else t.disabled=false;return}
     if(t.id==='cbwUndo'){CBW.sl={...(cbCur()?.sl||{})};CBW.base={...CBW.sl};CBW.dirty=0;CBW.hold=null;cbwPool();cbwBook();cbwDirty();return}

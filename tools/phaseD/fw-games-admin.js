@@ -38,7 +38,8 @@ function renderRv(){gmDraw()}
 function renderGp(){gmDraw()}
 
 /* ---------- 填寫畫面 ---------- */
-const gmSig=f=>f?JSON.stringify([[...new FormData(f)],[...f.querySelectorAll('.scr input')].map(x=>x.dataset.set),f.dataset.tg||'']):'';
+// 短評、受害者名單這些欄位（fw-more-admin.js）沒有 name，FormData 讀不到，要另外算進來
+const gmSig=f=>f?JSON.stringify([[...new FormData(f)],[...f.querySelectorAll('[data-mf],[data-mg]')].map(x=>x.type==='checkbox'?x.checked:x.value),[...f.querySelectorAll('.scr input')].map(x=>x.dataset.set),f.dataset.tg||'']):'';
 const gmDirty=k=>{const f=$(k+'Form');return!!f&&gmSig(f)!==GM.sig[k]};
 function gmGp(w){openGp(GM.id,w);const f=$('gpForm'),r=GPS[gpCur],who=GM.who;f.dataset.id=gpCur;f.classList.add('gmf');
   f.querySelector('.rvh').insertAdjacentHTML('afterbegin','<b class="gmh">🎮 遊戲進度</b>');f.querySelector('.btn.p').remove();f.querySelector('[data-cancel]').remove();
@@ -54,6 +55,8 @@ function gmFill(){const id=GM.id,w=GM.who,g=gmInfo(id,w);
     <div class="days" role="group" aria-label="填誰的">${[...MEM.filter(m=>m.k==='l'||m.k==='n').map(m=>[m.k,m.name]),['w','伍輪全員']].map(([k,n])=>`<button type="button" data-gmp="${esc(k)}" aria-pressed="${k===w}">${esc(n)}${gmOwn(RVS,id,k)||gmOwn(GPS,id,k)?' ✓':''}</button>`).join('')}</div></div>`;
   gmGp(gmOwn(GPS,id,w)?w:gmOwn(GPS,id,'w')?'w':w);gmRv();
   const i=GM.list.indexOf(id);$('gmNext').hidden=i<0||i>=GM.list.length-1}
+// 刪掉其中一邊之後：另一邊還有沒存的內容就只重畫刪掉的那邊
+function gmAfterDel(k){if(!GM.id)return;if(!gmDirty(k==='rv'?'gp':'rv'))return gmFill();if(k==='rv')gmRv();else gmGp(gmOwn(GPS,GM.id,GM.who)?GM.who:gmOwn(GPS,GM.id,'w')?'w':GM.who)}
 const gmOwn=(S,id,k)=>Object.values(S).some(r=>String(r.id)===String(id)&&r.who===k);
 function gmOpen(id,w,sec){id=String(id);if(!gmLeave())return false;if($('gmEd').hidden)GM.y=scrollY;
   GM.id=id;GM.who=w||(GM.w&&GM.w!=='w'?GM.w:gmMine());$('gmWall').hidden=true;$('gmEd').hidden=false;gmFill();

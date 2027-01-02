@@ -61,7 +61,7 @@ function startTreasure(){if(!$('eaList'))return;db.collection('eats').onSnapshot
       $('eaF').querySelector('[name="img"]').value=up.id;const ph=e.target.closest('label').querySelector('.ph');ph.style.backgroundImage=`url('${blob(up.id)}')`;ph.textContent='';$('eaMsg').textContent='已上傳，記得按存檔'}
     catch(x){console.warn(x);if(G.ok())$('eaMsg').textContent=x&&x.fwCancel?'已取消':'上傳失敗：'+(x&&x.message||'')}finally{G.end();e.target.value=''}});
   $('eaEdit').addEventListener('click',async e=>{if(e.target.id==='eaX'){$('eaEdit').innerHTML='';return}
-    if(e.target.id==='eaNoImg'){const f=$('eaF');f.querySelector('[name="img"]').value='';const ph=f.querySelector('.pthumb .ph');ph.style.backgroundImage='';ph.textContent='📷';e.target.remove();$('eaMsg').textContent='照片已移除，記得按存檔';return}
+    if(e.target.id==='eaNoImg'){const f=$('eaF');FW.upOff(f,'img');f.querySelector('[name="img"]').value='';const ph=f.querySelector('.pthumb .ph');ph.style.backgroundImage='';ph.textContent='📷';e.target.remove();$('eaMsg').textContent='照片已移除，記得按存檔';return}
     if(e.target.id==='eaDel'){if(!twoStep(e.target,'確定刪除這道推薦？'))return;
       try{const r=db.doc('eats/'+$('eaF').dataset.id);await FW.tm?.snap(r,'刪除');await r.delete();$('eaEdit').innerHTML='';toast('已刪除')}catch(x){toast('刪除失敗')}}});
   $('eaEdit').addEventListener('submit',async e=>{e.preventDefault();const F=new FormData(e.target);const d={id:e.target.dataset.id||newId('ea')};

@@ -67,7 +67,7 @@
   document.addEventListener('input',e=>{if(e.isTrusted&&editStart==null)editStart=now()},true);
   const fmt=ms=>new Date(ms).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
   async function guard(r,path,getMe){
-    if(SKIP.test(path)||editStart==null)return;
+    if(SKIP.test(path)||editStart==null||FW.gh?.grouped?.(path))return; // 整組存檔（合併卡牌）有自己的衝突檢查，不能只擋下其中一筆
     let cur;try{const s=await r.get();cur=s.exists?s.data():null}catch(e){return} // 讀不到就不擋，維持原本行為
     const at=cur?.at??(cur?.updated_at?Date.parse(cur.updated_at):null);
     if(!(at>editStart)||cur?.by===getMe())return;
@@ -83,10 +83,15 @@
     d.querySelector('p').textContent=msg;const [b1,b0]=d.querySelectorAll('button');b1.textContent=yes;b0.textContent=no;
     const end=v=>{d.close();d.remove();res(v)};b1.onclick=()=>end(true);b0.onclick=()=>end(false);d.addEventListener('cancel',e=>{e.preventDefault();end(false)});
     document.body.append(d);d.showModal();b0.focus()})}
-  const saved=()=>{if(editStart==null)return;editStart=null;draftClear()};
+  // 這次存檔是從哪裡送出的：只清那張表單的草稿，其他還沒存的表單留著
+  let SRC=null;
+  const from=f=>{SRC={c:f?ctxOf(f):null,t:now()}};
+  document.addEventListener('click',e=>{const b=e.target instanceof Element&&e.target.closest('button,[role=button],input[type=submit]');if(b)from(b.closest('form'))},true);
+  document.addEventListener('submit',e=>from(e.target),true);
+  const saved=src=>{if(editStart==null)return;editStart=null;draftSaved(src||{c:null,t:now()})};
   function lockDoc(r,path,getMe){return{id:r.id,path,get:(...a)=>r.get(...a),onSnapshot:(...a)=>r.onSnapshot(...a),
-    set:async(d,o)=>{await guard(r,path,getMe);const x=await(o===undefined?r.set(d):r.set(d,o));if(!SKIP.test(path))saved();return x},
-    update:async d=>{await guard(r,path,getMe);const x=await r.update(d);if(!SKIP.test(path))saved();return x},
+    set:async(d,o)=>{const src=SRC;await guard(r,path,getMe);const x=await(o===undefined?r.set(d):r.set(d,o));if(!SKIP.test(path))saved(src);return x},
+    update:async d=>{const src=SRC;await guard(r,path,getMe);const x=await r.update(d);if(!SKIP.test(path))saved(src);return x},
     delete:(...a)=>r.delete(...a)}}
   function lockCol(c,path,getMe){const w={doc:id=>lockDoc(c.doc(id),path+'/'+id,getMe)};for(const k of ['where','orderBy','limit','limitToLast','startAt','startAfter','endAt','endBefore','get','onSnapshot'])if(typeof c[k]==='function')w[k]=(...a)=>c[k](...a);return w}
   FW.lockWrap=(d,getMe=()=>null)=>({doc:p=>lockDoc(d.doc(p),p,getMe),collection:p=>lockCol(d.collection(p),p,getMe)});
@@ -106,6 +111,10 @@
     pend[keyOf(el)]={v:el.type==='checkbox'||el.type==='radio'?el.checked:el.value,c:ctxOf(el),at:now()};
     if(!tm)tm=setTimeout(()=>{tm=null;write({...read(),...pend});pend={}},1000)},true);
   function draftClear(){pend={};clearTimeout(tm);tm=null;write({})}
+  // 存好之後：清掉那張表單在送出前打的草稿；不是從表單送出的，就清掉畫面上看得到的那些
+  function draftSaved({c,t}){const o={...read(),...pend};pend={};clearTimeout(tm);tm=null;
+    for(const [k,x] of Object.entries(o)){if(x.at>t)continue;const el=c==null?elOf(k):null;if(c!=null?x.c===c:el&&ctxOf(el)===x.c&&el.getClientRects().length)delete o[k]}
+    write(o)}
   function restore(){const o=read();let n=0;
     for(const [id,x] of Object.entries(o)){const el=elOf(id);if(!okEl(el)||ctxOf(el)!==x.c)continue;
       if(el.type==='checkbox'||el.type==='radio')el.checked=!!x.v;else el.value=x.v;

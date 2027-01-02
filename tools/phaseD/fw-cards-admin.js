@@ -82,6 +82,7 @@ function startCards(){if(!$('cdList'))return;db.collection('cards').onSnapshot(s
     if(!cdLand(d.kind,d.land))d.land='';
     if(d.kind!=='frame')d.inc='';
     // 新增時比對重複（卡名＋卡號＋系列＋語言＋類型），已經有就問要不要改成張數相加（fw-cards-bulk.js）
-    if(!e.target.dataset.id&&!e.target.dataset.force&&typeof cdFindDup==='function'){const hit=cdFindDup(d);if(hit){
+    if(!e.target.dataset.id&&!e.target.dataset.force&&typeof cdFindDup==='function'){const hit=cdFindDup(d);if(hit){const df=cdDiffs([d,hit]);if(df.length){
+      $('cdMsg').innerHTML=`⚠️ 已經有同名同號的卡：<b>${esc(cdLabel(hit))}</b>，但${df.map(([k,n])=>`${n}不同（原本「${esc(cdShow(hit,k))}」、這張「${esc(cdShow(d,k))}」）`).join('、')}，不能把張數加在一起。<button class="btn" type="button" id="cdDupNew">另外新增這一張</button>`;return}
       $('cdMsg').innerHTML=`⚠️ 已經有這張卡：<b>${esc(cdLabel(hit))}</b>（×${+hit.qty||1}）。<button class="btn" type="button" id="cdDupAdd" data-to="${esc(hit.id)}">改成張數 +${d.qty}</button> <button class="btn" type="button" id="cdDupNew">仍然新增一筆</button>`;return}}
     if(await save(db.doc('cards/'+d.id),d,'卡牌已存檔，約 3 分鐘後會更新到網站'))cdClose(d.id)})}
