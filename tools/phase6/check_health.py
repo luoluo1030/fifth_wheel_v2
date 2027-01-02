@@ -8,12 +8,15 @@ OFF='--offline' in sys.argv
 S=html();arr=lambda x:x if isinstance(x,list) else []
 TPE=datetime.timezone(datetime.timedelta(hours=8));today=datetime.datetime.now(TPE).date()
 out={'at':datetime.datetime.now(TPE).isoformat(timespec='minutes'),'images':[],'fields':[],'dead':[],'days':[],'milestones':[],'spotify':[],'spotify_wait':''}
+def there(v):
+    if os.path.exists(os.path.join(ROOT,v)):return True
+    b=os.path.join(ROOT,os.path.splitext(v)[0]);return all(os.path.exists(b+x) for x in ('_thumb_400w.webp','_full_1200w.webp'))
 # 1. 本機圖片
 for name,keys in (('VN',('f','b')),('PETS',('cover',))):
     for x in arr(const(S,name)):
         for k in keys:
             v=x.get(k) if isinstance(x,dict) else None
-            if isinstance(v,str) and v and not v.startswith('http') and not os.path.exists(os.path.join(ROOT,v)):out['images'].append({'where':f"{name}:{x.get('t') or x.get('name')}",'path':v})
+            if isinstance(v,str) and v and not v.startswith('http') and not there(v):out['images'].append({'where':f"{name}:{x.get('t') or x.get('name')}",'path':v})
 m=re.search(r'^const CV=new Set\(\[(.*?)\]\)',S,re.M)
 for i in (re.findall(r'\d+',m.group(1)) if m else []):
     if not os.path.exists(os.path.join(ROOT,'covers',i+'.jpg')):out['images'].append({'where':'covers','path':f'covers/{i}.jpg'})
@@ -26,9 +29,6 @@ def refs(v):
         for x in v.values():yield from refs(x)
     elif isinstance(v,list):
         for x in v:yield from refs(x)
-def there(v):
-    if os.path.exists(os.path.join(ROOT,v)):return True
-    b=os.path.join(ROOT,os.path.splitext(v)[0]);return all(os.path.exists(b+x) for x in ('_thumb_400w.webp','_full_1200w.webp'))
 def load(p):
     try:return json.load(open(os.path.join(ROOT,p),encoding='utf-8'))
     except FileNotFoundError:return []

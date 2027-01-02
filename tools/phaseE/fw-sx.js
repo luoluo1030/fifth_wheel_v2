@@ -6,7 +6,7 @@
   const KIND={slab:'鑑定卡',pack:'卡包',frame:'卡框',promo:'特典'};
   (window.FWSX=window.FWSX||[]).push(add=>{
     // 卡牌資料改成用到才下載：第一次搜尋時先抓，抓完重建索引、重畫目前的結果（只試一次，避免失敗時一直重抓）
-    if(!A('CD').length&&window.FWcardsLoad&&!window.FWsxCD){window.FWsxCD=1;window.FWcardsLoad().then(a=>{if(!a||!a.length)return;window.FW?.palette?.build?.();const q=document.getElementById('fwkq');if(q?.value)q.dispatchEvent(new Event('input'))})}
+    if(!A('CD').length&&window.FWcardsLoad&&!window.FWsxCD){window.FWsxCD=1;window.FWcardsLoad().catch(()=>null).then(a=>{if(!a||!a.length){setTimeout(()=>window.FWsxCD=0,5000);return}window.FW?.palette?.build?.();const q=document.getElementById('fwkq');if(q?.value)q.dispatchEvent(new Event('input'))})}
     A('CD').forEach(c=>c&&add('卡牌',c.n,J(KIND[c.kind],c.set,c.no),Object.assign(go('#cards',()=>window.FWcards?.open(c.id)),{cid:c.id})));
     A('TS').forEach(t=>t&&add('盒玩',t.n,J(t.ser,t.br),go('#toys',()=>window.FWtoys?.open(t.id))));
     A('OF').forEach(o=>o&&add('穿搭',o.t||o.d,J(o.d!==o.t&&o.d,o.sub),go('#closet',()=>window.FWcloset?.open(o.id))));
@@ -20,6 +20,8 @@
     (window.FWstore?.list()||[]).forEach(x=>add('商品',x.n,x.st==='sold'?'已售出':'移動商店',go('#store',()=>window.FWstore.open(x.id))));
     A('TL').forEach(x=>x&&add('年表',x.t,x.d,go('#timeline',()=>window.FWtl?.open(x.id))));
   });
+  // 第一次沒抓到（斷線）：隔 5 秒後再打字就重抓，不用重新整理
+  document.addEventListener('input',e=>{if(e.target.id==='fwkq'&&!A('CD').length&&window.FWsxCD===0)window.FW?.palette?.build?.()},true);
   /* 同一個字（例如「伊布」）可能對到幾十張卡：卡牌只列前 6 張，後面放一列「到卡牌櫃看全部」，其他分類才不會被擠掉 */
   window.FWSXpost=(res,raw)=>{const C=res.filter(r=>r.k==='卡牌');if(C.length<=6)return res.slice(0,30);
     const keep=new Set(C.slice(0,6));const out=[];let put=false;

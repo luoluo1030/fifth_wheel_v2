@@ -174,7 +174,7 @@
     box.querySelector('form')?.addEventListener('submit',async e=>{e.preventDefault();const nick=e.target.nick.value.trim().slice(0,20);if(!nick)return;
       if(Date.now()>=end){e.target.outerHTML='<p class="lvo" role="status">領取時間已經結束了，下次活動再來！</p>';return}   // 分頁放著沒關，送出前再確認一次
       let h=0;for(const ch of nick+ev.t)h=(h*31+ch.codePointAt(0))>>>0;const seat=String(h%999+1).padStart(3,'0');
-      FW.give(e.target.querySelector('button'),'bp',String(ev.at).slice(0,10)+'-'+h.toString(36),`登機證：${ev.t}`,{nick,t:ev.t,at:ev.at,seat},FW.fname('登機證',ev.t,nick))});
+      FW.give(e.target.querySelector('button'),'bp',String(ev.at).slice(0,16)+'-'+h.toString(36),`登機證：${ev.t}`,{nick,t:ev.t,at:ev.at,seat},FW.fname('登機證',ev.t,String(ev.at).slice(5,16).replace(/\D/g,''),nick))});
     // 到了開放時間自己換成領取表單、活動開始 6 小時後自己收起來，不用重新整理
     clearTimeout(ticket.t);ticket.t=setTimeout(ticket,open?end-now+500:Math.min(evAt(ev)-48*36e5-now+500,36e5))};
 

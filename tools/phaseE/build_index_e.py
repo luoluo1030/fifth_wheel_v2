@@ -992,7 +992,7 @@ const calUrl=(r,x)=>{const [h,mi]=r.t.split(':').map(Number),n=+r.dur||180,tv='h
 rep("const live=!tb&&n.k===0&&mins>=tmin(n.r.t);A.textContent=live?'現在應該在開台':(n.k===0?", "A.textContent=(n.k===0?")
 rep("if(tb||live){c&&c.remove();return}", "if(tb){c&&c.remove();return}")
 rep("c.dataset.at=Date.now()+((n.k*1440+tmin(n.r.t))-mins)*60000;nxcd()};", "c.dataset.at=Date.now()+((n.k*1440+tmin(n.r.t))-mins)*60000;c.dataset.ch=CHN[n.r.who]||'';c.dataset.dur=n.r.dur||'';nxcd()};")
-rep("c.textContent=(m<=0?'⏱ 開台時間到了！':'⏱ 還有 '+", "const tw=window.__tw,st=tw&&tw.st||{},on=c.dataset.ch?st[c.dataset.ch]:st[CHN.l]||st[CHN.n];if(on){c.textContent='';return}c.textContent=(m<=-(+c.dataset.dur||180)?'⏱ 這場的時間已經過了，之後的開台請看週表':m<=0?(!tw?'⏱ 時間到了，正在確認有沒有開台':tw.ok?'⏱ 時間到了，等待開台中':'⏱ 時間到了，暫時無法確認開台狀態'):'⏱ 還有 '+")
+rep("c.textContent=(m<=0?'⏱ 開台時間到了！':'⏱ 還有 '+", "const tw=window.__tw,st=tw&&tw.st||{},on=c.dataset.ch?st[c.dataset.ch]:st[CHN.l]||st[CHN.n];if(on){c.textContent='';return}c.textContent=(m<=-(+c.dataset.dur||180)?'⏱ 這場的時間已經過了，之後的開台請看週表':m<=0?(!tw?'⏱ 時間到了，正在確認有沒有開台':tw.ok&&!(tw.bad||[]).includes(c.dataset.ch||CHN.l)?'⏱ 時間到了，等待開台中':'⏱ 時間到了，暫時無法確認開台狀態'):'⏱ 還有 '+")
 rep("setInterval(nxcd,30000);", "setInterval(nxcd,30000);document.addEventListener('twitch',nxcd);")
 # 訂閱網址複製不了：把網址攤開、選好，手動也複製得到
 rep("catch(e){b.textContent='請手動複製下面的網址'}", "catch(e){const c=document.getElementById('icsu'),p=c.closest('p');p.hidden=false;getSelection().selectAllChildren(c);b.textContent='請複製下面選好的網址';return}")
@@ -1030,7 +1030,7 @@ rep("const txt=(r,i)=>`<small class=\"rk\">第 ${i} 名</small>", "const txt=(r,
 rep("const say=r=>`${r.s?`<q>${esc(r.s)}</q>`:''}", "const say=r=>`${lvOf(val(r,'kuso'))?`<span class=\"ks-lv\">鑑定等級：${lvOf(val(r,'kuso'))}</span>`:''}${r.s?`<q>${esc(r.s)}</q>`:''}<button class=\"ks-ct\" type=\"button\" data-kcert=\"${RR.indexOf(r)}\">看鑑定證書</button>")
 rep("if(b){km=b.dataset.km;drawK()}});ky.addEventListener", "if(b){km=b.dataset.km;drawK()}});document.querySelector('#kuso .ks-tools [data-km]').addEventListener('click',()=>{km=km==='all'?'kuso':'all';drawK()});ky.addEventListener")
 rep("const e=at();if(!e){km='kuso';drawK();window.FWG.find(r.id);location.hash='#games';return}", "let e=at();if(!e){km='all';drawK();e=at()}if(!e)return;")
-rep("window.FWkuso={open:", "window.FWkuso={rows:RR,D:K5,val,lv:lvOf,name:r=>GM.get(r.id)?.n||r.n||'Steam '+r.id,no:r=>`FW-KS-${(r.d||'').replace(/-/g,'')||'0'}-${r.id}`,pic:r=>CV.has(r.id)?`covers/${r.id}.jpg`:'',open:")
+rep("window.FWkuso={open:", "window.FWkuso={rows:RR,D:K5,val,lv:lvOf,name:r=>GM.get(r.id)?.n||r.n||'Steam '+r.id,no:r=>{const b=o=>`FW-KS-${(o.d||'').replace(/-/g,'')||'0'}-${o.id}`,k=b(r),L=RR.flatMap(o=>[...vers(o)].reverse()).filter(o=>b(o)===k),i=L.findIndex(o=>o.who===r.who&&(o.ver||'')===(r.ver||''));return i>0?`${k}-${i+1}`:k},pic:r=>CV.has(r.id)?`covers/${r.id}.jpg`:'',open:")
 # ---- 遊戲庫搜尋不到（七輪 22）
 rep("`<p>找不到這款，可能${WHO?'大狼':'猩猩'}還沒被它折磨過。</p>`", "window.FWnone('games',q.value.trim()||tg)")
 # ---- 新模組：最近看過＋換日、三分鐘路線、鑑定證書、OBS 總控台
@@ -1041,6 +1041,7 @@ for f in ['fw-seen', 'fw-walk', 'fw-cert', 'fw-obst']:
 rep("if(!r.ok)continue;const t=(await r.text()).trim();ok=true;", "const t=r.ok?(await r.text()).trim():'',live=/^\\d+ (year|month|week|day|hour|minute|second)/i.test(t);if(!live&&!/offline/i.test(t))throw 0;ok=true;L.miss=0;")
 rep("const up=!/offline|error|not found|invalid/i.test(t)&&/\\d/.test(t);", "const up=live;")
 rep("if(up&&!was1&&hero.goTo)hero.goTo(L.s)}catch(e){}}", "if(up&&!was1&&hero.goTo)hero.goTo(L.s)}catch(e){L.miss=(L.miss||0)+1;if(L.miss>=3)set(L,'')}}")
+rep("window.__tw={st:{...ST},ok};", "window.__tw={st:{...ST},ok,bad:LV.filter(L=>L.miss>=3).map(L=>L.c)};")
 # ---- 2026-12-31 外部精修清單補做第一批：場次時間可以換時區、共用小工具和 11 個新模組（CSS 在 fw-b11.css）
 rep("const stT=r=>r.st==='tbd'?'未定':r.t;", "const stT=r=>r.st==='tbd'?'未定':/^\\d{1,2}:\\d\\d$/.test(r.t||'')?`<time data-tz=\"${dateOf(r.d).toISOString().slice(0,10)}T${r.t.padStart(5,'0')}\">${r.t}</time>`:esc(r.t||'');")
 rep('</head>', '<style id="fw-b11">\n' + open(os.path.join(here, 'fw-b11.css'), encoding='utf-8').read() + '</style>\n</head>')

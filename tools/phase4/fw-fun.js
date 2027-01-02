@@ -65,7 +65,7 @@
     // 收藏成就（s:1）：各館看過幾件不同的展品。FW.have＝館藏數量；館藏還不夠達成的先不顯示，夠了自動出現。拿到過就不會再消失（bt 有記）
     ...[['cards','卡牌鑑定師','看過 50 張卡牌',50],['vinyl','唱針守護者','看過 15 張唱片',15],['books','深夜讀書人','看過 10 本藏書',10],['pets','動物溝通師','認識全部的小夥伴',0],
       ['treasure','伍輪美食家','看過 10 件藏寶',10],['gear','硬體研究員','看過 20 件裝備',20],['model','模型鑑賞家','轉過 3 件 3D 模型',3],['films','電影研究社','看過 10 部片的介紹',10]]
-      .map(([k,t,d,n],m)=>{const need=()=>n||FW.have?.[k]||1;return ['c-'+k,'🏅',t,d,p=>p.bt['c-'+k]!=null||pass.count(k,p)>=need(),{h:k==='model'?'toys':k,c:k,m,need}]}),
+      .map(([k,t,d,n],m)=>{const need=()=>n||FW.have?.[k]||1e9;return ['c-'+k,'🏅',t,d,p=>p.bt['c-'+k]!=null||pass.count(k,p)>=need(),{h:k==='model'?'toys':k,c:k,m,need}]}),
     // 隱藏成就（hid）：還沒拿到只顯示提示；拿到之後看得到當時的線索（got）。觸發在 fw-book.js，記在 b；圖是 marks4.webp
     ...[['h-stay','不願離開的旅客','夜深了，還是有人一間接一間地逛。','晚上 7 點到隔天凌晨 3 點之間，一次逛了 5 間展館。'],['h-watch','被監視的人','有時候，是畫在看你。','在異想創意館對著同一幅畫看了 20 秒，沒有移開視線。'],['h-floor','不存在的樓層','電梯裡有一顆鈕，沒有人說得出通往哪裡。','按下大廳電梯裡沒有標示的那顆按鈕。'],
       ['h-dawn','凌晨的訪客','天還沒亮，小夥伴之家好像有動靜。','凌晨 3 點到 7 點之間走進小夥伴之家。'],['h-fifth','第五個人','大廳那張老照片，你數過有幾個人嗎？','在大廳的老照片裡找到第五個人：戴酒紅色貝雷帽的參觀者。'],['h-ticket','遺失的車票','多逛幾間再回大廳，地上可能會有東西。','逛過 3 間展館之後回到大廳，撿起地上的車票。']]
@@ -144,7 +144,9 @@
   FW.shareSay=(b,r)=>{if(!b)return;b.dataset.t??=b.textContent;b.textContent={shared:'✅ 已分享',saved:'✅ 已下載',cancel:'已取消，圖片沒有存下來'}[r]||'⚠️ 圖片做不出來，請再試一次';clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=b.dataset.t;delete b.dataset.t},2600)};
   // 檔名：伍輪_種類_細節_日期.png，去掉不能當檔名的字
   FW.fname=(...a)=>'伍輪_'+[...a.map(x=>String(x??'').replace(/[\\/:*?"<>|\s]+/g,' ').trim().slice(0,24)).filter(Boolean),tpe()].join('_')+'.png';
-  FW.loadImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.decoding='async';if(/^https:/.test(src))i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+  const one=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.decoding='async';if(/^https:/.test(src))i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+  // 收藏照片先用 webp（網站不再放原圖），沒有才用原本的網址
+  FW.loadImg=async src=>{const w=typeof src==='string'&&window.fwImg?fwImg(src,'f'):src;return w!==src&&await one(w)||await one(src)};
   // 圖卡共用底：伍輪黃底＋粗框
   FW.cardBase=(w,h,title)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
     x.fillStyle='#fffaf0';x.fillRect(0,0,w,h);x.fillStyle='#ffd23f';x.fillRect(0,0,w,110);x.strokeStyle='#1b1410';x.lineWidth=10;x.strokeRect(5,5,w-10,h-10);
