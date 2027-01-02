@@ -1770,8 +1770,8 @@ html:lang(en) #songs .scm a{grid-area:auto;justify-self:start;margin-top:6px}
 #timeline .tl-rock::before{display:none}
 @media(max-width:760px){#timeline .tl-dig{background:none}
 #timeline .tl-gauge{padding:6px;border-bottom:3px solid #d6a447;background:#3f231b}
-#timeline .tl-gauge a{padding:4px 7px}
-#timeline .tl-gauge{gap:0;justify-content:space-between}
+#timeline .tl-gauge{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 4px}
+#timeline .tl-gauge a{padding:4px 2px;text-align:center}
 #timeline .tl-surface{padding-inline:60px;background:url(../assets/museum/fern.webp) 3% calc(100% - 4px)/70px no-repeat,url(../assets/museum/fern.webp) 97% calc(100% - 4px)/70px no-repeat,var(--sky)}
 #timeline .tl-tag{max-width:94%}
 #timeline .tl-layer{padding:22px 10px 26px}
@@ -1787,9 +1787,7 @@ html:lang(en) #songs .scm a{grid-area:auto;justify-self:start;margin-top:6px}
 #timeline .tl-surface>div{padding-inline:10px}
 #timeline .tl-surface p{font-size:14px}
 }
-@media(max-width:379px){#timeline .tl-gauge a{padding:4px 3px}
-#timeline .tl-gauge a span{font-size:13px}
-#timeline .tl-surface>div{padding-inline:4px}
+@media(max-width:379px){#timeline .tl-surface>div{padding-inline:4px}
 #timeline .tl-surface p+p b{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){#timeline .tl-jar,#timeline .tl-jar:is(:hover,:focus-visible){transform:none}
@@ -4808,7 +4806,7 @@ header.nav :focus-visible,.fw-tabbar :focus-visible{outline:3px solid #fff;outli
 .nav .sub :is(a,button){border-radius:0}
 .nav nav .sub a:hover{background:#f8dc93}
 }
-.fw-wait :is(.rm-floor,.rm-go,.mu-view,footer){visibility:hidden}
+.fw-boot :is(.rm-floor,.rm-go,.mu-view,footer){visibility:hidden}
 .fw-dx{all:unset;box-sizing:border-box;position:sticky;top:8px;float:right;z-index:9;width:44px;height:44px;margin:8px 8px -52px 0;display:grid;place-items:center;border:2px solid #d6a447;border-radius:50%;background:#6a3b22;color:#fff3dc;font:700 20px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 4px rgba(43,20,16,.45)}
 .fw-dx:hover{background:#8a4f2e}
 .fw-dx:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
@@ -5724,6 +5722,11 @@ body:has(#fw-res) :is(.fw-snr,#fw-picks,#fw-gpt){display:none!important}
 #fans #fw4ps>.fw-pgr{font-size:14px;flex-wrap:nowrap}
 #fans .fw-pgr .btn{padding:4px 8px;white-space:nowrap}
 }
+@media(max-width:480px){.lm-t{flex-wrap:nowrap;gap:8px;left:18px;max-width:none;padding:10px}
+.lm-t .pb-m{width:48px;height:48px}
+.lm-t p{flex:1 1 0;min-width:0}
+.lm-t .btn{flex:none;padding-inline:10px;white-space:nowrap}
+}
 .tr-d{width:min(720px,calc(100vw - 24px));max-width:none!important}
 .tr-d h3,.stp-d h3{margin:0 56px 14px 0;font-size:25px}
 .tr-d p{margin:14px 0 8px}
@@ -6320,6 +6323,7 @@ body:has(#fw-res) :is(.fw-snr,#fw-picks,#fw-gpt){display:none!important}
 html:lang(en) :is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) :is(.gm-tabs,.gm-who)>* span>:is(b,small){white-space:normal}
 html:lang(en) :is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .gm-tabs.gm-tabs>* b{font-size:max(14px,.85em);line-height:1.15}
 html:lang(en) :is(#games,#vinyl,#songs,#cards,#closet,#gear,#timeline,#toys,#want,#treasure,#films,#books,#fanart,#posters,#museum,#kuso,#pets,#petp,#games-roll,#games-tomb,#m-l,#m-n,#vote,#obs-tools,#myshow,#keep,#draw-live,#lost,#gazette,#lexicon,#awards,#show) .gm-who.gm-who>* b{font-size:14px;line-height:1.15}
+input:is([type=checkbox],[type=radio]){color-scheme:light}
 .nav{position:sticky;top:0;z-index:5;background:var(--ban);border-bottom:2px solid var(--line)}
 .navt{display:none}
 .nav .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);flex-wrap:wrap}

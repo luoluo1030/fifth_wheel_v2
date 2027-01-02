@@ -893,7 +893,8 @@ rep("的 Steam 遊戲庫共 ${DS.count} 款，累計遊玩約 ${DS.hrs.toLocaleS
 # 2026-12-30：返回鍵先關彈窗（fw-back.js）。放在最前面，網址直接打開彈窗的頁面也算得到
 rep('<body>', '<body>\n<script id="fw-backjs">\n' + open(os.path.join(here, 'fw-back.js'), encoding='utf-8').read() + '</script>')
 # 2026-12-30：內容還在畫的時候，地板、「去別間逛逛」和頁尾先不顯示，不會先出現再被推下去。程式都跑完（個人頁是資料畫好）就放出來，最多等 5 秒
-rep('</head>', '<style id="fw-wait">.fw-wait :is(.rm-floor,.rm-go,.mu-view,footer){visibility:hidden}</style>\n<script>{const c=document.documentElement.classList,x=()=>c.remove("fw-wait");c.add("fw-wait");document.addEventListener("DOMContentLoaded",()=>/^#m[-\\/][ln]$/.test(location.hash)||setTimeout(x));setTimeout(x,5000)}</script>\n</head>')
+# 標記叫 fw-boot，不能叫 fw-wait：那是卡牌載入動畫的樣式（fw-b11.css），整頁會被套上它的留白，慢的網路上會先內縮再彈回來
+rep('</head>', '<style id="fw-boot">.fw-boot :is(.rm-floor,.rm-go,.mu-view,footer){visibility:hidden}</style>\n<script>{const c=document.documentElement.classList,x=()=>c.remove("fw-boot");c.add("fw-boot");document.addEventListener("DOMContentLoaded",()=>/^#m[-\\/][ln]$/.test(location.hash)||setTimeout(x));setTimeout(x,5000)}</script>\n</head>')
 # 2026-12-30：彈窗右上角固定的 ✕（fw-back.js 放的）、手機先收起一部分的長清單（FWmore，在 fw-fold.js）、太小的按鈕放大
 rep('</head>', '<style id="fw-touch">\n' + open(os.path.join(here, 'fw-touch.css'), encoding='utf-8').read() + '</style>\n</head>')
 # 2026-12-30：首頁夜燈版（fw-homenight.css）。時段要在畫面出來之前就知道，所以把 fw-room.js 的 FWper() 那一行原封不動放進 <head>，分界還是只寫在一個地方
@@ -1125,4 +1126,9 @@ rep("if(up&&!was1&&hero.goTo)hero.goTo(L.s)", "if(up&&!was1&&L.s!=null&&hero.goT
 # 2027-01-02：各館的大名牌按鈕和館名圖示（fw-plates.js／.css），要在每一館的按鈕都畫好之後
 rep('</head>', '<style id="fw-platescss">\n' + open(os.path.join(here, 'fw-plates.css'), encoding='utf-8').read().replace('@ROOM 由', '＠ROOM 由').replace('@ROOM', ONROOM) + '</style>\n</head>')
 rep('</body>', '<script id="fw-platesjs">\n' + open(os.path.join(here, 'fw-plates.js'), encoding='utf-8').read() + '</script>\n</body>')
+# 2027-01-02：查不到開台狀態時的說明。原本是舊版網站留下的字，叫人去「伍輪官網」，但觀眾已經在官網上了
+rep('這個網址看不到即時狀態，請到 Twitch 看看有沒有開台', '暫時查不到開台狀態，請到 Twitch 看看有沒有開台')
+s, n = re.subn(r"note\.innerHTML='這個版本的網站不能(?:連到|播放) Twitch[^']*'", "note.textContent='暫時查不到開台狀態，請直接到 Twitch 看看。'", s); assert n == 2, n
+# 2027-01-02：晚上展館頁是深色模式，淺色卡片裡沒勾的方框會變成實心深灰，看起來像已經勾了；勾選框一律用淺色的
+rep('</head>', '<style id="fw-checkcss">input:is([type=checkbox],[type=radio]){color-scheme:light}</style>\n</head>')
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)
